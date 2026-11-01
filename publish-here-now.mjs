@@ -83,14 +83,16 @@ async function main() {
   };
 
   // Step 1: create
-  const createRes = await fetch(`${BASE}/api/v1/publish/${SLUG}`, {
-    method: "PUT",
+  const createRes = await fetch(`${BASE}/api/v1/publish`, {
+    method: "POST",
     headers,
     body: JSON.stringify({ files: manifest }),
   });
   const createJson = await createRes.json();
   if (createJson.error) throw new Error("create failed: " + JSON.stringify(createJson));
-  const { slug, versionId, finalizeUrl, siteUrl, uploads } = createJson;
+  const slug = createJson.slug || SLUG;
+  const upload = createJson.upload || {};
+  const { versionId, finalizeUrl, siteUrl, uploads = [] } = upload;
 
   // Step 2: upload
   const uploadsByPath = Object.fromEntries(uploads.map((u) => [u.path, u]));
