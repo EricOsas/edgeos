@@ -1,0 +1,143 @@
+#!/usr/bin/env node
+/*
+ * EdgeOS here.now publisher — run on the Frankfurt VPS where here.now is available.
+ *
+ * Three-step flow (matches heredotnow/skill publish.sh):
+ *   1. POST /api/v1/publish  -> slug + presigned upload URLs + finalizeUrl
+ *   2. PUT each file to its upload URL
+ *   3. POST finalizeUrl      -> site live
+ *
+ * Access mode: password (EdgeOS brief §14 — private, not public static).
+ * Auth: API key saved to ~/.herenow/credentials (obtained via agent code flow:
+ *   POST /api/auth/agent/request-code  then  POST /api/auth/agent/verify-code
+ *   with email osamwonyi10@gmail.com — code is emailed; enter it when prompted).
+ *
+ * Usage:
+ *   HERENOW_API_KEY=<key> node publish-here-now.mjs [slug]
+ *
+ * Requires Node 18+. Reads the edgeos/ directory (index.html at root).
+ */
+
+import fs from "node:fs";
+import path from "node:path";
+import crypto from "node:crypto";
+
+const BASE = "https://here.now";
+const SITE_DIR = path.resolve(process.cwd()); // edgeos/ when run from there
+const SLUG = process.argv[2] || "edgeos";
+const PASSWORD = process.env.HERENOW_PASSWORD || ""; // set on VPS, never committed
+const API_KEY = process.env.HERENOW_API_KEY;
+const CLIENT_HEADER = "claude-code/publish-sh";
+
+if (!API_KEY) {
+  console.error("error: set HERENOW_API_KEY");
+  process.exit(1);
+}
+
+function mime(file) {
+  const ext = path.extname(file).toLowerCase();
+  const map = {
+    ".html": "text/html; charset=utf-8",
+    ".css": "text/css; charset=utf-8",
+    ".js": "text/javascript; charset=utf-8",
+    ".mjs": "text/javascript; charset=utf-8",
+    ".json": "application/json; charset=utf-8",
+    ".svg": "image/svg+xml",
+    ".png": "image/png",
+    ".ico": "image/x-icon",
+  };
+  return map[ext] || "application/octet-stream";
+}
+
+function collectFiles(dir) {
+  const out = [];
+  (function walk(d) {
+    for (const e of fs.readdirSync(d, { withFileTypes: true })) {
+      const p = path.join(d, e.name);
+      if (e.isDirectory()) walk(p);
+      else if (e.name !== ".DS_Store" && e.name !== ".herenow") out.push(p);
+    }
+  })(dir);
+  return out.sort();
+}
+
+async function main() {
+  const files = collectFiles(SITE_DIR);
+  if (!files.length) throw new Error("no files to publish");
+
+  const manifest = files.map((f) => {
+    const buf = fs.readFileSync(f);
+    const rel = path.relative(SITE_DIR, f).split(path.sep).join("/");
+    return {
+      path: rel,
+      size: buf.length,
+      contentType: mime(f),
+      hash: crypto.createHash("sha256").update(buf).digest("hex"),
+    };
+  });
+
+  const headers = {
+    "content-type": "application/json",
+    "authorization": `Bearer ${API_KEY}`,
+    "x-herenow-client": CLIENT_HEADER,
+  };
+
+  // Step 1: create
+  const createRes = await fetch(`${BASE}/api/v1/publish/${SLUG}`, {
+    method: "PUT",
+    headers,
+    body: JSON.stringify({ files: manifest }),
+  });
+  const createJson = await createRes.json();
+  if (createJson.error) throw new Error("create failed: " + JSON.stringify(createJson));
+  const { slug, versionId, finalizeUrl, siteUrl, uploads } = createJson;
+
+  // Step 2: upload
+  const uploadsByPath = Object.fromEntries(uploads.map((u) => [u.path, u]));
+  let failed = 0;
+  for (const f of files) {
+    const rel = path.relative(SITE_DIR, f).split(path.sep).join("/");
+    const u = uploadsByPath[rel];
+    if (!u) { console.warn("no upload target for", rel); failed++; continue; }
+    const putRes = await fetch(u.url, {
+      method: "PUT",
+      headers: { "content-type": u.headers?.["Content-Type"] || mime(f) },
+      body: fs.readFileSync(f),
+    });
+    if (!putRes.ok) { console.warn("upload failed", rel, putRes.status); failed++; }
+  }
+  if (failed) throw new Error(`${failed} file(s) failed to upload`);
+
+  // Step 3: finalize
+  const finRes = await fetch(finalizeUrl, {
+    method: "POST",
+    headers,
+    body: JSON.stringify({ versionId }),
+  });
+  const finJson = await finRes.json();
+  if (finJson.error) throw new Error("finalize failed: " + JSON.stringify(finJson));
+
+  console.log("EDGEOS_PUBLISH_OK");
+  console.log("site_url=" + siteUrl);
+  console.log("slug=" + slug);
+  console.log("live_version_id=" + (finJson.currentVersionId || versionId));
+  if (PASSWORD) {
+    try {
+      const pwRes = await fetch(`${BASE}/api/v1/publish/${slug}/metadata`, {
+        method: "PATCH",
+        headers,
+        body: JSON.stringify({ password: PASSWORD }),
+      });
+      const pwJson = await pwRes.json();
+      if (pwJson.error) {
+        console.warn("password set failed (site still public):", pwJson.error);
+      } else {
+        console.log("access_mode=password (server-enforced)");
+      }
+    } catch (e) {
+      console.warn("password set skipped:", e.message);
+    }
+  }
+}
+
+main().catch((e) => { console.error(e); process.exit(1); });
