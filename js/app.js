@@ -1,6 +1,6 @@
 /* EdgeOS — data-terminal app (dark). Real data from portfolio-research export reports. */
 (function () {
-  const STATE = { strategies: [], platforms: {}, active: "overview", sort: { key: "pnl", dir: -1 } };
+  const STATE = { strategies: [], platforms: {}, active: "overview", sort: { key: "pnl", dir: -1 }, detail: null };
   const SORT_KEYS = {
     "overview": ["strategy", "trades", "pnl", "pf", "dd", "status"],
     "library": ["strategy", "platform", "instrument", "trades", "net", "pf", "sharpe", "dd", "data"],
@@ -62,6 +62,7 @@
     if (id === "overview") renderOverview();
     else if (id === "library") renderLibrary();
     else if (id === "live-monitor") renderLiveMonitor();
+    else if (id === "detail") renderDetail();
   }
   $$(".rail-link").forEach((a) =>
     a.addEventListener("click", (e) => {
@@ -270,6 +271,11 @@
         "<td class='num'>" + s.daily_sharpe_252.toFixed(2) + "</td>" +
         "<td class='num neg'>" + fmtUsd(money(s.max_drawdown_usd), false) + "</td>" +
         "<td><span class='pill neu'>Current</span></td>";
+      tr.addEventListener("click", () => {
+        STATE.detail = s;
+        setSection("detail");
+        history.pushState(null, "", "#detail");
+      });
       tbody.appendChild(tr);
     });
   }
@@ -297,6 +303,88 @@
         "<td><span class='pill " + status + "'>" + (status === "neu" ? "Active" : "Paper") + "</span></td>";
       tbody.appendChild(tr);
     });
+  }
+
+  /* ---------- detail panel ---------- */
+  function renderDetail() {
+    const s = STATE.detail;
+    if (!s) { setSection("library"); return; }
+    $("#detail-title").textContent = esc(s.name);
+    $("#detail-sub").textContent = s.platform + " · " + esc(s.instrument || "—") + " · " + s.trades + " trades";
+
+    const img = $("#detail-chart-img");
+    const canvas = $("#detail-canvas");
+    if (s.chart_png) {
+      img.src = s.chart_png;
+      img.style.display = "block";
+      canvas.style.display = "none";
+    } else {
+      img.style.display = "none";
+      canvas.style.display = "block";
+      renderStrategyCurve(s);
+    }
+
+    const tbody = $("#detail-metrics");
+    tbody.innerHTML = "";
+    const rows = [
+      ["Total net P&L", fmtUsd(s.total_net_pnl_usd)],
+      ["Profit factor", fmtNum(s.daily_profit_factor)],
+      ["Sharpe (252)", s.daily_sharpe_252.toFixed(2)],
+      ["Max drawdown", fmtUsd(s.max_drawdown_usd, false)],
+      ["P&L / max DD", fmtNum(s.net_profit_to_max_drawdown)],
+      ["Positive days", s.positive_days_share.toFixed(1) + "%"],
+      ["Best day", fmtUsd(s.best_day_usd)],
+      ["Worst day", fmtUsd(s.worst_day_usd, false)],
+      ["Daily P&L std", fmtUsd(s.daily_pnl_std_usd)],
+      ["Trades", s.trades.toLocaleString()],
+      ["Closed trades", s.closed_trades.toLocaleString()],
+      ["Active days", s.active_days.toLocaleString()],
+      ["First date", s.first_date],
+      ["Last date", s.last_date],
+      ["Status", esc((s.status || "parsed"))],
+    ];
+    rows.forEach(([label, value]) => {
+      const tr = document.createElement("tr");
+      tr.innerHTML = "<td style='padding:6px 8px;border-bottom:1px solid var(--rule);color:var(--muted);font-size:12px'>" + esc(label) + "</td>" +
+                     "<td style='padding:6px 8px;border-bottom:1px solid var(--rule);text-align:right;font-family:IBM Plex Mono,monospace;font-variant-numeric:tabular-nums'>" + value + "</td>";
+      tbody.appendChild(tr);
+    });
+  }
+
+  function renderStrategyCurve(s) {
+    const canvas = $("#detail-canvas");
+    if (!canvas) return;
+    const ctx = canvas.getContext("2d");
+    const wrap = canvas.parentElement;
+    const w = wrap.clientWidth || 600;
+    const h = 220;
+    const dpr = window.devicePixelRatio || 1;
+    canvas.width = w * dpr; canvas.height = h * dpr;
+    ctx.scale(dpr, dpr);
+    canvas.style.width = w + "px"; canvas.style.height = h + "px";
+
+    const curve = s.curve || [];
+    if (curve.length === 0) return;
+    const vals = curve.map((p) => money(p.v));
+    const minV = Math.min(0, ...vals);
+    const maxV = Math.max(0, ...vals);
+    const range = maxV - minV || 1;
+    const pad = range * 0.2;
+    const top = maxV + pad;
+    const bot = minV - pad;
+    const x = (i) => (i / (curve.length - 1 || 1)) * (w - 40) + 20;
+    const y = (v) => h - 20 - ((v - bot) / (top - bot)) * (h - 40);
+
+    ctx.clearRect(0, 0, w, h);
+    ctx.strokeStyle = "#222224"; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(20, y(0)); ctx.lineTo(w - 20, y(0)); ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(x(0), y(curve[0].v));
+    curve.forEach((pt, i) => ctx.lineTo(x(i), y(pt.v)));
+    ctx.strokeStyle = "#4a8ad6"; ctx.lineWidth = 1.5; ctx.stroke();
+    ctx.fillStyle = "#8a8c92"; ctx.font = "11px IBM Plex Mono, monospace"; ctx.textAlign = "right";
+    ctx.fillText(fmtUsd(vals[vals.length - 1], true), w - 24, h - 6);
+    ctx.fillText(curve[0].d, w - 24, h - 6);
   }
 
   /* ---------- column sort ---------- */
@@ -341,6 +429,12 @@ $("#btn-refresh").addEventListener("click", () => {
     const btn = $("#btn-refresh");
     btn.textContent = "Refreshing…";
     setTimeout(() => { load(); btn.textContent = "Refresh"; }, 600);
+  });
+
+  $("#detail-close").addEventListener("click", () => {
+    STATE.detail = null;
+    setSection("library");
+    history.pushState(null, "", "#library");
   });
 
   load();

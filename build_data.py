@@ -64,6 +64,18 @@ def build_daily_series(platform_dir):
     return series
 
 
+def chart_png_for(platform, name):
+    """Return relative chart PNG path for a strategy, or empty string if none."""
+    chart_dir = Path(__file__).resolve().parents[1] / "portfolio-research" / platform / "charts" / "individual"
+    if not chart_dir.exists():
+        return ""
+    key = name.lower().replace(" ", "-").replace("(", "").replace(")", "")
+    for p in chart_dir.glob("*.png"):
+        if key in p.name.lower():
+            return f"charts/{platform}/{p.name}"
+    return ""
+
+
 def build_strategies():
     strategies = []
     for platform, pdir in PLATFORMS.items():
@@ -102,6 +114,7 @@ def build_strategies():
                 "name": name,
                 "platform": platform,
                 "instrument": instrument,
+                "chart_png": chart_png_for(platform, name),
                 "source_file": row.get("source_file", ""),
                 "status": (manifest.get(name) or {}).get("status", "parsed"),
                 "trades": trades,
@@ -141,7 +154,26 @@ def _read_json(path):
         return None
 
 
+def copy_charts():
+    """Copy strategy chart PNGs from portfolio-research into edgeos/charts/."""
+    dest = Path(__file__).resolve().parent / "charts"
+    dest.mkdir(parents=True, exist_ok=True)
+    copied = 0
+    for platform in PLATFORMS:
+        src_dir = Path(__file__).resolve().parents[1] / "portfolio-research" / platform / "charts" / "individual"
+        if not src_dir.exists():
+            continue
+        for p in src_dir.glob("*.png"):
+            if p.name == "strategy_dashboard.png":
+                continue
+            (dest / platform).mkdir(parents=True, exist_ok=True)
+            (dest / platform / p.name).write_bytes(p.read_bytes())
+            copied += 1
+    return copied
+
+
 def main():
+    import sys
     strategies = build_strategies()
     # Platform rollups
     rollups = {}
@@ -165,6 +197,10 @@ def main():
         "strategies": len(strategies),
         "platforms": {k: v["strategies"] for k, v in rollups.items()},
     }, indent=2))
+
+    if "--copy" in sys.argv:
+        n = copy_charts()
+        print(f"charts copied: {n} -> {OUT.parent / 'charts'}")
 
 
 if __name__ == "__main__":
