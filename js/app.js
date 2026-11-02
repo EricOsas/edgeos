@@ -76,21 +76,8 @@
   });
 
   /* ---------- helpers ---------- */
-  function last30Daily(s) {
-    // sum daily P&L across strategies per date; return last 30 dates with values
-    const byDate = {};
-    STATE.strategies.forEach((x) => {
-      (x.curve || []).forEach((pt) => {
-        const dv = money(pt.v);
-        // daily change: approximate by previous point diff; curve is cumulative
-        byDate[pt.d] = (byDate[pt.d] || 0) + dv;
-      });
-    });
-    return byDate;
-  }
-
-  function dailySeries() {
-    // compute per-date total P&L change from cumulative curves
+  function equityCurve() {
+    // cumulative equity over the last 30 trading dates, summed across all strategies
     const byDate = {};
     STATE.strategies.forEach((x) => {
       let prev = 0;
@@ -102,7 +89,9 @@
       });
     });
     const dates = Object.keys(byDate).sort();
-    return dates.slice(Math.max(0, dates.length - 30)).map((d) => ({ d, v: byDate[d] }));
+    const last30 = dates.slice(Math.max(0, dates.length - 30));
+    let running = 0;
+    return last30.map((d) => { running += byDate[d] || 0; return { d, v: running }; });
   }
 
   /* ---------- overview ---------- */
@@ -120,8 +109,8 @@
     const net = all.reduce((s, x) => s + money(x.total_net_pnl_usd), 0);
     const dd = Math.max(...all.map((x) => money(x.max_drawdown_usd)));
     const trades = all.reduce((s, x) => s + money(x.trades), 0);
-    const series = dailySeries();
-    const last30Net = series.reduce((s, x) => s + money(x.v), 0);
+    const series = equityCurve();
+    const last30Net = series.length ? money(series[series.length - 1].v) : 0;
 
     const kpis = [
       { label: "LIVE NET P&L", value: fmtUsd(net), sub: "all strategies, export sizing" },
@@ -154,7 +143,7 @@
     canvas.style.width = w + "px";
     canvas.style.height = h + "px";
 
-    const series = dailySeries();
+    const series = equityCurve();
     if (series.length === 0) return;
     const vals = series.map((x) => money(x.v));
     const minV = Math.min(0, ...vals);
@@ -264,7 +253,9 @@
   function renderLibrary() {
     const tbody = $("#library-table tbody");
     tbody.innerHTML = "";
-    const rows = sortRows(STATE.strategies);
+    const q = (STATE.libFilter || "").toLowerCase();
+    const rows = sortRows(STATE.strategies).filter((s) =>
+      (s.name + " " + s.platform + " " + (s.instrument || "")).toLowerCase().includes(q));
     rows.forEach((s) => {
       const tr = document.createElement("tr");
       tr.className = "clickable";
@@ -290,6 +281,10 @@
     STATE.strategies.slice(0, 8).forEach((s) => {
       const tr = document.createElement("tr");
       tr.className = "clickable";
+      tr.addEventListener("click", () => {
+        $$("tr.selected").forEach((r) => r.classList.remove("selected"));
+        tr.classList.toggle("selected");
+      });
       const live = money(s.total_net_pnl_usd) / Math.max(money(s.active_days), 1);
       const status = money(s.positive_days_share) > 50 ? "neu" : "warn";
       tr.innerHTML =
@@ -337,7 +332,12 @@
     });
   }
 
-  $("#btn-refresh").addEventListener("click", () => {
+  $("#lib-filter").addEventListener("input", (e) => {
+  STATE.libFilter = e.target.value;
+  if (STATE.active === "library") renderLibrary();
+});
+
+$("#btn-refresh").addEventListener("click", () => {
     const btn = $("#btn-refresh");
     btn.textContent = "Refreshing…";
     setTimeout(() => { load(); btn.textContent = "Refresh"; }, 600);

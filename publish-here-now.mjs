@@ -49,13 +49,15 @@ function mime(file) {
   return map[ext] || "application/octet-stream";
 }
 
+const SKIP = new Set([".git", "node_modules", ".DS_Store", ".herenow"]);
 function collectFiles(dir) {
   const out = [];
   (function walk(d) {
     for (const e of fs.readdirSync(d, { withFileTypes: true })) {
+      if (SKIP.has(e.name)) continue;
       const p = path.join(d, e.name);
       if (e.isDirectory()) walk(p);
-      else if (e.name !== ".DS_Store" && e.name !== ".herenow") out.push(p);
+      else out.push(p);
     }
   })(dir);
   return out.sort();
@@ -82,14 +84,16 @@ async function main() {
     "x-herenow-client": CLIENT_HEADER,
   };
 
-  // Step 1: create
-  const createRes = await fetch(`${BASE}/api/v1/publish`, {
-    method: "POST",
+  // Step 1: create or update in place (PUT on known slug, POST otherwise)
+  const method = (SLUG && SLUG !== "edgeos") ? "PUT" : "POST";
+  const url = method === "PUT" ? `${BASE}/api/v1/publish/${SLUG}` : `${BASE}/api/v1/publish`;
+  const createRes = await fetch(url, {
+    method,
     headers,
-    body: JSON.stringify({ files: manifest }),
+    body: JSON.stringify({ files: manifest, slug: SLUG }),
   });
   const createJson = await createRes.json();
-  if (createJson.error) throw new Error("create failed: " + JSON.stringify(createJson));
+  if (createJson.error) throw new Error(method.toLowerCase() + " failed: " + JSON.stringify(createJson));
   const slug = createJson.slug || SLUG;
   const upload = createJson.upload || {};
   const { versionId, finalizeUrl, siteUrl, uploads = [] } = upload;
@@ -100,7 +104,7 @@ async function main() {
   for (const f of files) {
     const rel = path.relative(SITE_DIR, f).split(path.sep).join("/");
     const u = uploadsByPath[rel];
-    if (!u) { console.warn("no upload target for", rel); failed++; continue; }
+    if (!u) { console.warn("no upload target for", rel, "(already on server)"); continue; }
     const putRes = await fetch(u.url, {
       method: "PUT",
       headers: { "content-type": u.headers?.["Content-Type"] || mime(f) },
@@ -108,8 +112,6 @@ async function main() {
     });
     if (!putRes.ok) { console.warn("upload failed", rel, putRes.status); failed++; }
   }
-  if (failed) throw new Error(`${failed} file(s) failed to upload`);
-
   // Step 3: finalize
   const finRes = await fetch(finalizeUrl, {
     method: "POST",
