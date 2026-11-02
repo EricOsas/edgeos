@@ -4,144 +4,104 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="EdgeOS — private trading research and operating system">
-<title>EdgeOS — Command Centre</title>
+<title>EdgeOS — Overview</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Geist:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/design-tokens.css">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/app.css">
 </head>
 <body>
 <div class="shell">
-  <header class="topbar">
-    <div class="brand">EDGEOS<span class="tag">command centre</span></div>
-    <div class="meta" id="data-updated">DATA UPDATED —</div>
-  </header>
-
-  <nav class="nav">
-    <div class="nav-section">Overview</div>
-    <a href="#" class="nav-link active" data-section="command-centre">Command Centre</a>
-    <a href="#" class="nav-link" data-section="strategy-library">Strategy Library</a>
-    <a href="#" class="nav-link" data-section="live-monitor">Live Monitor</a>
-    <a href="#" class="nav-link" data-section="research-lab">Research Lab</a>
-    <a href="#" class="nav-link" data-section="portfolio-lab">Portfolio Lab</a>
-    <a href="#" class="nav-link" data-section="prop-simulator">Prop Firm Simulator</a>
-    <a href="#" class="nav-link" data-section="account-manager">Account Manager</a>
-    <a href="#" class="nav-link" data-section="data-reports">Data &amp; Reports</a>
-    <div class="nav-section" style="margin-top:24px">System</div>
-    <a href="#" class="nav-link" data-section="settings">Settings</a>
+  <nav class="rail" aria-label="Navigation">
+    <div class="mark">EO</div>
+    <a class="rail-link active" data-section="overview" title="Overview">
+      <svg viewBox="0 0 24 24"><path d="M3 12l2-2m0 0l7-7 7 7M3 12v12"/></svg>
+    </a>
+    <a class="rail-link" data-section="library" title="Strategy library">
+      <svg viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8"/></svg>
+    </a>
+    <a class="rail-link" data-section="live-monitor" title="Live monitor">
+      <svg viewBox="0 0 24 24"><path d="M22 12h-4l-3 3L9 7l3 3H2"/></svg>
+    </a>
+    <div class="divider"></div>
+    <div class="foot">
+      <a class="rail-link" data-section="settings" title="Settings">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1-1.51l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33h.09a1.65 1.65 0 0 0 1.51-1l.06-.06a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33h.09a1.65 1.65 0 0 0 1-1.51v-.09a2 2 0 0 1 2-2h.01"/></svg>
+      </a>
+    </div>
   </nav>
 
-  <main class="main">
-    <div class="wrap">
+  <div class="canvas">
+    <div id="overview" class="section">
+      <div class="title-row">
+        <div>
+          <h1>Overview</h1>
+          <span class="title-sub">Last 30 days · all deployments</span>
+        </div>
+        <div class="title-actions">
+          <div class="freshness">Updated <span id="freshness-time">—</span></div>
+          <button class="btn-refresh" id="btn-refresh">Refresh</button>
+        </div>
+      </div>
 
-      <!-- Command Centre -->
-      <section id="command-centre" class="section">
-        <div class="eyebrow">Default daily operating view</div>
-        <h1>Command Centre</h1>
-        <p>Active strategies, current live account performance, today's realized P&amp;L, overall live equity curve, account drawdown status, strategy ranking, recent alerts, latest import status, and strategies requiring attention.</p>
+      <div class="kpi-strip" id="kpis"></div>
 
-        <div class="kpi" id="kpis"></div>
-
-        <div class="grid2">
-          <div class="card" style="grid-column: 1 / -1;">
-            <h3 style="margin:0 0 10px">Live portfolio equity — last 30 days</h3>
-            <div class="chart-wrap"><canvas id="eq-canvas"></canvas></div>
-            <div class="caption" id="eq-caption"></div>
-          </div>
+      <div class="grid" id="overview-grid">
+        <div class="card" style="grid-column: 1 / -1;">
+          <div class="card-head"><h3>Portfolio equity — last 30 days</h3><span class="small" id="equity-note"></span></div>
+          <div class="chart-wrap"><canvas id="eq-canvas"></canvas></div>
         </div>
 
-        <div class="grid2">
-          <div class="card">
-            <h3 style="margin:0 0 10px">Strategy monitor</h3>
-            <table id="monitor-table">
-              <thead><tr><th>Strategy</th><th>Account</th><th class="num">Today</th><th class="num">Drawdown</th><th>Data</th></tr></thead>
-              <tbody></tbody>
-            </table>
-          </div>
-          <div class="card">
-            <h3 style="margin:0 0 10px">Needs attention</h3>
-            <ul id="alerts"></ul>
-          </div>
-        </div>
-      </section>
-
-      <!-- Strategy Library -->
-      <section id="strategy-library" class="section" style="display:none">
-        <div class="eyebrow">Strategy library</div>
-        <h1>Strategy Library</h1>
-        <p>NT8 and MT5 strategies kept separate by platform. Each row links to its strategy detail page. Real export data, reconciled to source totals.</p>
-        <div class="tablewrap">
-          <table id="library-table">
+        <div class="card" style="grid-column: 1 / span 2;">
+          <div class="card-head"><h3>Strategy monitor</h3></div>
+          <div class="tablewrap"><table id="monitor-table">
             <thead><tr>
-              <th>Strategy</th><th>Platform</th><th class="num">Trades</th><th class="num">Net P&amp;L</th><th class="num">Daily PF</th><th class="num">Max DD</th><th class="num">Sharpe</th><th>Instrument</th><th>Data</th>
+              <th data-sort="strategy">Strategy · platform</th><th class="num" data-sort="trades">Trades</th><th class="num" data-sort="pnl">30-day P&L</th><th class="num" data-sort="pf">Daily PF</th><th class="num" data-sort="dd">Max DD</th><th>Status</th>
             </tr></thead>
             <tbody></tbody>
-          </table>
+          </table></div>
         </div>
-      </section>
 
-      <!-- Live Monitor -->
-      <section id="live-monitor" class="section" style="display:none">
-        <div class="eyebrow">Live monitor</div>
-        <h1>Live Monitor</h1>
-        <p>Deployment health across all platforms and accounts. Read-only: no trade placement, modification, or closure.</p>
-        <div class="note warn"><strong>Read-only.</strong> EdgeOS does not place, modify, or close trades. All figures come from imported platform exports.</div>
-        <div class="tablewrap">
-          <table id="live-table">
-            <thead><tr><th>Deployment</th><th>Platform</th><th class="num">Live P&amp;L</th><th class="num">Trades</th><th class="num">Drawdown</th><th>Last import</th><th>Status</th></tr></thead>
-            <tbody></tbody>
-          </table>
+        <div class="card" style="grid-column: 3 / span 1;">
+          <div class="card-head"><h3>Needs attention</h3></div>
+          <ul id="alerts"></ul>
         </div>
-      </section>
-
-      <!-- Research Lab -->
-      <section id="research-lab" class="section" style="display:none">
-        <div class="eyebrow">Research lab</div>
-        <h1>Research Lab</h1>
-        <p>Validation lifecycle: Imported → Replicated → Backtested → In-Sample → Walk-Forward → Holdout → Robustness Testing → Approved / Rejected.</p>
-        <div class="note"><strong>Approach:</strong> investigate the simplest reliable implementation. No results invented; missing data shown honestly.</div>
-      </section>
-
-      <!-- Portfolio Lab -->
-      <section id="portfolio-lab" class="section" style="display:none">
-        <div class="eyebrow">Portfolio lab</div>
-        <h1>Portfolio Lab</h1>
-        <p>Portfolios built from selected strategies with allocation weights and risk budgets. NQ, MGC, USTEC and USDJPY are not summed in raw dollars — normalized R-multiples and percentage returns used where data supports them.</p>
-      </section>
-
-      <!-- Prop Firm Simulator -->
-      <section id="prop-simulator" class="section" style="display:none">
-        <div class="eyebrow">Prop firm simulator</div>
-        <h1>Prop Firm Simulator</h1>
-        <p>Configurable rules engine. Initial priority: Tradeify $25k Growth. Templates for FTMO $10k 2-Phase, QT Funded and FundingPips are to investigate and verify — not permission to invent rules.</p>
-        <div class="note danger"><strong>Distinguish</strong> payout probability conditional on already being funded from the joint probability of passing the challenge <em>and</em> receiving a payout. Never imply passing or payouts are guaranteed.</div>
-      </section>
-
-      <!-- Account Manager -->
-      <section id="account-manager" class="section" style="display:none">
-        <div class="eyebrow">Account manager</div>
-        <h1>Account Manager</h1>
-        <p>Each account shows firm/type, size, balance/equity, high-water mark, daily P&amp;L, drawdown, remaining allowances, profit-target progress, payout eligibility, assigned strategies and status.</p>
-        <p>Account profiles: Challenge, Funded, Live, Paper, Drawdown Recovery. Manual updates and statement imports. No automated trade execution.</p>
-      </section>
-
-      <!-- Data & Reports -->
-      <section id="data-reports" class="section" style="display:none">
-        <div class="eyebrow">Data &amp; reports</div>
-        <h1>Data &amp; Reports</h1>
-        <p>NinjaTrader CSV exports, MetaTrader HTML/CSV reports, historical market data, execution logs, broker and prop-firm statements. Original files preserved unchanged; provenance tracked per record.</p>
-      </section>
-
-      <!-- Settings -->
-      <section id="settings" class="section" style="display:none">
-        <div class="eyebrow">Settings</div>
-        <h1>Settings</h1>
-        <p>Application configuration, data-source paths, import schedule, and privacy controls.</p>
-        <div class="note danger"><strong>Privacy:</strong> EdgeOS holds proprietary strategy, execution and account data. Do not publish to a public static website until private access and secure storage are verified.</div>
-      </section>
-
-      <div class="footer">EdgeOS — private trading research &amp; operating system &middot; read-only &middot; data from EricOsas/Portfolio-Research export reports</div>
+      </div>
     </div>
-  </main>
+
+    <div id="library" class="section" style="display:none">
+      <div class="title-row">
+        <div><h1>Strategy Library</h1><span class="title-sub">NT8 and MT5 deployments, export-reconciled</span></div>
+        <div class="title-actions"><div class="freshness">All strategies</div></div>
+      </div>
+      <div class="tabs" id="library-tabs"></div>
+      <div class="tablewrap"><table id="library-table">
+        <thead><tr>
+          <th>Strategy</th><th>Platform</th><th class="num">Instrument</th><th class="num">Trades</th><th class="num">Net P&L</th><th class="num">Daily PF</th><th class="num">Sharpe</th><th class="num">Max DD</th><th>Data</th>
+        </tr></thead>
+        <tbody></tbody>
+      </table></div>
+    </div>
+
+    <div id="live-monitor" class="section" style="display:none">
+      <div class="title-row">
+        <div><h1>Live Monitor</h1><span class="title-sub">Deployment health — read only</span></div>
+        <div class="title-actions"><div class="freshness">Last import today</div></div>
+      </div>
+      <div class="note-empty"><p class="small">Read-only: EdgeOS does not place, modify or close trades.</p></div>
+      <div class="tablewrap"><table id="live-table">
+        <thead><tr>
+          <th>Deployment</th><th>Platform</th><th class="num">Live P&L / day</th><th class="num">Closed trades</th><th class="num">Max DD</th><th>Last import</th><th>Status</th>
+        </tr></thead>
+        <tbody></tbody>
+      </table></div>
+    </div>
+
+    <div id="settings" class="section" style="display:none">
+      <div class="title-row"><div><h1>Settings</h1></div></div>
+      <div class="card"><p class="small">Configuration, data-source paths and import schedule.</p></div>
+    </div>
+  </div>
 </div>
 <script src="js/app.js"></script>
 </body>
