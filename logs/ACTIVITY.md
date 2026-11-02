@@ -14,8 +14,10 @@
 - 2026-11-02: Extended build_data.py with chart_png mapping per strategy + --copy flag; copied 19 chart PNGs into edgeos/charts/
 - 2026-11-02: Added per-strategy detail panel (equity curve canvas + chart PNG, metrics table, slide-in from library row click)
 
-## Doing
-- Republish EdgeOS to here.now with detail panel + chart PNGs
+## Done
+- 2026-11-02: Republished EdgeOS to here.now (mindful-denim-b9ag) with detail panel + chart PNGs
+- 2026-11-02: Committed b450d9d + 78f681e to EricOsas/edgeos main; pushed to GitHub
+- 2026-11-02: Activity log created at logs/ACTIVITY.md (synced via sync-all.ps1 every 15 min + startup)
 
 ## Planned
 - Add Normalized-Live + Prop-Firms data to live-monitor/prop-firm sections
