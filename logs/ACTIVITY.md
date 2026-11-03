@@ -18,10 +18,18 @@
 - 2026-11-02: Republished EdgeOS to here.now (mindful-denim-b9ag) with detail panel + chart PNGs
 - 2026-11-02: Committed b450d9d + 78f681e to EricOsas/edgeos main; pushed to GitHub
 - 2026-11-02: Activity log created at logs/ACTIVITY.md (synced via sync-all.ps1 every 15 min + startup)
+- 2026-11-03: Enhanced EdgeOS with api-quantlab/inspo design patterns:
+  - Account card KPIs with icons (Total Capital, Today's P&L, Winning Days, Max Drawdown)
+  - Capital curve with drawdown shading, MA(5) amber line, peak stars
+  - Live monitor with daily/max loss limit + buffer columns (prop-firm style)
+  - Detail panel with chart PNG + metrics table
+- 2026-11-03: Published enhanced EdgeOS to here.now as keen-mango-7h4k.here.now (region unblocked)
+- 2026-11-03: Committed 442e4cf to EricOsas/edgeos main
 
 ## Planned
 - Add Normalized-Live + Prop-Firms data to live-monitor/prop-firm sections
 - RoboQuant design extraction via ChromeDevTools MCP (user fixing MCP first)
+- Custom domain/vanity URL for EdgeOS (requires paid here.now plan)
 
 ## Lessons Learned
 - here.now region-blocked on NG-region local machine; publish from Frankfurt VPS or via here.now skill API key flow
