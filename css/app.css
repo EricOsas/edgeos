@@ -55,9 +55,12 @@ td.num, th.num { text-align: right; }
 .shell {
   display: grid;
   grid-template-rows: 1fr;
-  grid-template-columns: minmax(var(--sidebar-width), auto) 1fr;
+  grid-template-columns: var(--sidebar-width) 1fr;
   height: 100vh;
   min-width: 0;
+}
+.shell.rail-pinned {
+  grid-template-columns: 220px 1fr;
 }
 
 /* icon rail — default compact in-flow; pinned pushes canvas right */
@@ -119,14 +122,15 @@ td.num, th.num { text-align: right; }
   transition: opacity 200ms ease, width 200ms ease;
 }
 .rail-expanded .brand-word { display: flex; opacity: 1; width: auto; }
-.rail .brand-edge { color: #fff; text-transform: lowercase; }
+.rail .brand-edge { color: #fff; text-transform: lowercase; letter-spacing: -0.03em; }
 .rail .brand-os {
   color: #fff;
   background: var(--accent);
-  padding: 1px 6px;
-  border-radius: 4px;
+  padding: 1px 5px;
+  border-radius: 10px;
   font-weight: 800;
   text-transform: lowercase;
+  margin-left: -2px;
 }
 .rail .brand-sq {
   display: flex;
@@ -134,7 +138,7 @@ td.num, th.num { text-align: right; }
   align-items: center;
   width: 34px;
   height: 34px;
-  border-radius: 10px;
+  border-radius: 12px;
   background: var(--accent);
   color: #fff;
   font-weight: 800;
@@ -151,8 +155,8 @@ td.num, th.num { text-align: right; }
 .rail:not(.rail-expanded):not(.rail-hover) .brand-sq { display: flex; opacity: 1; }
 
 [data-theme="light"] .rail .brand-edge { color: #1a1a1e; }
-[data-theme="light"] .rail .brand-os { color: #fff; background: var(--accent); }
-[data-theme="light"] .rail .brand-sq { background: var(--accent); color: #fff; }
+[data-theme="light"] .rail .brand-os { color: #1a1a1e; background: var(--accent); }
+[data-theme="light"] .rail .brand-sq { background: var(--accent); color: #1a1a1e; }
 [data-theme="light"] .btn-theme { color: #1a1a1e; border-color: #d0d0d3; background: #f5f5f7; }
 [data-theme="light"] .btn-theme:hover { border-color: var(--accent); color: var(--accent); }
 [data-theme="light"] .btn-theme[aria-pressed="true"] { color: #fff; background: var(--accent); }

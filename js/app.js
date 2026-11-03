@@ -33,6 +33,7 @@
   function setExpanded(v, persist = false) {
     STATE.expanded = v;
     RAIL.classList.toggle("rail-expanded", v);
+    document.querySelector(".shell").classList.toggle("rail-pinned", v && STATE.pin);
     if (persist) { STATE.pin = v; localStorage.setItem("edgeos:sidebar:pinned", String(v)); PIN_BTN.setAttribute("aria-expanded", String(v)); }
   }
   function collapse() { setExpanded(false); }
@@ -299,10 +300,20 @@
     const bot = minV - pad;
     const zeroY = h - 20 - ((0 - bot) / (top - bot)) * (h - 40);
 
-    const x = (i) => (i / (series.length - 1 || 1)) * (w - 40) + 20;
-    const y = (v) => h - 20 - ((v - bot) / (top - bot)) * (h - 40);
+    const leftPad = 60;
+    const rightPad = 20;
+    const topPad = 20;
+    const bottomPad = 40;
+    const plotW = w - leftPad - rightPad;
+    const plotH = h - topPad - bottomPad;
 
+    const x = (i) => leftPad + (i / (series.length - 1 || 1)) * plotW;
+    const y = (v) => h - bottomPad - ((v - bot) / (top - bot)) * plotH;
+
+    // Clear canvas
     ctx.clearRect(0, 0, w, h);
+
+    // Drawdown area
     const ddVals = series.map((pt, i) => {
       const peak = Math.max(...vals.slice(0, i + 1));
       return peak - vals[i];
@@ -321,44 +332,106 @@
     ctx.fillStyle = "rgba(209, 77, 92, 0.06)";
     ctx.fill();
 
+    // Grid lines with labels
     ctx.strokeStyle = "var(--border)"; ctx.lineWidth = 1;
+    ctx.font = "10px IBM Plex Mono, monospace"; ctx.fillStyle = "var(--muted)";
+
+    // Horizontal grid lines with Y labels
     [0.25, 0.5, 0.75].forEach((f) => {
-      const yy = h - 20 - ((f * (top - bot) + bot - bot) / (top - bot)) * (h - 40);
-      ctx.beginPath(); ctx.moveTo(20, yy); ctx.lineTo(w - 20, yy); ctx.stroke();
+      const v = bot + (top - bot) * f;
+      const yy = h - bottomPad - ((v - bot) / (top - bot)) * plotH;
+      ctx.beginPath(); ctx.moveTo(leftPad, yy); ctx.lineTo(w - rightPad, yy); ctx.stroke();
+      ctx.fillText(fmtUsd(v, false), 4, yy + 3);
     });
-    ctx.beginPath(); ctx.moveTo(20, zeroY); ctx.lineTo(w - 20, zeroY);
+    // Zero line
+    ctx.beginPath(); ctx.moveTo(leftPad, zeroY); ctx.lineTo(w - rightPad, zeroY);
     ctx.strokeStyle = "#444444"; ctx.lineWidth = 1; ctx.stroke();
+
+    // Vertical grid lines with X labels (time)
+    const timeSteps = Math.min(series.length, 8);
+    for (let i = 0; i < timeSteps; i++) {
+      const idx = Math.floor(i * (series.length - 1) / (timeSteps - 1));
+      const xx = x(idx);
+      ctx.beginPath(); ctx.moveTo(xx, h - bottomPad); ctx.lineTo(xx, topPad); ctx.stroke();
+      ctx.textAlign = "center";
+      ctx.fillText(series[idx].d, xx, h - 6);
+    }
+
+    // Equity curve
     ctx.beginPath();
     ctx.moveTo(x(0), y(series[0].v));
     series.forEach((pt, i) => ctx.lineTo(x(i), y(pt.v)));
     ctx.strokeStyle = "#4a8ad6"; ctx.lineWidth = 2; ctx.stroke();
+
+    // MA(5)
     if (series.length >= 5) {
-      ctx.beginPath();
       const ma = series.map((_, i) => {
         const start = Math.max(0, i - 4);
         const slice = series.slice(start, i + 1);
         return slice.reduce((s, p) => s + money(p.v), 0) / slice.length;
       });
+      ctx.beginPath();
       ctx.moveTo(x(0), y(ma[0]));
       ma.forEach((v, i) => ctx.lineTo(x(i), y(v)));
       ctx.strokeStyle = "var(--warning)"; ctx.lineWidth = 1; ctx.setLineDash([4, 4]); ctx.stroke(); ctx.setLineDash([]);
     }
-    let peak = -Infinity;
+
+    // Peak markers
+    let peakVal = -Infinity;
     series.forEach((pt, i) => {
-      if (vals[i] > peak) {
-        peak = vals[i];
+      if (vals[i] > peakVal) {
+        peakVal = vals[i];
         ctx.fillStyle = "#c49038";
-        ctx.beginPath(); ctx.arc(x(i), y(peak), 3, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(x(i), y(peakVal), 3, 0, Math.PI * 2); ctx.fill();
       }
     });
-    ctx.fillStyle = "#7a7c82"; ctx.font = "11px IBM Plex Mono, monospace"; ctx.textAlign = "left";
-    ctx.fillText(fmtUsd(top, false), 24, 14);
-    ctx.fillText(fmtUsd(bot, false), 24, h - 6);
-    ctx.textAlign = "right";
-    ctx.fillText(series[0].d, w - 24, h - 6);
-    ctx.fillText(series[series.length - 1].d, w - 24, h - 6);
-    $("#equity-note").textContent = "Backtest equity curve · drawdown shaded · MA(5) amber · peaks — last " +
-      fmtUsd(vals[vals.length - 1], true) + " · " + series[series.length - 1].d;
+
+    // Y axis labels
+    ctx.fillStyle = "#7a7c82"; ctx.font = "10px IBM Plex Mono, monospace"; ctx.textAlign = "right";
+    ctx.fillText(fmtUsd(top, false), leftPad - 8, topPad + 10);
+    ctx.fillText(fmtUsd(bot, false), leftPad - 8, h - bottomPad + 4);
+    ctx.textAlign = "center";
+    ctx.fillText(fmtUsd(vals[vals.length - 1], true), w - rightPad - 4, h - 8);
+
+    // Hover tooltip
+    canvas.onmousemove = (e) => {
+      const rect = canvas.getBoundingClientRect();
+      const mx = e.clientX - rect.left;
+      const my = e.clientY - rect.top;
+      // Find nearest point
+      let nearestIdx = 0;
+      let minDist = Infinity;
+      series.forEach((pt, i) => {
+        const px = x(i);
+        const py = y(vals[i]);
+        const dist = Math.hypot(mx - px, my - py);
+        if (dist < minDist) { minDist = dist; nearestIdx = i; }
+      });
+      if (minDist < 20) {
+        const pt = series[nearestIdx];
+        const v = vals[nearestIdx];
+        const dd = ddVals[nearestIdx];
+        // Draw tooltip
+        const tooltipX = Math.min(x(nearestIdx) + 80, w - 160);
+        const tooltipY = Math.max(y(vals[nearestIdx]) - 60, topPad + 10);
+        ctx.fillStyle = "rgba(23, 19, 25, 0.95)";
+        ctx.fillRect(tooltipX, tooltipY, 150, 70);
+        ctx.strokeStyle = "var(--border)";
+        ctx.strokeRect(tooltipX, tooltipY, 150, 70);
+        ctx.fillStyle = "#fff"; ctx.font = "11px IBM Plex Mono, monospace";
+        ctx.fillText(pt.d, tooltipX + 8, tooltipY + 16);
+        ctx.fillText("Equity: " + fmtUsd(v, true), tooltipX + 8, tooltipY + 32);
+        ctx.fillText("Drawdown: " + fmtUsd(dd, false), tooltipX + 8, tooltipY + 48);
+      }
+    };
+    canvas.onmouseleave = () => { renderEquityCurve(); };
+
+    // Axis labels
+    ctx.fillStyle = "#7a7c82"; ctx.font = "10px IBM Plex Mono, monospace"; ctx.textAlign = "left";
+    ctx.fillText(fmtUsd(top, false), 4, topPad + 10);
+    ctx.fillText(fmtUsd(bot, false), 4, h - bottomPad + 4);
+    ctx.textAlign = "center";
+    ctx.fillText(fmtUsd(vals[vals.length - 1], true), w - rightPad - 4, h - 8);
   }
 
   function renderMonitorTable() {
