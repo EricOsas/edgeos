@@ -28,45 +28,40 @@
   const DRAWER_CLOSE = $("#mobile-drawer-close");
   const MOBILE_MENU = $("#mobile-menu");
   const BTN_THEME = $("#btn-theme");
+  RAIL.classList.add("nav-scroll");
+  $$(".rail-drawer nav").forEach((el) => el.classList.add("nav-scroll"));
+  $$("#detail-metrics").forEach((el) => el.classList.add("nav-scroll"));
+  $$("#library-table tbody, #monitor-table tbody").forEach((el) => el.classList.add("nav-scroll"));
 
   /* sidebar expand/collapse */
-  function setExpanded(v) {
-    STATE.expanded = v;
-    RAIL.classList.toggle("rail-expanded", v);
-    document.querySelector(".shell").classList.toggle("rail-pinned", v && STATE.pin);
+  let isHovered = false;
+
+  function updateSidebar() {
+    const isPinned = !!STATE.pin;
+    const shell = document.querySelector(".shell");
+    if (shell) shell.classList.toggle("rail-pinned", isPinned);
+    RAIL.classList.toggle("rail-hover", isHovered && !isPinned);
+    PIN_BTN.setAttribute("aria-expanded", String(isPinned));
+    PIN_BTN.title = isPinned ? "Unpin sidebar" : "Pin sidebar";
   }
-  function collapse() { setExpanded(false); }
-  function focusExpand() { if (!STATE.pin) setExpanded(true); }
 
-  /* pointer on entire rail as one region — hover expands in-flow; unpinned hover shows labels via rail-hover class */
-  RAIL.addEventListener("pointerenter", () => {
-    RAIL.classList.add("rail-hover");
-    if (!STATE.pin) setExpanded(true);
-  });
-  RAIL.addEventListener("pointerleave", () => {
-    RAIL.classList.remove("rail-hover");
-    if (!STATE.pin) collapse();
-  });
-  RAIL.addEventListener("focusin", focusExpand, true);
-  RAIL.addEventListener("focusout", (e) => { if (!STATE.pin && !RAIL.contains(e.relatedTarget)) collapse(); }, true);
+  /* pointer on entire rail: hover expands as overlay when unpinned */
+  RAIL.addEventListener("mouseenter", () => { isHovered = true; updateSidebar(); });
+  RAIL.addEventListener("mouseleave", () => { isHovered = false; updateSidebar(); });
 
-  /* pin toggle: pinned stays expanded until unpin; unpin collapses unless hovering */
+  /* pin toggle: shifts canvas right when pinned; unpin restores canvas while keeping overlay open if mouse is over */
   PIN_BTN.addEventListener("click", (e) => {
     e.stopPropagation();
-    const next = !STATE.pin;
-    STATE.pin = next;
-    setExpanded(next, true);
-    localStorage.setItem("edgeos:sidebar:pinned", String(next));
-    PIN_BTN.setAttribute("aria-expanded", String(next));
-    if (!next) RAIL.classList.remove("rail-hover");
+    STATE.pin = !STATE.pin;
+    localStorage.setItem("edgeos:sidebar:pinned", String(STATE.pin));
+    updateSidebar();
   });
 
   const saved = localStorage.getItem("edgeos:sidebar:pinned");
-  if (saved === "true") { STATE.pin = true; setExpanded(true, true); PIN_BTN.setAttribute("aria-expanded", "true"); }
-
-  window.addEventListener("blur", () => { if (!STATE.pin) collapse(); });
-  document.addEventListener("visibilitychange", () => { if (document.hidden && !STATE.pin) collapse(); });
-  window.addEventListener("pageshow", () => { STATE.expanded = false; RAIL.classList.remove("rail-expanded"); });
+  if (saved === "true") {
+    STATE.pin = true;
+  }
+  updateSidebar();
 
   /* mobile drawer */
   function openDrawer() {
@@ -120,6 +115,10 @@
       document.documentElement.style.removeProperty("--border");
       document.documentElement.style.removeProperty("--rule");
     }
+    if (STATE.strategies && STATE.strategies.length > 0) {
+      if (STATE.active === "overview") renderEquityCurve();
+      if (STATE.detail) renderStrategyCurve(STATE.detail);
+    }
   }
   BTN_THEME.addEventListener("click", (e) => {
     e.stopPropagation();
@@ -150,15 +149,32 @@
   }
   function clsSign(v) { return money(v) >= 0 ? "pos" : "neg"; }
 
+  function fmtDate(isoStr) {
+    if (!isoStr) return "—";
+    try {
+      const d = new Date(isoStr);
+      const months = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+      const day = String(d.getUTCDate()).padStart(2, "0");
+      const mon = months[d.getUTCMonth()];
+      const yr = d.getUTCFullYear();
+      const hrs = String(d.getUTCHours()).padStart(2, "0");
+      const mins = String(d.getUTCMinutes()).padStart(2, "0");
+      return day + " " + mon + " " + yr + " · " + hrs + ":" + mins + " UTC";
+    } catch (e) {
+      return isoStr.replace("T", " ").replace("Z", " UTC");
+    }
+  }
+
   async function load() {
     try {
       const res = await fetch("data/strategies.json", { cache: "no-store" });
       const payload = await res.json();
       STATE.strategies = payload.strategies || [];
       STATE.platforms = payload.platforms || {};
-      $("#freshness-time").textContent = payload.generated_utc.replace("T", " ").replace("Z", " UTC");
+      const formattedUtc = fmtDate(payload.generated_utc);
+      $("#freshness-time").textContent = formattedUtc;
       $("#src-strategy-count").textContent = (payload.strategies || []).length;
-      $("#src-last-build").textContent = payload.generated_utc.replace("T", " ").replace("Z", " UTC");
+      $("#src-last-build").textContent = formattedUtc;
       buildTabs();
       setSection(location.hash.replace("#", "") || "overview");
       updateRangeLabel();
@@ -227,12 +243,12 @@
     });
     const dates = Object.keys(byDate).sort();
     let range = dates;
-    const nowMs = Date.now();
-    if (STATE.timeRange === "1y") range = dates.filter((d) => new Date(d).getTime() > nowMs - 365 * 86400000);
-    else if (STATE.timeRange === "1q") range = dates.filter((d) => new Date(d).getTime() > nowMs - 90 * 86400000);
-    else if (STATE.timeRange === "1m") range = dates.filter((d) => new Date(d).getTime() > nowMs - 30 * 86400000);
-    else if (STATE.timeRange === "1w") range = dates.filter((d) => new Date(d).getTime() > nowMs - 7 * 86400000);
-    else if (STATE.timeRange === "1d") range = dates.filter((d) => new Date(d).getTime() > nowMs - 86400000);
+    const maxDateMs = dates.length ? new Date(dates[dates.length - 1]).getTime() : Date.now();
+    if (STATE.timeRange === "1y") range = dates.filter((d) => new Date(d).getTime() > maxDateMs - 365 * 86400000);
+    else if (STATE.timeRange === "1q") range = dates.filter((d) => new Date(d).getTime() > maxDateMs - 90 * 86400000);
+    else if (STATE.timeRange === "1m") range = dates.filter((d) => new Date(d).getTime() > maxDateMs - 30 * 86400000);
+    else if (STATE.timeRange === "1w") range = dates.filter((d) => new Date(d).getTime() > maxDateMs - 7 * 86400000);
+    else if (STATE.timeRange === "1d") range = dates.filter((d) => new Date(d).getTime() > maxDateMs - 86400000);
     let running = 0;
     return range.map((d) => { running += byDate[d] || 0; return { d, v: running }; });
   }
@@ -243,7 +259,7 @@
     renderEquityCurve();
     renderMonitorTable();
     renderAlerts();
-    attachChartObserver($("#eq-canvas"), renderEquityCurve);
+    attachChartObserver($("#eq-canvas"), () => renderEquityCurve());
   }
 
   function renderKpis() {
@@ -253,100 +269,203 @@
     const net = all.reduce((s, x) => s + money(x.total_net_pnl_usd), 0);
     const dd = Math.max(...all.map((x) => money(x.max_drawdown_usd)));
     const trades = all.reduce((s, x) => s + money(x.trades), 0);
-    const series = equityCurve();
-    const last30Net = series.length ? money(series[series.length - 1].v) : 0;
+    const dates = Object.keys(equityCurveByDate()).sort();
+    const maxDateMs = dates.length ? new Date(dates[dates[dates.length - 1]]).getTime() : 0;
+    const cutoff = maxDateMs - 30 * 86400000;
+    const last30Net = dates.reduce((s, d) => {
+      const pts = [];
+      STATE.strategies.forEach((x) => {
+        let prev = 0;
+        (x.curve || []).forEach((pt) => {
+          if (pt.d === d) pts.push(money(pt.v) - prev);
+          prev = money(pt.v);
+        });
+      });
+      return s + pts.reduce((a, v) => a + v, 0);
+    }, 0);
     const winDays = all.reduce((s, x) => s + money(x.positive_days_share), 0) / (all.length || 1);
 
+    const last30Range = dates.filter((d) => new Date(d).getTime() > cutoff);
+    const last30DaysAgo = last30Range.length ? last30Range[0] : dates.length ? dates[0] : "—";
+    const last30DaysTo = last30Range.length ? last30Range[last30Range.length - 1] : dates.length ? dates[dates.length - 1] : "—";
+
+    const iconPnl = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12l2-2m0 0l7-7 7 7M3 12v12"/></svg>';
+    const iconCal = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>';
+    const iconCheck = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 12c0-4.97-4.03-9-9-9s-9 4.03-9 9 4.03 9 9 9 9-4.03 9-9zm0 16c-3.87 0-7-3.13-7-7s3.13-7 7-7 7 3.13 7 7-3.13 7-7 7z"/><path d="M9 12l2 2 4-4"/></svg>';
+    const iconDd = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12l-2 2m0 0l7-7 7 7M21 12v12"/></svg>';
+
     const kpis = [
-      { label: "TOTAL P&L", value: fmtUsd(net), sub: "all strategies, backtest sizing", icon: "💰", cls: clsSign(net) },
-      { label: "LAST 30 DAYS", value: fmtUsd(last30Net), sub: "daily P&L summed, backtest sizing", cls: clsSign(last30Net), icon: "📈" },
-      { label: "WINNING DAYS", value: winDays.toFixed(1) + "%", sub: "avg across " + all.length + " strategies", icon: "✓" },
-      { label: "MAX DRAWDOWN", value: fmtUsd(dd, false), sub: "largest single drawdown", cls: "neg", icon: "📉" },
+      { label: "TOTAL P&L", value: fmtUsd(net), sub: "raw sum of all strategy backtest P&L (not normalized)", icon: iconPnl, cls: clsSign(net) },
+      { label: "LAST 30 DAYS", value: fmtUsd(last30Net), sub: "most recent 30 days in dataset · " + last30DaysAgo + " → " + last30DaysTo, cls: clsSign(last30Net), icon: iconCal },
+      { label: "WINNING DAYS", value: winDays.toFixed(1) + "%", sub: "avg positive-day share across " + all.length + " strategies", icon: iconCheck },
+      { label: "MAX DRAWDOWN", value: fmtUsd(dd, false), sub: "largest single strategy drawdown", cls: "neg", icon: iconDd },
     ];
     kpis.forEach((k) => {
       const el = document.createElement("div");
       el.className = "kpi-cell account-card";
       el.innerHTML =
-        '<div class="kpi-header"><span class="kpi-icon">' + esc(k.icon) + '</span><div class="kpi-label">' + esc(k.label) + "</div></div>" +
+        '<div class="kpi-header"><span class="kpi-icon">' + k.icon + '</span><div class="kpi-label">' + esc(k.label) + "</div></div>" +
         '<div class="kpi-value ' + (k.cls || "") + '">' + esc(k.value) + "</div>" +
         '<div class="kpi-sub">' + esc(k.sub) + "</div>";
       box.appendChild(el);
     });
   }
 
-  function renderEquityCurve() {
+  /* Equity curve by date with per-date raw changes (independent of chart range) */
+  function equityCurveByDate() {
+    const byDate = {};
+    STATE.strategies.forEach((x) => {
+      let prev = 0;
+      (x.curve || []).forEach((pt) => {
+        const v = money(pt.v);
+        const change = v - prev;
+        prev = v;
+        byDate[pt.d] = (byDate[pt.d] || 0) + change;
+      });
+    });
+    return byDate;
+  }
+
+  let eqTooltipEl = null;
+
+  function renderEquityCurve(hoverPt = null) {
     const canvas = $("#eq-canvas");
     if (!canvas) return;
     const ctx = canvas.getContext("2d");
     const dpr = window.devicePixelRatio || 1;
     const wrap = canvas.parentElement;
     const w = wrap.clientWidth || 700;
-    const h = wrap.clientHeight || 220;
+    const h = wrap.clientHeight || 260;
     canvas.width = w * dpr;
     canvas.height = h * dpr;
     ctx.scale(dpr, dpr);
     canvas.style.width = w + "px";
     canvas.style.height = h + "px";
 
+    const isLight = document.documentElement.getAttribute("data-theme") === "light";
+
     const series = equityCurve();
-    if (series.length === 0) return;
+    if (series.length === 0) {
+      ctx.clearRect(0, 0, w, h);
+      ctx.fillStyle = isLight ? "#6b6b70" : "#7a7c82";
+      ctx.font = "12px IBM Plex Mono, monospace";
+      ctx.textAlign = "center";
+      ctx.fillText("No data for selected time range", w / 2, h / 2);
+      return;
+    }
+
     const vals = series.map((x) => money(x.v));
     const minV = Math.min(0, ...vals);
     const maxV = Math.max(0, ...vals);
     const range = maxV - minV || 1;
-    const pad = range * 0.2;
+    const pad = range * 0.15;
     const top = maxV + pad;
     const bot = minV - pad;
-    const zeroY = h - 20 - ((0 - bot) / (top - bot)) * (h - 40);
 
-    const leftPad = 60;
-    const rightPad = 20;
+    const leftPad = 74;
+    const rightPad = 24;
     const topPad = 20;
-    const bottomPad = 40;
-    const plotW = w - leftPad - rightPad;
-    const plotH = h - topPad - bottomPad;
-
-    const getCssVar = (name) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
-    const borderColor = getCssVar("--border").startsWith("#") ? getCssVar("--border") : "#2a292e";
-    const warningColor = getCssVar("--warning").startsWith("#") ? getCssVar("--warning") : "#c49038";
+    const bottomPad = 32;
+    const plotW = Math.max(10, w - leftPad - rightPad);
+    const plotH = Math.max(10, h - topPad - bottomPad);
 
     const x = (i) => leftPad + (i / (series.length - 1 || 1)) * plotW;
-    const y = (v) => h - bottomPad - ((v - bot) / (top - bot)) * plotH;
+    const y = (v) => topPad + (1 - (v - bot) / (top - bot)) * plotH;
 
+    // Clear canvas
     ctx.clearRect(0, 0, w, h);
 
-    const ddVals = series.map((pt, i) => {
-      const peak = Math.max(...vals.slice(0, i + 1));
-      return peak - vals[i];
+    const gridColor = isLight ? "rgba(0, 0, 0, 0.06)" : "rgba(255, 255, 255, 0.06)";
+    const zeroLineColor = isLight ? "rgba(0, 0, 0, 0.22)" : "rgba(255, 255, 255, 0.2)";
+    const textColor = isLight ? "#6b6b70" : "#808288";
+
+    ctx.lineWidth = 1;
+    ctx.font = "10px IBM Plex Mono, monospace";
+
+    // Horizontal grid lines and Y-axis labels
+    const yTicks = [0, 0.25, 0.5, 0.75, 1];
+    yTicks.forEach((f) => {
+      const v = bot + (top - bot) * f;
+      const yy = Math.round(y(v)) + 0.5;
+      ctx.strokeStyle = gridColor;
+      ctx.beginPath();
+      ctx.moveTo(leftPad, yy);
+      ctx.lineTo(w - rightPad, yy);
+      ctx.stroke();
+
+      ctx.fillStyle = textColor;
+      ctx.textAlign = "right";
+      ctx.textBaseline = "middle";
+      ctx.fillText(fmtUsd(v, false), leftPad - 8, yy);
     });
-    const maxDD = Math.max(...ddVals);
+
+    // Zero baseline
+    if (0 >= bot && 0 <= top) {
+      const zy = Math.round(y(0)) + 0.5;
+      ctx.strokeStyle = zeroLineColor;
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.moveTo(leftPad, zy);
+      ctx.lineTo(w - rightPad, zy);
+      ctx.stroke();
+    }
+
+    // Vertical grid lines and X-axis date labels
+    const xTickCount = Math.min(series.length, Math.max(3, Math.floor(plotW / 95)));
+    for (let i = 0; i < xTickCount; i++) {
+      const idx = Math.round(i * (series.length - 1) / (xTickCount - 1 || 1));
+      const xx = Math.round(x(idx)) + 0.5;
+      ctx.strokeStyle = gridColor;
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(xx, topPad);
+      ctx.lineTo(xx, topPad + plotH);
+      ctx.stroke();
+
+      ctx.fillStyle = textColor;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "top";
+      ctx.fillText(series[idx].d, xx, topPad + plotH + 8);
+    }
+
+    // Drawdown shading below rolling peak
+    ctx.save();
     ctx.beginPath();
     ctx.moveTo(x(0), y(vals[0]));
-    series.forEach((pt, i) => {
-      const peak = Math.max(...vals.slice(0, i + 1));
-      const drawdown = peak - vals[i];
-      const ddY = y(peak) + (drawdown / maxDD) * (y(peak) - y(peak - maxDD || bot)) * 0.3;
-      ctx.lineTo(x(i), ddY);
-    });
-    ctx.lineTo(x(series.length - 1), y(vals[vals.length - 1]));
-    ctx.lineTo(x(0), y(vals[0]));
-    ctx.fillStyle = "rgba(209, 77, 92, 0.06)";
+    series.forEach((pt, i) => ctx.lineTo(x(i), y(vals[i])));
+    for (let i = series.length - 1; i >= 0; i--) {
+      let curPeak = -Infinity;
+      for (let j = 0; j <= i; j++) if (vals[j] > curPeak) curPeak = vals[j];
+      ctx.lineTo(x(i), y(curPeak));
+    }
+    ctx.closePath();
+    ctx.fillStyle = isLight ? "rgba(209, 77, 92, 0.08)" : "rgba(209, 77, 92, 0.12)";
+    ctx.fill();
+    ctx.restore();
+
+    // Equity curve area gradient
+    const grad = ctx.createLinearGradient(0, topPad, 0, topPad + plotH);
+    grad.addColorStop(0, isLight ? "rgba(59, 130, 246, 0.2)" : "rgba(59, 130, 246, 0.25)");
+    grad.addColorStop(1, isLight ? "rgba(59, 130, 246, 0.01)" : "rgba(59, 130, 246, 0.0)");
+    ctx.beginPath();
+    ctx.moveTo(x(0), y(vals[0]));
+    series.forEach((pt, i) => ctx.lineTo(x(i), y(vals[i])));
+    ctx.lineTo(x(series.length - 1), topPad + plotH);
+    ctx.lineTo(x(0), topPad + plotH);
+    ctx.closePath();
+    ctx.fillStyle = grad;
     ctx.fill();
 
-    ctx.strokeStyle = borderColor; ctx.lineWidth = 1;
-    [0.25, 0.5, 0.75].forEach((f) => {
-      const v = bot + (top - bot) * f;
-      const yy = h - bottomPad - ((v - bot) / (top - bot)) * plotH;
-      ctx.beginPath(); ctx.moveTo(leftPad, yy); ctx.lineTo(w - rightPad, yy); ctx.stroke();
-    });
-    ctx.beginPath(); ctx.moveTo(leftPad, zeroY); ctx.lineTo(w - rightPad, zeroY);
-    ctx.strokeStyle = "#444444"; ctx.lineWidth = 1; ctx.stroke();
-
+    // Main equity curve line
     ctx.beginPath();
-    ctx.moveTo(x(0), y(series[0].v));
-    series.forEach((pt, i) => ctx.lineTo(x(i), y(pt.v)));
-    ctx.strokeStyle = "#4a8ad6"; ctx.lineWidth = 2; ctx.stroke();
+    ctx.moveTo(x(0), y(vals[0]));
+    series.forEach((pt, i) => ctx.lineTo(x(i), y(vals[i])));
+    ctx.strokeStyle = "#3b82f6";
+    ctx.lineWidth = 2;
+    ctx.lineJoin = "round";
+    ctx.stroke();
 
+    // 5-period Moving Average
     if (series.length >= 5) {
       const ma = series.map((_, i) => {
         const start = Math.max(0, i - 4);
@@ -356,60 +475,113 @@
       ctx.beginPath();
       ctx.moveTo(x(0), y(ma[0]));
       ma.forEach((v, i) => ctx.lineTo(x(i), y(v)));
-      ctx.strokeStyle = warningColor; ctx.lineWidth = 1; ctx.setLineDash([4, 4]); ctx.stroke(); ctx.setLineDash([]);
+      ctx.strokeStyle = isLight ? "#d97706" : "#eab308";
+      ctx.lineWidth = 1.2;
+      ctx.setLineDash([4, 4]);
+      ctx.stroke();
+      ctx.setLineDash([]);
     }
 
-    let peakVal = -Infinity;
+    // Peak markers
+    let curMax = -Infinity;
     series.forEach((pt, i) => {
-      if (vals[i] > peakVal) {
-        peakVal = vals[i];
+      if (vals[i] > curMax) {
+        curMax = vals[i];
         ctx.fillStyle = "#c49038";
-        ctx.beginPath(); ctx.arc(x(i), y(peakVal), 3, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath();
+        ctx.arc(x(i), y(curMax), 3, 0, Math.PI * 2);
+        ctx.fill();
       }
     });
 
-    ctx.fillStyle = "#7a7c82"; ctx.font = "10px IBM Plex Mono, monospace"; ctx.textAlign = "left";
-    ctx.fillText(fmtUsd(top, false), 4, topPad + 10);
-    ctx.fillText(fmtUsd(bot, false), 4, h - bottomPad + 4);
-    ctx.textAlign = "right";
-    ctx.fillText(fmtUsd(vals[vals.length - 1], true), w - rightPad - 4, h - 8);
+    // If hover point provided, draw vertical crosshair hairline and point highlight
+    if (hoverPt && hoverPt.idx >= 0 && hoverPt.idx < series.length) {
+      const hx = Math.round(x(hoverPt.idx)) + 0.5;
+      const hy = y(vals[hoverPt.idx]);
 
-    ctx.fillStyle = "#7a7c82"; ctx.font = "10px IBM Plex Mono, monospace"; ctx.textAlign = "right";
-    ctx.fillText(fmtUsd(top, false), leftPad - 8, topPad + 10);
-    ctx.fillText(fmtUsd(bot, false), leftPad - 8, h - bottomPad + 4);
-    ctx.textAlign = "right";
-    ctx.fillText(fmtUsd(vals[vals.length - 1], true), w - rightPad - 4, h - 8);
+      // Vertical crosshair
+      ctx.strokeStyle = isLight ? "rgba(0, 0, 0, 0.4)" : "rgba(255, 255, 255, 0.45)";
+      ctx.lineWidth = 1;
+      ctx.setLineDash([3, 3]);
+      ctx.beginPath();
+      ctx.moveTo(hx, topPad);
+      ctx.lineTo(hx, topPad + plotH);
+      ctx.stroke();
+      ctx.setLineDash([]);
 
-    canvas.onmousemove = (e) => {
-      const rect = canvas.getBoundingClientRect();
-      const mx = e.clientX - rect.left;
-      const my = e.clientY - rect.top;
-      let nearestIdx = 0;
-      let minDist = Infinity;
-      series.forEach((pt, i) => {
-        const px = x(i);
-        const py = y(vals[i]);
-        const dist = Math.hypot(mx - px, my - py);
-        if (dist < minDist) { minDist = dist; nearestIdx = i; }
-      });
-      if (minDist < 20) {
-      const tooltipBorderColor = getCssVar("--border").startsWith("#") ? getCssVar("--border") : "#2a292e";
-      const pt = series[nearestIdx];
-      const v = vals[nearestIdx];
-      const dd = ddVals[nearestIdx];
-      const tooltipX = Math.min(x(nearestIdx) + 80, w - 160);
-      const tooltipY = Math.max(y(vals[nearestIdx]) - 60, topPad + 10);
-      ctx.fillStyle = "rgba(23, 19, 25, 0.95)";
-      ctx.fillRect(tooltipX, tooltipY, 150, 70);
-      ctx.strokeStyle = tooltipBorderColor;
-      ctx.strokeRect(tooltipX, tooltipY, 150, 70);
-        ctx.fillStyle = "#fff"; ctx.font = "11px IBM Plex Mono, monospace";
-        ctx.fillText(pt.d, tooltipX + 8, tooltipY + 16);
-        ctx.fillText("Equity: " + fmtUsd(v, true), tooltipX + 8, tooltipY + 32);
-        ctx.fillText("Drawdown: " + fmtUsd(dd, false), tooltipX + 8, tooltipY + 48);
+      // Highlight point circle
+      ctx.beginPath();
+      ctx.arc(hx, hy, 5, 0, Math.PI * 2);
+      ctx.fillStyle = "#3b82f6";
+      ctx.fill();
+      ctx.lineWidth = 2;
+      ctx.strokeStyle = "#ffffff";
+      ctx.stroke();
+    }
+
+    // Set up hover and tooltip listeners once per canvas
+    if (!canvas._listenersAttached) {
+      canvas._listenersAttached = true;
+      if (!eqTooltipEl) {
+        eqTooltipEl = document.createElement("div");
+        eqTooltipEl.className = "eq-tooltip";
+        eqTooltipEl.style.display = "none";
+        wrap.appendChild(eqTooltipEl);
       }
-    };
-    canvas.onmouseleave = () => { renderEquityCurve(); };
+
+      canvas.addEventListener("mousemove", (e) => {
+        const rect = canvas.getBoundingClientRect();
+        const mx = e.clientX - rect.left;
+        const curSeries = equityCurve();
+        if (curSeries.length === 0) return;
+
+        const curVals = curSeries.map((p) => money(p.v));
+        const curW = wrap.clientWidth || 700;
+        const curH = wrap.clientHeight || 260;
+        const cLeft = 74;
+        const cRight = 24;
+        const cPlotW = Math.max(10, curW - cLeft - cRight);
+
+        if (mx < cLeft - 10 || mx > curW - cRight + 10) {
+          if (eqTooltipEl) eqTooltipEl.style.display = "none";
+          renderEquityCurve(null);
+          return;
+        }
+
+        const ratio = Math.max(0, Math.min(1, (mx - cLeft) / cPlotW));
+        const idx = Math.min(curSeries.length - 1, Math.max(0, Math.round(ratio * (curSeries.length - 1))));
+        const pt = curSeries[idx];
+        const val = curVals[idx];
+
+        let peak = -Infinity;
+        for (let j = 0; j <= idx; j++) if (curVals[j] > peak) peak = curVals[j];
+        const dd = peak - val;
+
+        renderEquityCurve({ idx });
+
+        if (eqTooltipEl) {
+          eqTooltipEl.innerHTML =
+            '<div class="eq-tooltip-date">' + esc(pt.d) + '</div>' +
+            '<div class="eq-tooltip-row"><span>Equity:</span><span class="eq-tooltip-val ' + clsSign(val) + '">' + fmtUsd(val, true) + '</span></div>' +
+            '<div class="eq-tooltip-row"><span>Drawdown:</span><span class="eq-tooltip-val neg">' + fmtUsd(dd, false) + '</span></div>';
+          eqTooltipEl.style.display = "block";
+
+          const px = cLeft + (idx / (curSeries.length - 1 || 1)) * cPlotW;
+          const tipW = eqTooltipEl.offsetWidth || 160;
+          let tipX = px + 12;
+          if (tipX + tipW > curW - 12) {
+            tipX = px - tipW - 12;
+          }
+          eqTooltipEl.style.left = Math.max(8, tipX) + "px";
+          eqTooltipEl.style.top = Math.max(8, Math.min(e.clientY - rect.top - 20, curH - 70)) + "px";
+        }
+      });
+
+      canvas.addEventListener("mouseleave", () => {
+        if (eqTooltipEl) eqTooltipEl.style.display = "none";
+        renderEquityCurve(null);
+      });
+    }
   }
 
   function renderMonitorTable() {
@@ -641,9 +813,11 @@
     ctx.moveTo(x(0), y(curve[0].v));
     curve.forEach((pt, i) => ctx.lineTo(x(i), y(pt.v)));
     ctx.strokeStyle = "#4a8ad6"; ctx.lineWidth = 1.5; ctx.stroke();
-    ctx.fillStyle = "#7a7c82"; ctx.font = "11px IBM Plex Mono, monospace"; ctx.textAlign = "right";
+    ctx.fillStyle = "#7a7c82"; ctx.font = "11px IBM Plex Mono, monospace";
+    ctx.textAlign = "left";
+    ctx.fillText(curve[0].d, 20, h - 6);
+    ctx.textAlign = "right";
     ctx.fillText(fmtUsd(vals[vals.length - 1], true), w - 24, h - 6);
-    ctx.fillText(curve[0].d, w - 24, h - 6);
   }
 
   /* column sort */
@@ -692,8 +866,8 @@
 
   $("#detail-close").addEventListener("click", () => {
     STATE.detail = null;
-    setSection("library");
-    history.pushState(null, "", "#library");
+    setSection("strategy-library");
+    history.pushState(null, "", "#strategy-library");
   });
 
   const rangeLabels = { all: "All time · ", "1y": "Last year · ", "1q": "Last quarter · ", "1m": "1 month · ", "1w": "1 week · ", "1d": "1 day · " };
