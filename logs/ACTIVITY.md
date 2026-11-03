@@ -36,3 +36,15 @@
 - Never commit secrets — publish-run.bat/publish-out.txt deleted, added to .gitignore
 - Equity curve must sum daily PnL changes, not cumulative levels (flat curve fix)
 - collectFiles must skip .git/node_modules or publish fails on missing upload targets
+
+## Done
+- 2026-11-03: Navigation hierarchy fix — global nav + Strategy Library sub-tabs
+- 2026-11-03: Responsive layout at 1440/1024/768/390px; restrained color palette
+- 2026-11-03: Equity curve image placement at top of strategy detail panel
+- 2026-11-03: Restrained professional palette — graphite/charcoal, muted slate, one accent
+- 2026-11-03: Published to keen-mango-7h4k.here.now, committed da7a948
+
+## Doing
+- Settings page implementation
+- GitHub Actions data pipeline design (no permanent local service)
+- Normalized-Live + Prop-Firms integration (Milestone B+)

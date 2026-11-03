@@ -32,12 +32,6 @@
     <a class="rail-link" data-section="accounts" title="Accounts">
       <svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
     </a>
-    <div class="divider"></div>
-    <div class="foot">
-      <a class="rail-link" data-section="settings" title="Settings">
-        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1-1.51l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33h.09a1.65 1.65 0 0 0 1.51-1l.06-.06a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33h.09a1.65 1.65 0 0 0 1-1.51v-.09a2 2 0 0 1 2-2h.01"/></svg>
-      </a>
-    </div>
   </nav>
 
   <div class="canvas">
@@ -157,13 +151,14 @@
         <div><h1 id="detail-title">Strategy</h1><span id="detail-sub"></span></div>
         <div class="title-actions"><button class="btn ghost" id="detail-close">Close</button></div>
       </div>
-      <div class="grid" id="detail-grid">
+      <div class="detail-grid" id="detail-grid">
         <div class="card" style="grid-column: 1 / span 2;">
           <div class="card-head"><h3>Equity curve</h3></div>
           <div class="chart-wrap"><canvas id="detail-canvas"></canvas></div>
-          <img id="detail-chart-img" src="" alt="Strategy equity curve" style="display:none;width:100%;height:auto;border:1px solid var(--border);border-radius:6px;margin-top:12px;">
+          <img id="detail-chart-img" src="" alt="Strategy equity curve" style="display:none;width:100%;height:auto;border:1px solid var(--border);border-radius:6px;">
         </div>
-        <div class="card" style="grid-column: 3 / span 1;">
+        <div class="card">
+          <div class="card-head"><h3>Metrics</h3></div>
           <table class="tablewrap" style="width:100%;border-collapse:collapse;font-size:13px;">
             <tbody id="detail-metrics"></tbody>
           </table>
