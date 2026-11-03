@@ -135,7 +135,7 @@ td.num, th.num { text-align: right; }
 .rail-expanded .brand-word { display: flex; opacity: 1; width: auto; }
 .rail .brand-edge { color: #fff; text-transform: lowercase; }
 .rail .brand-os {
-  color: #000;
+  color: #fff;
   background: var(--accent);
   padding: 1px 6px;
   border-radius: 4px;
@@ -150,7 +150,7 @@ td.num, th.num { text-align: right; }
   height: 34px;
   border-radius: 10px;
   background: var(--accent);
-  color: #000;
+  color: #fff;
   font-weight: 800;
   font-size: 12px;
   margin: 0 auto 16px auto;
@@ -167,7 +167,6 @@ td.num, th.num { text-align: right; }
 [data-theme="light"] .rail .brand-edge { color: #1a1a1e; }
 [data-theme="light"] .rail .brand-os { color: #fff; background: var(--accent); }
 [data-theme="light"] .rail .brand-sq { background: var(--accent); color: #fff; }
-[data-theme="light"] .rail .brand-word { color: #1a1a1e; }
 [data-theme="light"] .btn-theme { color: #1a1a1e; border-color: #d0d0d3; background: #f5f5f7; }
 [data-theme="light"] .btn-theme:hover { border-color: var(--accent); color: var(--accent); }
 [data-theme="light"] .btn-theme[aria-pressed="true"] { color: #fff; background: var(--accent); }
@@ -175,24 +174,29 @@ td.num, th.num { text-align: right; }
 [data-theme="light"] .pin-toggle:hover { border-color: var(--accent); color: var(--accent); }
 [data-theme="light"] .pin-toggle[aria-expanded="true"] svg { stroke: var(--accent); }
 
-/* theme toggle */
+/* theme toggle - icon only like pin */
 .btn-theme {
   display: flex;
   align-items: center;
-  gap: 6px;
-  padding: 6px 10px;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
   color: var(--muted);
   border: 1px solid var(--border);
   border-radius: 6px;
   background: var(--surface);
-  font-size: 11px;
-  font-weight: 500;
   cursor: pointer;
   margin: 0 7px;
   flex-shrink: 0;
 }
+.btn-theme svg { width: 18px; height: 18px; }
 .btn-theme:hover { border-color: var(--accent); color: var(--accent); }
 .btn-theme[aria-pressed="true"] { color: var(--accent); background: var(--raised); }
+
+[data-theme="light"] .btn-theme { color: #1a1a1e; border-color: #d0d0d3; background: #f5f5f7; }
+[data-theme="light"] .btn-theme:hover { border-color: var(--accent); color: var(--accent); }
+[data-theme="light"] .btn-theme[aria-pressed="true"] { color: #fff; background: var(--accent); }
 
 /* pin toggle */
 .pin-toggle {
