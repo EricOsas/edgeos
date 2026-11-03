@@ -10,13 +10,47 @@
   }
   function attachChartObserver(canvas, redraw) {
     detachChartObserver(canvas);
-    const ro = new ResizeObserver(() => {
-      if (canvas.parentElement.clientWidth > 0 && canvas.parentElement.clientHeight > 0) {
-        requestAnimationFrame(redraw);
+    const ro = new ResizeObserver((entries) => {
+      for (const entry of entries) {
+        if (entry.contentRect.width > 0 && entry.contentRect.height > 0) {
+          requestAnimationFrame(redraw);
+        }
       }
     });
     ro.observe(canvas.parentElement);
     CHART_OBSERVERS.set(canvas, ro);
+  }
+
+  window.addEventListener("resize", () => {
+    requestAnimationFrame(() => {
+      if (STATE.active === "overview") renderEquityCurve();
+      if (STATE.active === "detail" && STATE.detail && !STATE.detail.chart_png) renderStrategyCurve(STATE.detail);
+    });
+  });
+  window.addEventListener("orientationchange", () => {
+    setTimeout(() => {
+      if (STATE.active === "overview") renderEquityCurve();
+      if (STATE.active === "detail" && STATE.detail && !STATE.detail.chart_png) renderStrategyCurve(STATE.detail);
+    }, 200);
+  });
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden) {
+      requestAnimationFrame(() => {
+        if (STATE.active === "overview") renderEquityCurve();
+        if (STATE.active === "detail" && STATE.detail && !STATE.detail.chart_png) renderStrategyCurve(STATE.detail);
+      });
+    }
+  });
+  const shellEl = document.querySelector(".shell");
+  if (shellEl) {
+    shellEl.addEventListener("transitionend", (e) => {
+      if (e.propertyName === "grid-template-columns") {
+        requestAnimationFrame(() => {
+          if (STATE.active === "overview") renderEquityCurve();
+          if (STATE.active === "detail" && STATE.detail && !STATE.detail.chart_png) renderStrategyCurve(STATE.detail);
+        });
+      }
+    });
   }
 
   const $ = (s, root = document) => root.querySelector(s);
@@ -357,8 +391,8 @@
     canvas.width = w * dpr;
     canvas.height = h * dpr;
     ctx.scale(dpr, dpr);
-    canvas.style.width = w + "px";
-    canvas.style.height = h + "px";
+    canvas.style.width = "100%";
+    canvas.style.height = "100%";
 
     const isLight = document.documentElement.getAttribute("data-theme") === "light";
 
@@ -810,7 +844,7 @@
     const dpr = window.devicePixelRatio || 1;
     canvas.width = w * dpr; canvas.height = h * dpr;
     ctx.scale(dpr, dpr);
-    canvas.style.width = w + "px"; canvas.style.height = h + "px";
+    canvas.style.width = "100%"; canvas.style.height = h + "px";
 
     const curve = s.curve || [];
     if (curve.length === 0) return;

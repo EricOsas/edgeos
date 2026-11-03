@@ -280,6 +280,13 @@ td.num, th.num { text-align: right; }
 .rail .foot { margin-top: auto; padding: 0 7px 24px 7px; flex-shrink: 0; }
 .rail .foot a { padding: 9px 10px; font-size: 12px; gap: 8px; }
 
+#mobile-menu {
+  display: none;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 16px;
+}
+
 /* mobile drawer */
 .mobile-drawer {
   position: fixed;
@@ -326,11 +333,6 @@ td.num, th.num { text-align: right; }
   overflow-x: hidden;
   padding: 28px 36px 48px 36px;
   min-width: 0;
-}
-/* drawer open: canvas shifts under drawer so it stays reachable behind? No: drawer overlays; canvas unchanged except scroll locked */
-.mobile-drawer.rail-drawer-open + .canvas {
-  padding-left: 0;
-  margin-left: 280px;
 }
 .canvas > * { max-width: none; margin-left: auto; margin-right: auto; width: 100%; min-width: 0; }
 
