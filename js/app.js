@@ -1,6 +1,6 @@
 /* EdgeOS — data-terminal app (dark). Real data from portfolio-research export reports. */
 (function () {
-  const STATE = { strategies: [], platforms: {}, active: "overview", sort: { key: "pnl", dir: -1 }, detail: null };
+  const STATE = { strategies: [], platforms: {}, active: "overview", sort: { key: "pnl", dir: -1 }, detail: null, libSubTab: "library" };
   const SORT_KEYS = {
     "overview": ["strategy", "trades", "pnl", "pf", "dd", "status"],
     "library": ["strategy", "platform", "instrument", "trades", "net", "pf", "sharpe", "dd", "data"],
@@ -42,11 +42,11 @@
   function buildTabs() {
     const box = $("#library-tabs");
     box.innerHTML = "";
-    ["overview", "library", "live-monitor"].forEach((id) => {
+    ["library", "live-monitor"].forEach((id) => {
       const b = document.createElement("button");
-      b.textContent = id.charAt(0).toUpperCase() + id.slice(1);
-      b.className = id === STATE.active ? "active" : "";
-      b.addEventListener("click", () => setSection(id));
+      b.textContent = id.charAt(0).toUpperCase() + id.slice(1).replace("-", " ");
+      b.className = id === STATE.libSubTab ? "active" : "";
+      b.addEventListener("click", () => { STATE.libSubTab = id; setSection("strategy-library"); });
       box.appendChild(b);
     });
   }
@@ -60,20 +60,29 @@
     });
     STATE.active = id;
     if (id === "overview") renderOverview();
-    else if (id === "library") renderLibrary();
-    else if (id === "live-monitor") renderLiveMonitor();
+    else if (id === "strategy-library") {
+      if (STATE.libSubTab === "library") renderLibrary();
+      else renderLiveMonitor();
+    }
     else if (id === "detail") renderDetail();
   }
   $$(".rail-link").forEach((a) =>
     a.addEventListener("click", (e) => {
       e.preventDefault();
-      setSection(a.dataset.section);
-      history.pushState(null, "", "#" + a.dataset.section);
+      const section = a.dataset.section;
+      setSection(section);
+      history.pushState(null, "", "#" + section);
     })
   );
   window.addEventListener("popstate", () => {
     const id = location.hash.replace("#", "") || "overview";
-    setSection(id);
+    if (id === "detail") { setSection("detail"); return; }
+    if (["library", "live-monitor"].includes(id)) {
+      STATE.libSubTab = id;
+      setSection("strategy-library");
+    } else {
+      setSection(id);
+    }
   });
 
   /* ---------- helpers ---------- */
@@ -310,6 +319,10 @@
         history.pushState(null, "", "#detail");
       });
       tbody.appendChild(tr);
+    });
+    // Update sub-tab active state
+    $$("#library-tabs button").forEach((b) => {
+      b.classList.toggle("active", b.textContent.toLowerCase() === STATE.libSubTab);
     });
   }
 

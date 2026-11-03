@@ -17,11 +17,20 @@
     <a class="rail-link active" data-section="overview" title="Overview">
       <svg viewBox="0 0 24 24"><path d="M3 12l2-2m0 0l7-7 7 7M3 12v12"/></svg>
     </a>
-    <a class="rail-link" data-section="library" title="Strategy library">
+    <a class="rail-link" data-section="strategy-library" title="Strategy Library">
       <svg viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8"/></svg>
     </a>
-    <a class="rail-link" data-section="live-monitor" title="Live monitor">
-      <svg viewBox="0 0 24 24"><path d="M22 12h-4l-3 3L9 7l3 3H2"/></svg>
+    <a class="rail-link" data-section="portfolio" title="Portfolio">
+      <svg viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5"/></svg>
+    </a>
+    <a class="rail-link" data-section="research" title="Research">
+      <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+    </a>
+    <a class="rail-link" data-section="prop-firms" title="Prop Firms">
+      <svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+    </a>
+    <a class="rail-link" data-section="accounts" title="Accounts">
+      <svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
     </a>
     <div class="divider"></div>
     <div class="foot">
@@ -99,6 +108,43 @@
         </tr></thead>
         <tbody></tbody>
       </table></div>
+    </div>
+
+    <div id="strategy-library" class="section" style="display:none">
+      <div class="title-row">
+        <div><h1>Strategy Library</h1><span class="title-sub">NT8 and MT5 deployments, export-reconciled</span></div>
+        <div class="title-actions"><div class="freshness">All strategies</div></div>
+      </div>
+      <div class="tabs" id="library-tabs"></div>
+      <div style="margin-bottom:8px;position:relative;">
+        <input id="lib-filter" type="search" placeholder="Filter strategies…" style="width:260px;padding:6px 10px;border:1px solid var(--border);border-radius:6px;background:var(--surface);color:var(--text);font:inherit;">
+      </div>
+      <div class="tablewrap"><table id="library-table">
+        <thead><tr>
+          <th>Strategy</th><th>Platform</th><th class="num">Instrument</th><th class="num">Trades</th><th class="num">Net P&L</th><th class="num">Daily PF</th><th class="num">Sharpe</th><th class="num">Max DD</th><th>Data</th>
+        </tr></thead>
+        <tbody></tbody>
+      </table></div>
+    </div>
+
+    <div id="portfolio" class="section" style="display:none">
+      <div class="title-row"><div><h1>Portfolio</h1><span class="title-sub">Portfolio-level analytics and allocation</span></div></div>
+      <div class="card"><p class="small">Portfolio analytics coming in Milestone F.</p></div>
+    </div>
+
+    <div id="research" class="section" style="display:none">
+      <div class="title-row"><div><h1>Research</h1><span class="title-sub">Strategy research and hypothesis testing</span></div></div>
+      <div class="card"><p class="small">Research tools coming in Milestone F.</p></div>
+    </div>
+
+    <div id="prop-firms" class="section" style="display:none">
+      <div class="title-row"><div><h1>Prop Firms</h1><span class="title-sub">FTMO, Tradeify and challenge tracking</span></div></div>
+      <div class="card"><p class="small">Prop firm monitoring coming in Milestone E.</p></div>
+    </div>
+
+    <div id="accounts" class="section" style="display:none">
+      <div class="title-row"><div><h1>Accounts</h1><span class="title-sub">Live account connections and monitoring</span></div></div>
+      <div class="card"><p class="small">Account management coming in Milestone C.</p></div>
     </div>
 
     <div id="settings" class="section" style="display:none">
