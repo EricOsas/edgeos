@@ -126,7 +126,7 @@ td.num, th.num { text-align: right; }
   display: none;
   align-items: center;
   gap: 2px;
-  font-size: 17px;
+  font-size: 16px;
   font-weight: 800;
   letter-spacing: -0.03em;
   white-space: nowrap;
@@ -154,6 +154,10 @@ td.num, th.num { text-align: right; }
   margin: 0 auto 16px auto;
 }
 .rail-expanded .brand-sq { display: none; }
+.rail:not(.rail-expanded) .brand-word { display: none; }
+.rail:not(.rail-expanded) .brand-sq { display: flex; }
+.rail:not(.rail-expanded) .brand-word { display: none; }
+.rail:not(.rail-expanded) .brand-sq { display: flex; }
 
 [data-theme="light"] .rail .brand-edge { color: #1a1a1e; }
 [data-theme="light"] .rail .brand-os { color: #fff; background: var(--accent); }
@@ -213,9 +217,8 @@ td.num, th.num { text-align: right; }
   white-space: nowrap;
   overflow: hidden;
 }
-.rail span {
-  flex-shrink: 0;
-}
+.rail span { flex-shrink: 0; }
+.rail:not(.rail-expanded) .rail-link span { opacity: 0; width: 0; overflow: hidden; padding-right: 0; }
 .rail svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; }
 .rail a.active {
   color: #fff;

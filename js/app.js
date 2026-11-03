@@ -641,8 +641,18 @@
 
   $("#detail-close").addEventListener("click", () => {
     STATE.detail = null;
-    setSection("library");
-    history.pushState(null, "", "#library");
+    setSection("strategy-library");
+    history.pushState(null, "", "#strategy-library");
+  });
+
+  /* time range buttons */
+  $$(".time-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      $$(".time-btn").forEach((b) => b.classList.remove("active"));
+      btn.classList.add("active");
+      STATE.timeRange = btn.dataset.range;
+      if (STATE.active === "overview") renderEquityCurve();
+    });
   });
 
   load();
