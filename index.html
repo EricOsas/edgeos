@@ -16,7 +16,9 @@
     ☰ Menu
   </button>
   <nav class="rail" aria-label="Navigation">
-    <div class="mark">EO</div>
+    <div class="brand" id="brand">
+      <span class="brand-word"><span class="brand-edge">Edge</span><span class="brand-os">OS</span></span>
+    </div>
     <a class="rail-link active" data-section="overview" aria-current="page">
       <svg viewBox="0 0 24 24"><path d="M3 12l2-2m0 0l7-7 7 7M3 12v12"/></svg>
       <span>Overview</span>
@@ -42,13 +44,16 @@
       <span>Accounts</span>
     </a>
     <div class="divider"></div>
-    <button class="pin-toggle" id="pin-toggle" aria-expanded="false" aria-controls="pin-label" tabindex="-1">
-      <svg viewBox="0 0 24 24"><line x1="18" y1="4" x2="18" y2="21"/><line x1="12" y1="4" x2="12" y2="21"/><line x1="6" y1="4" x2="6" y2="21"/></svg>
-      <span id="pin-label">Unpinned</span>
-    </button>
+    <div class="rail-foot">
+      <a class="rail-link" data-section="settings" title="Settings">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1-1.51l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33h.09a1.65 1.65 0 0 0 1.51-1l.06-.06a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33h.09a1.65 1.65 0 0 0 1-1.51v-.09a2 2 0 0 1 2-2h.01"/></svg>
+        <span>Settings</span>
+      </a>
+    </div>
   </nav>
 
-  <!-- mobile drawer -->
+  <button class="btn-ghost" id="mobile-menu" aria-label="Open navigation menu" style="display:none;">☰</button>
+
   <div id="mobile-drawer" class="mobile-drawer" role="dialog" aria-hidden="true" aria-label="Navigation">
     <button class="btn-ghost" id="mobile-drawer-close" aria-label="Close navigation">✕ Close</button>
     <nav class="rail rail-drawer">
@@ -59,6 +64,7 @@
       <a class="rail-link" data-section="research"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg><span>Research</span></a>
       <a class="rail-link" data-section="prop-firms"><svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg><span>Prop Firms</span></a>
       <a class="rail-link" data-section="accounts"><svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg><span>Accounts</span></a>
+      <a class="rail-link" data-section="settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1-1.51l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33h.09a1.65 1.65 0 0 0 1.51-1l.06-.06a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33h.09a1.65 1.65 0 0 0 1-1.51v-.09a2 2 0 0 1 2-2h.01"/></svg><span>Settings</span></a>
     </nav>
   </div>
 
@@ -72,6 +78,14 @@
         <div class="title-actions">
           <div class="freshness">Updated <span id="freshness-time">—</span></div>
           <button class="btn-refresh" id="btn-refresh">Refresh</button>
+          <div class="time-range">
+            <button class="time-btn active" data-range="all">All time</button>
+            <button class="time-btn" data-range="1y">Last year</button>
+            <button class="time-btn" data-range="1q">Last quarter</button>
+            <button class="time-btn" data-range="1m">1 month</button>
+            <button class="time-btn" data-range="1w">1 week</button>
+            <button class="time-btn" data-range="1d">1 day</button>
+          </div>
         </div>
       </div>
 
@@ -138,8 +152,32 @@
     </div>
 
     <div id="settings" class="section" style="display:none">
-      <div class="title-row"><div><h1>Settings</h1></div></div>
-      <div class="card"><p class="small">Configuration, data-source paths and import schedule.</p></div>
+      <div class="title-row"><div><h1>Settings</h1><span class="title-sub">Data source, timezone, refresh, and display</span></div></div>
+      <div class="grid">
+        <div class="card">
+          <div class="card-head"><h3>Data source</h3></div>
+          <p class="small">Source: EricOsas/Portfolio-Research (NT8 + MT5 export reports)</p>
+          <p class="small">Strategy count: <span id="src-strategy-count">—</span></p>
+          <p class="small">Last build: <span id="src-last-build">—</span></p>
+        </div>
+        <div class="card">
+          <div class="card-head"><h3>Timezone &amp; reporting</h3></div>
+          <p class="small">Timezone: export-local (no conversion applied)</p>
+          <p class="small">Trading-day cutoff: end-of-day per export</p>
+          <p class="small small muted-label">No open-position or unrealized P&L shown</p>
+        </div>
+        <div class="card">
+          <div class="card-head"><h3>Refresh</h3></div>
+          <p class="small">Data rebuilt via build_data.py on export change</p>
+          <button class="btn-ghost" id="btn-refresh-data">Rebuild data</button>
+        </div>
+        <div class="card">
+          <div class="card-head"><h3>Display</h3></div>
+          <p class="small">Theme: dark / light (toggle in sidebar)</p>
+          <p class="small">Currency: USD</p>
+          <p class="small">Figures: export sizing, not risk-normalized</p>
+        </div>
+      </div>
     </div>
 
     <div id="detail" class="section" style="display:none">

@@ -1,6 +1,6 @@
 /* EdgeOS — data-terminal app (dark). Real data from portfolio-research export reports. */
 (function () {
-  const STATE = { strategies: [], platforms: {}, active: "overview", sort: { key: "pnl", dir: -1 }, detail: null, libSubTab: "library", pin: false, expanded: false };
+  const STATE = { strategies: [], platforms: {}, active: "overview", sort: { key: "pnl", dir: -1 }, detail: null, libSubTab: "library", pin: false, expanded: false, timeRange: "all" };
 
   /* chart resize management — per-container ResizeObserver */
   const CHART_OBSERVERS = new WeakMap();
@@ -24,9 +24,10 @@
 
   const RAIL = $(".rail");
   const PIN_BTN = $("#pin-toggle");
-  const PIN_LABEL = $("#pin-label");
   const DRAWER = $("#mobile-drawer");
   const DRAWER_CLOSE = $("#mobile-drawer-close");
+  const MOBILE_MENU = $("#mobile-menu");
+  const BTN_THEME = $("#btn-theme");
 
   /* sidebar expand/collapse */
   function setExpanded(v, persist = false) {
@@ -37,28 +38,37 @@
   function collapse() { setExpanded(false); }
   function focusExpand() { if (!STATE.pin) setExpanded(true); }
 
-  RAIL.addEventListener("pointerenter", () => { if (!STATE.pin) setExpanded(true); });
-  RAIL.addEventListener("pointerleave", () => { if (!STATE.pin) collapse(); });
+  /* pointer on entire rail as one region — unpinned hover is overlay (no page shift); pinned expands in-flow */
+  RAIL.addEventListener("pointerenter", () => {
+    if (!STATE.pin && !STATE.expanded) RAIL.classList.add("rail-hover");
+  });
+  RAIL.addEventListener("pointerleave", () => {
+    if (!STATE.pin) { RAIL.classList.remove("rail-hover"); collapse(); }
+  });
   RAIL.addEventListener("focusin", focusExpand, true);
   RAIL.addEventListener("focusout", (e) => { if (!STATE.pin && !RAIL.contains(e.relatedTarget)) collapse(); }, true);
 
+  /* pin toggle: unpin clicks collapse unless pointer is still over rail */
   PIN_BTN.addEventListener("click", (e) => {
     e.stopPropagation();
     const next = !STATE.pin;
-    setExpanded(next, true);
+    if (!next && !RAIL.matches(":hover")) {
+      /* unpinning and NOT hovering -> collapse immediately */
+      setExpanded(false, true);
+    } else {
+      setExpanded(next, true);
+    }
     PIN_BTN.setAttribute("aria-expanded", String(next));
-    PIN_LABEL.textContent = next ? "Pinned" : "Unpinned";
   });
 
   const saved = localStorage.getItem("edgeos:sidebar:pinned");
-  if (saved === "true") { STATE.pin = true; setExpanded(true, true); PIN_BTN.setAttribute("aria-expanded", "true"); PIN_LABEL.textContent = "Pinned"; }
+  if (saved === "true") { STATE.pin = true; setExpanded(true, true); PIN_BTN.setAttribute("aria-expanded", "true"); }
 
   window.addEventListener("blur", () => { if (!STATE.pin) collapse(); });
   document.addEventListener("visibilitychange", () => { if (document.hidden && !STATE.pin) collapse(); });
   window.addEventListener("pageshow", () => { STATE.expanded = false; RAIL.classList.remove("rail-expanded"); });
 
   /* mobile drawer */
-  const MOBILE_MENU = $("#mobile-menu");
   function openDrawer() {
     DRAWER.setAttribute("aria-hidden", "false");
     DRAWER.classList.add("rail-drawer-open");
@@ -80,6 +90,44 @@
     if (e.key === "Escape" && DRAWER.getAttribute("aria-hidden") === "false") closeDrawer();
   });
   $$(".mobile-drawer .rail-link").forEach((a) => { a.addEventListener("click", closeDrawer); });
+
+  /* theme toggle */
+  const THEME_KEY = "edgeos:theme";
+  const THEMES = ["dark", "light"];
+  let themeIdx = 0;
+  const savedTheme = localStorage.getItem(THEME_KEY);
+  if (savedTheme === "light") themeIdx = 1;
+  applyTheme();
+
+  function applyTheme() {
+    const t = THEMES[themeIdx];
+    document.documentElement.setAttribute("data-theme", t);
+    BTN_THEME.textContent = t.charAt(0).toUpperCase() + t.slice(1);
+    BTN_THEME.setAttribute("aria-pressed", t === "light");
+    if (t === "light") {
+      document.documentElement.style.setProperty("--ground", "#f5f5f7");
+      document.documentElement.style.setProperty("--surface", "#ffffff");
+      document.documentElement.style.setProperty("--raised", "#f0f0f2");
+      document.documentElement.style.setProperty("--text", "#1a1a1e");
+      document.documentElement.style.setProperty("--muted", "#6b6b70");
+      document.documentElement.style.setProperty("--border", "#d9d9db");
+      document.documentElement.style.setProperty("--rule", "#e5e5e7");
+    } else {
+      document.documentElement.style.removeProperty("--ground");
+      document.documentElement.style.removeProperty("--surface");
+      document.documentElement.style.removeProperty("--raised");
+      document.documentElement.style.removeProperty("--text");
+      document.documentElement.style.removeProperty("--muted");
+      document.documentElement.style.removeProperty("--border");
+      document.documentElement.style.removeProperty("--rule");
+    }
+  }
+  BTN_THEME.addEventListener("click", (e) => {
+    e.stopPropagation();
+    themeIdx = (themeIdx + 1) % THEMES.length;
+    localStorage.setItem(THEME_KEY, THEMES[themeIdx]);
+    applyTheme();
+  });
 
   /* helpers */
   const SORT_KEYS = {
@@ -110,6 +158,8 @@
       STATE.strategies = payload.strategies || [];
       STATE.platforms = payload.platforms || {};
       $("#freshness-time").textContent = payload.generated_utc.replace("T", " ").replace("Z", " UTC");
+      $("#src-strategy-count").textContent = (payload.strategies || []).length;
+      $("#src-last-build").textContent = payload.generated_utc.replace("T", " ").replace("Z", " UTC");
       buildTabs();
       setSection(location.hash.replace("#", "") || "overview");
     } catch (err) {
@@ -176,9 +226,15 @@
       });
     });
     const dates = Object.keys(byDate).sort();
-    const last30 = dates.slice(Math.max(0, dates.length - 30));
+    let range = dates;
+    const nowMs = Date.now();
+    if (STATE.timeRange === "1y") range = dates.filter((d) => new Date(d).getTime() > nowMs - 365 * 86400000);
+    else if (STATE.timeRange === "1q") range = dates.filter((d) => new Date(d).getTime() > nowMs - 90 * 86400000);
+    else if (STATE.timeRange === "1m") range = dates.filter((d) => new Date(d).getTime() > nowMs - 30 * 86400000);
+    else if (STATE.timeRange === "1w") range = dates.filter((d) => new Date(d).getTime() > nowMs - 7 * 86400000);
+    else if (STATE.timeRange === "1d") range = dates.filter((d) => new Date(d).getTime() > nowMs - 86400000);
     let running = 0;
-    return last30.map((d) => { running += byDate[d] || 0; return { d, v: running }; });
+    return range.map((d) => { running += byDate[d] || 0; return { d, v: running }; });
   }
 
   /* overview */
@@ -590,4 +646,13 @@
   });
 
   load();
+  /* time range buttons */
+  $$(".time-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      $$(".time-btn").forEach((b) => b.classList.remove("active"));
+      btn.classList.add("active");
+      STATE.timeRange = btn.dataset.range;
+      if (STATE.active === "overview") renderEquityCurve();
+    });
+  });
 })();

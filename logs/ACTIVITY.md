@@ -38,11 +38,11 @@
 - collectFiles must skip .git/node_modules or publish fails on missing upload targets
 
 ## Done
-- 2026-11-03: Navigation hierarchy fix — global nav + Strategy Library sub-tabs
-- 2026-11-03: Responsive layout at 1440/1024/768/390px; restrained color palette
-- 2026-11-03: Equity curve image placement at top of strategy detail panel
-- 2026-11-03: Restrained professional palette — graphite/charcoal, muted slate, one accent
-- 2026-11-03: Published to keen-mango-7h4k.here.now, committed da7a948
+- 2026-11-03: Navigation hierarchy fix — global nav + Strategy Library sub-tabs (commits da7a948, 2c158aa, 75371f4)
+- 2026-11-03: Responsive layout at 1440/1024/768/390px; restrained color palette; sidebar hover-expand + pin + mobile drawer
+- 2026-11-03: Chart resize lifecycle — ResizeObserver per container + requestAnimationFrame coalescing; charts redraw on section change, sidebar toggle, visibility change
+- 2026-11-03: Metric label corrections — TOTAL P&L (was TOTAL CAPITAL), LAST 30 DAYS (was TODAY'S P&L), Live Monitor status pills "Historical"/"Review" (was Active/Paper), buffers marked simulated
+- 2026-11-03: Published to keen-mango-7h4k.here.now, commits 38d3adc + c80aaf9 pushed to EricOsas/edgeos main
 
 ## Doing
 - Settings page implementation
