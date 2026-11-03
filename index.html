@@ -88,13 +88,14 @@
 
     <div id="live-monitor" class="section" style="display:none">
       <div class="title-row">
-        <div><h1>Live Monitor</h1><span class="title-sub">Deployment health — read only</span></div>
+        <div><h1>Live Monitor</h1><span class="title-sub">Account monitoring — read only</span></div>
         <div class="title-actions"><div class="freshness">Last import today</div></div>
       </div>
       <div class="note-empty"><p class="small">Read-only: EdgeOS does not place, modify or close trades.</p></div>
+      <div id="live-summary" class="kpi-strip" style="grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 24px;"></div>
       <div class="tablewrap"><table id="live-table">
         <thead><tr>
-          <th>Deployment</th><th>Platform</th><th class="num">Live P&L / day</th><th class="num">Closed trades</th><th class="num">Max DD</th><th>Last import</th><th>Status</th>
+          <th>Account</th><th class="num">Balance / Daily P&L</th><th class="num">Daily Loss / Buffer</th><th class="num">Max Loss / Buffer</th><th class="num">Win Days</th><th>Status</th>
         </tr></thead>
         <tbody></tbody>
       </table></div>

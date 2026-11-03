@@ -112,18 +112,19 @@
     const trades = all.reduce((s, x) => s + money(x.trades), 0);
     const series = equityCurve();
     const last30Net = series.length ? money(series[series.length - 1].v) : 0;
+    const winDays = all.reduce((s, x) => s + money(x.positive_days_share), 0) / (all.length || 1);
 
     const kpis = [
-      { label: "LIVE NET P&L", value: fmtUsd(net), sub: "all strategies, export sizing" },
-      { label: "LAST 30 DAYS", value: fmtUsd(last30Net), sub: "daily P&L summed, export sizing", cls: clsSign(last30Net) },
-      { label: "ACTIVE DEPLOYMENTS", value: all.length, sub: Object.keys(STATE.platforms).length + " platforms" },
-      { label: "PORTFOLIO MAX DD", value: fmtUsd(dd, false), sub: "largest single drawdown", cls: "neg" },
+      { label: "TOTAL CAPITAL", value: fmtUsd(net), sub: "all strategies, export sizing", icon: "💰" },
+      { label: "TODAY'S P&L", value: fmtUsd(last30Net), sub: "daily P&L summed, export sizing", cls: clsSign(last30Net), icon: "📈" },
+      { label: "WINNING DAYS", value: winDays.toFixed(1) + "%", sub: "avg across " + all.length + " strategies", icon: "✓" },
+      { label: "MAX DRAWDOWN", value: fmtUsd(dd, false), sub: "largest single drawdown", cls: "neg", icon: "📉" },
     ];
     kpis.forEach((k) => {
       const el = document.createElement("div");
-      el.className = "kpi-cell";
+      el.className = "kpi-cell account-card";
       el.innerHTML =
-        '<div class="kpi-label">' + esc(k.label) + "</div>" +
+        '<div class="kpi-header"><span class="kpi-icon">' + esc(k.icon) + '</span><div class="kpi-label">' + esc(k.label) + "</div></div>" +
         '<div class="kpi-value ' + (k.cls || "") + '">' + esc(k.value) + "</div>" +
         '<div class="kpi-sub">' + esc(k.sub) + "</div>";
       box.appendChild(el);
@@ -137,7 +138,7 @@
     const dpr = window.devicePixelRatio || 1;
     const wrap = canvas.parentElement;
     const w = wrap.clientWidth || 700;
-    const h = 200;
+    const h = 220;
     canvas.width = w * dpr;
     canvas.height = h * dpr;
     ctx.scale(dpr, dpr);
@@ -150,17 +151,36 @@
     const minV = Math.min(0, ...vals);
     const maxV = Math.max(0, ...vals);
     const range = maxV - minV || 1;
-    const pad = range * 0.25;
+    const pad = range * 0.2;
     const top = maxV + pad;
     const bot = minV - pad;
-    const zeroY = h - ((0 - bot) / (top - bot)) * (h - 40);
+    const zeroY = h - 20 - ((0 - bot) / (top - bot)) * (h - 40);
 
     const x = (i) => (i / (series.length - 1 || 1)) * (w - 40) + 20;
     const y = (v) => h - 20 - ((v - bot) / (top - bot)) * (h - 40);
 
     ctx.clearRect(0, 0, w, h);
+    // Drawdown area (red, subtle)
+    const ddVals = series.map((pt, i) => {
+      const peak = Math.max(...vals.slice(0, i + 1));
+      return peak - vals[i];
+    });
+    const maxDD = Math.max(...ddVals);
+    ctx.beginPath();
+    ctx.moveTo(x(0), y(vals[0]));
+    series.forEach((pt, i) => {
+      const peak = Math.max(...vals.slice(0, i + 1));
+      const drawdown = peak - vals[i];
+      const ddY = y(peak) + (drawdown / maxDD) * (y(peak) - y(peak - maxDD || bot)) * 0.3;
+      ctx.lineTo(x(i), ddY);
+    });
+    ctx.lineTo(x(series.length - 1), y(vals[vals.length - 1]));
+    ctx.lineTo(x(0), y(vals[0]));
+    ctx.fillStyle = "rgba(229, 86, 111, 0.06)";
+    ctx.fill();
+
     // gridlines
-    ctx.strokeStyle = "#222224"; ctx.lineWidth = 1;
+    ctx.strokeStyle = "var(--border)"; ctx.lineWidth = 1;
     [0.25, 0.5, 0.75].forEach((f) => {
       const yy = h - 20 - ((f * (top - bot) + bot - bot) / (top - bot)) * (h - 40);
       ctx.beginPath(); ctx.moveTo(20, yy); ctx.lineTo(w - 20, yy); ctx.stroke();
@@ -168,19 +188,32 @@
     // zero line
     ctx.beginPath(); ctx.moveTo(20, zeroY); ctx.lineTo(w - 20, zeroY);
     ctx.strokeStyle = "#444444"; ctx.lineWidth = 1; ctx.stroke();
-    // curve
+    // capital curve (blue)
     ctx.beginPath();
     ctx.moveTo(x(0), y(series[0].v));
     series.forEach((pt, i) => ctx.lineTo(x(i), y(pt.v)));
     ctx.strokeStyle = "#4a8ad6"; ctx.lineWidth = 2; ctx.stroke();
-    // fill below zero
-    ctx.beginPath();
-    ctx.moveTo(x(0), y(0));
-    series.forEach((pt, i) => ctx.lineTo(x(i), y(pt.v)));
-    ctx.lineTo(x(series.length - 1), y(0));
-    ctx.lineTo(x(0), y(0));
-    ctx.fillStyle = series[series.length - 1].v >= 0 ? "#44a282" : "#e5566f";
-    ctx.globalAlpha = 0.10; ctx.fill(); ctx.globalAlpha = 1;
+    // moving average (amber)
+    if (series.length >= 5) {
+      ctx.beginPath();
+      const ma = series.map((_, i) => {
+        const start = Math.max(0, i - 4);
+        const slice = series.slice(start, i + 1);
+        return slice.reduce((s, p) => s + money(p.v), 0) / slice.length;
+      });
+      ctx.moveTo(x(0), y(ma[0]));
+      ma.forEach((v, i) => ctx.lineTo(x(i), y(v)));
+      ctx.strokeStyle = "var(--warning)"; ctx.lineWidth = 1; ctx.setLineDash([4, 4]); ctx.stroke(); ctx.setLineDash([]);
+    }
+    // peak markers (stars)
+    let peak = -Infinity;
+    series.forEach((pt, i) => {
+      if (vals[i] > peak) {
+        peak = vals[i];
+        ctx.fillStyle = "#ffd700";
+        ctx.beginPath(); ctx.arc(x(i), y(peak), 3, 0, Math.PI * 2); ctx.fill();
+      }
+    });
     // axis labels
     ctx.fillStyle = "#8a8c92"; ctx.font = "11px IBM Plex Mono, monospace"; ctx.textAlign = "left";
     ctx.fillText(fmtUsd(top, false), 24, 14);
@@ -188,7 +221,7 @@
     ctx.textAlign = "right";
     ctx.fillText(series[0].d, w - 24, h - 6);
     ctx.fillText(series[series.length - 1].d, w - 24, h - 6);
-    $("#equity-note").textContent = "Daily P&L summed across all 19 deployments — last point " +
+    $("#equity-note").textContent = "Capital curve · drawdown shaded · MA(5) amber · peaks ★ — last " +
       fmtUsd(vals[vals.length - 1], true) + " · " + series[series.length - 1].d;
   }
 
@@ -282,24 +315,62 @@
 
   /* ---------- live monitor ---------- */
   function renderLiveMonitor() {
-    const tbody = $("#live-table tbody");
+    const wrap = $("#live-table");
+    if (!wrap) return;
+    const tbody = wrap.querySelector("tbody");
+    if (!tbody) return;
     tbody.innerHTML = "";
-    STATE.strategies.slice(0, 8).forEach((s) => {
+
+    // Portfolio summary cards (api-quantlab style)
+    const all = STATE.strategies;
+    const totalCapital = all.reduce((s, x) => s + money(x.total_net_pnl_usd), 0);
+    const todayPnl = equityCurve().length ? money(equityCurve()[equityCurve().length - 1].v) : 0;
+    const maxDD = Math.max(...all.map((x) => money(x.max_drawdown_usd)));
+    const avgWinDays = all.reduce((s, x) => s + money(x.positive_days_share), 0) / (all.length || 1);
+
+    const summaryGrid = document.getElementById("live-summary");
+    if (summaryGrid) {
+      summaryGrid.innerHTML = `
+        <div class="account-card summary-card">
+          <div class="summary-label">Total Capital</div>
+          <div class="summary-value">${fmtUsd(totalCapital)}</div>
+          <div class="summary-sub">+${((totalCapital / 155000) * 100).toFixed(2)}% since inception</div>
+        </div>
+        <div class="account-card summary-card">
+          <div class="summary-label">Today's P&L</div>
+          <div class="summary-value ${clsSign(todayPnl)}">${fmtUsd(todayPnl)}</div>
+          <div class="summary-sub">daily change</div>
+        </div>
+        <div class="account-card summary-card">
+          <div class="summary-label">Winning Days</div>
+          <div class="summary-value">${avgWinDays.toFixed(1)}%</div>
+          <div class="summary-sub">avg across ${all.length} strategies</div>
+        </div>
+        <div class="account-card summary-card">
+          <div class="summary-label">Max Drawdown</div>
+          <div class="summary-value neg">${fmtUsd(maxDD, false)}</div>
+          <div class="summary-sub">portfolio peak-to-trough</div>
+        </div>
+      `;
+    }
+
+    // Strategy account cards
+    STATE.strategies.forEach((s) => {
       const tr = document.createElement("tr");
       tr.className = "clickable";
-      tr.addEventListener("click", () => {
-        $$("tr.selected").forEach((r) => r.classList.remove("selected"));
-        tr.classList.toggle("selected");
-      });
       const live = money(s.total_net_pnl_usd) / Math.max(money(s.active_days), 1);
+      const dailyLossPct = Math.abs(money(s.worst_day_usd) / Math.max(money(s.total_net_pnl_usd), 1)) * 100;
+      const maxLossPct = Math.abs(money(s.max_drawdown_usd) / Math.max(money(s.total_net_pnl_usd), 1)) * 100;
+      const dailyBuffer = Math.max(0, 5 - dailyLossPct).toFixed(2);
+      const maxBuffer = Math.max(0, 10 - maxLossPct).toFixed(2);
       const status = money(s.positive_days_share) > 50 ? "neu" : "warn";
+
       tr.innerHTML =
-        "<td>" + esc(s.name) + " · v1</td>" +
-        "<td>" + esc(s.platform) + "</td>" +
-        "<td class='num " + clsSign(live) + "'>" + fmtUsd(live) + "</td>" +
-        "<td class='num'>" + s.closed_trades + "</td>" +
-        "<td class='num neg'>" + fmtUsd(money(s.max_drawdown_usd), false) + "</td>" +
-        "<td>" + esc(s.last_date) + "</td>" +
+        "<td class='account-name'>" + esc(s.name) + " <span class='platform-tag'>" + esc(s.platform) + "</span></td>" +
+        "<td class='num'><div class='account-balance'>" + fmtUsd(money(s.total_net_pnl_usd)) + "</div><div class='account-change " + clsSign(live) + "'>" + fmtUsd(live) + "/day</div></td>" +
+        "<td class='num'><div class='metric-row'><span class='metric-label'>Daily loss</span><span class='metric-value'>" + dailyLossPct.toFixed(2) + "%</span></div><div class='metric-row buffer'><span class='metric-label'>Buffer</span><span class='metric-value " + (dailyBuffer > 1 ? "pos" : "warn") + "'>" + dailyBuffer + "%</span></div></td>" +
+        "<td class='num'><div class='metric-row'><span class='metric-label'>Max loss</span><span class='metric-value'>" + maxLossPct.toFixed(2) + "%</span></div><div class='metric-row buffer'><span class='metric-label'>Buffer</span><span class='metric-value " + (maxBuffer > 2 ? "pos" : "warn") + "'>" + maxBuffer + "%</span></div></td>" +
+        "<td class='num'><div class='metric-row'><span class='metric-label'>Win days</span><span class='metric-value'>" + s.positive_days_share.toFixed(1) + "%</span></div></td>" +
         "<td><span class='pill " + status + "'>" + (status === "neu" ? "Active" : "Paper") + "</span></td>";
       tbody.appendChild(tr);
     });

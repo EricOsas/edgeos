@@ -198,9 +198,56 @@ tr.clickable td:first-child { font-weight: 500; color: #fff; }
 .empty { text-align: center; padding: 48px 24px; color: var(--muted); }
 .empty p { font-size: 13px; }
 
-/* detail panel */
+/* KPI cells as account cards (api-quantlab inspired) */
+.kpi-strip { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; border: none; margin-bottom: 24px; }
+.kpi-cell {
+  border: none;
+  background: var(--raised);
+  border-radius: 8px;
+  padding: 20px 24px;
+  position: relative;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+.kpi-cell:hover { transform: translateY(-2px); box-shadow: var(--shadow); }
+.kpi-cell:active { transform: translateY(0); }
+.kpi-header { display: flex; align-items: baseline; gap: 8px; margin-bottom: 8px; }
+.kpi-icon { font-size: 18px; opacity: 0.7; }
+.kpi-label { font-size: 11px; font-weight: 500; color: var(--muted); letter-spacing: 0.02em; text-transform: uppercase; }
+.kpi-value { font-size: 22px; font-weight: 600; color: #fff; margin-top: 4px; }
+.kpi-sub { font-size: 11px; color: var(--muted); margin-top: 4px; }
+
+/* Capital curve chart with drawdown */
+.chart-wrap { position: relative; }
+.chart-wrap canvas { display: block; width: 100%; height: 100%; }
+
+/* Detail panel */
 #detail .chart-wrap { height: 240px; }
 #detail .grid { gap: 24px; }
+
+/* Account cards in overview */
+.account-card { border-left: 3px solid var(--accent); }
+.account-card:nth-child(2) { border-left-color: var(--positive); }
+.account-card:nth-child(3) { border-left-color: var(--warning); }
+.account-card:nth-child(4) { border-left-color: var(--negative); }
+
+/* Live monitor summary cards */
+.summary-card { border-left: none; padding: 16px 20px; }
+.summary-label { font-size: 11px; font-weight: 500; color: var(--muted); letter-spacing: 0.02em; text-transform: uppercase; margin-bottom: 6px; }
+.summary-value { font-size: 20px; font-weight: 600; color: #fff; margin-top: 2px; }
+.summary-sub { font-size: 11px; color: var(--muted); margin-top: 4px; }
+
+/* Live table account rows */
+.account-name { font-weight: 500; color: #fff; }
+.platform-tag { font-size: 10px; color: var(--muted); text-transform: uppercase; margin-left: 8px; }
+.account-balance { font-size: 14px; font-weight: 600; }
+.account-change { font-size: 11px; margin-top: 2px; }
+.metric-row { display: flex; justify-content: space-between; gap: 8px; font-size: 11px; }
+.metric-row.buffer { margin-top: 4px; padding-top: 4px; border-top: 1px solid var(--rule); }
+.metric-label { color: var(--muted); }
+.metric-value { font-variant-numeric: tabular-nums; font-family: "IBM Plex Mono", monospace; font-weight: 500; }
+.metric-value.pos { color: var(--positive); }
+.metric-value.warn { color: var(--warning); }
+.metric-value.neg { color: var(--negative); }
 
 /* phone */
 @media (max-width: 640px) {
