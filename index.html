@@ -12,27 +12,55 @@
 </head>
 <body>
 <div class="shell">
+  <button class="btn-ghost" id="mobile-menu" aria-label="Open navigation menu" style="display:none;">
+    ☰ Menu
+  </button>
   <nav class="rail" aria-label="Navigation">
     <div class="mark">EO</div>
-    <a class="rail-link active" data-section="overview" title="Overview">
+    <a class="rail-link active" data-section="overview" aria-current="page">
       <svg viewBox="0 0 24 24"><path d="M3 12l2-2m0 0l7-7 7 7M3 12v12"/></svg>
+      <span>Overview</span>
     </a>
-    <a class="rail-link" data-section="strategy-library" title="Strategy Library">
+    <a class="rail-link" data-section="strategy-library">
       <svg viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8"/></svg>
+      <span>Strategy Library</span>
     </a>
-    <a class="rail-link" data-section="portfolio" title="Portfolio">
+    <a class="rail-link" data-section="portfolio">
       <svg viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5"/></svg>
+      <span>Portfolio</span>
     </a>
-    <a class="rail-link" data-section="research" title="Research">
+    <a class="rail-link" data-section="research">
       <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+      <span>Research</span>
     </a>
-    <a class="rail-link" data-section="prop-firms" title="Prop Firms">
+    <a class="rail-link" data-section="prop-firms">
       <svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+      <span>Prop Firms</span>
     </a>
-    <a class="rail-link" data-section="accounts" title="Accounts">
+    <a class="rail-link" data-section="accounts">
       <svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+      <span>Accounts</span>
     </a>
+    <div class="divider"></div>
+    <button class="pin-toggle" id="pin-toggle" aria-expanded="false" aria-controls="pin-label" tabindex="-1">
+      <svg viewBox="0 0 24 24"><line x1="18" y1="4" x2="18" y2="21"/><line x1="12" y1="4" x2="12" y2="21"/><line x1="6" y1="4" x2="6" y2="21"/></svg>
+      <span id="pin-label">Unpinned</span>
+    </button>
   </nav>
+
+  <!-- mobile drawer -->
+  <div id="mobile-drawer" class="mobile-drawer" role="dialog" aria-hidden="true" aria-label="Navigation">
+    <button class="btn-ghost" id="mobile-drawer-close" aria-label="Close navigation">✕ Close</button>
+    <nav class="rail rail-drawer">
+      <div class="mark">EO</div>
+      <a class="rail-link" data-section="overview"><svg viewBox="0 0 24 24"><path d="M3 12l2-2m0 0l7-7 7 7M3 12v12"/></svg><span>Overview</span></a>
+      <a class="rail-link" data-section="strategy-library"><svg viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8"/></svg><span>Strategy Library</span></a>
+      <a class="rail-link" data-section="portfolio"><svg viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5"/></svg><span>Portfolio</span></a>
+      <a class="rail-link" data-section="research"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg><span>Research</span></a>
+      <a class="rail-link" data-section="prop-firms"><svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg><span>Prop Firms</span></a>
+      <a class="rail-link" data-section="accounts"><svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg><span>Accounts</span></a>
+    </nav>
+  </div>
 
   <div class="canvas">
     <div id="overview" class="section">
@@ -70,38 +98,6 @@
           <ul id="alerts"></ul>
         </div>
       </div>
-    </div>
-
-    <div id="library" class="section" style="display:none">
-      <div class="title-row">
-        <div><h1>Strategy Library</h1><span class="title-sub">NT8 and MT5 deployments, export-reconciled</span></div>
-        <div class="title-actions"><div class="freshness">All strategies</div></div>
-      </div>
-      <div class="tabs" id="library-tabs"></div>
-      <div style="margin-bottom:8px;position:relative;">
-        <input id="lib-filter" type="search" placeholder="Filter strategies…" style="width:260px;padding:6px 10px;border:1px solid var(--border);border-radius:6px;background:var(--surface);color:var(--text);font:inherit;">
-      </div>
-      <div class="tablewrap"><table id="library-table">
-        <thead><tr>
-          <th>Strategy</th><th>Platform</th><th class="num">Instrument</th><th class="num">Trades</th><th class="num">Net P&L</th><th class="num">Daily PF</th><th class="num">Sharpe</th><th class="num">Max DD</th><th>Data</th>
-        </tr></thead>
-        <tbody></tbody>
-      </table></div>
-    </div>
-
-    <div id="live-monitor" class="section" style="display:none">
-      <div class="title-row">
-        <div><h1>Live Monitor</h1><span class="title-sub">Account monitoring — read only</span></div>
-        <div class="title-actions"><div class="freshness">Last import today</div></div>
-      </div>
-      <div class="note-empty"><p class="small">Read-only: EdgeOS does not place, modify or close trades.</p></div>
-      <div id="live-summary" class="kpi-strip" style="grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 24px;"></div>
-      <div class="tablewrap"><table id="live-table">
-        <thead><tr>
-          <th>Account</th><th class="num">Balance / Daily P&L</th><th class="num">Daily Loss / Buffer</th><th class="num">Max Loss / Buffer</th><th class="num">Win Days</th><th>Status</th>
-        </tr></thead>
-        <tbody></tbody>
-      </table></div>
     </div>
 
     <div id="strategy-library" class="section" style="display:none">

@@ -1,6 +1,88 @@
 /* EdgeOS — data-terminal app (dark). Real data from portfolio-research export reports. */
 (function () {
-  const STATE = { strategies: [], platforms: {}, active: "overview", sort: { key: "pnl", dir: -1 }, detail: null, libSubTab: "library" };
+  const STATE = { strategies: [], platforms: {}, active: "overview", sort: { key: "pnl", dir: -1 }, detail: null, libSubTab: "library", pin: false, expanded: false };
+
+  const RAIL = $(".rail");
+  const PIN_BTN = $("#pin-toggle");
+  const PIN_LABEL = $("#pin-label");
+  const DRAWER = $("#mobile-drawer");
+  const DRAWER_CLOSE = $("#mobile-drawer-close");
+
+  /* ---------- sidebar expand/collapse ---------- */
+  function setExpanded(v, persist = false) {
+    STATE.expanded = v;
+    RAIL.classList.toggle("rail-expanded", v);
+    if (v) PIN_BTN.classList.add("expanded"); else PIN_BTN.classList.remove("expanded");
+    if (persist) { STATE.pin = v; localStorage.setItem("edgeos:sidebar:pinned", String(v)); PIN_BTN.setAttribute("aria-expanded", String(v)); }
+  }
+
+  function collapse() { setExpanded(false); }
+
+  function focusExpand() { if (!STATE.pin) setExpanded(true); }
+
+  /* pointer on entire rail as one region */
+  RAIL.addEventListener("pointerenter", () => { if (!STATE.pin) setExpanded(true); });
+  RAIL.addEventListener("pointerleave", () => { if (!STATE.pin) collapse(); });
+
+  /* keyboard: focus entering sidebar expands, leaves collapses */
+  RAIL.addEventListener("focusin", focusExpand, true);
+  RAIL.addEventListener("focusout", (e) => { if (!STATE.pin && !RAIL.contains(e.relatedTarget)) collapse(); }, true);
+
+  /* pin toggle */
+  PIN_BTN.addEventListener("click", (e) => {
+    e.stopPropagation();
+    const next = !STATE.pin;
+    setExpanded(next, true);
+    setExpanded(next); /* ensure visual matches */
+    PIN_BTN.setAttribute("aria-expanded", String(next));
+    PIN_LABEL.textContent = next ? "Pinned" : "Unpinned";
+  });
+
+  /* restore persisted pin (never persist hover state) */
+  const saved = localStorage.getItem("edgeos:sidebar:pinned");
+  if (saved === "true") { STATE.pin = true; setExpanded(true, true); PIN_BTN.setAttribute("aria-expanded", "true"); PIN_LABEL.textContent = "Pinned"; }
+
+  /* blur / hidden: clear temporary hover expansion, keep pin */
+  window.addEventListener("blur", () => { if (!STATE.pin) collapse(); });
+  document.addEventListener("visibilitychange", () => { if (document.hidden && !STATE.pin) collapse(); });
+  window.addEventListener("pageshow", () => { STATE.expanded = false; RAIL.classList.remove("rail-expanded"); });
+
+  /* ---------- mobile drawer ---------- */
+  const MOBILE_MENU = $("#mobile-menu");
+
+  function openDrawer() {
+    DRAWER.removeAttribute("aria-hidden");
+    DRAWER.setAttribute("aria-hidden", "false");
+    DRAWER.classList.add("rail-drawer-open");
+    document.body.style.overflow = "hidden";
+    STATE._prevFocus = document.activeElement;
+  }
+
+  function closeDrawer() {
+    DRAWER.setAttribute("aria-hidden", "true");
+    DRAWER.classList.remove("rail-drawer-open");
+    document.body.style.overflow = "";
+    if (STATE._prevFocus) { STATE._prevFocus.focus(); STATE._prevFocus = null; }
+  }
+
+  if (MOBILE_MENU) {
+    MOBILE_MENU.addEventListener("click", (e) => { e.stopPropagation(); openDrawer(); });
+  }
+  if (DRAWER_CLOSE) {
+    DRAWER_CLOSE.addEventListener("click", closeDrawer);
+  }
+  /* tap outside drawer closes */
+  document.addEventListener("click", (e) => {
+    if (DRAWER.getAttribute("aria-hidden") === "false" && !DRAWER.contains(e.target) && !MOBILE_MENU.contains(e.target)) closeDrawer();
+  });
+  /* escape closes drawer */
+  window.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && DRAWER.getAttribute("aria-hidden") === "false") closeDrawer();
+  });
+  /* drawer links: select destination closes drawer, return focus handled by click handler */
+  $$(".mobile-drawer .rail-link").forEach((a) => {
+    a.addEventListener("click", () => closeDrawer());
+  });
   const SORT_KEYS = {
     "overview": ["strategy", "trades", "pnl", "pf", "dd", "status"],
     "library": ["strategy", "platform", "instrument", "trades", "net", "pf", "sharpe", "dd", "data"],
