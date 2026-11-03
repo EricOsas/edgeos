@@ -30,36 +30,35 @@
   const BTN_THEME = $("#btn-theme");
 
   /* sidebar expand/collapse */
-  function setExpanded(v, persist = false) {
+  function setExpanded(v) {
     STATE.expanded = v;
     RAIL.classList.toggle("rail-expanded", v);
     document.querySelector(".shell").classList.toggle("rail-pinned", v && STATE.pin);
-    if (persist) { STATE.pin = v; localStorage.setItem("edgeos:sidebar:pinned", String(v)); PIN_BTN.setAttribute("aria-expanded", String(v)); }
   }
   function collapse() { setExpanded(false); }
   function focusExpand() { if (!STATE.pin) setExpanded(true); }
 
-  /* pointer on entire rail as one region — hover expands in-flow (pushes canvas right); unpin collapses unless hovering */
+  /* pointer on entire rail as one region — hover expands in-flow; unpinned hover shows labels via rail-hover class */
   RAIL.addEventListener("pointerenter", () => {
+    RAIL.classList.add("rail-hover");
     if (!STATE.pin) setExpanded(true);
   });
   RAIL.addEventListener("pointerleave", () => {
-    if (!STATE.pin) { setExpanded(false); }
+    RAIL.classList.remove("rail-hover");
+    if (!STATE.pin) collapse();
   });
   RAIL.addEventListener("focusin", focusExpand, true);
   RAIL.addEventListener("focusout", (e) => { if (!STATE.pin && !RAIL.contains(e.relatedTarget)) collapse(); }, true);
 
-  /* pin toggle: unpin clicks collapse unless pointer is still over rail */
+  /* pin toggle: pinned stays expanded until unpin; unpin collapses unless hovering */
   PIN_BTN.addEventListener("click", (e) => {
     e.stopPropagation();
     const next = !STATE.pin;
-    if (!next && !RAIL.matches(":hover")) {
-      /* unpinning and NOT hovering -> collapse immediately */
-      setExpanded(false, true);
-    } else {
-      setExpanded(next, true);
-    }
+    STATE.pin = next;
+    setExpanded(next, true);
+    localStorage.setItem("edgeos:sidebar:pinned", String(next));
     PIN_BTN.setAttribute("aria-expanded", String(next));
+    if (!next) RAIL.classList.remove("rail-hover");
   });
 
   const saved = localStorage.getItem("edgeos:sidebar:pinned");
@@ -307,13 +306,15 @@
     const plotW = w - leftPad - rightPad;
     const plotH = h - topPad - bottomPad;
 
+    const getCssVar = (name) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+    const borderColor = getCssVar("--border").startsWith("#") ? getCssVar("--border") : "#2a292e";
+    const warningColor = getCssVar("--warning").startsWith("#") ? getCssVar("--warning") : "#c49038";
+
     const x = (i) => leftPad + (i / (series.length - 1 || 1)) * plotW;
     const y = (v) => h - bottomPad - ((v - bot) / (top - bot)) * plotH;
 
-    // Clear canvas
     ctx.clearRect(0, 0, w, h);
 
-    // Drawdown area
     const ddVals = series.map((pt, i) => {
       const peak = Math.max(...vals.slice(0, i + 1));
       return peak - vals[i];
@@ -332,38 +333,20 @@
     ctx.fillStyle = "rgba(209, 77, 92, 0.06)";
     ctx.fill();
 
-    // Grid lines with labels
-    ctx.strokeStyle = "var(--border)"; ctx.lineWidth = 1;
-    ctx.font = "10px IBM Plex Mono, monospace"; ctx.fillStyle = "var(--muted)";
-
-    // Horizontal grid lines with Y labels
+    ctx.strokeStyle = borderColor; ctx.lineWidth = 1;
     [0.25, 0.5, 0.75].forEach((f) => {
       const v = bot + (top - bot) * f;
       const yy = h - bottomPad - ((v - bot) / (top - bot)) * plotH;
       ctx.beginPath(); ctx.moveTo(leftPad, yy); ctx.lineTo(w - rightPad, yy); ctx.stroke();
-      ctx.fillText(fmtUsd(v, false), 4, yy + 3);
     });
-    // Zero line
     ctx.beginPath(); ctx.moveTo(leftPad, zeroY); ctx.lineTo(w - rightPad, zeroY);
     ctx.strokeStyle = "#444444"; ctx.lineWidth = 1; ctx.stroke();
 
-    // Vertical grid lines with X labels (time)
-    const timeSteps = Math.min(series.length, 8);
-    for (let i = 0; i < timeSteps; i++) {
-      const idx = Math.floor(i * (series.length - 1) / (timeSteps - 1));
-      const xx = x(idx);
-      ctx.beginPath(); ctx.moveTo(xx, h - bottomPad); ctx.lineTo(xx, topPad); ctx.stroke();
-      ctx.textAlign = "center";
-      ctx.fillText(series[idx].d, xx, h - 6);
-    }
-
-    // Equity curve
     ctx.beginPath();
     ctx.moveTo(x(0), y(series[0].v));
     series.forEach((pt, i) => ctx.lineTo(x(i), y(pt.v)));
     ctx.strokeStyle = "#4a8ad6"; ctx.lineWidth = 2; ctx.stroke();
 
-    // MA(5)
     if (series.length >= 5) {
       const ma = series.map((_, i) => {
         const start = Math.max(0, i - 4);
@@ -373,10 +356,9 @@
       ctx.beginPath();
       ctx.moveTo(x(0), y(ma[0]));
       ma.forEach((v, i) => ctx.lineTo(x(i), y(v)));
-      ctx.strokeStyle = "var(--warning)"; ctx.lineWidth = 1; ctx.setLineDash([4, 4]); ctx.stroke(); ctx.setLineDash([]);
+      ctx.strokeStyle = warningColor; ctx.lineWidth = 1; ctx.setLineDash([4, 4]); ctx.stroke(); ctx.setLineDash([]);
     }
 
-    // Peak markers
     let peakVal = -Infinity;
     series.forEach((pt, i) => {
       if (vals[i] > peakVal) {
@@ -386,19 +368,22 @@
       }
     });
 
-    // Y axis labels
+    ctx.fillStyle = "#7a7c82"; ctx.font = "10px IBM Plex Mono, monospace"; ctx.textAlign = "left";
+    ctx.fillText(fmtUsd(top, false), 4, topPad + 10);
+    ctx.fillText(fmtUsd(bot, false), 4, h - bottomPad + 4);
+    ctx.textAlign = "right";
+    ctx.fillText(fmtUsd(vals[vals.length - 1], true), w - rightPad - 4, h - 8);
+
     ctx.fillStyle = "#7a7c82"; ctx.font = "10px IBM Plex Mono, monospace"; ctx.textAlign = "right";
     ctx.fillText(fmtUsd(top, false), leftPad - 8, topPad + 10);
     ctx.fillText(fmtUsd(bot, false), leftPad - 8, h - bottomPad + 4);
-    ctx.textAlign = "center";
+    ctx.textAlign = "right";
     ctx.fillText(fmtUsd(vals[vals.length - 1], true), w - rightPad - 4, h - 8);
 
-    // Hover tooltip
     canvas.onmousemove = (e) => {
       const rect = canvas.getBoundingClientRect();
       const mx = e.clientX - rect.left;
       const my = e.clientY - rect.top;
-      // Find nearest point
       let nearestIdx = 0;
       let minDist = Infinity;
       series.forEach((pt, i) => {
@@ -408,16 +393,16 @@
         if (dist < minDist) { minDist = dist; nearestIdx = i; }
       });
       if (minDist < 20) {
-        const pt = series[nearestIdx];
-        const v = vals[nearestIdx];
-        const dd = ddVals[nearestIdx];
-        // Draw tooltip
-        const tooltipX = Math.min(x(nearestIdx) + 80, w - 160);
-        const tooltipY = Math.max(y(vals[nearestIdx]) - 60, topPad + 10);
-        ctx.fillStyle = "rgba(23, 19, 25, 0.95)";
-        ctx.fillRect(tooltipX, tooltipY, 150, 70);
-        ctx.strokeStyle = "var(--border)";
-        ctx.strokeRect(tooltipX, tooltipY, 150, 70);
+      const tooltipBorderColor = getCssVar("--border").startsWith("#") ? getCssVar("--border") : "#2a292e";
+      const pt = series[nearestIdx];
+      const v = vals[nearestIdx];
+      const dd = ddVals[nearestIdx];
+      const tooltipX = Math.min(x(nearestIdx) + 80, w - 160);
+      const tooltipY = Math.max(y(vals[nearestIdx]) - 60, topPad + 10);
+      ctx.fillStyle = "rgba(23, 19, 25, 0.95)";
+      ctx.fillRect(tooltipX, tooltipY, 150, 70);
+      ctx.strokeStyle = tooltipBorderColor;
+      ctx.strokeRect(tooltipX, tooltipY, 150, 70);
         ctx.fillStyle = "#fff"; ctx.font = "11px IBM Plex Mono, monospace";
         ctx.fillText(pt.d, tooltipX + 8, tooltipY + 16);
         ctx.fillText("Equity: " + fmtUsd(v, true), tooltipX + 8, tooltipY + 32);
@@ -425,13 +410,6 @@
       }
     };
     canvas.onmouseleave = () => { renderEquityCurve(); };
-
-    // Axis labels
-    ctx.fillStyle = "#7a7c82"; ctx.font = "10px IBM Plex Mono, monospace"; ctx.textAlign = "left";
-    ctx.fillText(fmtUsd(top, false), 4, topPad + 10);
-    ctx.fillText(fmtUsd(bot, false), 4, h - bottomPad + 4);
-    ctx.textAlign = "center";
-    ctx.fillText(fmtUsd(vals[vals.length - 1], true), w - rightPad - 4, h - 8);
   }
 
   function renderMonitorTable() {
@@ -714,8 +692,8 @@
 
   $("#detail-close").addEventListener("click", () => {
     STATE.detail = null;
-    setSection("strategy-library");
-    history.pushState(null, "", "#strategy-library");
+    setSection("library");
+    history.pushState(null, "", "#library");
   });
 
   const rangeLabels = { all: "All time · ", "1y": "Last year · ", "1q": "Last quarter · ", "1m": "1 month · ", "1w": "1 week · ", "1d": "1 day · " };
