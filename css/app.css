@@ -128,40 +128,52 @@ td.num, th.num { text-align: right; }
   gap: 2px;
   font-size: 16px;
   font-weight: 800;
-  letter-spacing: -0.03em;
+  letter-spacing: -0.04em;
   white-space: nowrap;
+  transition: opacity 200ms ease, width 200ms ease;
 }
-.rail-expanded .brand-word { display: flex; }
-.rail .brand-edge { color: #fff; }
+.rail-expanded .brand-word { display: flex; opacity: 1; width: auto; }
+.rail .brand-edge { color: #fff; text-transform: lowercase; }
 .rail .brand-os {
   color: #000;
-  background: var(--brand-green);
+  background: var(--accent);
   padding: 1px 6px;
   border-radius: 4px;
   font-weight: 800;
+  text-transform: lowercase;
 }
 .rail .brand-sq {
   display: flex;
   justify-content: center;
   align-items: center;
-  width: 36px;
-  height: 36px;
+  width: 34px;
+  height: 34px;
   border-radius: 10px;
   background: var(--accent);
   color: #000;
   font-weight: 800;
-  font-size: 13px;
+  font-size: 12px;
   margin: 0 auto 16px auto;
+  text-transform: lowercase;
+  transition: width 200ms ease, height 200ms ease, opacity 200ms ease;
 }
+.rail-expanded .brand-word { display: flex; opacity: 1; width: auto; }
 .rail-expanded .brand-sq { display: none; }
-.rail:not(.rail-expanded) .brand-word { display: none; }
-.rail:not(.rail-expanded) .brand-sq { display: flex; }
-.rail:not(.rail-expanded) .brand-word { display: none; }
-.rail:not(.rail-expanded) .brand-sq { display: flex; }
+.rail-hover .brand-word { display: flex; opacity: 1; width: auto; }
+.rail-hover .brand-sq { display: none; }
+.rail:not(.rail-expanded):not(.rail-hover) .brand-word { display: none; opacity: 0; width: 0; }
+.rail:not(.rail-expanded):not(.rail-hover) .brand-sq { display: flex; opacity: 1; }
 
 [data-theme="light"] .rail .brand-edge { color: #1a1a1e; }
 [data-theme="light"] .rail .brand-os { color: #fff; background: var(--accent); }
 [data-theme="light"] .rail .brand-sq { background: var(--accent); color: #fff; }
+[data-theme="light"] .rail .brand-word { color: #1a1a1e; }
+[data-theme="light"] .btn-theme { color: #1a1a1e; border-color: #d0d0d3; background: #f5f5f7; }
+[data-theme="light"] .btn-theme:hover { border-color: var(--accent); color: var(--accent); }
+[data-theme="light"] .btn-theme[aria-pressed="true"] { color: #fff; background: var(--accent); }
+[data-theme="light"] .pin-toggle { color: #1a1a1e; border-color: #d0d0d3; background: #f5f5f7; }
+[data-theme="light"] .pin-toggle:hover { border-color: var(--accent); color: var(--accent); }
+[data-theme="light"] .pin-toggle[aria-expanded="true"] svg { stroke: var(--accent); }
 
 /* theme toggle */
 .btn-theme {

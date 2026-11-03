@@ -102,8 +102,8 @@
   function applyTheme() {
     const t = THEMES[themeIdx];
     document.documentElement.setAttribute("data-theme", t);
-    BTN_THEME.textContent = t.charAt(0).toUpperCase() + t.slice(1);
-    BTN_THEME.setAttribute("aria-pressed", t === "light");
+    if (BTN_THEME) BTN_THEME.textContent = t.charAt(0).toUpperCase() + t.slice(1);
+    if (BTN_THEME) BTN_THEME.setAttribute("aria-pressed", t === "light");
     if (t === "light") {
       document.documentElement.style.setProperty("--ground", "#f5f5f7");
       document.documentElement.style.setProperty("--surface", "#ffffff");
@@ -162,6 +162,7 @@
       $("#src-last-build").textContent = payload.generated_utc.replace("T", " ").replace("Z", " UTC");
       buildTabs();
       setSection(location.hash.replace("#", "") || "overview");
+      updateRangeLabel();
     } catch (err) {
       console.error("EdgeOS data load failed:", err);
     }
@@ -645,24 +646,19 @@
     history.pushState(null, "", "#strategy-library");
   });
 
-  /* time range buttons */
+  const rangeLabels = { all: "All time · ", "1y": "Last year · ", "1q": "Last quarter · ", "1m": "1 month · ", "1w": "1 week · ", "1d": "1 day · " };
+  function updateRangeLabel() {
+    $("#overview-sub").textContent = rangeLabels[STATE.timeRange] + "all deployments";
+  }
   $$(".time-btn").forEach((btn) => {
     btn.addEventListener("click", () => {
       $$(".time-btn").forEach((b) => b.classList.remove("active"));
       btn.classList.add("active");
       STATE.timeRange = btn.dataset.range;
+      updateRangeLabel();
       if (STATE.active === "overview") renderEquityCurve();
     });
   });
 
   load();
-  /* time range buttons */
-  $$(".time-btn").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      $$(".time-btn").forEach((b) => b.classList.remove("active"));
-      btn.classList.add("active");
-      STATE.timeRange = btn.dataset.range;
-      if (STATE.active === "overview") renderEquityCurve();
-    });
-  });
 })();
