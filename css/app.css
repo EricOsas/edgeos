@@ -465,6 +465,10 @@ tr.clickable td:first-child { font-weight: 500; color: #fff; }
   .detail-grid { grid-template-columns: 1fr; }
   #detail-grid > .card { grid-column: 1 !important; }
 }
+/* sidebar always present down to tablet width */
+@media (min-width: 769px) {
+  .rail { display: flex !important; }
+}
 
 @media (max-width: 768px) {
   #mobile-menu { display: inline-flex; }
@@ -507,13 +511,18 @@ tr.clickable td:first-child { font-weight: 500; color: #fff; }
   .btn-refresh { padding: 5px 10px; font-size: 11px; }
 }
 
-/* Detail panel layout fix — chart near top */
+/* Detail panel layout — chart + metrics side-by-side on desktop */
 .detail-grid { display: grid; grid-template-columns: 2fr 1fr; gap: 24px; align-items: flex-start; }
 #detail-grid { display: grid; grid-template-columns: 2fr 1fr; gap: 24px; align-items: flex-start; }
 #detail-grid .chart-wrap { height: 260px; width: 100%; min-width: 0; }
 #detail-grid canvas { display: block; width: 100%; height: 100%; }
 #detail-grid img { display: block; width: 100%; height: auto; border: 1px solid var(--border); border-radius: 6px; margin-top: 0; }
 #detail .chart-wrap { height: auto; }
+@media (max-width: 768px) {
+  #detail-grid { grid-template-columns: 1fr; }
+  #detail-grid > .card { grid-column: 1 !important; }
+  #detail-grid .chart-wrap { height: 220px; }
+}
 
 /* Buttons refined */
 .btn { border: 1px solid var(--control); color: var(--muted); background: var(--surface); }
