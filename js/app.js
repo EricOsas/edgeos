@@ -2,6 +2,23 @@
 (function () {
   const STATE = { strategies: [], platforms: {}, active: "overview", sort: { key: "pnl", dir: -1 }, detail: null, libSubTab: "library", pin: false, expanded: false };
 
+/* chart resize management — weakmap + resizeobserver per container */
+const CHART_OBSERVERS = new WeakMap();
+function detachChartObserver(canvas) {
+  const ro = CHART_OBSERVERS.get(canvas);
+  if (ro) { ro.disconnect(); CHART_OBSERVERS.delete(canvas); }
+}
+function attachChartObserver(canvas, redraw) {
+  detachChartObserver(canvas);
+  const ro = new ResizeObserver(() => {
+    if (canvas.parentElement.clientWidth > 0 && canvas.parentElement.clientHeight > 0) {
+      requestAnimationFrame(redraw);
+    }
+  });
+  ro.observe(canvas.parentElement);
+  CHART_OBSERVERS.set(canvas, ro);
+}
+
   const RAIL = $(".rail");
   const PIN_BTN = $("#pin-toggle");
   const PIN_LABEL = $("#pin-label");
@@ -192,7 +209,15 @@
     renderEquityCurve();
     renderMonitorTable();
     renderAlerts();
+    attachChartObserver($("#eq-canvas"), renderEquityCurve);
   }
+
+  function renderEquityCurve() {
+    const canvas = $("#eq-canvas");
+    if (!canvas) return;
+    const wrap = canvas.parentElement;
+    const w = wrap.clientWidth || 700;
+    const h = wrap.clientHeight || 220;
 
   function renderKpis() {
     const box = $("#kpis");
@@ -206,10 +231,10 @@
     const winDays = all.reduce((s, x) => s + money(x.positive_days_share), 0) / (all.length || 1);
 
     const kpis = [
-      { label: "TOTAL CAPITAL", value: fmtUsd(net), sub: "all strategies, export sizing", icon: "💰" },
-      { label: "TODAY'S P&L", value: fmtUsd(last30Net), sub: "daily P&L summed, export sizing", cls: clsSign(last30Net), icon: "📈" },
+      { label: "TOTAL P&L", value: fmtUsd(net), sub: "backtest P&L across all strategies", icon: "💰" },
+      { label: "LAST 30 DAYS", value: fmtUsd(last30Net), sub: "30-day cumulative equity", cls: clsSign(last30Net), icon: "📈" },
       { label: "WINNING DAYS", value: winDays.toFixed(1) + "%", sub: "avg across " + all.length + " strategies", icon: "✓" },
-      { label: "MAX DRAWDOWN", value: fmtUsd(dd, false), sub: "largest single drawdown", cls: "neg", icon: "📉" },
+      { label: "MAX DRAWDOWN", value: fmtUsd(dd, false), sub: "largest single backtest drawdown", cls: "neg", icon: "📉" },
     ];
     kpis.forEach((k) => {
       const el = document.createElement("div");
@@ -229,7 +254,7 @@
     const dpr = window.devicePixelRatio || 1;
     const wrap = canvas.parentElement;
     const w = wrap.clientWidth || 700;
-    const h = 220;
+    const h = wrap.clientHeight || 220;
     canvas.width = w * dpr;
     canvas.height = h * dpr;
     ctx.scale(dpr, dpr);
@@ -328,7 +353,7 @@
         tr.classList.add("selected");
       });
       const status = money(s.positive_days_share) > 50 ? "neu" : "warn";
-      const statusText = money(s.positive_days_share) > 50 ? "Current" : "Review";
+      const statusText = money(s.positive_days_share) > 50 ? "Historical" : "Export-based";
       const pnl = money(s.total_net_pnl_usd) / Math.max(money(s.active_days), 1);
       tr.innerHTML =
         "<td>" + esc(s.name) + " <span style='font-size:11px;color:var(--muted);font-weight:400'>· " + esc(s.platform) + "</span></td>" +
@@ -427,14 +452,14 @@
     if (summaryGrid) {
       summaryGrid.innerHTML = `
         <div class="account-card summary-card">
-          <div class="summary-label">Total Capital</div>
+          <div class="summary-label">Total P&L</div>
           <div class="summary-value">${fmtUsd(totalCapital)}</div>
-          <div class="summary-sub">+${((totalCapital / 155000) * 100).toFixed(2)}% since inception</div>
+          <div class="summary-sub">backtest aggregated across ${all.length} strategies (simulated)</div>
         </div>
         <div class="account-card summary-card">
-          <div class="summary-label">Today's P&L</div>
+          <div class="summary-label">Last 30 Days</div>
           <div class="summary-value ${clsSign(todayPnl)}">${fmtUsd(todayPnl)}</div>
-          <div class="summary-sub">daily change</div>
+          <div class="summary-sub">30-day cumulative equity</div>
         </div>
         <div class="account-card summary-card">
           <div class="summary-label">Winning Days</div>
@@ -444,7 +469,7 @@
         <div class="account-card summary-card">
           <div class="summary-label">Max Drawdown</div>
           <div class="summary-value neg">${fmtUsd(maxDD, false)}</div>
-          <div class="summary-sub">portfolio peak-to-trough</div>
+          <div class="summary-sub">portfolio peak-to-trough from backtest data (simulated)</div>
         </div>
       `;
     }
@@ -488,6 +513,7 @@
       img.style.display = "none";
       canvas.style.display = "block";
       renderStrategyCurve(s);
+      attachChartObserver(canvas, () => renderStrategyCurve(s));
     }
 
     const tbody = $("#detail-metrics");
@@ -511,8 +537,8 @@
     ];
     rows.forEach(([label, value]) => {
       const tr = document.createElement("tr");
-      tr.innerHTML = "<td style='padding:6px 8px;border-bottom:1px solid var(--rule);color:var(--muted);font-size:12px'>" + esc(label) + "</td>" +
-                     "<td style='padding:6px 8px;border-bottom:1px solid var(--rule);text-align:right;font-family:IBM Plex Mono,monospace;font-variant-numeric:tabular-nums'>" + value + "</td>";
+      tr.innerHTML = "<td style=\'padding:6px 8px;border-bottom:1px solid var(--rule);color:var(--muted);font-size:12px\'>" + esc(label) + "</td>" +
+                     "<td style=\'padding:6px 8px;border-bottom:1px solid var(--rule);text-align:right;font-family:IBM Plex Mono,monospace;font-variant-numeric:tabular-nums\'>" + value + "</td>";
       tbody.appendChild(tr);
     });
   }
@@ -523,11 +549,13 @@
     const ctx = canvas.getContext("2d");
     const wrap = canvas.parentElement;
     const w = wrap.clientWidth || 600;
-    const h = 220;
+    const h = wrap.clientHeight || 220;
     const dpr = window.devicePixelRatio || 1;
-    canvas.width = w * dpr; canvas.height = h * dpr;
+    canvas.width = w * dpr;
+    canvas.height = h * dpr;
     ctx.scale(dpr, dpr);
-    canvas.style.width = w + "px"; canvas.style.height = h + "px";
+    canvas.style.width = w + "px";
+    canvas.style.height = h + "px";
 
     const curve = s.curve || [];
     if (curve.length === 0) return;
