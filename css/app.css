@@ -138,6 +138,7 @@ td.num, th.num { text-align: right; }
   min-height: 50px;
   display: flex;
   align-items: center;
+  justify-content: space-between;
 }
 .rail .brand-word {
   display: none;
@@ -147,11 +148,11 @@ td.num, th.num { text-align: right; }
   font-weight: 800;
   letter-spacing: -0.04em;
   white-space: nowrap;
-  padding-left: 6px;
+  padding-left: 2px;
 }
-.rail .brand-edge { color: #fff; text-transform: lowercase; letter-spacing: -0.03em; }
+.rail .brand-edge { color: #ffffff; text-transform: lowercase; letter-spacing: -0.03em; }
 .rail .brand-os {
-  color: #fff;
+  color: #171719;
   background: var(--accent);
   padding: 1px 4px;
   border-radius: 4px;
@@ -171,13 +172,15 @@ td.num, th.num { text-align: right; }
   height: 34px;
   border-radius: 12px;
   background: var(--accent);
-  color: #fff;
   font-weight: 800;
   font-size: 12px;
   margin: 0 auto;
   text-transform: lowercase;
   flex-shrink: 0;
 }
+.rail .brand-sq-dark { color: #171719; }
+.rail .brand-sq-light { color: #ffffff; display: none; }
+
 /* wordmark vs square badge visibility: expanded/pinned/hover shows wordmark, hides square */
 .rail-expanded .brand-word,
 .shell.rail-pinned .rail .brand-word,
@@ -196,63 +199,42 @@ td.num, th.num { text-align: right; }
   opacity: 0;
   width: 0;
 }
-.rail:not(.rail-expanded):not(:hover) .brand-sq {
+.rail:not(.rail-expanded):not(:hover) .brand-sq-dark {
   display: flex;
-  opacity: 1;
 }
 
 [data-theme="light"] .rail .brand-edge { color: #1a1a1e; }
 [data-theme="light"] .rail .brand-os { color: #ffffff; background: var(--accent); }
-[data-theme="light"] .rail .brand-sq { background: var(--accent); color: #ffffff; }
-[data-theme="light"] .btn-theme { color: #1a1a1e; border-color: #d0d0d3; background: #f5f5f7; }
-[data-theme="light"] .btn-theme:hover { border-color: var(--accent); color: var(--accent); }
-[data-theme="light"] .btn-theme[aria-pressed="true"] { color: #fff; background: var(--accent); }
-[data-theme="light"] .pin-toggle { color: #1a1a1e; border-color: #d0d0d3; background: #f5f5f7; }
-[data-theme="light"] .pin-toggle:hover { border-color: var(--accent); color: var(--accent); }
-[data-theme="light"] .pin-toggle[aria-expanded="true"] svg { stroke: var(--accent); }
+[data-theme="light"] .rail .brand-sq-dark { display: none !important; }
+[data-theme="light"] .rail:not(.rail-expanded):not(:hover) .brand-sq-light { display: flex !important; }
 
-/* theme toggle - icon only like pin */
-.btn-theme {
+/* pin toggle */
+.pin-toggle {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 32px;
-  height: 32px;
+  width: 28px;
+  height: 28px;
   padding: 0;
   color: var(--muted);
   border: 1px solid var(--border);
   border-radius: 6px;
   background: var(--surface);
   cursor: pointer;
-  margin: 0 7px;
   flex-shrink: 0;
 }
-.btn-theme svg { width: 18px; height: 18px; }
-.btn-theme:hover { border-color: var(--accent); color: var(--accent); }
-.btn-theme[aria-pressed="true"] { color: var(--accent); background: var(--raised); }
-
-[data-theme="light"] .btn-theme { color: #1a1a1e; border-color: #d0d0d3; background: #f5f5f7; }
-[data-theme="light"] .btn-theme:hover { border-color: var(--accent); color: var(--accent); }
-[data-theme="light"] .btn-theme[aria-pressed="true"] { color: #fff; background: var(--accent); }
-
-/* pin toggle */
-.pin-toggle {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  padding: 6px 10px;
-  color: var(--muted);
-  border: 1px solid var(--border);
-  border-radius: 6px;
-  background: var(--surface);
-  font-size: 11px;
-  font-weight: 500;
-  cursor: pointer;
-  margin: 7px;
-  flex-shrink: 0;
-}
+.pin-toggle svg { width: 16px; height: 16px; fill: none; stroke: currentColor; }
 .pin-toggle:hover { border-color: var(--accent); color: var(--accent); }
-.pin-toggle[aria-expanded="true"] svg { stroke: var(--accent); }
+.pin-toggle[aria-expanded="true"] { color: var(--accent); background: var(--raised); }
+
+.rail:not(.rail-expanded):not(:hover) .pin-toggle {
+  display: none !important;
+}
+.rail-expanded .pin-toggle,
+.shell.rail-pinned .rail .pin-toggle,
+.rail:hover .pin-toggle {
+  display: flex !important;
+}
 
 .rail nav { display: flex; flex-direction: column; gap: 2px; }
 .rail a {

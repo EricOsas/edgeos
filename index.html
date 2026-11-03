@@ -17,8 +17,12 @@
   </button>
   <nav class="rail" aria-label="Navigation">
     <div class="brand" id="brand">
-      <span class="brand-word"><span class="brand-edge">Edge</span><span class="brand-os">OS</span></span>
-      <span class="brand-sq">eos</span>
+      <span class="brand-word"><span class="brand-edge">edge</span><span class="brand-os">os</span></span>
+      <span class="brand-sq brand-sq-dark">es</span>
+      <span class="brand-sq brand-sq-light">eos</span>
+      <button class="pin-toggle" id="pin-toggle" aria-expanded="false" aria-label="Toggle sidebar" title="Toggle sidebar">
+        <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2" stroke="currentColor" fill="none" stroke-width="2"/><path d="M9 3v18" stroke="currentColor" stroke-width="2"/></svg>
+      </button>
     </div>
     <a class="rail-link active" data-section="overview" aria-current="page">
       <svg viewBox="0 0 24 24"><path d="M3 12l2-2m0 0l7-7 7 7M3 12v12"/></svg>
@@ -45,32 +49,29 @@
       <span>Accounts</span>
     </a>
     <div class="divider"></div>
-    <div class="rail-foot">
-      <button class="btn-ghost btn-theme" id="btn-theme" title="Theme" aria-pressed="false">
-        <svg viewBox="0 0 24 24"><path d="M12 3c-4.97 0-9 4.03-9 9s4.03 9 9 9 9-4.03 9-9-4.03-9-9-9zm0 16c-3.87 0-7-3.13-7-7s3.13-7 7-7 7 3.13 7 7-3.13 7-7 7z"/></svg>
-      </button>
-      <button class="pin-toggle" id="pin-toggle" aria-expanded="false" title="Pin sidebar">
-        <svg viewBox="0 0 24 24"><line x1="18" y1="4" x2="18" y2="21"/><line x1="12" y1="4" x2="12" y2="21"/><line x1="6" y1="4" x2="6" y2="21"/></svg>
-      </button>
+    <div class="rail-foot" style="margin-top: auto;">
       <a class="rail-link" data-section="settings" title="Settings">
-        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1-1.51l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33h.09a1.65 1.65 0 0 0 1-1.51v-.09a2 2 0 0 1 2-2h.01"/></svg>
+        <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="4" stroke="currentColor" fill="none" stroke-width="2"/><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1-1.51l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33h.09a1.65 1.65 0 0 0 1-1.51v-.09a2 2 0 0 1 2-2h.01"/></svg>
         <span>Settings</span>
       </a>
     </div>
   </nav>
 
-  
   <div id="mobile-drawer" class="mobile-drawer" role="dialog" aria-hidden="true" aria-label="Navigation">
     <button class="btn-ghost" id="mobile-drawer-close" aria-label="Close navigation">✕ Close</button>
     <nav class="rail rail-drawer">
-      <div class="mark">EO</div>
+      <div class="brand">
+        <span class="brand-word"><span class="brand-edge">edge</span><span class="brand-os">os</span></span>
+      </div>
       <a class="rail-link" data-section="overview"><svg viewBox="0 0 24 24"><path d="M3 12l2-2m0 0l7-7 7 7M3 12v12"/></svg><span>Overview</span></a>
       <a class="rail-link" data-section="strategy-library"><svg viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8"/></svg><span>Strategy Library</span></a>
       <a class="rail-link" data-section="portfolio"><svg viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5"/></svg><span>Portfolio</span></a>
       <a class="rail-link" data-section="research"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg><span>Research</span></a>
       <a class="rail-link" data-section="prop-firms"><svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg><span>Prop Firms</span></a>
       <a class="rail-link" data-section="accounts"><svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg><span>Accounts</span></a>
-      <a class="rail-link" data-section="settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1-1.51l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33h.09a1.65 1.65 0 0 0 1.51-1l.06-.06a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33h.09a1.65 1.65 0 0 0 1-1.51v-.09a2 2 0 0 1 2-2h.01"/></svg><span>Settings</span></a>
+      <div class="rail-foot" style="margin-top: auto;">
+        <a class="rail-link" data-section="settings"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="4" stroke="currentColor" fill="none" stroke-width="2"/><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1-1.51l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33h.09a1.65 1.65 0 0 0 1-1.51v-.09a2 2 0 0 1 2-2h.01"/></svg><span>Settings</span></a>
+      </div>
     </nav>
   </div>
 
@@ -178,8 +179,16 @@
           <button class="btn-ghost" id="btn-refresh-data">Rebuild data</button>
         </div>
         <div class="card">
+          <div class="card-head"><h3>Theme</h3></div>
+          <p class="small">Choose interface theme</p>
+          <div class="time-range" style="margin-top:10px;" id="theme-options">
+            <button class="time-btn" data-theme-val="light">Light</button>
+            <button class="time-btn" data-theme-val="dark">Dark</button>
+            <button class="time-btn active" data-theme-val="system">System</button>
+          </div>
+        </div>
+        <div class="card">
           <div class="card-head"><h3>Display</h3></div>
-          <p class="small">Theme: dark / light (toggle in sidebar)</p>
           <p class="small">Currency: USD</p>
           <p class="small">Figures: export sizing, not risk-normalized</p>
         </div>

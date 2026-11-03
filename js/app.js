@@ -27,7 +27,6 @@
   const DRAWER = $("#mobile-drawer");
   const DRAWER_CLOSE = $("#mobile-drawer-close");
   const MOBILE_MENU = $("#mobile-menu");
-  const BTN_THEME = $("#btn-theme");
   RAIL.classList.add("nav-scroll");
   $$(".rail-drawer nav").forEach((el) => el.classList.add("nav-scroll"));
   $$("#detail-metrics").forEach((el) => el.classList.add("nav-scroll"));
@@ -42,7 +41,8 @@
     if (shell) shell.classList.toggle("rail-pinned", isPinned);
     RAIL.classList.toggle("rail-hover", isHovered && !isPinned);
     PIN_BTN.setAttribute("aria-expanded", String(isPinned));
-    PIN_BTN.title = isPinned ? "Unpin sidebar" : "Pin sidebar";
+    PIN_BTN.title = isPinned ? "Toggle sidebar" : "Toggle sidebar";
+    PIN_BTN.setAttribute("aria-label", "Toggle sidebar");
   }
 
   /* pointer on entire rail: hover expands as overlay when unpinned */
@@ -86,19 +86,23 @@
   });
   $$(".mobile-drawer .rail-link").forEach((a) => { a.addEventListener("click", closeDrawer); });
 
-  /* theme toggle */
+  /* theme management (light | dark | system) */
   const THEME_KEY = "edgeos:theme";
-  const THEMES = ["dark", "light"];
-  let themeIdx = 0;
-  const savedTheme = localStorage.getItem(THEME_KEY);
-  if (savedTheme === "light") themeIdx = 1;
-  applyTheme();
+  function getSystemTheme() {
+    return window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+  }
+  function getSavedTheme() {
+    return localStorage.getItem(THEME_KEY) || "system";
+  }
+  let currentThemeChoice = getSavedTheme();
 
-  function applyTheme() {
-    const t = THEMES[themeIdx];
-    document.documentElement.setAttribute("data-theme", t);
-    if (BTN_THEME) BTN_THEME.setAttribute("aria-pressed", t === "light");
-    if (t === "light") {
+  function applyTheme(choice) {
+    currentThemeChoice = choice;
+    localStorage.setItem(THEME_KEY, choice);
+    const resolvedTheme = choice === "system" ? getSystemTheme() : choice;
+    document.documentElement.setAttribute("data-theme", resolvedTheme);
+
+    if (resolvedTheme === "light") {
       document.documentElement.style.setProperty("--ground", "#f5f5f7");
       document.documentElement.style.setProperty("--surface", "#ffffff");
       document.documentElement.style.setProperty("--raised", "#f0f0f2");
@@ -115,16 +119,30 @@
       document.documentElement.style.removeProperty("--border");
       document.documentElement.style.removeProperty("--rule");
     }
+
+    $$("#theme-options button").forEach((btn) => {
+      btn.classList.toggle("active", btn.getAttribute("data-theme-val") === choice);
+    });
+
     if (STATE.strategies && STATE.strategies.length > 0) {
       if (STATE.active === "overview") renderEquityCurve();
       if (STATE.detail) renderStrategyCurve(STATE.detail);
     }
   }
-  BTN_THEME.addEventListener("click", (e) => {
-    e.stopPropagation();
-    themeIdx = (themeIdx + 1) % THEMES.length;
-    localStorage.setItem(THEME_KEY, THEMES[themeIdx]);
-    applyTheme();
+
+  window.matchMedia("(prefers-color-scheme: light)").addEventListener("change", () => {
+    if (currentThemeChoice === "system") {
+      applyTheme("system");
+    }
+  });
+
+  applyTheme(currentThemeChoice);
+
+  $$("#theme-options button").forEach((btn) => {
+    btn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      applyTheme(btn.getAttribute("data-theme-val"));
+    });
   });
 
   /* helpers */
