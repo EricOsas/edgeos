@@ -38,12 +38,12 @@
   function collapse() { setExpanded(false); }
   function focusExpand() { if (!STATE.pin) setExpanded(true); }
 
-  /* pointer on entire rail as one region — unpinned hover is overlay (no page shift); pinned expands in-flow */
+  /* pointer on entire rail as one region — hover expands in-flow (pushes canvas right); unpin collapses unless hovering */
   RAIL.addEventListener("pointerenter", () => {
-    if (!STATE.pin && !STATE.expanded) RAIL.classList.add("rail-hover");
+    if (!STATE.pin) setExpanded(true);
   });
   RAIL.addEventListener("pointerleave", () => {
-    if (!STATE.pin) { RAIL.classList.remove("rail-hover"); collapse(); }
+    if (!STATE.pin) { setExpanded(false); }
   });
   RAIL.addEventListener("focusin", focusExpand, true);
   RAIL.addEventListener("focusout", (e) => { if (!STATE.pin && !RAIL.contains(e.relatedTarget)) collapse(); }, true);
@@ -102,12 +102,7 @@
   function applyTheme() {
     const t = THEMES[themeIdx];
     document.documentElement.setAttribute("data-theme", t);
-    if (BTN_THEME) {
-      BTN_THEME.innerHTML = t === "dark"
-        ? '<svg viewBox="0 0 24 24"><path d="M12 3c-4.97 0-9 4.03-9 9s4.03 9 9 9 9-4.03 9-9-4.03-9-9-9zm0 16c-3.87 0-7-3.13-7-7s3.13-7 7-7 7 3.13 7 7-3.13 7-7 7z"/></svg>'
-        : '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>';
-      BTN_THEME.setAttribute("aria-pressed", t === "light");
-    }
+    if (BTN_THEME) BTN_THEME.setAttribute("aria-pressed", t === "light");
     if (t === "light") {
       document.documentElement.style.setProperty("--ground", "#f5f5f7");
       document.documentElement.style.setProperty("--surface", "#ffffff");

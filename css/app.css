@@ -84,29 +84,15 @@ td.num, th.num { text-align: right; }
   max-width: 220px;
   background: var(--surface);
 }
-/* unpinned hover: absolute overlay over canvas, no page shift */
-.rail.rail-hover {
-  position: absolute;
-  top: 0; left: 0; bottom: 0;
-  width: 220px;
-  min-width: 220px;
-  max-width: 220px;
-  z-index: 30;
-  background: var(--surface);
-  box-shadow: var(--shadow);
-}
+/* hover on rail expands (when not pinned) */
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
   .rail:not(.rail-expanded):hover {
-    position: absolute;
-    top: 0; left: 0; bottom: 0;
     width: 220px;
     min-width: 220px;
     max-width: 220px;
-    z-index: 30;
-    background: var(--surface);
-    box-shadow: var(--shadow);
   }
 }
+/* prefers-reduced-motion: no transition */
 @media (prefers-reduced-motion: reduce) {
   .rail { transition: none !important; }
   .rail:hover:not(.rail-expanded), .rail.rail-expanded {
