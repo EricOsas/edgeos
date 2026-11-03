@@ -2,22 +2,25 @@
 (function () {
   const STATE = { strategies: [], platforms: {}, active: "overview", sort: { key: "pnl", dir: -1 }, detail: null, libSubTab: "library", pin: false, expanded: false };
 
-/* chart resize management — weakmap + resizeobserver per container */
-const CHART_OBSERVERS = new WeakMap();
-function detachChartObserver(canvas) {
-  const ro = CHART_OBSERVERS.get(canvas);
-  if (ro) { ro.disconnect(); CHART_OBSERVERS.delete(canvas); }
-}
-function attachChartObserver(canvas, redraw) {
-  detachChartObserver(canvas);
-  const ro = new ResizeObserver(() => {
-    if (canvas.parentElement.clientWidth > 0 && canvas.parentElement.clientHeight > 0) {
-      requestAnimationFrame(redraw);
-    }
-  });
-  ro.observe(canvas.parentElement);
-  CHART_OBSERVERS.set(canvas, ro);
-}
+  /* chart resize management — per-container ResizeObserver */
+  const CHART_OBSERVERS = new WeakMap();
+  function detachChartObserver(canvas) {
+    const ro = CHART_OBSERVERS.get(canvas);
+    if (ro) { ro.disconnect(); CHART_OBSERVERS.delete(canvas); }
+  }
+  function attachChartObserver(canvas, redraw) {
+    detachChartObserver(canvas);
+    const ro = new ResizeObserver(() => {
+      if (canvas.parentElement.clientWidth > 0 && canvas.parentElement.clientHeight > 0) {
+        requestAnimationFrame(redraw);
+      }
+    });
+    ro.observe(canvas.parentElement);
+    CHART_OBSERVERS.set(canvas, ro);
+  }
+
+  const $ = (s, root = document) => root.querySelector(s);
+  const $$ = (s, root = document) => Array.from(root.querySelectorAll(s));
 
   const RAIL = $(".rail");
   const PIN_BTN = $("#pin-toggle");
@@ -25,89 +28,65 @@ function attachChartObserver(canvas, redraw) {
   const DRAWER = $("#mobile-drawer");
   const DRAWER_CLOSE = $("#mobile-drawer-close");
 
-  /* ---------- sidebar expand/collapse ---------- */
+  /* sidebar expand/collapse */
   function setExpanded(v, persist = false) {
     STATE.expanded = v;
     RAIL.classList.toggle("rail-expanded", v);
-    if (v) PIN_BTN.classList.add("expanded"); else PIN_BTN.classList.remove("expanded");
     if (persist) { STATE.pin = v; localStorage.setItem("edgeos:sidebar:pinned", String(v)); PIN_BTN.setAttribute("aria-expanded", String(v)); }
   }
-
   function collapse() { setExpanded(false); }
-
   function focusExpand() { if (!STATE.pin) setExpanded(true); }
 
-  /* pointer on entire rail as one region */
   RAIL.addEventListener("pointerenter", () => { if (!STATE.pin) setExpanded(true); });
   RAIL.addEventListener("pointerleave", () => { if (!STATE.pin) collapse(); });
-
-  /* keyboard: focus entering sidebar expands, leaves collapses */
   RAIL.addEventListener("focusin", focusExpand, true);
   RAIL.addEventListener("focusout", (e) => { if (!STATE.pin && !RAIL.contains(e.relatedTarget)) collapse(); }, true);
 
-  /* pin toggle */
   PIN_BTN.addEventListener("click", (e) => {
     e.stopPropagation();
     const next = !STATE.pin;
     setExpanded(next, true);
-    setExpanded(next); /* ensure visual matches */
     PIN_BTN.setAttribute("aria-expanded", String(next));
     PIN_LABEL.textContent = next ? "Pinned" : "Unpinned";
   });
 
-  /* restore persisted pin (never persist hover state) */
   const saved = localStorage.getItem("edgeos:sidebar:pinned");
   if (saved === "true") { STATE.pin = true; setExpanded(true, true); PIN_BTN.setAttribute("aria-expanded", "true"); PIN_LABEL.textContent = "Pinned"; }
 
-  /* blur / hidden: clear temporary hover expansion, keep pin */
   window.addEventListener("blur", () => { if (!STATE.pin) collapse(); });
   document.addEventListener("visibilitychange", () => { if (document.hidden && !STATE.pin) collapse(); });
   window.addEventListener("pageshow", () => { STATE.expanded = false; RAIL.classList.remove("rail-expanded"); });
 
-  /* ---------- mobile drawer ---------- */
+  /* mobile drawer */
   const MOBILE_MENU = $("#mobile-menu");
-
   function openDrawer() {
-    DRAWER.removeAttribute("aria-hidden");
     DRAWER.setAttribute("aria-hidden", "false");
     DRAWER.classList.add("rail-drawer-open");
     document.body.style.overflow = "hidden";
     STATE._prevFocus = document.activeElement;
   }
-
   function closeDrawer() {
     DRAWER.setAttribute("aria-hidden", "true");
     DRAWER.classList.remove("rail-drawer-open");
     document.body.style.overflow = "";
     if (STATE._prevFocus) { STATE._prevFocus.focus(); STATE._prevFocus = null; }
   }
-
-  if (MOBILE_MENU) {
-    MOBILE_MENU.addEventListener("click", (e) => { e.stopPropagation(); openDrawer(); });
-  }
-  if (DRAWER_CLOSE) {
-    DRAWER_CLOSE.addEventListener("click", closeDrawer);
-  }
-  /* tap outside drawer closes */
+  if (MOBILE_MENU) MOBILE_MENU.addEventListener("click", (e) => { e.stopPropagation(); openDrawer(); });
+  if (DRAWER_CLOSE) DRAWER_CLOSE.addEventListener("click", closeDrawer);
   document.addEventListener("click", (e) => {
     if (DRAWER.getAttribute("aria-hidden") === "false" && !DRAWER.contains(e.target) && !MOBILE_MENU.contains(e.target)) closeDrawer();
   });
-  /* escape closes drawer */
   window.addEventListener("keydown", (e) => {
     if (e.key === "Escape" && DRAWER.getAttribute("aria-hidden") === "false") closeDrawer();
   });
-  /* drawer links: select destination closes drawer, return focus handled by click handler */
-  $$(".mobile-drawer .rail-link").forEach((a) => {
-    a.addEventListener("click", () => closeDrawer());
-  });
+  $$(".mobile-drawer .rail-link").forEach((a) => { a.addEventListener("click", closeDrawer); });
+
+  /* helpers */
   const SORT_KEYS = {
     "overview": ["strategy", "trades", "pnl", "pf", "dd", "status"],
     "library": ["strategy", "platform", "instrument", "trades", "net", "pf", "sharpe", "dd", "data"],
     "live-monitor": ["deployment", "platform", "live", "closed", "dd", "date", "status"],
   };
-
-  const $ = (s, root = document) => root.querySelector(s);
-  const $$ = (s, root = document) => Array.from(root.querySelectorAll(s));
 
   function money(v) { return Number(v) || 0; }
   function esc(t) { const d = document.createElement("div"); d.textContent = t; return d.innerHTML; }
@@ -184,9 +163,8 @@ function attachChartObserver(canvas, redraw) {
     }
   });
 
-  /* ---------- helpers ---------- */
+  /* helpers */
   function equityCurve() {
-    // cumulative equity over the last 30 trading dates, summed across all strategies
     const byDate = {};
     STATE.strategies.forEach((x) => {
       let prev = 0;
@@ -203,7 +181,7 @@ function attachChartObserver(canvas, redraw) {
     return last30.map((d) => { running += byDate[d] || 0; return { d, v: running }; });
   }
 
-  /* ---------- overview ---------- */
+  /* overview */
   function renderOverview() {
     renderKpis();
     renderEquityCurve();
@@ -211,13 +189,6 @@ function attachChartObserver(canvas, redraw) {
     renderAlerts();
     attachChartObserver($("#eq-canvas"), renderEquityCurve);
   }
-
-  function renderEquityCurve() {
-    const canvas = $("#eq-canvas");
-    if (!canvas) return;
-    const wrap = canvas.parentElement;
-    const w = wrap.clientWidth || 700;
-    const h = wrap.clientHeight || 220;
 
   function renderKpis() {
     const box = $("#kpis");
@@ -231,10 +202,10 @@ function attachChartObserver(canvas, redraw) {
     const winDays = all.reduce((s, x) => s + money(x.positive_days_share), 0) / (all.length || 1);
 
     const kpis = [
-      { label: "TOTAL P&L", value: fmtUsd(net), sub: "backtest P&L across all strategies", icon: "💰" },
-      { label: "LAST 30 DAYS", value: fmtUsd(last30Net), sub: "30-day cumulative equity", cls: clsSign(last30Net), icon: "📈" },
+      { label: "TOTAL P&L", value: fmtUsd(net), sub: "all strategies, backtest sizing", icon: "💰", cls: clsSign(net) },
+      { label: "LAST 30 DAYS", value: fmtUsd(last30Net), sub: "daily P&L summed, backtest sizing", cls: clsSign(last30Net), icon: "📈" },
       { label: "WINNING DAYS", value: winDays.toFixed(1) + "%", sub: "avg across " + all.length + " strategies", icon: "✓" },
-      { label: "MAX DRAWDOWN", value: fmtUsd(dd, false), sub: "largest single backtest drawdown", cls: "neg", icon: "📉" },
+      { label: "MAX DRAWDOWN", value: fmtUsd(dd, false), sub: "largest single drawdown", cls: "neg", icon: "📉" },
     ];
     kpis.forEach((k) => {
       const el = document.createElement("div");
@@ -276,7 +247,6 @@ function attachChartObserver(canvas, redraw) {
     const y = (v) => h - 20 - ((v - bot) / (top - bot)) * (h - 40);
 
     ctx.clearRect(0, 0, w, h);
-    // Drawdown area (red, subtle)
     const ddVals = series.map((pt, i) => {
       const peak = Math.max(...vals.slice(0, i + 1));
       return peak - vals[i];
@@ -292,24 +262,20 @@ function attachChartObserver(canvas, redraw) {
     });
     ctx.lineTo(x(series.length - 1), y(vals[vals.length - 1]));
     ctx.lineTo(x(0), y(vals[0]));
-    ctx.fillStyle = "rgba(229, 86, 111, 0.06)";
+    ctx.fillStyle = "rgba(209, 77, 92, 0.06)";
     ctx.fill();
 
-    // gridlines
     ctx.strokeStyle = "var(--border)"; ctx.lineWidth = 1;
     [0.25, 0.5, 0.75].forEach((f) => {
       const yy = h - 20 - ((f * (top - bot) + bot - bot) / (top - bot)) * (h - 40);
       ctx.beginPath(); ctx.moveTo(20, yy); ctx.lineTo(w - 20, yy); ctx.stroke();
     });
-    // zero line
     ctx.beginPath(); ctx.moveTo(20, zeroY); ctx.lineTo(w - 20, zeroY);
     ctx.strokeStyle = "#444444"; ctx.lineWidth = 1; ctx.stroke();
-    // capital curve (blue)
     ctx.beginPath();
     ctx.moveTo(x(0), y(series[0].v));
     series.forEach((pt, i) => ctx.lineTo(x(i), y(pt.v)));
     ctx.strokeStyle = "#4a8ad6"; ctx.lineWidth = 2; ctx.stroke();
-    // moving average (amber)
     if (series.length >= 5) {
       ctx.beginPath();
       const ma = series.map((_, i) => {
@@ -321,23 +287,21 @@ function attachChartObserver(canvas, redraw) {
       ma.forEach((v, i) => ctx.lineTo(x(i), y(v)));
       ctx.strokeStyle = "var(--warning)"; ctx.lineWidth = 1; ctx.setLineDash([4, 4]); ctx.stroke(); ctx.setLineDash([]);
     }
-    // peak markers (stars)
     let peak = -Infinity;
     series.forEach((pt, i) => {
       if (vals[i] > peak) {
         peak = vals[i];
-        ctx.fillStyle = "#ffd700";
+        ctx.fillStyle = "#c49038";
         ctx.beginPath(); ctx.arc(x(i), y(peak), 3, 0, Math.PI * 2); ctx.fill();
       }
     });
-    // axis labels
-    ctx.fillStyle = "#8a8c92"; ctx.font = "11px IBM Plex Mono, monospace"; ctx.textAlign = "left";
+    ctx.fillStyle = "#7a7c82"; ctx.font = "11px IBM Plex Mono, monospace"; ctx.textAlign = "left";
     ctx.fillText(fmtUsd(top, false), 24, 14);
     ctx.fillText(fmtUsd(bot, false), 24, h - 6);
     ctx.textAlign = "right";
     ctx.fillText(series[0].d, w - 24, h - 6);
     ctx.fillText(series[series.length - 1].d, w - 24, h - 6);
-    $("#equity-note").textContent = "Capital curve · drawdown shaded · MA(5) amber · peaks ★ — last " +
+    $("#equity-note").textContent = "Backtest equity curve · drawdown shaded · MA(5) amber · peaks — last " +
       fmtUsd(vals[vals.length - 1], true) + " · " + series[series.length - 1].d;
   }
 
@@ -353,7 +317,7 @@ function attachChartObserver(canvas, redraw) {
         tr.classList.add("selected");
       });
       const status = money(s.positive_days_share) > 50 ? "neu" : "warn";
-      const statusText = money(s.positive_days_share) > 50 ? "Historical" : "Export-based";
+      const statusText = money(s.positive_days_share) > 50 ? "Current" : "Review";
       const pnl = money(s.total_net_pnl_usd) / Math.max(money(s.active_days), 1);
       tr.innerHTML =
         "<td>" + esc(s.name) + " <span style='font-size:11px;color:var(--muted);font-weight:400'>· " + esc(s.platform) + "</span></td>" +
@@ -399,7 +363,7 @@ function attachChartObserver(canvas, redraw) {
     });
   }
 
-  /* ---------- library ---------- */
+  /* library */
   function renderLibrary() {
     const tbody = $("#library-table tbody");
     tbody.innerHTML = "";
@@ -419,7 +383,7 @@ function attachChartObserver(canvas, redraw) {
         "<td class='num " + pfCls + "'>" + fmtNum(s.daily_profit_factor) + "</td>" +
         "<td class='num'>" + s.daily_sharpe_252.toFixed(2) + "</td>" +
         "<td class='num neg'>" + fmtUsd(money(s.max_drawdown_usd), false) + "</td>" +
-        "<td><span class='pill neu'>Current</span></td>";
+        "<td><span class='pill neu'>Historical</span></td>";
       tr.addEventListener("click", () => {
         STATE.detail = s;
         setSection("detail");
@@ -427,13 +391,12 @@ function attachChartObserver(canvas, redraw) {
       });
       tbody.appendChild(tr);
     });
-    // Update sub-tab active state
     $$("#library-tabs button").forEach((b) => {
       b.classList.toggle("active", b.textContent.toLowerCase() === STATE.libSubTab);
     });
   }
 
-  /* ---------- live monitor ---------- */
+  /* live monitor */
   function renderLiveMonitor() {
     const wrap = $("#live-table");
     if (!wrap) return;
@@ -441,10 +404,9 @@ function attachChartObserver(canvas, redraw) {
     if (!tbody) return;
     tbody.innerHTML = "";
 
-    // Portfolio summary cards (api-quantlab style)
     const all = STATE.strategies;
-    const totalCapital = all.reduce((s, x) => s + money(x.total_net_pnl_usd), 0);
-    const todayPnl = equityCurve().length ? money(equityCurve()[equityCurve().length - 1].v) : 0;
+    const totalPnl = all.reduce((s, x) => s + money(x.total_net_pnl_usd), 0);
+    const last30Net = equityCurve().length ? money(equityCurve()[equityCurve().length - 1].v) : 0;
     const maxDD = Math.max(...all.map((x) => money(x.max_drawdown_usd)));
     const avgWinDays = all.reduce((s, x) => s + money(x.positive_days_share), 0) / (all.length || 1);
 
@@ -452,33 +414,31 @@ function attachChartObserver(canvas, redraw) {
     if (summaryGrid) {
       summaryGrid.innerHTML = `
         <div class="account-card summary-card">
-          <div class="summary-label">Total P&L</div>
-          <div class="summary-value">${fmtUsd(totalCapital)}</div>
-          <div class="summary-sub">backtest aggregated across ${all.length} strategies (simulated)</div>
+          <div class="summary-label">TOTAL P&L</div>
+          <div class="summary-value">${fmtUsd(totalPnl)}</div>
+          <div class="summary-sub">backtest sizing</div>
         </div>
         <div class="account-card summary-card">
-          <div class="summary-label">Last 30 Days</div>
-          <div class="summary-value ${clsSign(todayPnl)}">${fmtUsd(todayPnl)}</div>
-          <div class="summary-sub">30-day cumulative equity</div>
+          <div class="summary-label">LAST 30 DAYS</div>
+          <div class="summary-value ${clsSign(last30Net)}">${fmtUsd(last30Net)}</div>
+          <div class="summary-sub">daily P&L summed</div>
         </div>
         <div class="account-card summary-card">
-          <div class="summary-label">Winning Days</div>
+          <div class="summary-label">WINNING DAYS</div>
           <div class="summary-value">${avgWinDays.toFixed(1)}%</div>
           <div class="summary-sub">avg across ${all.length} strategies</div>
         </div>
         <div class="account-card summary-card">
-          <div class="summary-label">Max Drawdown</div>
+          <div class="summary-label">MAX DRAWDOWN</div>
           <div class="summary-value neg">${fmtUsd(maxDD, false)}</div>
-          <div class="summary-sub">portfolio peak-to-trough from backtest data (simulated)</div>
+          <div class="summary-sub">portfolio peak-to-trough</div>
         </div>
       `;
     }
 
-    // Strategy account cards
     STATE.strategies.forEach((s) => {
       const tr = document.createElement("tr");
       tr.className = "clickable";
-      const live = money(s.total_net_pnl_usd) / Math.max(money(s.active_days), 1);
       const dailyLossPct = Math.abs(money(s.worst_day_usd) / Math.max(money(s.total_net_pnl_usd), 1)) * 100;
       const maxLossPct = Math.abs(money(s.max_drawdown_usd) / Math.max(money(s.total_net_pnl_usd), 1)) * 100;
       const dailyBuffer = Math.max(0, 5 - dailyLossPct).toFixed(2);
@@ -487,16 +447,16 @@ function attachChartObserver(canvas, redraw) {
 
       tr.innerHTML =
         "<td class='account-name'>" + esc(s.name) + " <span class='platform-tag'>" + esc(s.platform) + "</span></td>" +
-        "<td class='num'><div class='account-balance'>" + fmtUsd(money(s.total_net_pnl_usd)) + "</div><div class='account-change " + clsSign(live) + "'>" + fmtUsd(live) + "/day</div></td>" +
-        "<td class='num'><div class='metric-row'><span class='metric-label'>Daily loss</span><span class='metric-value'>" + dailyLossPct.toFixed(2) + "%</span></div><div class='metric-row buffer'><span class='metric-label'>Buffer</span><span class='metric-value " + (dailyBuffer > 1 ? "pos" : "warn") + "'>" + dailyBuffer + "%</span></div></td>" +
-        "<td class='num'><div class='metric-row'><span class='metric-label'>Max loss</span><span class='metric-value'>" + maxLossPct.toFixed(2) + "%</span></div><div class='metric-row buffer'><span class='metric-label'>Buffer</span><span class='metric-value " + (maxBuffer > 2 ? "pos" : "warn") + "'>" + maxBuffer + "%</span></div></td>" +
+        "<td class='num'><div class='account-balance'>" + fmtUsd(money(s.total_net_pnl_usd)) + "</div><div class='account-change " + clsSign(money(s.total_net_pnl_usd) / Math.max(money(s.active_days), 1)) + "'>" + fmtUsd(money(s.total_net_pnl_usd) / Math.max(money(s.active_days), 1)) + "/day</div></td>" +
+        "<td class='num'><div class='metric-row'><span class='metric-label'>Daily loss</span><span class='metric-value'>" + dailyLossPct.toFixed(2) + "%</span></div><div class='metric-row buffer'><span class='metric-label'>Simulated buffer</span><span class='metric-value " + (dailyBuffer > 1 ? "pos" : "warn") + "'>" + dailyBuffer + "%</span></div></td>" +
+        "<td class='num'><div class='metric-row'><span class='metric-label'>Max loss</span><span class='metric-value'>" + maxLossPct.toFixed(2) + "%</span></div><div class='metric-row buffer'><span class='metric-label'>Simulated buffer</span><span class='metric-value " + (maxBuffer > 2 ? "pos" : "warn") + "'>" + maxBuffer + "%</span></div></td>" +
         "<td class='num'><div class='metric-row'><span class='metric-label'>Win days</span><span class='metric-value'>" + s.positive_days_share.toFixed(1) + "%</span></div></td>" +
-        "<td><span class='pill " + status + "'>" + (status === "neu" ? "Active" : "Paper") + "</span></td>";
+        "<td><span class='pill " + status + "'>" + (status === "neu" ? "Historical" : "Review") + "</span></td>";
       tbody.appendChild(tr);
     });
   }
 
-  /* ---------- detail panel ---------- */
+  /* detail panel */
   function renderDetail() {
     const s = STATE.detail;
     if (!s) { setSection("library"); return; }
@@ -537,8 +497,8 @@ function attachChartObserver(canvas, redraw) {
     ];
     rows.forEach(([label, value]) => {
       const tr = document.createElement("tr");
-      tr.innerHTML = "<td style=\'padding:6px 8px;border-bottom:1px solid var(--rule);color:var(--muted);font-size:12px\'>" + esc(label) + "</td>" +
-                     "<td style=\'padding:6px 8px;border-bottom:1px solid var(--rule);text-align:right;font-family:IBM Plex Mono,monospace;font-variant-numeric:tabular-nums\'>" + value + "</td>";
+      tr.innerHTML = "<td style='padding:6px 8px;border-bottom:1px solid var(--rule);color:var(--muted);font-size:12px'>" + esc(label) + "</td>" +
+                     "<td style='padding:6px 8px;border-bottom:1px solid var(--rule);text-align:right;font-family:IBM Plex Mono,monospace;font-variant-numeric:tabular-nums'>" + value + "</td>";
       tbody.appendChild(tr);
     });
   }
@@ -549,13 +509,11 @@ function attachChartObserver(canvas, redraw) {
     const ctx = canvas.getContext("2d");
     const wrap = canvas.parentElement;
     const w = wrap.clientWidth || 600;
-    const h = wrap.clientHeight || 220;
+    const h = 220;
     const dpr = window.devicePixelRatio || 1;
-    canvas.width = w * dpr;
-    canvas.height = h * dpr;
+    canvas.width = w * dpr; canvas.height = h * dpr;
     ctx.scale(dpr, dpr);
-    canvas.style.width = w + "px";
-    canvas.style.height = h + "px";
+    canvas.style.width = w + "px"; canvas.style.height = h + "px";
 
     const curve = s.curve || [];
     if (curve.length === 0) return;
@@ -570,18 +528,18 @@ function attachChartObserver(canvas, redraw) {
     const y = (v) => h - 20 - ((v - bot) / (top - bot)) * (h - 40);
 
     ctx.clearRect(0, 0, w, h);
-    ctx.strokeStyle = "#222224"; ctx.lineWidth = 1;
+    ctx.strokeStyle = "#2a292e"; ctx.lineWidth = 1;
     ctx.beginPath(); ctx.moveTo(20, y(0)); ctx.lineTo(w - 20, y(0)); ctx.stroke();
     ctx.beginPath();
     ctx.moveTo(x(0), y(curve[0].v));
     curve.forEach((pt, i) => ctx.lineTo(x(i), y(pt.v)));
     ctx.strokeStyle = "#4a8ad6"; ctx.lineWidth = 1.5; ctx.stroke();
-    ctx.fillStyle = "#8a8c92"; ctx.font = "11px IBM Plex Mono, monospace"; ctx.textAlign = "right";
+    ctx.fillStyle = "#7a7c82"; ctx.font = "11px IBM Plex Mono, monospace"; ctx.textAlign = "right";
     ctx.fillText(fmtUsd(vals[vals.length - 1], true), w - 24, h - 6);
     ctx.fillText(curve[0].d, w - 24, h - 6);
   }
 
-  /* ---------- column sort ---------- */
+  /* column sort */
   $$("th[data-sort]").forEach((th) => {
     th.addEventListener("click", () => {
       const key = th.dataset.sort;
@@ -615,11 +573,11 @@ function attachChartObserver(canvas, redraw) {
   }
 
   $("#lib-filter").addEventListener("input", (e) => {
-  STATE.libFilter = e.target.value;
-  if (STATE.active === "library") renderLibrary();
-});
+    STATE.libFilter = e.target.value;
+    if (STATE.active === "library") renderLibrary();
+  });
 
-$("#btn-refresh").addEventListener("click", () => {
+  $("#btn-refresh").addEventListener("click", () => {
     const btn = $("#btn-refresh");
     btn.textContent = "Refreshing…";
     setTimeout(() => { load(); btn.textContent = "Refresh"; }, 600);
