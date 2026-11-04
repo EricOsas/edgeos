@@ -429,7 +429,7 @@ const STATE = { strategies: [], platforms: {}, active: "overview", sort: { key: 
     const leftPad = 74;
     const rightPad = 24;
     const topPad = 20;
-    const bottomPad = 32;
+    const bottomPad = 42;
     const plotW = Math.max(10, w - leftPad - rightPad);
     const plotH = Math.max(10, h - topPad - bottomPad);
 
@@ -487,9 +487,17 @@ const STATE = { strategies: [], platforms: {}, active: "overview", sort: { key: 
       ctx.stroke();
 
       ctx.fillStyle = textColor;
-      ctx.textAlign = "center";
+      if (i === xTickCount - 1) {
+        ctx.textAlign = "right";
+        ctx.fillText(series[idx].d, w - rightPad, topPad + plotH + 8);
+      } else if (i === 0) {
+        ctx.textAlign = "left";
+        ctx.fillText(series[idx].d, leftPad, topPad + plotH + 8);
+      } else {
+        ctx.textAlign = "center";
+        ctx.fillText(series[idx].d, xx, topPad + plotH + 8);
+      }
       ctx.textBaseline = "top";
-      ctx.fillText(series[idx].d, xx, topPad + plotH + 8);
     }
 
     // Drawdown shading below rolling peak

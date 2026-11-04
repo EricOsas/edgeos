@@ -61,16 +61,16 @@
 }
 
 [data-theme="light"] {
-  --bg: #e7edf4;
-  --surface1: #111923;
-  --surface2: #151f2b;
-  --surface3: #263444;
-  --border: #263444;
-  --border-visible: #3a4a5c;
-  --text1: #e7edf4;
-  --text2: #cbd8e5;
-  --text3: #9aaabd;
-  --text4: #7f8c99;
+  --bg: #f5f7fa;
+  --surface1: #ffffff;
+  --surface2: #f8fafc;
+  --surface3: #edf2f7;
+  --border: #e2e8f0;
+  --border-visible: #cbd5e1;
+  --text1: #0f172a;
+  --text2: #334155;
+  --text3: #64748b;
+  --text4: #94a3b8;
 }
 
 * { box-sizing: border-box; margin: 0; padding: 0; }
