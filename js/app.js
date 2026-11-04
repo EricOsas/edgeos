@@ -426,7 +426,7 @@ const STATE = { strategies: [], platforms: {}, active: "overview", sort: { key: 
     const top = maxV + pad;
     const bot = minV - pad;
 
-    const leftPad = 74;
+    const leftPad = 96;
     const rightPad = 24;
     const topPad = 20;
     const bottomPad = 42;
@@ -554,17 +554,23 @@ const STATE = { strategies: [], platforms: {}, active: "overview", sort: { key: 
       ctx.setLineDash([]);
     }
 
-    // Peak markers
+    // Peak markers (suppressed on long ranges, scaled for density)
+    const dotRadius = series.length > 100 ? 1.5 : 3;
+    const drawPeaks = STATE.timeRange !== "1y" && STATE.timeRange !== "1q";
     let curMax = -Infinity;
-    series.forEach((pt, i) => {
-      if (vals[i] > curMax) {
-        curMax = vals[i];
-        ctx.fillStyle = "#c49038";
-        ctx.beginPath();
-        ctx.arc(x(i), y(curMax), 3, 0, Math.PI * 2);
-        ctx.fill();
-      }
-    });
+    let lastDrawnDotX = -Infinity;
+    if (drawPeaks) {
+      series.forEach((pt, i) => {
+        if (vals[i] > curMax && x(i) - lastDrawnDotX >= 18) {
+          curMax = vals[i];
+          lastDrawnDotX = x(i);
+          ctx.fillStyle = "#c49038";
+          ctx.beginPath();
+          ctx.arc(x(i), y(curMax), dotRadius, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      });
+    }
 
     // If hover point provided, draw vertical crosshair hairline and point highlight
     if (hoverPt && hoverPt.idx >= 0 && hoverPt.idx < series.length) {
