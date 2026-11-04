@@ -140,14 +140,6 @@ const STATE = { strategies: [], platforms: {}, active: "overview", sort: { key: 
     document.documentElement.setAttribute("data-theme", resolvedTheme);
 
     if (resolvedTheme === "light") {
-      document.documentElement.style.setProperty("--ground", "#f5f5f7");
-      document.documentElement.style.setProperty("--surface", "#ffffff");
-      document.documentElement.style.setProperty("--raised", "#f0f0f2");
-      document.documentElement.style.setProperty("--text", "#1a1a1e");
-      document.documentElement.style.setProperty("--muted", "#6b6b70");
-      document.documentElement.style.setProperty("--border", "#d9d9db");
-      document.documentElement.style.setProperty("--rule", "#e5e5e7");
-    } else {
       document.documentElement.style.removeProperty("--ground");
       document.documentElement.style.removeProperty("--surface");
       document.documentElement.style.removeProperty("--raised");
@@ -262,6 +254,10 @@ const STATE = { strategies: [], platforms: {}, active: "overview", sort: { key: 
       renderOverview();
       $$(".time-btn").forEach((b) => b.classList.toggle("active", b.dataset.range === STATE.timeRange));
     }
+    else if (id === "detail") {
+      $$(".rail-link").forEach((a) => a.classList.toggle("active", a.dataset.section === "strategy-library"));
+      renderDetail();
+    }
     else if (id === "strategy-library") {
       if (STATE.libSubTab === "library") renderLibrary();
       else renderLiveMonitor();
@@ -326,29 +322,22 @@ const STATE = { strategies: [], platforms: {}, active: "overview", sort: { key: 
   function renderKpis() {
     const box = $("#kpis");
     box.innerHTML = "";
-    const all = STATE.strategies;
-    const net = all.reduce((s, x) => s + money(x.total_net_pnl_usd), 0);
-    const dd = Math.max(...all.map((x) => money(x.max_drawdown_usd)));
-    const trades = all.reduce((s, x) => s + money(x.trades), 0);
-    const dates = Object.keys(equityCurveByDate()).sort();
-    const maxDateMs = dates.length ? new Date(dates[dates[dates.length - 1]]).getTime() : 0;
-    const cutoff = maxDateMs - 30 * 86400000;
-    const last30Net = dates.reduce((s, d) => {
-      const pts = [];
-      STATE.strategies.forEach((x) => {
-        let prev = 0;
-        (x.curve || []).forEach((pt) => {
-          if (pt.d === d) pts.push(money(pt.v) - prev);
-          prev = money(pt.v);
-        });
-      });
-      return s + pts.reduce((a, v) => a + v, 0);
-    }, 0);
-    const winDays = all.reduce((s, x) => s + money(x.positive_days_share), 0) / (all.length || 1);
+    const series = equityCurve();
+    const first = series.length ? series[0].d : "—";
+    const last = series.length ? series[series.length - 1].d : "—";
 
-    const last30Range = dates.filter((d) => new Date(d).getTime() > cutoff);
-    const last30DaysAgo = last30Range.length ? last30Range[0] : dates.length ? dates[0] : "—";
-    const last30DaysTo = last30Range.length ? last30Range[last30Range.length - 1] : dates.length ? dates[dates.length - 1] : "—";
+    // series values are cumulative running totals; daily delta = diff of consecutive values
+    let net = 0, posSum = 0, winCount = 0, peak = -Infinity, maxDD = 0, prevV = 0;
+    series.forEach((pt, i) => {
+      const v = money(pt.v);
+      const daily = i === 0 ? v : v - prevV;
+      prevV = v;
+      net = v;
+      peak = Math.max(peak, v);
+      maxDD = Math.max(maxDD, peak - v);
+      if (daily > 0) { posSum += daily; winCount++; }
+    });
+    const winPct = series.length ? Math.round((winCount / series.length) * 100) : 0;
 
     const iconPnl = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12l2-2m0 0l7-7 7 7M3 12v12"/></svg>';
     const iconCal = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>';
@@ -356,10 +345,10 @@ const STATE = { strategies: [], platforms: {}, active: "overview", sort: { key: 
     const iconDd = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12l-2 2m0 0l7-7 7 7M21 12v12"/></svg>';
 
     const kpis = [
-      { label: "TOTAL P&L", value: fmtUsd(net), sub: "raw sum of all strategy backtest P&L (not normalized)", icon: iconPnl, cls: clsSign(net) },
-      { label: "LAST 30 DAYS", value: fmtUsd(last30Net), sub: "most recent 30 days in dataset · " + last30DaysAgo + " → " + last30DaysTo, cls: clsSign(last30Net), icon: iconCal },
-      { label: "WINNING DAYS", value: winDays.toFixed(1) + "%", sub: "avg positive-day share across " + all.length + " strategies", icon: iconCheck },
-      { label: "MAX DRAWDOWN", value: fmtUsd(dd, false), sub: "largest single strategy drawdown", cls: "neg", icon: iconDd },
+      { label: "TOTAL P&L", value: fmtUsd(net), sub: "net over " + first + " → " + last, icon: iconPnl, cls: clsSign(net) },
+      { label: "POSITIVE DAYS", value: fmtUsd(posSum), sub: "sum of positive daily P&L · " + first + " → " + last, icon: iconCal, cls: clsSign(posSum) },
+      { label: "WINNING DAYS", value: winPct + "%", sub: winPct + "% of active dates positive · " + first + " → " + last, icon: iconCheck },
+      { label: "MAX DRAWDOWN", value: fmtUsd(maxDD, false), sub: "peak-to-trough decline · " + first + " → " + last, cls: "neg", icon: iconDd },
     ];
     kpis.forEach((k) => {
       const el = document.createElement("div");
@@ -372,8 +361,9 @@ const STATE = { strategies: [], platforms: {}, active: "overview", sort: { key: 
     });
   }
 
-  /* cached equity curve by date */
+  /* cached daily aggregate — O(n) build on data load, invalidated when strategies reload */
   let cachedByDate = null;
+  let cachedCurveByRange = new Map();
   function equityCurveByDate() {
     if (cachedByDate) return cachedByDate;
     const byDate = {};
@@ -476,6 +466,7 @@ const STATE = { strategies: [], platforms: {}, active: "overview", sort: { key: 
 
     // Vertical grid lines and X-axis date labels
     const xTickCount = Math.min(series.length, Math.max(3, Math.floor(plotW / 95)));
+    ctx.textBaseline = "top";
     for (let i = 0; i < xTickCount; i++) {
       const idx = Math.round(i * (series.length - 1) / (xTickCount - 1 || 1));
       const xx = Math.round(x(idx)) + 0.5;
@@ -497,18 +488,21 @@ const STATE = { strategies: [], platforms: {}, active: "overview", sort: { key: 
         ctx.textAlign = "center";
         ctx.fillText(series[idx].d, xx, topPad + plotH + 8);
       }
-      ctx.textBaseline = "top";
     }
 
-    // Drawdown shading below rolling peak
+    // Drawdown shading below rolling peak (O(n) with running-peak array)
+    const runningPeaks = new Float64Array(series.length);
+    let rPeak = -Infinity;
+    for (let i = 0; i < series.length; i++) {
+      if (vals[i] > rPeak) rPeak = vals[i];
+      runningPeaks[i] = rPeak;
+    }
     ctx.save();
     ctx.beginPath();
     ctx.moveTo(x(0), y(vals[0]));
     series.forEach((pt, i) => ctx.lineTo(x(i), y(vals[i])));
     for (let i = series.length - 1; i >= 0; i--) {
-      let curPeak = -Infinity;
-      for (let j = 0; j <= i; j++) if (vals[j] > curPeak) curPeak = vals[j];
-      ctx.lineTo(x(i), y(curPeak));
+      ctx.lineTo(x(i), y(runningPeaks[i]));
     }
     ctx.closePath();
     ctx.fillStyle = isLight ? "rgba(209, 77, 92, 0.08)" : "rgba(209, 77, 92, 0.12)";
@@ -554,23 +548,23 @@ const STATE = { strategies: [], platforms: {}, active: "overview", sort: { key: 
       ctx.setLineDash([]);
     }
 
-    // Peak markers (suppressed on long ranges, scaled for density)
-    const dotRadius = series.length > 100 ? 1.5 : 3;
-    const drawPeaks = STATE.timeRange !== "1y" && STATE.timeRange !== "1q";
+    // Density-aware peak markers for ALL time ranges (min horizontal spacing, scale dot radius)
+    const dotRadius = series.length > 200 ? 1.5 : series.length > 80 ? 2 : 3;
+    const minDotGap = series.length > 200 ? 12 : 18;
     let curMax = -Infinity;
     let lastDrawnDotX = -Infinity;
-    if (drawPeaks) {
-      series.forEach((pt, i) => {
-        if (vals[i] > curMax && x(i) - lastDrawnDotX >= 18) {
-          curMax = vals[i];
+    series.forEach((pt, i) => {
+      if (vals[i] > curMax) {
+        curMax = vals[i];
+        if (x(i) - lastDrawnDotX >= minDotGap) {
           lastDrawnDotX = x(i);
           ctx.fillStyle = "#c49038";
           ctx.beginPath();
           ctx.arc(x(i), y(curMax), dotRadius, 0, Math.PI * 2);
           ctx.fill();
         }
-      });
-    }
+      }
+    });
 
     // If hover point provided, draw vertical crosshair hairline and point highlight
     if (hoverPt && hoverPt.idx >= 0 && hoverPt.idx < series.length) {
