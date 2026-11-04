@@ -1,6 +1,9 @@
 /* EdgeOS — data-terminal app (dark). Real data from portfolio-research export reports. */
 (function () {
-  const STATE = { strategies: [], platforms: {}, active: "overview", sort: { key: "pnl", dir: -1 }, detail: null, libSubTab: "library", pin: false, expanded: false, timeRange: "all" };
+  const savedRange = localStorage.getItem("edgeos:timeRange") || "all";
+const VALID_RANGES = ["all", "1y", "1q", "1m", "1w", "1d"];
+if (!VALID_RANGES.includes(savedRange)) localStorage.removeItem("edgeos:timeRange");
+const STATE = { strategies: [], platforms: {}, active: "overview", sort: { key: "pnl", dir: -1 }, detail: null, libSubTab: "library", pin: false, expanded: false, timeRange: savedRange };
 
   /* chart resize management — per-container ResizeObserver */
   const CHART_OBSERVERS = new WeakMap();
@@ -369,8 +372,10 @@
     });
   }
 
-  /* Equity curve by date with per-date raw changes (independent of chart range) */
+  /* cached equity curve by date */
+  let cachedByDate = null;
   function equityCurveByDate() {
+    if (cachedByDate) return cachedByDate;
     const byDate = {};
     STATE.strategies.forEach((x) => {
       let prev = 0;
@@ -381,6 +386,7 @@
         byDate[pt.d] = (byDate[pt.d] || 0) + change;
       });
     });
+    cachedByDate = byDate;
     return byDate;
   }
 
@@ -930,13 +936,16 @@
 
   const rangeLabels = { all: "All time · ", "1y": "Last year · ", "1q": "Last quarter · ", "1m": "1 month · ", "1w": "1 week · ", "1d": "1 day · " };
   function updateRangeLabel() {
-    $("#overview-sub").textContent = rangeLabels[STATE.timeRange] + "all deployments";
+    $("#overview-sub").textContent = (rangeLabels[STATE.timeRange] || rangeLabels.all) + "all deployments";
   }
-  $$(".time-btn").forEach((btn) => {
+  $$("#overview .time-btn[data-range]").forEach((btn) => {
+    if (btn.dataset.range === STATE.timeRange) btn.classList.add("active");
+    else btn.classList.remove("active");
     btn.addEventListener("click", () => {
-      $$(".time-btn").forEach((b) => b.classList.remove("active"));
+      $$("#overview .time-btn[data-range]").forEach((b) => b.classList.remove("active"));
       btn.classList.add("active");
       STATE.timeRange = btn.dataset.range;
+      localStorage.setItem("edgeos:timeRange", STATE.timeRange);
       updateRangeLabel();
       if (STATE.active === "overview") renderEquityCurve();
     });

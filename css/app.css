@@ -94,31 +94,30 @@ td.num, th.num { text-align: right; }
   max-width: var(--rail-expanded-width);
   background: var(--surface);
 }
-/* unpinned overlay on hover/expanded: floats above canvas with shadow */
+/* unpinned overlay on hover/expanded: floats above canvas with shadow, absolute positioning prevents layout shift */
 .shell:not(.rail-pinned) .rail.rail-expanded,
-.shell:not(.rail-pinned) .rail-hover {
-  width: var(--rail-expanded-width);
-  min-width: var(--rail-expanded-width);
-  max-width: var(--rail-expanded-width);
+.shell:not(.rail-pinned) .rail-hover,
+.shell:not(.rail-pinned) .rail:hover {
+  position: absolute !important;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: var(--rail-expanded-width) !important;
+  min-width: var(--rail-expanded-width) !important;
+  max-width: var(--rail-expanded-width) !important;
   background: var(--surface);
   box-shadow: 6px 0 24px rgba(0, 0, 0, 0.45);
+  z-index: 100;
 }
 [data-theme="light"] .shell:not(.rail-pinned) .rail.rail-expanded,
-[data-theme="light"] .shell:not(.rail-pinned) .rail-hover {
+[data-theme="light"] .shell:not(.rail-pinned) .rail-hover,
+[data-theme="light"] .shell:not(.rail-pinned) .rail:hover {
   box-shadow: 4px 0 20px rgba(0, 0, 0, 0.12);
 }
-/* pinned rail in-flow: no overlay shadow */
+/* pinned rail in-flow: static positioning, pushes grid */
 .shell.rail-pinned .rail {
+  position: relative !important;
   box-shadow: none !important;
-}
-
-/* hover on rail expands */
-@media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  .rail:hover {
-    width: var(--rail-expanded-width);
-    min-width: var(--rail-expanded-width);
-    max-width: var(--rail-expanded-width);
-  }
 }
 /* prefers-reduced-motion: no transition */
 @media (prefers-reduced-motion: reduce) {
@@ -343,7 +342,7 @@ td.num, th.num { text-align: right; }
 .title-actions { display: flex; align-items: center; gap: 10px; margin-left: auto; flex-wrap: wrap; }
 .freshness { font-size: 12px; color: var(--muted); display: flex; align-items: center; gap: 8px; white-space: nowrap; }
 .time-range { display: flex; gap: 6px; margin-left: 16px; }
-.time-btn { font-size: 11px; padding: 4px 10px; border: 1px solid var(--border); background: var(--surface); color: var(--muted); border-radius: 6px; cursor: pointer; transition: background 150s ease, color 150ms ease, border-color 150ms ease; }
+.time-btn { font-size: 11px; padding: 4px 10px; border: 1px solid var(--border); background: var(--surface); color: var(--muted); border-radius: 6px; cursor: pointer; transition: background 150ms ease, color 150ms ease, border-color 150ms ease; }
 .time-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
 .time-btn:hover { border-color: var(--accent); color: var(--text); background: var(--raised); }
 .time-btn.active:hover { color: #fff; background: var(--accent-muted); }
