@@ -255,12 +255,18 @@
       a.setAttribute("aria-current", active ? "true" : "false");
     });
     STATE.active = id;
-    if (id === "overview") renderOverview();
+    if (id === "overview") {
+      renderOverview();
+      $$(".time-btn").forEach((b) => b.classList.toggle("active", b.dataset.range === STATE.timeRange));
+    }
     else if (id === "strategy-library") {
       if (STATE.libSubTab === "library") renderLibrary();
       else renderLiveMonitor();
     }
     else if (id === "detail") renderDetail();
+    else if (id === "settings") {
+      $$("#theme-options button").forEach((b) => b.classList.toggle("active", b.getAttribute("data-theme-val") === currentThemeChoice));
+    }
   }
   $$(".rail-link").forEach((a) =>
     a.addEventListener("click", (e) => {

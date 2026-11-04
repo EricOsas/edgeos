@@ -63,13 +63,13 @@ td.num, th.num { text-align: right; }
   height: 100vh;
   min-width: 0;
   scrollbar-gutter: stable;
-  transition: grid-template-columns 200ms ease;
+  transition: grid-template-columns 350ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 .shell.rail-pinned {
   --rail-width: var(--rail-expanded-width);
 }
 
-/* icon rail — compact by default; pinned shifts canvas right; unpinned hover overlays */
+/* icon rail */
 .rail {
   grid-column: 1;
   border-right: 1px solid var(--border);
@@ -83,7 +83,7 @@ td.num, th.num { text-align: right; }
   max-width: var(--rail-width);
   position: relative;
   z-index: 50;
-  transition: width 200ms ease, min-width 200ms ease, max-width 200ms ease, box-shadow 200ms ease, background 200ms ease;
+  transition: width 350ms cubic-bezier(0.16, 1, 0.3, 1), min-width 350ms cubic-bezier(0.16, 1, 0.3, 1), max-width 350ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 350ms ease, background 350ms ease;
   background: var(--ground);
 }
 /* pinned or expanded rail */
@@ -343,9 +343,10 @@ td.num, th.num { text-align: right; }
 .title-actions { display: flex; align-items: center; gap: 10px; margin-left: auto; flex-wrap: wrap; }
 .freshness { font-size: 12px; color: var(--muted); display: flex; align-items: center; gap: 8px; white-space: nowrap; }
 .time-range { display: flex; gap: 6px; margin-left: 16px; }
-.time-btn { font-size: 11px; padding: 4px 10px; border: 1px solid var(--border); background: var(--surface); color: var(--muted); border-radius: 6px; cursor: pointer; }
-.time-btn.active { background: var(--accent); color: #000; border-color: var(--accent); }
-.time-btn:hover { border-color: var(--accent); color: var(--accent); }
+.time-btn { font-size: 11px; padding: 4px 10px; border: 1px solid var(--border); background: var(--surface); color: var(--muted); border-radius: 6px; cursor: pointer; transition: background 150s ease, color 150ms ease, border-color 150ms ease; }
+.time-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+.time-btn:hover { border-color: var(--accent); color: var(--text); background: var(--raised); }
+.time-btn.active:hover { color: #fff; background: var(--accent-muted); }
 .btn-ghost {
   display: inline-flex; align-items: center; gap: 6px;
   padding: 6px 12px; font-size: 12px; font-weight: 500;
