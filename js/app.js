@@ -243,26 +243,30 @@ const STATE = { strategies: [], platforms: {}, active: "overview", sort: { key: 
   }
 
   function setSection(id) {
+    if (id === "detail") {
+      $$(".rail-link").forEach((a) => a.classList.toggle("active", a.dataset.section === "strategy-library"));
+    } else {
+      $$(".rail-link").forEach((a) => {
+        const active = a.dataset.section === id;
+        a.classList.toggle("active", active);
+        a.setAttribute("aria-current", active ? "true" : "false");
+      });
+    }
+
     $$(".canvas > div[id]").forEach((el) => (el.style.display = el.id === id ? "block" : "none"));
-    $$(".rail-link").forEach((a) => {
-      const active = a.dataset.section === id;
-      a.classList.toggle("active", active);
-      a.setAttribute("aria-current", active ? "true" : "false");
-    });
     STATE.active = id;
+
     if (id === "overview") {
       renderOverview();
       $$(".time-btn").forEach((b) => b.classList.toggle("active", b.dataset.range === STATE.timeRange));
     }
     else if (id === "detail") {
-      $$(".rail-link").forEach((a) => a.classList.toggle("active", a.dataset.section === "strategy-library"));
       renderDetail();
     }
     else if (id === "strategy-library") {
       if (STATE.libSubTab === "library") renderLibrary();
       else renderLiveMonitor();
     }
-    else if (id === "detail") renderDetail();
     else if (id === "settings") {
       $$("#theme-options button").forEach((b) => b.classList.toggle("active", b.getAttribute("data-theme-val") === currentThemeChoice));
     }
@@ -327,36 +331,39 @@ const STATE = { strategies: [], platforms: {}, active: "overview", sort: { key: 
     const last = series.length ? series[series.length - 1].d : "—";
 
     // series values are cumulative running totals; daily delta = diff of consecutive values
-    let net = 0, posSum = 0, winCount = 0, runningPeak = -Infinity, maxDD = -Infinity, peakIdx = -1, troughIdx = -1;
+    let net = 0, posSum = 0, winCount = 0, runningPeak = 0, maxDD = 0, prevV = 0, runningPeakIdx = 0, peakIdx = 0, troughIdx = 0;
     series.forEach((pt, i) => {
       const v = money(pt.v);
       const daily = i === 0 ? v : v - prevV;
       prevV = v;
       net = v;
-      runningPeak = Math.max(runningPeak, v);
-      if (runningPeak > v) {
-        const dd = runningPeak - v;
-        if (dd > maxDD) {
-          maxDD = dd;
-          peakIdx = runningPeakIdx;
-          troughIdx = i;
-        }
-      }
-      if (runningPeak === v && peakIdx === -1) {
+
+      if (v > runningPeak) {
+        runningPeak = v;
         runningPeakIdx = i;
       }
+
+      const dd = runningPeak - v;
+      if (dd > maxDD) {
+        maxDD = dd;
+        peakIdx = runningPeakIdx;
+        troughIdx = i;
+      }
+
       if (daily > 0) { posSum += daily; winCount++; }
     });
     const winPct = series.length ? Math.round((winCount / series.length) * 100) : 0;
 
     // Calculate drawdown duration: peak date → trough date · elapsed days
     let ddText = "";
-    if (peakIdx >= 0 && troughIdx > peakIdx && series[peakIdx] && series[troughIdx]) {
+    if (maxDD > 0 && series[peakIdx] && series[troughIdx]) {
       const peakDate = new Date(series[peakIdx].d);
       const troughDate = new Date(series[troughIdx].d);
       const elapsedMs = troughDate.getTime() - peakDate.getTime();
       const elapsedDays = Math.round(elapsedMs / (1000 * 60 * 60 * 24));
-      ddText = `${peakDate.toISOString().split('T')[0]} → ${troughDate.toISOString().split('T')[0]} · ${elapsedDays}d`;
+      ddText = `${series[peakIdx].d} → ${series[troughIdx].d} · ${elapsedDays}d`;
+    } else {
+      ddText = "No drawdown in selected period";
     }
 
     const iconPnl = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12l2-2m0 0l7-7 7 7M3 12v12"/></svg>';
@@ -365,10 +372,10 @@ const STATE = { strategies: [], platforms: {}, active: "overview", sort: { key: 
     const iconDd = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12l-2 2m0 0l7-7 7 7M21 12v12"/></svg>';
 
     const kpis = [
-      { label: "TOTAL P&L", value: fmtUsd(net), sub: "net over " + first + " → " + last, icon: iconPnl, cls: clsSign(net) },
-      { label: "POSITIVE-DAY P&L", value: fmtUsd(posSum), sub: "sum of positive daily P&L · " + first + " → " + last, icon: iconCal, cls: clsSign(posSum) },
-      { label: "WINNING DAYS", value: winPct + "%", sub: winPct + "% of active dates positive · " + first + " → " + last, icon: iconCheck },
-      { label: "MAX DRAWDOWN", value: fmtUsd(maxDD, false), sub: ddText || ("peak-to-trough decline · " + first + " → " + last), cls: "neg", icon: iconDd },
+      { label: "TOTAL P&L", value: fmtUsd(net), icon: iconPnl, cls: clsSign(net) },
+      { label: "POSITIVE-DAY P&L", value: fmtUsd(posSum), icon: iconCal, cls: clsSign(posSum) },
+      { label: "WINNING DAYS", value: winPct + "%", icon: iconCheck },
+      { label: "MAX DRAWDOWN", value: fmtUsd(maxDD, false), sub: ddText, cls: "neg", icon: iconDd },
     ];
     kpis.forEach((k) => {
       const el = document.createElement("div");
@@ -376,7 +383,7 @@ const STATE = { strategies: [], platforms: {}, active: "overview", sort: { key: 
       el.innerHTML =
         '<div class="kpi-header"><span class="kpi-icon">' + k.icon + '</span><div class="kpi-label">' + esc(k.label) + "</div></div>" +
         '<div class="kpi-value ' + (k.cls || "") + '">' + esc(k.value) + "</div>" +
-        '<div class="kpi-sub">' + esc(k.sub) + "</div>";
+        (k.sub ? '<div class="kpi-sub">' + esc(k.sub) + "</div>" : "");
       box.appendChild(el);
     });
   }
@@ -962,9 +969,15 @@ const STATE = { strategies: [], platforms: {}, active: "overview", sort: { key: 
     history.pushState(null, "", "#strategy-library");
   });
 
-  const rangeLabels = { all: "All time · ", "1y": "Last year · ", "1q": "Last quarter · ", "1m": "1 month · ", "1w": "1 week · ", "1d": "1 day · " };
+  const rangeLabels = { all: "All time", "1y": "Last year", "1q": "Last quarter", "1m": "1 month", "1w": "1 week", "1d": "1 day" };
   function updateRangeLabel() {
-    $("#overview-sub").textContent = (rangeLabels[STATE.timeRange] || rangeLabels.all) + "all deployments";
+    const series = equityCurve();
+    const startStr = series.length ? series[0].d : "YYYY-MM-DD";
+    const endStr = series.length ? series[series.length - 1].d : "YYYY-MM-DD";
+    const label = rangeLabels[STATE.timeRange] || rangeLabels.all;
+    $("#overview-sub").textContent = `${label} | ${startStr} to ${endStr}`;
+    const eqNote = $("#equity-note");
+    if (eqNote) eqNote.textContent = `${startStr} to ${endStr}`;
   }
   $$("#overview .time-btn[data-range]").forEach((btn) => {
     if (btn.dataset.range === STATE.timeRange) btn.classList.add("active");

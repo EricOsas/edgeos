@@ -204,12 +204,15 @@ td.num, th.num { text-align: right; }
   height: 34px;
   border-radius: 6px;
   background: var(--accent);
-  color: #ffffff !important;
+  color: #171719 !important;
   font-weight: 800;
   font-size: 12px;
   margin: 0 auto;
   text-transform: lowercase;
   flex-shrink: 0;
+}
+[data-theme="light"] .rail .brand-sq {
+  color: #ffffff !important;
 }
 
 /* wordmark vs square badge visibility: expanded/pinned/hover shows wordmark, hides square */
@@ -270,8 +273,10 @@ td.num, th.num { text-align: right; }
   display: flex;
   align-items: center;
   gap: 12px;
-  padding: 9px 14px;
+  padding: 9px 12px;
+  margin: 0 8px;
   color: var(--muted);
+  border-radius: var(--radius-card);
   text-decoration: none;
   border: none;
   background: transparent;
@@ -280,9 +285,10 @@ td.num, th.num { text-align: right; }
   flex-shrink: 0;
   white-space: nowrap;
   overflow: hidden;
+  transition: background 150ms ease, color 150ms ease;
 }
 .rail:not(.rail-expanded):not(:hover) .rail-link {
-  padding: 9px 14px;
+  padding: 9px 12px;
   justify-content: flex-start;
 }
 .rail span { flex-shrink: 0; transition: opacity 150ms ease; }
@@ -304,10 +310,9 @@ td.num, th.num { text-align: right; }
 .rail a.active {
   color: var(--text) !important;
   background: var(--raised);
-  border-left: 2px solid var(--accent);
 }
 .rail a.active svg { stroke: var(--accent); }
-[data-theme="light"] .rail a.active { background: #e4eaf3; color: var(--text); }
+[data-theme="light"] .rail a.active { background: var(--raised); color: var(--text); }
 
 .rail a:hover:not(.active) { color: var(--text); }
 
