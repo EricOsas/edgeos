@@ -327,17 +327,37 @@ const STATE = { strategies: [], platforms: {}, active: "overview", sort: { key: 
     const last = series.length ? series[series.length - 1].d : "—";
 
     // series values are cumulative running totals; daily delta = diff of consecutive values
-    let net = 0, posSum = 0, winCount = 0, peak = -Infinity, maxDD = 0, prevV = 0;
+    let net = 0, posSum = 0, winCount = 0, runningPeak = -Infinity, maxDD = -Infinity, peakIdx = -1, troughIdx = -1;
     series.forEach((pt, i) => {
       const v = money(pt.v);
       const daily = i === 0 ? v : v - prevV;
       prevV = v;
       net = v;
-      peak = Math.max(peak, v);
-      maxDD = Math.max(maxDD, peak - v);
+      runningPeak = Math.max(runningPeak, v);
+      if (runningPeak > v) {
+        const dd = runningPeak - v;
+        if (dd > maxDD) {
+          maxDD = dd;
+          peakIdx = runningPeakIdx;
+          troughIdx = i;
+        }
+      }
+      if (runningPeak === v && peakIdx === -1) {
+        runningPeakIdx = i;
+      }
       if (daily > 0) { posSum += daily; winCount++; }
     });
     const winPct = series.length ? Math.round((winCount / series.length) * 100) : 0;
+
+    // Calculate drawdown duration: peak date → trough date · elapsed days
+    let ddText = "";
+    if (peakIdx >= 0 && troughIdx > peakIdx && series[peakIdx] && series[troughIdx]) {
+      const peakDate = new Date(series[peakIdx].d);
+      const troughDate = new Date(series[troughIdx].d);
+      const elapsedMs = troughDate.getTime() - peakDate.getTime();
+      const elapsedDays = Math.round(elapsedMs / (1000 * 60 * 60 * 24));
+      ddText = `${peakDate.toISOString().split('T')[0]} → ${troughDate.toISOString().split('T')[0]} · ${elapsedDays}d`;
+    }
 
     const iconPnl = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12l2-2m0 0l7-7 7 7M3 12v12"/></svg>';
     const iconCal = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>';
@@ -346,9 +366,9 @@ const STATE = { strategies: [], platforms: {}, active: "overview", sort: { key: 
 
     const kpis = [
       { label: "TOTAL P&L", value: fmtUsd(net), sub: "net over " + first + " → " + last, icon: iconPnl, cls: clsSign(net) },
-      { label: "POSITIVE DAYS", value: fmtUsd(posSum), sub: "sum of positive daily P&L · " + first + " → " + last, icon: iconCal, cls: clsSign(posSum) },
+      { label: "POSITIVE-DAY P&L", value: fmtUsd(posSum), sub: "sum of positive daily P&L · " + first + " → " + last, icon: iconCal, cls: clsSign(posSum) },
       { label: "WINNING DAYS", value: winPct + "%", sub: winPct + "% of active dates positive · " + first + " → " + last, icon: iconCheck },
-      { label: "MAX DRAWDOWN", value: fmtUsd(maxDD, false), sub: "peak-to-trough decline · " + first + " → " + last, cls: "neg", icon: iconDd },
+      { label: "MAX DRAWDOWN", value: fmtUsd(maxDD, false), sub: ddText || ("peak-to-trough decline · " + first + " → " + last), cls: "neg", icon: iconDd },
     ];
     kpis.forEach((k) => {
       const el = document.createElement("div");
@@ -955,7 +975,7 @@ const STATE = { strategies: [], platforms: {}, active: "overview", sort: { key: 
       STATE.timeRange = btn.dataset.range;
       localStorage.setItem("edgeos:timeRange", STATE.timeRange);
       updateRangeLabel();
-      if (STATE.active === "overview") renderEquityCurve();
+      if (STATE.active === "overview") renderOverview();
     });
   });
 

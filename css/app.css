@@ -82,6 +82,10 @@ td.num, th.num { text-align: right; }
   --positive: #22c55e;
   --negative: #ef4444;
   --warning: #f59e0b;
+  --pill-positive-bg: #dcfce7; --pill-positive-ink: #15803d;
+  --pill-negative-bg: #fee2e2; --pill-negative-ink: #b91c1c;
+  --pill-warning-bg: #fef3c7; --pill-warning-ink: #b45309;
+  --pill-neutral-bg: #e2e8f0; --pill-neutral-ink: #475569;
 }
 .shell {
   display: grid;
@@ -198,16 +202,15 @@ td.num, th.num { text-align: right; }
   align-items: center;
   width: 34px;
   height: 34px;
-  border-radius: 12px;
+  border-radius: 6px;
   background: var(--accent);
+  color: #ffffff !important;
   font-weight: 800;
   font-size: 12px;
   margin: 0 auto;
   text-transform: lowercase;
   flex-shrink: 0;
 }
-.rail .brand-sq-dark { color: #171719; }
-.rail .brand-sq-light { color: var(--text); display: none; }
 
 /* wordmark vs square badge visibility: expanded/pinned/hover shows wordmark, hides square */
 .rail-expanded .brand-word,
@@ -223,18 +226,16 @@ td.num, th.num { text-align: right; }
   display: none !important;
 }
 .rail:not(.rail-expanded):not(:hover) .brand-word {
-  display: none;
-  opacity: 0;
-  width: 0;
+  display: none !important;
+  opacity: 0 !important;
+  width: 0 !important;
 }
-.rail:not(.rail-expanded):not(:hover) .brand-sq-dark {
-  display: flex;
+.rail:not(.rail-expanded):not(:hover) .brand-sq {
+  display: flex !important;
 }
 
 [data-theme="light"] .rail .brand-edge { color: #1a1a1e; }
 [data-theme="light"] .rail .brand-os { color: #ffffff; background: var(--accent); }
-[data-theme="light"] .rail .brand-sq-dark { display: none !important; }
-[data-theme="light"] .rail:not(.rail-expanded):not(:hover) .brand-sq-light { display: flex !important; }
 
 /* pin toggle */
 .pin-toggle {
@@ -281,11 +282,8 @@ td.num, th.num { text-align: right; }
   overflow: hidden;
 }
 .rail:not(.rail-expanded):not(:hover) .rail-link {
-  padding: 9px 0;
-  justify-content: center;
-}
-.rail:not(.rail-expanded):not(:hover) .rail-link svg {
-  margin: 0 auto;
+  padding: 9px 14px;
+  justify-content: flex-start;
 }
 .rail span { flex-shrink: 0; transition: opacity 150ms ease; }
 .rail-expanded .rail-link span,
@@ -305,8 +303,8 @@ td.num, th.num { text-align: right; }
 .rail svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; }
 .rail a.active {
   color: var(--text) !important;
-  background: #1e293b;
-  box-shadow: inset 2px 0 0 var(--accent);
+  background: var(--raised);
+  border-left: 2px solid var(--accent);
 }
 .rail a.active svg { stroke: var(--accent); }
 [data-theme="light"] .rail a.active { background: #e4eaf3; color: var(--text); }

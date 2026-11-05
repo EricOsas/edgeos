@@ -24,7 +24,12 @@ import crypto from "node:crypto";
 
 const BASE = "https://here.now";
 const SITE_DIR = path.resolve(process.cwd()); // edgeos/ when run from there
-const SLUG = process.argv[2] || "edgeos";
+const TARGET_SLUG = "keen-mango-7h4k";
+const SLUG = process.argv[2] || TARGET_SLUG;
+if (SLUG !== TARGET_SLUG) {
+  console.error(`error: target slug must be ${TARGET_SLUG}, got ${SLUG}`);
+  process.exit(1);
+}
 const PASSWORD = process.env.HERENOW_PASSWORD || ""; // set on VPS, never committed
 const API_KEY = process.env.HERENOW_API_KEY;
 const CLIENT_HEADER = "claude-code/publish-sh";
@@ -84,9 +89,9 @@ async function main() {
     "x-herenow-client": CLIENT_HEADER,
   };
 
-  // Step 1: create or update in place (PUT on known slug, POST otherwise)
-  const method = (SLUG && SLUG !== "edgeos") ? "PUT" : "POST";
-  const url = method === "PUT" ? `${BASE}/api/v1/publish/${SLUG}` : `${BASE}/api/v1/publish`;
+  // Step 1: create or update in place (PUT on known slug)
+  const method = "PUT";
+  const url = `${BASE}/api/v1/publish/${TARGET_SLUG}`;
   const createRes = await fetch(url, {
     method,
     headers,
@@ -95,6 +100,9 @@ async function main() {
   const createJson = await createRes.json();
   if (createJson.error) throw new Error(method.toLowerCase() + " failed: " + JSON.stringify(createJson));
   const slug = createJson.slug || SLUG;
+  if (slug !== TARGET_SLUG) {
+    throw new Error(`Safety check failed: target slug must be ${TARGET_SLUG}, got ${slug}`);
+  }
   const upload = createJson.upload || {};
   const { versionId, finalizeUrl, siteUrl, uploads = [] } = upload;
 
