@@ -125,18 +125,10 @@ td.num, th.num { text-align: right; }
   max-width: var(--rail-expanded-width);
   background: var(--surface);
 }
-/* unpinned overlay on hover/expanded: floats above canvas with shadow, absolute positioning prevents layout shift */
+/* unpinned hover/expanded: expands rail in grid; no absolute positioning needed if rail width transition works */
 .shell:not(.rail-pinned) .rail.rail-expanded,
 .shell:not(.rail-pinned) .rail-hover,
 .shell:not(.rail-pinned) .rail:hover {
-  position: absolute !important;
-  top: 0;
-  bottom: 0;
-  left: 0;
-  width: var(--rail-expanded-width) !important;
-  min-width: var(--rail-expanded-width) !important;
-  max-width: var(--rail-expanded-width) !important;
-  background: var(--surface);
   box-shadow: 6px 0 24px rgba(0, 0, 0, 0.45);
   z-index: 100;
 }
@@ -216,14 +208,14 @@ td.num, th.num { text-align: right; }
 }
 
 /* wordmark vs square badge visibility: expanded/pinned/hover shows wordmark, hides square */
-.rail-expanded .brand-word,
+.rail.rail-expanded .brand-word,
 .shell.rail-pinned .rail .brand-word,
 .rail:hover .brand-word {
   display: flex !important;
   opacity: 1 !important;
   width: auto !important;
 }
-.rail-expanded .brand-sq,
+.rail.rail-expanded .brand-sq,
 .shell.rail-pinned .rail .brand-sq,
 .rail:hover .brand-sq {
   display: none !important;
