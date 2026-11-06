@@ -278,6 +278,7 @@ td.num, th.num { text-align: right; }
 }
 .rail span { flex-shrink: 0; transition: opacity 150ms ease; }
 .rail-expanded .rail-link span,
+.rail-hover .rail-link span,
 .shell.rail-pinned .rail .rail-link span,
 .rail:hover .rail-link span {
   opacity: 1 !important;
@@ -285,11 +286,21 @@ td.num, th.num { text-align: right; }
   overflow: visible !important;
   padding-right: 0;
 }
-.shell:not(.rail-pinned) .rail:not(.rail-expanded):not(:hover) .rail-link span {
+.shell:not(.rail-pinned) .rail:not(.rail-expanded):not(.rail-hover):not(:hover) .rail-link span {
   opacity: 0;
   width: 0;
   overflow: hidden;
   padding-right: 0;
+}
+@media (hover: none) and (pointer: coarse) {
+  .shell:not(.rail-pinned) .rail:not(.rail-expanded):not(.rail-hover):not(:hover) .rail-link span {
+    width: auto;
+  }
+}
+@media (hover: none) and (pointer: coarse) and (prefers-reduced-motion: no-preference) {
+  .shell:not(.rail-pinned) .rail:not(.rail-expanded):not(.rail-hover):not(:hover) .rail-link span {
+    transition: opacity 350ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
 }
 .rail svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; }
 .rail a.active {

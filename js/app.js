@@ -11,14 +11,14 @@ const STATE = { strategies: [], platforms: {}, active: "overview", sort: { key: 
     const ro = CHART_OBSERVERS.get(canvas);
     if (ro) { ro.disconnect(); CHART_OBSERVERS.delete(canvas); }
   }
-  function attachChartObserver(canvas, redraw) {
+  function attachChartObserver(canvas, redraw, continuousResize = false) {
     detachChartObserver(canvas);
     const ro = new ResizeObserver((entries) => {
       for (const entry of entries) {
         if (entry.contentRect.width > 0 && entry.contentRect.height > 0) {
           requestAnimationFrame(() => {
-            /* The shell transitionend handler redraws at the final grid size. */
-            if (!shellEl?.getAnimations().some(animation => animation.transitionProperty === "grid-template-columns")) redraw();
+            /* Equity resizes its cached plot; other charts wait for the final grid size. */
+            if (continuousResize || !shellEl?.getAnimations().some(animation => animation.transitionProperty === "grid-template-columns")) redraw();
           });
         }
       }
@@ -323,7 +323,7 @@ const STATE = { strategies: [], platforms: {}, active: "overview", sort: { key: 
     renderEquityCurve();
     renderMonitorTable();
     renderAlerts();
-    attachChartObserver($("#eq-canvas"), () => renderEquityCurve());
+    attachChartObserver($("#eq-canvas"), () => renderEquityCurve(), true);
   }
 
   function renderKpis() {
@@ -415,21 +415,29 @@ const STATE = { strategies: [], platforms: {}, active: "overview", sort: { key: 
   function renderEquityCurve(hoverPt = null) {
     const canvas = $("#eq-canvas");
     if (!canvas) return;
-    const ctx = canvas.getContext("2d");
+    let ctx = canvas.getContext("2d");
     const dpr = window.devicePixelRatio || 1;
     const wrap = canvas.parentElement;
-    const w = wrap.clientWidth || 700;
-    const h = wrap.clientHeight || 260;
+    const isLight = document.documentElement.getAttribute("data-theme") === "light";
+    const viewport = `${window.innerWidth}:${window.innerHeight}:${dpr}`;
+    const previous = canvas._equityLayout;
+    const sameData = previous && previous.viewport === viewport && previous.range === STATE.timeRange && previous.strategies === STATE.strategies;
+    if (sameData && previous.isLight === isLight &&
+        ((previous.width === wrap.clientWidth && previous.height === wrap.clientHeight) || shellEl?.getAnimations().some(animation => animation.transitionProperty === "grid-template-columns"))) {
+      previous.resize(hoverPt);
+      return;
+    }
+    let w = wrap.clientWidth || 700;
+    let h = wrap.clientHeight || 260;
     canvas.width = w * dpr;
     canvas.height = h * dpr;
     ctx.scale(dpr, dpr);
     canvas.style.width = "100%";
     canvas.style.height = "100%";
 
-    const isLight = document.documentElement.getAttribute("data-theme") === "light";
-
-    const series = equityCurve();
+    const series = sameData ? previous.series : equityCurve();
     if (series.length === 0) {
+      canvas._equityLayout = null;
       ctx.clearRect(0, 0, w, h);
       ctx.fillStyle = isLight ? "#6b6b70" : "#7a7c82";
       ctx.font = "12px IBM Plex Mono, monospace";
@@ -438,7 +446,7 @@ const STATE = { strategies: [], platforms: {}, active: "overview", sort: { key: 
       return;
     }
 
-    const vals = series.map((x) => money(x.v));
+    const vals = sameData ? previous.vals : series.map((x) => money(x.v));
     const minV = Math.min(0, ...vals);
     const maxV = Math.max(0, ...vals);
     const range = maxV - minV || 1;
@@ -450,8 +458,8 @@ const STATE = { strategies: [], platforms: {}, active: "overview", sort: { key: 
     const rightPad = 24;
     const topPad = 20;
     const bottomPad = 42;
-    const plotW = Math.max(10, w - leftPad - rightPad);
-    const plotH = Math.max(10, h - topPad - bottomPad);
+    let plotW = Math.max(10, w - leftPad - rightPad);
+    let plotH = Math.max(10, h - topPad - bottomPad);
 
     const x = (i) => leftPad + (i / (series.length - 1 || 1)) * plotW;
     const y = (v) => topPad + (1 - (v - bot) / (top - bot)) * plotH;
@@ -463,62 +471,76 @@ const STATE = { strategies: [], platforms: {}, active: "overview", sort: { key: 
     const zeroLineColor = isLight ? "rgba(0, 0, 0, 0.22)" : "rgba(255, 255, 255, 0.2)";
     const textColor = isLight ? "#6b6b70" : "#808288";
 
-    ctx.lineWidth = 1;
-    ctx.font = "10px IBM Plex Mono, monospace";
-
-    // Horizontal grid lines and Y-axis labels
-    const yTicks = [0, 0.25, 0.5, 0.75, 1];
-    yTicks.forEach((f) => {
-      const v = bot + (top - bot) * f;
-      const yy = Math.round(y(v)) + 0.5;
-      ctx.strokeStyle = gridColor;
-      ctx.beginPath();
-      ctx.moveTo(leftPad, yy);
-      ctx.lineTo(w - rightPad, yy);
-      ctx.stroke();
-
-      ctx.fillStyle = textColor;
-      ctx.textAlign = "right";
-      ctx.textBaseline = "middle";
-      ctx.fillText(fmtUsd(v, false), leftPad - 8, yy);
-    });
-
-    // Zero baseline
-    if (0 >= bot && 0 <= top) {
-      const zy = Math.round(y(0)) + 0.5;
-      ctx.strokeStyle = zeroLineColor;
-      ctx.lineWidth = 1.2;
-      ctx.beginPath();
-      ctx.moveTo(leftPad, zy);
-      ctx.lineTo(w - rightPad, zy);
-      ctx.stroke();
-    }
-
-    // Vertical grid lines and X-axis date labels
-    const xTickCount = Math.min(series.length, Math.max(3, Math.floor(plotW / 95)));
-    ctx.textBaseline = "top";
-    for (let i = 0; i < xTickCount; i++) {
-      const idx = Math.round(i * (series.length - 1) / (xTickCount - 1 || 1));
-      const xx = Math.round(x(idx)) + 0.5;
-      ctx.strokeStyle = gridColor;
+    // Keep date ticks stable across pin/unpin and subsequent hover redraws.
+    const xTickCount = sameData ? previous.ticks : Math.min(series.length, Math.max(3, Math.floor(plotW / 95)));
+    function drawAxes() {
       ctx.lineWidth = 1;
-      ctx.beginPath();
-      ctx.moveTo(xx, topPad);
-      ctx.lineTo(xx, topPad + plotH);
-      ctx.stroke();
+      ctx.font = "10px IBM Plex Mono, monospace";
 
-      ctx.fillStyle = textColor;
-      if (i === xTickCount - 1) {
+      // Horizontal grid lines and Y-axis labels
+      const yTicks = [0, 0.25, 0.5, 0.75, 1];
+      yTicks.forEach((f) => {
+        const v = bot + (top - bot) * f;
+        const yy = Math.round(y(v)) + 0.5;
+        ctx.strokeStyle = gridColor;
+        ctx.beginPath();
+        ctx.moveTo(leftPad, yy);
+        ctx.lineTo(w - rightPad, yy);
+        ctx.stroke();
+
+        ctx.fillStyle = textColor;
         ctx.textAlign = "right";
-        ctx.fillText(series[idx].d, w - rightPad, topPad + plotH + 8);
-      } else if (i === 0) {
-        ctx.textAlign = "left";
-        ctx.fillText(series[idx].d, leftPad, topPad + plotH + 8);
-      } else {
-        ctx.textAlign = "center";
-        ctx.fillText(series[idx].d, xx, topPad + plotH + 8);
+        ctx.textBaseline = "middle";
+        ctx.fillText(fmtUsd(v, false), leftPad - 8, yy);
+      });
+
+      // Zero baseline
+      if (0 >= bot && 0 <= top) {
+        const zy = Math.round(y(0)) + 0.5;
+        ctx.strokeStyle = zeroLineColor;
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.moveTo(leftPad, zy);
+        ctx.lineTo(w - rightPad, zy);
+        ctx.stroke();
+      }
+
+      // Vertical grid lines and X-axis date labels
+      ctx.textBaseline = "top";
+      for (let i = 0; i < xTickCount; i++) {
+        const idx = Math.round(i * (series.length - 1) / (xTickCount - 1 || 1));
+        const xx = Math.round(x(idx)) + 0.5;
+        ctx.strokeStyle = gridColor;
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(xx, topPad);
+        ctx.lineTo(xx, topPad + plotH);
+        ctx.stroke();
+
+        ctx.fillStyle = textColor;
+        if (i === xTickCount - 1) {
+          ctx.textAlign = "right";
+          ctx.fillText(series[idx].d, w - rightPad, topPad + plotH + 8);
+        } else if (i === 0) {
+          ctx.textAlign = "left";
+          ctx.fillText(series[idx].d, leftPad, topPad + plotH + 8);
+        } else {
+          ctx.textAlign = "center";
+          ctx.fillText(series[idx].d, xx, topPad + plotH + 8);
+        }
       }
     }
+    drawAxes();
+
+    // ponytail: One plot bitmap; rebuild at final size, use cached paths if larger plots show resize artifacts.
+    const plot = document.createElement("canvas");
+    plot.width = canvas.width;
+    plot.height = canvas.height;
+    const screenCtx = ctx;
+    ctx = plot.getContext("2d");
+    ctx.scale(dpr, dpr);
+    const basePlotW = plotW;
+    const basePlotH = plotH;
 
     // Drawdown shading below rolling peak (O(n) with running-peak array)
     const runningPeaks = new Float64Array(series.length);
@@ -596,30 +618,55 @@ const STATE = { strategies: [], platforms: {}, active: "overview", sort: { key: 
       }
     });
 
+    ctx = screenCtx;
+    ctx.drawImage(plot, 0, 0, w, h);
+
     // If hover point provided, draw vertical crosshair hairline and point highlight
-    if (hoverPt && hoverPt.idx >= 0 && hoverPt.idx < series.length) {
-      const hx = Math.round(x(hoverPt.idx)) + 0.5;
-      const hy = y(vals[hoverPt.idx]);
+    function drawHover(hoverPt) {
+      if (hoverPt && hoverPt.idx >= 0 && hoverPt.idx < series.length) {
+        const hx = Math.round(x(hoverPt.idx)) + 0.5;
+        const hy = y(vals[hoverPt.idx]);
 
-      // Vertical crosshair
-      ctx.strokeStyle = isLight ? "rgba(0, 0, 0, 0.4)" : "rgba(255, 255, 255, 0.45)";
-      ctx.lineWidth = 1;
-      ctx.setLineDash([3, 3]);
-      ctx.beginPath();
-      ctx.moveTo(hx, topPad);
-      ctx.lineTo(hx, topPad + plotH);
-      ctx.stroke();
-      ctx.setLineDash([]);
+        // Vertical crosshair
+        ctx.strokeStyle = isLight ? "rgba(0, 0, 0, 0.4)" : "rgba(255, 255, 255, 0.45)";
+        ctx.lineWidth = 1;
+        ctx.setLineDash([3, 3]);
+        ctx.beginPath();
+        ctx.moveTo(hx, topPad);
+        ctx.lineTo(hx, topPad + plotH);
+        ctx.stroke();
+        ctx.setLineDash([]);
 
-      // Highlight point circle
-      ctx.beginPath();
-      ctx.arc(hx, hy, 5, 0, Math.PI * 2);
-      ctx.fillStyle = "#3b82f6";
-      ctx.fill();
-      ctx.lineWidth = 2;
-      ctx.strokeStyle = "#ffffff";
-      ctx.stroke();
+        // Highlight point circle
+        ctx.beginPath();
+        ctx.arc(hx, hy, 5, 0, Math.PI * 2);
+        ctx.fillStyle = "#3b82f6";
+        ctx.fill();
+        ctx.lineWidth = 2;
+        ctx.strokeStyle = "#ffffff";
+        ctx.stroke();
+      }
     }
+    drawHover(hoverPt);
+    canvas._equityLayout = {
+      viewport, range: STATE.timeRange, strategies: STATE.strategies, isLight, series, vals, ticks: xTickCount, width: w, height: h,
+      resize(hoverPt = null) {
+        w = wrap.clientWidth || 700;
+        h = wrap.clientHeight || 260;
+        canvas.width = w * dpr;
+        canvas.height = h * dpr;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        plotW = Math.max(10, w - leftPad - rightPad);
+        plotH = Math.max(10, h - topPad - bottomPad);
+        drawAxes();
+        ctx.save();
+        ctx.translate(leftPad, topPad);
+        ctx.scale(plotW / basePlotW, plotH / basePlotH);
+        ctx.drawImage(plot, -leftPad, -topPad, plot.width / dpr, plot.height / dpr);
+        ctx.restore();
+        drawHover(hoverPt);
+      }
+    };
 
     // Set up hover and tooltip listeners once per canvas
     if (!canvas._listenersAttached) {
