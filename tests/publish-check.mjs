@@ -13,8 +13,8 @@ if (process.env.EDGEOS_PUBLISH_CHECK) {
     if (url === 'https://here.now/api/v1/publish/keen-mango-7h4k') {
       assert.equal(options.method, 'PUT');
       assert.equal(JSON.parse(options.body).baseVersionId, 'verified-base');
-      return { ok: true, json: async () => ({ slug: 'keen-mango-7h4k', upload: {
-        versionId: 'staged', siteUrl: 'https://keen-mango-7h4k.here.now/',
+      return { ok: true, json: async () => ({ slug: 'keen-mango-7h4k', siteUrl: 'https://keen-mango-7h4k.here.now/', upload: {
+        versionId: 'staged',
         finalizeUrl: 'https://finalize.invalid', uploads: [{ path: 'index.html', url: 'https://upload.invalid' }]
       } }) };
     }
@@ -40,6 +40,7 @@ if (process.env.EDGEOS_PUBLISH_CHECK) {
       });
       assert.equal(result.status, scenario === 'success' ? 0 : 1, result.stderr);
       assert.equal(result.stdout.includes('EDGEOS_PUBLISH_OK'), scenario === 'success');
+      if (scenario === 'success') assert.match(result.stdout, /site_url=https:\/\/keen-mango-7h4k\.here\.now\//);
       if (scenario === 'upload-fails') assert.match(result.stderr, /1 file\(s\) failed to upload/);
       if (scenario === 'missing-base') assert.match(result.stderr, /HERENOW_BASE_VERSION_ID/);
       console.log(scenario + ': PASS');

@@ -132,7 +132,7 @@ async function main() {
   if (!finRes.ok || finJson.error) throw new Error("finalize failed: " + JSON.stringify(finJson));
 
   console.log("EDGEOS_PUBLISH_OK");
-  console.log("site_url=" + siteUrl);
+  console.log("site_url=" + (finJson.siteUrl || createJson.siteUrl || siteUrl || `https://${slug}.here.now/`));
   console.log("slug=" + slug);
   console.log("live_version_id=" + (finJson.currentVersionId || versionId));
   if (PASSWORD) {
