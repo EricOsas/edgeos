@@ -1,0 +1,38 @@
+name: Static checks
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '24'
+      - name: Check JavaScript syntax
+        run: |
+          node --check js/app.js
+          node --check publish-here-now.mjs
+          node --check tests/sidebar-check.js
+          node --check tests/transition-check.js
+      - name: Exercise isolated publisher gates
+        run: node tests/publish-check.mjs
+      - name: Parse Python sources without execution
+        run: |
+          python3 - <<'PY'
+          import ast
+          import pathlib
+          import subprocess
+          paths = subprocess.check_output(['git', 'ls-files', '*.py'], text=True).splitlines()
+          for name in paths:
+              ast.parse(pathlib.Path(name).read_text(encoding='utf-8-sig'), filename=name)
+          print(f'Python syntax: {len(paths)} tracked files parsed; no engines or generators executed.')
+          PY

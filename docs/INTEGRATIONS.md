@@ -1,0 +1,31 @@
+# EdgeOS integrations and capability register
+
+Baseline audit: 2026-11-06. Availability, connectivity and implemented product integration are separate states. No secret values belong here.
+
+| Capability | Actual state | Evidence/limit | Owner |
+|---|---|---|---|
+| GitHub | Private repository, authenticated `gh` CLI, Issues/labels available | Canonical issue creation verified. MCP issue-write initially displayed an unsubmitted form; CLI created GOV-01. No user click was required. | GOV-01 |
+| GitHub Projects | Blocked on current authenticated CLI scope | `read:project` absent at audit. Issues suffice; do not request tokens merely to add a board. | GOV-01 |
+| Private-main protection | Unavailable on current plan at audit | Document limitation; do not claim enforced required checks. | GOV-01/OPS-01 |
+| GitHub Actions | Non-deploying checks proposed in Phase 0 | No baseline workflow/runs/secrets. `HERENOW_API_KEY` absent at audit; no production job is added. | GOV-01/DEP-01 |
+| Chrome DevTools MCP | Callable; tab listing verified in this chat | `chrome-devtools-mcp` 1.12.0, Node 24.18.0, explicit Headless Shell 157.0.8103.15; isolated lazy startup. Investigator measured cold `list_pages` 53,954 ms, warm 1,996/1,541 ms; primary connection also returned `about:blank`. | DISC-01/UI gates |
+| Playwright MCP | Tools exposed; not needed for this pass | Earlier connection timeout is preserved in TASK-02 diagnostics. Do not treat listed tools as a current connection test. Chrome is chosen primary per user. | Future interaction regression |
+| UI Skills MCP | Tools exposed; previously called during TASK-02 | `mcp__ui_skills__list_skills`, `mcp__ui_skills__get_skill`; actual skill names come from catalog, never guesses. | Design guidance |
+| Inspo MCP | Tools exposed/configured; not invoked during TASK-02 | Upstream/discovery references were checked, rather than a design-research tool call. Existing EdgeOS tokens remain primary. | DISC-01 |
+| MCP Marketplace | Available discovery | Prior UI Skills/Inspo/Shadcn discovery recorded in Task 2 report. Install only for an unmet concrete capability. | Tool discovery |
+| here.now | Existing static site/manual Node publisher | Only `keen-mango-7h4k`; baseline version `01M6REW6B7WSZ9CKZV7RC7QTRJ`. No Phase 0 deployment. | DEP-01 |
+| MT5/NT8 | Research/export aggregates present | No implemented live execution import/attribution pipeline; platform-native exports required. | INT-01 |
+| Myfxbook | Planned evaluation | No implemented product integration or guaranteed complete strategy/execution history. | INT-02 |
+| Protected backend/auth/database/scheduler | Absent | Requires explicit secure architecture and deployment decisions. | INF-01 |
+
+## Chrome recovery evidence
+
+MCP server startup alone does not start Chrome. Browser lazily starts on a browser-required call. Initial 60-second client timeout raced Windows cold launch, rather than proving an invalid executable or crash. One cold `list_pages` warm-up restored investigator connectivity; next calls were quick. No install, process kill or config change was necessary.
+
+If recurrence exceeds timeout, use installed troubleshooting procedure: `list_pages` reconnect test, diagnostic `--logFile <absolute path>` and client/startup allowance above measured cold start, such as 90 seconds. Isolated sessions can each cold-start. Never invent a connection or claim screenshots were observed when a call timed out.
+
+Available Chrome tool names were enumerated: click, close_page, drag, emulate, evaluate_script, fill, fill_form, get_console_message, get_css_styles, get_network_request, handle_dialog, hover, lighthouse_audit, list_console_messages, list_network_requests, list_pages, navigate_page, new_page, performance_analyze_insight, performance_start_trace, performance_stop_trace, press_key, resize_page, screencast_start, screencast_stop, select_page, take_heapsnapshot, take_screenshot, take_snapshot, type_text, upload_file, wait_for. Prefix: `mcp__chrome_devtools__`. Research records must list tools actually called separately.
+
+No server literally named “Design MCP” was identified in earlier config. Real design capabilities are UI Skills and Inspo; transcript references do not prove installed tools or live connectivity. Elementor/WordPress references are process inspiration, not a reason to migrate vanilla EdgeOS.
+
+Current consolidation connected UI Skills with `list_skills({query: 'baseline'})` and fetched discovered `ibelick/baseline-ui` through `get_skill`. Only applicable accessibility, hierarchy, empty-state and numeric typography guidance applies; its React/Tailwind stack prescriptions yield to EdgeOS's explicit vanilla/existing-stack constraints. No new dependency or motion change follows from that skill.

@@ -1,0 +1,45 @@
+# EdgeOS project index
+
+Audit date: 2026-11-06. Permanent record: private [EricOsas/edgeos](https://github.com/EricOsas/edgeos). Local paths below locate source material; source files are not copied into GitHub. Some contain credentials/proprietary material. Metadata-only indexing is intentional.
+
+## Core project records
+
+- [AGENTS](../AGENTS.md), [ROADMAP](ROADMAP.md), [BACKLOG](BACKLOG.md), [DECISIONS](DECISIONS.md), [CHANGELOG](CHANGELOG.md).
+- [ARCHITECTURE](ARCHITECTURE.md), [INTEGRATIONS](INTEGRATIONS.md), [DEPLOYMENT](DEPLOYMENT.md).
+- [Verbatim master directive](requirements/MASTER-DIRECTIVE-2026-11-06.md), [TASK-02 history](requirements/TASK-02-HISTORY.md), [design-source priority](design-source-priority.md).
+- [Research materials register](research/MATERIALS-REGISTER.md) records all 21 named materials and review depth.
+- DISC-01 output: PRODUCT-REFERENCE-AUDIT, PRODUCT-FEATURE-MATRIX, EDGEOS-UX-ARCHITECTURE, STRATEGY-MONITOR-AND-LIBRARY-ARCHITECTURE in `docs/research/`. Those files are proposed/observed research, not implemented product capabilities.
+
+## Local material roots
+
+| Root | Material/availability | Review boundary |
+|---|---|---|
+| `C:/Users/Administrator/Documents/Strategies/Conte_Research_Strategies` | Deep research prompts, Conti extraction and institutional-scalping transcript filename variant | Structural or opening/provenance review; not completed primary research |
+| `C:/Users/Administrator/Documents/Strategies/Trading Strategy Development` | Expectancy, optimization/power/stability/walk-forward/ML transcripts; identical Conti extraction copy | Opening/provenance review for transcripts; structural extraction review |
+| `C:/Users/Administrator/Documents/Strategies/Quantified-Strategies-E-Book.pdf` | Available six-page PDF | Full visual review; promotional SPY examples omit costs and warn simulation/hindsight |
+| `C:/Users/Administrator/Documents/Cloud Session/Data/NQminute.7z` | Available, 71,457,546 bytes; SHA-256 prefix `8b5f91eecdd0008e` | Availability-only; no contents review, extraction or backtest |
+| `C:/Users/Administrator/Documents/site/Guides` | 31-file design guide inventory; six AI Labs transcripts, layout examples and local 10k website skill/references | Earlier TASK-02 content review is recorded; current Materials pass inventoried guides rather than rereading every body |
+| `C:/Users/Administrator/Documents/site/Guides/SMWD - Layout Library.fig` | Available 98,786,338-byte Figma library | Binary design content not reviewed |
+
+## Prior local requirements and evidence
+
+Root: `C:/Users/Administrator/Documents/site`.
+
+| Record | Purpose |
+|---|---|
+| `Requirements.txt`, `Transcript.txt` | Earlier project requirement/session history; preserve alongside master supersession |
+| `edgeos-task2-followup-directives.md` | Later TASK-02 corrective directives |
+| `edgeos-task2-mcp-diagnostics.md` | Tool discovery/connection evidence and additional preparation |
+| `edgeos-task2-final-corrections-report.md` | Cumulative source/release/browser/physical-device acceptance boundary |
+| `edgeos-task2-evidence/2026-11-06-touch-response/` | Latest touch emulation, both themes/reduced motion/desktop regression proof |
+| `edgeos-task2-evidence/` | Earlier motion frames, measurements and screenshots |
+
+Original attachment: `C:/Users/Administrator/.codex/attachments/c9090f6d-f257-4693-a777-6ca9a409ae81/Pasted text.txt`; verbatim master is now in repository. Earlier TASK-02 attachment locations/history are preserved in TASK-02-HISTORY.
+
+## Reference destinations
+
+- RoboQuant: `https://roboquant.dev/dashboard?section=templates&conversationId=20d45de0-382c-45a2-8bc9-e2a4c1b115ff`.
+- QuantLab: `https://api-quantlab.com/algorithmen`.
+- Secondary Vela/LuxAlgo references: resolve exact destinations during browser research; do not invent inspected features.
+
+Only observed browser interactions count as product-reference evidence. Authentication limits, blocked routes and inaccessible data must be recorded per page. Local strategy transcripts do not substitute for RoboQuant/QuantLab inspection.

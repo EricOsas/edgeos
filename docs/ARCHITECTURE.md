@@ -1,0 +1,44 @@
+# EdgeOS architecture: actual state and proposed foundation
+
+Audit: 2026-11-06, commit `74bb8fb`. This file supersedes implementation claims in historical [DATA_ARCHITECTURE](DATA_ARCHITECTURE.md); that document remains a preserved proposal. Requirements: [master](requirements/MASTER-DIRECTIVE-2026-11-06.md), [decisions](DECISIONS.md), DATA-01/INF-01/INT-01.
+
+## Actual runtime
+
+Vanilla HTML/CSS/JS on static here.now hosting. `index.html`, `css/`, `js/app.js`, generated `data/` JSON and chart images supply the site. No framework or conventional build step. Python/export generation is separate and excluded from presentation/consolidation changes.
+
+Current JSON supplies 19 strategy research/export aggregates and daily cumulative curves: nine MT5 Strategy Tester, nine NT8 Strategy Analyzer and one custom ledger. It has no complete account/deployment/version/execution/individual-trade/currency/R/percentage contract.
+
+Overview currently sums raw-dollar daily strategy changes; only time filtering affects that aggregate (`js/app.js:304–325`). Its displayed portfolio equity is cumulative research P&L, not proven account equity. Monitor selection currently toggles row presentation; it does not filter the chart or produce matching trades (`743–765`). Some Monitor handlers target absent nodes. Accounts/Research/Portfolio are placeholders; display settings are static USD.
+
+The current “30-day P&L” implementation uses total net divided by active days (`756`), rather than a defined rolling 30-day sum. This is recorded for UI-09; no displayed value or calculation is corrected in this consolidation pass.
+
+There is no implemented protected API/database, application authentication, account-sync scheduler, execution attribution, SQL filtering, encryption/reconciliation pipeline or multi-currency/R/% engine. Do not describe historical proposals as delivered features.
+
+## Proposed domain ownership
+
+Two ledgers share canonical identities but never silently combine observations:
+
+- **Engine/Research ledger:** source dataset, engine/run/version, instrument/feed/session, cost assumptions, risk contract, IS/walk-forward/OOS/holdout, trades where exported and summary-only coverage when not.
+- **Account/Execution ledger:** broker/platform account, deployment/version attribution, fills/partial closes/costs, cash flows, balances/equity observations, imports and reconciliation. Unknown identity stays Unattributed.
+
+Canonical strategy links to one or more platform implementations. Each implementation has immutable versions; a deployment binds a version and risk/configuration contract to an account over a recorded interval. Executions reference account and deployment when attribution is supported. Strategy names, account net position, chart identity and generic order labels are insufficient ownership proof.
+
+An import batch records source identity/hash, format/version, account/platform, timezone/session and coverage. Idempotency and source-specific fill/trade keys prevent duplicates. Corrections retain source provenance and reconciliation history. Granular fills/trades, daily equity snapshots and research aggregates remain different record types.
+
+## Proposed shared scope/query contract
+
+One validated scope contains ledger, time interval/timezone, strategy/implementation/version, platform, account/deployment, coverage/status and presentation unit. Chart, totals and trade-list results derive from the same filtered record set/query identity. Unit selection changes valid presentation, not selected observations. Explicit comparison contains two separately labeled scopes.
+
+Examples: all compatible research strategies; NT8-only; MT5-only; one account; all compatible accounts; Tokyo Coil across available account executions; Tokyo Coil on MT5; Tokyo Coil on one MT5 account. Unsupported platform combinations return a clear empty state. “All” never authorizes silent conversion or mixing research/account ledgers.
+
+Currency values require native currency and FX source/rate/as-of rule, including account cash-flow handling. R needs a recorded risk amount/basis per execution or approved compatible convention; no-stop Sigma cannot receive invented stop-risk R. Percentage needs an explicit initial/current/flow-adjusted capital denominator and documented cash-flow treatment. Reject incompatible units, incompatible risk conventions, missing conversion and overlapping/repeated observations.
+
+Current daily aggregates cannot implement a matching individual-trade list. A layout awaiting data must state what is absent rather than synthesize trades or equity points.
+
+## Technical boundaries and sequence
+
+Frontend owns scope controls, accessible tables/navigation and honest availability states. Query/aggregation owns consistent selection and compatible metric results. Protected backend/storage owns authorization, raw statements, source provenance and scheduled imports. Native integrations own account/implementation attribution and reconciliation. Charting owns efficient geometry/layout updates without altering data.
+
+INF-01 evaluates storage/API/auth and job hosting before account functions. Short-lived scheduled/manual jobs may suit ingestion; static hosting alone cannot hold private API credentials or enforce data authorization. Deployment/backend/public/billing choices require concrete review. No backend, database or live-account action is implemented by this document.
+
+Research/native compile/tester/playback/broker/live readiness are distinct evidence gates. A source check or backtest cannot establish live trading edge.

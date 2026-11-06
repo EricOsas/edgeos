@@ -1,4 +1,6 @@
 # EdgeOS here.now publication
+Canonical policy: [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md). No production deployment during consolidation/research. The commands below require reviewed assets, successful checks and a verified live base version.
+
 
 Update only [keen-mango-7h4k.here.now](https://keen-mango-7h4k.here.now/). The Node publisher rejects other slugs. Node.js 18+ is sufficient; no build step or jq dependency.
 

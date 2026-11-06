@@ -1,4 +1,6 @@
 # EdgeOS — Cloudflare Tunnel publish package (run on this local machine)
+> Historical deployment proposal, superseded by [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md). Current production policy permits only the existing `keen-mango-7h4k.here.now` site. Do not start tunnels or deploy another site from these instructions.
+
 
 Interim public URL via Cloudflare Tunnel while here.now publishing happens on your Frankfurt VPS.
 EdgeOS is reachable now at a trycloudflare.com URL; for a permanent hostname, create a named Cloudflare Tunnel + Cloudflare Access later.

@@ -1,4 +1,6 @@
 # EdgeOS Technical Architecture & Data Specification (Phases 2-7)
+> Historical proposal, superseded by [ARCHITECTURE.md](ARCHITECTURE.md) and the 2026-11-06 master directive. Filtering, accounts, SQL, encryption and reconciliation described below are proposed capabilities, not evidence of implementation. Preserve this document for design history.
+
 
 **Document Version:** 2.0.0  
 **Target Output Path:** `C:\Users\Administrator\Documents\Websites\edgeos\docs\DATA_ARCHITECTURE.md`  
