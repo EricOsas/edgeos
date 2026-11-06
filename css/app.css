@@ -128,7 +128,7 @@ td.num, th.num { text-align: right; }
 /* unpinned hover expands over the canvas without changing the grid track */
 .shell:not(.rail-pinned) .rail.rail-expanded,
 .shell:not(.rail-pinned) .rail-hover,
-.shell:not(.rail-pinned) .rail:hover {
+.shell:not(.rail-pinned) .rail:hover:not(.rail-collapsed) {
   width: var(--rail-expanded-width);
   min-width: var(--rail-expanded-width);
   max-width: var(--rail-expanded-width);
@@ -137,7 +137,7 @@ td.num, th.num { text-align: right; }
 }
 [data-theme="light"] .shell:not(.rail-pinned) .rail.rail-expanded,
 [data-theme="light"] .shell:not(.rail-pinned) .rail-hover,
-[data-theme="light"] .shell:not(.rail-pinned) .rail:hover {
+[data-theme="light"] .shell:not(.rail-pinned) .rail:hover:not(.rail-collapsed) {
   box-shadow: 4px 0 20px rgba(0, 0, 0, 0.12);
 }
 /* pinned rail in-flow: static positioning, pushes grid */
@@ -202,23 +202,25 @@ td.num, th.num { text-align: right; }
 
 /* wordmark vs square badge visibility: expanded/pinned/hover shows wordmark, hides square */
 .rail.rail-expanded .brand-word,
+.rail-hover .brand-word,
 .shell.rail-pinned .rail .brand-word,
-.rail:hover .brand-word {
+.rail:hover:not(.rail-collapsed) .brand-word {
   display: flex !important;
   opacity: 1 !important;
   width: auto !important;
 }
 .rail.rail-expanded .brand-sq,
+.rail-hover .brand-sq,
 .shell.rail-pinned .rail .brand-sq,
-.rail:hover .brand-sq {
+.rail:hover:not(.rail-collapsed) .brand-sq {
   display: none !important;
 }
-.shell:not(.rail-pinned) .rail:not(.rail-expanded):not(:hover) .brand-word {
+.shell:not(.rail-pinned) .rail:not(.rail-expanded):not(.rail-hover):is(.rail-collapsed, :not(:hover)) .brand-word {
   display: none !important;
   opacity: 0 !important;
   width: 0 !important;
 }
-.shell:not(.rail-pinned) .rail:not(.rail-expanded):not(:hover) .brand-sq {
+.shell:not(.rail-pinned) .rail:not(.rail-expanded):not(.rail-hover):is(.rail-collapsed, :not(:hover)) .brand-sq {
   display: flex !important;
 }
 
@@ -244,12 +246,13 @@ td.num, th.num { text-align: right; }
 .pin-toggle:hover { border-color: var(--accent); color: var(--accent); }
 .pin-toggle[aria-expanded="true"] { color: var(--accent); background: var(--raised); }
 
-.shell:not(.rail-pinned) .rail:not(.rail-expanded):not(:hover) .pin-toggle {
+.shell:not(.rail-pinned) .rail:not(.rail-expanded):not(.rail-hover):is(.rail-collapsed, :not(:hover)) .pin-toggle {
   display: none !important;
 }
 .rail-expanded .pin-toggle,
+.rail-hover .pin-toggle,
 .shell.rail-pinned .rail .pin-toggle,
-.rail:hover .pin-toggle {
+.rail:hover:not(.rail-collapsed) .pin-toggle {
   display: flex !important;
 }
 
@@ -272,7 +275,7 @@ td.num, th.num { text-align: right; }
   overflow: hidden;
   transition: background 150ms ease, color 150ms ease;
 }
-.shell:not(.rail-pinned) .rail:not(.rail-expanded):not(:hover) .rail-link {
+.shell:not(.rail-pinned) .rail:not(.rail-expanded):not(.rail-hover):is(.rail-collapsed, :not(:hover)) .rail-link {
   padding: 9px 12px;
   justify-content: flex-start;
 }
@@ -280,38 +283,46 @@ td.num, th.num { text-align: right; }
 .rail-expanded .rail-link span,
 .rail-hover .rail-link span,
 .shell.rail-pinned .rail .rail-link span,
-.rail:hover .rail-link span {
+.rail:hover:not(.rail-collapsed) .rail-link span {
   opacity: 1 !important;
   width: auto !important;
   overflow: visible !important;
   padding-right: 0;
 }
-.shell:not(.rail-pinned) .rail:not(.rail-expanded):not(.rail-hover):not(:hover) .rail-link span {
+.shell:not(.rail-pinned) .rail:not(.rail-expanded):not(.rail-hover):is(.rail-collapsed, :not(:hover)) .rail-link span {
   opacity: 0;
   width: 0;
   overflow: hidden;
   padding-right: 0;
 }
+.rail.rail-touch { container: rail-logo / inline-size; }
+.rail.rail-touch #brand .brand-sq { margin: 0; }
+.shell:not(.rail-pinned) .rail.rail-touch:not(.rail-expanded):not(.rail-hover):is(.rail-collapsed, :not(:hover)) .rail-link span {
+  width: auto;
+  transition: opacity 350ms cubic-bezier(0.16, 1, 0.3, 1);
+}
 @media (hover: none) and (pointer: coarse) {
   .rail { container: rail-logo / inline-size; }
   .rail #brand .brand-sq { margin: 0; }
-  /* Use actual content width; 55px content is within 1px of the collapsed rail. */
-  @container rail-logo (width > 55px) {
-    .rail #brand .brand-word { display: flex !important; opacity: 1 !important; width: auto !important; }
-    .rail #brand .brand-sq { display: none !important; }
-  }
-  @container rail-logo (width <= 55px) {
-    .rail #brand .brand-word { display: none !important; }
-    .rail #brand .brand-sq { display: flex !important; }
-  }
-  .shell:not(.rail-pinned) .rail:not(.rail-expanded):not(.rail-hover):not(:hover) .rail-link span {
+  .shell:not(.rail-pinned) .rail:not(.rail-expanded):not(.rail-hover):is(.rail-collapsed, :not(:hover)) .rail-link span {
     width: auto;
   }
 }
 @media (hover: none) and (pointer: coarse) and (prefers-reduced-motion: no-preference) {
-  .shell:not(.rail-pinned) .rail:not(.rail-expanded):not(.rail-hover):not(:hover) .rail-link span {
+  .shell:not(.rail-pinned) .rail:not(.rail-expanded):not(.rail-hover):is(.rail-collapsed, :not(:hover)) .rail-link span {
     transition: opacity 350ms cubic-bezier(0.16, 1, 0.3, 1);
   }
+}
+/* Use actual content width; 55px content is within 1px of the collapsed rail. */
+@container rail-logo (width > 55px) {
+  .rail #brand .brand-word { display: flex !important; opacity: 1 !important; width: auto !important; }
+  .rail #brand .brand-sq { display: none !important; }
+  .rail #brand .pin-toggle { display: flex !important; }
+}
+@container rail-logo (width <= 55px) {
+  .rail #brand .brand-word { display: none !important; }
+  .rail #brand .brand-sq { display: flex !important; }
+  .rail #brand .pin-toggle { display: none !important; }
 }
 .rail svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; }
 .rail a.active {
@@ -667,6 +678,6 @@ canvas { max-width: 100%; }
 
 /* reduced motion */
 @media (prefers-reduced-motion: reduce) {
-  .shell, .rail, .mobile-drawer { transition: none !important; }
+  .shell, .rail, .rail-link span, .mobile-drawer { transition: none !important; }
   * { animation: none !important; }
 }

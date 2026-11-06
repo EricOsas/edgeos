@@ -80,14 +80,21 @@ const STATE = { strategies: [], platforms: {}, active: "overview", sort: { key: 
     const shell = document.querySelector(".shell");
     if (shell) shell.classList.toggle("rail-pinned", isPinned);
     RAIL.classList.toggle("rail-hover", isHovered && !isPinned);
+    RAIL.classList.toggle("rail-collapsed", !isHovered && !isPinned);
     PIN_BTN.setAttribute("aria-expanded", String(isPinned));
     PIN_BTN.title = isPinned ? "Toggle sidebar" : "Toggle sidebar";
     PIN_BTN.setAttribute("aria-label", "Toggle sidebar");
   }
 
   /* pointer on entire rail: hover expands as overlay when unpinned */
-  RAIL.addEventListener("mouseenter", () => { isHovered = true; updateSidebar(); });
-  RAIL.addEventListener("mouseleave", () => { isHovered = false; updateSidebar(); });
+  RAIL.addEventListener("pointerenter", (e) => { if (e.pointerType !== "touch") { isHovered = true; updateSidebar(); } });
+  RAIL.addEventListener("pointerleave", (e) => { if (e.pointerType !== "touch") { isHovered = false; updateSidebar(); } });
+  document.addEventListener("pointerdown", (e) => {
+    if (e.pointerType !== "touch" || !RAIL.offsetWidth) return;
+    RAIL.classList.add("rail-touch");
+    isHovered = RAIL.contains(e.target);
+    updateSidebar();
+  }, { passive: true });
 
   /* pin toggle: shifts canvas right when pinned; unpin restores canvas while keeping overlay open if mouse is over */
   PIN_BTN.addEventListener("click", (e) => {
