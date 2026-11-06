@@ -6,6 +6,8 @@
   const shell = document.querySelector('.shell');
   const canvas = document.querySelector('#eq-canvas');
   const label = rail.querySelector('.rail-link span');
+  const word = rail.querySelector('.brand-word');
+  const square = rail.querySelector('.brand-sq');
   const ctx = canvas.getContext('2d');
   const runs = [];
   let active = null;
@@ -40,9 +42,12 @@
     function sample() {
       if (run.done) return;
       const r = rail.getBoundingClientRect(), l = label.getBoundingClientRect(), link = label.parentElement.getBoundingClientRect();
+      const logo = el => ({ visible: getComputedStyle(el).display !== 'none' && Number(getComputedStyle(el).opacity) > 0,
+        x: (el === word ? el.querySelector('.brand-edge') : el).getBoundingClientRect().left - r.left });
       run.frames.push({ t: performance.now(), width: canvas.getBoundingClientRect().width, bitmap: canvas.width,
         railWidth: r.width, labelWidth: l.width, opacity: Number(getComputedStyle(label).opacity),
-        clippedWidth: Math.max(0, Math.min(r.right, link.right, l.right) - Math.max(r.left, link.left, l.left)) });
+        clippedWidth: Math.max(0, Math.min(r.right, link.right, l.right) - Math.max(r.left, link.left, l.left)),
+        word: logo(word), square: logo(square) });
       const animating = [...shell.getAnimations(), ...rail.getAnimations()].some(a => ['grid-template-columns', 'width'].includes(a.transitionProperty));
       if ((performance.now() - run.start < 650 || animating) && performance.now() - run.start < 5000) requestAnimationFrame(sample);
       else run.done = true;
@@ -91,6 +96,11 @@
           assert(closing.every(f => Math.abs(f.opacity - (f.railWidth - 55) / 165) < .15), 'Touch collapse: label fade not synchronized with rail');
         }
         assert(last.railWidth < 56 && last.opacity === 0, 'Touch collapse: final labels/rail state incorrect');
+        assert(run.frames.every(f => Number(f.word.visible) + Number(f.square.visible) === 1), 'Touch collapse: exactly one logo must be visible');
+        assert(run.frames.filter(f => f.square.visible).every(f => Math.abs(f.square.x - 10) < 1), 'Touch collapse: compact EOS moved away from left anchor');
+        assert(run.frames.filter(f => f.railWidth > 57).every(f => f.word.visible && !f.square.visible && Math.abs(f.word.x - 12) < 1),
+          'Touch collapse: expanded logo disappeared or moved before panel closed');
+        assert(last.square.visible && !last.word.visible, 'Touch collapse: final compact logo incorrect');
       }
       results.push(summary);
     }

@@ -293,6 +293,17 @@ td.num, th.num { text-align: right; }
   padding-right: 0;
 }
 @media (hover: none) and (pointer: coarse) {
+  .rail { container: rail-logo / inline-size; }
+  .rail #brand .brand-sq { margin: 0; }
+  /* Use actual content width; 55px content is within 1px of the collapsed rail. */
+  @container rail-logo (width > 55px) {
+    .rail #brand .brand-word { display: flex !important; opacity: 1 !important; width: auto !important; }
+    .rail #brand .brand-sq { display: none !important; }
+  }
+  @container rail-logo (width <= 55px) {
+    .rail #brand .brand-word { display: none !important; }
+    .rail #brand .brand-sq { display: flex !important; }
+  }
   .shell:not(.rail-pinned) .rail:not(.rail-expanded):not(.rail-hover):not(:hover) .rail-link span {
     width: auto;
   }
