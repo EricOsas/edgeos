@@ -16,7 +16,10 @@ const STATE = { strategies: [], platforms: {}, active: "overview", sort: { key: 
     const ro = new ResizeObserver((entries) => {
       for (const entry of entries) {
         if (entry.contentRect.width > 0 && entry.contentRect.height > 0) {
-          requestAnimationFrame(redraw);
+          requestAnimationFrame(() => {
+            /* The shell transitionend handler redraws at the final grid size. */
+            if (!shellEl?.getAnimations().some(animation => animation.transitionProperty === "grid-template-columns")) redraw();
+          });
         }
       }
     });

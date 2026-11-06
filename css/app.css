@@ -125,10 +125,13 @@ td.num, th.num { text-align: right; }
   max-width: var(--rail-expanded-width);
   background: var(--surface);
 }
-/* unpinned hover/expanded: expands rail in grid; no absolute positioning needed if rail width transition works */
+/* unpinned hover expands over the canvas without changing the grid track */
 .shell:not(.rail-pinned) .rail.rail-expanded,
 .shell:not(.rail-pinned) .rail-hover,
 .shell:not(.rail-pinned) .rail:hover {
+  width: var(--rail-expanded-width);
+  min-width: var(--rail-expanded-width);
+  max-width: var(--rail-expanded-width);
   box-shadow: 6px 0 24px rgba(0, 0, 0, 0.45);
   z-index: 100;
 }
@@ -141,16 +144,6 @@ td.num, th.num { text-align: right; }
 .shell.rail-pinned .rail {
   position: relative !important;
   box-shadow: none !important;
-}
-/* prefers-reduced-motion: no transition */
-@media (prefers-reduced-motion: reduce) {
-  .shell, .rail { transition: none !important; }
-  .rail:hover, .rail.rail-expanded, .shell.rail-pinned .rail {
-    width: var(--rail-expanded-width);
-    min-width: var(--rail-expanded-width);
-    max-width: var(--rail-expanded-width);
-    background: var(--surface);
-  }
 }
 .rail .brand {
   padding: 0 10px 16px 10px;
@@ -220,12 +213,12 @@ td.num, th.num { text-align: right; }
 .rail:hover .brand-sq {
   display: none !important;
 }
-.rail:not(.rail-expanded):not(:hover) .brand-word {
+.shell:not(.rail-pinned) .rail:not(.rail-expanded):not(:hover) .brand-word {
   display: none !important;
   opacity: 0 !important;
   width: 0 !important;
 }
-.rail:not(.rail-expanded):not(:hover) .brand-sq {
+.shell:not(.rail-pinned) .rail:not(.rail-expanded):not(:hover) .brand-sq {
   display: flex !important;
 }
 
@@ -251,7 +244,7 @@ td.num, th.num { text-align: right; }
 .pin-toggle:hover { border-color: var(--accent); color: var(--accent); }
 .pin-toggle[aria-expanded="true"] { color: var(--accent); background: var(--raised); }
 
-.rail:not(.rail-expanded):not(:hover) .pin-toggle {
+.shell:not(.rail-pinned) .rail:not(.rail-expanded):not(:hover) .pin-toggle {
   display: none !important;
 }
 .rail-expanded .pin-toggle,
@@ -279,7 +272,7 @@ td.num, th.num { text-align: right; }
   overflow: hidden;
   transition: background 150ms ease, color 150ms ease;
 }
-.rail:not(.rail-expanded):not(:hover) .rail-link {
+.shell:not(.rail-pinned) .rail:not(.rail-expanded):not(:hover) .rail-link {
   padding: 9px 12px;
   justify-content: flex-start;
 }
@@ -292,7 +285,7 @@ td.num, th.num { text-align: right; }
   overflow: visible !important;
   padding-right: 0;
 }
-.rail:not(.rail-expanded):not(:hover) .rail-link span {
+.shell:not(.rail-pinned) .rail:not(.rail-expanded):not(:hover) .rail-link span {
   opacity: 0;
   width: 0;
   overflow: hidden;
@@ -652,5 +645,6 @@ canvas { max-width: 100%; }
 
 /* reduced motion */
 @media (prefers-reduced-motion: reduce) {
-  * { transition: none !important; animation: none !important; }
+  .shell, .rail, .mobile-drawer { transition: none !important; }
+  * { animation: none !important; }
 }

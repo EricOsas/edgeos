@@ -32,10 +32,11 @@ if (SLUG !== TARGET_SLUG) {
 }
 const PASSWORD = process.env.HERENOW_PASSWORD || ""; // set on VPS, never committed
 const API_KEY = process.env.HERENOW_API_KEY;
+const BASE_VERSION_ID = process.env.HERENOW_BASE_VERSION_ID;
 const CLIENT_HEADER = "claude-code/publish-sh";
 
-if (!API_KEY) {
-  console.error("error: set HERENOW_API_KEY");
+if (!API_KEY || !BASE_VERSION_ID) {
+  console.error("error: publish requires HERENOW_API_KEY and verified HERENOW_BASE_VERSION_ID");
   process.exit(1);
 }
 
@@ -95,10 +96,10 @@ async function main() {
   const createRes = await fetch(url, {
     method,
     headers,
-    body: JSON.stringify({ files: manifest, slug: SLUG }),
+    body: JSON.stringify({ files: manifest, slug: SLUG, baseVersionId: BASE_VERSION_ID }),
   });
   const createJson = await createRes.json();
-  if (createJson.error) throw new Error(method.toLowerCase() + " failed: " + JSON.stringify(createJson));
+  if (!createRes.ok || createJson.error) throw new Error(method.toLowerCase() + " failed: " + JSON.stringify(createJson));
   const slug = createJson.slug || SLUG;
   if (slug !== TARGET_SLUG) {
     throw new Error(`Safety check failed: target slug must be ${TARGET_SLUG}, got ${slug}`);
@@ -120,6 +121,7 @@ async function main() {
     });
     if (!putRes.ok) { console.warn("upload failed", rel, putRes.status); failed++; }
   }
+  if (failed) throw new Error(`${failed} file(s) failed to upload; publish was not finalized`);
   // Step 3: finalize
   const finRes = await fetch(finalizeUrl, {
     method: "POST",
@@ -127,7 +129,7 @@ async function main() {
     body: JSON.stringify({ versionId }),
   });
   const finJson = await finRes.json();
-  if (finJson.error) throw new Error("finalize failed: " + JSON.stringify(finJson));
+  if (!finRes.ok || finJson.error) throw new Error("finalize failed: " + JSON.stringify(finJson));
 
   console.log("EDGEOS_PUBLISH_OK");
   console.log("site_url=" + siteUrl);
