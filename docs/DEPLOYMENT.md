@@ -4,7 +4,7 @@ Canonical production: [keen-mango-7h4k](https://keen-mango-7h4k.here.now/). Slug
 
 ## Baseline and safe checks
 
-Recorded release: `74bb8fb321015500c29ce942f305cde496981fdc`; here.now version `01M6REW6B7WSZ9CKZV7RC7QTRJ`. Source: TASK-02 cumulative report. Re-read actual live version immediately before any future release; this record is not authorization to reuse a stale base version.
+Rollback baseline: `74bb8fb321015500c29ce942f305cde496981fdc`; here.now version `01M6REW6B7WSZ9CKZV7RC7QTRJ`. Current release: source `311a95711987082e154ce655fcb7418ba4fc6696`, version `01M6VA4ND2T2G32S8TWSGA26T6`; [exact proof](research/evidence/DEP-01-live-release-2026-11-07.json). Re-read actual live version before future release; this record does not authorize reusing a stale base.
 
 `publish-here-now.mjs` rejects other slugs, extra/missing assets, unsafe paths and symbolic links. It checks the current live base before an in-place PUT, validates every upload target, and skips a file only when the base manifest proves unchanged SHA-256, size and content type. Failed upload/finalization and wrong version/manifest cannot report success. `node tests/publish-check.mjs` covers 28 isolated safety cases without publishing fixtures. Syntax checks/AST parsing do not regenerate data or run engines.
 
@@ -15,6 +15,7 @@ Publisher scans its current working directory and enforces five core files plus 
 1. Finish the authorized scoped change and browser proof locally. Record expected production behavior, source commit, reviewed manifest and rollback baseline.
 2. Commit and push to `main` normally. Run non-deploying CI and relevant browser/data checks. A docs push is not a production deployment.
 3. Build a reviewed temporary asset directory from committed `index.html`, `css/app.css`, `css/design-tokens.css`, `js/app.js`, `data/strategies.json` and each declared `chart_png`. Copy bytes without regenerating trading data. Verify exact manifest and all local HTML asset references. Exclude engines, docs, tests, logs, node_modules, raw statements and credentials. Run cloud checksum/tracking checks.
+   On Windows, use `git -c core.autocrlf=false archive` and compare extracted bytes with commit blobs. Default archive conversion changed CSS line endings and was rejected before publication; dataset `-text` retains its original CRLF.
 4. Resolve the current live version with an authenticated read-only check and reconcile runtime differences against the approved fixes. Supply that exact value through `HERENOW_BASE_VERSION_ID`; do not refresh merely to overwrite another writer. Securely supply existing account credentials through child environment; never print them or request chat tokens. Keep `HERENOW_PASSWORD` unset to preserve access. Missing/invalid secret or base must fail closed.
 5. From the reviewed asset directory, invoke the existing publisher with `keen-mango-7h4k`. No create-site fallback, alternate slug or anonymous publish. Duplicate/unexpected/incomplete upload manifests and failed uploads prevent finalization; missing targets require verified unchanged base assets. Finalize URL must belong to this site on here.now.
 6. Require owner readback of the returned version and exact manifest before reporting publication success. Reopen the exact production URL in Chrome. Verify live asset hashes and relevant desktop/mobile/both-theme behavior, including intermediate motion evidence when required. Record commit, CI, version, manifest and proof in GitHub. Implementation remains Awaiting User Verification; emulation does not establish physical Android acceptance.
@@ -31,6 +32,12 @@ node 'C:\Users\Administrator\Documents\Websites\edgeos\publish-here-now.mjs' kee
 CI remains non-deploying: no deploy job, site-creation call, new secrets or scheduled publishing. The authorized manual release follows successful CI and uses privately loaded owner credentials. GitHub `HERENOW_API_KEY` was absent at the earlier audit; that does not block this reviewed manual path when valid local credentials exist. No email authentication code is needed during preparation.
 
 Projects scope and private-branch protection limitations are documented in INTEGRATIONS. These are not imaginary UI approvals; current check results must be inspected before any authorized release.
+
+## 2026-11-07 release and user acceptance
+
+[CI passed](https://github.com/EricOsas/edgeos/actions/runs/42386247154). Publisher finalized only three changed assets; owner readback matched all 24 paths, sizes, types and hashes at `01M6VA4ND2T2G32S8TWSGA26T6`. Twenty-one assets and original dataset bytes remain unchanged. Access, expiry and folder settings remain unchanged; here.now derives root description from uploaded HTML.
+
+User explicitly accepted mobile Desktop-mode logo compression, equity-high dots and theme sync. UI-01/UI-02 are closed/user-verified. TASK-02 stays open/awaiting physical Android Chrome touch-dismissal verification; logo acceptance does not satisfy that separate criterion. DEP-01 stays open/awaiting user acceptance of the delivered deployment work. Automated live Chrome verification encountered DNS failure and CUA timeout; no new motion assertions are claimed. Earlier proof and current user acceptance remain separate in the release record. Final evidence/coordination sync does not authorize another deployment.
 
 ## Rollback
 

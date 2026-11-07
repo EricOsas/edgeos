@@ -5,7 +5,7 @@ Recorded 2026-11-06 from explicit directives and baseline audit. **Required** me
 | ID | State | Decision and reason |
 |---|---|---|
 | D-01 | Required | GitHub `EricOsas/edgeos:main` is permanent record; Issues own execution status. Local workspace is not a competing source of truth. |
-| D-02 | Required | Delivered candidates stay open Awaiting User Verification; preserve failures/history on the same issue. TASK-02's latest physical Android result remains unobserved. |
+| D-02 | Required | Delivered candidates stay open Awaiting User Verification until explicit acceptance. User accepted TASK-02's remaining mobile Desktop-mode logo compression, UI-01 dots and UI-02 theme sync on 2026-11-07; close those issues and preserve original history/input limits. |
 | D-03 | Required | Preserve accepted sidebar/mouse/pin/logo/theme/reduced-motion behavior. Browser-chrome color is a separate queued task, associated with UI-08. |
 | D-04 | Required | Research/backtest and account/execution ledgers stay separate. Comparison is explicit and never silently merged. |
 | D-05 | Required | Canonical Strategy → Implementation → Version → Deployment → Account → Executions identity. Platform versions and multiple deployments are not inferred from strategy names. |
@@ -29,5 +29,7 @@ Recorded 2026-11-06 from explicit directives and baseline audit. **Required** me
 | D-23 | Required | One active broker/source per platform/instrument interval. Later uploads expand coverage or replace only declared dates, preserving outside dates/run snapshots; identical content is a no-op. OHLC first; later raw ticks/derived OHLC share source revision and tests select available type. Local CME reference/ICMarkets CFD designation remains source provenance, not interchangeable prices. |
 | D-24 | Proposed | Private GitHub Release assets and small Git manifests fit larger-data storage better than 10 GiB free LFS/Here.now Drive. Authenticated server-side [bridge](research/GITHUB-DATA-BRIDGE.md); no backend, credential, Release or upload created. |
 | D-25 | Required | Small review batches: update backlog/changelog/evidence, then stop before next task. Current batch is logo candidate plus corrected records/data inventory/storage specification; uploader and prototype redesign queued. |
+| D-26 | Required | Latest [coordination directive](requirements/COORDINATION-AND-ACCEPTANCE-2026-11-07.md) uses manual user relay to the ChatGPT coordinator; direct browser messaging is stopped. Return complete signed Codex reports here, read entire user-forwarded responses and follow the next scoped directive; human user performs live testing. Existing privacy/data/single-site boundaries persist. |
+| D-27 | Required | User acceptance is criterion-specific: TASK-02's Desktop-mode logo compression is accepted, physical Android Chrome touch-dismissal remains pending, and issue #2 stays open/awaiting verification. UI-01/UI-02 are closed/user-verified; delivered DEP-01 remains open/awaiting deployment-work user acceptance. Final release evidence sync permits records, checks, commit/push and issue readback only; no new deployment or implementation. |
 
 Open decisions and recommended alternatives belong to DISC-01's focused design document. Do not ask the user technical questions that observation, docs or source investigation can answer.

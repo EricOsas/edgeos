@@ -40,7 +40,7 @@ TASK-02 physical Android Chrome touch-dismissal acceptance remains pending. No i
 
 Research delivery: four reference/architecture documents, feature matrix, local Monitor/mobile alternatives and six 375/768/1440 screenshots in both themes. Prototype scope/empty-state assertions, keyboard selection, reduced motion and console checks passed. Four prototype-only dark tokens align with accepted page/card contrast; no production palette changed. Vela Workspaces and Journal signup preview observed; real journal/broker workflows and RoboQuant protected app context remain unverified. QuantLab reveal measured over 210 frames: 1.4s line draw, 0.1s delay, later area fade; UI-22 remains queued. [Detailed cumulative report](research/CONSOLIDATION-AND-FIX-REPORT.md) distinguishes delivered work, proposals, access limits and new theme schedule.
 
-## TASK-02 corrective releases — still open
+## TASK-02 corrective releases — historical record
 
 Latest release: `74bb8fb321015500c29ce942f305cde496981fdc` (`fix: start touch sidebar collapse on pointer input`), production version `01M6REW6B7WSZ9CKZV7RC7QTRJ`. Prior corrective chain: `c5bf753`, `5e29aeb`, `691ea70`, `a0887cc`. Original follow-up compared `e2b8aaf` and `23af875`; no blanket revert was authorized.
 
@@ -59,3 +59,23 @@ Added the 19 existing chart PNGs to Git without regeneration. Archived 120 local
 Publisher enforces exact core/chart assets, rejects unsafe paths/symbolic links, verifies current base and unchanged-file hashes, refuses access changes/credential redirects, validates unique complete upload targets and requires exact owner version/manifest readback. Red fixture reproduced accidental publication of an unexpected file; all 28 safety cases now pass. Production release and live evidence are recorded after actual execution; fixes stay Awaiting User Verification.
 
 Packaging check found Git had normalized the existing dataset's CRLF and the JavaScript cache token still named the old build. Dataset attributes now preserve original production bytes; no values/content changed. Updated only the JS cache reference to `12d53bfa47a9`. Cloud check now rejects stale CSS/JS hash tokens; its pre-fix run failed on the old JS token.
+
+## 2026-11-07 — published release and explicit acceptance
+
+Source `311a95711987082e154ce655fcb7418ba4fc6696` passed [CI](https://github.com/EricOsas/edgeos/actions/runs/42386247154) and published only to existing `keen-mango-7h4k`, version `01M6VA4ND2T2G32S8TWSGA26T6`. Owner readback exactly matches all 24 assets; 21 unchanged. Access/expiry/folder settings remain intact. [Proof](research/evidence/DEP-01-live-release-2026-11-07.json) records full manifest and browser limits.
+
+User confirmed: “The mobile desktop mode logo compress animation is fixed now”; “The new equity high dots are fixed too now.” User selected Theme sync and replied “Reviewed, confirmed fixed.” UI-01/UI-02 are user verified and closed. TASK-02's logo sub-behavior is accepted, but physical Android Chrome touch-dismissal remains unverified; issue #2 is reopened/awaiting user verification. No extra hardware/input claims are added.
+
+User appointed the linked ChatGPT session as batch coordinator, then replaced direct browser messaging with manual report/response relay. Complete signed reports here after each batch and read the full forwarded response before the next scoped task; human user performs live acceptance. New live automation encountered Chrome DNS and CUA timeouts; current acceptance comes directly from user. No bridge, uploader, Library, engine or queued theme implementation started in this batch.
+
+## 2026-11-07 — final release evidence and coordination sync
+
+Reviewed-fix publication is delivered: source `311a95711987082e154ce655fcb7418ba4fc6696`, production version `01M6VA4ND2T2G32S8TWSGA26T6`, [CI completed successfully](https://github.com/EricOsas/edgeos/actions/runs/42386247154). Owner API records publication at `2026-11-07T15:31:05.294Z` via `currentVersionCreatedAt` / `publish-finalize`. Existing 24-file owner manifest matches source paths, SHA-256, sizes and content types; saved pre-release live hashes confirm 21 unchanged assets and three uploads (`index.html`, `css/app.css`, `js/app.js`). [Release evidence](research/evidence/DEP-01-live-release-2026-11-07.json) is now included in this coordination commit.
+
+Dataset bytes are identical to the saved live baseline: SHA-256 `08702cd474613a831b10ffd39c272e96fb59b53aa1f8b8ca5b5d0d207ac4656a`, 2,673,663 bytes. The older Git blob used LF while live data used CRLF; byte integrity is established against the archived live manifest, with normalized text equality checked separately. No runtime or data files changed in this batch.
+
+Cloud coverage remains 120 records / 6,943,180 bytes: 119 verbatim, one redacted (`site/Here API.txt`). Every cloud checksum and all 120 original-source hashes match; original local files are unchanged. Review covered 91 text records, three decompressed traces and 26 PNG files for text metadata. No credential/authentication candidates were detected; the removed Here API token was absent from archive payloads. Private archives remain outside the 24-file public runtime.
+
+Mobile Desktop-mode logo compression, equity-high dots and theme synchronization are accepted. UI-01/UI-02 stay closed/user-verified; TASK-02 stays open/awaiting physical Android Chrome touch-dismissal acceptance. DEP-01 is delivered/open/awaiting user acceptance of deployment work. Automated live Chrome checks remain limited by DNS and CUA connection failures; no fresh automated motion pass is claimed.
+
+Canonical instructions, backlog, roadmap, decisions, release report and signed batch report now use these acceptance boundaries and manual relay. This batch is documentation, evidence, integrity checks and GitHub coordination only: no here.now publication, site creation or queued UI/data implementation.

@@ -6,6 +6,8 @@ Update only [keen-mango-7h4k.here.now](https://keen-mango-7h4k.here.now/). The N
 
 Prepare a temporary asset folder from committed files: `index.html`, `css/app.css`, `css/design-tokens.css`, `js/app.js`, `data/strategies.json` and exactly the `chart_png` paths in strategy records. Current package has 24 files. Copy existing bytes without regenerating or transforming trading data. Publisher rejects extra/missing files, unlisted local HTML references, unsafe chart paths and symbolic links before contacting the API. Keep engines, development documents, tests, logs and credentials outside this folder.
 
+On Windows, build archive with `git -c core.autocrlf=false archive` and verify every extracted file against its commit blob. Dataset Git attributes retain original CRLF; default archive conversion must not change reviewed CSS/JS hashes.
+
 Load the existing `~/.herenow/credentials` privately into the child process's `HERENOW_API_KEY` environment variable. Do not put the key in command arguments, source files or logs.
 
 Before editing or publishing, read authenticated `GET /api/v1/publish/keen-mango-7h4k` and retain its `currentVersionId`. Compare published runtime files with the local baseline. If another writer changed the site, reconcile those changes before publishing; do not refresh the base merely to overwrite them.

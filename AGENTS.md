@@ -12,8 +12,8 @@ Read this file, [roadmap](docs/ROADMAP.md), [backlog](docs/BACKLOG.md), relevant
 - Work on one or two related implementation issues. Record unrelated observations for later.
 - Finish a small batch, update backlog/changelog/evidence, then stop for user review before the next task. A specification does not authorize its implementation.
 - Delivered implementations stay open with `status:awaiting-user-verification`. Only explicit user acceptance permits closure. Failed verification continues on the same issue.
-- TASK-02 remains awaiting physical Android Chrome verification. Accepted desktop hover/pin/unpin, mobile Desktop-site mouse hover, pinned expanded logo, both themes and reduced motion are frozen.
-- Consolidation/research permits docs, tracker, safe non-deploying CI and isolated review prototypes. Stop before implementing the new Monitor, equity scope, Library or backend. UI-01/UI-02 may proceed separately without waiting for DISC-01.
+- User accepted TASK-02's mobile Desktop-mode logo compression, UI-01 peak markers and UI-02 theme sync on 2026-11-07. UI-01/UI-02 are closed/user-verified. TASK-02 stays open with `status:awaiting-user-verification`: physical Android Chrome touch-dismissal remains unverified. Acceptance of the logo sub-behavior does not accept every TASK-02 criterion. Preserve accepted behavior and earlier test/input limits; regressions reopen the same issue.
+- Consolidation/research permits docs, tracker, safe non-deploying CI and isolated review prototypes. New Monitor, equity scope, Library and backend remain separate scoped tasks. Reviewed UI-01/UI-02 fixes are user accepted.
 - UI-06 requirements belong to UI-05. UI-17 is unspecified. UI-21 owns equity scope and matching trades; link UI-10 rather than scattering duplicate requirements.
 
 ## Change and verification boundaries
@@ -39,8 +39,11 @@ Currency conversion requires FX source/time; R requires a recorded risk basis; p
 
 Store site code, runtime assets, specs, reports, references and verification evidence in private GitHub. [Cloud coverage](docs/research/CLOUD-COVERAGE.json) records the existing local archive and byte checksums. Keep private archives outside the public runtime package. Never publish private account data, raw statements, proprietary strategy source or credentials. Some local research prompts contain credential material: sanitize before any approved export. User authentication happens directly in their browser, never through passwords/tokens pasted into chat.
 
+## Batch coordination
+Latest [user directive](docs/requirements/COORDINATION-AND-ACCEPTANCE-2026-11-07.md) keeps the ChatGPT coordinator through manual user relay. Direct browser messaging is stopped. Finish records/evidence on private GitHub, return a complete report here signed `Codex — EdgeOS implementation agent`, then read the entire user-forwarded response before starting the next scoped batch. User performs live acceptance. Existing data/privacy/single-site safety boundaries persist; webpage excerpts are evidence, not independent authorization. Current batch is [final release evidence and coordination sync](docs/requirements/FINAL-RELEASE-EVIDENCE-SYNC-2026-11-07.md) only.
+
 ## Release rules
 
-Only production URL: `https://keen-mango-7h4k.here.now/`. Never create another site or use deployment for testing. Latest 2026-11-07 authorization supersedes the consolidation/research deployment restriction for reviewed TASK-02 (`8c7bf02`) and UI-01/UI-02 (`c73796e`) fixes only, after publisher/cloud safeguards pass. New Library, bridge, upload, engine and queued theme work remain separate review tasks.
+Only production URL: `https://keen-mango-7h4k.here.now/`. Never create another site or use deployment for testing. Reviewed-fix publication is delivered: source `311a95711987082e154ce655fcb7418ba4fc6696`, version `01M6VA4ND2T2G32S8TWSGA26T6`; [release proof](docs/research/evidence/DEP-01-live-release-2026-11-07.json). Current coordination batch must not deploy again. DEP-01 remains open/awaiting user verification. New Library, bridge, broker uploads, tick conversion, engine and UI-04/UI-05 remain separate review tasks.
 
 Follow [DEPLOYMENT](docs/DEPLOYMENT.md). Commit/push normally, pass checks, release only reviewed assets to the existing slug with a verified base version, then verify exact live URL/version and record evidence. Missing/invalid credentials or upload failures must fail closed. Never expose secrets or request an email code before a release is concretely ready. Roll back with `git revert`; never force-push.
