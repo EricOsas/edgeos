@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>EdgeOS review prototype check</title>
+</head>
+<body>
+  <p id="result">Running browser assertions…</p>
+  <iframe id="prototype" src="review.html" title="Prototype under test" hidden></iframe>
+  <script>
+    const result = document.querySelector('#result');
+    const frame = document.querySelector('#prototype');
+    const expected = {
+      research: 'Research',
+      account: 'Account / Execution',
+      compare: 'Comparison'
+    };
+
+    function assert(condition, message) {
+      console.assert(condition, message);
+      if (!condition) throw new Error(message);
+    }
+
+    frame.addEventListener('load', () => {
+      try {
+        const page = frame.contentDocument;
+
+        for (const [value, label] of Object.entries(expected)) {
+          const choice = page.querySelector(`[name="scope"][value="${value}"]`);
+          assert(choice, `Missing ${value} scope control`);
+          choice.checked = true;
+          choice.dispatchEvent(new Event('change', { bubbles: true }));
+          assert(page.querySelector('#selection-ledger')?.textContent.trim() === label,
+            `${value} selection label is out of sync`);
+        }
+
+        const account = page.querySelector('[name="scope"][value="account"]');
+        account.checked = true;
+        account.dispatchEvent(new Event('change', { bubbles: true }));
+
+        const evidence = [
+          page.querySelector('#chart-state')?.textContent ?? '',
+          page.querySelector('#trade-state')?.textContent ?? ''
+        ].join(' ');
+        assert(evidence.includes('Account and execution source unavailable'),
+          'Account empty state is missing');
+        assert(!/[0-9$€£¥%]/.test(evidence),
+          'Missing account data rendered as a number');
+
+        result.textContent = 'PASS: scope labels stay synchronized; missing account data stays non-numeric.';
+      } catch (error) {
+        result.textContent = `FAIL: ${error.message}`;
+        result.style.color = '#b42318';
+        throw error;
+      }
+    });
+  </script>
+</body>
+</html>

@@ -4,15 +4,16 @@
 
 Status labels: backlog, ready, in-progress, blocked, awaiting-user-verification. Priority labels: P0, P1, P2. Read actual issue status before starting work.
 
-| ID | Priority | Initial status | Scope/dependency |
+| ID | Priority | Current status | Scope/dependency |
 |---|---|---|---|
-| [GOV-01](https://github.com/EricOsas/edgeos/issues/1) | P0 | In Progress | Consolidate instructions, tracker, materials, architecture and safe checks |
+| [GOV-01](https://github.com/EricOsas/edgeos/issues/1) | P0 | Awaiting User Verification | Consolidate instructions, tracker, materials, architecture and safe checks |
 | [TASK-02](https://github.com/EricOsas/edgeos/issues/2) | P0 | Awaiting User Verification | Existing sidebar/chart correction; physical Android Chrome dismissal result pending |
-| [UI-01](https://github.com/EricOsas/edgeos/issues/3) | P1 | Ready | Peak-marker integrity; isolated, no DISC-01 dependency |
-| [UI-02](https://github.com/EricOsas/edgeos/issues/4) | P1 | Ready | Theme transition synchronization; isolated, no DISC-01 dependency |
+| [UI-01](https://github.com/EricOsas/edgeos/issues/3) | P1 | Awaiting User Verification | Peak-marker integrity; pushed local candidate c73796e, no deployment |
+| [UI-02](https://github.com/EricOsas/edgeos/issues/4) | P1 | Awaiting User Verification | Theme transition synchronization; pushed local candidate c73796e, no deployment |
 | [UI-03](https://github.com/EricOsas/edgeos/issues/5) | P2 | Backlog | Professional icons; researched design-system direction |
-| [UI-04](https://github.com/EricOsas/edgeos/issues/6) | P1 | Backlog | Light foundation/card separation; preserve dark theme |
-| [UI-05](https://github.com/EricOsas/edgeos/issues/7) | P1 | Backlog | Light control states; includes every former UI-06 requirement |
+| [UI-04](https://github.com/EricOsas/edgeos/issues/6) | P1 | Backlog | Light page brighter than cards; pinned sidebar darker, collapsed/hover sidebar matches page; preserve dark surfaces |
+| [UI-05](https://github.com/EricOsas/edgeos/issues/7) | P1 | Backlog | Light controls and constant selected-nav highlight across sidebar states; dark compact eos/expanded os text white; includes former UI-06 |
+| [UI-22](https://github.com/EricOsas/edgeos/issues/36) | P2 | Backlog | QuantLab-inspired initial equity-curve reveal on all chart surfaces; reference timing, reduced motion and no replay on resize/theme/sidebar |
 | [UI-07](https://github.com/EricOsas/edgeos/issues/8) | P1 | Backlog | Needs Attention whole-row contrast and readable controls |
 | [UI-08](https://github.com/EricOsas/edgeos/issues/9) | P2 | Backlog | System-accent-aware theme; browser-chrome color stays separately queued from TASK-02 |
 | [UI-09](https://github.com/EricOsas/edgeos/issues/10) | P1 | Backlog | KPI definitions/Max Drawdown; DATA-01 metric/provenance contracts |
@@ -27,7 +28,7 @@ Status labels: backlog, ready, in-progress, blocked, awaiting-user-verification.
 | [UI-19](https://github.com/EricOsas/edgeos/issues/19) | P1 | Backlog | Mobile safe areas/browser viewport; UI-14 |
 | [UI-20](https://github.com/EricOsas/edgeos/issues/20) | P2 | Backlog | Mobile Desktop-site scrollbar usability; UI-14/UI-19, physical Android |
 | [UI-21](https://github.com/EricOsas/edgeos/issues/21) | P1 | Backlog | Dynamic equity scope and same-query matching trades; linked UI-10, DATA-01, INT-01 |
-| [DISC-01](https://github.com/EricOsas/edgeos/issues/22) | P1 | Backlog until governance is established | Actual reference research, architecture/options/prototypes, no major implementation |
+| [DISC-01](https://github.com/EricOsas/edgeos/issues/22) | P1 | Awaiting User Verification | Reference/architecture/prototype review delivery; protected workflows unverified, no major implementation |
 | [DATA-01](https://github.com/EricOsas/edgeos/issues/23) | P0 | Backlog | Separate ledgers, canonical identities, compatible metric/query contracts |
 | [INF-01](https://github.com/EricOsas/edgeos/issues/24) | P1 | Backlog | Protected storage/auth/API and processing blueprint |
 | [INT-01](https://github.com/EricOsas/edgeos/issues/25) | P1 | Backlog | Native MT5/NT8 imports, attribution, deduplication/reconciliation |

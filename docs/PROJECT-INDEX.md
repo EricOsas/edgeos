@@ -9,6 +9,8 @@ Audit date: 2026-11-06. Permanent record: private [EricOsas/edgeos](https://gith
 - [Verbatim master directive](requirements/MASTER-DIRECTIVE-2026-11-06.md), [TASK-02 history](requirements/TASK-02-HISTORY.md), [design-source priority](design-source-priority.md).
 - [Research materials register](research/MATERIALS-REGISTER.md) records all 21 named materials and review depth.
 - DISC-01 output: PRODUCT-REFERENCE-AUDIT, PRODUCT-FEATURE-MATRIX, EDGEOS-UX-ARCHITECTURE, STRATEGY-MONITOR-AND-LIBRARY-ARCHITECTURE in `docs/research/`. Those files are proposed/observed research, not implemented product capabilities.
+- [Consolidation and fix report](research/CONSOLIDATION-AND-FIX-REPORT.md) covers original Task 2, later authorized work, UI-01/UI-02 proof, access limits and new light/sidebar/dark-logo schedule.
+- [Local review prototype](prototypes/review.html), [runnable browser check](prototypes/review-check.html) and [six-width/theme evidence](research/evidence/prototype-browser-proof.json). No production Monitor, Library, scope query or account backend is implemented.
 
 ## Local material roots
 

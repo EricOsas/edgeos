@@ -1,0 +1,15 @@
+uid=29_0 RootWebArea "BTCUSDT 75,950.01 · Vela by LuxAlgo" url="https://vela.luxalgo.com/chart"
+  uid=29_1 main
+    uid=29_2 region "Notifications alt+T" live="polite" relevant="additions text"
+    uid=29_23 generic
+      uid=29_63 status atomic live="polite" relevant="additions text"
+  uid=34_0 dialog "Journal every trade"
+    uid=34_1 heading "Journal every trade" level="2"
+    uid=34_2 button "Previous feature" focusable focused
+    uid=34_3 status "Feature 1 of 10" atomic live="polite" relevant="additions text"
+      uid=34_4 "1 / 10"
+    uid=34_5 button "Next feature"
+    uid=34_6 button "Close"
+    uid=34_7 heading "Journal every trade" level="2"
+    uid=34_8 "Create a free account to unlock your trading journal, auto-sync trades from your broker, track your P&L, win rate and Edge Score, and review every trade right on the chart."
+    uid=34_9 button "Sign Up For Free"

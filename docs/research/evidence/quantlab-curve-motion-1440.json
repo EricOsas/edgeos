@@ -1,0 +1,181 @@
+{
+  "url": "https://api-quantlab.com/algorithmen",
+  "viewport": [
+    1440,
+    1000,
+    1
+  ],
+  "frames": 210,
+  "curves": [
+    {
+      "index": 0,
+      "initial": {
+        "offset": 1,
+        "opacity": 0,
+        "visible": true,
+        "duration": "1.4s",
+        "delay": "0.1s",
+        "easing": "cubic-bezier(0.35, 0.7, 0.2, 1)",
+        "pathLength": "1"
+      },
+      "final": {
+        "offset": 0,
+        "opacity": 1,
+        "visible": true,
+        "duration": "1.4s",
+        "delay": "0.1s",
+        "easing": "cubic-bezier(0.35, 0.7, 0.2, 1)",
+        "pathLength": "1"
+      },
+      "offsets": 84,
+      "firstZeroMs": 1634.8999999910593
+    },
+    {
+      "index": 1,
+      "initial": {
+        "offset": 1,
+        "opacity": 0,
+        "visible": true,
+        "duration": "1.4s",
+        "delay": "0.1s",
+        "easing": "cubic-bezier(0.35, 0.7, 0.2, 1)",
+        "pathLength": "1"
+      },
+      "final": {
+        "offset": 0,
+        "opacity": 1,
+        "visible": true,
+        "duration": "1.4s",
+        "delay": "0.1s",
+        "easing": "cubic-bezier(0.35, 0.7, 0.2, 1)",
+        "pathLength": "1"
+      },
+      "offsets": 84,
+      "firstZeroMs": 1634.8999999910593
+    },
+    {
+      "index": 2,
+      "initial": {
+        "offset": 1,
+        "opacity": 0,
+        "visible": true,
+        "duration": "1.4s",
+        "delay": "0.1s",
+        "easing": "cubic-bezier(0.35, 0.7, 0.2, 1)",
+        "pathLength": "1"
+      },
+      "final": {
+        "offset": 0,
+        "opacity": 1,
+        "visible": true,
+        "duration": "1.4s",
+        "delay": "0.1s",
+        "easing": "cubic-bezier(0.35, 0.7, 0.2, 1)",
+        "pathLength": "1"
+      },
+      "offsets": 84,
+      "firstZeroMs": 1634.8999999910593
+    },
+    {
+      "index": 3,
+      "initial": {
+        "offset": 1,
+        "opacity": 0,
+        "visible": true,
+        "duration": "1.4s",
+        "delay": "0.1s",
+        "easing": "cubic-bezier(0.35, 0.7, 0.2, 1)",
+        "pathLength": "1"
+      },
+      "final": {
+        "offset": 0,
+        "opacity": 1,
+        "visible": true,
+        "duration": "1.4s",
+        "delay": "0.1s",
+        "easing": "cubic-bezier(0.35, 0.7, 0.2, 1)",
+        "pathLength": "1"
+      },
+      "offsets": 84,
+      "firstZeroMs": 1634.8999999910593
+    }
+  ],
+  "samples": [
+    {
+      "dt": 0,
+      "firstOffset": 1,
+      "firstAreaOpacity": 0
+    },
+    {
+      "dt": 300.79999999701977,
+      "firstOffset": 0.874774,
+      "firstAreaOpacity": 0
+    },
+    {
+      "dt": 568.3999999910593,
+      "firstOffset": 0.397836,
+      "firstAreaOpacity": 0
+    },
+    {
+      "dt": 801.7999999970198,
+      "firstOffset": 0.138284,
+      "firstAreaOpacity": 0.181611
+    },
+    {
+      "dt": 1050.3999999910593,
+      "firstOffset": 0.0444075,
+      "firstAreaOpacity": 0.717817
+    },
+    {
+      "dt": 1283.7000000029802,
+      "firstOffset": 0.0117784,
+      "firstAreaOpacity": 0.933942
+    },
+    {
+      "dt": 1516.5999999940395,
+      "firstOffset": 0.000862598,
+      "firstAreaOpacity": 0.998289
+    },
+    {
+      "dt": 1750.2999999970198,
+      "firstOffset": 0,
+      "firstAreaOpacity": 1
+    },
+    {
+      "dt": 1984.3999999910593,
+      "firstOffset": 0,
+      "firstAreaOpacity": 1
+    },
+    {
+      "dt": 2216.8999999910593,
+      "firstOffset": 0,
+      "firstAreaOpacity": 1
+    },
+    {
+      "dt": 2450.7999999970198,
+      "firstOffset": 0,
+      "firstAreaOpacity": 1
+    },
+    {
+      "dt": 2683.3999999910593,
+      "firstOffset": 0,
+      "firstAreaOpacity": 1
+    },
+    {
+      "dt": 2916.8999999910593,
+      "firstOffset": 0,
+      "firstAreaOpacity": 1
+    },
+    {
+      "dt": 3150.7000000029802,
+      "firstOffset": 0,
+      "firstAreaOpacity": 1
+    },
+    {
+      "dt": 3384.0999999940395,
+      "firstOffset": 0,
+      "firstAreaOpacity": 1
+    }
+  ],
+  "interpretation": "Observed public UI motion, not validation of provider trading results. SVG line uses pathLength=1 and normalized dash offset; area fades later. No EdgeOS reveal implemented."
+}

@@ -1,0 +1,16 @@
+## Latest page snapshot
+uid=1_0 RootWebArea "Roboquant — AI Quant Platform: Idea to Live Strategy" url="https://roboquant.dev/dashboard?section=templates&conversationId=20d45de0-382c-45a2-8bc9-e2a4c1b115ff"
+  uid=1_1 generic
+  uid=1_2 "You need to be signed in to view the dashboard."
+  uid=1_3 link "Go to sign in" url="https://roboquant.dev/auth/login"
+  uid=1_5 alert atomic live="assertive" relevant="additions text"
+  uid=1_6 dialog "Cookies on Roboquant" description="We'd like to use cookies for product analytics, to see which features people use, and for advertising, to measure our ads. If you allow advertising, our server also sends purchase data to Meta through Whop, our payment provider. When you are signed in, your choice applies to what our server sends and to browsers where you are signed in. Functional cookies run the support chat. Necessary cookies always run. You can change your choice any time in Cookie settings. See our Cookie Policy."
+    uid=1_7 heading "Cookies on Roboquant" level="2"
+    uid=1_8 "We'd like to use cookies for product analytics, to see which features people use, and for advertising, to measure our ads. If you allow advertising, our server also sends purchase data to Meta through Whop, our payment provider. When you are signed in, your choice applies to what our server sends and to browsers where you are signed in. Functional cookies run the support chat. Necessary cookies always run. You can change your choice any time in Cookie settings. See our"
+    uid=1_9 " "
+    uid=1_10 link "Cookie Policy" url="https://roboquant.dev/cookies"
+    uid=1_12 "."
+    uid=1_13 button "Manage choices"
+    uid=1_14 button "Reject all"
+    uid=1_15 button "Accept all"
+  uid=1_16 generic

@@ -1,0 +1,4 @@
+uid=37_0 RootWebArea "Roboquant — AI Quant Platform: Idea to Live Strategy" url="https://roboquant.dev/dashboard?section=templates"
+  uid=37_2 "You need to be signed in to view the dashboard."
+  uid=37_3 link "Go to sign in" url="https://roboquant.dev/auth/login"
+  uid=37_5 alert atomic live="assertive" relevant="additions text"

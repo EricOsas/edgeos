@@ -1,0 +1,181 @@
+{
+  "recordedDate": "2026-11-07",
+  "scope": "Local static review prototype only; production unchanged",
+  "browser": "Chrome DevTools MCP",
+  "cases": [
+    {
+      "theme": "dark",
+      "width": 1440,
+      "height": 1000,
+      "pageWidth": 1440,
+      "overflow": false,
+      "colors": {
+        "--page": "#171719",
+        "--surface": "#131217",
+        "--sidebar-pinned": "#131217",
+        "--selected": "#21334e"
+      },
+      "luminance": {
+        "--page": 0.008651378838965875,
+        "--surface": 0.0063292145500775535,
+        "--sidebar-pinned": 0.0063292145500775535,
+        "--selected": 0.03241044376075866
+      },
+      "pageBrighterThanCards": true,
+      "pinnedDarkerThanPage": true,
+      "logoColors": [
+        "rgb(255, 255, 255)",
+        "rgb(255, 255, 255)",
+        "rgb(255, 255, 255)",
+        "rgb(255, 255, 255)",
+        "rgb(255, 255, 255)",
+        "rgb(255, 255, 255)",
+        "rgb(255, 255, 255)",
+        "rgb(255, 255, 255)"
+      ]
+    },
+    {
+      "theme": "dark",
+      "width": 768,
+      "height": 1024,
+      "pageWidth": 768,
+      "overflow": false,
+      "colors": {
+        "--page": "#171719",
+        "--surface": "#131217",
+        "--sidebar-pinned": "#131217",
+        "--selected": "#21334e"
+      },
+      "luminance": {
+        "--page": 0.008651378838965875,
+        "--surface": 0.0063292145500775535,
+        "--sidebar-pinned": 0.0063292145500775535,
+        "--selected": 0.03241044376075866
+      },
+      "pageBrighterThanCards": true,
+      "pinnedDarkerThanPage": true,
+      "logoColors": [
+        "rgb(255, 255, 255)",
+        "rgb(255, 255, 255)",
+        "rgb(255, 255, 255)",
+        "rgb(255, 255, 255)",
+        "rgb(255, 255, 255)",
+        "rgb(255, 255, 255)",
+        "rgb(255, 255, 255)",
+        "rgb(255, 255, 255)"
+      ]
+    },
+    {
+      "theme": "dark",
+      "width": 375,
+      "height": 1000,
+      "pageWidth": 375,
+      "overflow": false,
+      "colors": {
+        "--page": "#171719",
+        "--surface": "#131217",
+        "--sidebar-pinned": "#131217",
+        "--selected": "#21334e"
+      },
+      "logoColors": [
+        "rgb(255, 255, 255)",
+        "rgb(255, 255, 255)",
+        "rgb(255, 255, 255)",
+        "rgb(255, 255, 255)",
+        "rgb(255, 255, 255)",
+        "rgb(255, 255, 255)",
+        "rgb(255, 255, 255)",
+        "rgb(255, 255, 255)"
+      ],
+      "checks": [
+        true,
+        true
+      ]
+    },
+    {
+      "theme": "light",
+      "width": 1440,
+      "height": 1000,
+      "pageWidth": 1440,
+      "overflow": false,
+      "colors": {
+        "--page": "#fbfcfe",
+        "--surface": "#f2f5f9",
+        "--sidebar-pinned": "#e4eaf2",
+        "--selected": "#d9e8ff"
+      },
+      "logoColors": [
+        "rgb(23, 32, 51)",
+        "rgb(23, 105, 210)",
+        "rgb(23, 32, 51)",
+        "rgb(23, 105, 210)",
+        "rgb(23, 32, 51)",
+        "rgb(23, 105, 210)",
+        "rgb(23, 32, 51)",
+        "rgb(23, 105, 210)"
+      ]
+    },
+    {
+      "theme": "light",
+      "width": 768,
+      "height": 1024,
+      "pageWidth": 768,
+      "overflow": false,
+      "colors": {
+        "--page": "#fbfcfe",
+        "--surface": "#f2f5f9",
+        "--sidebar-pinned": "#e4eaf2",
+        "--selected": "#d9e8ff"
+      },
+      "logoColors": [
+        "rgb(23, 32, 51)",
+        "rgb(23, 105, 210)",
+        "rgb(23, 32, 51)",
+        "rgb(23, 105, 210)",
+        "rgb(23, 32, 51)",
+        "rgb(23, 105, 210)",
+        "rgb(23, 32, 51)",
+        "rgb(23, 105, 210)"
+      ]
+    },
+    {
+      "theme": "light",
+      "width": 375,
+      "height": 1000,
+      "pageWidth": 375,
+      "overflow": false,
+      "colors": {
+        "--page": "#fbfcfe",
+        "--surface": "#f2f5f9",
+        "--sidebar-pinned": "#e4eaf2",
+        "--selected": "#d9e8ff"
+      },
+      "logoColors": [
+        "rgb(23, 32, 51)",
+        "rgb(23, 105, 210)",
+        "rgb(23, 32, 51)",
+        "rgb(23, 105, 210)",
+        "rgb(23, 32, 51)",
+        "rgb(23, 105, 210)",
+        "rgb(23, 32, 51)",
+        "rgb(23, 105, 210)"
+      ]
+    }
+  ],
+  "keyboard": {
+    "theme": "Space activation observed at desktop and mobile widths",
+    "scope": "Tab then ArrowRight selected Account / Execution",
+    "missingAccountState": true
+  },
+  "reducedMotion": {
+    "matches": true,
+    "scrollBehavior": "auto"
+  },
+  "assertionCheck": "PASS: scope labels stay synchronized; missing account data stays non-numeric.",
+  "console": {
+    "prototypeErrors": 0,
+    "checkErrors": 0
+  },
+  "setupNote": "Changing mobile device emulation reloads document. Theme selected after emulation before capture.",
+  "productionImplementation": false
+}
