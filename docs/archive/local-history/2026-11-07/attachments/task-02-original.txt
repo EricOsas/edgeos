@@ -1,0 +1,203 @@
+# EdgeOS — Task 2 Follow-up: Restore Mobile Desktop-Mode Animation, Fix PC Animation and Pinned Logo
+
+Continue from commit `23af875` on `EricOsas/edgeos:main`.
+
+Task 2 is NOT complete. The previous implementation regressed existing mobile behaviour, PC animations still do not work, and the pinned EOS logo defect remains.
+
+This is a corrective pass on the same task. Do not start another UI task.
+
+## 1. First: resolve the MCP connection problem
+
+The previous report stated:
+
+`plugin:playwright:playwright connection timeout`
+
+Chrome MCP was unavailable, and Design MCP was not invoked.
+
+Do not ignore this.
+
+Before editing code:
+
+1. Enumerate the actually available MCP servers and their tool names.
+2. Identify the configured Chrome/Playwright MCP and Design MCP.
+3. Check whether the Chrome browser extension/client is connected.
+4. Inspect the MCP connection error and server status.
+5. Use the documented connection/restart procedure for the existing MCP integration, if available.
+6. Make a simple browser connection test and retrieve the open tabs.
+7. Confirm that the Design MCP can be called and identify its available design tools.
+
+Do not invent tool names, claim a connection, or substitute CSS inspection for browser verification.
+
+Do not ask me to manually install tools, supply credentials, or copy connection tokens. Do not expose tokens or credentials in logs or reports.
+
+**Chrome MCP is required for final verification.** If you cannot restore it, stop before claiming completion or publishing another unverified change. Report the exact connection failure, what you checked, and what remains blocked.
+
+## 2. Restore the previous mobile desktop-mode hover animation
+
+The mobile animation worked before the last desktop-sidebar changes. It has now regressed.
+
+Compare the current implementation against the previous working commit:
+
+`e2b8aaf`
+
+Inspect the changes between `e2b8aaf` and `23af875`, especially the sidebar CSS and event handling.
+
+Restore the previous working mobile behaviour when the site's explicit **Desktop mode** is enabled:
+
+- Hovering over the sidebar expands it with the previous working animation.
+- Moving the pointer away collapses it with the previous working animation.
+- The interaction must not require holding a mouse button.
+- Do not replace hover with click-only behaviour.
+- Do not alter ordinary touch-first mobile behaviour.
+- Do not redesign the mobile top drawer in this task.
+
+Restore only the behaviour that regressed. Do not blindly revert the entire previous commit or undo unrelated fixes.
+
+Verify that this works with an actual mouse on the mobile desktop-mode layout.
+
+## 3. Fix the missing PC sidebar animations
+
+On a normal full desktop browser, hover and pin animations are still effectively nonexistent.
+
+Investigate the actual runtime state rather than assuming the CSS transition is working.
+
+Inspect:
+
+- `window.matchMedia('(prefers-reduced-motion: reduce)').matches`
+- Computed `transition-property`, `transition-duration` and `transition-timing-function` on `.shell` and `.rail`.
+- Computed grid-template-columns before and after pinning.
+- Computed rail width before and after hover.
+- Whether JavaScript is adding/removing the expected state classes.
+- Whether any later CSS rule overrides the transitions.
+- Whether the pointer events are firing without a mouse button being held.
+
+There are currently multiple reduced-motion rules, including a global rule that disables all transitions:
+
+`@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }`
+
+Determine whether this is suppressing the PC animation. Do not simply delete accessibility support. Correct any accidental overbroad override while preserving sensible reduced-motion behaviour.
+
+### Required desktop behaviour
+
+- Hovering over an unpinned sidebar smoothly expands it.
+- Moving away smoothly collapses it.
+- Hover expansion does not shift the main page.
+- Clicking pin smoothly expands the grid track and shifts the page.
+- Moving away from a pinned sidebar leaves it expanded.
+- Clicking unpin smoothly returns the page to its original position.
+- If the pointer remains over the sidebar after unpinning, it stays temporarily expanded until the pointer leaves.
+- No snapping, flicker, sudden width changes or icon movement.
+
+Use consistent timing around 300–350ms with suitable easing.
+
+Do not change the sidebar's positioning mode during the animation.
+
+## 4. Fix the pinned EOS logo defect
+
+The current source still contains:
+
+`.rail:not(.rail-expanded):not(:hover) .brand-word`
+
+and:
+
+`.rail:not(.rail-expanded):not(:hover) .brand-sq`
+
+These selectors do not exclude the pinned shell state.
+
+Correct the state logic so that:
+
+| Sidebar state | Required logo |
+|---|---|
+| Collapsed, unpinned | Compact EOS |
+| Hovered, unpinned | Expanded EdgeOS |
+| Pinned, pointer over sidebar | Expanded EdgeOS |
+| Pinned, pointer outside sidebar | Expanded EdgeOS |
+| Unpinned, pointer leaves | Compact EOS |
+
+Pinned state must always take precedence over collapsed-state selectors.
+
+Exactly one logo must be visible. The expanded logo must not move towards the middle of the sidebar when the pointer leaves.
+
+Do not alter the existing theme-specific logo text colours in this task.
+
+## 5. Use actual browser verification
+
+Once MCP connectivity is restored, use Chrome MCP on the live production website:
+
+`https://keen-mango-7h4k.here.now/`
+
+Use Design MCP to inspect the intended desktop sidebar transition and the previous mobile desktop-mode behaviour.
+
+Test the following:
+
+### Full desktop PC
+
+1. Hover over the collapsed sidebar without clicking.
+2. Confirm smooth expansion.
+3. Move away and confirm smooth collapse.
+4. Hover again and pin.
+5. Move the pointer away.
+6. Confirm the expanded EdgeOS logo remains visible.
+7. Confirm the main page shifts smoothly.
+8. Unpin.
+9. Confirm the page shifts back smoothly.
+10. Confirm hover remains active until the pointer leaves.
+
+### Mobile with explicit Desktop mode enabled
+
+1. Use an actual mouse.
+2. Hover over the sidebar without pressing either mouse button.
+3. Confirm the previous working hover expansion animation.
+4. Move away.
+5. Confirm the previous working collapse animation.
+6. Confirm no accidental click-only requirement.
+
+Test both light and dark themes.
+
+Capture screenshots or recordings and inspect actual computed dimensions and transition timing. Do not claim a test passed without observing it.
+
+## 6. Strict scope
+
+Do not work on:
+
+- Mobile top-drawer redesign.
+- General touchscreen mouse detection.
+- Narrow-viewport pinned sidebar.
+- Pull-to-refresh behaviour.
+- KPI definitions.
+- Currency, percentage or R chart controls.
+- Strategy Monitor.
+- Strategy detail layout.
+- Peak markers.
+- Other outstanding theme issues.
+
+Those remain in the task queue.
+
+## 7. Commit and deployment
+
+Only after the required browser tests pass:
+
+1. Commit and push to `EricOsas/edgeos:main`.
+2. Publish in-place to `https://keen-mango-7h4k.here.now/`.
+3. Do not create another here.now site.
+4. Reopen the exact production URL in Chrome MCP.
+5. Repeat the desktop and mobile Desktop-mode animation tests on the published version.
+
+Do not publish unverified changes.
+
+## 8. Completion report
+
+Report:
+
+- Why the previous mobile Desktop-mode animation regressed.
+- Why PC hover and pin animations were not working.
+- Whether reduced-motion settings or CSS overrides were involved.
+- Why the compact EOS logo still appeared while pinned.
+- What was changed.
+- Commit SHA.
+- Actual Chrome MCP and Design MCP tools used.
+- Browser viewport, theme and interaction test results.
+- Screenshots or recordings.
+- Production deployment version.
+
+Task 2 remains incomplete until the live PC animations work, the previous mobile Desktop-mode hover animation is restored, and the expanded logo remains visible while pinned.

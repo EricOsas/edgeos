@@ -1,0 +1,139 @@
+- generic [ref=e2]:
+  - navigation "Navigation" [ref=e3]:
+    - generic [ref=e4]: eos
+    - generic [ref=e6] [cursor=pointer]: Overview
+    - generic [ref=e9] [cursor=pointer]: Strategy Library
+    - generic [ref=e12] [cursor=pointer]: Portfolio
+    - generic [ref=e15] [cursor=pointer]: Research
+    - generic [ref=e19] [cursor=pointer]: Prop Firms
+    - generic [ref=e22] [cursor=pointer]: Accounts
+    - generic "Settings" [ref=e28] [cursor=pointer]
+  - dialog [aria-hidden]:
+    - button: ✕ Close
+    - navigation
+  - generic [ref=e34]:
+    - generic [ref=e36]:
+      - heading "Overview" [level=1] [ref=e37]
+      - text: All time | 2020-01-02 to 2026-10-30
+    - generic [ref=e67]:
+      - generic [ref=e68]:
+        - generic [ref=e69]: TOTAL P&L
+        - generic [ref=e74]: +$3,420,023.46
+      - generic [ref=e75]:
+        - generic [ref=e76]: POSITIVE-DAY P&L
+        - generic [ref=e82]: +$7,654,191.26
+      - generic [ref=e83]:
+        - generic [ref=e84]: WINNING DAYS
+        - generic [ref=e90]: 49%
+      - generic [ref=e91]:
+        - generic [ref=e92]: MAX DRAWDOWN
+        - generic [ref=e97]: $71,171.75
+        - generic [ref=e98]: 2025-08-21 → 2025-09-11 · 21d
+    - generic [ref=e38]:
+      - generic [ref=e39]:
+        - generic [ref=e40]:
+          - heading "Portfolio equity" [level=3] [ref=e41]
+          - generic [ref=e99]: 2020-01-02 to 2026-10-30
+        - generic [ref=e44]:
+          - button "All time" [ref=e45] [cursor=pointer]
+          - button "Last year" [ref=e46] [cursor=pointer]
+          - button "Last quarter" [ref=e47] [cursor=pointer]
+          - button "1 month" [ref=e48] [cursor=pointer]
+          - button "1 week" [ref=e49] [cursor=pointer]
+          - button "1 day" [ref=e50] [cursor=pointer]
+      - generic [ref=e51]:
+        - heading "Strategy monitor" [level=3] [ref=e53]
+        - table [ref=e55]:
+          - rowgroup [ref=e56]:
+            - row [ref=e57]:
+              - columnheader "Strategy · platform" [ref=e58]
+              - columnheader "Trades" [ref=e59]
+              - columnheader "30-day P&L" [ref=e60]
+              - columnheader "Daily PF" [ref=e61]
+              - columnheader "Max DD" [ref=e62]
+              - columnheader "Status" [ref=e63]
+          - rowgroup [ref=e100]:
+            - row [ref=e101] [cursor=pointer]:
+              - cell "Tokyo Coil · MT5" [ref=e102]
+              - cell "1564" [ref=e103]
+              - cell "+$870.50" [ref=e104]
+              - cell "+1.50" [ref=e105]
+              - cell "$81,592.16" [ref=e106]
+              - cell "Review" [ref=e107]
+            - row [ref=e109] [cursor=pointer]:
+              - cell "Sigma ORB · NT8" [ref=e110]
+              - cell "1066" [ref=e111]
+              - cell "+$405.82" [ref=e112]
+              - cell "+1.53" [ref=e113]
+              - cell "$34,422.48" [ref=e114]
+              - cell "Current" [ref=e115]
+            - row [ref=e117] [cursor=pointer]:
+              - cell "Gold ORB (RBE) · NT8" [ref=e118]
+              - cell "1216" [ref=e119]
+              - cell "+$343.62" [ref=e120]
+              - cell "+1.42" [ref=e121]
+              - cell "$35,135.20" [ref=e122]
+              - cell "Current" [ref=e123]
+            - row [ref=e125] [cursor=pointer]:
+              - cell "Open Drive · NT8" [ref=e126]
+              - cell "1760" [ref=e127]
+              - cell "+$169.39" [ref=e128]
+              - cell "+1.27" [ref=e129]
+              - cell "$45,561.68" [ref=e130]
+              - cell "Review" [ref=e131]
+            - row [ref=e133] [cursor=pointer]:
+              - cell "Noise Band Momentum · MT5" [ref=e134]
+              - cell "2460" [ref=e135]
+              - cell "+$262.69" [ref=e136]
+              - cell "+1.27" [ref=e137]
+              - cell "$50,935.55" [ref=e138]
+              - cell "Current" [ref=e139]
+            - row [ref=e141] [cursor=pointer]:
+              - cell "Overnight Bias ORB · NT8" [ref=e142]
+              - cell "673" [ref=e143]
+              - cell "+$441.52" [ref=e144]
+              - cell "+1.71" [ref=e145]
+              - cell "$14,851.56" [ref=e146]
+              - cell "Current" [ref=e147]
+            - row [ref=e149] [cursor=pointer]:
+              - cell "Open Drive · MT5" [ref=e150]
+              - cell "3518" [ref=e151]
+              - cell "+$149.66" [ref=e152]
+              - cell "+1.32" [ref=e153]
+              - cell "$30,321.74" [ref=e154]
+              - cell "Review" [ref=e155]
+            - row [ref=e157] [cursor=pointer]:
+              - cell "Gold ORB (RBE) · MT5" [ref=e158]
+              - cell "2328" [ref=e159]
+              - cell "+$239.17" [ref=e160]
+              - cell "+1.55" [ref=e161]
+              - cell "$15,255.34" [ref=e162]
+              - cell "Current" [ref=e163]
+      - generic [ref=e64]:
+        - heading "Needs attention" [level=3] [ref=e66]
+        - list [ref=e165]:
+          - listitem [ref=e166]:
+            - generic [ref=e167]: warn
+            - generic [ref=e168]:
+              - generic [ref=e169]: Tokyo Coil · risk unresolved
+              - generic [ref=e170]: no protective stop in baseline
+          - listitem [ref=e171]:
+            - generic [ref=e172]: warn
+            - generic [ref=e173]:
+              - generic [ref=e174]: Sigma ORB · risk unresolved
+              - generic [ref=e175]: no protective stop in baseline
+          - listitem [ref=e176]:
+            - generic [ref=e177]: warn
+            - generic [ref=e178]:
+              - generic [ref=e179]: Gold ORB (RBE) · risk unresolved
+              - generic [ref=e180]: no protective stop in baseline
+          - listitem [ref=e181]:
+            - generic [ref=e182]: warn
+            - generic [ref=e183]:
+              - generic [ref=e184]: Open Drive · risk unresolved
+              - generic [ref=e185]: no protective stop in baseline
+          - listitem [ref=e186]:
+            - generic [ref=e187]: warn
+            - generic [ref=e188]:
+              - generic [ref=e189]: Noise Band Momentum · risk unresolved
+              - generic [ref=e190]: no protective stop in baseline

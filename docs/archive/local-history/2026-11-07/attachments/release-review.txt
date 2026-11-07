@@ -1,0 +1,65 @@
+The private GitHub copy is accessible. I can use it directly; no local attachment is needed.
+
+I’ll treat the latest authorization as superseding the earlier no-deployment restriction for the reviewed fixes only. Production target remains `https://keen-mango-7h4k.here.now/`. No second site, no unrelated deployment and no assumption that CI passing equals acceptance.
+
+The bridge specification has the right core safeguards: private Release assets, server-side GitHub credentials, immutable data revisions, staged validation, manifest-based activation and conflict protection. I’m checking the supporting dataset contract and deployment boundaries before treating it as release-ready.&#x20;
+
+Two release blockers are already documented in the repository:
+
+- The deployment guide still says no production deployment during consolidation/research. Your latest instruction supersedes that restriction, but the project record must be updated so Codex does not follow stale instructions.
+- The guide records that `HERENOW_API_KEY` was absent and the publisher does not enforce a complete asset allowlist. It also says the local chart assets are not all tracked, so GitHub cannot yet reproduce the production asset set exactly.
+
+The dataset contract is stronger: replacement intervals are half-open and converted to UTC, one source owns each platform/instrument interval, and failed or conflicting activation must leave the prior active manifest intact. Those rules should be treated as mandatory acceptance criteria.&#x20;
+
+## Cloud audit findings
+
+
+
+CI passed
+
+Release not ready
+
+
+
+Current repository head is `89d9b32` — `docs: specify GitHub data bridge and staged review workflow`. Its GitHub Actions run #4 passed: [CI run](https://github.com/EricOsas/edgeos/actions/runs/42376094130?utm_source=chatgpt.com).
+
+I checked the current deployment files and publisher.
+
+| Area               | Finding                                                                                        |
+| ------------------ | ---------------------------------------------------------------------------------------------- |
+| GitHub Data Bridge | Specification only. No bridge or Release assets created.                                       |
+| GitHub Releases    | No Releases currently exist.                                                                   |
+| CI                 | Static checks only. No deployment workflow.                                                    |
+| Publisher          | Enforces the existing site slug and requires a base version.                                   |
+| Asset safety       | Publisher has no enforced asset allowlist.                                                     |
+| Packaging          | Existing production assets cannot yet be reproduced from GitHub alone.                         |
+| Publisher tests    | Cover success, failed upload and missing base; several important safety cases remain untested. |
+
+### Highest-priority issue
+
+The publisher recursively collects files from its working directory. It skips `.git`, `node_modules`, `.DS_Store` and `.herenow`, but does not itself reject `docs/`, `tests/`, `logs/`, Python files, environment files or other unintended content.
+
+The deployment guide expects a carefully prepared temporary asset directory. That is not enough protection by itself. The publisher should enforce the permitted files and directories and fail closed on unexpected content.
+
+There is another important check: when the publisher receives no upload target for a file, it assumes that file is already on the server. That assumption needs verification against the server's existing asset hash, not merely acceptance of a missing upload target.
+
+Relevant files:
+
+- [Publisher](https://github.com/EricOsas/edgeos/blob/main/publish-here-now.mjs?utm_source=chatgpt.com)
+- [Publisher tests](https://github.com/EricOsas/edgeos/blob/main/tests/publish-check.mjs?utm_source=chatgpt.com)
+- [Deployment guide](https://github.com/EricOsas/edgeos/blob/main/docs/DEPLOYMENT.md?utm_source=chatgpt.com)
+- [Publication instructions](https://github.com/EricOsas/edgeos/blob/main/PUBLISH-HERE-NOW.md?utm_source=chatgpt.com)
+
+## Recommended release sequence
+
+1. Update `AGENTS.md`, `DEPLOYMENT.md` and `PUBLISH-HERE-NOW.md` to record your narrow authorization for the reviewed UI fixes. Preserve the permanent single-site restriction.
+2. Harden the publisher with an enforced asset allowlist, required `index.html`, path validation, exact manifest checks and verified unchanged-file handling.
+3. Reconstruct the production asset directory, including the existing chart images. Do not regenerate or alter trading data.
+4. Expand publisher tests to cover unexpected files, missing assets, stale versions, wrong returned slug, incomplete upload manifests and failed finalization.
+5. Recheck the actual production version and credentials securely on the release machine. The last recorded audit says the API key was absent; its current availability remains unverified.
+6. Publish only to the existing site.
+7. Verify the exact live version in Chrome, then leave the fixes awaiting your review.
+
+No authentication email code should be requested until the asset package and release checks are ready.
+
+The release authorization is clear. The remaining work is making the release process safe and reproducible. I can turn these audit findings into the next narrowly scoped Codex prompt.

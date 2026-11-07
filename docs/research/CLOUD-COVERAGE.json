@@ -1,0 +1,972 @@
+{
+  "auditedOn": "2026-11-07",
+  "repository": "https://github.com/EricOsas/edgeos",
+  "records": [
+    {
+      "sourcePath": "C:\\Users\\Administrator\\Documents\\site\\edgeos-task2-evidence\\2026-11-06\\edgeos-task2-capture.js",
+      "cloudPath": "docs/archive/local-history/2026-11-07/site/edgeos-task2-evidence/2026-11-06/edgeos-task2-capture.js",
+      "sourceSha256": "46371ab10d1eb3171333c1ab51c997e5afcb34c5f40a3c2d0b521cb413d4b95d",
+      "cloudSha256": "46371ab10d1eb3171333c1ab51c997e5afcb34c5f40a3c2d0b521cb413d4b95d",
+      "bytes": 2934,
+      "status": "verbatim"
+    },
+    {
+      "sourcePath": "C:\\Users\\Administrator\\Documents\\site\\edgeos-task2-evidence\\2026-11-06\\edgeos-task2-desktop-baseline-dom.txt",
+      "cloudPath": "docs/archive/local-history/2026-11-07/site/edgeos-task2-evidence/2026-11-06/edgeos-task2-desktop-baseline-dom.txt",
+      "sourceSha256": "94a0a18c0ddae49cd777e80ef9f5b5f1e8b63a24a38b9b003a7ad45099e5e9d5",
+      "cloudSha256": "94a0a18c0ddae49cd777e80ef9f5b5f1e8b63a24a38b9b003a7ad45099e5e9d5",
+      "bytes": 2894,
+      "status": "verbatim"
+    },
+    {
+      "sourcePath": "C:\\Users\\Administrator\\Documents\\site\\edgeos-task2-evidence\\2026-11-06\\edgeos-task2-live-375-light-geometry.json",
+      "cloudPath": "docs/archive/local-history/2026-11-07/site/edgeos-task2-evidence/2026-11-06/edgeos-task2-live-375-light-geometry.json",
+      "sourceSha256": "291441231cca95ef70c531de880c4d428ff3595e2fb2a4c4419c963785f47653",
+      "cloudSha256": "291441231cca95ef70c531de880c4d428ff3595e2fb2a4c4419c963785f47653",
+      "bytes": 150,
+      "status": "verbatim"
+    },
+    {
+      "sourcePath": "C:\\Users\\Administrator\\Documents\\site\\edgeos-task2-evidence\\2026-11-06\\edgeos-task2-live-375-light.png",
+      "cloudPath": "docs/archive/local-history/2026-11-07/site/edgeos-task2-evidence/2026-11-06/edgeos-task2-live-375-light.png",
+      "sourceSha256": "93f219cf603eb128c3e0cf7576f4d2f1fb8bd7bf4bc5e90b1d3d67cf3135a185",
+      "cloudSha256": "93f219cf603eb128c3e0cf7576f4d2f1fb8bd7bf4bc5e90b1d3d67cf3135a185",
+      "bytes": 52189,
+      "status": "verbatim"
+    },
+    {
+      "sourcePath": "C:\\Users\\Administrator\\Documents\\site\\edgeos-task2-evidence\\2026-11-06\\edgeos-task2-live-768-dark-geometry.json",
+      "cloudPath": "docs/archive/local-history/2026-11-07/site/edgeos-task2-evidence/2026-11-06/edgeos-task2-live-768-dark-geometry.json",
+      "sourceSha256": "333f4b74ff1c6468da84096f1f7b9d19b14e23c24d48e3c1364da0a0e6a0bf22",
+      "cloudSha256": "333f4b74ff1c6468da84096f1f7b9d19b14e23c24d48e3c1364da0a0e6a0bf22",
+      "bytes": 127,
+      "status": "verbatim"
+    },
+    {
+      "sourcePath": "C:\\Users\\Administrator\\Documents\\site\\edgeos-task2-evidence\\2026-11-06\\edgeos-task2-live-768-dark.png",
+      "cloudPath": "docs/archive/local-history/2026-11-07/site/edgeos-task2-evidence/2026-11-06/edgeos-task2-live-768-dark.png",
+      "sourceSha256": "68b98c07cf5c34d41c43205b33b2072d5e005b2357411f6e9c3ff6d9d9e466bb",
+      "cloudSha256": "68b98c07cf5c34d41c43205b33b2072d5e005b2357411f6e9c3ff6d9d9e466bb",
+      "bytes": 75780,
+      "status": "verbatim"
+    },
+    {
+      "sourcePath": "C:\\Users\\Administrator\\Documents\\site\\edgeos-task2-evidence\\2026-11-06\\edgeos-task2-live-dark-hover.png",
+      "cloudPath": "docs/archive/local-history/2026-11-07/site/edgeos-task2-evidence/2026-11-06/edgeos-task2-live-dark-hover.png",
+      "sourceSha256": "19a1c0e9ea9ceab7eb887583a0b3b92e02ab5f15eeeb96eea278172ba09b4865",
+      "cloudSha256": "19a1c0e9ea9ceab7eb887583a0b3b92e02ab5f15eeeb96eea278172ba09b4865",
+      "bytes": 156126,
+      "status": "verbatim"
+    },
+    {
+      "sourcePath": "C:\\Users\\Administrator\\Documents\\site\\edgeos-task2-evidence\\2026-11-06\\edgeos-task2-live-dark-motion.json",
+      "cloudPath": "docs/archive/local-history/2026-11-07/site/edgeos-task2-evidence/2026-11-06/edgeos-task2-live-dark-motion.json",
+      "sourceSha256": "d6800741eebb95b4b1428ee7c6f3df0bdf2349abedecf4ecc086cb137b119582",
+      "cloudSha256": "d6800741eebb95b4b1428ee7c6f3df0bdf2349abedecf4ecc086cb137b119582",
+      "bytes": 29845,
+      "status": "verbatim"
+    },
+    {
+      "sourcePath": "C:\\Users\\Administrator\\Documents\\site\\edgeos-task2-evidence\\2026-11-06\\edgeos-task2-live-dark-pinned.png",
+      "cloudPath": "docs/archive/local-history/2026-11-07/site/edgeos-task2-evidence/2026-11-06/edgeos-task2-live-dark-pinned.png",
+      "sourceSha256": "b8353ccb89cfc807aa3381f0e1a73097dc1c7c426e965f9623083634879cfd91",
+      "cloudSha256": "b8353ccb89cfc807aa3381f0e1a73097dc1c7c426e965f9623083634879cfd91",
+      "bytes": 172618,
+      "status": "verbatim"
+    },
+    {
+      "sourcePath": "C:\\Users\\Administrator\\Documents\\site\\edgeos-task2-evidence\\2026-11-06\\edgeos-task2-live-light-diagnostic-motion.json",
+      "cloudPath": "docs/archive/local-history/2026-11-07/site/edgeos-task2-evidence/2026-11-06/edgeos-task2-live-light-diagnostic-motion.json",
+      "sourceSha256": "2e2c7fbccf1c3902eacd7afed88d8a2c8dd301c551d635e121ae44e35af500b4",
+      "cloudSha256": "2e2c7fbccf1c3902eacd7afed88d8a2c8dd301c551d635e121ae44e35af500b4",
+      "bytes": 37343,
+      "status": "verbatim"
+    },
+    {
+      "sourcePath": "C:\\Users\\Administrator\\Documents\\site\\edgeos-task2-evidence\\2026-11-06\\edgeos-task2-live-light-first-pin.json",
+      "cloudPath": "docs/archive/local-history/2026-11-07/site/edgeos-task2-evidence/2026-11-06/edgeos-task2-live-light-first-pin.json",
+      "sourceSha256": "2c9f553b01e381b402dede070b1ee49fd9405949038251620587792d9b648342",
+      "cloudSha256": "2c9f553b01e381b402dede070b1ee49fd9405949038251620587792d9b648342",
+      "bytes": 16082,
+      "status": "verbatim"
+    },
+    {
+      "sourcePath": "C:\\Users\\Administrator\\Documents\\site\\edgeos-task2-evidence\\2026-11-06\\edgeos-task2-live-light-hover.png",
+      "cloudPath": "docs/archive/local-history/2026-11-07/site/edgeos-task2-evidence/2026-11-06/edgeos-task2-live-light-hover.png",
+      "sourceSha256": "8dda6fb31cc5bb2a2b22fde3f4dcdda943ccfe3d6c75692ff5fbfdd63d9e8dd6",
+      "cloudSha256": "8dda6fb31cc5bb2a2b22fde3f4dcdda943ccfe3d6c75692ff5fbfdd63d9e8dd6",
+      "bytes": 151962,
+      "status": "verbatim"
+    },
+    {
+      "sourcePath": "C:\\Users\\Administrator\\Documents\\site\\edgeos-task2-evidence\\2026-11-06\\edgeos-task2-live-light-motion.json",
+      "cloudPath": "docs/archive/local-history/2026-11-07/site/edgeos-task2-evidence/2026-11-06/edgeos-task2-live-light-motion.json",
+      "sourceSha256": "ce128cc308f2f087096c6c7efd9d35a8f203670604749e629a01411c2e92556d",
+      "cloudSha256": "ce128cc308f2f087096c6c7efd9d35a8f203670604749e629a01411c2e92556d",
+      "bytes": 29332,
+      "status": "verbatim"
+    },
+    {
+      "sourcePath": "C:\\Users\\Administrator\\Documents\\site\\edgeos-task2-evidence\\2026-11-06\\edgeos-task2-live-light-pinned.png",
+      "cloudPath": "docs/archive/local-history/2026-11-07/site/edgeos-task2-evidence/2026-11-06/edgeos-task2-live-light-pinned.png",
+      "sourceSha256": "cf70474c2ae46d6dfd43e7a71e9bb160c4751c07b6d2f9345318641bf95994b7",
+      "cloudSha256": "cf70474c2ae46d6dfd43e7a71e9bb160c4751c07b6d2f9345318641bf95994b7",
+      "bytes": 171116,
+      "status": "verbatim"
+    },
+    {
+      "sourcePath": "C:\\Users\\Administrator\\Documents\\site\\edgeos-task2-evidence\\2026-11-06\\edgeos-task2-live-mobile-desktop-dark-hover.png",
+      "cloudPath": "docs/archive/local-history/2026-11-07/site/edgeos-task2-evidence/2026-11-06/edgeos-task2-live-mobile-desktop-dark-hover.png",
+      "sourceSha256": "bff2cb8e1dc4ca77adfe54fe4260255345efa227fa60c467faec78543d9f2d59",
+      "cloudSha256": "bff2cb8e1dc4ca77adfe54fe4260255345efa227fa60c467faec78543d9f2d59",
+      "bytes": 77610,
+      "status": "verbatim"
+    },
+    {
+      "sourcePath": "C:\\Users\\Administrator\\Documents\\site\\edgeos-task2-evidence\\2026-11-06\\edgeos-task2-live-mobile-desktop-dark-motion.json",
+      "cloudPath": "docs/archive/local-history/2026-11-07/site/edgeos-task2-evidence/2026-11-06/edgeos-task2-live-mobile-desktop-dark-motion.json",
+      "sourceSha256": "4395815d79fbdb97ab79d90122c48b3d57d43b30344aa9fbdbc5326108a04fd4",
+      "cloudSha256": "4395815d79fbdb97ab79d90122c48b3d57d43b30344aa9fbdbc5326108a04fd4",
+      "bytes": 8330,
+      "status": "verbatim"
+    },
+    {
+      "sourcePath": "C:\\Users\\Administrator\\Documents\\site\\edgeos-task2-evidence\\2026-11-06\\edgeos-task2-live-mobile-desktop-light-hover.png",
+      "cloudPath": "docs/archive/local-history/2026-11-07/site/edgeos-task2-evidence/2026-11-06/edgeos-task2-live-mobile-desktop-light-hover.png",
+      "sourceSha256": "4061fbf5c1bb5a82c68cdc5b3a88e51bf96cc02773dc48c253feaaf6f7dc868f",
+      "cloudSha256": "4061fbf5c1bb5a82c68cdc5b3a88e51bf96cc02773dc48c253feaaf6f7dc868f",
+      "bytes": 76432,
+      "status": "verbatim"
+    },
+    {
+      "sourcePath": "C:\\Users\\Administrator\\Documents\\site\\edgeos-task2-evidence\\2026-11-06\\edgeos-task2-live-mobile-desktop-light-motion.json",
+      "cloudPath": "docs/archive/local-history/2026-11-07/site/edgeos-task2-evidence/2026-11-06/edgeos-task2-live-mobile-desktop-light-motion.json",
+      "sourceSha256": "6635cacad02764410c6f650a4a0f0e0293f77d08ffa8e60d39b967f9456d0d5a",
+      "cloudSha256": "6635cacad02764410c6f650a4a0f0e0293f77d08ffa8e60d39b967f9456d0d5a",
+      "bytes": 8324,
+      "status": "verbatim"
+    },
+    {
+      "sourcePath": "C:\\Users\\Administrator\\Documents\\site\\edgeos-task2-evidence\\2026-11-06\\edgeos-task2-live-pin-diagnostic-trace.json.gz",
+      "cloudPath": "docs/archive/local-history/2026-11-07/site/edgeos-task2-evidence/2026-11-06/edgeos-task2-live-pin-diagnostic-trace.json.gz",
+      "sourceSha256": "63b57c6e262a96550b7cbaf832003e7d03f6b0b00d63d523d94f2107684057a8",
+      "cloudSha256": "63b57c6e262a96550b7cbaf832003e7d03f6b0b00d63d523d94f2107684057a8",
+      "bytes": 1484873,
+      "status": "verbatim"
+    },
+    {
+      "sourcePath": "C:\\Users\\Administrator\\Documents\\site\\edgeos-task2-evidence\\2026-11-06\\edgeos-task2-live-reduced-dark-motion.json",
+      "cloudPath": "docs/archive/local-history/2026-11-07/site/edgeos-task2-evidence/2026-11-06/edgeos-task2-live-reduced-dark-motion.json",
+      "sourceSha256": "9de4eb84ef00a2708d8b7f985144369a2ba6bb61ade51b3e21be652f420f650d",
+      "cloudSha256": "9de4eb84ef00a2708d8b7f985144369a2ba6bb61ade51b3e21be652f420f650d",
+      "bytes": 18843,
+      "status": "verbatim"
+    },
+    {
+      "sourcePath": "C:\\Users\\Administrator\\Documents\\site\\edgeos-task2-evidence\\2026-11-06\\edgeos-task2-live-reduced-light-motion.json",
+      "cloudPath": "docs/archive/local-history/2026-11-07/site/edgeos-task2-evidence/2026-11-06/edgeos-task2-live-reduced-light-motion.json",
+      "sourceSha256": "4adac6f4f17d1fca44e35213cccc07919a2fd39e46dda13994594c2ce6bd3f59",
+      "cloudSha256": "4adac6f4f17d1fca44e35213cccc07919a2fd39e46dda13994594c2ce6bd3f59",
+      "bytes": 18471,
+      "status": "verbatim"
+    },
+    {
+      "sourcePath": "C:\\Users\\Administrator\\Documents\\site\\edgeos-task2-evidence\\2026-11-06\\edgeos-task2-local-final-dark-motion.json",
+      "cloudPath": "docs/archive/local-history/2026-11-07/site/edgeos-task2-evidence/2026-11-06/edgeos-task2-local-final-dark-motion.json",
+      "sourceSha256": "ac44241046ba6f32781328a3c99067e8879b0f3551a737c99738d1e00eaa90f7",
+      "cloudSha256": "ac44241046ba6f32781328a3c99067e8879b0f3551a737c99738d1e00eaa90f7",
+      "bytes": 179041,
+      "status": "verbatim"
+    },
+    {
+      "sourcePath": "C:\\Users\\Administrator\\Documents\\site\\edgeos-task2-evidence\\2026-11-06\\edgeos-task2-local-final-light-motion.json",
+      "cloudPath": "docs/archive/local-history/2026-11-07/site/edgeos-task2-evidence/2026-11-06/edgeos-task2-local-final-light-motion.json",
+      "sourceSha256": "3fa98ac89585de59bf328900b5d463ca4c0dae52fe9e344b8641c836eeeab4ec",
+      "cloudSha256": "3fa98ac89585de59bf328900b5d463ca4c0dae52fe9e344b8641c836eeeab4ec",
+      "bytes": 172205,
+      "status": "verbatim"
+    },
+    {
+      "sourcePath": "C:\\Users\\Administrator\\Documents\\site\\edgeos-task2-evidence\\2026-11-06\\edgeos-task2-local-mobile-desktop-dark-motion.json",
+      "cloudPath": "docs/archive/local-history/2026-11-07/site/edgeos-task2-evidence/2026-11-06/edgeos-task2-local-mobile-desktop-dark-motion.json",
+      "sourceSha256": "10b2a2e56d3052f13234171fea1bd7e2fa436dfce343fb553ca6c15918783bf3",
+      "cloudSha256": "10b2a2e56d3052f13234171fea1bd7e2fa436dfce343fb553ca6c15918783bf3",
+      "bytes": 50028,
+      "status": "verbatim"
+    },
+    {
+      "sourcePath": "C:\\Users\\Administrator\\Documents\\site\\edgeos-task2-evidence\\2026-11-06\\edgeos-task2-local-mobile-desktop-light-motion.json",
+      "cloudPath": "docs/archive/local-history/2026-11-07/site/edgeos-task2-evidence/2026-11-06/edgeos-task2-local-mobile-desktop-light-motion.json",
+      "sourceSha256": "0097e83d308ca9b550c0ed09857c9e36f2a63a729ce426892fcaf2987da876aa",
+      "cloudSha256": "0097e83d308ca9b550c0ed09857c9e36f2a63a729ce426892fcaf2987da876aa",
+      "bytes": 50024,
+      "status": "verbatim"
+    },
+    {
+      "sourcePath": "C:\\Users\\Administrator\\Documents\\site\\edgeos-task2-evidence\\2026-11-06\\edgeos-task2-pin-before-resize-guard.json.gz",
+      "cloudPath": "docs/archive/local-history/2026-11-07/site/edgeos-task2-evidence/2026-11-06/edgeos-task2-pin-before-resize-guard.json.gz",
+      "sourceSha256": "6819518c43985229eb79c7f1c4cc576c4bfdbd3e6c8e40f2cc64caa2944d4160",
+      "cloudSha256": "6819518c43985229eb79c7f1c4cc576c4bfdbd3e6c8e40f2cc64caa2944d4160",
+      "bytes": 391278,
+      "status": "verbatim"
+    },
+    {
+      "sourcePath": "C:\\Users\\Administrator\\Documents\\site\\edgeos-task2-evidence\\2026-11-06\\edgeos-task2-sidebar-check.js",
+      "cloudPath": "docs/archive/local-history/2026-11-07/site/edgeos-task2-evidence/2026-11-06/edgeos-task2-sidebar-check.js",
+      "sourceSha256": "a3bd6650f414c4e0905b58f68e9e2548b46e73800a585056e7097d1cd085349a",
+      "cloudSha256": "a3bd6650f414c4e0905b58f68e9e2548b46e73800a585056e7097d1cd085349a",
+      "bytes": 3707,
+      "status": "verbatim"
+    },
+    {
+      "sourcePath": "C:\\Users\\Administrator\\Documents\\site\\edgeos-task2-evidence\\2026-11-06\\previous-diagnostics.md",
+      "cloudPath": "docs/archive/local-history/2026-11-07/site/edgeos-task2-evidence/2026-11-06/previous-diagnostics.md",
+      "sourceSha256": "5841f20da46ca6dfafd931b8b795dab645648b46f7adb9c4df10ce8d3a729523",
+      "cloudSha256": "5841f20da46ca6dfafd931b8b795dab645648b46f7adb9c4df10ce8d3a729523",
+      "bytes": 14430,
+      "status": "verbatim"
+    },
+    {
+      "sourcePath": "C:\\Users\\Administrator\\Documents\\site\\edgeos-task2-evidence\\2026-11-06-final-corrections\\edgeos-task2-axis-baseline.json",
+      "cloudPath": "docs/archive/local-history/2026-11-07/site/edgeos-task2-evidence/2026-11-06-final-corrections/edgeos-task2-axis-baseline.json",
+      "sourceSha256": "24ed61eb2bda36589c1a1c0b99377f97c316a53998477c5e5ee015fc53981fe0",
+      "cloudSha256": "24ed61eb2bda36589c1a1c0b99377f97c316a53998477c5e5ee015fc53981fe0",
+      "bytes": 2332,
+      "status": "verbatim"
+    },
+    {
+      "sourcePath": "C:\\Users\\Administrator\\Documents\\site\\edgeos-task2-evidence\\2026-11-06-final-corrections\\edgeos-task2-axis-candidate.json",
+      "cloudPath": "docs/archive/local-history/2026-11-07/site/edgeos-task2-evidence/2026-11-06-final-corrections/edgeos-task2-axis-candidate.json",
+      "sourceSha256": "24ed61eb2bda36589c1a1c0b99377f97c316a53998477c5e5ee015fc53981fe0",
+      "cloudSha256": "24ed61eb2bda36589c1a1c0b99377f97c316a53998477c5e5ee015fc53981fe0",
+      "bytes": 2332,
+      "status": "verbatim"
+    },
+    {
+      "sourcePath": "C:\\Users\\Administrator\\Documents\\site\\edgeos-task2-evidence\\2026-11-06-final-corrections\\edgeos-task2-chart-before-check.json",
+      "cloudPath": "docs/archive/local-history/2026-11-07/site/edgeos-task2-evidence/2026-11-06-final-corrections/edgeos-task2-chart-before-check.json",
+      "sourceSha256": "432f274346db8a423247f2adc3d87d95170973e12d0c50955f3ff8dd7b282685",
+      "cloudSha256": "432f274346db8a423247f2adc3d87d95170973e12d0c50955f3ff8dd7b282685",
+      "bytes": 116,
+      "status": "verbatim"
+    },
+    {
+      "sourcePath": "C:\\Users\\Administrator\\Documents\\site\\edgeos-task2-evidence\\2026-11-06-final-corrections\\edgeos-task2-chart-live-dark.json",
+      "cloudPath": "docs/archive/local-history/2026-11-07/site/edgeos-task2-evidence/2026-11-06-final-corrections/edgeos-task2-chart-live-dark.json",
+      "sourceSha256": "bcdd207d04cb14723e5e52b5b86d4b07dffa65f68cca67d73fa9a5aca026694a",
+      "cloudSha256": "bcdd207d04cb14723e5e52b5b86d4b07dffa65f68cca67d73fa9a5aca026694a",
+      "bytes": 112638,
+      "status": "verbatim"
+    },
+    {
+      "sourcePath": "C:\\Users\\Administrator\\Documents\\site\\edgeos-task2-evidence\\2026-11-06-final-corrections\\edgeos-task2-chart-live-light.json",
+      "cloudPath": "docs/archive/local-history/2026-11-07/site/edgeos-task2-evidence/2026-11-06-final-corrections/edgeos-task2-chart-live-light.json",
+      "sourceSha256": "e9bb006b494fa6b785161c1db14325ee323301a0f909353f0bef22f40f649818",
+      "cloudSha256": "e9bb006b494fa6b785161c1db14325ee323301a0f909353f0bef22f40f649818",
+      "bytes": 122276,
+      "status": "verbatim"
+    },
+    {
+      "sourcePath": "C:\\Users\\Administrator\\Documents\\site\\edgeos-task2-evidence\\2026-11-06-final-corrections\\edgeos-task2-chart-live-reduced-dark.json",
+      "cloudPath": "docs/archive/local-history/2026-11-07/site/edgeos-task2-evidence/2026-11-06-final-corrections/edgeos-task2-chart-live-reduced-dark.json",
+      "sourceSha256": "20b348c219677a93666467deb9eff33e59c3c52d6b31132631efd6ad32046c3b",
+      "cloudSha256": "20b348c219677a93666467deb9eff33e59c3c52d6b31132631efd6ad32046c3b",
+      "bytes": 37749,
+      "status": "verbatim"
+    },
+    {
+      "sourcePath": "C:\\Users\\Administrator\\Documents\\site\\edgeos-task2-evidence\\2026-11-06-final-corrections\\edgeos-task2-final-local-dark.json",
+      "cloudPath": "docs/archive/local-history/2026-11-07/site/edgeos-task2-evidence/2026-11-06-final-corrections/edgeos-task2-final-local-dark.json",
+      "sourceSha256": "e4eaf4d91a68e4d00303415e5ab0381abd5b3c1a3fbf716a8df17673113145e3",
+      "cloudSha256": "e4eaf4d91a68e4d00303415e5ab0381abd5b3c1a3fbf716a8df17673113145e3",
+      "bytes": 67814,
+      "status": "verbatim"
+    },
+    {
+      "sourcePath": "C:\\Users\\Administrator\\Documents\\site\\edgeos-task2-evidence\\2026-11-06-final-corrections\\edgeos-task2-final-local-light.json",
+      "cloudPath": "docs/archive/local-history/2026-11-07/site/edgeos-task2-evidence/2026-11-06-final-corrections/edgeos-task2-final-local-light.json",
+      "sourceSha256": "d0b58a0f207d70854831579bebcbbb8abe227782a60afd7b5e619c7f637885f4",
+      "cloudSha256": "d0b58a0f207d70854831579bebcbbb8abe227782a60afd7b5e619c7f637885f4",
+      "bytes": 73612,
+      "status": "verbatim"
+    },
+    {
+      "sourcePath": "C:\\Users\\Administrator\\Documents\\site\\edgeos-task2-evidence\\2026-11-06-final-corrections\\edgeos-task2-label-before-frames.json",
+      "cloudPath": "docs/archive/local-history/2026-11-07/site/edgeos-task2-evidence/2026-11-06-final-corrections/edgeos-task2-label-before-frames.json",
+      "sourceSha256": "99737bc76fd6facbc073ce8149b3f1502fdfe5d983eef56506e90e972d85ec03",
+      "cloudSha256": "99737bc76fd6facbc073ce8149b3f1502fdfe5d983eef56506e90e972d85ec03",
+      "bytes": 4548,
+      "status": "verbatim"
+    },
+    {
+      "sourcePath": "C:\\Users\\Administrator\\Documents\\site\\edgeos-task2-evidence\\2026-11-06-final-corrections\\edgeos-task2-live-assets-proof.json",
+      "cloudPath": "docs/archive/local-history/2026-11-07/site/edgeos-task2-evidence/2026-11-06-final-corrections/edgeos-task2-live-assets-proof.json",
+      "sourceSha256": "0cb96c1ad2bc9e4ce0341721aec8b5d7b4d78ee3e971bc5087515830d8e7ce12",
+      "cloudSha256": "0cb96c1ad2bc9e4ce0341721aec8b5d7b4d78ee3e971bc5087515830d8e7ce12",
+      "bytes": 3458,
+      "status": "verbatim"
+    },
+    {
+      "sourcePath": "C:\\Users\\Administrator\\Documents\\site\\edgeos-task2-evidence\\2026-11-06-final-corrections\\edgeos-task2-live-desktop-dark-pinned.png",
+      "cloudPath": "docs/archive/local-history/2026-11-07/site/edgeos-task2-evidence/2026-11-06-final-corrections/edgeos-task2-live-desktop-dark-pinned.png",
+      "sourceSha256": "c6866ef1653b5024dbd5935efeac93d92e9307270c84c430945f53da1cc03728",
+      "cloudSha256": "c6866ef1653b5024dbd5935efeac93d92e9307270c84c430945f53da1cc03728",
+      "bytes": 169676,
+      "status": "verbatim"
+    },
+    {
+      "sourcePath": "C:\\Users\\Administrator\\Documents\\site\\edgeos-task2-evidence\\2026-11-06-final-corrections\\edgeos-task2-live-desktop-light-pinned.png",
+      "cloudPath": "docs/archive/local-history/2026-11-07/site/edgeos-task2-evidence/2026-11-06-final-corrections/edgeos-task2-live-desktop-light-pinned.png",
+      "sourceSha256": "ead2f0e10c1aa8f695927195d08172bdb5500b3a677a3dd6d0a2e298d29cf7a6",
+      "cloudSha256": "ead2f0e10c1aa8f695927195d08172bdb5500b3a677a3dd6d0a2e298d29cf7a6",
+      "bytes": 170322,
+      "status": "verbatim"
+    },
+    {
+      "sourcePath": "C:\\Users\\Administrator\\Documents\\site\\edgeos-task2-evidence\\2026-11-06-final-corrections\\edgeos-task2-live-hard-reload-proof.json",
+      "cloudPath": "docs/archive/local-history/2026-11-07/site/edgeos-task2-evidence/2026-11-06-final-corrections/edgeos-task2-live-hard-reload-proof.json",
+      "sourceSha256": "81460e9668c8ce8b2978b76765eb478b4a6756ea6c9aba0f35f8122ce35173ff",
+      "cloudSha256": "81460e9668c8ce8b2978b76765eb478b4a6756ea6c9aba0f35f8122ce35173ff",
+      "bytes": 1363,
+      "status": "verbatim"
+    },
+    {
+      "sourcePath": "C:\\Users\\Administrator\\Documents\\site\\edgeos-task2-evidence\\2026-11-06-final-corrections\\edgeos-task2-live-mobile-light-collapsed.png",
+      "cloudPath": "docs/archive/local-history/2026-11-07/site/edgeos-task2-evidence/2026-11-06-final-corrections/edgeos-task2-live-mobile-light-collapsed.png",
+      "sourceSha256": "21c4ad155e70f4442e9c162d3b018f3c19a811e7805f54e450969c5e2832f81a",
+      "cloudSha256": "21c4ad155e70f4442e9c162d3b018f3c19a811e7805f54e450969c5e2832f81a",
+      "bytes": 101569,
+      "status": "verbatim"
+    },
+    {
+      "sourcePath": "C:\\Users\\Administrator\\Documents\\site\\edgeos-task2-evidence\\2026-11-06-final-corrections\\edgeos-task2-live-mobile-light-expanded.png",
+      "cloudPath": "docs/archive/local-history/2026-11-07/site/edgeos-task2-evidence/2026-11-06-final-corrections/edgeos-task2-live-mobile-light-expanded.png",
+      "sourceSha256": "bcde4bec3e2a7f75376319acf1bb66349d9055d445347d9cda069b8833489e99",
+      "cloudSha256": "bcde4bec3e2a7f75376319acf1bb66349d9055d445347d9cda069b8833489e99",
+      "bytes": 89520,
+      "status": "verbatim"
+    },
+    {
+      "sourcePath": "C:\\Users\\Administrator\\Documents\\site\\edgeos-task2-evidence\\2026-11-06-final-corrections\\edgeos-task2-live-normal-reload-proof.json",
+      "cloudPath": "docs/archive/local-history/2026-11-07/site/edgeos-task2-evidence/2026-11-06-final-corrections/edgeos-task2-live-normal-reload-proof.json",
+      "sourceSha256": "ca2a1ff313c1fe71709ad723f50d2e1550c22a2880e9d3596aad21c779bae1ce",
+      "cloudSha256": "ca2a1ff313c1fe71709ad723f50d2e1550c22a2880e9d3596aad21c779bae1ce",
+      "bytes": 1064,
+      "status": "verbatim"
+    },
+    {
+      "sourcePath": "C:\\Users\\Administrator\\Documents\\site\\edgeos-task2-evidence\\2026-11-06-final-corrections\\edgeos-task2-logo-before.json",
+      "cloudPath": "docs/archive/local-history/2026-11-07/site/edgeos-task2-evidence/2026-11-06-final-corrections/edgeos-task2-logo-before.json",
+      "sourceSha256": "4904f12c8c69ca1ff32b41590bad5cb61f5fe610f4a64a51013500b82dca5b67",
+      "cloudSha256": "4904f12c8c69ca1ff32b41590bad5cb61f5fe610f4a64a51013500b82dca5b67",
+      "bytes": 16242,
+      "status": "verbatim"
+    },
+    {
+      "sourcePath": "C:\\Users\\Administrator\\Documents\\site\\edgeos-task2-evidence\\2026-11-06-final-corrections\\edgeos-task2-logo-live-dark.json",
+      "cloudPath": "docs/archive/local-history/2026-11-07/site/edgeos-task2-evidence/2026-11-06-final-corrections/edgeos-task2-logo-live-dark.json",
+      "sourceSha256": "9dbc14202dfb2120dadaa0c6c06ca25b136e97a5bfabb8a1355151d3dc27497b",
+      "cloudSha256": "9dbc14202dfb2120dadaa0c6c06ca25b136e97a5bfabb8a1355151d3dc27497b",
+      "bytes": 17544,
+      "status": "verbatim"
+    },
+    {
+      "sourcePath": "C:\\Users\\Administrator\\Documents\\site\\edgeos-task2-evidence\\2026-11-06-final-corrections\\edgeos-task2-logo-live-light.json",
+      "cloudPath": "docs/archive/local-history/2026-11-07/site/edgeos-task2-evidence/2026-11-06-final-corrections/edgeos-task2-logo-live-light.json",
+      "sourceSha256": "9744acceee4fe1fb7a9ad630b1ee019683d756d6273793cbadbbef82a44abaaf",
+      "cloudSha256": "9744acceee4fe1fb7a9ad630b1ee019683d756d6273793cbadbbef82a44abaaf",
+      "bytes": 17329,
+      "status": "verbatim"
+    },
+    {
+      "sourcePath": "C:\\Users\\Administrator\\Documents\\site\\edgeos-task2-evidence\\2026-11-06-final-corrections\\edgeos-task2-logo-live-reduced-dark.json",
+      "cloudPath": "docs/archive/local-history/2026-11-07/site/edgeos-task2-evidence/2026-11-06-final-corrections/edgeos-task2-logo-live-reduced-dark.json",
+      "sourceSha256": "d93d5584103166c690610c9206a2807c0875ac9c5f37cdb7c7f0a822a7863ca0",
+      "cloudSha256": "d93d5584103166c690610c9206a2807c0875ac9c5f37cdb7c7f0a822a7863ca0",
+      "bytes": 16407,
+      "status": "verbatim"
+    },
+    {
+      "sourcePath": "C:\\Users\\Administrator\\Documents\\site\\edgeos-task2-evidence\\2026-11-06-final-corrections\\edgeos-task2-logo-live-reduced-light.json",
+      "cloudPath": "docs/archive/local-history/2026-11-07/site/edgeos-task2-evidence/2026-11-06-final-corrections/edgeos-task2-logo-live-reduced-light.json",
+      "sourceSha256": "e28fdd341ff374edc254faa55dd32924bd321dec245f1d1dfc948656e3e0fb46",
+      "cloudSha256": "e28fdd341ff374edc254faa55dd32924bd321dec245f1d1dfc948656e3e0fb46",
+      "bytes": 17999,
+      "status": "verbatim"
+    },
+    {
+      "sourcePath": "C:\\Users\\Administrator\\Documents\\site\\edgeos-task2-evidence\\2026-11-06-final-corrections\\edgeos-task2-logo-local-dark.json",
+      "cloudPath": "docs/archive/local-history/2026-11-07/site/edgeos-task2-evidence/2026-11-06-final-corrections/edgeos-task2-logo-local-dark.json",
+      "sourceSha256": "eb91e75714c65f9334933c89035f3fde05147c1af8f83f78ea85e1d23b1250c7",
+      "cloudSha256": "eb91e75714c65f9334933c89035f3fde05147c1af8f83f78ea85e1d23b1250c7",
+      "bytes": 17583,
+      "status": "verbatim"
+    },
+    {
+      "sourcePath": "C:\\Users\\Administrator\\Documents\\site\\edgeos-task2-evidence\\2026-11-06-final-corrections\\edgeos-task2-logo-local-light.json",
+      "cloudPath": "docs/archive/local-history/2026-11-07/site/edgeos-task2-evidence/2026-11-06-final-corrections/edgeos-task2-logo-local-light.json",
+      "sourceSha256": "d2f9f14e1cb53aa35785cbbfaf32a976952e86c23ff625980f5880a0ef57756a",
+      "cloudSha256": "d2f9f14e1cb53aa35785cbbfaf32a976952e86c23ff625980f5880a0ef57756a",
+      "bytes": 17424,
+      "status": "verbatim"
+    },
+    {
+      "sourcePath": "C:\\Users\\Administrator\\Documents\\site\\edgeos-task2-evidence\\2026-11-06-final-corrections\\edgeos-task2-logo-native-proof.json",
+      "cloudPath": "docs/archive/local-history/2026-11-07/site/edgeos-task2-evidence/2026-11-06-final-corrections/edgeos-task2-logo-native-proof.json",
+      "sourceSha256": "99a9a2d03a7ccc214b135b6770b6d513ecbdf03c0fb07bc887392e8effa7096e",
+      "cloudSha256": "99a9a2d03a7ccc214b135b6770b6d513ecbdf03c0fb07bc887392e8effa7096e",
+      "bytes": 42149,
+      "status": "verbatim"
+    },
+    {
+      "sourcePath": "C:\\Users\\Administrator\\Documents\\site\\edgeos-task2-evidence\\2026-11-06-final-corrections\\edgeos-task2-logo-reduced-dark.json",
+      "cloudPath": "docs/archive/local-history/2026-11-07/site/edgeos-task2-evidence/2026-11-06-final-corrections/edgeos-task2-logo-reduced-dark.json",
+      "sourceSha256": "c62608f76b816fc6d71d75ab8f426010369515ca6c2732a6c3f3da25539086a2",
+      "cloudSha256": "c62608f76b816fc6d71d75ab8f426010369515ca6c2732a6c3f3da25539086a2",
+      "bytes": 16631,
+      "status": "verbatim"
+    },
+    {
+      "sourcePath": "C:\\Users\\Administrator\\Documents\\site\\edgeos-task2-evidence\\2026-11-06-final-corrections\\edgeos-task2-logo-reduced-light.json",
+      "cloudPath": "docs/archive/local-history/2026-11-07/site/edgeos-task2-evidence/2026-11-06-final-corrections/edgeos-task2-logo-reduced-light.json",
+      "sourceSha256": "a2619408c1d704d7350dcbee290da46fc64bf9f6e5547d0edef88e6fe64e3df6",
+      "cloudSha256": "a2619408c1d704d7350dcbee290da46fc64bf9f6e5547d0edef88e6fe64e3df6",
+      "bytes": 16699,
+      "status": "verbatim"
+    },
+    {
+      "sourcePath": "C:\\Users\\Administrator\\Documents\\site\\edgeos-task2-evidence\\2026-11-06-final-corrections\\edgeos-task2-logo-reversal.json",
+      "cloudPath": "docs/archive/local-history/2026-11-07/site/edgeos-task2-evidence/2026-11-06-final-corrections/edgeos-task2-logo-reversal.json",
+      "sourceSha256": "3789929b2f320561b110208d00471a7193236f4c3353cc4c48929c7555832b3d",
+      "cloudSha256": "3789929b2f320561b110208d00471a7193236f4c3353cc4c48929c7555832b3d",
+      "bytes": 1530,
+      "status": "verbatim"
+    },
+    {
+      "sourcePath": "C:\\Users\\Administrator\\Documents\\site\\edgeos-task2-evidence\\2026-11-06-final-corrections\\edgeos-task2-sidebar-chart-live-reduced-light.json",
+      "cloudPath": "docs/archive/local-history/2026-11-07/site/edgeos-task2-evidence/2026-11-06-final-corrections/edgeos-task2-sidebar-chart-live-reduced-light.json",
+      "sourceSha256": "6fe3e9c7a54ebd99876bd5eb091d6997a5fb1b6896d16efbcbf7afd42a61273c",
+      "cloudSha256": "6fe3e9c7a54ebd99876bd5eb091d6997a5fb1b6896d16efbcbf7afd42a61273c",
+      "bytes": 504,
+      "status": "verbatim"
+    },
+    {
+      "sourcePath": "C:\\Users\\Administrator\\Documents\\site\\edgeos-task2-evidence\\2026-11-06-final-corrections\\edgeos-task2-sidebar-live-dark-collapsed.json",
+      "cloudPath": "docs/archive/local-history/2026-11-07/site/edgeos-task2-evidence/2026-11-06-final-corrections/edgeos-task2-sidebar-live-dark-collapsed.json",
+      "sourceSha256": "03a2b07dc318e9687a516eff2533c4890af01196d6bc5a14612178ca92431c1a",
+      "cloudSha256": "03a2b07dc318e9687a516eff2533c4890af01196d6bc5a14612178ca92431c1a",
+      "bytes": 111,
+      "status": "verbatim"
+    },
+    {
+      "sourcePath": "C:\\Users\\Administrator\\Documents\\site\\edgeos-task2-evidence\\2026-11-06-final-corrections\\edgeos-task2-sidebar-live-dark-final.json",
+      "cloudPath": "docs/archive/local-history/2026-11-07/site/edgeos-task2-evidence/2026-11-06-final-corrections/edgeos-task2-sidebar-live-dark-final.json",
+      "sourceSha256": "03a2b07dc318e9687a516eff2533c4890af01196d6bc5a14612178ca92431c1a",
+      "cloudSha256": "03a2b07dc318e9687a516eff2533c4890af01196d6bc5a14612178ca92431c1a",
+      "bytes": 111,
+      "status": "verbatim"
+    },
+    {
+      "sourcePath": "C:\\Users\\Administrator\\Documents\\site\\edgeos-task2-evidence\\2026-11-06-final-corrections\\edgeos-task2-sidebar-live-dark-hovered.json",
+      "cloudPath": "docs/archive/local-history/2026-11-07/site/edgeos-task2-evidence/2026-11-06-final-corrections/edgeos-task2-sidebar-live-dark-hovered.json",
+      "sourceSha256": "f9434bd3a14d561a2bb810f151fbe8d7d0a9fcfe971f4c113fd5b663b25a3f09",
+      "cloudSha256": "f9434bd3a14d561a2bb810f151fbe8d7d0a9fcfe971f4c113fd5b663b25a3f09",
+      "bytes": 111,
+      "status": "verbatim"
+    },
+    {
+      "sourcePath": "C:\\Users\\Administrator\\Documents\\site\\edgeos-task2-evidence\\2026-11-06-final-corrections\\edgeos-task2-sidebar-live-dark-initial.json",
+      "cloudPath": "docs/archive/local-history/2026-11-07/site/edgeos-task2-evidence/2026-11-06-final-corrections/edgeos-task2-sidebar-live-dark-initial.json",
+      "sourceSha256": "03a2b07dc318e9687a516eff2533c4890af01196d6bc5a14612178ca92431c1a",
+      "cloudSha256": "03a2b07dc318e9687a516eff2533c4890af01196d6bc5a14612178ca92431c1a",
+      "bytes": 111,
+      "status": "verbatim"
+    },
+    {
+      "sourcePath": "C:\\Users\\Administrator\\Documents\\site\\edgeos-task2-evidence\\2026-11-06-final-corrections\\edgeos-task2-sidebar-live-dark-pinned-outside.json",
+      "cloudPath": "docs/archive/local-history/2026-11-07/site/edgeos-task2-evidence/2026-11-06-final-corrections/edgeos-task2-sidebar-live-dark-pinned-outside.json",
+      "sourceSha256": "9a9d85df53cbd4dcf0b9bf85deb8e89bfb8b2e1880224d741eb24f011570e02b",
+      "cloudSha256": "9a9d85df53cbd4dcf0b9bf85deb8e89bfb8b2e1880224d741eb24f011570e02b",
+      "bytes": 112,
+      "status": "verbatim"
+    },
+    {
+      "sourcePath": "C:\\Users\\Administrator\\Documents\\site\\edgeos-task2-evidence\\2026-11-06-final-corrections\\edgeos-task2-sidebar-live-dark-unpinned-hover.json",
+      "cloudPath": "docs/archive/local-history/2026-11-07/site/edgeos-task2-evidence/2026-11-06-final-corrections/edgeos-task2-sidebar-live-dark-unpinned-hover.json",
+      "sourceSha256": "f9434bd3a14d561a2bb810f151fbe8d7d0a9fcfe971f4c113fd5b663b25a3f09",
+      "cloudSha256": "f9434bd3a14d561a2bb810f151fbe8d7d0a9fcfe971f4c113fd5b663b25a3f09",
+      "bytes": 111,
+      "status": "verbatim"
+    },
+    {
+      "sourcePath": "C:\\Users\\Administrator\\Documents\\site\\edgeos-task2-evidence\\2026-11-06-final-corrections\\edgeos-task2-sidebar-live-light-collapsed.json",
+      "cloudPath": "docs/archive/local-history/2026-11-07/site/edgeos-task2-evidence/2026-11-06-final-corrections/edgeos-task2-sidebar-live-light-collapsed.json",
+      "sourceSha256": "a85fc7110580065e16012b1549c77a121ae9d69b17272dbf4f6e90c414ec65bc",
+      "cloudSha256": "a85fc7110580065e16012b1549c77a121ae9d69b17272dbf4f6e90c414ec65bc",
+      "bytes": 112,
+      "status": "verbatim"
+    },
+    {
+      "sourcePath": "C:\\Users\\Administrator\\Documents\\site\\edgeos-task2-evidence\\2026-11-06-final-corrections\\edgeos-task2-sidebar-live-light-final.json",
+      "cloudPath": "docs/archive/local-history/2026-11-07/site/edgeos-task2-evidence/2026-11-06-final-corrections/edgeos-task2-sidebar-live-light-final.json",
+      "sourceSha256": "a85fc7110580065e16012b1549c77a121ae9d69b17272dbf4f6e90c414ec65bc",
+      "cloudSha256": "a85fc7110580065e16012b1549c77a121ae9d69b17272dbf4f6e90c414ec65bc",
+      "bytes": 112,
+      "status": "verbatim"
+    },
+    {
+      "sourcePath": "C:\\Users\\Administrator\\Documents\\site\\edgeos-task2-evidence\\2026-11-06-final-corrections\\edgeos-task2-sidebar-live-light-hovered.json",
+      "cloudPath": "docs/archive/local-history/2026-11-07/site/edgeos-task2-evidence/2026-11-06-final-corrections/edgeos-task2-sidebar-live-light-hovered.json",
+      "sourceSha256": "17fb25c4961b4c85ed5b94f476f66495c4b46fab202a81f075eb12d3f8f18c3d",
+      "cloudSha256": "17fb25c4961b4c85ed5b94f476f66495c4b46fab202a81f075eb12d3f8f18c3d",
+      "bytes": 112,
+      "status": "verbatim"
+    },
+    {
+      "sourcePath": "C:\\Users\\Administrator\\Documents\\site\\edgeos-task2-evidence\\2026-11-06-final-corrections\\edgeos-task2-sidebar-live-light-initial.json",
+      "cloudPath": "docs/archive/local-history/2026-11-07/site/edgeos-task2-evidence/2026-11-06-final-corrections/edgeos-task2-sidebar-live-light-initial.json",
+      "sourceSha256": "a85fc7110580065e16012b1549c77a121ae9d69b17272dbf4f6e90c414ec65bc",
+      "cloudSha256": "a85fc7110580065e16012b1549c77a121ae9d69b17272dbf4f6e90c414ec65bc",
+      "bytes": 112,
+      "status": "verbatim"
+    },
+    {
+      "sourcePath": "C:\\Users\\Administrator\\Documents\\site\\edgeos-task2-evidence\\2026-11-06-final-corrections\\edgeos-task2-sidebar-live-light-pinned-outside.json",
+      "cloudPath": "docs/archive/local-history/2026-11-07/site/edgeos-task2-evidence/2026-11-06-final-corrections/edgeos-task2-sidebar-live-light-pinned-outside.json",
+      "sourceSha256": "682071bdffb11b79e45380ea329acda6c8e86c7a863ce1ae37038210f40886df",
+      "cloudSha256": "682071bdffb11b79e45380ea329acda6c8e86c7a863ce1ae37038210f40886df",
+      "bytes": 113,
+      "status": "verbatim"
+    },
+    {
+      "sourcePath": "C:\\Users\\Administrator\\Documents\\site\\edgeos-task2-evidence\\2026-11-06-final-corrections\\edgeos-task2-sidebar-live-light-unpinned-hover.json",
+      "cloudPath": "docs/archive/local-history/2026-11-07/site/edgeos-task2-evidence/2026-11-06-final-corrections/edgeos-task2-sidebar-live-light-unpinned-hover.json",
+      "sourceSha256": "17fb25c4961b4c85ed5b94f476f66495c4b46fab202a81f075eb12d3f8f18c3d",
+      "cloudSha256": "17fb25c4961b4c85ed5b94f476f66495c4b46fab202a81f075eb12d3f8f18c3d",
+      "bytes": 112,
+      "status": "verbatim"
+    },
+    {
+      "sourcePath": "C:\\Users\\Administrator\\Documents\\site\\edgeos-task2-evidence\\2026-11-06-final-corrections\\edgeos-task2-sidebar-live-reduced-dark-hover.json",
+      "cloudPath": "docs/archive/local-history/2026-11-07/site/edgeos-task2-evidence/2026-11-06-final-corrections/edgeos-task2-sidebar-live-reduced-dark-hover.json",
+      "sourceSha256": "120d996ba094b101082d5ba8b1d9cb024753f37a247e95240f3480dcf7292a44",
+      "cloudSha256": "120d996ba094b101082d5ba8b1d9cb024753f37a247e95240f3480dcf7292a44",
+      "bytes": 110,
+      "status": "verbatim"
+    },
+    {
+      "sourcePath": "C:\\Users\\Administrator\\Documents\\site\\edgeos-task2-evidence\\2026-11-06-final-corrections\\edgeos-task2-sidebar-live-reduced-dark-pinned.json",
+      "cloudPath": "docs/archive/local-history/2026-11-07/site/edgeos-task2-evidence/2026-11-06-final-corrections/edgeos-task2-sidebar-live-reduced-dark-pinned.json",
+      "sourceSha256": "65227eed6b027eef81e4333a4d808cb5d8a79228c1f74214cd65651f17cd6939",
+      "cloudSha256": "65227eed6b027eef81e4333a4d808cb5d8a79228c1f74214cd65651f17cd6939",
+      "bytes": 111,
+      "status": "verbatim"
+    },
+    {
+      "sourcePath": "C:\\Users\\Administrator\\Documents\\site\\edgeos-task2-evidence\\2026-11-06-touch-response\\edgeos-task2-final-74bb8fb-dark.png",
+      "cloudPath": "docs/archive/local-history/2026-11-07/site/edgeos-task2-evidence/2026-11-06-touch-response/edgeos-task2-final-74bb8fb-dark.png",
+      "sourceSha256": "40f04bdcb6df4f418c1594e57cda690366b69ff8f172a044e8a9aa73a60dcb48",
+      "cloudSha256": "40f04bdcb6df4f418c1594e57cda690366b69ff8f172a044e8a9aa73a60dcb48",
+      "bytes": 163257,
+      "status": "verbatim"
+    },
+    {
+      "sourcePath": "C:\\Users\\Administrator\\Documents\\site\\edgeos-task2-evidence\\2026-11-06-touch-response\\edgeos-task2-final-74bb8fb-light.png",
+      "cloudPath": "docs/archive/local-history/2026-11-07/site/edgeos-task2-evidence/2026-11-06-touch-response/edgeos-task2-final-74bb8fb-light.png",
+      "sourceSha256": "e85f5bcebe282762e3aef55b52c9afec21a170d2d7e096fde5b0a37be47c5ee4",
+      "cloudSha256": "e85f5bcebe282762e3aef55b52c9afec21a170d2d7e096fde5b0a37be47c5ee4",
+      "bytes": 163293,
+      "status": "verbatim"
+    },
+    {
+      "sourcePath": "C:\\Users\\Administrator\\Documents\\site\\edgeos-task2-evidence\\2026-11-06-touch-response\\edgeos-task2-final-live-manifest.json",
+      "cloudPath": "docs/archive/local-history/2026-11-07/site/edgeos-task2-evidence/2026-11-06-touch-response/edgeos-task2-final-live-manifest.json",
+      "sourceSha256": "ad02c26e3cc87fc81dcadaf0366d6194d012207203ddef09c4cf6ff607fb8f1b",
+      "cloudSha256": "ad02c26e3cc87fc81dcadaf0366d6194d012207203ddef09c4cf6ff607fb8f1b",
+      "bytes": 3323,
+      "status": "verbatim"
+    },
+    {
+      "sourcePath": "C:\\Users\\Administrator\\Documents\\site\\edgeos-task2-evidence\\2026-11-06-touch-response\\edgeos-task2-final-production-dark-transition.json",
+      "cloudPath": "docs/archive/local-history/2026-11-07/site/edgeos-task2-evidence/2026-11-06-touch-response/edgeos-task2-final-production-dark-transition.json",
+      "sourceSha256": "a59f7e0ccd349924c7ac6f0579ada56b550dc34cea6c1510d4d203e98e52956e",
+      "cloudSha256": "a59f7e0ccd349924c7ac6f0579ada56b550dc34cea6c1510d4d203e98e52956e",
+      "bytes": 128358,
+      "status": "verbatim"
+    },
+    {
+      "sourcePath": "C:\\Users\\Administrator\\Documents\\site\\edgeos-task2-evidence\\2026-11-06-touch-response\\edgeos-task2-final-production-light-transition.json",
+      "cloudPath": "docs/archive/local-history/2026-11-07/site/edgeos-task2-evidence/2026-11-06-touch-response/edgeos-task2-final-production-light-transition.json",
+      "sourceSha256": "4351e2c0da8dd7ccbf8ab032f63ebaaf7bb79b54b941e9c917d1e96ad64b48ce",
+      "cloudSha256": "4351e2c0da8dd7ccbf8ab032f63ebaaf7bb79b54b941e9c917d1e96ad64b48ce",
+      "bytes": 136442,
+      "status": "verbatim"
+    },
+    {
+      "sourcePath": "C:\\Users\\Administrator\\Documents\\site\\edgeos-task2-evidence\\2026-11-06-touch-response\\edgeos-task2-live-desktop-reduced-both-themes.json",
+      "cloudPath": "docs/archive/local-history/2026-11-07/site/edgeos-task2-evidence/2026-11-06-touch-response/edgeos-task2-live-desktop-reduced-both-themes.json",
+      "sourceSha256": "001b79d0db118a4638d3fb32f73db0f671ce9636814e80d7f1874a77a1aad166",
+      "cloudSha256": "001b79d0db118a4638d3fb32f73db0f671ce9636814e80d7f1874a77a1aad166",
+      "bytes": 7898,
+      "status": "verbatim"
+    },
+    {
+      "sourcePath": "C:\\Users\\Administrator\\Documents\\site\\edgeos-task2-evidence\\2026-11-06-touch-response\\edgeos-task2-production-coarse-mouse-dark-transition.json",
+      "cloudPath": "docs/archive/local-history/2026-11-07/site/edgeos-task2-evidence/2026-11-06-touch-response/edgeos-task2-production-coarse-mouse-dark-transition.json",
+      "sourceSha256": "5281fe19387394f02aa42022609b31f850635a20f88eaff02e540a59a08542cb",
+      "cloudSha256": "5281fe19387394f02aa42022609b31f850635a20f88eaff02e540a59a08542cb",
+      "bytes": 19218,
+      "status": "verbatim"
+    },
+    {
+      "sourcePath": "C:\\Users\\Administrator\\Documents\\site\\edgeos-task2-evidence\\2026-11-06-touch-response\\edgeos-task2-production-coarse-mouse-light-transition.json",
+      "cloudPath": "docs/archive/local-history/2026-11-07/site/edgeos-task2-evidence/2026-11-06-touch-response/edgeos-task2-production-coarse-mouse-light-transition.json",
+      "sourceSha256": "858e8a1c3229d7cf17bb66c02dc8ddca256effe2bbea0becf5e9f5e89581931b",
+      "cloudSha256": "858e8a1c3229d7cf17bb66c02dc8ddca256effe2bbea0becf5e9f5e89581931b",
+      "bytes": 19417,
+      "status": "verbatim"
+    },
+    {
+      "sourcePath": "C:\\Users\\Administrator\\Documents\\site\\edgeos-task2-evidence\\2026-11-06-touch-response\\edgeos-touch-production-ordinary-dark.json",
+      "cloudPath": "docs/archive/local-history/2026-11-07/site/edgeos-task2-evidence/2026-11-06-touch-response/edgeos-touch-production-ordinary-dark.json",
+      "sourceSha256": "cc548429dc8c6c104c1074642fc8b76747e6bf4be73a9397dcfdc4f4380d6164",
+      "cloudSha256": "cc548429dc8c6c104c1074642fc8b76747e6bf4be73a9397dcfdc4f4380d6164",
+      "bytes": 229,
+      "status": "verbatim"
+    },
+    {
+      "sourcePath": "C:\\Users\\Administrator\\Documents\\site\\edgeos-task2-evidence\\2026-11-06-touch-response\\edgeos-touch-production-ordinary-light.json",
+      "cloudPath": "docs/archive/local-history/2026-11-07/site/edgeos-task2-evidence/2026-11-06-touch-response/edgeos-touch-production-ordinary-light.json",
+      "sourceSha256": "7f3235d883693589cdd121201d0d7358fbc02bfb5a7cb9a728e514388d02413a",
+      "cloudSha256": "7f3235d883693589cdd121201d0d7358fbc02bfb5a7cb9a728e514388d02413a",
+      "bytes": 230,
+      "status": "verbatim"
+    },
+    {
+      "sourcePath": "C:\\Users\\Administrator\\Documents\\site\\edgeos-task2-evidence\\2026-11-06-touch-response\\edgeos-touch-refreshed-dark.json",
+      "cloudPath": "docs/archive/local-history/2026-11-07/site/edgeos-task2-evidence/2026-11-06-touch-response/edgeos-touch-refreshed-dark.json",
+      "sourceSha256": "da34d07263a0a2eccf17f0dc9a98faa4c8960935e94cce2eab22eb10747f237f",
+      "cloudSha256": "da34d07263a0a2eccf17f0dc9a98faa4c8960935e94cce2eab22eb10747f237f",
+      "bytes": 40128,
+      "status": "verbatim"
+    },
+    {
+      "sourcePath": "C:\\Users\\Administrator\\Documents\\site\\edgeos-task2-evidence\\2026-11-06-touch-response\\edgeos-touch-refreshed-light.json",
+      "cloudPath": "docs/archive/local-history/2026-11-07/site/edgeos-task2-evidence/2026-11-06-touch-response/edgeos-touch-refreshed-light.json",
+      "sourceSha256": "72f0ade7364823b576b7665ca29497487f09b58edfac27dfcfdfdf5090df2485",
+      "cloudSha256": "72f0ade7364823b576b7665ca29497487f09b58edfac27dfcfdfdf5090df2485",
+      "bytes": 40232,
+      "status": "verbatim"
+    },
+    {
+      "sourcePath": "C:\\Users\\Administrator\\Documents\\site\\edgeos-master-evidence\\2026-11-07\\issue-3-delivery-body.md",
+      "cloudPath": "docs/archive/local-history/2026-11-07/site/edgeos-master-evidence/2026-11-07/issue-3-delivery-body.md",
+      "sourceSha256": "894f52abe861bdced8a489f8019b63bfc73ed74448b8f4dfb739333d7ba9ce1b",
+      "cloudSha256": "894f52abe861bdced8a489f8019b63bfc73ed74448b8f4dfb739333d7ba9ce1b",
+      "bytes": 2751,
+      "status": "verbatim"
+    },
+    {
+      "sourcePath": "C:\\Users\\Administrator\\Documents\\site\\edgeos-master-evidence\\2026-11-07\\issue-4-delivery-body.md",
+      "cloudPath": "docs/archive/local-history/2026-11-07/site/edgeos-master-evidence/2026-11-07/issue-4-delivery-body.md",
+      "sourceSha256": "634c8548784a922b8a50dd5b1faf6aeb210397a878bffb09359f33a27b5d67f0",
+      "cloudSha256": "634c8548784a922b8a50dd5b1faf6aeb210397a878bffb09359f33a27b5d67f0",
+      "bytes": 2606,
+      "status": "verbatim"
+    },
+    {
+      "sourcePath": "C:\\Users\\Administrator\\Documents\\Websites\\edgeos-design\\design-model.yaml",
+      "cloudPath": "docs/archive/local-history/2026-11-07/edgeos-design/design-model.yaml",
+      "sourceSha256": "9c23dcb3e4c827c89a2e7aa054a2d108c6d70bb1268ad6964279bf8199ce82d1",
+      "cloudSha256": "9c23dcb3e4c827c89a2e7aa054a2d108c6d70bb1268ad6964279bf8199ce82d1",
+      "bytes": 10255,
+      "status": "verbatim"
+    },
+    {
+      "sourcePath": "C:\\Users\\Administrator\\Documents\\site\\chrome-devtools-browser.png",
+      "cloudPath": "docs/archive/local-history/2026-11-07/site/chrome-devtools-browser.png",
+      "sourceSha256": "8e9c3c3b80dc9309c7575a2af4418b4c3f76bf5654b031a1748f5d01ea8e5cbf",
+      "cloudSha256": "8e9c3c3b80dc9309c7575a2af4418b4c3f76bf5654b031a1748f5d01ea8e5cbf",
+      "bytes": 165354,
+      "status": "verbatim"
+    },
+    {
+      "sourcePath": "C:\\Users\\Administrator\\Documents\\site\\chrome-devtools-dom.txt",
+      "cloudPath": "docs/archive/local-history/2026-11-07/site/chrome-devtools-dom.txt",
+      "sourceSha256": "94a0a18c0ddae49cd777e80ef9f5b5f1e8b63a24a38b9b003a7ad45099e5e9d5",
+      "cloudSha256": "94a0a18c0ddae49cd777e80ef9f5b5f1e8b63a24a38b9b003a7ad45099e5e9d5",
+      "bytes": 2894,
+      "status": "verbatim"
+    },
+    {
+      "sourcePath": "C:\\Users\\Administrator\\Documents\\site\\chrome-devtools-trace.json.gz",
+      "cloudPath": "docs/archive/local-history/2026-11-07/site/chrome-devtools-trace.json.gz",
+      "sourceSha256": "f29aa005927e47c31c06562a3ae6eed226b8377e9f32e02744162bb821b47a96",
+      "cloudSha256": "f29aa005927e47c31c06562a3ae6eed226b8377e9f32e02744162bb821b47a96",
+      "bytes": 172598,
+      "status": "verbatim"
+    },
+    {
+      "sourcePath": "C:\\Users\\Administrator\\Documents\\site\\EdgeOS_Agent_Brief.html",
+      "cloudPath": "docs/archive/local-history/2026-11-07/site/EdgeOS_Agent_Brief.html",
+      "sourceSha256": "c8cd1d0fdadb2ca29924382cbc2937f26f484af5f24d49771c1fc2879ba4cfed",
+      "cloudSha256": "c8cd1d0fdadb2ca29924382cbc2937f26f484af5f24d49771c1fc2879ba4cfed",
+      "bytes": 43493,
+      "status": "verbatim"
+    },
+    {
+      "sourcePath": "C:\\Users\\Administrator\\Documents\\site\\edgeos-issue-ui04-body.md",
+      "cloudPath": "docs/archive/local-history/2026-11-07/site/edgeos-issue-ui04-body.md",
+      "sourceSha256": "932043997ee2f065d490117dbf801e5ef82abd7d9208f008711c6c6bd5261922",
+      "cloudSha256": "932043997ee2f065d490117dbf801e5ef82abd7d9208f008711c6c6bd5261922",
+      "bytes": 2174,
+      "status": "verbatim"
+    },
+    {
+      "sourcePath": "C:\\Users\\Administrator\\Documents\\site\\edgeos-issue-ui05-body.md",
+      "cloudPath": "docs/archive/local-history/2026-11-07/site/edgeos-issue-ui05-body.md",
+      "sourceSha256": "901bd2d15365421c360b361432c01501c3dbefb9dd1698ec2f20347524d96fb2",
+      "cloudSha256": "901bd2d15365421c360b361432c01501c3dbefb9dd1698ec2f20347524d96fb2",
+      "bytes": 2346,
+      "status": "verbatim"
+    },
+    {
+      "sourcePath": "C:\\Users\\Administrator\\Documents\\site\\edgeos-issue-ui22-body.md",
+      "cloudPath": "docs/archive/local-history/2026-11-07/site/edgeos-issue-ui22-body.md",
+      "sourceSha256": "60f62a5d1be8f7248867d0dcd396e5e5bd1c68cb4a336e214a6e40bc3990a4e4",
+      "cloudSha256": "60f62a5d1be8f7248867d0dcd396e5e5bd1c68cb4a336e214a6e40bc3990a4e4",
+      "bytes": 1969,
+      "status": "verbatim"
+    },
+    {
+      "sourcePath": "C:\\Users\\Administrator\\Documents\\site\\edgeos-mcp-browser.png",
+      "cloudPath": "docs/archive/local-history/2026-11-07/site/edgeos-mcp-browser.png",
+      "sourceSha256": "85e8455247180ff26176fab00e6f950cee5ecb70b6bb42a439cf5ca0af805a8f",
+      "cloudSha256": "85e8455247180ff26176fab00e6f950cee5ecb70b6bb42a439cf5ca0af805a8f",
+      "bytes": 130336,
+      "status": "verbatim"
+    },
+    {
+      "sourcePath": "C:\\Users\\Administrator\\Documents\\site\\edgeos-mcp-console.txt",
+      "cloudPath": "docs/archive/local-history/2026-11-07/site/edgeos-mcp-console.txt",
+      "sourceSha256": "8244bba88be0b62a7e4395f5ad8839ee394e16c040dcd709e31a5bdd12a704a7",
+      "cloudSha256": "8244bba88be0b62a7e4395f5ad8839ee394e16c040dcd709e31a5bdd12a704a7",
+      "bytes": 43,
+      "status": "verbatim"
+    },
+    {
+      "sourcePath": "C:\\Users\\Administrator\\Documents\\site\\edgeos-mcp-dom.txt",
+      "cloudPath": "docs/archive/local-history/2026-11-07/site/edgeos-mcp-dom.txt",
+      "sourceSha256": "d55d202109882d3262cb53f1fcf1a07c2d235d9ad3ddbabeb873ed0bbed2a567",
+      "cloudSha256": "d55d202109882d3262cb53f1fcf1a07c2d235d9ad3ddbabeb873ed0bbed2a567",
+      "bytes": 6068,
+      "status": "verbatim"
+    },
+    {
+      "sourcePath": "C:\\Users\\Administrator\\Documents\\site\\edgeos-task2-final-corrections-report.md",
+      "cloudPath": "docs/archive/local-history/2026-11-07/site/edgeos-task2-final-corrections-report.md",
+      "sourceSha256": "36a0239c99f741abe937553aca26864a35810dffc6886debb82070d6ada8ae89",
+      "cloudSha256": "36a0239c99f741abe937553aca26864a35810dffc6886debb82070d6ada8ae89",
+      "bytes": 18778,
+      "status": "verbatim"
+    },
+    {
+      "sourcePath": "C:\\Users\\Administrator\\Documents\\site\\edgeos-task2-followup-directives.md",
+      "cloudPath": "docs/archive/local-history/2026-11-07/site/edgeos-task2-followup-directives.md",
+      "sourceSha256": "e463d849cccb0fc8bfa994b8d3aaecc414e978a0ba481da8f9bb0a9fbad4c434",
+      "cloudSha256": "e463d849cccb0fc8bfa994b8d3aaecc414e978a0ba481da8f9bb0a9fbad4c434",
+      "bytes": 7662,
+      "status": "verbatim"
+    },
+    {
+      "sourcePath": "C:\\Users\\Administrator\\Documents\\site\\edgeos-task2-mcp-diagnostics.md",
+      "cloudPath": "docs/archive/local-history/2026-11-07/site/edgeos-task2-mcp-diagnostics.md",
+      "sourceSha256": "8fbbc18080084c7d7b25422d05dbaae420ee2a0a8fcb953f232cc0295b3310e5",
+      "cloudSha256": "8fbbc18080084c7d7b25422d05dbaae420ee2a0a8fcb953f232cc0295b3310e5",
+      "bytes": 21533,
+      "status": "verbatim"
+    },
+    {
+      "sourcePath": "C:\\Users\\Administrator\\Documents\\site\\edgeos-ui-consistency-before.txt",
+      "cloudPath": "docs/archive/local-history/2026-11-07/site/edgeos-ui-consistency-before.txt",
+      "sourceSha256": "a5fa702a77f98cb172f5531cd371448d030eafd7bb7ce40814a49eab0ef4b441",
+      "cloudSha256": "a5fa702a77f98cb172f5531cd371448d030eafd7bb7ce40814a49eab0ef4b441",
+      "bytes": 9337,
+      "status": "verbatim"
+    },
+    {
+      "sourcePath": "C:\\Users\\Administrator\\Documents\\site\\edgeos-ui-peak-baseline-raw.txt",
+      "cloudPath": "docs/archive/local-history/2026-11-07/site/edgeos-ui-peak-baseline-raw.txt",
+      "sourceSha256": "dd263adcf0c1fd682f52e73ff749e028b7dd43042bc6effac0afe61ff10ea395",
+      "cloudSha256": "dd263adcf0c1fd682f52e73ff749e028b7dd43042bc6effac0afe61ff10ea395",
+      "bytes": 32280,
+      "status": "verbatim"
+    },
+    {
+      "sourcePath": "C:\\Users\\Administrator\\Documents\\site\\edgeos-ui-theme-before.txt",
+      "cloudPath": "docs/archive/local-history/2026-11-07/site/edgeos-ui-theme-before.txt",
+      "sourceSha256": "bf88a6da29a67e4547e9eebac1aae64bfd0de47c87e65291ae2350bf2cb5323d",
+      "cloudSha256": "bf88a6da29a67e4547e9eebac1aae64bfd0de47c87e65291ae2350bf2cb5323d",
+      "bytes": 7100,
+      "status": "verbatim"
+    },
+    {
+      "sourcePath": "C:\\Users\\Administrator\\Documents\\site\\playwright-browser.png",
+      "cloudPath": "docs/archive/local-history/2026-11-07/site/playwright-browser.png",
+      "sourceSha256": "85e8455247180ff26176fab00e6f950cee5ecb70b6bb42a439cf5ca0af805a8f",
+      "cloudSha256": "85e8455247180ff26176fab00e6f950cee5ecb70b6bb42a439cf5ca0af805a8f",
+      "bytes": 130336,
+      "status": "verbatim"
+    },
+    {
+      "sourcePath": "C:\\Users\\Administrator\\Documents\\site\\playwright-console.txt",
+      "cloudPath": "docs/archive/local-history/2026-11-07/site/playwright-console.txt",
+      "sourceSha256": "8244bba88be0b62a7e4395f5ad8839ee394e16c040dcd709e31a5bdd12a704a7",
+      "cloudSha256": "8244bba88be0b62a7e4395f5ad8839ee394e16c040dcd709e31a5bdd12a704a7",
+      "bytes": 43,
+      "status": "verbatim"
+    },
+    {
+      "sourcePath": "C:\\Users\\Administrator\\Documents\\site\\playwright-dom.txt",
+      "cloudPath": "docs/archive/local-history/2026-11-07/site/playwright-dom.txt",
+      "sourceSha256": "45d9d48419fb58dce0a7ec54923c205ce2cbeeeec6e5ed5d423852d8666a26d0",
+      "cloudSha256": "45d9d48419fb58dce0a7ec54923c205ce2cbeeeec6e5ed5d423852d8666a26d0",
+      "bytes": 6069,
+      "status": "verbatim"
+    },
+    {
+      "sourcePath": "C:\\Users\\Administrator\\Documents\\site\\Requirements.txt",
+      "cloudPath": "docs/archive/local-history/2026-11-07/site/Requirements.txt",
+      "sourceSha256": "61c06804f95ecdbbc1ee082e450f3b8054c6d8c774de7b03c37e482c8c359cfc",
+      "cloudSha256": "61c06804f95ecdbbc1ee082e450f3b8054c6d8c774de7b03c37e482c8c359cfc",
+      "bytes": 26071,
+      "status": "verbatim"
+    },
+    {
+      "sourcePath": "C:\\Users\\Administrator\\Documents\\site\\Transcript.txt",
+      "cloudPath": "docs/archive/local-history/2026-11-07/site/Transcript.txt",
+      "sourceSha256": "e18fe932c4ae025f34e4c2bf9ebd0873459dc728bc2007049b00593ad436e62d",
+      "cloudSha256": "e18fe932c4ae025f34e4c2bf9ebd0873459dc728bc2007049b00593ad436e62d",
+      "bytes": 14515,
+      "status": "verbatim"
+    },
+    {
+      "sourcePath": "C:\\Users\\Administrator\\Documents\\site\\verify-browser-mcp.cjs",
+      "cloudPath": "docs/archive/local-history/2026-11-07/site/verify-browser-mcp.cjs",
+      "sourceSha256": "4329a1b196d7d86c061c33cafd143933e66caf7af579ea9a9c48890c46d849e6",
+      "cloudSha256": "4329a1b196d7d86c061c33cafd143933e66caf7af579ea9a9c48890c46d849e6",
+      "bytes": 8307,
+      "status": "verbatim"
+    },
+    {
+      "sourcePath": "C:\\Users\\Administrator\\Documents\\Websites\\edgeos\\debug-library.png",
+      "cloudPath": "docs/archive/local-history/2026-11-07/checkout/debug-library.png",
+      "sourceSha256": "d9214754200e6961bc873316883306eab2983d1efff0ca7cafec20d4e5e7265d",
+      "cloudSha256": "d9214754200e6961bc873316883306eab2983d1efff0ca7cafec20d4e5e7265d",
+      "bytes": 113330,
+      "status": "verbatim"
+    },
+    {
+      "sourcePath": "C:\\Users\\Administrator\\Documents\\Websites\\edgeos\\debug2.png",
+      "cloudPath": "docs/archive/local-history/2026-11-07/checkout/debug2.png",
+      "sourceSha256": "baee2f68fd3b90f0cdd6339859dd8f0a47e755ac6a81f1c6e6cf547adc36671e",
+      "cloudSha256": "baee2f68fd3b90f0cdd6339859dd8f0a47e755ac6a81f1c6e6cf547adc36671e",
+      "bytes": 113393,
+      "status": "verbatim"
+    },
+    {
+      "sourcePath": "C:\\Users\\Administrator\\AppData\\Local\\Temp\\codex-clipboard-60f0d1b0-8f1f-44e4-924e-011527a41c15.png",
+      "cloudPath": "docs/archive/local-history/2026-11-07/user-references/roboquant/01.png",
+      "sourceSha256": "4dc539a5ba4aa1f6473f53c90b0b4a342b3f771611ae044789d3f4e9428226ae",
+      "cloudSha256": "4dc539a5ba4aa1f6473f53c90b0b4a342b3f771611ae044789d3f4e9428226ae",
+      "bytes": 112374,
+      "status": "verbatim"
+    },
+    {
+      "sourcePath": "C:\\Users\\Administrator\\AppData\\Local\\Temp\\codex-clipboard-392b5e52-c3f1-4651-93b2-9e3e4899a252.png",
+      "cloudPath": "docs/archive/local-history/2026-11-07/user-references/roboquant/02.png",
+      "sourceSha256": "0ab80106be976b0ea756936f505317a3c4a45e9728c7269bc3c0fec40b018ac5",
+      "cloudSha256": "0ab80106be976b0ea756936f505317a3c4a45e9728c7269bc3c0fec40b018ac5",
+      "bytes": 80792,
+      "status": "verbatim"
+    },
+    {
+      "sourcePath": "C:\\Users\\Administrator\\AppData\\Local\\Temp\\codex-clipboard-ec23674b-217a-4546-b893-497c188169f4.png",
+      "cloudPath": "docs/archive/local-history/2026-11-07/user-references/roboquant/03.png",
+      "sourceSha256": "662f8ffc805083d29636130f3452da2a489d85d86a0ccf7a2e4f8c751b4966d3",
+      "cloudSha256": "662f8ffc805083d29636130f3452da2a489d85d86a0ccf7a2e4f8c751b4966d3",
+      "bytes": 53684,
+      "status": "verbatim"
+    },
+    {
+      "sourcePath": "C:\\Users\\Administrator\\AppData\\Local\\Temp\\codex-clipboard-f7d453f3-bb2e-44f8-b066-a266b1039eda.png",
+      "cloudPath": "docs/archive/local-history/2026-11-07/user-references/roboquant/04.png",
+      "sourceSha256": "b17878c9f891a86783e2ba665a046f1a17ae7060386fc7b67da756fa7c86ed94",
+      "cloudSha256": "b17878c9f891a86783e2ba665a046f1a17ae7060386fc7b67da756fa7c86ed94",
+      "bytes": 45125,
+      "status": "verbatim"
+    },
+    {
+      "sourcePath": "C:\\Users\\Administrator\\AppData\\Local\\Temp\\codex-clipboard-601f4f0c-52c4-4e70-9dad-43ac8da5acd5.png",
+      "cloudPath": "docs/archive/local-history/2026-11-07/user-references/roboquant/05.png",
+      "sourceSha256": "efc153971efc38895a2018d69867dc3a21aadbb32cc10765f8018e98a7138804",
+      "cloudSha256": "efc153971efc38895a2018d69867dc3a21aadbb32cc10765f8018e98a7138804",
+      "bytes": 67256,
+      "status": "verbatim"
+    },
+    {
+      "sourcePath": "C:\\Users\\Administrator\\AppData\\Local\\Temp\\codex-clipboard-6283bbad-3163-432f-a487-7019e9851699.png",
+      "cloudPath": "docs/archive/local-history/2026-11-07/user-references/roboquant/06.png",
+      "sourceSha256": "ea13358ac36dc00dc3f80cc4e1a54e88aa647f5e6aeec334a1d36074afad753c",
+      "cloudSha256": "ea13358ac36dc00dc3f80cc4e1a54e88aa647f5e6aeec334a1d36074afad753c",
+      "bytes": 111321,
+      "status": "verbatim"
+    },
+    {
+      "sourcePath": "C:\\Users\\Administrator\\AppData\\Local\\Temp\\codex-clipboard-18aad39e-43e9-46b1-b5ac-53822963e7b0.png",
+      "cloudPath": "docs/archive/local-history/2026-11-07/user-references/roboquant/07.png",
+      "sourceSha256": "b3bf40fb319f4ab6e6e399f679de9ac8d885edd8f5673964fc71f284960c6960",
+      "cloudSha256": "b3bf40fb319f4ab6e6e399f679de9ac8d885edd8f5673964fc71f284960c6960",
+      "bytes": 65237,
+      "status": "verbatim"
+    },
+    {
+      "sourcePath": "C:\\Users\\Administrator\\.codex\\attachments\\65817999-19d7-4515-80a4-a2238183de32\\Pasted text.txt",
+      "cloudPath": "docs/archive/local-history/2026-11-07/attachments/task-02-original.txt",
+      "sourceSha256": "da4a94edada2b45abc82af1b5c025fa788696537491734b1fc265139e0eeb0cb",
+      "cloudSha256": "da4a94edada2b45abc82af1b5c025fa788696537491734b1fc265139e0eeb0cb",
+      "bytes": 8058,
+      "status": "verbatim"
+    },
+    {
+      "sourcePath": "C:\\Users\\Administrator\\.codex\\attachments\\a8c7f0f2-30ed-4101-8564-4882291f64f5\\Pasted text.txt",
+      "cloudPath": "docs/archive/local-history/2026-11-07/attachments/task-02-follow-up.txt",
+      "sourceSha256": "e463d849cccb0fc8bfa994b8d3aaecc414e978a0ba481da8f9bb0a9fbad4c434",
+      "cloudSha256": "e463d849cccb0fc8bfa994b8d3aaecc414e978a0ba481da8f9bb0a9fbad4c434",
+      "bytes": 7662,
+      "status": "verbatim"
+    },
+    {
+      "sourcePath": "C:\\Users\\Administrator\\Documents\\site\\Here API.txt",
+      "cloudPath": "docs/archive/local-history/2026-11-07/site/Here API.txt",
+      "sourceSha256": "4ed71d7e559a64c8b9d98ea393fa6c2170ed9da5d055cf6903a399a181315e60",
+      "cloudSha256": "bddd9ca34c8c01a46f5c3b73f43780b07b1363dbbd4673dd656797e5c850045c",
+      "bytes": 427,
+      "status": "redacted",
+      "reason": "Credential material excluded"
+    },
+    {
+      "sourcePath": "C:\\Users\\Administrator\\.codex\\attachments\\ed04fbba-c06f-49f0-8906-5ab864566d06\\Pasted text.txt",
+      "cloudPath": "docs/archive/local-history/2026-11-07/attachments/release-review.txt",
+      "sourceSha256": "23c24d06bd790f6a582da6f8928843ac0f5ce41dcc3be935d581f95f528d75be",
+      "cloudSha256": "23c24d06bd790f6a582da6f8928843ac0f5ce41dcc3be935d581f95f528d75be",
+      "bytes": 5493,
+      "status": "verbatim"
+    }
+  ],
+  "localOnly": [
+    "credentials and private local state",
+    "native broker/market-data databases awaiting the separate ingestion task",
+    "tool binaries/caches and general reference libraries"
+  ]
+}

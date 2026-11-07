@@ -1,10 +1,10 @@
 # EdgeOS here.now publication
-Canonical policy: [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md). No production deployment during consolidation/research. The commands below require reviewed assets, successful checks and a verified live base version.
+Canonical policy: [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md). Latest 2026-11-07 authorization permits reviewed TASK-02 and UI-01/UI-02 fixes on the existing site after publisher/cloud safeguards pass. Other consolidation/research and queued implementations remain excluded. The commands below require reviewed assets, successful checks and a verified live base version.
 
 
 Update only [keen-mango-7h4k.here.now](https://keen-mango-7h4k.here.now/). The Node publisher rejects other slugs. Node.js 18+ is sufficient; no build step or jq dependency.
 
-Prepare a temporary asset folder containing only `index.html`, `css/`, `js/`, `data/` and `charts/`. Copy existing files without regenerating or transforming trading data. Keep Python engines, development documents, tests, logs and credentials outside this folder. The publisher reads its current working directory.
+Prepare a temporary asset folder from committed files: `index.html`, `css/app.css`, `css/design-tokens.css`, `js/app.js`, `data/strategies.json` and exactly the `chart_png` paths in strategy records. Current package has 24 files. Copy existing bytes without regenerating or transforming trading data. Publisher rejects extra/missing files, unlisted local HTML references, unsafe chart paths and symbolic links before contacting the API. Keep engines, development documents, tests, logs and credentials outside this folder.
 
 Load the existing `~/.herenow/credentials` privately into the child process's `HERENOW_API_KEY` environment variable. Do not put the key in command arguments, source files or logs.
 
@@ -18,10 +18,10 @@ From the prepared asset folder, run:
 node 'C:\Users\Administrator\Documents\Websites\edgeos\publish-here-now.mjs' keen-mango-7h4k
 ```
 
-Keep `HERENOW_PASSWORD` unset unless the user explicitly requests an access change. HTTP errors or failed uploads abort without finalize. Successful publication prints `EDGEOS_PUBLISH_OK`, the exact site URL, slug and `live_version_id`.
+Keep `HERENOW_PASSWORD` unset; this release helper refuses access changes. It verifies the live base itself before PUT and retains the service's `baseVersionId` conflict gate. Every upload path must be unique and expected. Missing upload targets are accepted only when the base manifest proves identical hash, size and content type. HTTP errors or failed uploads abort without finalize. Authenticated requests/finalization stay on here.now; upload hosts receive no account credentials. Redirects are refused.
 
-Record the returned live version after success. Reopen the exact production URL in Chrome DevTools MCP, check published asset hashes, and repeat desktop/mobile-layout interaction checks in both themes. A successful upload alone does not establish browser correctness.
+Success requires owner readback of the exact live version and all asset hashes, sizes and content types. Byte-identical publication may retain the previous live version. The helper then prints `EDGEOS_PUBLISH_OK`, exact URL, slug, `live_version_id` and asset count. Record this evidence in GitHub. Reopen the exact production URL in Chrome DevTools MCP and repeat desktop/mobile interaction checks in both themes. Keep fixes Awaiting User Verification.
 
-Run the isolated version/upload checks with `node tests/publish-check.mjs`. They intercept network requests and never publish fixtures.
+Run `node tests/publish-check.mjs` (28 isolated safety cases) and `node tests/cloud-coverage-check.mjs`. Publisher fixtures intercept network requests and never publish fixtures.
 
 Never commit credentials, API keys, passwords or `.herenow/` state.

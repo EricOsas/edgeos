@@ -1,3 +1,7 @@
 # Keep supplied directives byte-for-byte, including their CRLF line endings.
+# Existing production dataset must retain its original bytes in Git and release archives.
+data/strategies.json -text whitespace=cr-at-eol
 docs/requirements/CORRECTED-PRODUCT-DIRECTION-2026-11-07.md -text whitespace=cr-at-eol
 docs/requirements/REVISED-PRODUCT-ARCHITECTURE-2026-11-07.md -text whitespace=cr-at-eol
+# Preserve original archive EOF blank lines along with source bytes.
+docs/archive/local-history/** -text whitespace=cr-at-eol,-blank-at-eof

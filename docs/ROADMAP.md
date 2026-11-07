@@ -4,7 +4,7 @@ Authority: [revised directive](requirements/REVISED-PRODUCT-ARCHITECTURE-2026-11
 
 | Order | Phase | Primary IDs | Entry/exit gate |
 |---|---|---|---|
-| 0 | GitHub governance and consolidation | GOV-01, DEP-01 | Consistent records, complete issue index, materials register, safe CI/workflow proof or explicit blockers; no deployment |
+| 0 | GitHub governance and consolidation | GOV-01, DEP-01 | Consistent records, complete issue index, cloud coverage and non-deploying CI; reviewed-fix release follows latest DEP-01 authorization |
 | 1 | Focused UI stabilization | TASK-02, UI-01–05, UI-07–09, UI-13–20 | Preserve accepted behavior; one/two scoped issues; observed browser evidence and user verification |
 | 2 | Product-reference research and UX architecture | DISC-01 | Actual reference-page interactions, evidence/limits, scope/IA alternatives, reviewable prototypes |
 | 3 | Design system and module blueprints | DISC-01, UI-03–05, UI-10–14, UI-21, LIB-01 | User reviews major design direction before implementation |
@@ -19,6 +19,6 @@ Authority: [revised directive](requirements/REVISED-PRODUCT-ARCHITECTURE-2026-11
 | 12 | Overview intelligence and Economic Calendar | OVW-01 | Actual data/event sources, freshness and honest uncertainty |
 | 13 | Production hardening | OPS-01, DEP-01 | Privacy, backup/recovery, observability, release/rollback proof |
 
-Current review batch: TASK-02 compact-logo collapse candidate, corrected architecture records, local dataset inventory and GitHub storage/bridge specification. Update issues/changelog, then stop for user review. Uploader, revised prototype, engine and deployment are outside this batch. UI-01/UI-02 retain prior delivery status.
+Current review batch: publish already-reviewed TASK-02 and UI-01/UI-02 fixes to the existing site after publisher/cloud safeguards, CI and exact live checks. Latest authorization supersedes the earlier exclusion of deployment only for these fixes. Archive local site records in private GitHub, update issues/changelog, then stop for user review. Uploader, bridge implementation, revised prototype, Library, engines and other queued theme work remain separate tasks.
 
 Research/strategy comparison needs no accounts. Adaptive mobile sidebar is selected; verify its later prototype before implementation. UI-04/UI-05 remain a focused theme pair. UI-22 waits for implemented, explicitly user-verified Library redesign. Every next slice has its own review checkpoint; no second website.

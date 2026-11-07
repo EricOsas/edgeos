@@ -1,0 +1,267 @@
+name: edgeos-design
+description: "This skill should be used when the user explicitly says 'edgeos design', 'edgeos style', '/edgeos-design', or directly asks to use/apply the EdgeOS design system. NEVER trigger automatically for generic UI or design tasks."
+version: 1.0.0
+allowed-tools: [Read, Write, Edit, Glob, Grep]
+
+# ── EDGEOS DESIGN SYSTEM ────────────────────────────────────────
+# Private trading research & operating system — desktop-first trading workstation.
+# Dark graphite canvas, teal/green signal for positive performance, muted red for
+# losses & risk, amber for risk warnings, blue for informational secondary data.
+# Dense but readable data tables, professional charting, no decorative animation.
+#
+philosophy: "A professional personal trading workstation, not a marketing dashboard. "
+            "Dark graphite canvas so equity curves and data pop; restrained teal/green/"
+            "red signal color used only as information, never decoration. Type does "
+            "the heavy lifting; hierarchy comes from scale, weight, and spacing. "
+            "Dense, scannable data over decorative cards. Read-only trading — no "
+            "execution chrome, no AI branding."
+primary_mode: "dark"
+brand_source: "EdgeOS_Agent_Brief.html (user product brief)"
+brand_domain: "personal trading research & operating system"
+brand_type: "ui-rich"
+mono_for_code: true
+mono_for_metrics: false
+
+# ── PRIMITIVES ──────────────────────────────────────────────────
+primitives:
+  colors:
+    graphite:       # dark canvas family
+      900: "#0b1016"   # canvas background
+      800: "#111923"   # panel surface1
+      700: "#151f2b"   # panel surface2
+      600: "#263444"   # border / line
+      500: "#3a4a5c"   # border-visible / secondary
+    ink:
+      950: "#e7edf4"   # primary text
+      700: "#cbd8e5"   # secondary text
+      500: "#9aaabd"   # muted text
+      400: "#7f8c99"   # tertiary / placeholder
+    teal:   # positive performance / info signal
+      500: "#50c6b1"
+      400: "#7fd4c8"
+      900: "#123b34"
+    green:  # positive performance (stronger)
+      500: "#71c99b"
+      900: "#1a3d2e"
+    red:    # losses & risk warnings
+      500: "#e47b83"
+      400: "#eda4a8"
+      900: "#3a1b1f"
+    amber:  # risk unresolved / review needed
+      500: "#e5bd70"
+      900: "#3a2f16"
+    blue:   # informational secondary data
+      500: "#7fa9df"
+      900: "#1b2a3d"
+  spacing: [0, 4, 8, 12, 16, 20, 24, 28, 32, 40, 48, 64, 80, 96]
+  radii:   [0, 4, 8, 11, 14]   # component cards 11, mockups 14, controls 4-8
+
+# ── SEMANTIC TOKENS ─────────────────────────────────────────────
+tokens:
+  colors:
+    dark:
+      background:     "{graphite.900}"
+      surface1:       "{graphite.800}"
+      surface2:       "{graphite.700}"
+      surface3:       "{graphite.600}"
+      border:         "{graphite.600}"
+      border_visible: "{graphite.500}"
+      text1:          "{ink.950}"
+      text2:          "{ink.700}"
+      text3:          "{ink.500}"
+      text4:          "{ink.400}"
+      accent:         "{teal.500}"
+      accent_subtle:  "{teal.900}"
+      success:        "{green.500}"
+      success_bg:     "{green.900}"
+      warning:        "{red.500}"
+      warning_bg:     "{red.900}"
+      error:          "{red.500}"
+      error_bg:       "{red.900}"
+      risk:           "{amber.500}"
+      risk_bg:        "{amber.900}"
+      info:           "{blue.500}"
+      info_bg:        "{blue.900}"
+    light:
+      background:     "{ink.950}"
+      surface1:       "{graphite.800}"
+      surface2:       "{graphite.700}"
+      surface3:       "{graphite.600}"
+      border:         "{graphite.600}"
+      border_visible: "{graphite.500}"
+      text1:          "{ink.950}"
+      text2:          "{ink.700}"
+      text3:          "{ink.500}"
+      text4:          "{ink.400}"
+      accent:         "{teal.500}"
+      accent_subtle:  "{teal.900}"
+      success:        "{green.500}"
+      success_bg:     "{green.900}"
+      warning:        "{red.500}"
+      warning_bg:     "{red.900}"
+      error:          "{red.500}"
+      error_bg:       "{red.900}"
+      risk:           "{amber.500}"
+      risk_bg:        "{amber.900}"
+      info:           "{blue.500}"
+      info_bg:        "{blue.900}"
+
+  radii:
+    element:   4      # small controls, checkboxes, badges
+    control:   6      # buttons, inputs
+    component: 8      # cards, panels
+    container: 11     # modals, detail shells
+    pill:      999    # tags, status pills
+
+  typography:
+    display:
+      family: "Geist"
+      size:   "clamp(34px, 5vw, 58px)"
+      weight: 700
+      line_height: 1.04
+      letter_spacing: "-0.04em"
+      google_fonts: "Geist:wght@400;500;700"
+    heading:
+      family: "Geist"
+      size:   "25px"
+      weight: 600
+      line_height: 1.2
+      letter_spacing: "-0.025em"
+      google_fonts: "Geist:wght@400;500;600;700"
+    subheading:
+      family: "Geist"
+      size:   "17px"
+      weight: 600
+      line_height: 1.4
+      letter_spacing: "0em"
+      google_fonts: "Geist:wght@400;500;600;700"
+    body:
+      family: "Inter"
+      size:   "15px"
+      weight: 400
+      line_height: 1.62
+      letter_spacing: "0em"
+      google_fonts: "Inter:wght@400;500"
+    body-sm:
+      family: "Inter"
+      size:   "13px"
+      weight: 400
+      line_height: 1.5
+      letter_spacing: "0em"
+      google_fonts: "Inter:wght@400;500"
+    caption:
+      family: "Inter"
+      size:   "12px"
+      weight: 400
+      line_height: 1.4
+      letter_spacing: "0em"
+      color:  "{ink.500}"
+      google_fonts: "Inter:wght@400;500"
+    label:
+      family: "Inter"
+      size:   "12px"
+      weight: 600
+      line_height: 1.4
+      letter_spacing: "0.12em"
+      text_transform: uppercase
+      google_fonts: "Inter:wght@400;500;600"
+    mono:
+      family: "IBM Plex Mono"
+      size:   "12px"
+      weight: 400
+      google_fonts: "IBM+Plex+Mono:wght@400;500"
+
+  spacing:
+    2xs: 4
+    xs: 8
+    sm: 12
+    md: 16
+    lg: 24
+    xl: 32
+    2xl: 40
+    3xl: 48
+    4xl: 64
+    5xl: 80
+    6xl: 96
+
+  elevation:
+    strategy: "flat"
+    note: "No box shadows. Depth comes from border + surface background change only."
+
+  motion:
+    personality: "none"
+    note: "No non-user-triggered motion. No fade/slide on load, no hover card lifts."
+
+  # ── HERO STAGE (EdgeOS is product UI, not a landing page → absent) ────
+  hero_stage:
+    preset: null
+    background:
+      medium: "absent"
+      motion: "static"
+      intensity: "subtle"
+    hero:
+      subject: "none"
+    relation:
+      type: "flat"
+      bleed: 0
+    disclaimer: "EdgeOS is a desktop-first trading workstation; there is no marketing hero stage. Background is flat graphite."
+
+  # ── ICONOGRAPHY ── minimal, used as punctuation only ──────────────
+  iconography:
+    observed_style:
+      description: "EdgeOS uses almost no icons — status is conveyed by color + text label. Where a mark is needed (nav, badges) a small geometric glyph suffices."
+      stroke_weight: "regular"
+      corner_treatment: "soft"
+      fill_style: "outline"
+      form_language: "geometric"
+      visual_density: "minimal"
+    fallback_kit:
+      name: "Phosphor"
+      weight: "regular"
+      cdn: "https://unpkg.com/@phosphor-icons/web@2.1.2/src/regular/style.css"
+      icon_class_prefix: "ph ph-"
+      match_score: "medium"
+      match_reasoning: "Phosphor regular is a clean geometric outline kit used sparingly as punctuation, matching EdgeOS's restrained icon philosophy."
+    disclaimer: "Icons are a minimal best-match fallback; EdgeOS conveys state primarily through color + text, not glyphs."
+
+  # ── BRAND VOICE ────────────────────────────────────────────────
+  voice:
+    attributes:
+      register: "professional trading workstation"
+      formality: "formal"
+      sentence_shape: "short, declarative"
+      tone: ["precise", "data-driven", "restrained"]
+    principles:
+      - "Name things by what they are, not how the system is built."
+      - "No lorem ipsum; every label describes real data or action."
+      - "Errors explain what happened and how to fix it, never apologize or stay vague."
+      - "Empty states are invitations to act, not mood."
+
+  # ── COMPONENTS (source: derived from brief §4-§9 mockups) ──────
+  components:
+    shell:
+      source: "derived"
+      description: "Fixed top brand bar + left persistent navigation (Overview, Command Centre, Strategy Library, Live Monitor, Research Lab, Portfolio Lab, Prop Firm Simulator, Account Manager, Data & Reports, Settings). Command Centre is the default landing page."
+    kpi_tile:
+      source: "derived"
+      description: "Surface1 panel with muted small label + large value + optional muted secondary line. Used for live net P&L, active deployments, drawdown, data health."
+    equity_curve:
+      source: "derived"
+      description: "Sparkline/full chart with cumulative net P&L, teal stroke, subtle fill above/below zero, drawdown band beneath."
+    data_table:
+      source: "derived"
+      description: "Dense striped table, left-aligned text, right-aligned numeric columns, subtle row borders, numeric values colored green/red by sign."
+    status_pill:
+      source: "derived"
+      description: "Pill badge with colored dot + text: Active (teal), Paper (blue), Stopped/Paused (amber), Testing (blue), Data Current (green), Review (amber), Import failed (red)."
+
+  app_screen:
+    archetype: "dashboard"
+    frame: "desktop"
+    content_seed: "EdgeOS Command Centre — live strategy monitor, equity curve, deployment health table, alerts panel"
+    required_tokens_checklist:
+      - "background, surface1, surface2, surface3, border, border_visible"
+      - "text1, text2, text3, text4"
+      - "accent, accent_subtle, success, warning, error, risk, info"
+      - "all typography scale tokens"
+      - "all spacing tokens used in components"

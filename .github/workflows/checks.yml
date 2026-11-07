@@ -26,6 +26,8 @@ jobs:
           node --check tests/ui-consistency-check.js
       - name: Exercise isolated publisher gates
         run: node tests/publish-check.mjs
+      - name: Verify cloud record coverage
+        run: node tests/cloud-coverage-check.mjs
       - name: Parse Python sources without execution
         run: |
           python3 - <<'PY'

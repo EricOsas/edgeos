@@ -37,10 +37,10 @@ Market data has one active broker/source per platform/instrument interval. New u
 
 Currency conversion requires FX source/time; R requires a recorded risk basis; percentage requires an explicit denominator. Reject incompatible aggregation. Names, net account position and account P&L do not establish strategy ownership, identity or market regime.
 
-Never publish private account data, raw statements, proprietary strategy source or credentials. Some local research prompts contain credential material: index metadata only; sanitize before any approved export. User authentication happens directly in their browser, never through passwords/tokens pasted into chat.
+Store site code, runtime assets, specs, reports, references and verification evidence in private GitHub. [Cloud coverage](docs/research/CLOUD-COVERAGE.json) records the existing local archive and byte checksums. Keep private archives outside the public runtime package. Never publish private account data, raw statements, proprietary strategy source or credentials. Some local research prompts contain credential material: sanitize before any approved export. User authentication happens directly in their browser, never through passwords/tokens pasted into chat.
 
 ## Release rules
 
-Only production URL: `https://keen-mango-7h4k.here.now/`. Never create another site or use deployment for testing. No production deployment during consolidation/research.
+Only production URL: `https://keen-mango-7h4k.here.now/`. Never create another site or use deployment for testing. Latest 2026-11-07 authorization supersedes the consolidation/research deployment restriction for reviewed TASK-02 (`8c7bf02`) and UI-01/UI-02 (`c73796e`) fixes only, after publisher/cloud safeguards pass. New Library, bridge, upload, engine and queued theme work remain separate review tasks.
 
 Follow [DEPLOYMENT](docs/DEPLOYMENT.md). Commit/push normally, pass checks, release only reviewed assets to the existing slug with a verified base version, then verify exact live URL/version and record evidence. Missing/invalid credentials or upload failures must fail closed. Never expose secrets or request an email code before a release is concretely ready. Roll back with `git revert`; never force-push.

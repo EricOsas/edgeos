@@ -49,3 +49,13 @@ User accepted desktop hover/pin/unpin, mobile browser Desktop-site mouse hover a
 Original concerns included absent PC motion, reduced-motion override investigation, pinned compact-logo selectors, chart redraw timing, mobile touch dismissal causing early EOS/control changes and delayed collapse. These are preserved in [TASK-02 history](requirements/TASK-02-HISTORY.md) and indexed local evidence/report paths. Do not erase earlier failed attempts or mark accepted sub-behaviors as proof of the remaining physical-device result.
 
 Task 2 also added design-source priority, learned personal design-guide guidance, verified real design MCP references, restored browser capability and established single-site publication knowledge. These preparatory additions did not authorize chart/sidebar redesign, a framework migration or the deferred UI backlog.
+
+## 2026-11-07 — authorized cloud coverage and reviewed-fix release
+
+Latest user authorization permits reviewed TASK-02/UI-01/UI-02 publication only to `keen-mango-7h4k`, superseding the earlier consolidation/research restriction for this batch. Release rules, roadmap and decisions now agree; queued theme, Library, bridge, upload and engine work remain separate review tasks.
+
+Added the 19 existing chart PNGs to Git without regeneration. Archived 120 local site records (6,943,180 bytes): 119 verbatim and one credential-redacted file. Archive includes previous reports/browser evidence, design model, user directives and seven RoboQuant references. Cloud checksum/tracking check now runs in CI; original local files remain unchanged.
+
+Publisher enforces exact core/chart assets, rejects unsafe paths/symbolic links, verifies current base and unchanged-file hashes, refuses access changes/credential redirects, validates unique complete upload targets and requires exact owner version/manifest readback. Red fixture reproduced accidental publication of an unexpected file; all 28 safety cases now pass. Production release and live evidence are recorded after actual execution; fixes stay Awaiting User Verification.
+
+Packaging check found Git had normalized the existing dataset's CRLF and the JavaScript cache token still named the old build. Dataset attributes now preserve original production bytes; no values/content changed. Updated only the JS cache reference to `12d53bfa47a9`. Cloud check now rejects stale CSS/JS hash tokens; its pre-fix run failed on the old JS token.

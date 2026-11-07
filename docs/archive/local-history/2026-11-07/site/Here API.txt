@@ -1,0 +1,7 @@
+Here.now API reference: https://here.now/docs
+API base: https://here.now
+
+Redacted archive of the local Here API.txt source. Original contains credential material. Credentials are omitted and remain in private local/secret storage; do not embed them in Git, browser code or public site assets.
+
+Existing site: https://keen-mango-7h4k.here.now/
+Preserve its slug, access settings and current-version protection when publishing.

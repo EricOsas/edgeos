@@ -13,7 +13,7 @@ Baseline audit: 2026-11-06. Availability, connectivity and implemented product i
 | UI Skills MCP | Tools exposed; previously called during TASK-02 | `mcp__ui_skills__list_skills`, `mcp__ui_skills__get_skill`; actual skill names come from catalog, never guesses. | Design guidance |
 | Inspo MCP | Tools exposed/configured; not invoked during TASK-02 | Upstream/discovery references were checked, rather than a design-research tool call. Existing EdgeOS tokens remain primary. | DISC-01 |
 | MCP Marketplace | Available discovery | Prior UI Skills/Inspo/Shadcn discovery recorded in Task 2 report. Install only for an unmet concrete capability. | Tool discovery |
-| here.now | Existing static site/manual Node publisher | Only `keen-mango-7h4k`; baseline version `01M6REW6B7WSZ9CKZV7RC7QTRJ`. No Phase 0 deployment. | DEP-01 |
+| here.now | Existing static site/manual Node publisher | Only `keen-mango-7h4k`; rollback baseline `01M6REW6B7WSZ9CKZV7RC7QTRJ`. Reviewed TASK-02/UI-01/UI-02 publication now authorized after 24-asset, base-version and owner readback gates. | DEP-01 |
 | Here.now Drive | Read-only API context/usage inspected, 2026-11-07 | Private cloud storage documented; one existing Drive, 0 bytes used, 10 GiB live ceiling. No Drive write or site upload integration. | DATA-02/INF-01 |
 | GitHub data bridge | Specification only | Free LFS: 10 GiB storage/download quota; Release assets under 2 GiB, 1,000/release, no stated total release-size/bandwidth limit. Private assets/Git manifests through authenticated bridge; no bridge/Release/upload created. | INF-01/DATA-02 |
 | MT5/NT8 | Research/export aggregates present | No implemented live execution import/attribution pipeline; platform-native exports required. | INT-01 |

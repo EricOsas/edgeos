@@ -1,0 +1,261 @@
+Portfolio Research — completed work report
+Repository: EricOsas/Portfolio-Research
+Branch: main
+Latest commit: 7bdf613 — NQ M1 audit and rebuild toolkit.
+1. Data processing and raw performance
+- Parsed all 9 NT8 exports, totalling 9,192 trades.
+- Parsed 10 of 11 MT5 exports, totalling 11,918 trades.
+- MT5 Gold X9 remains missing.
+- Generated trade ledgers, equity curves, drawdown reports, portfolio combinations and performance charts.
+- Identified raw-performance shortlists for both platforms.
+Platform / portfolio	Net PnL	Max drawdown	Daily PF	Daily Sharpe
+NT8 — all 9	$1,743,721	$52,302	1.76	2.94
+NT8 — core 4	$1,133,746	$37,855	1.69	2.71
+MT5 — all 10	$1,676,303	$76,232	1.64	2.49
+MT5 — core 4	$1,266,356	$70,256	1.65	2.31
+
+These are original-export sizing results, not risk-equalised comparisons.
+2. Normalised live-account research
+- Built fixed-sizing performance reports for every strategy.
+- Screened all 255 NT8 and 385 MT5 one-to-four-strategy combinations.
+- Added training/validation splits, correlations and block-bootstrap drawdown analysis.
+- NT8 uses one contract equivalent per strategy.
+- MT5 uses a fixed $100 risk proxy per trade.
+Best live-book candidates:
+- NT8: Opening-Shock Continuation + Overnight Bias ORB + Sigma ORB + Vault Break.
+- MT5: Flash ORB + Gold ORB (RBE) + Opening-Shock Continuation + Overnight Bias ORB.
+The MT5 live book produced 82.10R validation return, 3.104 validation Sharpe, and 1.26% simulated probability of a 10R drawdown.
+
+The NT8 live book produced 76.68R validation return, 2.449 validation Sharpe, and 5.60% simulated probability of a 10R drawdown.
+
+These drawdown probabilities are not literal account-ruin probabilities.
+3. Gold RBE refresh
+- Added the refreshed NT8 and MT5 RBE exports.
+- Reconciled the MT5 cashflows.
+- Documented the MT5 position-pairing uncertainty.
+Metric	NT8 RBE	MT5 RBE
+Trades	1,216	1,164
+Expectancy	0.316R	0.239R
+Net PnL at model sizing	$309,588	$27,820
+Max drawdown	$35,135	$2,061
+Daily PF	1.419	1.554
+Daily Sharpe	1.383	1.825
+
+Important: NT8 RBE is GC DEC26, not NQ. One GC contract is not equivalent in risk to one NQ contract.
+4. Prop-firm simulations
+- Built FTMO $10k 2-Step and Tradeify $50k Growth models.
+- Ran 5,000 Monte Carlo paths per combination.
+- Used five-day weekly blocks and a 252-trading-day horizon.
+- Screened one-to-four-strategy portfolios across firm-specific risk ladders.
+- Selected primary books using training data only.
+- Added funded-account, payout and near-drawdown recovery analysis.
+FTMO $10k 2-Step
+
+Selected book: Flash ORB + Gold RBE + Open Drive + Tokyo Coil.
+- Total requested risk: $50.
+- Probability of passing both phases: 95.1%.
+- Probability of reaching first reward: 92.9%.
+- Evaluation breach estimate: 0.9%.
+- Funded breach estimate: 0.5%.
+- Expected first reward: $165.
+- Median time to first reward: 127 trading days.
+Tradeify $50k Growth
+
+Four-strategy challenge leader:
+- Flash ORB + Gold RBE + Sigma ORB + Vault Break.
+- $100 requested risk became $457.35 effective risk after minimum-micro sizing.
+- Evaluation pass estimate: 71.1%.
+- First-payout probability: 51.9%.
+- Conditional funded breach estimate: 39.8%.
+- Approximate 90-day survival: 66.4%.
+Lower-risk two-strategy alternative:
+- Flash ORB + Overnight Bias ORB.
+- Effective risk: $237.23.
+- Evaluation pass estimate: 84.3%.
+- First-payout probability: 61.6%.
+- Conditional funded breach estimate: 21.3%.
+- Approximate 90-day survival: 89.3%.
+The two-strategy alternative is slower but has materially better modeled survival.
+5. Strategy suitability and recovery research
+- Classified strategies for live, challenge, funded and recovery roles.
+- Identified portfolio complements and weak standalone strategies.
+- Added Tradeify weekly-activity and microscalping checks.
+- Corrected Tradeify consistency calculations to use gross daily PnL before commissions.
+- Added selected-book risk ladders and recovery scenarios.
+Recovery conclusion: no tested active book achieves both at least 50% recovery probability and no more than 5% breach probability at the strict starting cushions.
+- Tradeify's best active recovery pair: Open Drive + VWAP Pullback.
+- FTMO's best active recovery pair: Gold RBE + Tokyo Coil.
+Neither is low-risk recovery at the tested account cushions.
+6. NQ minute-data audit and rebuild toolkit
+- Audited the supplied archive: 16,622 daily files, across 68 quarterly contracts.
+- Decoded all 1,967 Last files in the 2021+ subset.
+- Built a continuous, non-back-adjusted Last series.
+- Produced 2,054,636 one-minute bars.
+- Covered 24 contracts and 23 roll transitions.
+- Found zero duplicate or non-monotonic timestamps.
+- Verified the rebuild against the existing decompressed dataset.
+Committed to GitHub:
+- NQ M1 rebuild instructions
+- Machine-readable audit JSON
+- NCD decoder
+- Dataset builder
+- NQ data audit report
+- Website strategy-builder handoff
+The 27 MB continuous bar file, original archive and per-file quality CSV were not committed. The scripts rebuild them from the original archive.
+7. Outstanding work and limitations
+- No independent strategy replay from NQ minute bars has been completed.
+- Bid and Ask streams have not been decoded or aligned.
+- NinjaTrader timezone, session template and roll schedule still need confirmation.
+- The NQ dataset cannot validate the GC RBE export.
+- MT5 USTEC CFD results are not directly equivalent to NQ futures.
+- Prop-firm probabilities remain model estimates, not guarantees.
+- Intraday floating losses, exact execution, slippage and some firm-rule timing are approximated.
+- No strategy rules, stops, exits or parameters were redesigned or optimised.
+Overall result
+The repository now contains a complete raw-export research pack, normalised live-account analysis, prop-firm Monte Carlo simulations, strategy suitability recommendations, recovery analysis, and an NQ M1 audit/rebuild toolkit.
+
+The strongest current live-account candidate is the normalised MT5 book. The strongest FTMO challenge candidate is the four-strategy MT5 book. The safer Tradeify candidate is the Flash ORB + Overnight Bias ORB pair.
+
+The next major research milestone is independent NQ minute-bar trade replication. Until that is completed, the existing strategy results remain export-based rather than independently replay-validated.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+I reorganized the repo, please ensure everything is well fitted, I see a chore that skips some directories.
+
+Your explanations are still quite confusing, you said you 'Classified strategies for live, challenge, funded and recovery roles.', state them plainly, what is the risk of run if I trade those two prop accounts, what is the chance of payout, how much drawdown & profit should I expect to make per month, how many challenges/funded accounts should I expect to have to go through before I can get a payout at any one time,
+
+
+
+
+
+
+
+
+
+
+
+
+Worked for 20m 32s
+
+
+
+
+
+
+Analysis errored
+
+
+
+I found a real repository problem.
+
+The latest report-refresh commit, 733d96c, is marked [skip ci]. Its diff shows report files being emptied and the MT5 source manifest changing previously parsed exports to missing_file. The preceding reorganisation moved the trade exports into Trades/MT5 Trades/ and Trades/NT8 Trades/.
+
+That means the current refresh process is not reliably following the new directory layout. I’m checking the scripts and workflow before changing anything. The previous performance figures should not be treated as a fresh run from the reorganised repository.
+
+I found the exact break:
+- The trade files now live under Trades/NT8 Trades/ and Trades/MT5 Trades/.
+- The raw-report builder still reads the old root-level folders.
+- The MT5 schema inspector also reads the old folder.
+- GitHub Actions only watches the old folder names.
+- The result: new trade files can be ignored, and a refresh can overwrite valid reports with empty or missing_file reports.
+The [skip ci] suffix itself only prevents the report bot from triggering itself again. It is not the cause of the missing data.
+
+The fixes are now on main:
+- Both report scripts point to the reorganised Trades/ folders.
+- The raw build checks for all 9 NT8 and 10 available MT5 exports before writing reports.
+- It refuses to publish a partial run.
+- GitHub Actions now watches Trades/**, so future nested export folders are covered.
+- The prop reports now calculate monthly PnL, monthly drawdown and expected account attempts before payout.
+The rebuild has started. I’m checking its output before giving you new monthly figures.## Strategy combinations, plainly
+
+FTMO $10k CFD
+- Live: Flash ORB + Gold ORB (RBE) + Opening-Shock Continuation + Overnight Bias ORB.
+- Challenge and funded: Flash ORB + Gold ORB (RBE) + Open Drive + Tokyo Coil.
+- Recovery: no tested active book is safe enough near the loss limit.
+Tradeify $50k futures
+- Live: Opening-Shock Continuation + Overnight Bias ORB + Sigma ORB + Vault Break.
+- Challenge: Flash ORB + Gold ORB (RBE) + Sigma ORB + Vault Break.
+- Funded: Flash ORB + Gold ORB (RBE) + Opening-Shock Continuation + Sigma ORB.
+- Lower-risk challenge/funded alternative: Flash ORB + Overnight Bias ORB.
+- Recovery: no tested active book meets the recovery safety threshold.
+Account risk and payout
+These are the existing 5,000-path, 252-trading-day model estimates. “Breach” means violating the firm's modeled loss limits; it is the closest available measure of account ruin.
+Measure	FTMO selected book	Tradeify selected books
+Evaluation pass	95.1%	71.1%
+Evaluation hard breach	0.9%	28.9%
+Funded hard breach, conditional on funding	0.5%	37.9%
+First-payout chance	92.9%	52.7%*
+Funded 90-day survival	Not reported	68.1%
+
+*Tradeify figure assumes the selected challenge book is used to pass, then the selected funded book is used after funding. Continuing the challenge book unchanged gives 51.9%.
+
+Tradeify's minimum contract size matters. The $100 requested risk becomes $457.35 effective risk for the challenge book and $472.83 for the funded book. The two-sleeve alternative needs $237.23 effective risk.
+
+The approximate combined hard-breach risk is 1.4% for FTMO, 55.9% for the selected Tradeify route, and 33.1% for the Tradeify two-sleeve alternative. These are model estimates, not guarantees. The FTMO model lacks floating-equity losses; Tradeify's intraday DLL handling is approximate.
+Accounts to expect before a first payout
+Assuming each new account repeats the same probabilities:
+- FTMO: about 1.08 challenge accounts and 1.02 funded accounts per first payout. Usually one of each.
+- Tradeify selected route: about 1.90 challenge accounts and 1.35 funded accounts per first payout.
+- Tradeify two-sleeve alternative: about 1.62 challenge accounts and 1.37 funded accounts per first payout.
+These are averages, not a promise that the next account will pass. They exclude challenge fees and resets.
+Monthly profit and drawdown
+Fresh results from 5,000 validation bootstrap paths. Each month represents 21 trading sessions.
+Account book	Effective risk/trade	Mean monthly PnL	Median monthly PnL	Weak-month P10	Median monthly DD	P90 monthly DD
+FTMO four-sleeve	$50	$281	$259	-$153	$162	$361
+Tradeify challenge book	$457	$1,646	$1,432	-$996	$1,156	$2,275
+Tradeify funded book	$473	$1,574	$1,350	-$937	$1,090	$2,153
+Tradeify lower-risk pair	$237	$614	$592	-$571	$591	$1,155
+
+P10 is a weak-month result: 10% of simulated months were worse. P90 monthly DD means 90% of simulated months had a smaller peak-to-trough drawdown.
+
+The 95th-percentile full-year strategy drawdowns were:
+- FTMO: $1,008
+- Tradeify challenge book: $6,189
+- Tradeify funded book: $5,912
+- Tradeify lower-risk pair: $3,237
+Important: these are strategy PnL estimates before account failures, daily-loss clipping, payout rules, payout splits and withdrawals. They are not guaranteed monthly withdrawals.
+Expected payout cash
+- FTMO: expected first reward $165 across all paths; median successful reward $128. The model counts only the first reward.
+- Tradeify funded book: expected first payout $706; expected total payout cash $4,272 over 252 trading days, averaging about $356 per month across all simulated challenge starts.
+- Tradeify lower-risk pair: expected first payout $831; expected total payout cash $2,009 over 252 days, averaging about $167 per month across all simulated starts.
+Tradeify's selected challenge and funded books differ. The combined payout probability uses a product of their separately simulated rates; it does not replay a strategy switch inside one account. The payout cash totals above are same-book scenarios.
+
+Practical comparison: the four-sleeve Tradeify route has much higher modeled monthly PnL, but its P90 monthly drawdown is about twice that of the lower-risk pair. The pair is slower and earns less, but has materially better funded survival.
+Repository check
+Rebuild passed
+- GitHub Actions run #86 completed successfully.
+- The reorganised source folders are now read correctly.
+- All 9/9 NT8 exports parsed.
+- All 10/10 available MT5 exports parsed.
+- Gold X9 remains missing.
+- NT8, MT5, normalized-live, prop-firm and report outputs were refreshed.
+- The updated strategy report now contains plain strategy assignments, account risk, payout chances, account-repeat estimates, and monthly profit/drawdown figures.
+The directory issue is fixed:
+- The workflow watches Trades/** and analysis/**.
+- The builder checks required files before rebuilding.
+- Missing or unparseable exports now stop the build instead of producing empty reports.
+- The chore commit stages generated report directories. It does not stage Trades/, Source Codes/ or data/NQ-M1/ because those are source inputs/reference data, not generated outputs.
+- [skip ci] prevents the report commit from triggering itself again. It does not skip source directories.
+Latest relevant commits:
+- Generated report refresh: 121f478
+- Latest report clarification: 371b439
+Updated files:
+- Full strategy and account report
+- FTMO detailed results
+- Tradeify detailed results
+- Updated GitHub Actions workflow
+One final limitation: the two prop accounts have been modelled separately. Their combined risk when traded simultaneously has not been simulated. Do not treat their breach probabilities as independent; the strategy exposures can be correlated.

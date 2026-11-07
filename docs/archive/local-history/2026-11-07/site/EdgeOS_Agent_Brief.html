@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EdgeOS — Product & Build Brief</title>
+<style>
+:root{--bg:#0b1016;--panel:#111923;--panel2:#151f2b;--line:#263444;--text:#e7edf4;--muted:#9aaabd;--teal:#50c6b1;--green:#71c99b;--red:#e47b83;--amber:#e5bd70;--blue:#7fa9df;--white:#fff;--max:1120px}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.62 Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}a{color:var(--teal);text-decoration:none}a:hover{text-decoration:underline}.wrap{max-width:var(--max);margin:auto;padding:34px 28px 80px}.hero{padding:42px 0 30px;border-bottom:1px solid var(--line)}.eyebrow{color:var(--teal);font-size:12px;letter-spacing:.16em;text-transform:uppercase;font-weight:700}.hero h1{font-size:clamp(34px,5vw,58px);line-height:1.04;letter-spacing:-.04em;margin:12px 0}.hero p{max-width:800px;color:var(--muted);font-size:18px}.meta{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}.pill{border:1px solid var(--line);border-radius:999px;padding:5px 11px;color:var(--muted);font-size:12px}.layout{display:grid;grid-template-columns:240px minmax(0,1fr);gap:38px;margin-top:30px}.toc{position:sticky;top:18px;align-self:start;max-height:calc(100vh - 36px);overflow:auto;padding:16px 14px;background:var(--panel);border:1px solid var(--line);border-radius:12px}.toc strong{display:block;color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.12em;margin:0 0 10px}.toc a{display:block;color:#b8c5d4;font-size:12px;padding:5px 3px;border-radius:5px}.toc a:hover{background:var(--panel2);text-decoration:none;color:var(--teal)}main{min-width:0}section{padding:0 0 28px;margin:0 0 28px;border-bottom:1px solid var(--line)}h2{font-size:25px;letter-spacing:-.025em;margin:0 0 14px}h3{font-size:17px;margin:22px 0 8px;color:#dce7f1}h4{font-size:14px;margin:16px 0 7px;color:#cbd8e5}p{margin:8px 0 12px}ul,ol{padding-left:22px;margin:8px 0 14px}li{margin:4px 0}strong{color:#f2f6fa}.note{border-left:3px solid var(--teal);background:#101d24;padding:13px 16px;margin:15px 0;border-radius:0 8px 8px 0}.warn{border-left-color:var(--amber);background:#211d15}.danger{border-left-color:var(--red);background:#24171b}.muted{color:var(--muted)}.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.card{background:var(--panel);border:1px solid var(--line);border-radius:11px;padding:15px}.card h3{margin:0 0 8px}.small{font-size:13px;color:var(--muted)}.mockup{margin:18px 0 24px;background:#080d12;border:1px solid #2a3948;border-radius:14px;padding:10px;box-shadow:0 18px 48px #0007}.mockup svg{display:block;width:100%;height:auto;border-radius:8px}.caption{font-size:12px;color:var(--muted);margin:8px 2px 0}.tag{display:inline-block;border:1px solid var(--line);padding:2px 7px;border-radius:5px;font-size:11px;color:var(--muted);margin:2px 4px 2px 0}.tablewrap{overflow-x:auto}table{border-collapse:collapse;width:100%;margin:12px 0;font-size:13px}th,td{border:1px solid var(--line);padding:9px 10px;text-align:left;vertical-align:top}th{background:var(--panel2);color:#d9e5f0}td{color:#c1cedb}code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;background:#17212d;padding:2px 5px;border-radius:4px;color:#b7d7d0}.phase{display:grid;grid-template-columns:120px 1fr;gap:15px;padding:13px 0;border-top:1px solid var(--line)}.phase b{color:var(--teal)}.footer{color:var(--muted);font-size:12px;padding-top:20px}
+@media(max-width:850px){.layout{grid-template-columns:1fr}.toc{position:relative;top:auto;max-height:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px}.toc strong{grid-column:1/-1}.grid2{grid-template-columns:1fr}.phase{grid-template-columns:1fr;gap:2px}}
+@media print{body{background:#fff;color:#111}.wrap{max-width:none;padding:0}.toc{display:none}.layout{display:block}.hero p,.muted,.small,.caption,.footer{color:#444}.card,.mockup{break-inside:avoid}.mockup{background:#080d12;print-color-adjust:exact;-webkit-print-color-adjust:exact}section{break-inside:avoid-page}a{color:#087f72}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="hero">
+  <div class="eyebrow">Agent-ready product specification · self-contained document</div>
+  <h1>EdgeOS</h1>
+  <p><strong>Personal Trading Research & Operating System.</strong> A private, data-driven command centre for strategy research, daily live-performance monitoring, portfolio risk, prop-firm simulation and account oversight.</p>
+  <div class="meta"><span class="pill">Desktop-first</span><span class="pill">Read-only trading integrations initially</span><span class="pill">Daily actual-results updates</span><span class="pill">Private deployment required</span><span class="pill">Build in phases</span></div>
+</header>
+<div class="layout">
+<nav class="toc" aria-label="Table of contents">
+<strong>Contents</strong>
+<a href="#vision">1. Product vision</a><a href="#live-engine">2. Live monitoring engine</a><a href="#app-structure">3. Application structure</a><a href="#command-centre">4. Command Centre</a><a href="#library">5. Strategy Library</a><a href="#research">6. Research Lab</a><a href="#portfolio">7. Portfolio Lab</a><a href="#prop">8. Prop Firm Simulator</a><a href="#accounts">9. Account Manager</a><a href="#data">10. Data & reports</a><a href="#existing">11. Existing research & configs</a><a href="#design">12. Visual design references</a><a href="#architecture">13. Technical architecture</a><a href="#privacy">14. Privacy & deployment</a><a href="#phases">15. Development phases</a><a href="#acceptance">16. Acceptance criteria</a><a href="#agent">17. Agent instructions</a>
+</nav>
+<main>
+<section id="vision">
+<h2>1. Product vision</h2>
+<p>Build <strong>EdgeOS</strong>, a private, desktop-first trading research and operating platform. This should become the central place to manage, monitor and understand my trading strategies, portfolios, live accounts and prop-firm progress.</p>
+<p>I do not want a generic trading journal, a signals website or a marketing website. I want a practical tool I can open every day to answer:</p>
+<ul><li>Which strategies are currently active?</li><li>How are those strategies performing in actual live trading?</li><li>Are live results behaving as expected compared with backtests?</li><li>Which strategies are performing well, deteriorating or becoming unreliable?</li><li>Which strategies are assigned to each account?</li><li>How much risk is each strategy and portfolio carrying?</li><li>How close are prop-firm accounts to targets or drawdown limits?</li><li>What should I investigate before allocating more capital?</li></ul>
+<div class="note"><strong>Core principle:</strong> research, backtesting, live execution results, paper trading and simulations must remain separate, identifiable data categories. Do not invent results or fill missing data with estimates without clearly labelling them.</div>
+</section>
+
+<section id="live-engine">
+<h2>2. Live Strategy Monitoring Engine — central requirement</h2>
+<p>Build a system that tracks each strategy actually running in my trading accounts and updates its results every day. Investigate the simplest reliable technical implementation. This is a central feature, not a decorative dashboard.</p>
+<h3>2.1 What each strategy page should show</h3>
+<ul><li>Strategy name, platform, instrument, version and parameter configuration.</li><li>Account or accounts where it is running.</li><li>Deployment status: Active, Paused, Stopped, Paper or Testing.</li><li>Date/time of last successful data update.</li><li>Live net P&amp;L, live equity curve, daily and monthly performance.</li><li>Current drawdown and maximum observed drawdown.</li><li>Trade count, win rate, profit factor, average win/loss and expectancy per trade.</li><li>Average R-multiple where risk data supports calculation.</li><li>Commission, swap and other costs; slippage where execution data permits.</li><li>Recent trades and rolling 20-, 60- and 90-day performance.</li><li>Comparison against backtest and out-of-sample expectations.</li></ul>
+<h3>2.2 Daily update pipeline</h3>
+<ol><li>Collect new execution records, trade history and account statements.</li><li>Preserve original imported files unchanged.</li><li>Identify platform, account, instrument and strategy.</li><li>Normalize timestamps, symbols, quantities, commissions and other costs.</li><li>Match trades to the correct strategy deployment.</li><li>Detect duplicate records and reconcile account totals.</li><li>Calculate updated performance metrics.</li><li>Update strategy and account equity curves.</li><li>Save an immutable daily performance snapshot.</li><li>Run risk and performance checks.</li><li>Display warnings and data problems on the dashboard.</li></ol>
+<p>Allow manual refresh. Show the last successful import and whether the data is complete.</p>
+<h3>2.3 Data sources to investigate</h3>
+<div class="grid2">
+<div class="card"><h3>NinjaTrader 8</h3><ul><li>Trade performance exports.</li><li>Execution and trade-history exports.</li><li>Strategy-specific performance records.</li><li>Potential local integration/export automation, if practical.</li></ul></div>
+<div class="card"><h3>MetaTrader 5</h3><ul><li>HTML account statements.</li><li>CSV exports and trade history.</li><li>Strategy identifiers such as magic numbers and comments.</li><li>Potential local integration, if practical.</li></ul></div>
+</div>
+<p>Also investigate prop-firm and broker statements, manually uploaded executions, and broker/platform APIs only where genuinely available and reliable. Do not assume every provider has a usable API.</p>
+<h3>2.4 Local Windows Data Bridge</h3>
+<p>Investigate a small local <strong>EdgeOS Data Bridge</strong> that can run on my Windows computer. Potential responsibilities:</p>
+<ul><li>Read exported NinjaTrader and MetaTrader files.</li><li>Watch designated folders for new files.</li><li>Run scheduled imports.</li><li>Validate and transmit data securely to EdgeOS if hosting supports it.</li><li>Report import failures and retain local originals.</li></ul>
+<p>A simple first version can use scheduled folder imports. More sophisticated integrations can follow. Keep this separate from my existing file-sync system. Do not modify that system or assume it can perform this role.</p>
+<h3>2.5 Reliable strategy attribution</h3>
+<p>A trade must not be assigned to a strategy merely because its instrument or trading time looks similar. Use reliable identifiers wherever possible: NinjaTrader strategy name/execution metadata; MT5 magic number/comment; account identifier; platform-specific mapping; or explicit manual assignment.</p>
+<div class="note warn"><strong>Uncertain attribution:</strong> mark the trade <strong>Unallocated / Needs Review</strong>. Never guess.</div>
+<h3>2.6 Strategy deployment model</h3>
+<p>One strategy can run on multiple accounts, with different sizes/configurations, in challenge and funded accounts, or in live and paper environments. Represent each deployment separately.</p>
+<div class="card"><strong>Example deployment</strong><p class="small">Strategy: Sigma ORB · Platform: NinjaTrader 8 · Version: Sigma v1 · Account: Tradeify 25k Growth · Deployment: Active · Data status: Current</p><p>Show combined strategy performance on the strategy page, while preserving each account's independent results.</p></div>
+<h3>2.7 Separate actual and research results</h3>
+<p>Never combine these into one unexplained figure: historical backtest, in-sample, walk-forward, out-of-sample, paper trading, actual live trading and Monte Carlo simulation. Display separately and allow side-by-side comparison. Highlight live-versus-backtest divergence.</p>
+<h3>2.8 Daily alerts and warnings</h3>
+<ul><li>Daily loss-limit warnings and maximum drawdown approaching.</li><li>Unexpected losing streaks or performance degradation.</li><li>Materially increasing slippage.</li><li>Profit factor or expectancy deteriorating.</li><li>Live results deviating from historical expectations.</li><li>Missing/stale data, failed imports or unallocated trades.</li><li>Account reconciliation differences.</li></ul>
+<p>Do not confuse missing data with zero trading activity. Display last successful update and data completeness clearly.</p>
+<h3>2.9 Scope of “live” in release one</h3>
+<p>Start with <strong>daily actual-performance updates</strong>, not tick-by-tick streaming. Real-time monitoring can be a later upgrade if platforms and providers support reliable feeds. Initial system is read-only: it must not place, modify or close trades.</p>
+</section>
+
+<section id="app-structure">
+<h2>3. Main application structure</h2>
+<p>Build a proper application with persistent navigation:</p>
+<div class="grid2"><div class="card">1. Command Centre</div><div class="card">2. Strategy Library</div><div class="card">3. Live Monitor</div><div class="card">4. Research Lab</div><div class="card">5. Portfolio Lab</div><div class="card">6. Prop Firm Simulator</div><div class="card">7. Account Manager</div><div class="card">8. Data &amp; Reports</div><div class="card">9. Settings</div></div>
+<p>The Command Centre is the default landing page.</p>
+</section>
+
+<section id="command-centre">
+<h2>4. Command Centre</h2>
+<p>Default daily operating view. Show active strategies, current live account performance, today's realized P&amp;L where available, overall live equity curve, account drawdown status, strategy performance ranking, recent alerts, latest import status, upcoming prop-firm milestones and strategies requiring attention.</p>
+<p>Prioritize information that supports action. Avoid decorative statistics.</p>
+<div class="mockup">
+<svg viewBox="0 0 1100 590" role="img" aria-label="Illustrative EdgeOS command centre dashboard mockup">
+<rect width="1100" height="590" rx="10" fill="#0b1118"/><rect width="1100" height="48" fill="#111b26"/><text x="24" y="30" fill="#e9f0f7" font-size="18" font-weight="700">EDGEOS</text><text x="130" y="30" fill="#8295a9" font-size="11">COMMAND CENTRE</text><text x="920" y="29" fill="#8295a9" font-size="11">DATA UPDATED 16:05 UTC</text>
+<rect x="18" y="64" width="160" height="510" rx="8" fill="#111a24"/><text x="35" y="95" fill="#50c6b1" font-size="12" font-weight="700">OVERVIEW</text><text x="35" y="129" fill="#dce6ef" font-size="12">Command Centre</text><text x="35" y="163" fill="#8fa2b5" font-size="12">Strategy Library</text><text x="35" y="197" fill="#8fa2b5" font-size="12">Live Monitor</text><text x="35" y="231" fill="#8fa2b5" font-size="12">Research Lab</text><text x="35" y="265" fill="#8fa2b5" font-size="12">Portfolio Lab</text><text x="35" y="299" fill="#8fa2b5" font-size="12">Prop Firm Simulator</text><text x="35" y="333" fill="#8fa2b5" font-size="12">Account Manager</text><text x="35" y="367" fill="#8fa2b5" font-size="12">Data &amp; Reports</text>
+<g><rect x="195" y="64" width="207" height="92" rx="8" fill="#121e29" stroke="#263747"/><text x="211" y="88" fill="#8fa2b5" font-size="11">LIVE NET P&amp;L</text><text x="211" y="127" fill="#71c99b" font-size="28" font-weight="700">+$2,840</text><text x="330" y="127" fill="#8fa2b5" font-size="10">ILLUSTRATIVE</text></g>
+<g><rect x="416" y="64" width="207" height="92" rx="8" fill="#121e29" stroke="#263747"/><text x="432" y="88" fill="#8fa2b5" font-size="11">ACTIVE DEPLOYMENTS</text><text x="432" y="127" fill="#e7edf4" font-size="28" font-weight="700">07</text><text x="487" y="127" fill="#8fa2b5" font-size="10">ACROSS 3 ACCOUNTS</text></g>
+<g><rect x="637" y="64" width="207" height="92" rx="8" fill="#121e29" stroke="#263747"/><text x="653" y="88" fill="#8fa2b5" font-size="11">PORTFOLIO DRAWDOWN</text><text x="653" y="127" fill="#e5bd70" font-size="28" font-weight="700">1.8%</text><text x="710" y="127" fill="#8fa2b5" font-size="10">OF RISK BUDGET</text></g>
+<g><rect x="858" y="64" width="224" height="92" rx="8" fill="#121e29" stroke="#263747"/><text x="874" y="88" fill="#8fa2b5" font-size="11">DATA HEALTH</text><text x="874" y="124" fill="#71c99b" font-size="19" font-weight="700">CURRENT</text><text x="874" y="141" fill="#8fa2b5" font-size="10">7/7 DEPLOYMENTS UPDATED</text></g>
+<rect x="195" y="173" width="575" height="238" rx="8" fill="#111a24" stroke="#263747"/><text x="214" y="199" fill="#dce6ef" font-size="13" font-weight="700">Live portfolio equity</text><text x="690" y="199" fill="#8fa2b5" font-size="10">LAST 30 DAYS</text><path d="M220 356 L270 348 L315 359 L360 327 L405 335 L450 301 L495 310 L540 279 L585 288 L630 254 L675 266 L735 224" fill="none" stroke="#50c6b1" stroke-width="3"/><path d="M220 356 L270 348 L315 359 L360 327 L405 335 L450 301 L495 310 L540 279 L585 288 L630 254 L675 266 L735 224 L735 378 L220 378Z" fill="#50c6b1" opacity=".08"/><g stroke="#263747"><path d="M220 240H745M220 285H745M220 330H745M220 375H745"/></g><text x="220" y="396" fill="#8092a4" font-size="10">1</text><text x="380" y="396" fill="#8092a4" font-size="10">10</text><text x="540" y="396" fill="#8092a4" font-size="10">20</text><text x="710" y="396" fill="#8092a4" font-size="10">30</text>
+<rect x="785" y="173" width="297" height="238" rx="8" fill="#111a24" stroke="#263747"/><text x="804" y="199" fill="#dce6ef" font-size="13" font-weight="700">Needs attention</text><circle cx="808" cy="233" r="4" fill="#e5bd70"/><text x="822" y="237" fill="#dce6ef" font-size="11">Sigma ORB · risk unresolved</text><text x="822" y="253" fill="#8295a9" font-size="10">No protective stop in baseline config</text><circle cx="808" cy="283" r="4" fill="#e47b83"/><text x="822" y="287" fill="#dce6ef" font-size="11">MT5 statement · import failed</text><text x="822" y="303" fill="#8295a9" font-size="10">Last successful import: yesterday</text><circle cx="808" cy="333" r="4" fill="#50c6b1"/><text x="822" y="337" fill="#dce6ef" font-size="11">Vault Break · current</text><text x="822" y="353" fill="#8295a9" font-size="10">Live results within expected range</text>
+<rect x="195" y="428" width="887" height="146" rx="8" fill="#111a24" stroke="#263747"/><text x="214" y="453" fill="#dce6ef" font-size="13" font-weight="700">Strategy monitor</text><text x="214" y="479" fill="#8295a9" font-size="10">STRATEGY</text><text x="480" y="479" fill="#8295a9" font-size="10">ACCOUNT</text><text x="655" y="479" fill="#8295a9" font-size="10">TODAY</text><text x="770" y="479" fill="#8295a9" font-size="10">DRAWDOWN</text><text x="930" y="479" fill="#8295a9" font-size="10">DATA</text><path d="M214 488H1062M214 524H1062M214 560H1062" stroke="#263747"/><text x="214" y="512" fill="#dce6ef" font-size="11">Overnight Bias ORB</text><text x="480" y="512" fill="#aebdcb" font-size="11">Tradeify 25k</text><text x="655" y="512" fill="#71c99b" font-size="11">+$185</text><text x="770" y="512" fill="#aebdcb" font-size="11">0.9%</text><text x="930" y="512" fill="#71c99b" font-size="11">Current</text><text x="214" y="548" fill="#dce6ef" font-size="11">Open Drive</text><text x="480" y="548" fill="#aebdcb" font-size="11">Funded account</text><text x="655" y="548" fill="#e47b83" font-size="11">−$62</text><text x="770" y="548" fill="#aebdcb" font-size="11">1.2%</text><text x="930" y="548" fill="#e5bd70" font-size="11">Review</text>
+</svg>
+<div class="caption">Illustrative UI mockup only. All values, names in the sample table and performance figures shown in the image are fictional placeholders, not trading results.</div>
+</div>
+</section>
+
+<section id="library">
+<h2>5. Strategy Library</h2>
+<h3>NinjaTrader 8 strategy library</h3>
+<ol><li>Gold ORB (RBE)</li><li>Vault Break</li><li>VWAP Pullback</li><li>Overnight Bias ORB</li><li>Open Drive</li><li>NQ Precision Bot</li><li>Opening-Shock Continuation</li><li>Sigma ORB</li><li>Flash ORB</li></ol>
+<h3>MetaTrader 5 strategy library</h3>
+<ol><li>Gold X9</li><li>Gold ORB (RBE)</li><li>Tokyo Coil</li><li>Vault Break</li><li>Overnight Bias ORB</li><li>Open Drive</li><li>NQ Precision Bot</li><li>Opening-Shock Continuation</li><li>Sigma ORB</li><li>Flash ORB</li><li>Noise Band Momentum</li></ol>
+<p>Tokyo Coil and Gold X9 are MT5-specific. VWAP Pullback is NT8-specific. Preserve platform distinctions even where names match.</p>
+<h3>Individual strategy pages</h3>
+<p>Include description/trading logic, platform/instrument, version, configuration/parameters, historical performance, live performance, equity and drawdown curves, monthly heatmap, trade distribution, rolling and annual performance, long/short breakdown where applicable, trade frequency, costs/slippage, validation status, assigned accounts, provenance and last update. Allow comparisons across versions and configurations.</p>
+<div class="mockup">
+<svg viewBox="0 0 1100 500" role="img" aria-label="Illustrative strategy detail page mockup">
+<rect width="1100" height="500" rx="10" fill="#0b1118"/><rect width="1100" height="48" fill="#111b26"/><text x="24" y="30" fill="#e9f0f7" font-size="17" font-weight="700">EDGEOS</text><text x="132" y="30" fill="#8295a9" font-size="11">STRATEGY LIBRARY / NINJATRADER 8</text>
+<text x="28" y="88" fill="#e7edf4" font-size="25" font-weight="700">Overnight Bias ORB</text><text x="28" y="111" fill="#8fa2b5" font-size="11">NQ · NT8 · Strategy version v1.3 · Backtest + live deployments</text><rect x="866" y="67" width="91" height="27" rx="13" fill="#15352f"/><text x="884" y="85" fill="#71c99b" font-size="10">ACTIVE</text><rect x="967" y="67" width="105" height="27" rx="13" fill="#192a38"/><text x="981" y="85" fill="#91b6df" font-size="10">DATA CURRENT</text>
+<g><rect x="28" y="133" width="245" height="76" rx="7" fill="#121e29" stroke="#263747"/><text x="44" y="157" fill="#8fa2b5" font-size="10">LIVE NET P&amp;L</text><text x="44" y="190" fill="#71c99b" font-size="25" font-weight="700">+$1,245</text></g><g><rect x="286" y="133" width="245" height="76" rx="7" fill="#121e29" stroke="#263747"/><text x="302" y="157" fill="#8fa2b5" font-size="10">LIVE TRADES</text><text x="302" y="190" fill="#e7edf4" font-size="25" font-weight="700">86</text></g><g><rect x="544" y="133" width="245" height="76" rx="7" fill="#121e29" stroke="#263747"/><text x="560" y="157" fill="#8fa2b5" font-size="10">LIVE PROFIT FACTOR</text><text x="560" y="190" fill="#e7edf4" font-size="25" font-weight="700">1.48</text></g><g><rect x="802" y="133" width="270" height="76" rx="7" fill="#121e29" stroke="#263747"/><text x="818" y="157" fill="#8fa2b5" font-size="10">CURRENT DRAWDOWN</text><text x="818" y="190" fill="#e5bd70" font-size="25" font-weight="700">2.1%</text></g>
+<rect x="28" y="226" width="675" height="245" rx="8" fill="#111a24" stroke="#263747"/><text x="47" y="252" fill="#dce6ef" font-size="13" font-weight="700">Performance comparison</text><text x="490" y="252" fill="#8fa2b5" font-size="10">LIVE / BACKTEST / OOS</text><path d="M55 414 L110 402 L165 410 L220 373 L275 382 L330 349 L385 359 L440 323 L495 332 L550 291 L610 302 L675 269" fill="none" stroke="#50c6b1" stroke-width="3"/><path d="M55 424 L110 418 L165 405 L220 397 L275 389 L330 380 L385 367 L440 361 L495 347 L550 337 L610 328 L675 317" fill="none" stroke="#7fa9df" stroke-width="2" stroke-dasharray="6 5"/><path d="M55 440H680M55 395H680M55 350H680M55 305H680" stroke="#263747"/><circle cx="55" cy="414" r="3" fill="#50c6b1"/><text x="55" y="458" fill="#8295a9" font-size="10">DAY 1</text><text x="620" y="458" fill="#8295a9" font-size="10">TODAY</text><text x="500" y="449" fill="#50c6b1" font-size="10">— Live actual</text><text x="590" y="449" fill="#7fa9df" font-size="10">- - Backtest</text>
+<rect x="720" y="226" width="352" height="245" rx="8" fill="#111a24" stroke="#263747"/><text x="740" y="252" fill="#dce6ef" font-size="13" font-weight="700">Deployment records</text><text x="740" y="282" fill="#8295a9" font-size="10">ACCOUNT</text><text x="920" y="282" fill="#8295a9" font-size="10">STATUS</text><path d="M740 291H1050M740 350H1050M740 409H1050" stroke="#263747"/><text x="740" y="317" fill="#dce6ef" font-size="11">Tradeify 25k Growth</text><text x="740" y="334" fill="#8295a9" font-size="10">NT8 · 1 contract</text><text x="920" y="319" fill="#71c99b" font-size="11">Active</text><text x="740" y="376" fill="#dce6ef" font-size="11">Personal sim</text><text x="740" y="393" fill="#8295a9" font-size="10">NT8 · paper</text><text x="920" y="378" fill="#7fa9df" font-size="11">Paper</text><text x="740" y="435" fill="#8295a9" font-size="10">Last import: Today 16:05 UTC</text>
+</svg>
+<div class="caption">Illustrative UI mockup. Example performance values are fictional placeholders. The finished application must bind every metric to validated source data.</div>
+</div>
+</section>
+
+<section id="research">
+<h2>6. Research Lab</h2>
+<p>Build a structured validation lifecycle:</p>
+<p><span class="tag">Imported</span> → <span class="tag">Replicated</span> → <span class="tag">Backtested</span> → <span class="tag">In-Sample</span> → <span class="tag">Walk-Forward</span> → <span class="tag">Holdout</span> → <span class="tag">Robustness Testing</span> → <span class="tag">Approved / Rejected</span></p>
+<p>Include sample-size analysis, statistical power, expectancy and variability, parameter stability, sensitivity analysis, transaction costs/slippage, out-of-sample and walk-forward testing, Monte Carlo/bootstrap, regime analysis, overfitting detection, data-leakage checks and falsification tests.</p>
+<p>Goal: determine whether a strategy has a credible, repeatable edge—not merely find the best historical parameter combination. Keep assumptions and validation results reproducible.</p>
+</section>
+
+<section id="portfolio">
+<h2>7. Portfolio Lab</h2>
+<p>Allow portfolios to be built from selected strategies, with allocation weights and risk budgets. Compare portfolio combinations and platform-specific portfolios. Analyze overlapping trades, correlated losses, combined drawdown, daily/monthly returns, alternative risk allocations and market-regime stress tests.</p>
+<div class="note warn"><strong>Normalization rules:</strong> Do not blindly add dollar P&amp;L across instruments. The collection includes NQ, MGC, USTEC and USDJPY. Use normalized R-multiples, percentage returns and risk-based comparisons where underlying data supports them. Retain original currency P&amp;L for account reporting.</div>
+<ul><li>Futures quantities are integers. If one contract exceeds the risk budget, skip the trade; never round up.</li><li>Use $100 per trade as the initial CFD risk assumption for normalized comparison unless another approved setting is provided.</li><li>Sigma baseline has no protective stop. Do not silently change it or invent a deterministic per-trade risk. Flag risk unresolved and exclude it from risk-controlled allocations unless an explicitly approved risk overlay is supplied.</li></ul>
+</section>
+
+<section id="prop">
+<h2>8. Prop Firm Simulator</h2>
+<p>Build a configurable prop-firm rules engine. Initial priority: <strong>Tradeify $25k Growth</strong>. Support configurable templates for other Tradeify sizes, FTMO $10k 2-Phase, QT Funded and FundingPips. These are templates to investigate and verify, not permission to invent rules.</p>
+<h3>Rules engine fields</h3>
+<p>Account starting balance, profit target, daily loss limit, maximum overall loss, static/trailing drawdown, drawdown calculation method, minimum trading days, consistency rules, payout eligibility/thresholds/caps, fees/reset costs, trading restrictions and news restrictions where applicable.</p>
+<p>Every rule set must have a source, verification date and version. Historical simulations must retain the rule version used.</p>
+<h3>Simulation engine</h3>
+<p>Use Monte Carlo and block-bootstrap methods where appropriate. Target at least 10,000 paths for meaningful simulation runs, subject to computational feasibility. Preserve temporal dependence, losing streaks, volatility clustering, strategy correlations and market-regime effects. Do not independently shuffle individual trades.</p>
+<p>Outputs: challenge pass/failure probability, expected days to pass, probability of reaching funded status, funded-account survival, first and subsequent payout probabilities, payout amount/time distributions, maximum drawdown distributions and account-rule breach probability.</p>
+<div class="note danger">Distinguish payout probability conditional on already being funded from the joint probability of passing the challenge and receiving a payout. Never imply passing or payouts are guaranteed.</div>
+</section>
+
+<section id="accounts">
+<h2>9. Account Manager</h2>
+<p>Each account should show firm/account type, account size, current balance/equity, high-water mark, daily P&amp;L, current drawdown, remaining daily loss allowance, remaining maximum drawdown allowance, profit-target progress, payout eligibility, assigned strategies and account status.</p>
+<p>Support account profiles: Challenge, Funded, Live, Paper and Drawdown Recovery. Allow manual updates and statement imports. No automated trade execution in the initial release.</p>
+</section>
+
+<section id="data">
+<h2>10. Data &amp; reports</h2>
+<p>Support NinjaTrader CSV exports, MetaTrader HTML/CSV reports, historical market data, execution logs, broker statements, prop-firm statements and research/backtest outputs.</p>
+<p>Preserve original files unchanged. Maintain provenance for every record:</p>
+<ul><li>Original filename and source platform.</li><li>Import timestamp and account.</li><li>Instrument and timezone.</li><li>Contract/instrument specifications.</li><li>Commission and swap treatment; slippage treatment.</li><li>Strategy mapping, import run ID and validation status.</li></ul>
+<p>Use a canonical data model so different platforms can be analyzed consistently without losing platform-specific information. Keep actual, backtested, out-of-sample, simulated and manually entered data distinguishable.</p>
+</section>
+
+<section id="existing">
+<h2>11. Existing research and configuration context</h2>
+<p>Inspect existing project files, strategy source material, exports and research documents before implementing anything. Do not assume all historical results are equally reliable.</p>
+<h3>Legacy export-based results — reference only until independently verified</h3>
+<div class="tablewrap"><table><thead><tr><th>Platform</th><th>Scope</th><th>Net P&amp;L</th><th>Max drawdown</th><th>Daily PF</th><th>Daily Sharpe</th></tr></thead><tbody>
+<tr><td>NT8</td><td>All analyzed strategies</td><td>$1,461,906.64</td><td>$52,279.64</td><td>1.69</td><td>2.69</td></tr><tr><td>NT8</td><td>Previous 4-strategy shortlist</td><td>$851,931.96</td><td>$32,485.88</td><td>1.64</td><td>2.46</td></tr><tr><td>MT5</td><td>9 available exports</td><td>$1,470,380.01</td><td>$94,936.84</td><td>1.57</td><td>2.23</td></tr><tr><td>MT5</td><td>Previous 4-strategy shortlist</td><td>$1,069,692.84</td><td>$65,338.78</td><td>1.57</td><td>2.01</td></tr>
+</tbody></table></div>
+<p>Previous NT8 shortlist: Overnight Bias ORB, Sigma ORB, Gold ORB (RBE), Vault Break. Previous MT5 shortlist: Overnight Bias ORB, Tokyo Coil, Open Drive, Flash ORB.</p>
+<div class="note warn">These are legacy export-based results, not fresh NQ minute-bar Python backtests. They are not normalized across instruments or risk. Treat as historical reference figures until independently verified. Some exports were missing; in particular Gold X9 and Gold ORB (RBE) MT5 exports were unavailable in the previous analysis. Missing strategies must not be shown as zero performance.</div>
+<h3>Canonical configuration files</h3>
+<p>Canonical RoboQuant <code>.set</code> configurations take precedence over generic source defaults.</p>
+<div class="card"><h3>Sigma Breakout</h3><ul><li>Signal timeframe: 30 minutes.</li><li>Execution timeframe: 1 minute.</li><li>Sigma days: 2.</li><li>Band multiplier: 1.5.</li><li>Reference: RTH open.</li><li>Stop loss: 0% / off.</li><li>Fixed quantity: 1.</li></ul><div class="note warn">No-stop baseline is intentional. Do not add a stop or alter strategy logic without explicit approval.</div></div>
+<div class="card"><h3>Crazy ORB</h3><ul><li>Signal timeframe: 15 minutes; execution timeframe: 1 minute.</li><li>Range: 09:15–09:30 ET.</li><li>ATR period: 14; ATR multiplier: 1.</li><li>Target: 0.35R; risk: $2,001.</li><li>Minimum size: 1; daily trade limit: 2.</li><li>Entry cutoff: 15:45 ET.</li><li>RQ parity flatten: 15:55 ET; Tradeify flatten: 15:44 ET.</li></ul></div>
+<p>Verify mapping between configurations and strategy identities. Similarly named strategies are not necessarily identical.</p>
+</section>
+
+<section id="design">
+<h2>12. Visual design references</h2>
+<p>Use the embedded sample dashboard images as visual inspiration. They are self-contained illustrative mockups, included so the agent can view them without external image links. They are not screenshots of a finished product and all sample values are fictional.</p>
+<p>Design direction: dark graphite/charcoal background; restrained teal/green for positive performance; muted red for losses and risk warnings; clear typography; dense but readable data; professional charting; clean tables and filters; consistent spacing and hierarchy; desktop-first responsive layout.</p>
+<p>Use meaningful equity curves, drawdown curves, monthly heatmaps, performance comparisons, risk exposure charts and rolling-performance charts. Avoid generic dashboard cards, excessive gradients, decorative animations and unnecessary AI branding. The interface should feel like a professional personal trading workstation.</p>
+<div class="mockup">
+<svg viewBox="0 0 1100 430" role="img" aria-label="Illustrative live strategy monitoring screen mockup">
+<rect width="1100" height="430" rx="10" fill="#0b1118"/><rect width="1100" height="48" fill="#111b26"/><text x="24" y="30" fill="#e9f0f7" font-size="17" font-weight="700">EDGEOS</text><text x="135" y="30" fill="#8295a9" font-size="11">LIVE MONITOR / DEPLOYMENTS</text><rect x="28" y="67" width="1044" height="47" rx="7" fill="#111a24" stroke="#263747"/><text x="47" y="95" fill="#dce6ef" font-size="12">All platforms</text><text x="205" y="95" fill="#8fa2b5" font-size="12">All accounts</text><text x="365" y="95" fill="#8fa2b5" font-size="12">Last 30 days</text><text x="850" y="95" fill="#50c6b1" font-size="11">MANUAL REFRESH</text><text x="973" y="95" fill="#8fa2b5" font-size="10">UPDATED 16:05</text>
+<rect x="28" y="132" width="1044" height="270" rx="8" fill="#111a24" stroke="#263747"/><text x="48" y="159" fill="#dce6ef" font-size="13" font-weight="700">Strategy deployment health</text><text x="48" y="190" fill="#8295a9" font-size="10">STRATEGY / VERSION</text><text x="345" y="190" fill="#8295a9" font-size="10">ACCOUNT</text><text x="520" y="190" fill="#8295a9" font-size="10">LIVE P&amp;L</text><text x="655" y="190" fill="#8295a9" font-size="10">TRADES</text><text x="760" y="190" fill="#8295a9" font-size="10">DRAWDOWN</text><text x="900" y="190" fill="#8295a9" font-size="10">LAST IMPORT</text><path d="M48 201H1052M48 252H1052M48 303H1052M48 354H1052" stroke="#263747"/><text x="48" y="229" fill="#e2eaf1" font-size="12">Overnight Bias ORB · v1.3</text><text x="345" y="229" fill="#b5c3d1" font-size="11">Tradeify 25k</text><text x="520" y="229" fill="#71c99b" font-size="12">+$1,245</text><text x="655" y="229" fill="#b5c3d1" font-size="11">86</text><text x="760" y="229" fill="#b5c3d1" font-size="11">2.1%</text><text x="900" y="229" fill="#71c99b" font-size="11">Today 16:05</text><text x="48" y="280" fill="#e2eaf1" font-size="12">Sigma ORB · baseline</text><text x="345" y="280" fill="#b5c3d1" font-size="11">Personal live</text><text x="520" y="280" fill="#e47b83" font-size="12">−$320</text><text x="655" y="280" fill="#b5c3d1" font-size="11">31</text><text x="760" y="280" fill="#e5bd70" font-size="11">Risk unresolved</text><text x="900" y="280" fill="#71c99b" font-size="11">Today 16:05</text><text x="48" y="331" fill="#e2eaf1" font-size="12">Tokyo Coil · v2</text><text x="345" y="331" fill="#b5c3d1" font-size="11">MT5 funded</text><text x="520" y="331" fill="#71c99b" font-size="12">+$480</text><text x="655" y="331" fill="#b5c3d1" font-size="11">52</text><text x="760" y="331" fill="#b5c3d1" font-size="11">1.4%</text><text x="900" y="331" fill="#e5bd70" font-size="11">Yesterday 21:10</text><text x="48" y="382" fill="#e2eaf1" font-size="12">Open Drive · v1.1</text><text x="345" y="382" fill="#b5c3d1" font-size="11">Tradeify 25k</text><text x="520" y="382" fill="#71c99b" font-size="12">+$92</text><text x="655" y="382" fill="#b5c3d1" font-size="11">17</text><text x="760" y="382" fill="#b5c3d1" font-size="11">0.6%</text><text x="900" y="382" fill="#71c99b" font-size="11">Today 16:02</text>
+</svg>
+<div class="caption">Illustrative monitoring view. Placeholder metrics are not real results. Actual product must show data freshness, attribution confidence and risk caveats.</div>
+</div>
+</section>
+
+<section id="architecture">
+<h2>13. Suggested technical architecture</h2>
+<p>Investigate hosting-platform capabilities before finalizing the architecture.</p>
+<div class="grid2"><div class="card"><h3>Frontend</h3><p>React, Next.js, TypeScript and a professional charting library.</p></div><div class="card"><h3>Backend</h3><p>Python, FastAPI, Pandas or Polars, NumPy and SciPy.</p></div><div class="card"><h3>Data</h3><p>DuckDB and Parquet for an efficient initial research store; PostgreSQL if persistent hosted/multi-user account data becomes necessary.</p></div><div class="card"><h3>Local collection</h3><p>Python-based Windows Data Bridge, scheduled imports or folder monitoring, secure authenticated communication.</p></div></div>
+<p>Keep the system modular. Do not introduce complex infrastructure before there is a demonstrated need.</p>
+</section>
+
+<section id="privacy">
+<h2>14. Privacy and deployment</h2>
+<p>This application will contain proprietary trading strategies, execution records, account information and financial performance. Privacy is a hard requirement.</p>
+<p>Before deployment, establish whether the hosting platform supports private access/authentication, where uploaded data is stored, whether server-side processing is supported, whether scheduled jobs run reliably and whether the application can safely store proprietary data.</p>
+<div class="note danger"><strong>Never</strong> publish strategy source code, raw trades or account statements to a public static website. If the host cannot support private access and secure storage, propose a suitable alternative. Do not deploy publicly just to obtain a working URL.</div>
+<p>Do not request an authentication code until the application is built, the deployment architecture is verified and deployment is genuinely ready.</p>
+</section>
+
+<section id="phases">
+<h2>15. Development phases</h2>
+<div class="phase"><b>Phase 0<br>Inspect &amp; plan</b><div>Inspect repository, research outputs, source material and data formats. Check hosting capabilities. Propose architecture, database model, page layouts, risks and data-source limitations. Deliver the plan before major changes.</div></div>
+<div class="phase"><b>Phase 1<br>Foundation</b><div>Application shell, navigation, design system, Command Centre, Strategy Library, strategy detail pages, initial historical views and data-import interface. Use actual available project data.</div></div>
+<div class="phase"><b>Phase 2<br>Live Monitor</b><div>Canonical strategy/deployment identifiers, account/platform mapping, import pipeline, validation/deduplication, daily calculations, equity curves, daily snapshots, freshness indicators, alerts and warnings. Start with file imports; automate local collection after reliability is proven.</div></div>
+<div class="phase"><b>Phase 3<br>Research &amp; Portfolio</b><div>Research lifecycle, validation reports, portfolio construction, normalized performance, correlation/drawdown analysis and robustness testing.</div></div>
+<div class="phase"><b>Phase 4<br>Prop &amp; Accounts</b><div>Configurable firm rule engine, versioned rules, Monte Carlo simulation, account dashboards, challenge/funded tracking and payout analysis.</div></div>
+<div class="phase"><b>Phase 5<br>Private deploy</b><div>Verify authentication/private access and secure storage. Deploy only after privacy requirements are met. Automate daily imports, add operational monitoring and test recovery from failed imports/interrupted jobs.</div></div>
+</section>
+
+<section id="acceptance">
+<h2>16. Acceptance criteria</h2>
+<ol><li>Display real strategy data from available project files.</li><li>Separate NT8 and MT5 strategies.</li><li>Show missing data honestly.</li><li>Preserve original imports.</li><li>Track strategy versions and deployments.</li><li>Attribute live trades reliably.</li><li>Update live performance daily.</li><li>Show last successful refresh.</li><li>Keep backtest and live results separate.</li><li>Calculate risk-normalized performance where possible.</li><li>Respect integer futures contract sizing.</li><li>Flag trades that cannot be attributed.</li><li>Preserve intentional Sigma no-stop baseline.</li><li>Use sourced and versioned prop-firm rules.</li><li>Preserve dependencies in Monte Carlo simulations.</li><li>Show uncertainty, not guarantees.</li><li>Keep proprietary data private.</li><li>Pass meaningful Playwright tests.</li><li>Handle failed imports without corrupting historical records.</li><li>Provide reproducible calculations and clear provenance.</li></ol>
+</section>
+
+<section id="agent">
+<h2>17. Instructions to the coding agent</h2>
+<p>Treat this as the product brief and technical discovery task. First inspect what already exists. Reuse useful research outputs, repository structure and available data rather than rebuilding blindly.</p>
+<ul><li>Do not modify original NinjaTrader or MetaTrader strategy source code or trading logic.</li><li>Do not change strategy stop logic, particularly Sigma's intentional no-stop baseline.</li><li>Do not invent performance statistics, missing data, broker integrations or prop-firm rules.</li><li>Do not build automated trade execution.</li><li>Do not make the application public before private deployment and data-security requirements are verified.</li><li>Use embedded mockups as visual references, not a pixel-perfect reproduction requirement.</li><li>Prioritize a working, data-driven application over attractive but nonfunctional screens.</li></ul>
+<div class="note"><strong>Most important architecture requirement:</strong> every strategy must have a history, a version, one or more deployments, actual trading results and an independently tracked performance record. A strategy, a strategy version and a live deployment are three distinct entities. One version may run in multiple accounts; aggregate strategy performance while preserving each account's independent results.</div>
+<p>Complete <strong>Phase 0 first</strong>. Then build the Strategy Library and Live Monitoring foundation. Continue only after the daily data pipeline is proven reliable.</p>
+<p>At the end of each phase, report what was built, what works, what data is connected, what remains incomplete, tests performed/results and decisions requiring approval.</p>
+<p>Make clean, understandable GitHub commits. Do not claim something is complete until it has been tested.</p>
+</section>
+<div class="footer">EdgeOS Agent Brief · Self-contained HTML · Embedded SVG dashboard mockups · No external assets or network dependencies required to view this document.</div>
+</main>
+</div>
+</div>
+</body>
+</html>

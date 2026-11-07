@@ -8,8 +8,8 @@ Status labels: backlog, ready, in-progress, blocked, awaiting-user-verification.
 |---|---|---|---|
 | [GOV-01](https://github.com/EricOsas/edgeos/issues/1) | P0 | Awaiting User Verification | Consolidate instructions, tracker, materials, architecture and safe checks |
 | [TASK-02](https://github.com/EricOsas/edgeos/issues/2) | P0 | Awaiting User Verification | Compact-logo collapse candidate `8c7bf02`/motion proof; candidate review and physical Android dismissal pending |
-| [UI-01](https://github.com/EricOsas/edgeos/issues/3) | P1 | Awaiting User Verification | Peak-marker integrity; pushed local candidate c73796e, no deployment |
-| [UI-02](https://github.com/EricOsas/edgeos/issues/4) | P1 | Awaiting User Verification | Theme transition synchronization; pushed local candidate c73796e, no deployment |
+| [UI-01](https://github.com/EricOsas/edgeos/issues/3) | P1 | Awaiting User Verification | Peak-marker integrity; reviewed c73796e candidate included in authorized release batch |
+| [UI-02](https://github.com/EricOsas/edgeos/issues/4) | P1 | Awaiting User Verification | Theme transition synchronization; reviewed c73796e candidate included in authorized release batch |
 | [UI-03](https://github.com/EricOsas/edgeos/issues/5) | P2 | Backlog | Professional icons; researched design-system direction |
 | [UI-04](https://github.com/EricOsas/edgeos/issues/6) | P1 | Backlog | Light page brighter than cards; pinned sidebar darker, collapsed/hover sidebar matches page; preserve dark surfaces |
 | [UI-05](https://github.com/EricOsas/edgeos/issues/7) | P1 | Backlog | Light controls and constant selected-nav highlight across sidebar states; dark compact eos/expanded os text white; includes former UI-06 |
@@ -42,7 +42,7 @@ Status labels: backlog, ready, in-progress, blocked, awaiting-user-verification.
 | [PORT-01](https://github.com/EricOsas/edgeos/issues/32) | P2 | Backlog | Portfolio/prop modeling; costs, drawdown, dependence and risk limits |
 | [OVW-01](https://github.com/EricOsas/edgeos/issues/33) | P2 | Backlog | Overview intelligence/calendar; provenance/freshness |
 | [OPS-01](https://github.com/EricOsas/edgeos/issues/34) | P1 | Backlog | Private production hardening, backup/recovery and evidence |
-| [DEP-01](https://github.com/EricOsas/edgeos/issues/35) | P1 | Blocked | Reproducible assets/allowlist and secure existing-site deployment; missing GitHub secret/assets contract |
+| [DEP-01](https://github.com/EricOsas/edgeos/issues/35) | P1 | In Progress | Authorized reviewed-fix release; runtime/archive coverage and 28 publisher gates pass; commit/CI/live proof pending |
 
 UI-06 is merged into UI-05; no duplicate issue exists. UI-17 was not specified; no invented task exists. UI-21 is the next available stable UI ID and owns dynamic scope/trade drilldown. TASK-02 retains its original identity and failed-attempt history.
 

@@ -1,5 +1,11 @@
 # EdgeOS project index
 
+## Cloud record coverage
+
+Private GitHub holds source/specs and all 24 runtime assets, including the previously ignored 19 chart PNGs. [Cloud coverage manifest](research/CLOUD-COVERAGE.json) maps 120 local records to [archived originals](archive/local-history/2026-11-07/README.md) with checksums: 119 verbatim, one credential-redacted copy. Original local paths below remain provenance references; their site reports, evidence, design model, directives and RoboQuant images have cloud copies.
+
+[GitHub data bridge specification](research/GITHUB-DATA-BRIDGE.md) is already tracked. Raw native market-data databases remain local pending the separate ingestion task. Credentials/private state and general tool caches remain local. These private records never enter the public runtime deployment.
+
 Audit date: 2026-11-06. Permanent record: private [EricOsas/edgeos](https://github.com/EricOsas/edgeos). Local paths below locate source material; source files are not copied into GitHub. Some contain credentials/proprietary material. Metadata-only indexing is intentional.
 
 ## Core project records

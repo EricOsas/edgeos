@@ -1,0 +1,819 @@
+NT8 Strategies:
+1. Gold ORB (RBE) - Done
+2. Vault Break - Done
+3. VWAP Pullback - Done
+4. Overnight Bias ORB - Done
+5. Open Drive - Done
+6. NQ Precision Bot - Done
+7. Opening-Shock Continuation - Done
+8. Sigma ORB - Done
+9. Flash ORB - Done
+
+MT5 Strategies:
+1. Gold X9 -
+2. Gold ORB (RBE) - Done
+3. Tokyo Coil - Done
+4. Vault Break - Done
+5. Overnight Bias ORB - Done
+6. Open Drive - Done
+7. NQ Precision Bot - Done
+8. Opening-Shock Continuation - Done
+9. Sigma ORB - Done
+10. Flash ORB - Done
+11. Noise Band Momentum - Done
+
+Tokyo Coil is currently MT5-specific.
+Gold X9 is currently MT5-specific.
+VWAP Pullback is currently NT8-specific.
+
+
+Live
+Flash ORB + Gold ORB (RBE) + Opening-Shock Continuation + Overnight Bias ORB.
+
+FTMO $10k CFD
+Challenge and funded:
+Flash ORB + Gold ORB (RBE) + Open Drive + Tokyo Coil.
+
+
+Tradeify $50k futures
+Live:
+Opening-Shock Continuation + Overnight Bias ORB + Sigma ORB + Vault Break.
+
+Challenge:
+Flash ORB + Gold ORB (RBE) + Sigma ORB + Vault Break.
+
+Funded:
+Flash ORB + Gold ORB (RBE) + Opening-Shock Continuation + Sigma ORB.
+
+Lower-risk challenge/funded alternative:
+Flash ORB + Overnight Bias ORB.
+
+# EdgeOS — Personal Trading Research & Operating System
+
+## 1. Product vision
+
+Build **EdgeOS**, a private, desktop-first trading research and operating platform.
+
+This should become the central place to manage, monitor and understand my trading strategies, portfolios, live accounts and prop-firm progress.
+
+I do not want a generic trading journal, a signals website or a marketing website. I want a practical tool I can open every day to answer:
+
+- Which strategies are currently active?
+- How are those strategies performing in actual live trading?
+- Are their live results behaving as expected compared with their backtests?
+- Which strategies are performing well, deteriorating or becoming unreliable?
+- Which strategies are assigned to each account?
+- How much risk is each strategy and portfolio currently carrying?
+- How close are my prop-firm accounts to their targets or drawdown limits?
+- What should I investigate before allocating more capital?
+
+The product should grow into a personal trading command centre.
+
+**Core principle:** research, backtesting, live execution results, paper trading and simulations must remain separate, identifiable data categories.
+
+Do not make up results or fill missing data with estimates without clearly labelling them.
+
+## 2. The most important new requirement: Live Strategy Monitoring Engine
+
+I want a system that tracks each strategy actually running in my trading accounts and updates its results every day.
+
+I do not know the best technical implementation yet. Investigate the available options and propose the simplest reliable architecture.
+
+This is a central feature, not an optional dashboard decoration.
+
+### 2.1 What I want to see
+
+Every strategy should have its own page showing:
+
+- Strategy name and platform.
+- Instrument traded.
+- Current version and parameter configuration.
+- Account or accounts where it is running.
+- Deployment status: Active, Paused, Stopped, Paper or Testing.
+- Date and time of last successful data update.
+- Live net profit and loss.
+- Live equity curve.
+- Daily and monthly performance.
+- Current drawdown and maximum observed drawdown.
+- Number of trades.
+- Win rate.
+- Profit factor.
+- Average win and average loss.
+- Expectancy per trade.
+- Average R-multiple, where risk data supports it.
+- Commission, swap and other trading costs where applicable.
+- Slippage, when execution data permits calculation.
+- Recent trades.
+- Performance over rolling 20-, 60- and 90-day periods.
+- Comparison against backtest and out-of-sample expectations.
+
+I want to open a strategy and immediately understand whether it is performing well in actual trading.
+
+### 2.2 How the daily update engine should work
+
+Design a data pipeline that can run automatically once per day.
+
+Proposed workflow:
+
+1. Collect new execution records, trade history and account statements.
+2. Preserve the original imported files unchanged.
+3. Identify the platform, account, instrument and strategy.
+4. Normalize timestamps, symbols, quantities, commissions and other costs.
+5. Match trades to the correct strategy deployment.
+6. Detect duplicate records and reconcile account totals.
+7. Calculate updated performance metrics.
+8. Update strategy and account equity curves.
+9. Save an immutable daily performance snapshot.
+10. Run risk and performance checks.
+11. Display any warnings or data problems on the dashboard.
+
+The user should also be able to trigger a manual refresh and see when the last successful import occurred.
+
+### 2.3 Possible data sources
+
+Investigate and support these sources in a sensible order:
+
+**NinjaTrader 8**
+- Trade performance exports.
+- Execution and trade-history exports.
+- Strategy-specific performance records.
+- Potential local integration or export automation, if practical.
+
+**MetaTrader 5**
+- HTML account statements.
+- CSV exports.
+- Trade history.
+- Strategy identifiers such as magic numbers and comments, where available.
+- Potential local integration, if practical.
+
+**Other sources**
+- Prop-firm account statements.
+- Broker statements.
+- Manually uploaded execution records.
+- Broker or platform APIs, but only where genuinely available and reliable.
+
+Do not assume every broker or prop firm has a usable API.
+
+### 2.4 Local data collection system
+
+Investigate a small local **EdgeOS Data Bridge** that runs on my Windows computer.
+
+Its potential responsibilities:
+
+- Read exported NinjaTrader and MetaTrader files.
+- Watch designated folders for new files.
+- Run scheduled imports.
+- Validate and transmit data securely to EdgeOS, if the hosting architecture supports it.
+- Report import failures.
+- Keep a local copy of original records.
+
+A simple first version could use scheduled folder imports. More sophisticated integrations can come later.
+
+Keep this separate from my existing file-sync system. Do not modify that system or assume it can perform this role.
+
+### 2.5 Correct strategy attribution is essential
+
+A trade must not be assigned to a strategy merely because its instrument or trading time looks similar.
+
+Use reliable identifiers wherever possible:
+
+- NinjaTrader strategy name or execution metadata.
+- MetaTrader magic number or comment.
+- Account identifier.
+- Platform-specific strategy mapping.
+- Explicit manual assignment where necessary.
+
+Create a mapping interface so I can connect platform-specific names and identifiers to a canonical EdgeOS strategy.
+
+If attribution is uncertain, mark the trade **Unallocated / Needs Review**. Do not guess.
+
+### 2.6 Strategy deployment model
+
+One strategy may run:
+
+- On multiple accounts.
+- With different position sizes.
+- With different platform configurations.
+- In a challenge account and a funded account.
+- In live and paper environments.
+
+Represent each deployment separately.
+
+For example:
+
+- Strategy: Sigma ORB
+- Platform: NinjaTrader 8
+- Version: Sigma v1
+- Account: Tradeify 25k Growth
+- Deployment: Active
+- Data status: Current
+
+The strategy's overall performance page can aggregate its deployments, but must also let me inspect each account separately.
+
+### 2.7 Live results versus research results
+
+Never combine these into one unexplained performance figure:
+
+- Historical backtest.
+- In-sample results.
+- Walk-forward results.
+- Out-of-sample results.
+- Paper trading.
+- Actual live trading.
+- Monte Carlo simulations.
+
+Display them separately and allow side-by-side comparison.
+
+The live-versus-backtest comparison is particularly important. I want to see whether actual performance is diverging from the expected statistical profile.
+
+### 2.8 Daily alerts and warnings
+
+Build a configurable monitoring system that can flag:
+
+- Daily loss-limit warnings.
+- Maximum drawdown approaching.
+- Unexpected losing streaks.
+- Performance degradation.
+- Slippage increasing materially.
+- Profit factor or expectancy deteriorating.
+- Live performance deviating from historical expectations.
+- Missing or stale data.
+- Failed imports.
+- Unallocated trades.
+- Account reconciliation differences.
+
+Do not confuse missing data with zero trading activity.
+
+Show the last successful update and data completeness clearly.
+
+### 2.9 What live means in the first release
+
+Start with **daily actual-performance updates**, not tick-by-tick streaming.
+
+Real-time monitoring can be a later upgrade if the platforms and account providers support reliable data feeds.
+
+The initial system should be read-only. It must not place, modify or close trades.
+
+---
+
+## 3. Main application structure
+
+Build a proper application with a persistent navigation system.
+
+Suggested sections:
+
+1. Command Centre
+2. Strategy Library
+3. Live Monitor
+4. Research Lab
+5. Portfolio Lab
+6. Prop Firm Simulator
+7. Account Manager
+8. Data & Reports
+9. Settings
+
+The Command Centre should be the default landing page.
+
+## 4. Command Centre
+
+This is the page I should see when opening EdgeOS.
+
+Show:
+
+- Active strategies.
+- Current live account performance.
+- Today's realized P&L, where available.
+- Overall live equity curve.
+- Account drawdown status.
+- Strategy performance ranking.
+- Recent alerts.
+- Latest data-import status.
+- Upcoming prop-firm milestones.
+- Strategies requiring attention.
+
+Prioritize information I need to act on. Avoid decorative statistics that do not help me make decisions.
+
+## 5. Strategy Library
+
+Build a searchable library of all strategies.
+
+### NinjaTrader 8 strategy library
+
+1. Gold ORB (RBE)
+2. Vault Break
+3. VWAP Pullback
+4. Overnight Bias ORB
+5. Open Drive
+6. NQ Precision Bot
+7. Opening-Shock Continuation
+8. Sigma ORB
+9. Flash ORB
+
+### MetaTrader 5 strategy library
+
+1. Gold X9
+2. Gold ORB (RBE)
+3. Tokyo Coil
+4. Vault Break
+5. Overnight Bias ORB
+6. Open Drive
+7. NQ Precision Bot
+8. Opening-Shock Continuation
+9. Sigma ORB
+10. Flash ORB
+11. Noise Band Momentum
+
+Tokyo Coil and Gold X9 are MT5-specific. VWAP Pullback is NT8-specific.
+
+These are the starting library entries. Preserve the distinction between platforms even when strategy names are similar.
+
+### Individual strategy pages
+
+Each strategy page should include:
+
+- Description and trading logic.
+- Platform and instrument.
+- Strategy version.
+- Configuration and parameters.
+- Historical performance.
+- Live performance.
+- Equity curve.
+- Drawdown curve.
+- Monthly performance heatmap.
+- Trade distribution.
+- Rolling performance.
+- Annual performance.
+- Long/short breakdown, where applicable.
+- Trade frequency.
+- Costs and slippage.
+- Validation status.
+- Assigned accounts.
+- Data provenance and last update.
+
+Allow comparison of different versions and parameter configurations.
+
+## 6. Research Lab
+
+Build a structured strategy-validation process.
+
+Suggested lifecycle:
+
+Imported → Replicated → Backtested → In-Sample → Walk-Forward → Holdout → Robustness Testing → Approved or Rejected.
+
+Include:
+
+- Sample-size analysis.
+- Statistical power.
+- Expectancy and variability.
+- Parameter stability.
+- Sensitivity analysis.
+- Transaction costs and slippage.
+- Out-of-sample testing.
+- Walk-forward testing.
+- Monte Carlo and bootstrap testing.
+- Regime analysis.
+- Overfitting detection.
+- Data leakage checks.
+- Falsification tests.
+
+The goal is to determine whether a strategy has a credible and repeatable edge, not simply to find the best historical parameter combination.
+
+Keep research assumptions and validation results reproducible.
+
+## 7. Portfolio Lab
+
+Allow me to build portfolios from the strategy library.
+
+I want to:
+
+- Select strategies.
+- Set allocation weights.
+- Assign risk budgets.
+- Compare portfolio combinations.
+- Compare platform-specific portfolios.
+- Examine overlapping trades.
+- Examine correlated losses.
+- Examine combined drawdown.
+- Measure daily and monthly returns.
+- Test different risk allocations.
+- Stress-test portfolios across market regimes.
+
+### Important normalization rules
+
+Do not blindly add dollar P&L across instruments.
+
+The existing strategy collection includes different instruments and platforms, including NQ, MGC, USTEC and USDJPY.
+
+Use normalized R-multiples, percentage returns and risk-based comparisons where the underlying data supports them.
+
+Keep original currency P&L available for account-level reporting.
+
+For futures sizing, respect integer contract quantities. If one contract exceeds the risk budget, skip the trade rather than rounding up.
+
+Use $100 per trade as the initial CFD risk assumption for normalized comparison, unless a different approved setting is provided.
+
+Sigma's baseline has no protective stop. Do not silently change it or invent a deterministic per-trade risk figure. Flag its risk as unresolved and exclude it from risk-controlled allocations unless an explicitly approved risk overlay is supplied.
+
+## 8. Prop Firm Simulator
+
+Build a configurable prop-firm rules engine.
+
+Initial priority:
+
+- Tradeify $25k Growth.
+
+Support additional configurable templates, including:
+
+- Other Tradeify account sizes.
+- FTMO $10k 2-Phase.
+- QT Funded.
+- FundingPips.
+
+These are templates to investigate and verify, not permission to invent account rules.
+
+### Rules engine
+
+Support configurable fields for:
+
+- Account starting balance.
+- Profit target.
+- Daily loss limit.
+- Maximum overall loss.
+- Static or trailing drawdown.
+- Drawdown calculation method.
+- Minimum trading days.
+- Consistency rules.
+- Payout eligibility.
+- Payout thresholds.
+- Payout caps.
+- Fees and reset costs.
+- Trading restrictions.
+- News restrictions, if applicable.
+- Required account lifecycle conditions.
+
+Every rule set must have a source, verification date and version. Prop-firm rules change, so historical simulations must retain the rule version used.
+
+### Simulation engine
+
+Use Monte Carlo and block-bootstrap methods where appropriate.
+
+Prefer at least 10,000 paths for meaningful simulation runs, subject to computational feasibility.
+
+Preserve temporal dependence, losing streaks, volatility clustering, strategy correlations and market-regime effects. Do not simply shuffle individual trades independently.
+
+Outputs should include:
+
+- Challenge pass probability.
+- Challenge failure probability.
+- Expected days to pass.
+- Probability of reaching a funded account.
+- Funded-account survival probability.
+- First-payout probability.
+- Subsequent-payout probability.
+- Payout amount distributions.
+- Time-to-payout distributions.
+- Maximum drawdown distributions.
+- Probability of breaching account rules.
+
+Clearly distinguish the probability of a payout conditional on already being funded from the joint probability of passing the challenge and receiving a payout.
+
+Never imply that passing or receiving payouts is guaranteed.
+
+## 9. Account Manager
+
+Create an account-level dashboard.
+
+Each account should have:
+
+- Firm and account type.
+- Account size.
+- Current balance and equity.
+- High-water mark.
+- Daily P&L.
+- Current drawdown.
+- Remaining daily loss allowance.
+- Remaining maximum drawdown allowance.
+- Profit target progress.
+- Payout eligibility.
+- Assigned strategies.
+- Account status.
+
+Support profiles such as:
+
+- Challenge.
+- Funded.
+- Live.
+- Paper.
+- Drawdown Recovery.
+
+Allow manual updates and statement imports.
+
+Do not implement automated trade execution in the initial release.
+
+## 10. Data and reports
+
+Support imports from:
+
+- NinjaTrader CSV exports.
+- MetaTrader HTML and CSV reports.
+- Historical market data.
+- Execution logs.
+- Broker statements.
+- Prop-firm statements.
+- Research and backtest outputs.
+
+Preserve original files unchanged.
+
+Maintain provenance for every record:
+
+- Original filename.
+- Source platform.
+- Import timestamp.
+- Account.
+- Instrument.
+- Timezone.
+- Contract or instrument specifications.
+- Commission and swap treatment.
+- Slippage treatment.
+- Strategy mapping.
+- Import run ID.
+- Validation status.
+
+Use a canonical data model so different platforms can be analyzed consistently without losing platform-specific information.
+
+Keep actual, backtested, out-of-sample, simulated and manually entered data distinguishable.
+
+## 11. Existing research and configuration context
+
+Inspect the existing project files, strategy source material, exports and research documents before implementing anything.
+
+Do not assume all historical results are equally reliable.
+
+Previous export-based analysis reported the following figures:
+
+**NT8**
+- All analyzed strategies: net P&L $1,461,906.64; maximum drawdown $52,279.64; daily profit factor 1.69; daily Sharpe 2.69.
+- Previous four-strategy shortlist: net P&L $851,931.96; maximum drawdown $32,485.88; daily profit factor 1.64; daily Sharpe 2.46.
+- Previous shortlist: Overnight Bias ORB, Sigma ORB, Gold ORB (RBE), Vault Break.
+
+**MT5**
+- Nine available exports: net P&L $1,470,380.01; maximum drawdown $94,936.84; daily profit factor 1.57; daily Sharpe 2.23.
+- Previous four-strategy shortlist: net P&L $1,069,692.84; maximum drawdown $65,338.78; daily profit factor 1.57; daily Sharpe 2.01.
+- Previous shortlist: Overnight Bias ORB, Tokyo Coil, Open Drive, Flash ORB.
+
+These are legacy export-based results, not fresh NQ minute-bar Python backtests. They are not normalized across instruments or risk. Treat them as historical reference figures until independently verified.
+
+Some exports were missing. In particular, Gold X9 and Gold ORB (RBE) MT5 exports were not available in the previous analysis.
+
+Do not present missing strategies as having zero performance.
+
+### Canonical configuration files
+
+Canonical RoboQuant `.set` configurations take precedence over generic source defaults.
+
+**Sigma Breakout**
+- Signal timeframe: 30 minutes.
+- Execution timeframe: 1 minute.
+- Sigma days: 2.
+- Band multiplier: 1.5.
+- Reference: RTH open.
+- Stop loss: 0% / off.
+- Fixed quantity: 1.
+
+This no-stop baseline is intentional. Do not add a stop or alter the strategy logic without explicit approval.
+
+**Crazy ORB**
+- Signal timeframe: 15 minutes.
+- Execution timeframe: 1 minute.
+- Range: 09:15–09:30 ET.
+- ATR period: 14.
+- ATR multiplier: 1.
+- Target: 0.35R.
+- Risk: $2,001.
+- Minimum size: 1.
+- Daily trade limit: 2.
+- Entry cutoff: 15:45 ET.
+- RQ parity flatten: 15:55 ET.
+- Tradeify flatten: 15:44 ET.
+
+Verify the mapping between configurations and strategy identities rather than assuming similarly named strategies are identical.
+
+## 12. Visual design
+
+Use the accompanying sample dashboard images as visual inspiration.
+
+Design direction:
+
+- Dark graphite or charcoal background.
+- Restrained teal or green for positive performance.
+- Muted red for losses and risk warnings.
+- Clear typography.
+- Dense but readable data presentation.
+- Professional charting.
+- Clean tables and filters.
+- Consistent spacing and hierarchy.
+- Desktop-first responsive layout.
+
+Use meaningful charts:
+
+- Equity curves.
+- Drawdown curves.
+- Monthly heatmaps.
+- Performance comparison charts.
+- Risk exposure charts.
+- Rolling performance charts.
+
+Avoid generic dashboard cards, excessive gradients, decorative animations and unnecessary AI branding.
+
+The interface should feel like a professional personal trading workstation.
+
+## 13. Suggested technical architecture
+
+Investigate the hosting platform and its actual capabilities before finalizing the architecture.
+
+Potential stack:
+
+**Frontend**
+- React.
+- Next.js.
+- TypeScript.
+- Professional charting library.
+
+**Backend**
+- Python.
+- FastAPI.
+- Pandas or Polars.
+- NumPy and SciPy.
+
+**Data**
+- DuckDB and Parquet for an efficient initial research data store.
+- PostgreSQL if persistent multi-user or hosted account data becomes necessary.
+
+**Local collection**
+- Python-based Windows data bridge.
+- Scheduled imports or folder monitoring.
+- Secure authenticated communication with the application.
+
+Keep the system modular. Do not introduce complex infrastructure before there is a demonstrated need.
+
+## 14. Privacy and deployment
+
+This application will contain proprietary trading strategies, execution records, account information and financial performance.
+
+Privacy is a hard requirement.
+
+Before deployment, establish:
+
+- Whether the hosting platform supports private access.
+- Whether authentication is available.
+- Where uploaded data is stored.
+- Whether server-side processing is supported.
+- Whether scheduled jobs can run reliably.
+- Whether the application can safely store proprietary data.
+
+Never publish strategy source code, raw trades or account statements to a public static website.
+
+If the hosting provider cannot support private access and secure storage, propose a suitable alternative architecture.
+
+Do not deploy publicly just to get a working URL.
+
+Do not request an authentication code until the application is built, the deployment architecture is verified and deployment is genuinely ready.
+
+## 15. Development phases
+
+Build in sensible stages. Do not attempt to implement the entire platform in one uncontrolled development pass.
+
+### Phase 0 — Inspect and plan
+
+- Inspect the existing repository.
+- Inspect available research outputs and source material.
+- Review existing data formats.
+- Check current hosting capabilities.
+- Propose the architecture.
+- Define the database model.
+- Define the main page layouts.
+- Identify technical risks and data-source limitations.
+
+Deliver an architecture and implementation plan before making major changes.
+
+### Phase 1 — EdgeOS foundation
+
+Build:
+
+- Application shell.
+- Navigation.
+- Design system.
+- Command Centre.
+- Strategy Library.
+- Strategy detail pages.
+- Initial historical performance views.
+- Data import interface.
+
+Use actual available project data wherever possible.
+
+### Phase 2 — Live Strategy Monitoring
+
+Build:
+
+- Canonical strategy and deployment identifiers.
+- Account and platform mapping.
+- Import pipeline.
+- Data validation and deduplication.
+- Daily performance calculations.
+- Equity curves.
+- Live strategy dashboards.
+- Daily snapshots.
+- Data freshness indicators.
+- Alerts and warnings.
+
+Start with file-based imports. Add automatic local collection after the basic pipeline is reliable.
+
+### Phase 3 — Research and Portfolio Lab
+
+Build:
+
+- Research lifecycle.
+- Validation reports.
+- Portfolio construction.
+- Normalized performance.
+- Correlation and drawdown analysis.
+- Robustness testing.
+
+### Phase 4 — Prop Firm Simulator and Account Manager
+
+Build:
+
+- Configurable firm rule engine.
+- Versioned rules.
+- Monte Carlo simulation.
+- Account dashboards.
+- Challenge and funded-account tracking.
+- Payout analysis.
+
+### Phase 5 — Private deployment and automation
+
+- Verify authentication and private access.
+- Verify secure data storage.
+- Deploy only when privacy requirements are satisfied.
+- Automate daily imports.
+- Add operational monitoring.
+- Test recovery from failed imports and interrupted jobs.
+
+## 16. Acceptance criteria
+
+The product is not complete just because the pages look attractive.
+
+It must:
+
+1. Display real strategy data from the available project files.
+2. Separate NT8 and MT5 strategies.
+3. Show missing data honestly.
+4. Preserve original imports.
+5. Track strategy versions and deployments.
+6. Attribute live trades reliably.
+7. Update live performance daily.
+8. Show the last successful data refresh.
+9. Keep backtest and live results separate.
+10. Calculate risk-normalized performance where possible.
+11. Respect integer futures contract sizing.
+12. Flag trades that cannot be attributed.
+13. Preserve the intentional Sigma no-stop baseline.
+14. Use sourced and versioned prop-firm rules.
+15. Preserve dependencies in Monte Carlo simulations.
+16. Show uncertainty rather than presenting simulations as guarantees.
+17. Keep proprietary data private.
+18. Pass meaningful Playwright tests.
+19. Handle failed imports without corrupting historical records.
+20. Provide reproducible calculations and clear data provenance.
+
+## 17. Instructions to the coding agent
+
+Treat this as a product brief and technical discovery task.
+
+First inspect what already exists. Reuse useful research outputs, existing repository structure and available data rather than rebuilding everything blindly.
+
+Do not modify original NinjaTrader or MetaTrader strategy source code or trading logic.
+
+Do not change strategy stop logic, particularly Sigma's intentional no-stop baseline.
+
+Do not invent performance statistics, missing data, broker integrations or prop-firm rules.
+
+Do not build automated trade execution.
+
+Do not make the application public before private deployment and data-security requirements are verified.
+
+Use the accompanying images as visual references, not as a requirement to reproduce every pixel.
+
+Prioritize a working, data-driven application over a large collection of attractive but nonfunctional screens.
+
+The most important new requirement is the daily Live Strategy Monitoring Engine. Design the data model and application architecture around the idea that every strategy has a history, a version, one or more deployments, actual trading results and an independently tracked performance record.
+
+At the end of each development phase, report:
+- What was built.
+- What works.
+- What data is connected.
+- What remains incomplete.
+- Tests performed and results.
+- Decisions requiring my approval.
+
+Make clean, understandable GitHub commits. Do not claim something is complete until it has been tested.
