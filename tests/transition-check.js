@@ -96,7 +96,7 @@
           assert(lines.some(p => p.x === 96.5) && lines.some(p => Math.abs(p.x - (Math.round(width / devicePixelRatio - 24) + .5)) < 1), `${run.action}: vertical grid boundaries stale`);
         }
       }
-      if (run.action === 'collapse' && run.touch) {
+      if (run.action === 'collapse' && run.pointerTouch) {
         const closing = run.frames.filter(f => f.railWidth > 75 && f.railWidth < first.railWidth - 1);
         summary.labelSamples = closing.map(f => ({ width: f.railWidth, labelWidth: f.labelWidth, opacity: f.opacity, clippedWidth: f.clippedWidth }));
         if (!run.reduced) {

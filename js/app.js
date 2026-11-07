@@ -147,7 +147,12 @@ const STATE = { strategies: [], platforms: {}, active: "overview", sort: { key: 
     currentThemeChoice = choice;
     localStorage.setItem(THEME_KEY, choice);
     const resolvedTheme = choice === "system" ? getSystemTheme() : choice;
+    // ponytail: Match instant canvas/card colors; add a shared fade only if canvas also fades.
+    document.documentElement.style.setProperty("--theme-color-duration", "0ms");
     document.documentElement.setAttribute("data-theme", resolvedTheme);
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      document.documentElement.style.removeProperty("--theme-color-duration");
+    }));
 
     if (resolvedTheme === "light") {
       document.documentElement.style.removeProperty("--ground");
@@ -607,22 +612,26 @@ const STATE = { strategies: [], platforms: {}, active: "overview", sort: { key: 
       ctx.setLineDash([]);
     }
 
-    // Density-aware peak markers for ALL time ranges (min horizontal spacing, scale dot radius)
+    // Record-high membership follows data; resizing moves markers, never filters them.
     const dotRadius = series.length > 200 ? 1.5 : series.length > 80 ? 2 : 3;
-    const minDotGap = series.length > 200 ? 12 : 18;
-    let curMax = -Infinity;
-    let lastDrawnDotX = -Infinity;
-    series.forEach((pt, i) => {
-      if (vals[i] > curMax) {
-        curMax = vals[i];
-        if (x(i) - lastDrawnDotX >= minDotGap) {
-          lastDrawnDotX = x(i);
-          ctx.fillStyle = "#c49038";
-          ctx.beginPath();
-          ctx.arc(x(i), y(curMax), dotRadius, 0, Math.PI * 2);
-          ctx.fill();
+    const sameValues = previous && previous.range === STATE.timeRange && previous.strategies === STATE.strategies &&
+      previous.vals.length === vals.length && previous.vals.every((v, i) => v === vals[i]);
+    let peakIndices = sameValues ? previous.peakIndices : null;
+    if (!peakIndices) {
+      peakIndices = [];
+      let curMax = -Infinity;
+      series.forEach((pt, i) => {
+        if (vals[i] > curMax) {
+          curMax = vals[i];
+          peakIndices.push(i);
         }
-      }
+      });
+    }
+    ctx.fillStyle = "#c49038";
+    peakIndices.forEach((i) => {
+      ctx.beginPath();
+      ctx.arc(x(i), y(vals[i]), dotRadius, 0, Math.PI * 2);
+      ctx.fill();
     });
 
     ctx = screenCtx;
@@ -656,7 +665,7 @@ const STATE = { strategies: [], platforms: {}, active: "overview", sort: { key: 
     }
     drawHover(hoverPt);
     canvas._equityLayout = {
-      viewport, range: STATE.timeRange, strategies: STATE.strategies, isLight, series, vals, ticks: xTickCount, width: w, height: h,
+      viewport, range: STATE.timeRange, strategies: STATE.strategies, isLight, series, vals, peakIndices, ticks: xTickCount, width: w, height: h,
       resize(hoverPt = null) {
         w = wrap.clientWidth || 700;
         h = wrap.clientHeight || 260;

@@ -1,0 +1,1013 @@
+{
+  "recordedDate": "2026-11-07",
+  "environment": "Chrome DevTools MCP; local http://127.0.0.1:8866/; no production deployment",
+  "cases": {
+    "desktop1440Dark": {
+      "results": [
+        {
+          "action": "expand",
+          "theme": "dark",
+          "reduced": false,
+          "frames": 30,
+          "from": 1272.984375,
+          "to": 1272.984375,
+          "railFrom": 55,
+          "railTo": 220
+        },
+        {
+          "action": "pin",
+          "theme": "dark",
+          "reduced": false,
+          "frames": 36,
+          "intermediateWidths": [
+            1194,
+            1169,
+            1152,
+            1139,
+            1124,
+            1119,
+            1116,
+            1114,
+            1112,
+            1111,
+            1110,
+            1109
+          ],
+          "plotBuilds": 1,
+          "maxFrameGap": 73,
+          "from": 1272.984375,
+          "to": 1107.984375,
+          "railFrom": 220,
+          "railTo": 220
+        },
+        {
+          "action": "unpin",
+          "theme": "dark",
+          "reduced": false,
+          "frames": 39,
+          "intermediateWidths": [
+            1187,
+            1212,
+            1229,
+            1242,
+            1251,
+            1257,
+            1262,
+            1267,
+            1269,
+            1270,
+            1271
+          ],
+          "plotBuilds": 1,
+          "maxFrameGap": 24.400000005960464,
+          "from": 1107.984375,
+          "to": 1272.984375,
+          "railFrom": 220,
+          "railTo": 220
+        },
+        {
+          "action": "collapse",
+          "theme": "dark",
+          "reduced": false,
+          "frames": 42,
+          "from": 1272.984375,
+          "to": 1272.984375,
+          "railFrom": 220,
+          "railTo": 55
+        }
+      ],
+      "sidebar": {
+        "theme": "dark",
+        "reduced": false,
+        "pinned": false,
+        "hovered": false,
+        "width": 55,
+        "gridWidth": 55,
+        "position": "relative"
+      }
+    },
+    "desktop1440Light": {
+      "results": [
+        {
+          "action": "expand",
+          "frames": 41,
+          "from": 1272.984375,
+          "to": 1272.984375,
+          "railFrom": 55,
+          "railTo": 220
+        },
+        {
+          "action": "pin",
+          "frames": 39,
+          "intermediateWidths": [
+            1194,
+            1169,
+            1152,
+            1139,
+            1130,
+            1124,
+            1116,
+            1114,
+            1112,
+            1111,
+            1110,
+            1109
+          ],
+          "plotBuilds": 1,
+          "maxFrameGap": 28.69999998807907,
+          "from": 1272.984375,
+          "to": 1107.984375,
+          "railFrom": 220,
+          "railTo": 220
+        },
+        {
+          "action": "unpin",
+          "frames": 37,
+          "intermediateWidths": [
+            1187,
+            1212,
+            1229,
+            1251,
+            1257,
+            1262,
+            1265,
+            1267,
+            1269,
+            1271
+          ],
+          "plotBuilds": 1,
+          "maxFrameGap": 27.700000002980232,
+          "from": 1107.984375,
+          "to": 1272.984375,
+          "railFrom": 220,
+          "railTo": 220
+        },
+        {
+          "action": "collapse",
+          "frames": 42,
+          "from": 1272.984375,
+          "to": 1272.984375,
+          "railFrom": 220,
+          "railTo": 55
+        }
+      ],
+      "peaks": 409,
+      "pointer": [
+        {
+          "type": "mouse",
+          "buttons": 0,
+          "trusted": true
+        },
+        {
+          "type": "mouse",
+          "buttons": 0,
+          "trusted": true
+        }
+      ],
+      "sidebar": {
+        "theme": "light",
+        "reduced": false,
+        "pinned": false,
+        "hovered": false,
+        "width": 55,
+        "gridWidth": 55,
+        "position": "relative"
+      }
+    },
+    "desktop1024Light": {
+      "armed": true,
+      "results": [
+        {
+          "action": "expand",
+          "theme": "light",
+          "reduced": false,
+          "touch": false,
+          "viewport": [
+            1024,
+            900,
+            1
+          ],
+          "frames": 31,
+          "first": {
+            "t": 87648,
+            "width": 869,
+            "bitmap": 869,
+            "railWidth": 55,
+            "labelWidth": 0,
+            "opacity": 0,
+            "clippedWidth": 0,
+            "word": {
+              "visible": false,
+              "x": 0
+            },
+            "square": {
+              "visible": true,
+              "x": 10
+            },
+            "pinVisible": false
+          },
+          "last": {
+            "t": 88299.59999999404,
+            "width": 869,
+            "bitmap": 869,
+            "railWidth": 220,
+            "labelWidth": 55.78125,
+            "opacity": 1,
+            "clippedWidth": 55.78125,
+            "word": {
+              "visible": true,
+              "x": 12
+            },
+            "square": {
+              "visible": false,
+              "x": 0
+            },
+            "pinVisible": true
+          }
+        },
+        {
+          "action": "pin",
+          "theme": "light",
+          "reduced": false,
+          "touch": false,
+          "viewport": [
+            1024,
+            900,
+            1
+          ],
+          "frames": 38,
+          "first": {
+            "t": 130528.5,
+            "width": 869,
+            "bitmap": 869,
+            "railWidth": 220,
+            "labelWidth": 55.78125,
+            "opacity": 1,
+            "clippedWidth": 55.78125,
+            "word": {
+              "visible": true,
+              "x": 12
+            },
+            "square": {
+              "visible": false,
+              "x": 0
+            },
+            "pinVisible": true
+          },
+          "last": {
+            "t": 131180.5,
+            "width": 704,
+            "bitmap": 704,
+            "railWidth": 220,
+            "labelWidth": 55.78125,
+            "opacity": 1,
+            "clippedWidth": 55.78125,
+            "word": {
+              "visible": true,
+              "x": 12
+            },
+            "square": {
+              "visible": false,
+              "x": 0
+            },
+            "pinVisible": true
+          },
+          "axisPaintWidths": [
+            790,
+            765,
+            726,
+            720,
+            715,
+            712,
+            708,
+            707,
+            706
+          ],
+          "blits": 19,
+          "plotBuilds": 1,
+          "maxFrameGap": 44.400000005960464,
+          "dates": [
+            "2020-01-02",
+            "2021-02-17",
+            "2022-04-11",
+            "2023-05-31",
+            "2024-07-19",
+            "2025-09-10",
+            "2026-10-30"
+          ]
+        },
+        {
+          "action": "unpin",
+          "theme": "light",
+          "reduced": false,
+          "touch": false,
+          "viewport": [
+            1024,
+            900,
+            1
+          ],
+          "frames": 41,
+          "first": {
+            "t": 148905.19999998808,
+            "width": 704,
+            "bitmap": 704,
+            "railWidth": 220,
+            "labelWidth": 55.78125,
+            "opacity": 1,
+            "clippedWidth": 55.78125,
+            "word": {
+              "visible": true,
+              "x": 12
+            },
+            "square": {
+              "visible": false,
+              "x": 0
+            },
+            "pinVisible": true
+          },
+          "last": {
+            "t": 149563.09999999404,
+            "width": 869,
+            "bitmap": 869,
+            "railWidth": 220,
+            "labelWidth": 55.78125,
+            "opacity": 1,
+            "clippedWidth": 55.78125,
+            "word": {
+              "visible": true,
+              "x": 12
+            },
+            "square": {
+              "visible": false,
+              "x": 0
+            },
+            "pinVisible": true
+          },
+          "axisPaintWidths": [
+            783,
+            808,
+            825,
+            838,
+            847,
+            853,
+            858,
+            861,
+            863,
+            865,
+            866,
+            867
+          ],
+          "blits": 21,
+          "plotBuilds": 1,
+          "maxFrameGap": 38,
+          "dates": [
+            "2020-01-02",
+            "2021-02-17",
+            "2022-04-11",
+            "2023-05-31",
+            "2024-07-19",
+            "2025-09-10",
+            "2026-10-30"
+          ]
+        }
+      ]
+    },
+    "additionalMatrix": [
+      {
+        "name": "1024-dark-dpr2",
+        "theme": "dark",
+        "reduced": false,
+        "viewport": [
+          1024,
+          900,
+          2
+        ],
+        "peaks": 409,
+        "markerHash": "babca0a15bf08fee5ab70754aedab3c0b7bf61fa68892ef42ea3bce4c2cb394f",
+        "container": 869,
+        "layout": 869,
+        "bitmap": 869,
+        "pointer": [
+          {
+            "type": "mouse",
+            "buttons": 0,
+            "trusted": true
+          },
+          {
+            "type": "mouse",
+            "buttons": 0,
+            "trusted": true
+          }
+        ],
+        "results": [
+          {
+            "action": "expand",
+            "frames": 36,
+            "from": 869,
+            "to": 869,
+            "railFrom": 55,
+            "railTo": 220
+          },
+          {
+            "action": "pin",
+            "frames": 33,
+            "intermediateWidths": [
+              1580,
+              1530,
+              1470,
+              1452,
+              1430,
+              1424,
+              1416,
+              1412
+            ],
+            "plotBuilds": 1,
+            "maxFrameGap": 32.80000001192093,
+            "from": 869,
+            "to": 704,
+            "railFrom": 220,
+            "railTo": 220
+          },
+          {
+            "action": "unpin",
+            "frames": 30,
+            "intermediateWidths": [
+              1566,
+              1616,
+              1676,
+              1706,
+              1722,
+              1730,
+              1734
+            ],
+            "plotBuilds": 1,
+            "maxFrameGap": 33.8999999910593,
+            "from": 704,
+            "to": 869,
+            "railFrom": 220,
+            "railTo": 220
+          },
+          {
+            "action": "collapse",
+            "frames": 42,
+            "from": 869,
+            "to": 869,
+            "railFrom": 220,
+            "railTo": 55
+          }
+        ],
+        "sidebar": {
+          "theme": "dark",
+          "reduced": false,
+          "pinned": false,
+          "hovered": false,
+          "width": 55,
+          "gridWidth": 55,
+          "position": "relative"
+        },
+        "consoleErrors": 0
+      },
+      {
+        "name": "desktop-site-light-touch",
+        "theme": "light",
+        "reduced": false,
+        "viewport": [
+          980,
+          844,
+          2
+        ],
+        "peaks": 409,
+        "painted": 409,
+        "markerHash": "babca0a15bf08fee5ab70754aedab3c0b7bf61fa68892ef42ea3bce4c2cb394f",
+        "container": 825,
+        "layout": 825,
+        "bitmap": 825,
+        "pointer": [
+          {
+            "type": "mouse",
+            "buttons": 0,
+            "trusted": true
+          },
+          {
+            "type": "mouse",
+            "buttons": 0,
+            "trusted": true
+          }
+        ],
+        "results": [
+          {
+            "action": "expand",
+            "frames": 42,
+            "from": 825,
+            "to": 825,
+            "railFrom": 55,
+            "railTo": 220
+          },
+          {
+            "action": "pin",
+            "frames": 33,
+            "intermediateWidths": [
+              1492,
+              1444,
+              1382,
+              1364,
+              1342,
+              1336,
+              1328,
+              1326
+            ],
+            "plotBuilds": 1,
+            "maxFrameGap": 29.900000005960464,
+            "from": 825,
+            "to": 660,
+            "railFrom": 220,
+            "railTo": 220
+          },
+          {
+            "action": "unpin",
+            "frames": 34,
+            "intermediateWidths": [
+              1478,
+              1528,
+              1562,
+              1588,
+              1618,
+              1628,
+              1634,
+              1642,
+              1644
+            ],
+            "plotBuilds": 1,
+            "maxFrameGap": 29.099999994039536,
+            "from": 660,
+            "to": 825,
+            "railFrom": 220,
+            "railTo": 220
+          },
+          {
+            "action": "collapse",
+            "frames": 42,
+            "from": 825,
+            "to": 825,
+            "railFrom": 220,
+            "railTo": 55
+          }
+        ],
+        "hover": [
+          {
+            "action": "expand",
+            "intermediateWidths": 14,
+            "maxFrameGap": 18.399999991059303
+          },
+          {
+            "action": "collapse",
+            "intermediateWidths": 14,
+            "maxFrameGap": 18.200000002980232
+          }
+        ],
+        "sidebar": {
+          "theme": "light",
+          "reduced": false,
+          "pinned": false,
+          "hovered": false,
+          "width": 55,
+          "gridWidth": 55,
+          "position": "relative"
+        },
+        "consoleErrors": 0
+      },
+      {
+        "name": "desktop-site-dark-touch",
+        "theme": "dark",
+        "reduced": false,
+        "viewport": [
+          980,
+          844,
+          2
+        ],
+        "peaks": 409,
+        "painted": 409,
+        "markerHash": "babca0a15bf08fee5ab70754aedab3c0b7bf61fa68892ef42ea3bce4c2cb394f",
+        "container": 825,
+        "layout": 825,
+        "bitmap": 825,
+        "pointer": [
+          {
+            "type": "mouse",
+            "buttons": 0,
+            "trusted": true
+          },
+          {
+            "type": "mouse",
+            "buttons": 0,
+            "trusted": true
+          }
+        ],
+        "results": [
+          {
+            "action": "expand",
+            "frames": 42,
+            "from": 825,
+            "to": 825,
+            "railFrom": 55,
+            "railTo": 220
+          },
+          {
+            "action": "pin",
+            "frames": 32,
+            "intermediateWidths": [
+              1492,
+              1442,
+              1382,
+              1352,
+              1336,
+              1332,
+              1326,
+              1324
+            ],
+            "plotBuilds": 1,
+            "maxFrameGap": 32.900000005960464,
+            "from": 825,
+            "to": 660,
+            "railFrom": 220,
+            "railTo": 220
+          },
+          {
+            "action": "unpin",
+            "frames": 30,
+            "intermediateWidths": [
+              1478,
+              1528,
+              1588,
+              1618,
+              1628,
+              1638,
+              1644
+            ],
+            "plotBuilds": 1,
+            "maxFrameGap": 32.1000000089407,
+            "from": 660,
+            "to": 825,
+            "railFrom": 220,
+            "railTo": 220
+          },
+          {
+            "action": "collapse",
+            "frames": 42,
+            "from": 825,
+            "to": 825,
+            "railFrom": 220,
+            "railTo": 55
+          }
+        ],
+        "hover": [
+          {
+            "action": "expand",
+            "intermediateWidths": 14,
+            "maxFrameGap": 18.299999997019768
+          },
+          {
+            "action": "collapse",
+            "intermediateWidths": 14,
+            "maxFrameGap": 18
+          }
+        ],
+        "sidebar": {
+          "theme": "dark",
+          "reduced": false,
+          "pinned": false,
+          "hovered": false,
+          "width": 55,
+          "gridWidth": 55,
+          "position": "relative"
+        },
+        "consoleErrors": 0
+      },
+      {
+        "name": "reduced-motion-light",
+        "theme": "light",
+        "reduced": true,
+        "viewport": [
+          1440,
+          1000,
+          1
+        ],
+        "peaks": 409,
+        "painted": 409,
+        "markerHash": "babca0a15bf08fee5ab70754aedab3c0b7bf61fa68892ef42ea3bce4c2cb394f",
+        "container": 1273,
+        "layout": 1273,
+        "bitmap": 1273,
+        "pointer": [
+          {
+            "type": "mouse",
+            "buttons": 0,
+            "trusted": true
+          },
+          {
+            "type": "mouse",
+            "buttons": 0,
+            "trusted": true
+          }
+        ],
+        "results": [
+          {
+            "action": "expand",
+            "frames": 42,
+            "from": 1272.984375,
+            "to": 1272.984375,
+            "railFrom": 55,
+            "railTo": 220
+          },
+          {
+            "action": "pin",
+            "frames": 40,
+            "intermediateWidths": [],
+            "plotBuilds": 1,
+            "maxFrameGap": 40.29999999701977,
+            "from": 1272.984375,
+            "to": 1107.984375,
+            "railFrom": 220,
+            "railTo": 220
+          },
+          {
+            "action": "unpin",
+            "frames": 40,
+            "intermediateWidths": [],
+            "plotBuilds": 1,
+            "maxFrameGap": 36.099999994039536,
+            "from": 1107.984375,
+            "to": 1272.984375,
+            "railFrom": 220,
+            "railTo": 220
+          },
+          {
+            "action": "collapse",
+            "frames": 41,
+            "from": 1272.984375,
+            "to": 1272.984375,
+            "railFrom": 220,
+            "railTo": 55
+          }
+        ],
+        "hover": [
+          {
+            "action": "expand",
+            "intermediateWidths": 0,
+            "maxFrameGap": 25.69999998807907
+          },
+          {
+            "action": "collapse",
+            "intermediateWidths": 0,
+            "maxFrameGap": 18.900000005960464
+          }
+        ],
+        "sidebar": {
+          "theme": "light",
+          "reduced": true,
+          "pinned": false,
+          "hovered": false,
+          "width": 55,
+          "gridWidth": 55,
+          "position": "relative"
+        },
+        "consoleErrors": 0
+      },
+      {
+        "name": "reduced-motion-dark",
+        "theme": "dark",
+        "reduced": true,
+        "viewport": [
+          1440,
+          1000,
+          1
+        ],
+        "peaks": 409,
+        "painted": 409,
+        "markerHash": "babca0a15bf08fee5ab70754aedab3c0b7bf61fa68892ef42ea3bce4c2cb394f",
+        "container": 1273,
+        "layout": 1273,
+        "bitmap": 1273,
+        "pointer": [
+          {
+            "type": "mouse",
+            "buttons": 0,
+            "trusted": true
+          },
+          {
+            "type": "mouse",
+            "buttons": 0,
+            "trusted": true
+          }
+        ],
+        "results": [
+          {
+            "action": "expand",
+            "frames": 41,
+            "from": 1272.984375,
+            "to": 1272.984375,
+            "railFrom": 55,
+            "railTo": 220
+          },
+          {
+            "action": "pin",
+            "frames": 40,
+            "intermediateWidths": [],
+            "plotBuilds": 1,
+            "maxFrameGap": 36.79999999701977,
+            "from": 1272.984375,
+            "to": 1107.984375,
+            "railFrom": 220,
+            "railTo": 220
+          },
+          {
+            "action": "unpin",
+            "frames": 41,
+            "intermediateWidths": [],
+            "plotBuilds": 1,
+            "maxFrameGap": 27,
+            "from": 1107.984375,
+            "to": 1272.984375,
+            "railFrom": 220,
+            "railTo": 220
+          },
+          {
+            "action": "collapse",
+            "frames": 42,
+            "from": 1272.984375,
+            "to": 1272.984375,
+            "railFrom": 220,
+            "railTo": 55
+          }
+        ],
+        "hover": [
+          {
+            "action": "expand",
+            "intermediateWidths": 0,
+            "maxFrameGap": 22.299999997019768
+          },
+          {
+            "action": "collapse",
+            "intermediateWidths": 0,
+            "maxFrameGap": 18.099999994039536
+          }
+        ],
+        "sidebar": {
+          "theme": "dark",
+          "reduced": true,
+          "pinned": false,
+          "hovered": false,
+          "width": 55,
+          "gridWidth": 55,
+          "position": "relative"
+        },
+        "consoleErrors": 0
+      }
+    ],
+    "geometryAndTheme1440": {
+      "checkpoints": [
+        {
+          "label": "unpinned",
+          "theme": "dark",
+          "pinned": false,
+          "viewport": [
+            1440,
+            1000,
+            1
+          ],
+          "viewportKey": "1440:1000:1",
+          "plotWidth": 1273,
+          "layoutWidth": 1273,
+          "bitmapWidth": 1273,
+          "count": 409,
+          "range": "all"
+        },
+        {
+          "label": "pinned",
+          "theme": "dark",
+          "pinned": true,
+          "viewport": [
+            1440,
+            1000,
+            1
+          ],
+          "viewportKey": "1440:1000:1",
+          "plotWidth": 1108,
+          "layoutWidth": 1108,
+          "bitmapWidth": 1108,
+          "count": 409,
+          "range": "all"
+        },
+        {
+          "label": "unpinned-again",
+          "theme": "dark",
+          "pinned": false,
+          "viewport": [
+            1440,
+            1000,
+            1
+          ],
+          "viewportKey": "1440:1000:1",
+          "plotWidth": 1273,
+          "layoutWidth": 1273,
+          "bitmapWidth": 1273,
+          "count": 409,
+          "range": "all"
+        }
+      ],
+      "themes": [
+        {
+          "theme": "light",
+          "frames": 28,
+          "maxGap": 19.700000002980232,
+          "mismatchFrames": 0
+        },
+        {
+          "theme": "dark",
+          "frames": 28,
+          "maxGap": 19.400000005960464,
+          "mismatchFrames": 0
+        }
+      ]
+    },
+    "visibleChartSystemTheme": [
+      {
+        "theme": "light",
+        "frames": 30,
+        "chartVisible": true,
+        "mismatch": 0
+      },
+      {
+        "theme": "dark",
+        "frames": 29,
+        "chartVisible": true,
+        "mismatch": 0
+      }
+    ]
+  },
+  "baseline": {
+    "previousRelease1024": {
+      "plotWidths": [
+        869,
+        704,
+        869
+      ],
+      "paintedPeakDots": [
+        49,
+        41,
+        49
+      ]
+    },
+    "cacheOnlyCandidateColdLoad": {
+      "viewport1440": 72,
+      "viewport1024": 49,
+      "trueRecordHighs": 409,
+      "points": 1791
+    },
+    "themeFinalRole": {
+      "dark": {
+        "mismatchedFrames": 22,
+        "firstCorrectMs": 412.3
+      },
+      "light": {
+        "mismatchedFrames": 23,
+        "firstCorrectMs": 370.3
+      },
+      "source": "C:/Users/Administrator/Documents/site/edgeos-ui-theme-before.txt"
+    }
+  },
+  "verifiedInvariants": [
+    "All strict record highs present; ordered membership identical across sidebar, viewport and DPR",
+    "Container, cached layout and native bitmap agree at final states",
+    "Axes and vertical grid boundaries repainted at intermediate widths; fixed tick membership and margins",
+    "One full plot rebuild at final size; no full-series rebuild at intermediate widths",
+    "Pinned expanded logo remains left-aligned outside hover; unpin retains hover until pointer leaves",
+    "Reduced motion reaches final states without forced interpolation",
+    "No console errors in measured cases"
+  ],
+  "diagnosticHistory": [
+    "Cache-only peak candidate was not released; fresh loads still depended on pixel width, so final candidate removes minDotGap suppression",
+    "First visible theme-button attempts were covered by hovered sidebar; clear pointer from rail before native interaction, no handler patch",
+    "Initial touch-only emulation missed collapse intermediate frames and test treated coarse-device mouse as touch; fixture now gates touch-specific assertions on pointerTouch; fresh light/dark captures each observed 14 intermediate hover/collapse widths"
+  ],
+  "acceptanceBoundary": "Physical Android Chrome touch dismissal remains awaiting user verification. Lab mouse/touch-capability emulation is not physical-phone proof. TASK-02 is not complete.",
+  "production": {
+    "lastRecordedCommit": "74bb8fb321015500c29ce942f305cde496981fdc",
+    "lastRecordedVersion": "01M6REW6B7WSZ9CKZV7RC7QTRJ",
+    "publishedThisPass": false
+  },
+  "keyboard": {
+    "activation": {
+      "theme": "dark",
+      "choice": "dark",
+      "activation": "Tab then Enter"
+    },
+    "focus": {
+      "focused": "Dark",
+      "focusVisible": true,
+      "outline": "rgb(89, 101, 121) none 3px",
+      "border": "rgb(216, 222, 232)",
+      "shadow": "none"
+    }
+  }
+}

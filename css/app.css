@@ -114,7 +114,7 @@ td.num, th.num { text-align: right; }
   max-width: var(--rail-width);
   position: relative;
   z-index: 50;
-  transition: width 350ms cubic-bezier(0.16, 1, 0.3, 1), min-width 350ms cubic-bezier(0.16, 1, 0.3, 1), max-width 350ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 350ms ease, background 350ms ease;
+  transition: width 350ms cubic-bezier(0.16, 1, 0.3, 1), min-width 350ms cubic-bezier(0.16, 1, 0.3, 1), max-width 350ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow var(--theme-color-duration, 350ms) ease, background var(--theme-color-duration, 350ms) ease;
   background: var(--ground);
 }
 /* pinned or expanded rail */
@@ -273,7 +273,7 @@ td.num, th.num { text-align: right; }
   flex-shrink: 0;
   white-space: nowrap;
   overflow: hidden;
-  transition: background 150ms ease, color 150ms ease;
+  transition: background var(--theme-color-duration, 150ms) ease, color var(--theme-color-duration, 150ms) ease;
 }
 .shell:not(.rail-pinned) .rail:not(.rail-expanded):not(.rail-hover):is(.rail-collapsed, :not(:hover)) .rail-link {
   padding: 9px 12px;
@@ -404,7 +404,7 @@ td.num, th.num { text-align: right; }
 .title-actions { display: flex; align-items: center; gap: 10px; margin-left: auto; flex-wrap: wrap; }
 .freshness { font-size: 12px; color: var(--muted); display: flex; align-items: center; gap: 8px; white-space: nowrap; }
 .time-range { display: flex; gap: 6px; margin-left: 16px; }
-.time-btn { font-size: 11px; padding: 4px 10px; border: 1px solid var(--border); background: var(--surface); color: var(--muted); border-radius: 6px; cursor: pointer; transition: background 150ms ease, color 150ms ease, border-color 150ms ease; }
+.time-btn { font-size: 11px; padding: 4px 10px; border: 1px solid var(--border); background: var(--surface); color: var(--muted); border-radius: 6px; cursor: pointer; transition: background var(--theme-color-duration, 150ms) ease, color var(--theme-color-duration, 150ms) ease, border-color var(--theme-color-duration, 150ms) ease; }
 .time-btn.active { background: var(--accent); color: var(--text); border-color: var(--accent); }
 .time-btn:hover { border-color: var(--accent); color: var(--text); background: var(--raised); }
 .time-btn.active:hover { color: var(--text); background: var(--accent-muted); }
