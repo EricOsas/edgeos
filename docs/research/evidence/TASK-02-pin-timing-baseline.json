@@ -1,0 +1,3676 @@
+{
+  "passed": false,
+  "error": "pin: frame stall 119.2ms",
+  "runs": [
+    {
+      "action": "expand",
+      "start": 290150.5,
+      "frames": [
+        {
+          "t": 290151.8000000119,
+          "width": 1272.984375,
+          "bitmap": 1273,
+          "railWidth": 55,
+          "labelWidth": 0,
+          "opacity": 0,
+          "clippedWidth": 0,
+          "word": {
+            "visible": false,
+            "x": 0
+          },
+          "square": {
+            "visible": true,
+            "x": 10
+          },
+          "pinVisible": false
+        },
+        {
+          "t": 290154.60000002384,
+          "width": 1272.984375,
+          "bitmap": 1273,
+          "railWidth": 55,
+          "labelWidth": 55.78125,
+          "opacity": 0,
+          "clippedWidth": 0,
+          "word": {
+            "visible": true,
+            "x": 12
+          },
+          "square": {
+            "visible": false,
+            "x": 0
+          },
+          "pinVisible": true
+        },
+        {
+          "t": 290168.2000000179,
+          "width": 1272.984375,
+          "bitmap": 1273,
+          "railWidth": 99.46875,
+          "labelWidth": 55.78125,
+          "opacity": 0.112912,
+          "clippedWidth": 42.46875,
+          "word": {
+            "visible": true,
+            "x": 12
+          },
+          "square": {
+            "visible": false,
+            "x": 0
+          },
+          "pinVisible": true
+        },
+        {
+          "t": 290188.2000000179,
+          "width": 1272.984375,
+          "bitmap": 1273,
+          "railWidth": 133.78125,
+          "labelWidth": 55.78125,
+          "opacity": 0.346927,
+          "clippedWidth": 55.78125,
+          "word": {
+            "visible": true,
+            "x": 12
+          },
+          "square": {
+            "visible": false,
+            "x": 0
+          },
+          "pinVisible": true
+        },
+        {
+          "t": 290201.60000002384,
+          "width": 1272.984375,
+          "bitmap": 1273,
+          "railWidth": 158.578125,
+          "labelWidth": 55.78125,
+          "opacity": 0.575767,
+          "clippedWidth": 55.78125,
+          "word": {
+            "visible": true,
+            "x": 12
+          },
+          "square": {
+            "visible": false,
+            "x": 0
+          },
+          "pinVisible": true
+        },
+        {
+          "t": 290215.60000002384,
+          "width": 1272.984375,
+          "bitmap": 1273,
+          "railWidth": 176.265625,
+          "labelWidth": 55.78125,
+          "opacity": 0.741364,
+          "clippedWidth": 55.78125,
+          "word": {
+            "visible": true,
+            "x": 12
+          },
+          "square": {
+            "visible": false,
+            "x": 0
+          },
+          "pinVisible": true
+        },
+        {
+          "t": 290231.60000002384,
+          "width": 1272.984375,
+          "bitmap": 1273,
+          "railWidth": 188.75,
+          "labelWidth": 55.78125,
+          "opacity": 0.852598,
+          "clippedWidth": 55.78125,
+          "word": {
+            "visible": true,
+            "x": 12
+          },
+          "square": {
+            "visible": false,
+            "x": 0
+          },
+          "pinVisible": true
+        },
+        {
+          "t": 290249.90000000596,
+          "width": 1272.984375,
+          "bitmap": 1273,
+          "railWidth": 197.59375,
+          "labelWidth": 55.78125,
+          "opacity": 0.924797,
+          "clippedWidth": 55.78125,
+          "word": {
+            "visible": true,
+            "x": 12
+          },
+          "square": {
+            "visible": false,
+            "x": 0
+          },
+          "pinVisible": true
+        },
+        {
+          "t": 290269.40000000596,
+          "width": 1272.984375,
+          "bitmap": 1273,
+          "railWidth": 203.9375,
+          "labelWidth": 55.78125,
+          "opacity": 0.969261,
+          "clippedWidth": 55.78125,
+          "word": {
+            "visible": true,
+            "x": 12
+          },
+          "square": {
+            "visible": false,
+            "x": 0
+          },
+          "pinVisible": true
+        },
+        {
+          "t": 290283.7000000179,
+          "width": 1272.984375,
+          "bitmap": 1273,
+          "railWidth": 208.578125,
+          "labelWidth": 55.78125,
+          "opacity": 0.992895,
+          "clippedWidth": 55.78125,
+          "word": {
+            "visible": true,
+            "x": 12
+          },
+          "square": {
+            "visible": false,
+            "x": 0
+          },
+          "pinVisible": true
+        },
+        {
+          "t": 290298.60000002384,
+          "width": 1272.984375,
+          "bitmap": 1273,
+          "railWidth": 211.9375,
+          "labelWidth": 55.78125,
+          "opacity": 1,
+          "clippedWidth": 55.78125,
+          "word": {
+            "visible": true,
+            "x": 12
+          },
+          "square": {
+            "visible": false,
+            "x": 0
+          },
+          "pinVisible": true
+        },
+        {
+          "t": 290315.60000002384,
+          "width": 1272.984375,
+          "bitmap": 1273,
+          "railWidth": 214.375,
+          "labelWidth": 55.78125,
+          "opacity": 1,
+          "clippedWidth": 55.78125,
+          "word": {
+            "visible": true,
+            "x": 12
+          },
+          "square": {
+            "visible": false,
+            "x": 0
+          },
+          "pinVisible": true
+        },
+        {
+          "t": 290331.8000000119,
+          "width": 1272.984375,
+          "bitmap": 1273,
+          "railWidth": 216.15625,
+          "labelWidth": 55.78125,
+          "opacity": 1,
+          "clippedWidth": 55.78125,
+          "word": {
+            "visible": true,
+            "x": 12
+          },
+          "square": {
+            "visible": false,
+            "x": 0
+          },
+          "pinVisible": true
+        },
+        {
+          "t": 290348.40000000596,
+          "width": 1272.984375,
+          "bitmap": 1273,
+          "railWidth": 217.421875,
+          "labelWidth": 55.78125,
+          "opacity": 1,
+          "clippedWidth": 55.78125,
+          "word": {
+            "visible": true,
+            "x": 12
+          },
+          "square": {
+            "visible": false,
+            "x": 0
+          },
+          "pinVisible": true
+        },
+        {
+          "t": 290365.10000002384,
+          "width": 1272.984375,
+          "bitmap": 1273,
+          "railWidth": 218.328125,
+          "labelWidth": 55.78125,
+          "opacity": 1,
+          "clippedWidth": 55.78125,
+          "word": {
+            "visible": true,
+            "x": 12
+          },
+          "square": {
+            "visible": false,
+            "x": 0
+          },
+          "pinVisible": true
+        },
+        {
+          "t": 290381.3000000119,
+          "width": 1272.984375,
+          "bitmap": 1273,
+          "railWidth": 218.953125,
+          "labelWidth": 55.78125,
+          "opacity": 1,
+          "clippedWidth": 55.78125,
+          "word": {
+            "visible": true,
+            "x": 12
+          },
+          "square": {
+            "visible": false,
+            "x": 0
+          },
+          "pinVisible": true
+        },
+        {
+          "t": 290401.40000000596,
+          "width": 1272.984375,
+          "bitmap": 1273,
+          "railWidth": 219.390625,
+          "labelWidth": 55.78125,
+          "opacity": 1,
+          "clippedWidth": 55.78125,
+          "word": {
+            "visible": true,
+            "x": 12
+          },
+          "square": {
+            "visible": false,
+            "x": 0
+          },
+          "pinVisible": true
+        },
+        {
+          "t": 290414.8000000119,
+          "width": 1272.984375,
+          "bitmap": 1273,
+          "railWidth": 219.671875,
+          "labelWidth": 55.78125,
+          "opacity": 1,
+          "clippedWidth": 55.78125,
+          "word": {
+            "visible": true,
+            "x": 12
+          },
+          "square": {
+            "visible": false,
+            "x": 0
+          },
+          "pinVisible": true
+        },
+        {
+          "t": 290431.60000002384,
+          "width": 1272.984375,
+          "bitmap": 1273,
+          "railWidth": 219.828125,
+          "labelWidth": 55.78125,
+          "opacity": 1,
+          "clippedWidth": 55.78125,
+          "word": {
+            "visible": true,
+            "x": 12
+          },
+          "square": {
+            "visible": false,
+            "x": 0
+          },
+          "pinVisible": true
+        },
+        {
+          "t": 290448.7000000179,
+          "width": 1272.984375,
+          "bitmap": 1273,
+          "railWidth": 219.9375,
+          "labelWidth": 55.78125,
+          "opacity": 1,
+          "clippedWidth": 55.78125,
+          "word": {
+            "visible": true,
+            "x": 12
+          },
+          "square": {
+            "visible": false,
+            "x": 0
+          },
+          "pinVisible": true
+        },
+        {
+          "t": 290465.10000002384,
+          "width": 1272.984375,
+          "bitmap": 1273,
+          "railWidth": 219.96875,
+          "labelWidth": 55.78125,
+          "opacity": 1,
+          "clippedWidth": 55.78125,
+          "word": {
+            "visible": true,
+            "x": 12
+          },
+          "square": {
+            "visible": false,
+            "x": 0
+          },
+          "pinVisible": true
+        },
+        {
+          "t": 290484.3000000119,
+          "width": 1272.984375,
+          "bitmap": 1273,
+          "railWidth": 219.984375,
+          "labelWidth": 55.78125,
+          "opacity": 1,
+          "clippedWidth": 55.78125,
+          "word": {
+            "visible": true,
+            "x": 12
+          },
+          "square": {
+            "visible": false,
+            "x": 0
+          },
+          "pinVisible": true
+        },
+        {
+          "t": 290498.2000000179,
+          "width": 1272.984375,
+          "bitmap": 1273,
+          "railWidth": 220,
+          "labelWidth": 55.78125,
+          "opacity": 1,
+          "clippedWidth": 55.78125,
+          "word": {
+            "visible": true,
+            "x": 12
+          },
+          "square": {
+            "visible": false,
+            "x": 0
+          },
+          "pinVisible": true
+        },
+        {
+          "t": 290514.2000000179,
+          "width": 1272.984375,
+          "bitmap": 1273,
+          "railWidth": 220,
+          "labelWidth": 55.78125,
+          "opacity": 1,
+          "clippedWidth": 55.78125,
+          "word": {
+            "visible": true,
+            "x": 12
+          },
+          "square": {
+            "visible": false,
+            "x": 0
+          },
+          "pinVisible": true
+        },
+        {
+          "t": 290531.40000000596,
+          "width": 1272.984375,
+          "bitmap": 1273,
+          "railWidth": 220,
+          "labelWidth": 55.78125,
+          "opacity": 1,
+          "clippedWidth": 55.78125,
+          "word": {
+            "visible": true,
+            "x": 12
+          },
+          "square": {
+            "visible": false,
+            "x": 0
+          },
+          "pinVisible": true
+        },
+        {
+          "t": 290547.90000000596,
+          "width": 1272.984375,
+          "bitmap": 1273,
+          "railWidth": 220,
+          "labelWidth": 55.78125,
+          "opacity": 1,
+          "clippedWidth": 55.78125,
+          "word": {
+            "visible": true,
+            "x": 12
+          },
+          "square": {
+            "visible": false,
+            "x": 0
+          },
+          "pinVisible": true
+        },
+        {
+          "t": 290564.40000000596,
+          "width": 1272.984375,
+          "bitmap": 1273,
+          "railWidth": 220,
+          "labelWidth": 55.78125,
+          "opacity": 1,
+          "clippedWidth": 55.78125,
+          "word": {
+            "visible": true,
+            "x": 12
+          },
+          "square": {
+            "visible": false,
+            "x": 0
+          },
+          "pinVisible": true
+        },
+        {
+          "t": 290580.60000002384,
+          "width": 1272.984375,
+          "bitmap": 1273,
+          "railWidth": 220,
+          "labelWidth": 55.78125,
+          "opacity": 1,
+          "clippedWidth": 55.78125,
+          "word": {
+            "visible": true,
+            "x": 12
+          },
+          "square": {
+            "visible": false,
+            "x": 0
+          },
+          "pinVisible": true
+        },
+        {
+          "t": 290597.60000002384,
+          "width": 1272.984375,
+          "bitmap": 1273,
+          "railWidth": 220,
+          "labelWidth": 55.78125,
+          "opacity": 1,
+          "clippedWidth": 55.78125,
+          "word": {
+            "visible": true,
+            "x": 12
+          },
+          "square": {
+            "visible": false,
+            "x": 0
+          },
+          "pinVisible": true
+        },
+        {
+          "t": 290614,
+          "width": 1272.984375,
+          "bitmap": 1273,
+          "railWidth": 220,
+          "labelWidth": 55.78125,
+          "opacity": 1,
+          "clippedWidth": 55.78125,
+          "word": {
+            "visible": true,
+            "x": 12
+          },
+          "square": {
+            "visible": false,
+            "x": 0
+          },
+          "pinVisible": true
+        },
+        {
+          "t": 290630.60000002384,
+          "width": 1272.984375,
+          "bitmap": 1273,
+          "railWidth": 220,
+          "labelWidth": 55.78125,
+          "opacity": 1,
+          "clippedWidth": 55.78125,
+          "word": {
+            "visible": true,
+            "x": 12
+          },
+          "square": {
+            "visible": false,
+            "x": 0
+          },
+          "pinVisible": true
+        },
+        {
+          "t": 290647.60000002384,
+          "width": 1272.984375,
+          "bitmap": 1273,
+          "railWidth": 220,
+          "labelWidth": 55.78125,
+          "opacity": 1,
+          "clippedWidth": 55.78125,
+          "word": {
+            "visible": true,
+            "x": 12
+          },
+          "square": {
+            "visible": false,
+            "x": 0
+          },
+          "pinVisible": true
+        },
+        {
+          "t": 290664.7000000179,
+          "width": 1272.984375,
+          "bitmap": 1273,
+          "railWidth": 220,
+          "labelWidth": 55.78125,
+          "opacity": 1,
+          "clippedWidth": 55.78125,
+          "word": {
+            "visible": true,
+            "x": 12
+          },
+          "square": {
+            "visible": false,
+            "x": 0
+          },
+          "pinVisible": true
+        },
+        {
+          "t": 290680.7000000179,
+          "width": 1272.984375,
+          "bitmap": 1273,
+          "railWidth": 220,
+          "labelWidth": 55.78125,
+          "opacity": 1,
+          "clippedWidth": 55.78125,
+          "word": {
+            "visible": true,
+            "x": 12
+          },
+          "square": {
+            "visible": false,
+            "x": 0
+          },
+          "pinVisible": true
+        },
+        {
+          "t": 290697.5,
+          "width": 1272.984375,
+          "bitmap": 1273,
+          "railWidth": 220,
+          "labelWidth": 55.78125,
+          "opacity": 1,
+          "clippedWidth": 55.78125,
+          "word": {
+            "visible": true,
+            "x": 12
+          },
+          "square": {
+            "visible": false,
+            "x": 0
+          },
+          "pinVisible": true
+        },
+        {
+          "t": 290714.7000000179,
+          "width": 1272.984375,
+          "bitmap": 1273,
+          "railWidth": 220,
+          "labelWidth": 55.78125,
+          "opacity": 1,
+          "clippedWidth": 55.78125,
+          "word": {
+            "visible": true,
+            "x": 12
+          },
+          "square": {
+            "visible": false,
+            "x": 0
+          },
+          "pinVisible": true
+        },
+        {
+          "t": 290730.60000002384,
+          "width": 1272.984375,
+          "bitmap": 1273,
+          "railWidth": 220,
+          "labelWidth": 55.78125,
+          "opacity": 1,
+          "clippedWidth": 55.78125,
+          "word": {
+            "visible": true,
+            "x": 12
+          },
+          "square": {
+            "visible": false,
+            "x": 0
+          },
+          "pinVisible": true
+        },
+        {
+          "t": 290748.5,
+          "width": 1272.984375,
+          "bitmap": 1273,
+          "railWidth": 220,
+          "labelWidth": 55.78125,
+          "opacity": 1,
+          "clippedWidth": 55.78125,
+          "word": {
+            "visible": true,
+            "x": 12
+          },
+          "square": {
+            "visible": false,
+            "x": 0
+          },
+          "pinVisible": true
+        },
+        {
+          "t": 290763.7000000179,
+          "width": 1272.984375,
+          "bitmap": 1273,
+          "railWidth": 220,
+          "labelWidth": 55.78125,
+          "opacity": 1,
+          "clippedWidth": 55.78125,
+          "word": {
+            "visible": true,
+            "x": 12
+          },
+          "square": {
+            "visible": false,
+            "x": 0
+          },
+          "pinVisible": true
+        },
+        {
+          "t": 290780.7000000179,
+          "width": 1272.984375,
+          "bitmap": 1273,
+          "railWidth": 220,
+          "labelWidth": 55.78125,
+          "opacity": 1,
+          "clippedWidth": 55.78125,
+          "word": {
+            "visible": true,
+            "x": 12
+          },
+          "square": {
+            "visible": false,
+            "x": 0
+          },
+          "pinVisible": true
+        },
+        {
+          "t": 290797.2000000179,
+          "width": 1272.984375,
+          "bitmap": 1273,
+          "railWidth": 220,
+          "labelWidth": 55.78125,
+          "opacity": 1,
+          "clippedWidth": 55.78125,
+          "word": {
+            "visible": true,
+            "x": 12
+          },
+          "square": {
+            "visible": false,
+            "x": 0
+          },
+          "pinVisible": true
+        },
+        {
+          "t": 290813.90000000596,
+          "width": 1272.984375,
+          "bitmap": 1273,
+          "railWidth": 220,
+          "labelWidth": 55.78125,
+          "opacity": 1,
+          "clippedWidth": 55.78125,
+          "word": {
+            "visible": true,
+            "x": 12
+          },
+          "square": {
+            "visible": false,
+            "x": 0
+          },
+          "pinVisible": true
+        }
+      ],
+      "text": [],
+      "lines": [],
+      "plotBuilds": [],
+      "blits": 0,
+      "done": true,
+      "theme": "dark",
+      "reduced": false,
+      "pointerTouch": false,
+      "touch": false,
+      "viewport": [
+        1440,
+        1000,
+        1
+      ]
+    },
+    {
+      "action": "pin",
+      "start": 329207.10000002384,
+      "frames": [
+        {
+          "t": 329207.3000000119,
+          "width": 1272.984375,
+          "bitmap": 1273,
+          "railWidth": 220,
+          "labelWidth": 55.78125,
+          "opacity": 1,
+          "clippedWidth": 55.78125,
+          "word": {
+            "visible": true,
+            "x": 12
+          },
+          "square": {
+            "visible": false,
+            "x": 0
+          },
+          "pinVisible": true
+        },
+        {
+          "t": 329214.90000000596,
+          "width": 1272.984375,
+          "bitmap": 1273,
+          "railWidth": 220,
+          "labelWidth": 55.78125,
+          "opacity": 1,
+          "clippedWidth": 55.78125,
+          "word": {
+            "visible": true,
+            "x": 12
+          },
+          "square": {
+            "visible": false,
+            "x": 0
+          },
+          "pinVisible": true
+        },
+        {
+          "t": 329237.40000000596,
+          "width": 1228.546875,
+          "bitmap": 1273,
+          "railWidth": 220,
+          "labelWidth": 55.78125,
+          "opacity": 1,
+          "clippedWidth": 55.78125,
+          "word": {
+            "visible": true,
+            "x": 12
+          },
+          "square": {
+            "visible": false,
+            "x": 0
+          },
+          "pinVisible": true
+        },
+        {
+          "t": 329356.60000002384,
+          "width": 1119.421875,
+          "bitmap": 1273,
+          "railWidth": 220,
+          "labelWidth": 55.78125,
+          "opacity": 1,
+          "clippedWidth": 55.78125,
+          "word": {
+            "visible": true,
+            "x": 12
+          },
+          "square": {
+            "visible": false,
+            "x": 0
+          },
+          "pinVisible": true
+        },
+        {
+          "t": 329392.10000002384,
+          "width": 1113.609375,
+          "bitmap": 1119,
+          "railWidth": 220,
+          "labelWidth": 55.78125,
+          "opacity": 1,
+          "clippedWidth": 55.78125,
+          "word": {
+            "visible": true,
+            "x": 12
+          },
+          "square": {
+            "visible": false,
+            "x": 0
+          },
+          "pinVisible": true
+        },
+        {
+          "t": 329415.10000002384,
+          "width": 1111.859375,
+          "bitmap": 1114,
+          "railWidth": 220,
+          "labelWidth": 55.78125,
+          "opacity": 1,
+          "clippedWidth": 55.78125,
+          "word": {
+            "visible": true,
+            "x": 12
+          },
+          "square": {
+            "visible": false,
+            "x": 0
+          },
+          "pinVisible": true
+        },
+        {
+          "t": 329437.90000000596,
+          "width": 1109.671875,
+          "bitmap": 1112,
+          "railWidth": 220,
+          "labelWidth": 55.78125,
+          "opacity": 1,
+          "clippedWidth": 55.78125,
+          "word": {
+            "visible": true,
+            "x": 12
+          },
+          "square": {
+            "visible": false,
+            "x": 0
+          },
+          "pinVisible": true
+        },
+        {
+          "t": 329460.60000002384,
+          "width": 1109.015625,
+          "bitmap": 1110,
+          "railWidth": 220,
+          "labelWidth": 55.78125,
+          "opacity": 1,
+          "clippedWidth": 55.78125,
+          "word": {
+            "visible": true,
+            "x": 12
+          },
+          "square": {
+            "visible": false,
+            "x": 0
+          },
+          "pinVisible": true
+        },
+        {
+          "t": 329488.40000000596,
+          "width": 1108.59375,
+          "bitmap": 1109,
+          "railWidth": 220,
+          "labelWidth": 55.78125,
+          "opacity": 1,
+          "clippedWidth": 55.78125,
+          "word": {
+            "visible": true,
+            "x": 12
+          },
+          "square": {
+            "visible": false,
+            "x": 0
+          },
+          "pinVisible": true
+        },
+        {
+          "t": 329504.2000000179,
+          "width": 1108.15625,
+          "bitmap": 1109,
+          "railWidth": 220,
+          "labelWidth": 55.78125,
+          "opacity": 1,
+          "clippedWidth": 55.78125,
+          "word": {
+            "visible": true,
+            "x": 12
+          },
+          "square": {
+            "visible": false,
+            "x": 0
+          },
+          "pinVisible": true
+        },
+        {
+          "t": 329525.5,
+          "width": 1108.0625,
+          "bitmap": 1108,
+          "railWidth": 220,
+          "labelWidth": 55.78125,
+          "opacity": 1,
+          "clippedWidth": 55.78125,
+          "word": {
+            "visible": true,
+            "x": 12
+          },
+          "square": {
+            "visible": false,
+            "x": 0
+          },
+          "pinVisible": true
+        },
+        {
+          "t": 329542,
+          "width": 1108.03125,
+          "bitmap": 1108,
+          "railWidth": 220,
+          "labelWidth": 55.78125,
+          "opacity": 1,
+          "clippedWidth": 55.78125,
+          "word": {
+            "visible": true,
+            "x": 12
+          },
+          "square": {
+            "visible": false,
+            "x": 0
+          },
+          "pinVisible": true
+        },
+        {
+          "t": 329558.3000000119,
+          "width": 1108.015625,
+          "bitmap": 1108,
+          "railWidth": 220,
+          "labelWidth": 55.78125,
+          "opacity": 1,
+          "clippedWidth": 55.78125,
+          "word": {
+            "visible": true,
+            "x": 12
+          },
+          "square": {
+            "visible": false,
+            "x": 0
+          },
+          "pinVisible": true
+        },
+        {
+          "t": 329581.8000000119,
+          "width": 1107.984375,
+          "bitmap": 1108,
+          "railWidth": 220,
+          "labelWidth": 55.78125,
+          "opacity": 1,
+          "clippedWidth": 55.78125,
+          "word": {
+            "visible": true,
+            "x": 12
+          },
+          "square": {
+            "visible": false,
+            "x": 0
+          },
+          "pinVisible": true
+        },
+        {
+          "t": 329627,
+          "width": 1107.984375,
+          "bitmap": 1108,
+          "railWidth": 220,
+          "labelWidth": 55.78125,
+          "opacity": 1,
+          "clippedWidth": 55.78125,
+          "word": {
+            "visible": true,
+            "x": 12
+          },
+          "square": {
+            "visible": false,
+            "x": 0
+          },
+          "pinVisible": true
+        },
+        {
+          "t": 329631.90000000596,
+          "width": 1107.984375,
+          "bitmap": 1108,
+          "railWidth": 220,
+          "labelWidth": 55.78125,
+          "opacity": 1,
+          "clippedWidth": 55.78125,
+          "word": {
+            "visible": true,
+            "x": 12
+          },
+          "square": {
+            "visible": false,
+            "x": 0
+          },
+          "pinVisible": true
+        },
+        {
+          "t": 329653.2000000179,
+          "width": 1107.984375,
+          "bitmap": 1108,
+          "railWidth": 220,
+          "labelWidth": 55.78125,
+          "opacity": 1,
+          "clippedWidth": 55.78125,
+          "word": {
+            "visible": true,
+            "x": 12
+          },
+          "square": {
+            "visible": false,
+            "x": 0
+          },
+          "pinVisible": true
+        },
+        {
+          "t": 329662.5,
+          "width": 1107.984375,
+          "bitmap": 1108,
+          "railWidth": 220,
+          "labelWidth": 55.78125,
+          "opacity": 1,
+          "clippedWidth": 55.78125,
+          "word": {
+            "visible": true,
+            "x": 12
+          },
+          "square": {
+            "visible": false,
+            "x": 0
+          },
+          "pinVisible": true
+        },
+        {
+          "t": 329678.7000000179,
+          "width": 1107.984375,
+          "bitmap": 1108,
+          "railWidth": 220,
+          "labelWidth": 55.78125,
+          "opacity": 1,
+          "clippedWidth": 55.78125,
+          "word": {
+            "visible": true,
+            "x": 12
+          },
+          "square": {
+            "visible": false,
+            "x": 0
+          },
+          "pinVisible": true
+        },
+        {
+          "t": 329696.3000000119,
+          "width": 1107.984375,
+          "bitmap": 1108,
+          "railWidth": 220,
+          "labelWidth": 55.78125,
+          "opacity": 1,
+          "clippedWidth": 55.78125,
+          "word": {
+            "visible": true,
+            "x": 12
+          },
+          "square": {
+            "visible": false,
+            "x": 0
+          },
+          "pinVisible": true
+        },
+        {
+          "t": 329713,
+          "width": 1107.984375,
+          "bitmap": 1108,
+          "railWidth": 220,
+          "labelWidth": 55.78125,
+          "opacity": 1,
+          "clippedWidth": 55.78125,
+          "word": {
+            "visible": true,
+            "x": 12
+          },
+          "square": {
+            "visible": false,
+            "x": 0
+          },
+          "pinVisible": true
+        },
+        {
+          "t": 329729.10000002384,
+          "width": 1107.984375,
+          "bitmap": 1108,
+          "railWidth": 220,
+          "labelWidth": 55.78125,
+          "opacity": 1,
+          "clippedWidth": 55.78125,
+          "word": {
+            "visible": true,
+            "x": 12
+          },
+          "square": {
+            "visible": false,
+            "x": 0
+          },
+          "pinVisible": true
+        },
+        {
+          "t": 329746.2000000179,
+          "width": 1107.984375,
+          "bitmap": 1108,
+          "railWidth": 220,
+          "labelWidth": 55.78125,
+          "opacity": 1,
+          "clippedWidth": 55.78125,
+          "word": {
+            "visible": true,
+            "x": 12
+          },
+          "square": {
+            "visible": false,
+            "x": 0
+          },
+          "pinVisible": true
+        },
+        {
+          "t": 329762.40000000596,
+          "width": 1107.984375,
+          "bitmap": 1108,
+          "railWidth": 220,
+          "labelWidth": 55.78125,
+          "opacity": 1,
+          "clippedWidth": 55.78125,
+          "word": {
+            "visible": true,
+            "x": 12
+          },
+          "square": {
+            "visible": false,
+            "x": 0
+          },
+          "pinVisible": true
+        },
+        {
+          "t": 329779.8000000119,
+          "width": 1107.984375,
+          "bitmap": 1108,
+          "railWidth": 220,
+          "labelWidth": 55.78125,
+          "opacity": 1,
+          "clippedWidth": 55.78125,
+          "word": {
+            "visible": true,
+            "x": 12
+          },
+          "square": {
+            "visible": false,
+            "x": 0
+          },
+          "pinVisible": true
+        },
+        {
+          "t": 329795.60000002384,
+          "width": 1107.984375,
+          "bitmap": 1108,
+          "railWidth": 220,
+          "labelWidth": 55.78125,
+          "opacity": 1,
+          "clippedWidth": 55.78125,
+          "word": {
+            "visible": true,
+            "x": 12
+          },
+          "square": {
+            "visible": false,
+            "x": 0
+          },
+          "pinVisible": true
+        },
+        {
+          "t": 329812.40000000596,
+          "width": 1107.984375,
+          "bitmap": 1108,
+          "railWidth": 220,
+          "labelWidth": 55.78125,
+          "opacity": 1,
+          "clippedWidth": 55.78125,
+          "word": {
+            "visible": true,
+            "x": 12
+          },
+          "square": {
+            "visible": false,
+            "x": 0
+          },
+          "pinVisible": true
+        },
+        {
+          "t": 329829.8000000119,
+          "width": 1107.984375,
+          "bitmap": 1108,
+          "railWidth": 220,
+          "labelWidth": 55.78125,
+          "opacity": 1,
+          "clippedWidth": 55.78125,
+          "word": {
+            "visible": true,
+            "x": 12
+          },
+          "square": {
+            "visible": false,
+            "x": 0
+          },
+          "pinVisible": true
+        },
+        {
+          "t": 329846.5,
+          "width": 1107.984375,
+          "bitmap": 1108,
+          "railWidth": 220,
+          "labelWidth": 55.78125,
+          "opacity": 1,
+          "clippedWidth": 55.78125,
+          "word": {
+            "visible": true,
+            "x": 12
+          },
+          "square": {
+            "visible": false,
+            "x": 0
+          },
+          "pinVisible": true
+        },
+        {
+          "t": 329862.3000000119,
+          "width": 1107.984375,
+          "bitmap": 1108,
+          "railWidth": 220,
+          "labelWidth": 55.78125,
+          "opacity": 1,
+          "clippedWidth": 55.78125,
+          "word": {
+            "visible": true,
+            "x": 12
+          },
+          "square": {
+            "visible": false,
+            "x": 0
+          },
+          "pinVisible": true
+        }
+      ],
+      "text": [
+        {
+          "t": 329359.2000000179,
+          "width": 1119,
+          "text": "−$518,095.84",
+          "x": 88,
+          "y": 258.5
+        },
+        {
+          "t": 329359.5,
+          "width": 1119,
+          "text": "$601,061.72",
+          "x": 88,
+          "y": 199.5
+        },
+        {
+          "t": 329359.5,
+          "width": 1119,
+          "text": "$1,720,219.28",
+          "x": 88,
+          "y": 139.5
+        },
+        {
+          "t": 329359.5,
+          "width": 1119,
+          "text": "$2,839,376.84",
+          "x": 88,
+          "y": 80.5
+        },
+        {
+          "t": 329359.5,
+          "width": 1119,
+          "text": "$3,958,534.40",
+          "x": 88,
+          "y": 20.5
+        },
+        {
+          "t": 329359.5,
+          "width": 1119,
+          "text": "2020-01-02",
+          "x": 96,
+          "y": 266
+        },
+        {
+          "t": 329359.5,
+          "width": 1119,
+          "text": "2020-08-17",
+          "x": 187.5,
+          "y": 266
+        },
+        {
+          "t": 329359.5,
+          "width": 1119,
+          "text": "2021-03-26",
+          "x": 277.5,
+          "y": 266
+        },
+        {
+          "t": 329359.5,
+          "width": 1119,
+          "text": "2021-11-10",
+          "x": 368.5,
+          "y": 266
+        },
+        {
+          "t": 329359.5,
+          "width": 1119,
+          "text": "2022-06-24",
+          "x": 459.5,
+          "y": 266
+        },
+        {
+          "t": 329359.60000002384,
+          "width": 1119,
+          "text": "2023-02-07",
+          "x": 550.5,
+          "y": 266
+        },
+        {
+          "t": 329359.60000002384,
+          "width": 1119,
+          "text": "2023-09-21",
+          "x": 641.5,
+          "y": 266
+        },
+        {
+          "t": 329359.60000002384,
+          "width": 1119,
+          "text": "2024-05-06",
+          "x": 732.5,
+          "y": 266
+        },
+        {
+          "t": 329359.60000002384,
+          "width": 1119,
+          "text": "2024-12-18",
+          "x": 823.5,
+          "y": 266
+        },
+        {
+          "t": 329359.60000002384,
+          "width": 1119,
+          "text": "2025-08-04",
+          "x": 914.5,
+          "y": 266
+        },
+        {
+          "t": 329359.60000002384,
+          "width": 1119,
+          "text": "2026-03-17",
+          "x": 1004.5,
+          "y": 266
+        },
+        {
+          "t": 329359.7000000179,
+          "width": 1119,
+          "text": "2026-10-30",
+          "x": 1095,
+          "y": 266
+        },
+        {
+          "t": 329394.90000000596,
+          "width": 1114,
+          "text": "−$518,095.84",
+          "x": 88,
+          "y": 258.5
+        },
+        {
+          "t": 329395,
+          "width": 1114,
+          "text": "$601,061.72",
+          "x": 88,
+          "y": 199.5
+        },
+        {
+          "t": 329395,
+          "width": 1114,
+          "text": "$1,720,219.28",
+          "x": 88,
+          "y": 139.5
+        },
+        {
+          "t": 329395,
+          "width": 1114,
+          "text": "$2,839,376.84",
+          "x": 88,
+          "y": 80.5
+        },
+        {
+          "t": 329395,
+          "width": 1114,
+          "text": "$3,958,534.40",
+          "x": 88,
+          "y": 20.5
+        },
+        {
+          "t": 329395,
+          "width": 1114,
+          "text": "2020-01-02",
+          "x": 96,
+          "y": 266
+        },
+        {
+          "t": 329395,
+          "width": 1114,
+          "text": "2020-08-17",
+          "x": 187.5,
+          "y": 266
+        },
+        {
+          "t": 329395.10000002384,
+          "width": 1114,
+          "text": "2021-03-26",
+          "x": 276.5,
+          "y": 266
+        },
+        {
+          "t": 329395.10000002384,
+          "width": 1114,
+          "text": "2021-11-10",
+          "x": 367.5,
+          "y": 266
+        },
+        {
+          "t": 329395.10000002384,
+          "width": 1114,
+          "text": "2022-06-24",
+          "x": 458.5,
+          "y": 266
+        },
+        {
+          "t": 329395.10000002384,
+          "width": 1114,
+          "text": "2023-02-07",
+          "x": 548.5,
+          "y": 266
+        },
+        {
+          "t": 329395.10000002384,
+          "width": 1114,
+          "text": "2023-09-21",
+          "x": 638.5,
+          "y": 266
+        },
+        {
+          "t": 329395.10000002384,
+          "width": 1114,
+          "text": "2024-05-06",
+          "x": 728.5,
+          "y": 266
+        },
+        {
+          "t": 329395.10000002384,
+          "width": 1114,
+          "text": "2024-12-18",
+          "x": 819.5,
+          "y": 266
+        },
+        {
+          "t": 329395.2000000179,
+          "width": 1114,
+          "text": "2025-08-04",
+          "x": 910.5,
+          "y": 266
+        },
+        {
+          "t": 329395.2000000179,
+          "width": 1114,
+          "text": "2026-03-17",
+          "x": 999.5,
+          "y": 266
+        },
+        {
+          "t": 329395.2000000179,
+          "width": 1114,
+          "text": "2026-10-30",
+          "x": 1090,
+          "y": 266
+        },
+        {
+          "t": 329417.3000000119,
+          "width": 1112,
+          "text": "−$518,095.84",
+          "x": 88,
+          "y": 258.5
+        },
+        {
+          "t": 329417.5,
+          "width": 1112,
+          "text": "$601,061.72",
+          "x": 88,
+          "y": 199.5
+        },
+        {
+          "t": 329417.5,
+          "width": 1112,
+          "text": "$1,720,219.28",
+          "x": 88,
+          "y": 139.5
+        },
+        {
+          "t": 329417.5,
+          "width": 1112,
+          "text": "$2,839,376.84",
+          "x": 88,
+          "y": 80.5
+        },
+        {
+          "t": 329417.5,
+          "width": 1112,
+          "text": "$3,958,534.40",
+          "x": 88,
+          "y": 20.5
+        },
+        {
+          "t": 329417.5,
+          "width": 1112,
+          "text": "2020-01-02",
+          "x": 96,
+          "y": 266
+        },
+        {
+          "t": 329417.5,
+          "width": 1112,
+          "text": "2020-08-17",
+          "x": 186.5,
+          "y": 266
+        },
+        {
+          "t": 329417.60000002384,
+          "width": 1112,
+          "text": "2021-03-26",
+          "x": 276.5,
+          "y": 266
+        },
+        {
+          "t": 329417.60000002384,
+          "width": 1112,
+          "text": "2021-11-10",
+          "x": 366.5,
+          "y": 266
+        },
+        {
+          "t": 329417.60000002384,
+          "width": 1112,
+          "text": "2022-06-24",
+          "x": 457.5,
+          "y": 266
+        },
+        {
+          "t": 329417.60000002384,
+          "width": 1112,
+          "text": "2023-02-07",
+          "x": 547.5,
+          "y": 266
+        },
+        {
+          "t": 329417.7000000179,
+          "width": 1112,
+          "text": "2023-09-21",
+          "x": 637.5,
+          "y": 266
+        },
+        {
+          "t": 329417.7000000179,
+          "width": 1112,
+          "text": "2024-05-06",
+          "x": 727.5,
+          "y": 266
+        },
+        {
+          "t": 329417.7000000179,
+          "width": 1112,
+          "text": "2024-12-18",
+          "x": 818.5,
+          "y": 266
+        },
+        {
+          "t": 329417.7000000179,
+          "width": 1112,
+          "text": "2025-08-04",
+          "x": 908.5,
+          "y": 266
+        },
+        {
+          "t": 329417.7000000179,
+          "width": 1112,
+          "text": "2026-03-17",
+          "x": 998.5,
+          "y": 266
+        },
+        {
+          "t": 329417.7000000179,
+          "width": 1112,
+          "text": "2026-10-30",
+          "x": 1088,
+          "y": 266
+        },
+        {
+          "t": 329440.60000002384,
+          "width": 1110,
+          "text": "−$518,095.84",
+          "x": 88,
+          "y": 258.5
+        },
+        {
+          "t": 329440.60000002384,
+          "width": 1110,
+          "text": "$601,061.72",
+          "x": 88,
+          "y": 199.5
+        },
+        {
+          "t": 329440.60000002384,
+          "width": 1110,
+          "text": "$1,720,219.28",
+          "x": 88,
+          "y": 139.5
+        },
+        {
+          "t": 329440.60000002384,
+          "width": 1110,
+          "text": "$2,839,376.84",
+          "x": 88,
+          "y": 80.5
+        },
+        {
+          "t": 329440.60000002384,
+          "width": 1110,
+          "text": "$3,958,534.40",
+          "x": 88,
+          "y": 20.5
+        },
+        {
+          "t": 329440.7000000179,
+          "width": 1110,
+          "text": "2020-01-02",
+          "x": 96,
+          "y": 266
+        },
+        {
+          "t": 329440.7000000179,
+          "width": 1110,
+          "text": "2020-08-17",
+          "x": 186.5,
+          "y": 266
+        },
+        {
+          "t": 329440.7000000179,
+          "width": 1110,
+          "text": "2021-03-26",
+          "x": 276.5,
+          "y": 266
+        },
+        {
+          "t": 329440.7000000179,
+          "width": 1110,
+          "text": "2021-11-10",
+          "x": 366.5,
+          "y": 266
+        },
+        {
+          "t": 329440.7000000179,
+          "width": 1110,
+          "text": "2022-06-24",
+          "x": 456.5,
+          "y": 266
+        },
+        {
+          "t": 329440.8000000119,
+          "width": 1110,
+          "text": "2023-02-07",
+          "x": 546.5,
+          "y": 266
+        },
+        {
+          "t": 329440.8000000119,
+          "width": 1110,
+          "text": "2023-09-21",
+          "x": 636.5,
+          "y": 266
+        },
+        {
+          "t": 329440.8000000119,
+          "width": 1110,
+          "text": "2024-05-06",
+          "x": 726.5,
+          "y": 266
+        },
+        {
+          "t": 329440.8000000119,
+          "width": 1110,
+          "text": "2024-12-18",
+          "x": 816.5,
+          "y": 266
+        },
+        {
+          "t": 329440.8000000119,
+          "width": 1110,
+          "text": "2025-08-04",
+          "x": 906.5,
+          "y": 266
+        },
+        {
+          "t": 329440.90000000596,
+          "width": 1110,
+          "text": "2026-03-17",
+          "x": 996.5,
+          "y": 266
+        },
+        {
+          "t": 329440.90000000596,
+          "width": 1110,
+          "text": "2026-10-30",
+          "x": 1086,
+          "y": 266
+        },
+        {
+          "t": 329462.7000000179,
+          "width": 1109,
+          "text": "−$518,095.84",
+          "x": 88,
+          "y": 258.5
+        },
+        {
+          "t": 329463.2000000179,
+          "width": 1109,
+          "text": "$601,061.72",
+          "x": 88,
+          "y": 199.5
+        },
+        {
+          "t": 329463.2000000179,
+          "width": 1109,
+          "text": "$1,720,219.28",
+          "x": 88,
+          "y": 139.5
+        },
+        {
+          "t": 329463.2000000179,
+          "width": 1109,
+          "text": "$2,839,376.84",
+          "x": 88,
+          "y": 80.5
+        },
+        {
+          "t": 329463.3000000119,
+          "width": 1109,
+          "text": "$3,958,534.40",
+          "x": 88,
+          "y": 20.5
+        },
+        {
+          "t": 329463.3000000119,
+          "width": 1109,
+          "text": "2020-01-02",
+          "x": 96,
+          "y": 266
+        },
+        {
+          "t": 329463.3000000119,
+          "width": 1109,
+          "text": "2020-08-17",
+          "x": 186.5,
+          "y": 266
+        },
+        {
+          "t": 329463.3000000119,
+          "width": 1109,
+          "text": "2021-03-26",
+          "x": 276.5,
+          "y": 266
+        },
+        {
+          "t": 329463.3000000119,
+          "width": 1109,
+          "text": "2021-11-10",
+          "x": 366.5,
+          "y": 266
+        },
+        {
+          "t": 329463.40000000596,
+          "width": 1109,
+          "text": "2022-06-24",
+          "x": 456.5,
+          "y": 266
+        },
+        {
+          "t": 329463.40000000596,
+          "width": 1109,
+          "text": "2023-02-07",
+          "x": 546.5,
+          "y": 266
+        },
+        {
+          "t": 329463.40000000596,
+          "width": 1109,
+          "text": "2023-09-21",
+          "x": 635.5,
+          "y": 266
+        },
+        {
+          "t": 329463.5,
+          "width": 1109,
+          "text": "2024-05-06",
+          "x": 725.5,
+          "y": 266
+        },
+        {
+          "t": 329463.5,
+          "width": 1109,
+          "text": "2024-12-18",
+          "x": 815.5,
+          "y": 266
+        },
+        {
+          "t": 329463.5,
+          "width": 1109,
+          "text": "2025-08-04",
+          "x": 905.5,
+          "y": 266
+        },
+        {
+          "t": 329463.5,
+          "width": 1109,
+          "text": "2026-03-17",
+          "x": 995.5,
+          "y": 266
+        },
+        {
+          "t": 329463.5,
+          "width": 1109,
+          "text": "2026-10-30",
+          "x": 1085,
+          "y": 266
+        },
+        {
+          "t": 329489.3000000119,
+          "width": 1109,
+          "text": "−$518,095.84",
+          "x": 88,
+          "y": 258.5
+        },
+        {
+          "t": 329489.40000000596,
+          "width": 1109,
+          "text": "$601,061.72",
+          "x": 88,
+          "y": 199.5
+        },
+        {
+          "t": 329489.40000000596,
+          "width": 1109,
+          "text": "$1,720,219.28",
+          "x": 88,
+          "y": 139.5
+        },
+        {
+          "t": 329489.40000000596,
+          "width": 1109,
+          "text": "$2,839,376.84",
+          "x": 88,
+          "y": 80.5
+        },
+        {
+          "t": 329489.40000000596,
+          "width": 1109,
+          "text": "$3,958,534.40",
+          "x": 88,
+          "y": 20.5
+        },
+        {
+          "t": 329489.40000000596,
+          "width": 1109,
+          "text": "2020-01-02",
+          "x": 96,
+          "y": 266
+        },
+        {
+          "t": 329489.40000000596,
+          "width": 1109,
+          "text": "2020-08-17",
+          "x": 186.5,
+          "y": 266
+        },
+        {
+          "t": 329489.40000000596,
+          "width": 1109,
+          "text": "2021-03-26",
+          "x": 276.5,
+          "y": 266
+        },
+        {
+          "t": 329489.5,
+          "width": 1109,
+          "text": "2021-11-10",
+          "x": 366.5,
+          "y": 266
+        },
+        {
+          "t": 329489.5,
+          "width": 1109,
+          "text": "2022-06-24",
+          "x": 456.5,
+          "y": 266
+        },
+        {
+          "t": 329489.5,
+          "width": 1109,
+          "text": "2023-02-07",
+          "x": 546.5,
+          "y": 266
+        },
+        {
+          "t": 329489.5,
+          "width": 1109,
+          "text": "2023-09-21",
+          "x": 635.5,
+          "y": 266
+        },
+        {
+          "t": 329489.5,
+          "width": 1109,
+          "text": "2024-05-06",
+          "x": 725.5,
+          "y": 266
+        },
+        {
+          "t": 329489.5,
+          "width": 1109,
+          "text": "2024-12-18",
+          "x": 815.5,
+          "y": 266
+        },
+        {
+          "t": 329489.60000002384,
+          "width": 1109,
+          "text": "2025-08-04",
+          "x": 905.5,
+          "y": 266
+        },
+        {
+          "t": 329489.60000002384,
+          "width": 1109,
+          "text": "2026-03-17",
+          "x": 995.5,
+          "y": 266
+        },
+        {
+          "t": 329489.60000002384,
+          "width": 1109,
+          "text": "2026-10-30",
+          "x": 1085,
+          "y": 266
+        },
+        {
+          "t": 329506.40000000596,
+          "width": 1108,
+          "text": "−$518,095.84",
+          "x": 88,
+          "y": 258.5
+        },
+        {
+          "t": 329506.5,
+          "width": 1108,
+          "text": "$601,061.72",
+          "x": 88,
+          "y": 199.5
+        },
+        {
+          "t": 329506.5,
+          "width": 1108,
+          "text": "$1,720,219.28",
+          "x": 88,
+          "y": 139.5
+        },
+        {
+          "t": 329506.5,
+          "width": 1108,
+          "text": "$2,839,376.84",
+          "x": 88,
+          "y": 80.5
+        },
+        {
+          "t": 329506.5,
+          "width": 1108,
+          "text": "$3,958,534.40",
+          "x": 88,
+          "y": 20.5
+        },
+        {
+          "t": 329506.5,
+          "width": 1108,
+          "text": "2020-01-02",
+          "x": 96,
+          "y": 266
+        },
+        {
+          "t": 329506.5,
+          "width": 1108,
+          "text": "2020-08-17",
+          "x": 186.5,
+          "y": 266
+        },
+        {
+          "t": 329506.60000002384,
+          "width": 1108,
+          "text": "2021-03-26",
+          "x": 275.5,
+          "y": 266
+        },
+        {
+          "t": 329506.60000002384,
+          "width": 1108,
+          "text": "2021-11-10",
+          "x": 365.5,
+          "y": 266
+        },
+        {
+          "t": 329506.60000002384,
+          "width": 1108,
+          "text": "2022-06-24",
+          "x": 455.5,
+          "y": 266
+        },
+        {
+          "t": 329506.60000002384,
+          "width": 1108,
+          "text": "2023-02-07",
+          "x": 545.5,
+          "y": 266
+        },
+        {
+          "t": 329506.60000002384,
+          "width": 1108,
+          "text": "2023-09-21",
+          "x": 635.5,
+          "y": 266
+        },
+        {
+          "t": 329506.60000002384,
+          "width": 1108,
+          "text": "2024-05-06",
+          "x": 725.5,
+          "y": 266
+        },
+        {
+          "t": 329506.60000002384,
+          "width": 1108,
+          "text": "2024-12-18",
+          "x": 815.5,
+          "y": 266
+        },
+        {
+          "t": 329506.60000002384,
+          "width": 1108,
+          "text": "2025-08-04",
+          "x": 905.5,
+          "y": 266
+        },
+        {
+          "t": 329506.60000002384,
+          "width": 1108,
+          "text": "2026-03-17",
+          "x": 994.5,
+          "y": 266
+        },
+        {
+          "t": 329506.60000002384,
+          "width": 1108,
+          "text": "2026-10-30",
+          "x": 1084,
+          "y": 266
+        },
+        {
+          "t": 329526,
+          "width": 1108,
+          "text": "−$518,095.84",
+          "x": 88,
+          "y": 258.5
+        },
+        {
+          "t": 329526.10000002384,
+          "width": 1108,
+          "text": "$601,061.72",
+          "x": 88,
+          "y": 199.5
+        },
+        {
+          "t": 329526.10000002384,
+          "width": 1108,
+          "text": "$1,720,219.28",
+          "x": 88,
+          "y": 139.5
+        },
+        {
+          "t": 329526.10000002384,
+          "width": 1108,
+          "text": "$2,839,376.84",
+          "x": 88,
+          "y": 80.5
+        },
+        {
+          "t": 329526.10000002384,
+          "width": 1108,
+          "text": "$3,958,534.40",
+          "x": 88,
+          "y": 20.5
+        },
+        {
+          "t": 329526.2000000179,
+          "width": 1108,
+          "text": "2020-01-02",
+          "x": 96,
+          "y": 266
+        },
+        {
+          "t": 329526.2000000179,
+          "width": 1108,
+          "text": "2020-08-17",
+          "x": 186.5,
+          "y": 266
+        },
+        {
+          "t": 329526.2000000179,
+          "width": 1108,
+          "text": "2021-03-26",
+          "x": 275.5,
+          "y": 266
+        },
+        {
+          "t": 329526.2000000179,
+          "width": 1108,
+          "text": "2021-11-10",
+          "x": 365.5,
+          "y": 266
+        },
+        {
+          "t": 329526.2000000179,
+          "width": 1108,
+          "text": "2022-06-24",
+          "x": 455.5,
+          "y": 266
+        },
+        {
+          "t": 329526.2000000179,
+          "width": 1108,
+          "text": "2023-02-07",
+          "x": 545.5,
+          "y": 266
+        },
+        {
+          "t": 329526.2000000179,
+          "width": 1108,
+          "text": "2023-09-21",
+          "x": 635.5,
+          "y": 266
+        },
+        {
+          "t": 329526.2000000179,
+          "width": 1108,
+          "text": "2024-05-06",
+          "x": 725.5,
+          "y": 266
+        },
+        {
+          "t": 329526.2000000179,
+          "width": 1108,
+          "text": "2024-12-18",
+          "x": 815.5,
+          "y": 266
+        },
+        {
+          "t": 329526.2000000179,
+          "width": 1108,
+          "text": "2025-08-04",
+          "x": 905.5,
+          "y": 266
+        },
+        {
+          "t": 329526.2000000179,
+          "width": 1108,
+          "text": "2026-03-17",
+          "x": 994.5,
+          "y": 266
+        },
+        {
+          "t": 329526.2000000179,
+          "width": 1108,
+          "text": "2026-10-30",
+          "x": 1084,
+          "y": 266
+        },
+        {
+          "t": 329542.60000002384,
+          "width": 1108,
+          "text": "−$518,095.84",
+          "x": 88,
+          "y": 258.5
+        },
+        {
+          "t": 329542.7000000179,
+          "width": 1108,
+          "text": "$601,061.72",
+          "x": 88,
+          "y": 199.5
+        },
+        {
+          "t": 329542.7000000179,
+          "width": 1108,
+          "text": "$1,720,219.28",
+          "x": 88,
+          "y": 139.5
+        },
+        {
+          "t": 329542.7000000179,
+          "width": 1108,
+          "text": "$2,839,376.84",
+          "x": 88,
+          "y": 80.5
+        },
+        {
+          "t": 329542.7000000179,
+          "width": 1108,
+          "text": "$3,958,534.40",
+          "x": 88,
+          "y": 20.5
+        },
+        {
+          "t": 329542.7000000179,
+          "width": 1108,
+          "text": "2020-01-02",
+          "x": 96,
+          "y": 266
+        },
+        {
+          "t": 329542.8000000119,
+          "width": 1108,
+          "text": "2020-08-17",
+          "x": 186.5,
+          "y": 266
+        },
+        {
+          "t": 329542.8000000119,
+          "width": 1108,
+          "text": "2021-03-26",
+          "x": 275.5,
+          "y": 266
+        },
+        {
+          "t": 329542.8000000119,
+          "width": 1108,
+          "text": "2021-11-10",
+          "x": 365.5,
+          "y": 266
+        },
+        {
+          "t": 329542.8000000119,
+          "width": 1108,
+          "text": "2022-06-24",
+          "x": 455.5,
+          "y": 266
+        },
+        {
+          "t": 329542.8000000119,
+          "width": 1108,
+          "text": "2023-02-07",
+          "x": 545.5,
+          "y": 266
+        },
+        {
+          "t": 329542.8000000119,
+          "width": 1108,
+          "text": "2023-09-21",
+          "x": 635.5,
+          "y": 266
+        },
+        {
+          "t": 329542.8000000119,
+          "width": 1108,
+          "text": "2024-05-06",
+          "x": 725.5,
+          "y": 266
+        },
+        {
+          "t": 329542.8000000119,
+          "width": 1108,
+          "text": "2024-12-18",
+          "x": 815.5,
+          "y": 266
+        },
+        {
+          "t": 329542.8000000119,
+          "width": 1108,
+          "text": "2025-08-04",
+          "x": 905.5,
+          "y": 266
+        },
+        {
+          "t": 329542.8000000119,
+          "width": 1108,
+          "text": "2026-03-17",
+          "x": 994.5,
+          "y": 266
+        },
+        {
+          "t": 329542.8000000119,
+          "width": 1108,
+          "text": "2026-10-30",
+          "x": 1084,
+          "y": 266
+        },
+        {
+          "t": 329559.40000000596,
+          "width": 1108,
+          "text": "−$518,095.84",
+          "x": 88,
+          "y": 258.5
+        },
+        {
+          "t": 329559.40000000596,
+          "width": 1108,
+          "text": "$601,061.72",
+          "x": 88,
+          "y": 199.5
+        },
+        {
+          "t": 329559.40000000596,
+          "width": 1108,
+          "text": "$1,720,219.28",
+          "x": 88,
+          "y": 139.5
+        },
+        {
+          "t": 329559.5,
+          "width": 1108,
+          "text": "$2,839,376.84",
+          "x": 88,
+          "y": 80.5
+        },
+        {
+          "t": 329559.5,
+          "width": 1108,
+          "text": "$3,958,534.40",
+          "x": 88,
+          "y": 20.5
+        },
+        {
+          "t": 329559.5,
+          "width": 1108,
+          "text": "2020-01-02",
+          "x": 96,
+          "y": 266
+        },
+        {
+          "t": 329559.5,
+          "width": 1108,
+          "text": "2020-08-17",
+          "x": 186.5,
+          "y": 266
+        },
+        {
+          "t": 329559.5,
+          "width": 1108,
+          "text": "2021-03-26",
+          "x": 275.5,
+          "y": 266
+        },
+        {
+          "t": 329559.5,
+          "width": 1108,
+          "text": "2021-11-10",
+          "x": 365.5,
+          "y": 266
+        },
+        {
+          "t": 329559.5,
+          "width": 1108,
+          "text": "2022-06-24",
+          "x": 455.5,
+          "y": 266
+        },
+        {
+          "t": 329559.60000002384,
+          "width": 1108,
+          "text": "2023-02-07",
+          "x": 545.5,
+          "y": 266
+        },
+        {
+          "t": 329559.60000002384,
+          "width": 1108,
+          "text": "2023-09-21",
+          "x": 635.5,
+          "y": 266
+        },
+        {
+          "t": 329559.60000002384,
+          "width": 1108,
+          "text": "2024-05-06",
+          "x": 725.5,
+          "y": 266
+        },
+        {
+          "t": 329559.7000000179,
+          "width": 1108,
+          "text": "2024-12-18",
+          "x": 815.5,
+          "y": 266
+        },
+        {
+          "t": 329559.7000000179,
+          "width": 1108,
+          "text": "2025-08-04",
+          "x": 905.5,
+          "y": 266
+        },
+        {
+          "t": 329559.7000000179,
+          "width": 1108,
+          "text": "2026-03-17",
+          "x": 994.5,
+          "y": 266
+        },
+        {
+          "t": 329559.7000000179,
+          "width": 1108,
+          "text": "2026-10-30",
+          "x": 1084,
+          "y": 266
+        },
+        {
+          "t": 329582.40000000596,
+          "width": 1108,
+          "text": "−$518,095.84",
+          "x": 88,
+          "y": 258.5
+        },
+        {
+          "t": 329582.40000000596,
+          "width": 1108,
+          "text": "$601,061.72",
+          "x": 88,
+          "y": 199.5
+        },
+        {
+          "t": 329582.40000000596,
+          "width": 1108,
+          "text": "$1,720,219.28",
+          "x": 88,
+          "y": 139.5
+        },
+        {
+          "t": 329582.40000000596,
+          "width": 1108,
+          "text": "$2,839,376.84",
+          "x": 88,
+          "y": 80.5
+        },
+        {
+          "t": 329582.40000000596,
+          "width": 1108,
+          "text": "$3,958,534.40",
+          "x": 88,
+          "y": 20.5
+        },
+        {
+          "t": 329582.40000000596,
+          "width": 1108,
+          "text": "2020-01-02",
+          "x": 96,
+          "y": 266
+        },
+        {
+          "t": 329582.40000000596,
+          "width": 1108,
+          "text": "2020-08-17",
+          "x": 186.5,
+          "y": 266
+        },
+        {
+          "t": 329582.40000000596,
+          "width": 1108,
+          "text": "2021-03-26",
+          "x": 275.5,
+          "y": 266
+        },
+        {
+          "t": 329582.40000000596,
+          "width": 1108,
+          "text": "2021-11-10",
+          "x": 365.5,
+          "y": 266
+        },
+        {
+          "t": 329582.40000000596,
+          "width": 1108,
+          "text": "2022-06-24",
+          "x": 455.5,
+          "y": 266
+        },
+        {
+          "t": 329582.5,
+          "width": 1108,
+          "text": "2023-02-07",
+          "x": 545.5,
+          "y": 266
+        },
+        {
+          "t": 329582.5,
+          "width": 1108,
+          "text": "2023-09-21",
+          "x": 635.5,
+          "y": 266
+        },
+        {
+          "t": 329582.5,
+          "width": 1108,
+          "text": "2024-05-06",
+          "x": 725.5,
+          "y": 266
+        },
+        {
+          "t": 329582.5,
+          "width": 1108,
+          "text": "2024-12-18",
+          "x": 815.5,
+          "y": 266
+        },
+        {
+          "t": 329582.5,
+          "width": 1108,
+          "text": "2025-08-04",
+          "x": 905.5,
+          "y": 266
+        },
+        {
+          "t": 329582.5,
+          "width": 1108,
+          "text": "2026-03-17",
+          "x": 994.5,
+          "y": 266
+        },
+        {
+          "t": 329582.5,
+          "width": 1108,
+          "text": "2026-10-30",
+          "x": 1084,
+          "y": 266
+        },
+        {
+          "t": 329622.10000002384,
+          "width": 1108,
+          "text": "−$518,095.84",
+          "x": 88,
+          "y": 258.5
+        },
+        {
+          "t": 329622.10000002384,
+          "width": 1108,
+          "text": "$601,061.72",
+          "x": 88,
+          "y": 199.5
+        },
+        {
+          "t": 329622.10000002384,
+          "width": 1108,
+          "text": "$1,720,219.28",
+          "x": 88,
+          "y": 139.5
+        },
+        {
+          "t": 329622.2000000179,
+          "width": 1108,
+          "text": "$2,839,376.84",
+          "x": 88,
+          "y": 80.5
+        },
+        {
+          "t": 329622.2000000179,
+          "width": 1108,
+          "text": "$3,958,534.40",
+          "x": 88,
+          "y": 20.5
+        },
+        {
+          "t": 329622.2000000179,
+          "width": 1108,
+          "text": "2020-01-02",
+          "x": 96,
+          "y": 266
+        },
+        {
+          "t": 329622.2000000179,
+          "width": 1108,
+          "text": "2020-08-17",
+          "x": 186.5,
+          "y": 266
+        },
+        {
+          "t": 329622.3000000119,
+          "width": 1108,
+          "text": "2021-03-26",
+          "x": 275.5,
+          "y": 266
+        },
+        {
+          "t": 329622.3000000119,
+          "width": 1108,
+          "text": "2021-11-10",
+          "x": 365.5,
+          "y": 266
+        },
+        {
+          "t": 329622.40000000596,
+          "width": 1108,
+          "text": "2022-06-24",
+          "x": 455.5,
+          "y": 266
+        },
+        {
+          "t": 329622.40000000596,
+          "width": 1108,
+          "text": "2023-02-07",
+          "x": 545.5,
+          "y": 266
+        },
+        {
+          "t": 329622.40000000596,
+          "width": 1108,
+          "text": "2023-09-21",
+          "x": 635.5,
+          "y": 266
+        },
+        {
+          "t": 329622.40000000596,
+          "width": 1108,
+          "text": "2024-05-06",
+          "x": 725.5,
+          "y": 266
+        },
+        {
+          "t": 329622.40000000596,
+          "width": 1108,
+          "text": "2024-12-18",
+          "x": 815.5,
+          "y": 266
+        },
+        {
+          "t": 329622.40000000596,
+          "width": 1108,
+          "text": "2025-08-04",
+          "x": 905.5,
+          "y": 266
+        },
+        {
+          "t": 329622.40000000596,
+          "width": 1108,
+          "text": "2026-03-17",
+          "x": 994.5,
+          "y": 266
+        },
+        {
+          "t": 329622.40000000596,
+          "width": 1108,
+          "text": "2026-10-30",
+          "x": 1084,
+          "y": 266
+        },
+        {
+          "t": 329627.5,
+          "width": 1108,
+          "text": "−$518,095.84",
+          "x": 88,
+          "y": 258.5
+        },
+        {
+          "t": 329627.60000002384,
+          "width": 1108,
+          "text": "$601,061.72",
+          "x": 88,
+          "y": 199.5
+        },
+        {
+          "t": 329627.60000002384,
+          "width": 1108,
+          "text": "$1,720,219.28",
+          "x": 88,
+          "y": 139.5
+        },
+        {
+          "t": 329627.60000002384,
+          "width": 1108,
+          "text": "$2,839,376.84",
+          "x": 88,
+          "y": 80.5
+        },
+        {
+          "t": 329627.60000002384,
+          "width": 1108,
+          "text": "$3,958,534.40",
+          "x": 88,
+          "y": 20.5
+        },
+        {
+          "t": 329627.60000002384,
+          "width": 1108,
+          "text": "2020-01-02",
+          "x": 96,
+          "y": 266
+        },
+        {
+          "t": 329627.60000002384,
+          "width": 1108,
+          "text": "2020-08-17",
+          "x": 186.5,
+          "y": 266
+        },
+        {
+          "t": 329627.60000002384,
+          "width": 1108,
+          "text": "2021-03-26",
+          "x": 275.5,
+          "y": 266
+        },
+        {
+          "t": 329627.60000002384,
+          "width": 1108,
+          "text": "2021-11-10",
+          "x": 365.5,
+          "y": 266
+        },
+        {
+          "t": 329627.7000000179,
+          "width": 1108,
+          "text": "2022-06-24",
+          "x": 455.5,
+          "y": 266
+        },
+        {
+          "t": 329627.7000000179,
+          "width": 1108,
+          "text": "2023-02-07",
+          "x": 545.5,
+          "y": 266
+        },
+        {
+          "t": 329627.7000000179,
+          "width": 1108,
+          "text": "2023-09-21",
+          "x": 635.5,
+          "y": 266
+        },
+        {
+          "t": 329627.7000000179,
+          "width": 1108,
+          "text": "2024-05-06",
+          "x": 725.5,
+          "y": 266
+        },
+        {
+          "t": 329627.7000000179,
+          "width": 1108,
+          "text": "2024-12-18",
+          "x": 815.5,
+          "y": 266
+        },
+        {
+          "t": 329627.7000000179,
+          "width": 1108,
+          "text": "2025-08-04",
+          "x": 905.5,
+          "y": 266
+        },
+        {
+          "t": 329627.7000000179,
+          "width": 1108,
+          "text": "2026-03-17",
+          "x": 994.5,
+          "y": 266
+        },
+        {
+          "t": 329627.8000000119,
+          "width": 1108,
+          "text": "2026-10-30",
+          "x": 1084,
+          "y": 266
+        }
+      ],
+      "lines": [
+        {
+          "t": 329359.5,
+          "width": 1119,
+          "x": 96.5
+        },
+        {
+          "t": 329359.5,
+          "width": 1119,
+          "x": 187.5
+        },
+        {
+          "t": 329359.5,
+          "width": 1119,
+          "x": 277.5
+        },
+        {
+          "t": 329359.5,
+          "width": 1119,
+          "x": 368.5
+        },
+        {
+          "t": 329359.5,
+          "width": 1119,
+          "x": 459.5
+        },
+        {
+          "t": 329359.60000002384,
+          "width": 1119,
+          "x": 550.5
+        },
+        {
+          "t": 329359.60000002384,
+          "width": 1119,
+          "x": 641.5
+        },
+        {
+          "t": 329359.60000002384,
+          "width": 1119,
+          "x": 732.5
+        },
+        {
+          "t": 329359.60000002384,
+          "width": 1119,
+          "x": 823.5
+        },
+        {
+          "t": 329359.60000002384,
+          "width": 1119,
+          "x": 914.5
+        },
+        {
+          "t": 329359.60000002384,
+          "width": 1119,
+          "x": 1004.5
+        },
+        {
+          "t": 329359.7000000179,
+          "width": 1119,
+          "x": 1095.5
+        },
+        {
+          "t": 329395,
+          "width": 1114,
+          "x": 96.5
+        },
+        {
+          "t": 329395,
+          "width": 1114,
+          "x": 187.5
+        },
+        {
+          "t": 329395.10000002384,
+          "width": 1114,
+          "x": 276.5
+        },
+        {
+          "t": 329395.10000002384,
+          "width": 1114,
+          "x": 367.5
+        },
+        {
+          "t": 329395.10000002384,
+          "width": 1114,
+          "x": 458.5
+        },
+        {
+          "t": 329395.10000002384,
+          "width": 1114,
+          "x": 548.5
+        },
+        {
+          "t": 329395.10000002384,
+          "width": 1114,
+          "x": 638.5
+        },
+        {
+          "t": 329395.10000002384,
+          "width": 1114,
+          "x": 728.5
+        },
+        {
+          "t": 329395.10000002384,
+          "width": 1114,
+          "x": 819.5
+        },
+        {
+          "t": 329395.2000000179,
+          "width": 1114,
+          "x": 910.5
+        },
+        {
+          "t": 329395.2000000179,
+          "width": 1114,
+          "x": 999.5
+        },
+        {
+          "t": 329395.2000000179,
+          "width": 1114,
+          "x": 1090.5
+        },
+        {
+          "t": 329417.5,
+          "width": 1112,
+          "x": 96.5
+        },
+        {
+          "t": 329417.5,
+          "width": 1112,
+          "x": 186.5
+        },
+        {
+          "t": 329417.60000002384,
+          "width": 1112,
+          "x": 276.5
+        },
+        {
+          "t": 329417.60000002384,
+          "width": 1112,
+          "x": 366.5
+        },
+        {
+          "t": 329417.60000002384,
+          "width": 1112,
+          "x": 457.5
+        },
+        {
+          "t": 329417.60000002384,
+          "width": 1112,
+          "x": 547.5
+        },
+        {
+          "t": 329417.7000000179,
+          "width": 1112,
+          "x": 637.5
+        },
+        {
+          "t": 329417.7000000179,
+          "width": 1112,
+          "x": 727.5
+        },
+        {
+          "t": 329417.7000000179,
+          "width": 1112,
+          "x": 818.5
+        },
+        {
+          "t": 329417.7000000179,
+          "width": 1112,
+          "x": 908.5
+        },
+        {
+          "t": 329417.7000000179,
+          "width": 1112,
+          "x": 998.5
+        },
+        {
+          "t": 329417.7000000179,
+          "width": 1112,
+          "x": 1088.5
+        },
+        {
+          "t": 329440.7000000179,
+          "width": 1110,
+          "x": 96.5
+        },
+        {
+          "t": 329440.7000000179,
+          "width": 1110,
+          "x": 186.5
+        },
+        {
+          "t": 329440.7000000179,
+          "width": 1110,
+          "x": 276.5
+        },
+        {
+          "t": 329440.7000000179,
+          "width": 1110,
+          "x": 366.5
+        },
+        {
+          "t": 329440.7000000179,
+          "width": 1110,
+          "x": 456.5
+        },
+        {
+          "t": 329440.8000000119,
+          "width": 1110,
+          "x": 546.5
+        },
+        {
+          "t": 329440.8000000119,
+          "width": 1110,
+          "x": 636.5
+        },
+        {
+          "t": 329440.8000000119,
+          "width": 1110,
+          "x": 726.5
+        },
+        {
+          "t": 329440.8000000119,
+          "width": 1110,
+          "x": 816.5
+        },
+        {
+          "t": 329440.8000000119,
+          "width": 1110,
+          "x": 906.5
+        },
+        {
+          "t": 329440.8000000119,
+          "width": 1110,
+          "x": 996.5
+        },
+        {
+          "t": 329440.90000000596,
+          "width": 1110,
+          "x": 1086.5
+        },
+        {
+          "t": 329463.3000000119,
+          "width": 1109,
+          "x": 96.5
+        },
+        {
+          "t": 329463.3000000119,
+          "width": 1109,
+          "x": 186.5
+        },
+        {
+          "t": 329463.3000000119,
+          "width": 1109,
+          "x": 276.5
+        },
+        {
+          "t": 329463.3000000119,
+          "width": 1109,
+          "x": 366.5
+        },
+        {
+          "t": 329463.40000000596,
+          "width": 1109,
+          "x": 456.5
+        },
+        {
+          "t": 329463.40000000596,
+          "width": 1109,
+          "x": 546.5
+        },
+        {
+          "t": 329463.40000000596,
+          "width": 1109,
+          "x": 635.5
+        },
+        {
+          "t": 329463.5,
+          "width": 1109,
+          "x": 725.5
+        },
+        {
+          "t": 329463.5,
+          "width": 1109,
+          "x": 815.5
+        },
+        {
+          "t": 329463.5,
+          "width": 1109,
+          "x": 905.5
+        },
+        {
+          "t": 329463.5,
+          "width": 1109,
+          "x": 995.5
+        },
+        {
+          "t": 329463.5,
+          "width": 1109,
+          "x": 1085.5
+        },
+        {
+          "t": 329489.40000000596,
+          "width": 1109,
+          "x": 96.5
+        },
+        {
+          "t": 329489.40000000596,
+          "width": 1109,
+          "x": 186.5
+        },
+        {
+          "t": 329489.40000000596,
+          "width": 1109,
+          "x": 276.5
+        },
+        {
+          "t": 329489.40000000596,
+          "width": 1109,
+          "x": 366.5
+        },
+        {
+          "t": 329489.5,
+          "width": 1109,
+          "x": 456.5
+        },
+        {
+          "t": 329489.5,
+          "width": 1109,
+          "x": 546.5
+        },
+        {
+          "t": 329489.5,
+          "width": 1109,
+          "x": 635.5
+        },
+        {
+          "t": 329489.5,
+          "width": 1109,
+          "x": 725.5
+        },
+        {
+          "t": 329489.5,
+          "width": 1109,
+          "x": 815.5
+        },
+        {
+          "t": 329489.60000002384,
+          "width": 1109,
+          "x": 905.5
+        },
+        {
+          "t": 329489.60000002384,
+          "width": 1109,
+          "x": 995.5
+        },
+        {
+          "t": 329489.60000002384,
+          "width": 1109,
+          "x": 1085.5
+        },
+        {
+          "t": 329506.5,
+          "width": 1108,
+          "x": 96.5
+        },
+        {
+          "t": 329506.5,
+          "width": 1108,
+          "x": 186.5
+        },
+        {
+          "t": 329506.5,
+          "width": 1108,
+          "x": 275.5
+        },
+        {
+          "t": 329506.60000002384,
+          "width": 1108,
+          "x": 365.5
+        },
+        {
+          "t": 329506.60000002384,
+          "width": 1108,
+          "x": 455.5
+        },
+        {
+          "t": 329506.60000002384,
+          "width": 1108,
+          "x": 545.5
+        },
+        {
+          "t": 329506.60000002384,
+          "width": 1108,
+          "x": 635.5
+        },
+        {
+          "t": 329506.60000002384,
+          "width": 1108,
+          "x": 725.5
+        },
+        {
+          "t": 329506.60000002384,
+          "width": 1108,
+          "x": 815.5
+        },
+        {
+          "t": 329506.60000002384,
+          "width": 1108,
+          "x": 905.5
+        },
+        {
+          "t": 329506.60000002384,
+          "width": 1108,
+          "x": 994.5
+        },
+        {
+          "t": 329506.60000002384,
+          "width": 1108,
+          "x": 1084.5
+        },
+        {
+          "t": 329526.2000000179,
+          "width": 1108,
+          "x": 96.5
+        },
+        {
+          "t": 329526.2000000179,
+          "width": 1108,
+          "x": 186.5
+        },
+        {
+          "t": 329526.2000000179,
+          "width": 1108,
+          "x": 275.5
+        },
+        {
+          "t": 329526.2000000179,
+          "width": 1108,
+          "x": 365.5
+        },
+        {
+          "t": 329526.2000000179,
+          "width": 1108,
+          "x": 455.5
+        },
+        {
+          "t": 329526.2000000179,
+          "width": 1108,
+          "x": 545.5
+        },
+        {
+          "t": 329526.2000000179,
+          "width": 1108,
+          "x": 635.5
+        },
+        {
+          "t": 329526.2000000179,
+          "width": 1108,
+          "x": 725.5
+        },
+        {
+          "t": 329526.2000000179,
+          "width": 1108,
+          "x": 815.5
+        },
+        {
+          "t": 329526.2000000179,
+          "width": 1108,
+          "x": 905.5
+        },
+        {
+          "t": 329526.2000000179,
+          "width": 1108,
+          "x": 994.5
+        },
+        {
+          "t": 329526.2000000179,
+          "width": 1108,
+          "x": 1084.5
+        },
+        {
+          "t": 329542.7000000179,
+          "width": 1108,
+          "x": 96.5
+        },
+        {
+          "t": 329542.8000000119,
+          "width": 1108,
+          "x": 186.5
+        },
+        {
+          "t": 329542.8000000119,
+          "width": 1108,
+          "x": 275.5
+        },
+        {
+          "t": 329542.8000000119,
+          "width": 1108,
+          "x": 365.5
+        },
+        {
+          "t": 329542.8000000119,
+          "width": 1108,
+          "x": 455.5
+        },
+        {
+          "t": 329542.8000000119,
+          "width": 1108,
+          "x": 545.5
+        },
+        {
+          "t": 329542.8000000119,
+          "width": 1108,
+          "x": 635.5
+        },
+        {
+          "t": 329542.8000000119,
+          "width": 1108,
+          "x": 725.5
+        },
+        {
+          "t": 329542.8000000119,
+          "width": 1108,
+          "x": 815.5
+        },
+        {
+          "t": 329542.8000000119,
+          "width": 1108,
+          "x": 905.5
+        },
+        {
+          "t": 329542.8000000119,
+          "width": 1108,
+          "x": 994.5
+        },
+        {
+          "t": 329542.8000000119,
+          "width": 1108,
+          "x": 1084.5
+        },
+        {
+          "t": 329559.5,
+          "width": 1108,
+          "x": 96.5
+        },
+        {
+          "t": 329559.5,
+          "width": 1108,
+          "x": 186.5
+        },
+        {
+          "t": 329559.5,
+          "width": 1108,
+          "x": 275.5
+        },
+        {
+          "t": 329559.5,
+          "width": 1108,
+          "x": 365.5
+        },
+        {
+          "t": 329559.5,
+          "width": 1108,
+          "x": 455.5
+        },
+        {
+          "t": 329559.60000002384,
+          "width": 1108,
+          "x": 545.5
+        },
+        {
+          "t": 329559.60000002384,
+          "width": 1108,
+          "x": 635.5
+        },
+        {
+          "t": 329559.60000002384,
+          "width": 1108,
+          "x": 725.5
+        },
+        {
+          "t": 329559.7000000179,
+          "width": 1108,
+          "x": 815.5
+        },
+        {
+          "t": 329559.7000000179,
+          "width": 1108,
+          "x": 905.5
+        },
+        {
+          "t": 329559.7000000179,
+          "width": 1108,
+          "x": 994.5
+        },
+        {
+          "t": 329559.7000000179,
+          "width": 1108,
+          "x": 1084.5
+        },
+        {
+          "t": 329582.40000000596,
+          "width": 1108,
+          "x": 96.5
+        },
+        {
+          "t": 329582.40000000596,
+          "width": 1108,
+          "x": 186.5
+        },
+        {
+          "t": 329582.40000000596,
+          "width": 1108,
+          "x": 275.5
+        },
+        {
+          "t": 329582.40000000596,
+          "width": 1108,
+          "x": 365.5
+        },
+        {
+          "t": 329582.40000000596,
+          "width": 1108,
+          "x": 455.5
+        },
+        {
+          "t": 329582.5,
+          "width": 1108,
+          "x": 545.5
+        },
+        {
+          "t": 329582.5,
+          "width": 1108,
+          "x": 635.5
+        },
+        {
+          "t": 329582.5,
+          "width": 1108,
+          "x": 725.5
+        },
+        {
+          "t": 329582.5,
+          "width": 1108,
+          "x": 815.5
+        },
+        {
+          "t": 329582.5,
+          "width": 1108,
+          "x": 905.5
+        },
+        {
+          "t": 329582.5,
+          "width": 1108,
+          "x": 994.5
+        },
+        {
+          "t": 329582.5,
+          "width": 1108,
+          "x": 1084.5
+        },
+        {
+          "t": 329622.2000000179,
+          "width": 1108,
+          "x": 96.5
+        },
+        {
+          "t": 329622.2000000179,
+          "width": 1108,
+          "x": 186.5
+        },
+        {
+          "t": 329622.3000000119,
+          "width": 1108,
+          "x": 275.5
+        },
+        {
+          "t": 329622.3000000119,
+          "width": 1108,
+          "x": 365.5
+        },
+        {
+          "t": 329622.3000000119,
+          "width": 1108,
+          "x": 455.5
+        },
+        {
+          "t": 329622.40000000596,
+          "width": 1108,
+          "x": 545.5
+        },
+        {
+          "t": 329622.40000000596,
+          "width": 1108,
+          "x": 635.5
+        },
+        {
+          "t": 329622.40000000596,
+          "width": 1108,
+          "x": 725.5
+        },
+        {
+          "t": 329622.40000000596,
+          "width": 1108,
+          "x": 815.5
+        },
+        {
+          "t": 329622.40000000596,
+          "width": 1108,
+          "x": 905.5
+        },
+        {
+          "t": 329622.40000000596,
+          "width": 1108,
+          "x": 994.5
+        },
+        {
+          "t": 329622.40000000596,
+          "width": 1108,
+          "x": 1084.5
+        },
+        {
+          "t": 329627.60000002384,
+          "width": 1108,
+          "x": 96.5
+        },
+        {
+          "t": 329627.60000002384,
+          "width": 1108,
+          "x": 186.5
+        },
+        {
+          "t": 329627.60000002384,
+          "width": 1108,
+          "x": 275.5
+        },
+        {
+          "t": 329627.60000002384,
+          "width": 1108,
+          "x": 365.5
+        },
+        {
+          "t": 329627.7000000179,
+          "width": 1108,
+          "x": 455.5
+        },
+        {
+          "t": 329627.7000000179,
+          "width": 1108,
+          "x": 545.5
+        },
+        {
+          "t": 329627.7000000179,
+          "width": 1108,
+          "x": 635.5
+        },
+        {
+          "t": 329627.7000000179,
+          "width": 1108,
+          "x": 725.5
+        },
+        {
+          "t": 329627.7000000179,
+          "width": 1108,
+          "x": 815.5
+        },
+        {
+          "t": 329627.7000000179,
+          "width": 1108,
+          "x": 905.5
+        },
+        {
+          "t": 329627.7000000179,
+          "width": 1108,
+          "x": 994.5
+        },
+        {
+          "t": 329627.8000000119,
+          "width": 1108,
+          "x": 1084.5
+        }
+      ],
+      "plotBuilds": [
+        {
+          "t": 329585.10000002384,
+          "width": 1108
+        }
+      ],
+      "blits": 13,
+      "done": true,
+      "theme": "dark",
+      "reduced": false,
+      "pointerTouch": false,
+      "touch": false,
+      "viewport": [
+        1440,
+        1000,
+        1
+      ]
+    }
+  ]
+}

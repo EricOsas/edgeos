@@ -1,0 +1,322 @@
+{
+  "checkedAt": "2026-11-07",
+  "cssHash": "f3aed4dd752f",
+  "productionDeployed": false,
+  "browser": "Connected Chrome DevTools, local http://127.0.0.1:8866/",
+  "viewport": [
+    1440,
+    1000,
+    1
+  ],
+  "input": "Native Chrome hover and button click. Dark/light root themes; reduced motion disabled.",
+  "gates": {
+    "theme": "dark",
+    "passed": true,
+    "actions": [
+      {
+        "action": "expand",
+        "frames": 33,
+        "initialRailWidth": 55,
+        "finalRailWidth": 220,
+        "firstWord": {
+          "visible": false,
+          "x": 0
+        },
+        "lastWord": {
+          "visible": true,
+          "x": 12
+        },
+        "firstSquare": {
+          "visible": true,
+          "x": 10
+        },
+        "lastSquare": {
+          "visible": false,
+          "x": 0
+        }
+      },
+      {
+        "action": "pin",
+        "frames": 36,
+        "maxFrameGap": 58.5,
+        "initialRailWidth": 220,
+        "finalRailWidth": 220,
+        "firstWord": {
+          "visible": true,
+          "x": 12
+        },
+        "lastWord": {
+          "visible": true,
+          "x": 12
+        },
+        "firstSquare": {
+          "visible": false,
+          "x": 0
+        },
+        "lastSquare": {
+          "visible": false,
+          "x": 0
+        }
+      },
+      {
+        "action": "unpin",
+        "frames": 41,
+        "maxFrameGap": 28.19999998807907,
+        "initialRailWidth": 220,
+        "finalRailWidth": 220,
+        "firstWord": {
+          "visible": true,
+          "x": 12
+        },
+        "lastWord": {
+          "visible": true,
+          "x": 12
+        },
+        "firstSquare": {
+          "visible": false,
+          "x": 0
+        },
+        "lastSquare": {
+          "visible": false,
+          "x": 0
+        }
+      },
+      {
+        "action": "collapse",
+        "frames": 42,
+        "initialRailWidth": 220,
+        "finalRailWidth": 55,
+        "firstWord": {
+          "visible": true,
+          "x": 12
+        },
+        "lastWord": {
+          "visible": false,
+          "x": 0
+        },
+        "firstSquare": {
+          "visible": false,
+          "x": 0
+        },
+        "lastSquare": {
+          "visible": true,
+          "x": 10
+        }
+      }
+    ]
+  },
+  "light": {
+    "theme": "light",
+    "passed": true,
+    "actions": [
+      {
+        "action": "expand",
+        "frames": 42,
+        "initialRailWidth": 55,
+        "finalRailWidth": 220,
+        "firstWord": {
+          "visible": false,
+          "x": 0
+        },
+        "lastWord": {
+          "visible": true,
+          "x": 12
+        },
+        "firstSquare": {
+          "visible": true,
+          "x": 10
+        },
+        "lastSquare": {
+          "visible": false,
+          "x": 0
+        }
+      },
+      {
+        "action": "pin",
+        "frames": 40,
+        "maxFrameGap": 40,
+        "initialRailWidth": 220,
+        "finalRailWidth": 220,
+        "firstWord": {
+          "visible": true,
+          "x": 12
+        },
+        "lastWord": {
+          "visible": true,
+          "x": 12
+        },
+        "firstSquare": {
+          "visible": false,
+          "x": 0
+        },
+        "lastSquare": {
+          "visible": false,
+          "x": 0
+        }
+      },
+      {
+        "action": "unpin",
+        "frames": 40,
+        "maxFrameGap": 20.700000017881393,
+        "initialRailWidth": 220,
+        "finalRailWidth": 220,
+        "firstWord": {
+          "visible": true,
+          "x": 12
+        },
+        "lastWord": {
+          "visible": true,
+          "x": 12
+        },
+        "firstSquare": {
+          "visible": false,
+          "x": 0
+        },
+        "lastSquare": {
+          "visible": false,
+          "x": 0
+        }
+      },
+      {
+        "action": "collapse",
+        "frames": 42,
+        "initialRailWidth": 220,
+        "finalRailWidth": 55,
+        "firstWord": {
+          "visible": true,
+          "x": 12
+        },
+        "lastWord": {
+          "visible": false,
+          "x": 0
+        },
+        "firstSquare": {
+          "visible": false,
+          "x": 0
+        },
+        "lastSquare": {
+          "visible": true,
+          "x": 10
+        }
+      }
+    ]
+  },
+  "lightInputEvidence": [
+    {
+      "type": "pointerenter",
+      "pointerType": "mouse",
+      "buttons": 0,
+      "trusted": true
+    },
+    {
+      "type": "pointerenter",
+      "pointerType": "mouse",
+      "buttons": 0,
+      "trusted": true
+    },
+    {
+      "type": "pointerenter",
+      "pointerType": "mouse",
+      "buttons": 0,
+      "trusted": true
+    },
+    {
+      "type": "pointerenter",
+      "pointerType": "mouse",
+      "buttons": 0,
+      "trusted": true
+    },
+    {
+      "type": "pointerdown",
+      "pointerType": "mouse",
+      "buttons": 1,
+      "trusted": true
+    },
+    {
+      "type": "pointerup",
+      "pointerType": "mouse",
+      "buttons": 0,
+      "trusted": true
+    },
+    {
+      "type": "pointerdown",
+      "pointerType": "mouse",
+      "buttons": 1,
+      "trusted": true
+    },
+    {
+      "type": "pointerup",
+      "pointerType": "mouse",
+      "buttons": 0,
+      "trusted": true
+    },
+    {
+      "type": "pointerleave",
+      "pointerType": "mouse",
+      "buttons": 0,
+      "trusted": true
+    },
+    {
+      "type": "pointerleave",
+      "pointerType": "mouse",
+      "buttons": 0,
+      "trusted": true
+    },
+    {
+      "type": "pointerleave",
+      "pointerType": "mouse",
+      "buttons": 0,
+      "trusted": true
+    },
+    {
+      "type": "pointerleave",
+      "pointerType": "mouse",
+      "buttons": 0,
+      "trusted": true
+    }
+  ],
+  "setupFailure": {
+    "message": "pin: expensive plot rebuilt mid-transition",
+    "condition": "Test directly changed data-theme without repainting the theme-dependent chart cache before pinning.",
+    "evidence": {
+      "pinBuilds": [
+        {
+          "t": 151011.89999997616,
+          "width": 1194
+        }
+      ],
+      "logoChecks": [
+        {
+          "action": "collapse",
+          "frames": 42,
+          "exactlyOne": true,
+          "wordAnchored": true,
+          "squareAnchored": true,
+          "final": {
+            "t": 162897.79999998212,
+            "width": 1272.984375,
+            "bitmap": 1273,
+            "railWidth": 55,
+            "labelWidth": 0,
+            "opacity": 0,
+            "clippedWidth": 0,
+            "word": {
+              "visible": false,
+              "x": 0
+            },
+            "square": {
+              "visible": true,
+              "x": 10
+            },
+            "pinVisible": false
+          }
+        }
+      ]
+    },
+    "correction": "Native All time control refreshed the chart before rearming. Full native light sequence then passed.",
+    "source": "js/app.js:433-437 uses theme in the existing plot cache.",
+    "sourceCodeChanged": false
+  },
+  "otherEvidence": "TASK-02-logo-collapse-matrix.json retains prior warm dark, both-theme reduced-motion and touch emulation; TASK-02-logo-collapse-light.json retains prior full light check. Earlier timing failures are preserved.",
+  "limits": "Physical Android and personal candidate review remain pending; warmed browser checks do not guarantee hardware frame timing."
+}

@@ -1,0 +1,1090 @@
+{
+  "passed": false,
+  "error": "Collapse: compact EOS moved away from left anchor",
+  "runs": [
+    {
+      "action": "expand",
+      "start": 357845,
+      "frames": [
+        {
+          "t": 357847.6999999881,
+          "width": 1272.984375,
+          "bitmap": 1273,
+          "railWidth": 55,
+          "labelWidth": 0,
+          "opacity": 0,
+          "clippedWidth": 0,
+          "word": {
+            "visible": false,
+            "x": 0
+          },
+          "square": {
+            "visible": true,
+            "x": 10
+          },
+          "pinVisible": false
+        },
+        {
+          "t": 357946.40000000596,
+          "width": 1272.984375,
+          "bitmap": 1273,
+          "railWidth": 55,
+          "labelWidth": 55.78125,
+          "opacity": 0,
+          "clippedWidth": 0,
+          "word": {
+            "visible": true,
+            "x": 12
+          },
+          "square": {
+            "visible": false,
+            "x": 0
+          },
+          "pinVisible": true
+        },
+        {
+          "t": 358243,
+          "width": 1272.984375,
+          "bitmap": 1273,
+          "railWidth": 220,
+          "labelWidth": 55.78125,
+          "opacity": 1,
+          "clippedWidth": 55.78125,
+          "word": {
+            "visible": true,
+            "x": 12
+          },
+          "square": {
+            "visible": false,
+            "x": 0
+          },
+          "pinVisible": true
+        },
+        {
+          "t": 358259.59999999404,
+          "width": 1272.984375,
+          "bitmap": 1273,
+          "railWidth": 220,
+          "labelWidth": 55.78125,
+          "opacity": 1,
+          "clippedWidth": 55.78125,
+          "word": {
+            "visible": true,
+            "x": 12
+          },
+          "square": {
+            "visible": false,
+            "x": 0
+          },
+          "pinVisible": true
+        },
+        {
+          "t": 358263.90000000596,
+          "width": 1272.984375,
+          "bitmap": 1273,
+          "railWidth": 220,
+          "labelWidth": 55.78125,
+          "opacity": 1,
+          "clippedWidth": 55.78125,
+          "word": {
+            "visible": true,
+            "x": 12
+          },
+          "square": {
+            "visible": false,
+            "x": 0
+          },
+          "pinVisible": true
+        },
+        {
+          "t": 358294.3000000119,
+          "width": 1272.984375,
+          "bitmap": 1273,
+          "railWidth": 220,
+          "labelWidth": 55.78125,
+          "opacity": 1,
+          "clippedWidth": 55.78125,
+          "word": {
+            "visible": true,
+            "x": 12
+          },
+          "square": {
+            "visible": false,
+            "x": 0
+          },
+          "pinVisible": true
+        },
+        {
+          "t": 358296.6999999881,
+          "width": 1272.984375,
+          "bitmap": 1273,
+          "railWidth": 220,
+          "labelWidth": 55.78125,
+          "opacity": 1,
+          "clippedWidth": 55.78125,
+          "word": {
+            "visible": true,
+            "x": 12
+          },
+          "square": {
+            "visible": false,
+            "x": 0
+          },
+          "pinVisible": true
+        },
+        {
+          "t": 358312.40000000596,
+          "width": 1272.984375,
+          "bitmap": 1273,
+          "railWidth": 220,
+          "labelWidth": 55.78125,
+          "opacity": 1,
+          "clippedWidth": 55.78125,
+          "word": {
+            "visible": true,
+            "x": 12
+          },
+          "square": {
+            "visible": false,
+            "x": 0
+          },
+          "pinVisible": true
+        },
+        {
+          "t": 358330.3000000119,
+          "width": 1272.984375,
+          "bitmap": 1273,
+          "railWidth": 220,
+          "labelWidth": 55.78125,
+          "opacity": 1,
+          "clippedWidth": 55.78125,
+          "word": {
+            "visible": true,
+            "x": 12
+          },
+          "square": {
+            "visible": false,
+            "x": 0
+          },
+          "pinVisible": true
+        },
+        {
+          "t": 358346.40000000596,
+          "width": 1272.984375,
+          "bitmap": 1273,
+          "railWidth": 220,
+          "labelWidth": 55.78125,
+          "opacity": 1,
+          "clippedWidth": 55.78125,
+          "word": {
+            "visible": true,
+            "x": 12
+          },
+          "square": {
+            "visible": false,
+            "x": 0
+          },
+          "pinVisible": true
+        },
+        {
+          "t": 358365.90000000596,
+          "width": 1272.984375,
+          "bitmap": 1273,
+          "railWidth": 220,
+          "labelWidth": 55.78125,
+          "opacity": 1,
+          "clippedWidth": 55.78125,
+          "word": {
+            "visible": true,
+            "x": 12
+          },
+          "square": {
+            "visible": false,
+            "x": 0
+          },
+          "pinVisible": true
+        },
+        {
+          "t": 358380.1999999881,
+          "width": 1272.984375,
+          "bitmap": 1273,
+          "railWidth": 220,
+          "labelWidth": 55.78125,
+          "opacity": 1,
+          "clippedWidth": 55.78125,
+          "word": {
+            "visible": true,
+            "x": 12
+          },
+          "square": {
+            "visible": false,
+            "x": 0
+          },
+          "pinVisible": true
+        },
+        {
+          "t": 358395.90000000596,
+          "width": 1272.984375,
+          "bitmap": 1273,
+          "railWidth": 220,
+          "labelWidth": 55.78125,
+          "opacity": 1,
+          "clippedWidth": 55.78125,
+          "word": {
+            "visible": true,
+            "x": 12
+          },
+          "square": {
+            "visible": false,
+            "x": 0
+          },
+          "pinVisible": true
+        },
+        {
+          "t": 358412.5,
+          "width": 1272.984375,
+          "bitmap": 1273,
+          "railWidth": 220,
+          "labelWidth": 55.78125,
+          "opacity": 1,
+          "clippedWidth": 55.78125,
+          "word": {
+            "visible": true,
+            "x": 12
+          },
+          "square": {
+            "visible": false,
+            "x": 0
+          },
+          "pinVisible": true
+        },
+        {
+          "t": 358430.1999999881,
+          "width": 1272.984375,
+          "bitmap": 1273,
+          "railWidth": 220,
+          "labelWidth": 55.78125,
+          "opacity": 1,
+          "clippedWidth": 55.78125,
+          "word": {
+            "visible": true,
+            "x": 12
+          },
+          "square": {
+            "visible": false,
+            "x": 0
+          },
+          "pinVisible": true
+        },
+        {
+          "t": 358447.59999999404,
+          "width": 1272.984375,
+          "bitmap": 1273,
+          "railWidth": 220,
+          "labelWidth": 55.78125,
+          "opacity": 1,
+          "clippedWidth": 55.78125,
+          "word": {
+            "visible": true,
+            "x": 12
+          },
+          "square": {
+            "visible": false,
+            "x": 0
+          },
+          "pinVisible": true
+        },
+        {
+          "t": 358462.5,
+          "width": 1272.984375,
+          "bitmap": 1273,
+          "railWidth": 220,
+          "labelWidth": 55.78125,
+          "opacity": 1,
+          "clippedWidth": 55.78125,
+          "word": {
+            "visible": true,
+            "x": 12
+          },
+          "square": {
+            "visible": false,
+            "x": 0
+          },
+          "pinVisible": true
+        },
+        {
+          "t": 358480.09999999404,
+          "width": 1272.984375,
+          "bitmap": 1273,
+          "railWidth": 220,
+          "labelWidth": 55.78125,
+          "opacity": 1,
+          "clippedWidth": 55.78125,
+          "word": {
+            "visible": true,
+            "x": 12
+          },
+          "square": {
+            "visible": false,
+            "x": 0
+          },
+          "pinVisible": true
+        },
+        {
+          "t": 358496,
+          "width": 1272.984375,
+          "bitmap": 1273,
+          "railWidth": 220,
+          "labelWidth": 55.78125,
+          "opacity": 1,
+          "clippedWidth": 55.78125,
+          "word": {
+            "visible": true,
+            "x": 12
+          },
+          "square": {
+            "visible": false,
+            "x": 0
+          },
+          "pinVisible": true
+        }
+      ],
+      "text": [],
+      "lines": [],
+      "plotBuilds": [],
+      "blits": 0,
+      "done": true,
+      "theme": "light",
+      "reduced": false,
+      "pointerTouch": false,
+      "touch": false,
+      "viewport": [
+        1440,
+        1000,
+        1
+      ]
+    },
+    {
+      "action": "collapse",
+      "start": 408090.6999999881,
+      "frames": [
+        {
+          "t": 408090.90000000596,
+          "width": 1272.984375,
+          "bitmap": 1273,
+          "railWidth": 220,
+          "labelWidth": 55.78125,
+          "opacity": 1,
+          "clippedWidth": 55.78125,
+          "word": {
+            "visible": true,
+            "x": 12
+          },
+          "square": {
+            "visible": false,
+            "x": 0
+          },
+          "pinVisible": true
+        },
+        {
+          "t": 408112.8000000119,
+          "width": 1272.984375,
+          "bitmap": 1273,
+          "railWidth": 220,
+          "labelWidth": 0,
+          "opacity": 1,
+          "clippedWidth": 0,
+          "word": {
+            "visible": false,
+            "x": 0
+          },
+          "square": {
+            "visible": true,
+            "x": 92.5
+          },
+          "pinVisible": false
+        },
+        {
+          "t": 408116.09999999404,
+          "width": 1272.984375,
+          "bitmap": 1273,
+          "railWidth": 220,
+          "labelWidth": 0,
+          "opacity": 1,
+          "clippedWidth": 0,
+          "word": {
+            "visible": false,
+            "x": 0
+          },
+          "square": {
+            "visible": true,
+            "x": 92.5
+          },
+          "pinVisible": false
+        },
+        {
+          "t": 408129.1999999881,
+          "width": 1272.984375,
+          "bitmap": 1273,
+          "railWidth": 220,
+          "labelWidth": 0,
+          "opacity": 1,
+          "clippedWidth": 0,
+          "word": {
+            "visible": false,
+            "x": 0
+          },
+          "square": {
+            "visible": true,
+            "x": 92.5
+          },
+          "pinVisible": false
+        },
+        {
+          "t": 408167.90000000596,
+          "width": 1272.984375,
+          "bitmap": 1273,
+          "railWidth": 175.421875,
+          "labelWidth": 0,
+          "opacity": 0.886664,
+          "clippedWidth": 0,
+          "word": {
+            "visible": false,
+            "x": 0
+          },
+          "square": {
+            "visible": true,
+            "x": 70.21875
+          },
+          "pinVisible": false
+        },
+        {
+          "t": 408199.90000000596,
+          "width": 1272.984375,
+          "bitmap": 1273,
+          "railWidth": 116.359375,
+          "labelWidth": 0,
+          "opacity": 0.423781,
+          "clippedWidth": 0,
+          "word": {
+            "visible": false,
+            "x": 0
+          },
+          "square": {
+            "visible": true,
+            "x": 40.6875
+          },
+          "pinVisible": false
+        },
+        {
+          "t": 408214.09999999404,
+          "width": 1272.984375,
+          "bitmap": 1273,
+          "railWidth": 86.265625,
+          "labelWidth": 0,
+          "opacity": 0.147735,
+          "clippedWidth": 0,
+          "word": {
+            "visible": false,
+            "x": 0
+          },
+          "square": {
+            "visible": true,
+            "x": 25.640625
+          },
+          "pinVisible": false
+        },
+        {
+          "t": 408229.40000000596,
+          "width": 1272.984375,
+          "bitmap": 1273,
+          "railWidth": 77.421875,
+          "labelWidth": 0,
+          "opacity": 0.0754163,
+          "clippedWidth": 0,
+          "word": {
+            "visible": false,
+            "x": 0
+          },
+          "square": {
+            "visible": true,
+            "x": 21.21875
+          },
+          "pinVisible": false
+        },
+        {
+          "t": 408250.59999999404,
+          "width": 1272.984375,
+          "bitmap": 1273,
+          "railWidth": 71,
+          "labelWidth": 0,
+          "opacity": 0.030465,
+          "clippedWidth": 0,
+          "word": {
+            "visible": false,
+            "x": 0
+          },
+          "square": {
+            "visible": true,
+            "x": 18
+          },
+          "pinVisible": false
+        },
+        {
+          "t": 408262.5,
+          "width": 1272.984375,
+          "bitmap": 1273,
+          "railWidth": 66.40625,
+          "labelWidth": 0,
+          "opacity": 0.00707189,
+          "clippedWidth": 0,
+          "word": {
+            "visible": false,
+            "x": 0
+          },
+          "square": {
+            "visible": true,
+            "x": 15.703125
+          },
+          "pinVisible": false
+        },
+        {
+          "t": 408279.8000000119,
+          "width": 1272.984375,
+          "bitmap": 1273,
+          "railWidth": 63.046875,
+          "labelWidth": 0,
+          "opacity": 0,
+          "clippedWidth": 0,
+          "word": {
+            "visible": false,
+            "x": 0
+          },
+          "square": {
+            "visible": true,
+            "x": 14.03125
+          },
+          "pinVisible": false
+        },
+        {
+          "t": 408295.59999999404,
+          "width": 1272.984375,
+          "bitmap": 1273,
+          "railWidth": 60.609375,
+          "labelWidth": 0,
+          "opacity": 0,
+          "clippedWidth": 0,
+          "word": {
+            "visible": false,
+            "x": 0
+          },
+          "square": {
+            "visible": true,
+            "x": 12.8125
+          },
+          "pinVisible": false
+        },
+        {
+          "t": 408311.8000000119,
+          "width": 1272.984375,
+          "bitmap": 1273,
+          "railWidth": 58.828125,
+          "labelWidth": 0,
+          "opacity": 0,
+          "clippedWidth": 0,
+          "word": {
+            "visible": false,
+            "x": 0
+          },
+          "square": {
+            "visible": true,
+            "x": 11.921875
+          },
+          "pinVisible": false
+        },
+        {
+          "t": 408332.90000000596,
+          "width": 1272.984375,
+          "bitmap": 1273,
+          "railWidth": 57.5625,
+          "labelWidth": 0,
+          "opacity": 0,
+          "clippedWidth": 0,
+          "word": {
+            "visible": false,
+            "x": 0
+          },
+          "square": {
+            "visible": true,
+            "x": 11.28125
+          },
+          "pinVisible": false
+        },
+        {
+          "t": 408346.40000000596,
+          "width": 1272.984375,
+          "bitmap": 1273,
+          "railWidth": 56.65625,
+          "labelWidth": 0,
+          "opacity": 0,
+          "clippedWidth": 0,
+          "word": {
+            "visible": false,
+            "x": 0
+          },
+          "square": {
+            "visible": true,
+            "x": 10.828125
+          },
+          "pinVisible": false
+        },
+        {
+          "t": 408364.09999999404,
+          "width": 1272.984375,
+          "bitmap": 1273,
+          "railWidth": 56.015625,
+          "labelWidth": 0,
+          "opacity": 0,
+          "clippedWidth": 0,
+          "word": {
+            "visible": false,
+            "x": 0
+          },
+          "square": {
+            "visible": true,
+            "x": 10.515625
+          },
+          "pinVisible": false
+        },
+        {
+          "t": 408378.6999999881,
+          "width": 1272.984375,
+          "bitmap": 1273,
+          "railWidth": 55.59375,
+          "labelWidth": 0,
+          "opacity": 0,
+          "clippedWidth": 0,
+          "word": {
+            "visible": false,
+            "x": 0
+          },
+          "square": {
+            "visible": true,
+            "x": 10.296875
+          },
+          "pinVisible": false
+        },
+        {
+          "t": 408395.6999999881,
+          "width": 1272.984375,
+          "bitmap": 1273,
+          "railWidth": 55.3125,
+          "labelWidth": 0,
+          "opacity": 0,
+          "clippedWidth": 0,
+          "word": {
+            "visible": false,
+            "x": 0
+          },
+          "square": {
+            "visible": true,
+            "x": 10.15625
+          },
+          "pinVisible": false
+        },
+        {
+          "t": 408416.90000000596,
+          "width": 1272.984375,
+          "bitmap": 1273,
+          "railWidth": 55.140625,
+          "labelWidth": 0,
+          "opacity": 0,
+          "clippedWidth": 0,
+          "word": {
+            "visible": false,
+            "x": 0
+          },
+          "square": {
+            "visible": true,
+            "x": 10.078125
+          },
+          "pinVisible": false
+        },
+        {
+          "t": 408430.1999999881,
+          "width": 1272.984375,
+          "bitmap": 1273,
+          "railWidth": 55.046875,
+          "labelWidth": 0,
+          "opacity": 0,
+          "clippedWidth": 0,
+          "word": {
+            "visible": false,
+            "x": 0
+          },
+          "square": {
+            "visible": true,
+            "x": 10.03125
+          },
+          "pinVisible": false
+        },
+        {
+          "t": 408445.09999999404,
+          "width": 1272.984375,
+          "bitmap": 1273,
+          "railWidth": 55.015625,
+          "labelWidth": 0,
+          "opacity": 0,
+          "clippedWidth": 0,
+          "word": {
+            "visible": false,
+            "x": 0
+          },
+          "square": {
+            "visible": true,
+            "x": 10.015625
+          },
+          "pinVisible": false
+        },
+        {
+          "t": 408463,
+          "width": 1272.984375,
+          "bitmap": 1273,
+          "railWidth": 55,
+          "labelWidth": 0,
+          "opacity": 0,
+          "clippedWidth": 0,
+          "word": {
+            "visible": false,
+            "x": 0
+          },
+          "square": {
+            "visible": true,
+            "x": 10
+          },
+          "pinVisible": false
+        },
+        {
+          "t": 408478,
+          "width": 1272.984375,
+          "bitmap": 1273,
+          "railWidth": 55,
+          "labelWidth": 0,
+          "opacity": 0,
+          "clippedWidth": 0,
+          "word": {
+            "visible": false,
+            "x": 0
+          },
+          "square": {
+            "visible": true,
+            "x": 10
+          },
+          "pinVisible": false
+        },
+        {
+          "t": 408494.1999999881,
+          "width": 1272.984375,
+          "bitmap": 1273,
+          "railWidth": 55,
+          "labelWidth": 0,
+          "opacity": 0,
+          "clippedWidth": 0,
+          "word": {
+            "visible": false,
+            "x": 0
+          },
+          "square": {
+            "visible": true,
+            "x": 10
+          },
+          "pinVisible": false
+        },
+        {
+          "t": 408510.59999999404,
+          "width": 1272.984375,
+          "bitmap": 1273,
+          "railWidth": 55,
+          "labelWidth": 0,
+          "opacity": 0,
+          "clippedWidth": 0,
+          "word": {
+            "visible": false,
+            "x": 0
+          },
+          "square": {
+            "visible": true,
+            "x": 10
+          },
+          "pinVisible": false
+        },
+        {
+          "t": 408527.1999999881,
+          "width": 1272.984375,
+          "bitmap": 1273,
+          "railWidth": 55,
+          "labelWidth": 0,
+          "opacity": 0,
+          "clippedWidth": 0,
+          "word": {
+            "visible": false,
+            "x": 0
+          },
+          "square": {
+            "visible": true,
+            "x": 10
+          },
+          "pinVisible": false
+        },
+        {
+          "t": 408543.90000000596,
+          "width": 1272.984375,
+          "bitmap": 1273,
+          "railWidth": 55,
+          "labelWidth": 0,
+          "opacity": 0,
+          "clippedWidth": 0,
+          "word": {
+            "visible": false,
+            "x": 0
+          },
+          "square": {
+            "visible": true,
+            "x": 10
+          },
+          "pinVisible": false
+        },
+        {
+          "t": 408560.8000000119,
+          "width": 1272.984375,
+          "bitmap": 1273,
+          "railWidth": 55,
+          "labelWidth": 0,
+          "opacity": 0,
+          "clippedWidth": 0,
+          "word": {
+            "visible": false,
+            "x": 0
+          },
+          "square": {
+            "visible": true,
+            "x": 10
+          },
+          "pinVisible": false
+        },
+        {
+          "t": 408576.90000000596,
+          "width": 1272.984375,
+          "bitmap": 1273,
+          "railWidth": 55,
+          "labelWidth": 0,
+          "opacity": 0,
+          "clippedWidth": 0,
+          "word": {
+            "visible": false,
+            "x": 0
+          },
+          "square": {
+            "visible": true,
+            "x": 10
+          },
+          "pinVisible": false
+        },
+        {
+          "t": 408594.59999999404,
+          "width": 1272.984375,
+          "bitmap": 1273,
+          "railWidth": 55,
+          "labelWidth": 0,
+          "opacity": 0,
+          "clippedWidth": 0,
+          "word": {
+            "visible": false,
+            "x": 0
+          },
+          "square": {
+            "visible": true,
+            "x": 10
+          },
+          "pinVisible": false
+        },
+        {
+          "t": 408610.8000000119,
+          "width": 1272.984375,
+          "bitmap": 1273,
+          "railWidth": 55,
+          "labelWidth": 0,
+          "opacity": 0,
+          "clippedWidth": 0,
+          "word": {
+            "visible": false,
+            "x": 0
+          },
+          "square": {
+            "visible": true,
+            "x": 10
+          },
+          "pinVisible": false
+        },
+        {
+          "t": 408627.40000000596,
+          "width": 1272.984375,
+          "bitmap": 1273,
+          "railWidth": 55,
+          "labelWidth": 0,
+          "opacity": 0,
+          "clippedWidth": 0,
+          "word": {
+            "visible": false,
+            "x": 0
+          },
+          "square": {
+            "visible": true,
+            "x": 10
+          },
+          "pinVisible": false
+        },
+        {
+          "t": 408643.59999999404,
+          "width": 1272.984375,
+          "bitmap": 1273,
+          "railWidth": 55,
+          "labelWidth": 0,
+          "opacity": 0,
+          "clippedWidth": 0,
+          "word": {
+            "visible": false,
+            "x": 0
+          },
+          "square": {
+            "visible": true,
+            "x": 10
+          },
+          "pinVisible": false
+        },
+        {
+          "t": 408660.6999999881,
+          "width": 1272.984375,
+          "bitmap": 1273,
+          "railWidth": 55,
+          "labelWidth": 0,
+          "opacity": 0,
+          "clippedWidth": 0,
+          "word": {
+            "visible": false,
+            "x": 0
+          },
+          "square": {
+            "visible": true,
+            "x": 10
+          },
+          "pinVisible": false
+        },
+        {
+          "t": 408676.90000000596,
+          "width": 1272.984375,
+          "bitmap": 1273,
+          "railWidth": 55,
+          "labelWidth": 0,
+          "opacity": 0,
+          "clippedWidth": 0,
+          "word": {
+            "visible": false,
+            "x": 0
+          },
+          "square": {
+            "visible": true,
+            "x": 10
+          },
+          "pinVisible": false
+        },
+        {
+          "t": 408694,
+          "width": 1272.984375,
+          "bitmap": 1273,
+          "railWidth": 55,
+          "labelWidth": 0,
+          "opacity": 0,
+          "clippedWidth": 0,
+          "word": {
+            "visible": false,
+            "x": 0
+          },
+          "square": {
+            "visible": true,
+            "x": 10
+          },
+          "pinVisible": false
+        },
+        {
+          "t": 408711.59999999404,
+          "width": 1272.984375,
+          "bitmap": 1273,
+          "railWidth": 55,
+          "labelWidth": 0,
+          "opacity": 0,
+          "clippedWidth": 0,
+          "word": {
+            "visible": false,
+            "x": 0
+          },
+          "square": {
+            "visible": true,
+            "x": 10
+          },
+          "pinVisible": false
+        },
+        {
+          "t": 408727.90000000596,
+          "width": 1272.984375,
+          "bitmap": 1273,
+          "railWidth": 55,
+          "labelWidth": 0,
+          "opacity": 0,
+          "clippedWidth": 0,
+          "word": {
+            "visible": false,
+            "x": 0
+          },
+          "square": {
+            "visible": true,
+            "x": 10
+          },
+          "pinVisible": false
+        },
+        {
+          "t": 408744,
+          "width": 1272.984375,
+          "bitmap": 1273,
+          "railWidth": 55,
+          "labelWidth": 0,
+          "opacity": 0,
+          "clippedWidth": 0,
+          "word": {
+            "visible": false,
+            "x": 0
+          },
+          "square": {
+            "visible": true,
+            "x": 10
+          },
+          "pinVisible": false
+        }
+      ],
+      "text": [],
+      "lines": [],
+      "plotBuilds": [],
+      "blits": 0,
+      "done": true,
+      "theme": "light",
+      "reduced": false,
+      "pointerTouch": false,
+      "touch": false,
+      "viewport": [
+        1440,
+        1000,
+        1
+      ]
+    }
+  ]
+}

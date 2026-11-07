@@ -105,12 +105,14 @@
           assert(closing.every(f => Math.abs(f.opacity - (f.railWidth - 55) / 165) < .15), 'Touch collapse: label fade not synchronized with rail');
         } else assert(run.frames.filter(f => f.railWidth < 56).every(f => f.opacity === 0), 'Reduced-motion touch collapse: label fade remained active');
         assert(last.railWidth < 56 && last.opacity === 0, 'Touch collapse: final labels/rail state incorrect');
-        assert(run.frames.every(f => Number(f.word.visible) + Number(f.square.visible) === 1), 'Touch collapse: exactly one logo must be visible');
-        assert(run.frames.filter(f => f.square.visible).every(f => Math.abs(f.square.x - 10) < 1), 'Touch collapse: compact EOS moved away from left anchor');
+      }
+      if (run.action === 'collapse') {
+        assert(run.frames.every(f => Number(f.word.visible) + Number(f.square.visible) === 1), 'Collapse: exactly one logo must be visible');
+        assert(run.frames.filter(f => f.square.visible).every(f => Math.abs(f.square.x - 10) < 1), 'Collapse: compact EOS moved away from left anchor');
         assert(run.frames.filter(f => f.railWidth > 57).every(f => f.word.visible && !f.square.visible && Math.abs(f.word.x - 12) < 1),
-          'Touch collapse: expanded logo disappeared or moved before panel closed');
-        assert(run.frames.filter(f => f.railWidth > 57).every(f => f.pinVisible), 'Touch collapse: pin control disappeared before panel closed');
-        assert(last.square.visible && !last.word.visible, 'Touch collapse: final compact logo incorrect');
+          'Collapse: expanded logo disappeared or moved before panel closed');
+        assert(run.frames.filter(f => f.railWidth > 57).every(f => f.pinVisible), 'Collapse: pin control disappeared before panel closed');
+        assert(last.square.visible && !last.word.visible, 'Collapse: final compact logo incorrect');
       }
       results.push(summary);
     }
