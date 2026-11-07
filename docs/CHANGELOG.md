@@ -2,6 +2,26 @@
 
 Git history records source changes; Issues record acceptance. This chronology does not confer user verification.
 
+## 2026-11-07 — handoff review batch: logo and market-data contract
+
+Continued TASK-02 transcript history and applied the latest revised product directive plus subsequent upload/storage clarifications. Current batch ends for review; revised prototype, theme pair, uploader, bridge runtime and engine remain separate queued tasks.
+
+TASK-02 candidate fixes compact `eos` collapse anchoring by extending existing touch container behavior to all rails and removing badge auto-centering. Wordmark remains at x=12px until actual panel closure; compact badge settles at x=10px. CSS cache hash `f3aed4dd752f`; app state/data/engines unchanged. Fresh native Chrome hover/pin/unpin/leave passes both root themes at 1440×1000. Trusted hover events have zero buttons held. Prior reduced-motion/touch-emulation proof remains; physical Android and user acceptance pending. [Native proof](research/evidence/TASK-02-logo-collapse-native.json) retains a direct-theme test setup failure and its chart-cache refresh correction; earlier timing failures also remain.
+
+Architecture/decisions/backlog now require research without accounts, independent strategy overlays, separate strict forward comparison, completed-trade strategy/Library curves, daily Overview changes, five Library detail tabs, adaptive mobile sidebar and NGN. Old review prototype and drawer/account-first proposals are explicitly historical. UI-22 waits for implemented, user-verified Library redesign. UI-04/UI-05 retain queued light-sidebar/highlight and white dark-logo changes.
+
+[DATA-02 #37](https://github.com/EricOsas/edgeos/issues/37) records one active broker/source per platform/instrument interval. Later uploads replace exact dates, preserve outside coverage, extend timelines and retain run snapshots. Broker segments appear in Settings/charts/reports. OHLC first; later ticks and derived OHLC share provenance, and tests select available type.
+
+[GitHub bridge specification](research/GITHUB-DATA-BRIDGE.md) checks official limits: free LFS includes 10 GiB storage and download quota; Release assets are under 2 GiB, at most 1,000/release, with no stated total release-size/bandwidth limit. Proposed private Release assets plus small Git manifests through an authenticated bridge. Current Here.now Drive live usage: one empty Drive, 10 GiB ceiling. No dataset upload, Release, bridge host, credential or paid capacity created.
+
+[Data Settings/source register](research/DATA-SETTINGS-AND-UPLOADS.md), core records and canonical issues updated. Source availability/format checks are separate from full validation. No issue closed, no production deployment and no next implementation task started.
+
+Direct local inventory found NQ/GC/ES/YM minute `.ncd` histories in NT8 and XAUUSD/USTEC/US500/US30 `.hcc` histories in `ICMarketsSC-Demo`. NQ/GC filenames span 2009-12-28–2026-10-30; ES through 2026-09-16; YM 2025-01-01–2026-08-28. Measured native subset: 1,189,953,834 bytes. Known XAUUSD M1 CSV header/tail inspected; nearby Venom event log excluded. Archive members listed without extraction. Initial `.ntd` filter corrected to actual `.ncd`; no native-format decoder or full quality claim.
+
+Verification: five JavaScript syntax gates, isolated publisher success/upload-failure/missing-base self-check and one tracked Python AST parse passed without engine execution. Relative record links resolve; preserved directive bytes match supplied attachments. Runtime diff is limited to CSS/cache reference/existing transition checks; `js/app.js`, research data and generator stay unchanged. Exact commit/CI identities are recorded in canonical issue delivery history after push.
+
+TASK-02 source/evidence commit: `8c7bf026fb48a30d4b48d14be866b599d2fd055f`. Documentation/storage specification is a separate commit for review. Git attributes preserve both pasted directives byte-for-byte, including source CRLF; staged whitespace checks pass.
+
 ## 2026-11-06 — consolidation/research pass
 
 GOV-01 establishes nine core documents, preserved master requirements, material inventory, canonical issue/backlog mapping, actual/proposed architecture boundaries and safe non-deploying CI. Prior architecture/deployment proposals are retained with supersession notices. DISC-01 follows governance and stops at research/design proposals.

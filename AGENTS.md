@@ -1,6 +1,6 @@
 # EdgeOS project instructions
 
-This repository inherits machine-wide instructions. Latest user directives outrank older proposals. Permanent project record: private `EricOsas/edgeos`, branch `main`.
+This repository inherits machine-wide instructions. Latest user directives outrank older proposals. Permanent project record: private `EricOsas/edgeos`, branch `main`. Product authority: [revised directive](docs/requirements/REVISED-PRODUCT-ARCHITECTURE-2026-11-07.md), then later [decisions](docs/DECISIONS.md).
 
 ## Start every task
 
@@ -10,6 +10,7 @@ Read this file, [roadmap](docs/ROADMAP.md), [backlog](docs/BACKLOG.md), relevant
 
 - GitHub Issues are canonical. Every task has a stable ID, priority, one status, scope, acceptance criteria, dependencies, evidence and implementation history. BACKLOG indexes issues rather than competing with them.
 - Work on one or two related implementation issues. Record unrelated observations for later.
+- Finish a small batch, update backlog/changelog/evidence, then stop for user review before the next task. A specification does not authorize its implementation.
 - Delivered implementations stay open with `status:awaiting-user-verification`. Only explicit user acceptance permits closure. Failed verification continues on the same issue.
 - TASK-02 remains awaiting physical Android Chrome verification. Accepted desktop hover/pin/unpin, mobile Desktop-site mouse hover, pinned expanded logo, both themes and reduced motion are frozen.
 - Consolidation/research permits docs, tracker, safe non-deploying CI and isolated review prototypes. Stop before implementing the new Monitor, equity scope, Library or backend. UI-01/UI-02 may proceed separately without waiting for DISC-01.
@@ -30,7 +31,9 @@ Read this file, [roadmap](docs/ROADMAP.md), [backlog](docs/BACKLOG.md), relevant
 
 ## Data and privacy
 
-Research/backtest and actual-account execution ledgers remain separate. Canonical chain: Strategy → Implementation → Version → Deployment → Account → Executions. Chart and matching trade list must use one explicit validated scope/query. Missing granular data cannot become invented executions.
+Research/backtest and actual-account execution ledgers remain separate. Research runs bind strategy/implementation/version, parameters and dataset without an account. Execution chain: Strategy → Implementation → Version → Deployment → Account → Executions. Main comparison overlays independent strategy curves; strict research-versus-execution comparison is separate and requires valid mappings. Chart and matching trades share validated scope. Strategy curves use completed trades; Overview uses daily observations/change. Missing data cannot become invented executions.
+
+Market data has one active broker/source per platform/instrument interval. New uploads expand coverage or replace only declared dates; preserve outside dates and run provenance. OHLC first; later raw ticks/derived OHLC share source revision and tests select available data type. See [dataset contract](docs/research/DATA-SETTINGS-AND-UPLOADS.md) and [GitHub bridge](docs/research/GITHUB-DATA-BRIDGE.md).
 
 Currency conversion requires FX source/time; R requires a recorded risk basis; percentage requires an explicit denominator. Reject incompatible aggregation. Names, net account position and account P&L do not establish strategy ownership, identity or market regime.
 

@@ -1,5 +1,7 @@
 # EdgeOS UX architecture proposal
 
+Historical proposal superseded on 2026-11-07 by [revised directive](../requirements/REVISED-PRODUCT-ARCHITECTURE-2026-11-07.md) and [current Monitor/Library architecture](STRATEGY-MONITOR-AND-LIBRARY-ARCHITECTURE.md). Research/main strategy comparison works without accounts; adaptive sidebar is selected. Preserve observations below; old account-first/drawer recommendations are not current requirements. Revised prototype queued after current review.
+
 **Review candidate, not an approved design or implemented product.** Source: [actual reference audit](PRODUCT-REFERENCE-AUDIT.md), [feature matrix](PRODUCT-FEATURE-MATRIX.md), master §5–9/15. The user is signed in to RoboQuant in the app, but Chrome does not share that authenticated context; protected RoboQuant/report flows remain unverified.
 
 ## Visual thesis reflected in local review artifacts

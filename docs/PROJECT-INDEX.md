@@ -6,11 +6,12 @@ Audit date: 2026-11-06. Permanent record: private [EricOsas/edgeos](https://gith
 
 - [AGENTS](../AGENTS.md), [ROADMAP](ROADMAP.md), [BACKLOG](BACKLOG.md), [DECISIONS](DECISIONS.md), [CHANGELOG](CHANGELOG.md).
 - [ARCHITECTURE](ARCHITECTURE.md), [INTEGRATIONS](INTEGRATIONS.md), [DEPLOYMENT](DEPLOYMENT.md).
-- [Verbatim master directive](requirements/MASTER-DIRECTIVE-2026-11-06.md), [TASK-02 history](requirements/TASK-02-HISTORY.md), [design-source priority](design-source-priority.md).
+- Latest [revised directive](requirements/REVISED-PRODUCT-ARCHITECTURE-2026-11-07.md), earlier [corrected direction](requirements/CORRECTED-PRODUCT-DIRECTION-2026-11-07.md), preserved [master](requirements/MASTER-DIRECTIVE-2026-11-06.md), [TASK-02 history](requirements/TASK-02-HISTORY.md), [design-source priority](design-source-priority.md).
 - [Research materials register](research/MATERIALS-REGISTER.md) records all 21 named materials and review depth.
 - DISC-01 output: PRODUCT-REFERENCE-AUDIT, PRODUCT-FEATURE-MATRIX, EDGEOS-UX-ARCHITECTURE, STRATEGY-MONITOR-AND-LIBRARY-ARCHITECTURE in `docs/research/`. Those files are proposed/observed research, not implemented product capabilities.
 - [Consolidation and fix report](research/CONSOLIDATION-AND-FIX-REPORT.md) covers original Task 2, later authorized work, UI-01/UI-02 proof, access limits and new light/sidebar/dark-logo schedule.
-- [Local review prototype](prototypes/review.html), [runnable browser check](prototypes/review-check.html) and [six-width/theme evidence](research/evidence/prototype-browser-proof.json). No production Monitor, Library, scope query or account backend is implemented.
+- [Old review prototype](prototypes/review.html), [old browser check](prototypes/review-check.html) and [historical proof](research/evidence/prototype-browser-proof.json) predate revised direction; drawer/account-first proposals superseded. Revised prototype queued after current review.
+- Current designs: [Overview](research/OVERVIEW-EQUITY-CURVE-SCOPE.md), [Library](research/STRATEGY-LIBRARY-DESIGN.md), [adaptive sidebar](research/MOBILE-ADAPTIVE-SIDEBAR.md), [data Settings/register](research/DATA-SETTINGS-AND-UPLOADS.md), [GitHub bridge](research/GITHUB-DATA-BRIDGE.md). Proposals are not implemented runtime capabilities.
 
 ## Local material roots
 
@@ -19,7 +20,10 @@ Audit date: 2026-11-06. Permanent record: private [EricOsas/edgeos](https://gith
 | `C:/Users/Administrator/Documents/Strategies/Conte_Research_Strategies` | Deep research prompts, Conti extraction and institutional-scalping transcript filename variant | Structural or opening/provenance review; not completed primary research |
 | `C:/Users/Administrator/Documents/Strategies/Trading Strategy Development` | Expectancy, optimization/power/stability/walk-forward/ML transcripts; identical Conti extraction copy | Opening/provenance review for transcripts; structural extraction review |
 | `C:/Users/Administrator/Documents/Strategies/Quantified-Strategies-E-Book.pdf` | Available six-page PDF | Full visual review; promotional SPY examples omit costs and warn simulation/hindsight |
-| `C:/Users/Administrator/Documents/Cloud Session/Data/NQminute.7z` | Available, 71,457,546 bytes; SHA-256 prefix `8b5f91eecdd0008e` | Availability-only; no contents review, extraction or backtest |
+| `C:/Users/Administrator/Documents/Cloud Session/Data/NQminute.7z` | 71,457,546 bytes; previously recorded SHA-256 prefix `8b5f91eecdd0008e`; 16,622 `.ncd` members dated 2009-12-28–2026-10-26 | Archive member metadata inspected 2026-11-07; no extraction, binary parsing or backtest |
+| `C:/Users/Administrator/Documents/NinjaTrader 8/db/minute` | NQ/GC/ES/YM native `.ncd` contract histories; [source register](research/DATA-SETTINGS-AND-UPLOADS.md) records dates, quotes and bytes | Metadata only; YM 2025–2026 coverage differs from longer NQ/GC/ES histories |
+| `C:/Users/Administrator/AppData/Roaming/MetaQuotes/Terminal/D0E8209F77C8CF37AD8BF550E51FF075/bases/ICMarketsSC-Demo/history` | XAUUSD/USTEC/US500/US30 native `.hcc` broker histories | Year/file metadata only; ICMarkets CFD provenance, no native conversion |
+| `C:/Users/Administrator/AppData/Roaming/MetaQuotes/Terminal/Common/Files/RBE_Parity/XAUUSD_20260211_20260213_M1.csv` | UTF-8 comma OHLC export; 289,580 bytes, server/epoch timestamps, tick volume and spread | Header/tail inspected; no full validation or data repair |
 | `C:/Users/Administrator/Documents/site/Guides` | 31-file design guide inventory; six AI Labs transcripts, layout examples and local 10k website skill/references | Earlier TASK-02 content review is recorded; current Materials pass inventoried guides rather than rereading every body |
 | `C:/Users/Administrator/Documents/site/Guides/SMWD - Layout Library.fig` | Available 98,786,338-byte Figma library | Binary design content not reviewed |
 

@@ -1,6 +1,6 @@
 # EdgeOS architecture: actual state and proposed foundation
 
-Audit: 2026-11-06, commit `74bb8fb`. This file supersedes implementation claims in historical [DATA_ARCHITECTURE](DATA_ARCHITECTURE.md); that document remains a preserved proposal. Requirements: [master](requirements/MASTER-DIRECTIVE-2026-11-06.md), [decisions](DECISIONS.md), DATA-01/INF-01/INT-01.
+Audit: 2026-11-06, commit `74bb8fb`; correction: 2026-11-07. Historical [DATA_ARCHITECTURE](DATA_ARCHITECTURE.md) remains a preserved proposal. Authority: [revised directive](requirements/REVISED-PRODUCT-ARCHITECTURE-2026-11-07.md), later [decisions](DECISIONS.md), then [master](requirements/MASTER-DIRECTIVE-2026-11-06.md).
 
 ## Actual runtime
 
@@ -27,13 +27,19 @@ An import batch records source identity/hash, format/version, account/platform, 
 
 ## Proposed shared scope/query contract
 
-One validated scope contains ledger, time interval/timezone, strategy/implementation/version, platform, account/deployment, coverage/status and presentation unit. Chart, totals and trade-list results derive from the same filtered record set/query identity. Unit selection changes valid presentation, not selected observations. Explicit comparison contains two separately labeled scopes.
+One validated scope contains ledger, interval/timezone, strategy/implementation/version, run/parameters/dataset, platform, optional account/deployment, coverage/status and presentation unit. Chart/totals/trades share filtered records/query identity. Main comparison retains independent strategy curves without accounts; strict mapped research/execution comparison is separate. Portfolio aggregation is explicit.
 
 Examples: all compatible research strategies; NT8-only; MT5-only; one account; all compatible accounts; Tokyo Coil across available account executions; Tokyo Coil on MT5; Tokyo Coil on one MT5 account. Unsupported platform combinations return a clear empty state. “All” never authorizes silent conversion or mixing research/account ledgers.
 
 Currency values require native currency and FX source/rate/as-of rule, including account cash-flow handling. R needs a recorded risk amount/basis per execution or approved compatible convention; no-stop Sigma cannot receive invented stop-risk R. Percentage needs an explicit initial/current/flow-adjusted capital denominator and documented cash-flow treatment. Reject incompatible units, incompatible risk conventions, missing conversion and overlapping/repeated observations.
 
-Current daily aggregates cannot implement a matching individual-trade list. A layout awaiting data must state what is absent rather than synthesize trades or equity points.
+Strategy/Library curves use completed trades; Overview uses daily observations/change in Currency/R/%. Current daily aggregates cannot supply matching trades or absent risk/capital/FX bases. Research binds version/parameters/dataset without an account. Library is a platform gallery with Results/Chart/Trades/Risk/Prop Firm tabs. Adaptive sidebar is selected; implementation queued.
+
+## Market data and GitHub bridge
+
+[Dataset contract](research/DATA-SETTINGS-AND-UPLOADS.md): one active broker/source per platform/instrument interval; replace only declared dates, preserve outside coverage/run snapshots. OHLC first; later raw ticks/derived OHLC share provenance and tests select type.
+
+[GitHub bridge specification](research/GITHUB-DATA-BRIDGE.md): private Release assets for large chunks, small Git manifests outside public exports, authenticated streams/integrity/conflict-safe activation. Here.now remains static frontend; bridge/engine implementation has not begun.
 
 ## Technical boundaries and sequence
 

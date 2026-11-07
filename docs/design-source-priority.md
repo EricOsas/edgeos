@@ -1,6 +1,6 @@
 # EdgeOS design-source priority
 
-Applies to Task 2 corrective pass from `23af875`; no new UI task.
+Historical Task 2 contract from `23af875`, retained below. Latest [revised directive](requirements/REVISED-PRODUCT-ARCHITECTURE-2026-11-07.md) and later [decisions](DECISIONS.md) supersede older product proposals. Current batch ends at review; no deployment or new module implementation.
 
 ## Source order
 

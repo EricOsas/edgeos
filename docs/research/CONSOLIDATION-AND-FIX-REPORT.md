@@ -108,21 +108,43 @@ QuantLab [motion evidence](evidence/quantlab-curve-motion-1440.json): four visib
 
 RoboQuant contributes access boundary/public AI-development context; protected workflow claims remain unavailable. QuantLab informs catalog/detail/result separation and restrained load reveal. Vela informs chart tools alongside Quant and watchlists; signup previews do not establish real journal functionality.
 
+## 2026-11-07 handoff review batch
+
+This section supersedes conflicting older proposals below. Latest [revised directive](../requirements/REVISED-PRODUCT-ARCHITECTURE-2026-11-07.md) and later user clarifications govern. Batch is review-sized: existing TASK-02 logo repair, corrected records, local dataset inventory and GitHub bridge specification. No revised prototype, uploader, bridge runtime, engine or deployment.
+
+| Area | Current delivery / evidence | Review boundary |
+|---|---|---|
+| TASK-02 compact logo | Existing touch container rule reused for all rail collapse states; badge auto-centering removed; CSS hash `f3aed4dd752f` | Candidate, not deployed or accepted |
+| Browser proof | [Fresh native dark/light](evidence/TASK-02-logo-collapse-native.json): hover/pin/unpin/leave; word x=12px until closure, compact x=10px; prior reduced-motion/touch [matrix](evidence/TASK-02-logo-collapse-matrix.json) | Physical Android acceptance pending; warm timing is not universal hardware proof |
+| Failed checks | Initial timing stalls retained in earlier files; fresh light direct-theme setup caused theme-dependent cache rebuild during pin | Native All time refreshed cache, then full light sequence passed; source unchanged |
+| Overview / Monitor | [Corrected architecture](STRATEGY-MONITOR-AND-LIBRARY-ARCHITECTURE.md), [equity scope](OVERVIEW-EQUITY-CURVE-SCOPE.md): account-free research/main comparison, independent overlays, separate strict forward mapping | Query/controls implementation queued |
+| Strategy Library | [Platform gallery design](STRATEGY-LIBRARY-DESIGN.md); Results/Chart/Trades/Risk/Prop Firm; completed-trade equity | Genuine trade ledger required; no synthetic curves |
+| Mobile / measures | [Adaptive sidebar](MOBILE-ADAPTIVE-SIDEBAR.md); NGN added to seven existing currencies; daily Overview Currency/R/% changes | Revised responsive prototype pending |
+| Market data | [Settings/source register](DATA-SETTINGS-AND-UPLOADS.md); interval replacement and broker segments; OHLC first, ticks/derived OHLC later | Local originals preserved; headers/native inventory do not certify full data quality |
+| Storage | [GitHub bridge spec](GITHUB-DATA-BRIDGE.md), official free/storage/API limits; private Release assets + small Git manifests | Bridge host/auth/read/upload gates not implemented |
+| Governance | Core records and relevant canonical issue criteria updated; DATA-02 #37 added without duplicating engine/reporting issues | 37 issues remain open; user review before next task |
+
+Current export still contains 19 platform research records with daily cumulative `{d,v}` curves, not completed-trade arrays, market bars, risk/capital bases or FX history. Tokyo Coil MT5 has 782 closed trades versus 1,564 deal events. Last exported Tokyo daily change is $0; Sigma ORB NT8's last daily change is +$5,070.64. These are daily observations, not reconstructed trades or evidence for unavailable R/% conversion.
+
+RoboQuant screenshots are user-supplied layout evidence for gallery/results/trades/risk/prop reporting. They do not establish authenticated Templates interaction, strategy performance or execution validity. Earlier protected-reference limitations remain recorded. Local CME feed quality remains the user's reference designation until full file/coverage/specification validation.
+
+Review current logo at [local Overview](http://127.0.0.1:8866/). Existing [review prototype](../prototypes/review.html) is historical; it does not embody the corrected design or a working Settings uploader. Current batch stops here. Recommended later slices: reviewed prototype; focused UI-04/UI-05 theme pair; authenticated OHLC bridge read path; reviewed upload/interval replacement; tick conversion/replay. Library implementation and explicit user verification must precede UI-22.
+
 ## Proposed product architecture
 
 [UX architecture](EDGEOS-UX-ARCHITECTURE.md) and [focused Monitor/Library design](STRATEGY-MONITOR-AND-LIBRARY-ARCHITECTURE.md) cover alternatives, filters/tags, workflows and dependencies.
 
-Overview uses explicit Research, Account/Execution or Comparison source, plus strategy/platform/account subset, time range, measure and display currency. One validated scope/query identity drives chart, totals and matching records. Comparison retains separate ledgers; no silent aggregation.
+Overview uses Research, Account / Execution and Strategy Comparison modes with compact scope/time/measure controls. Main comparison overlays independent curves without accounts; strict research/execution forward comparison validates separate mapped scopes. One query drives chart/readouts/matching records; portfolio aggregation is explicit.
 
-Canonical identity chain: Strategy → Implementation → Version → Deployment → Account → Executions. Daily research aggregates cannot become invented granular trades. Account imports need immutable identity, source provenance, execution attribution and reconciliation. FX needs source/rate/time; R needs recorded risk; percentage needs explicit denominator.
+Research binds Strategy → Implementation → Version → Parameters/Run/Dataset without an account. Executions retain Strategy → Implementation → Version → Deployment → Account → Executions. Daily research aggregates cannot become invented trades. Account imports require attribution/reconciliation; FX/risk/capital bases remain explicit.
 
 Recommend compact strategy-first Monitor for current research data. Deployment-first worklist becomes useful after real account/deployment imports. Selecting Monitor row changes shared Overview subset; Open Library remains separate navigation into strategy research/version/report details.
 
-Recommend shared routes/data/state with dedicated mobile presentation. Compare top drawer against adaptive sidebar; separate deployments would duplicate ownership and fixes. No mobile production redesign was made.
+Share routes/data/state with deliberate mobile presentation. Adaptive sidebar is selected; old top-drawer recommendation is superseded. No mobile production redesign was made.
 
 ## Review prototype and browser evidence
 
-[Review prototype](../prototypes/review.html) compares two Monitor views and two mobile navigation directions. [Runnable check](../prototypes/review-check.html) passes: scope labels stay synchronized; missing account data remains non-numeric. Controls change labels/empty states only. No query, ledger, account imports, real Library or chart data implemented.
+[Historical review prototype](../prototypes/review.html) and [old check](../prototypes/review-check.html) predate the corrected direction. Their recorded scope/empty-state and width/theme passes below remain historical evidence, not proof of the revised architecture. No new prototype/query/ledger/Library/Settings uploader is implemented in this batch.
 
 | Width | Light | Dark |
 |---|---|---|
@@ -140,11 +162,7 @@ Actual tools: Chrome DevTools list_pages, new_page, select_page, navigate_page, 
 
 ## Review decisions and next work
 
-User choices before major implementation:
-- Compact strategy Monitor (recommended now) or deployment-first primary view.
-- Mobile top drawer (recommended for chart/table width) or adaptive sidebar.
-
-Next isolated implementation: UI-04/UI-05 as related pair, with new surface/highlight/logo rules and preserved motion. UI-22 remains separate. Monitor/UI-21 scope/Library/backend follow reviewed design and DATA-01/INT-01 account/query foundations.
+Current batch stops for review before the next task. Account-free research/main comparison and adaptive sidebar are established requirements, not unanswered alternatives. Revised prototype, focused UI-04/UI-05 theme pair and GitHub bridge/read/upload slices remain separately queued. Account integration is required for execution, not research. UI-22 waits for implemented, user-verified Library redesign.
 
 Ordinary mobile/narrow-desktop repairs, pull-to-refresh, general device detection, KPI definitions, measure controls, browser-chrome tint and other queued items remain indexed. No engine changes or expensive research runs.
 
@@ -152,6 +170,7 @@ Ordinary mobile/narrow-desktop repairs, pull-to-refresh, general device detectio
 
 - Governance: 03acf6168f8d5263183b01bdd8841320d01b9591.
 - UI-01/UI-02 candidate: c73796e0e19e182bf772aab50650180cac113048.
+- TASK-02 compact-logo candidate/source evidence: `8c7bf026fb48a30d4b48d14be866b599d2fd055f`; local browser checks passed, no deployment or acceptance.
 - Last recorded production: 74bb8fb321015500c29ce942f305cde496981fdc; here.now version 01M6REW6B7WSZ9CKZV7RC7QTRJ.
 - This report/evidence delivery uses normal Git commit/push; exact delivery SHA is recorded in issue history and final response after execution.
 

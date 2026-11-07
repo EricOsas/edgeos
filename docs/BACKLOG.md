@@ -7,35 +7,36 @@ Status labels: backlog, ready, in-progress, blocked, awaiting-user-verification.
 | ID | Priority | Current status | Scope/dependency |
 |---|---|---|---|
 | [GOV-01](https://github.com/EricOsas/edgeos/issues/1) | P0 | Awaiting User Verification | Consolidate instructions, tracker, materials, architecture and safe checks |
-| [TASK-02](https://github.com/EricOsas/edgeos/issues/2) | P0 | Awaiting User Verification | Existing sidebar/chart correction; physical Android Chrome dismissal result pending |
+| [TASK-02](https://github.com/EricOsas/edgeos/issues/2) | P0 | Awaiting User Verification | Compact-logo collapse candidate `8c7bf02`/motion proof; candidate review and physical Android dismissal pending |
 | [UI-01](https://github.com/EricOsas/edgeos/issues/3) | P1 | Awaiting User Verification | Peak-marker integrity; pushed local candidate c73796e, no deployment |
 | [UI-02](https://github.com/EricOsas/edgeos/issues/4) | P1 | Awaiting User Verification | Theme transition synchronization; pushed local candidate c73796e, no deployment |
 | [UI-03](https://github.com/EricOsas/edgeos/issues/5) | P2 | Backlog | Professional icons; researched design-system direction |
 | [UI-04](https://github.com/EricOsas/edgeos/issues/6) | P1 | Backlog | Light page brighter than cards; pinned sidebar darker, collapsed/hover sidebar matches page; preserve dark surfaces |
 | [UI-05](https://github.com/EricOsas/edgeos/issues/7) | P1 | Backlog | Light controls and constant selected-nav highlight across sidebar states; dark compact eos/expanded os text white; includes former UI-06 |
-| [UI-22](https://github.com/EricOsas/edgeos/issues/36) | P2 | Backlog | QuantLab-inspired initial equity-curve reveal on all chart surfaces; reference timing, reduced motion and no replay on resize/theme/sidebar |
+| [UI-22](https://github.com/EricOsas/edgeos/issues/36) | P2 | Backlog | Reveal only after implemented, user-verified Library redesign; reduced motion/no replay |
 | [UI-07](https://github.com/EricOsas/edgeos/issues/8) | P1 | Backlog | Needs Attention whole-row contrast and readable controls |
 | [UI-08](https://github.com/EricOsas/edgeos/issues/9) | P2 | Backlog | System-accent-aware theme; browser-chrome color stays separately queued from TASK-02 |
 | [UI-09](https://github.com/EricOsas/edgeos/issues/10) | P1 | Backlog | KPI definitions/Max Drawdown; DATA-01 metric/provenance contracts |
-| [UI-10](https://github.com/EricOsas/edgeos/issues/11) | P1 | Backlog | Substantial Monitor expansion, account/platform/strategy views; DISC-01, DATA-01, INT-01, UI-21 |
-| [UI-11](https://github.com/EricOsas/edgeos/issues/12) | P1 | Backlog | Currency/R/% display controls; DATA-01, UI-21 |
-| [UI-12](https://github.com/EricOsas/edgeos/issues/13) | P2 | Backlog | Detail chart/metrics layout; DISC-01, LIB-01 |
+| [UI-10](https://github.com/EricOsas/edgeos/issues/11) | P1 | Backlog | Research, Account / Execution and Strategy Comparison modes; accounts only for execution; DATA-01, UI-21 |
+| [UI-11](https://github.com/EricOsas/edgeos/issues/12) | P1 | Backlog | Currency/R/%; USD/EUR/GBP/CHF/CAD/AUD/JPY/NGN; explicit bases/daily change; DATA-01, UI-21 |
+| [UI-12](https://github.com/EricOsas/edgeos/issues/13) | P2 | Backlog | Completed-trade detail curves; Results/Chart/Trades/Risk/Prop Firm tabs; LIB-01 |
 | [UI-13](https://github.com/EricOsas/edgeos/issues/14) | P1 | Backlog | Narrow desktop layout; researched blueprint, preserve accepted motion |
-| [UI-14](https://github.com/EricOsas/edgeos/issues/15) | P1 | Backlog | Intentional mobile nav/layout; compare drawer/top-down and adaptive sidebar |
+| [UI-14](https://github.com/EricOsas/edgeos/issues/15) | P1 | Backlog | Selected adaptive sidebar; touch, keyboard and dismissal proof; revised prototype pending |
 | [UI-15](https://github.com/EricOsas/edgeos/issues/16) | P2 | Backlog | Pull-to-refresh; native behavior investigation, UI-14 |
 | [UI-16](https://github.com/EricOsas/edgeos/issues/17) | P2 | Backlog | Accessible sorting, metrics and data integrity |
 | [UI-18](https://github.com/EricOsas/edgeos/issues/18) | P1 | Backlog | General button/pointer audit; preserve accepted TASK-02 mouse behavior |
 | [UI-19](https://github.com/EricOsas/edgeos/issues/19) | P1 | Backlog | Mobile safe areas/browser viewport; UI-14 |
 | [UI-20](https://github.com/EricOsas/edgeos/issues/20) | P2 | Backlog | Mobile Desktop-site scrollbar usability; UI-14/UI-19, physical Android |
-| [UI-21](https://github.com/EricOsas/edgeos/issues/21) | P1 | Backlog | Dynamic equity scope and same-query matching trades; linked UI-10, DATA-01, INT-01 |
-| [DISC-01](https://github.com/EricOsas/edgeos/issues/22) | P1 | Awaiting User Verification | Reference/architecture/prototype review delivery; protected workflows unverified, no major implementation |
+| [UI-21](https://github.com/EricOsas/edgeos/issues/21) | P1 | Backlog | Independent overlays, daily Overview/change, same-query trades; strict forward comparison separate; DATA-01 |
+| [DISC-01](https://github.com/EricOsas/edgeos/issues/22) | P1 | Awaiting User Verification | Corrected architecture/data review; old prototype superseded, revised prototype next batch; protected workflows unverified |
 | [DATA-01](https://github.com/EricOsas/edgeos/issues/23) | P0 | Backlog | Separate ledgers, canonical identities, compatible metric/query contracts |
-| [INF-01](https://github.com/EricOsas/edgeos/issues/24) | P1 | Backlog | Protected storage/auth/API and processing blueprint |
+| [DATA-02](https://github.com/EricOsas/edgeos/issues/37) | P1 | Backlog | OHLC Settings/uploads and exact interval replacement; one active broker per platform/instrument interval; later ticks/derived OHLC |
+| [INF-01](https://github.com/EricOsas/edgeos/issues/24) | P1 | Backlog | Private GitHub Release-asset bridge/Git manifests; auth/streams; reviewed read path then upload slice |
 | [INT-01](https://github.com/EricOsas/edgeos/issues/25) | P1 | Backlog | Native MT5/NT8 imports, attribution, deduplication/reconciliation |
 | [INT-02](https://github.com/EricOsas/edgeos/issues/26) | P2 | Backlog | Myfxbook evaluation and history/granularity limits |
-| [LIB-01](https://github.com/EricOsas/edgeos/issues/27) | P1 | Backlog | Dedicated Library/details; selection and navigation remain distinct |
-| [ENG-01](https://github.com/EricOsas/edgeos/issues/28) | P1 | Backlog | Causal Python research/backtest contracts; no engine edits now |
-| [RPT-01](https://github.com/EricOsas/edgeos/issues/29) | P1 | Backlog | Reproducible research reporting and explicit actual comparison |
+| [LIB-01](https://github.com/EricOsas/edgeos/issues/27) | P1 | Backlog | Platform gallery, research without accounts, five detail tabs; verified redesign before UI-22 |
+| [ENG-01](https://github.com/EricOsas/edgeos/issues/28) | P1 | Backlog | Uploaded OHLC first; later causal tick-to-OHLC/replay type; no engine edits now |
+| [RPT-01](https://github.com/EricOsas/edgeos/issues/29) | P1 | Backlog | Trade analytics, daily Overview change, broker/run provenance and strict forward comparison |
 | [AI-01](https://github.com/EricOsas/edgeos/issues/30) | P2 | Backlog | All 17 AI workbench safeguards; human thesis approval |
 | [BUILD-01](https://github.com/EricOsas/edgeos/issues/31) | P2 | Backlog | Approved-spec platform code generation and native gates |
 | [PORT-01](https://github.com/EricOsas/edgeos/issues/32) | P2 | Backlog | Portfolio/prop modeling; costs, drawdown, dependence and risk limits |
@@ -45,4 +46,6 @@ Status labels: backlog, ready, in-progress, blocked, awaiting-user-verification.
 
 UI-06 is merged into UI-05; no duplicate issue exists. UI-17 was not specified; no invented task exists. UI-21 is the next available stable UI ID and owns dynamic scope/trade drilldown. TASK-02 retains its original identity and failed-attempt history.
 
-The master roadmap phases are represented by stable future IDs. Implementation dependencies are explicit, but research/blueprints do not silently authorize backend, trading-engine, paid or live-order changes. All 35 issue URLs above were confirmed by CLI creation/readback; never infer a submission from an MCP form.
+The master roadmap phases are represented by stable future IDs. Research/blueprints do not authorize backend, trading-engine, paid or live-order changes. Current index has 37 canonical issues; DATA-02 was created/read back for the distinct market-data requirement. No issue closes in this batch.
+
+Current batch ends at review after logo proof, dataset/storage design and record updates. Revised prototype, theme pair, bridge and uploads remain separate queued slices; do not start them automatically.
