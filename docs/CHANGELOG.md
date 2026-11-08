@@ -2,6 +2,8 @@
 
 ## 2026-11-09 — chart acceptance and next theme batch
 
+UI-04/UI-05 published source `0ac266b102da6048b8000e7b1c053771bba8b695` after [CI success](https://github.com/EricOsas/edgeos/actions/runs/42536210049), at version `01M6YRJY253650Y5W6ZKSY16E2`. [Release proof](research/evidence/UI-04-05-theme-release-2026-11-09.json) confirms all 24 assets and 22 unchanged files. The runtime patch changes only app CSS and its HTML cache reference: white light page, darker card/pinned surfaces, page-matching unpinned hover, readable grey/white-hover controls, visible light keyboard focus and white dark logo lettering. Selected-navigation color rules and all JavaScript/data/layout/motion remain unchanged. Thirty local and 30 production Chrome/CDP cases passed. Both issues await user verification; no further implementation or publication follows this evidence push.
+
 The user confirmed “Fix approved & confirmed, proceed with the next batch.” UI-18's delivered Overview touch-scrubbing criterion is Closed / User Verified at `01M6YN00W1E9M7YK1SKT58VRCM`; [confirmation](research/evidence/UI-18-user-verification-2026-11-09.json). Its broader audit remains queued on the same issue. UI-04/UI-05 is the next authorized roadmap batch; [scope and checks](research/UI-04-05-THEME-REFINEMENT-2026-11-09.md). Accepted chart/sidebar implementation and data remain frozen.
 
 ## 2026-11-08 — TASK-02 physical acceptance and bounded UI-18 touch correction

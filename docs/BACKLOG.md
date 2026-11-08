@@ -1,6 +1,6 @@
 # EdgeOS issue index
 
-[GitHub Issues](https://github.com/EricOsas/edgeos/issues) are canonical. TASK-02 is fully physically user verified and closed. UI-18's bounded Overview touch-scrubbing correction is the current batch; broader audits remain queued. Earlier acceptance and failed-attempt history remain preserved.
+[GitHub Issues](https://github.com/EricOsas/edgeos/issues) are canonical. TASK-02 and UI-18's delivered chart criterion are user verified. UI-04/UI-05 is published and awaiting user verification; broader audits remain queued. Earlier acceptance and failed-attempt history remain preserved.
 
 Status labels: backlog, ready, in-progress, blocked, awaiting-user-verification. Priority labels: P0, P1, P2. Read actual issue status before starting work.
 
@@ -11,8 +11,8 @@ Status labels: backlog, ready, in-progress, blocked, awaiting-user-verification.
 | [UI-01](https://github.com/EricOsas/edgeos/issues/3) | P1 | Closed — User Verified | User confirmed new equity-high dots on released version; `c73796e` behavior retained |
 | [UI-02](https://github.com/EricOsas/edgeos/issues/4) | P1 | Closed — User Verified | User selected Theme sync and confirmed fixed on released version |
 | [UI-03](https://github.com/EricOsas/edgeos/issues/5) | P2 | Backlog | Professional icons; researched design-system direction |
-| [UI-04](https://github.com/EricOsas/edgeos/issues/6) | P1 | In Progress | Authorized next batch: light page brighter than cards; pinned sidebar darker, collapsed/hover sidebar matches page; preserve dark surfaces |
-| [UI-05](https://github.com/EricOsas/edgeos/issues/7) | P1 | In Progress | Authorized next batch: light controls and constant selected-nav highlight across sidebar states; dark compact eos/expanded os text white; includes former UI-06 |
+| [UI-04](https://github.com/EricOsas/edgeos/issues/6) | P1 | Awaiting User Verification | Light surface hierarchy published at `01M6YRJY253650Y5W6ZKSY16E2`; collapsed/hover sidebar matches page, pinned darker; accepted dark surfaces preserved |
+| [UI-05](https://github.com/EricOsas/edgeos/issues/7) | P1 | Awaiting User Verification | Light controls, constant selected-nav highlight and white dark eos/os published; 30 local + 30 live Chrome/CDP cases pass; includes former UI-06 |
 | [UI-22](https://github.com/EricOsas/edgeos/issues/36) | P2 | Backlog | Reveal only after implemented, user-verified Library redesign; reduced motion/no replay |
 | [UI-07](https://github.com/EricOsas/edgeos/issues/8) | P1 | Backlog | Needs Attention whole-row contrast and readable controls |
 | [UI-08](https://github.com/EricOsas/edgeos/issues/9) | P2 | Backlog | System-accent-aware theme; browser-chrome color stays separately queued from TASK-02 |
@@ -48,4 +48,4 @@ UI-06 is merged into UI-05; no duplicate issue exists. UI-17 was not specified; 
 
 The master roadmap phases are represented by stable future IDs. Research/blueprints do not authorize backend, trading-engine, paid or live-order changes. Current index has 37 canonical issues; DATA-02 was created/read back for the distinct market-data requirement. TASK-02 closed on explicit physical acceptance; UI-18 remains open for user verification.
 
-The user accepted the UI-18 chart fix on 2026-11-09 and authorized the next roadmap batch, UI-04/UI-05. [Theme report](research/UI-04-05-THEME-REFINEMENT-2026-11-09.md). Preserve accepted sidebar/chart behavior and stop after this pair for user verification. Revised prototype, remaining themes, bridge and uploads remain separate queued slices.
+The user accepted the UI-18 chart fix on 2026-11-09 and authorized the next roadmap batch, UI-04/UI-05. The pair is published and awaits user verification; [theme report](research/UI-04-05-THEME-REFINEMENT-2026-11-09.md). Stop here. Revised prototype, remaining themes, bridge and uploads remain separate queued slices.

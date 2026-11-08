@@ -1,0 +1,44 @@
+{
+  "gate": "Direct Chrome DevTools MCP native hover and public asset fetches",
+  "url": "https://keen-mango-7h4k.here.now/",
+  "checkedAt": "2026-11-08T23:42:37.149Z",
+  "theme": "light",
+  "page": "rgb(255, 255, 255)",
+  "card": "rgb(241, 244, 248)",
+  "hoverRail": "rgb(255, 255, 255)",
+  "width": 220,
+  "nav": "rgb(231, 235, 241)",
+  "os": "rgb(255, 255, 255)",
+  "assets": [
+    {
+      "path": "css/app.css",
+      "status": 200,
+      "bytes": 24902,
+      "hash": "6692e794db2ebc894c0c1c09f86e99861d4b6e5ff8fb2009550aa7b426b4165c",
+      "matches": true
+    },
+    {
+      "path": "js/app.js",
+      "status": 200,
+      "bytes": 51010,
+      "hash": "906b41a916258d3d2eb33bd8c02dd34b04782a0ac16eb3e8272a24c23b3adc8c",
+      "matches": true
+    },
+    {
+      "path": "data/strategies.json",
+      "status": 200,
+      "bytes": 2673663,
+      "hash": "08702cd474613a831b10ffd39c272e96fb59b53aa1f8b8ca5b5d0d207ac4656a",
+      "matches": true
+    }
+  ],
+  "darkTheme": {
+    "theme": "dark",
+    "page": "rgb(23, 23, 25)",
+    "card": "rgb(19, 18, 23)",
+    "rail": "rgb(19, 18, 23)",
+    "square": "rgb(255, 255, 255)",
+    "os": "rgb(255, 255, 255)"
+  },
+  "physicalAndroid": "not claimed"
+}
