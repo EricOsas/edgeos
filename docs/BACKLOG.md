@@ -1,13 +1,13 @@
 # EdgeOS issue index
 
-[GitHub Issues](https://github.com/EricOsas/edgeos/issues) are canonical. This index preserves stable IDs, intent and dependencies; issue bodies contain full acceptance criteria copied from the master. Baseline audit found no pre-existing issues/closures. UI-01/UI-02 now have explicit user acceptance. TASK-02's accepted logo sub-behavior does not close its outstanding physical Android touch-dismissal criterion.
+[GitHub Issues](https://github.com/EricOsas/edgeos/issues) are canonical. This index preserves stable IDs, intent and dependencies. The final prior continuation accepts all earlier TASK-02 criteria and DEP-01. The latest sidebar interaction request is a new TASK-02 follow-up awaiting verification; earlier acceptance and failed-attempt history remain preserved.
 
 Status labels: backlog, ready, in-progress, blocked, awaiting-user-verification. Priority labels: P0, P1, P2. Read actual issue status before starting work.
 
 | ID | Priority | Current status | Scope/dependency |
 |---|---|---|---|
 | [GOV-01](https://github.com/EricOsas/edgeos/issues/1) | P0 | Awaiting User Verification | Consolidate instructions, tracker, materials, architecture and safe checks |
-| [TASK-02](https://github.com/EricOsas/edgeos/issues/2) | P0 | Awaiting User Verification | Mobile Desktop-mode logo compression accepted on `01M6VA4ND2T2G32S8TWSGA26T6`; physical Android Chrome touch-dismissal remains unverified |
+| [TASK-02](https://github.com/EricOsas/edgeos/issues/2) | P0 | Awaiting User Verification | Earlier criteria user accepted; new two-second hover, direct item/logo navigation and draggable edge follow-up implemented locally; publication approval and new live verification pending |
 | [UI-01](https://github.com/EricOsas/edgeos/issues/3) | P1 | Closed — User Verified | User confirmed new equity-high dots on released version; `c73796e` behavior retained |
 | [UI-02](https://github.com/EricOsas/edgeos/issues/4) | P1 | Closed — User Verified | User selected Theme sync and confirmed fixed on released version |
 | [UI-03](https://github.com/EricOsas/edgeos/issues/5) | P2 | Backlog | Professional icons; researched design-system direction |
@@ -42,10 +42,10 @@ Status labels: backlog, ready, in-progress, blocked, awaiting-user-verification.
 | [PORT-01](https://github.com/EricOsas/edgeos/issues/32) | P2 | Backlog | Portfolio/prop modeling; costs, drawdown, dependence and risk limits |
 | [OVW-01](https://github.com/EricOsas/edgeos/issues/33) | P2 | Backlog | Overview intelligence/calendar; provenance/freshness |
 | [OPS-01](https://github.com/EricOsas/edgeos/issues/34) | P1 | Backlog | Private production hardening, backup/recovery and evidence |
-| [DEP-01](https://github.com/EricOsas/edgeos/issues/35) | P1 | Awaiting User Verification | Delivered 24-asset existing-site release, 120-record cloud archive and 28 publisher gates; exact owner version/manifest evidence reconciled; deployment-work user acceptance pending |
+| [DEP-01](https://github.com/EricOsas/edgeos/issues/35) | P1 | Closed / User Verified | Earlier 24-asset release and deployment work explicitly accepted in the final 2026-11-07 continuation |
 
 UI-06 is merged into UI-05; no duplicate issue exists. UI-17 was not specified; no invented task exists. UI-21 is the next available stable UI ID and owns dynamic scope/trade drilldown. TASK-02 retains its original identity and failed-attempt history.
 
 The master roadmap phases are represented by stable future IDs. Research/blueprints do not authorize backend, trading-engine, paid or live-order changes. Current index has 37 canonical issues; DATA-02 was created/read back for the distinct market-data requirement. No issue closes in this batch.
 
-Current batch ends at review after logo proof, dataset/storage design and record updates. Revised prototype, theme pair, bridge and uploads remain separate queued slices; do not start them automatically.
+Current batch ends at review after the 2026-11-08 sidebar follow-up, evidence and record updates. Revised prototype, other themes, bridge and uploads remain separate queued slices.

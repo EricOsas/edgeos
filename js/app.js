@@ -64,37 +64,106 @@ const STATE = { strategies: [], platforms: {}, active: "overview", sort: { key: 
 
   const RAIL = $(".rail");
   const PIN_BTN = $("#pin-toggle");
-  const DRAWER = $("#mobile-drawer");
-  const DRAWER_CLOSE = $("#mobile-drawer-close");
-  const MOBILE_MENU = $("#mobile-menu");
+  const RAIL_EDGE = $(".rail-edge");
   RAIL.classList.add("nav-scroll");
-  $$(".rail-drawer nav").forEach((el) => el.classList.add("nav-scroll"));
   $$("#detail-metrics").forEach((el) => el.classList.add("nav-scroll"));
   $$("#library-table tbody, #monitor-table tbody").forEach((el) => el.classList.add("nav-scroll"));
 
   /* sidebar expand/collapse */
   let isHovered = false;
+  let hoverTimer;
+  let drag = null;
+  const railWidth = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--rail-width"));
+  const expandedWidth = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--rail-expanded-width"));
+  function cancelHover() { clearTimeout(hoverTimer); }
 
   function updateSidebar() {
     const isPinned = !!STATE.pin;
+    const isExpanded = isPinned || isHovered;
+    STATE.expanded = isExpanded;
     const shell = document.querySelector(".shell");
     if (shell) shell.classList.toggle("rail-pinned", isPinned);
     RAIL.classList.toggle("rail-hover", isHovered && !isPinned);
+    RAIL.classList.toggle("rail-expanded", isExpanded);
     RAIL.classList.toggle("rail-collapsed", !isHovered && !isPinned);
     PIN_BTN.setAttribute("aria-expanded", String(isPinned));
+    RAIL_EDGE.setAttribute("aria-valuenow", String(isExpanded ? expandedWidth : railWidth));
     PIN_BTN.title = isPinned ? "Toggle sidebar" : "Toggle sidebar";
     PIN_BTN.setAttribute("aria-label", "Toggle sidebar");
   }
 
-  /* pointer on entire rail: hover expands as overlay when unpinned */
-  RAIL.addEventListener("pointerenter", (e) => { if (e.pointerType !== "touch") { isHovered = true; updateSidebar(); } });
-  RAIL.addEventListener("pointerleave", (e) => { if (e.pointerType !== "touch") { isHovered = false; updateSidebar(); } });
-  document.addEventListener("pointerdown", (e) => {
-    if (e.pointerType !== "touch" || !RAIL.offsetWidth) return;
-    RAIL.classList.add("rail-touch");
-    isHovered = RAIL.contains(e.target);
+  /* A passing mouse must not start the opening animation. */
+  RAIL.addEventListener("pointerenter", (e) => {
+    if (e.pointerType !== "mouse" || e.buttons || drag) return;
+    cancelHover();
+    if (STATE.expanded) { isHovered = true; return; }
+    hoverTimer = setTimeout(() => { isHovered = true; updateSidebar(); }, 2000);
+  });
+  RAIL.addEventListener("pointerleave", (e) => {
+    if (e.pointerType !== "mouse" || drag) return;
+    cancelHover();
+    isHovered = false;
     updateSidebar();
+  });
+  document.addEventListener("pointerdown", (e) => {
+    cancelHover();
+    if (e.pointerType === "touch") RAIL.classList.add("rail-touch");
+    if (!RAIL.contains(e.target)) { isHovered = false; updateSidebar(); }
   }, { passive: true });
+  RAIL.addEventListener("click", (e) => {
+    if (e.target.closest("a, button, input, select, textarea, .rail-edge")) return;
+    isHovered = true;
+    updateSidebar();
+  });
+
+  RAIL_EDGE.addEventListener("pointerdown", (e) => {
+    if (!e.isPrimary || e.button !== 0 || drag) return;
+    cancelHover();
+    drag = { pointerId: e.pointerId, x: e.clientX, width: RAIL.getBoundingClientRect().width,
+      expanded: STATE.expanded, pinned: STATE.pin };
+    RAIL_EDGE.setPointerCapture(e.pointerId);
+    RAIL.classList.add("rail-dragging");
+    shellEl.classList.add("rail-dragging");
+    RAIL.style.setProperty("--rail-drag-width", drag.width + "px");
+    e.preventDefault();
+  });
+  RAIL_EDGE.addEventListener("pointermove", (e) => {
+    if (!drag || drag.pointerId !== e.pointerId) return;
+    const width = Math.max(railWidth, Math.min(expandedWidth, drag.width + e.clientX - drag.x));
+    RAIL.style.setProperty("--rail-drag-width", width + "px");
+    RAIL_EDGE.setAttribute("aria-valuenow", String(Math.round(width)));
+    if (drag.pinned) shellEl.style.setProperty("--rail-width", width + "px");
+  });
+  function finishDrag(e) {
+    if (!drag || drag.pointerId !== e.pointerId) return;
+    const previous = drag;
+    const expanded = e.type === "pointerup" ? RAIL.getBoundingClientRect().width >= (railWidth + expandedWidth) / 2 : previous.expanded;
+    drag = null;
+    isHovered = expanded;
+    STATE.pin = previous.pinned && expanded;
+    localStorage.setItem("edgeos:sidebar:pinned", String(STATE.pin));
+    RAIL.classList.remove("rail-dragging");
+    shellEl.classList.remove("rail-dragging");
+    RAIL.style.removeProperty("--rail-drag-width");
+    shellEl.style.removeProperty("--rail-width");
+    updateSidebar();
+    if (RAIL_EDGE.hasPointerCapture(e.pointerId)) RAIL_EDGE.releasePointerCapture(e.pointerId);
+  }
+  for (const type of ["pointerup", "pointercancel", "lostpointercapture"]) RAIL_EDGE.addEventListener(type, finishDrag);
+  RAIL_EDGE.addEventListener("keydown", (e) => {
+    if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(e.key)) return;
+    e.preventDefault();
+    cancelHover();
+    isHovered = e.key === "ArrowRight" || e.key === "End";
+    if (!isHovered && STATE.pin) {
+      STATE.pin = false;
+      localStorage.setItem("edgeos:sidebar:pinned", "false");
+    }
+    updateSidebar();
+  });
+  window.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") { cancelHover(); isHovered = false; updateSidebar(); }
+  });
 
   /* pin toggle: shifts canvas right when pinned; unpin restores canvas while keeping overlay open if mouse is over */
   PIN_BTN.addEventListener("click", (e) => {
@@ -109,29 +178,6 @@ const STATE = { strategies: [], platforms: {}, active: "overview", sort: { key: 
     STATE.pin = true;
   }
   updateSidebar();
-
-  /* mobile drawer */
-  function openDrawer() {
-    DRAWER.setAttribute("aria-hidden", "false");
-    DRAWER.classList.add("rail-drawer-open");
-    document.body.style.overflow = "hidden";
-    STATE._prevFocus = document.activeElement;
-  }
-  function closeDrawer() {
-    DRAWER.setAttribute("aria-hidden", "true");
-    DRAWER.classList.remove("rail-drawer-open");
-    document.body.style.overflow = "";
-    if (STATE._prevFocus) { STATE._prevFocus.focus(); STATE._prevFocus = null; }
-  }
-  if (MOBILE_MENU) MOBILE_MENU.addEventListener("click", (e) => { e.stopPropagation(); openDrawer(); });
-  if (DRAWER_CLOSE) DRAWER_CLOSE.addEventListener("click", closeDrawer);
-  document.addEventListener("click", (e) => {
-    if (DRAWER.getAttribute("aria-hidden") === "false" && !DRAWER.contains(e.target) && !MOBILE_MENU.contains(e.target)) closeDrawer();
-  });
-  window.addEventListener("keydown", (e) => {
-    if (e.key === "Escape" && DRAWER.getAttribute("aria-hidden") === "false") closeDrawer();
-  });
-  $$(".mobile-drawer .rail-link").forEach((a) => { a.addEventListener("click", closeDrawer); });
 
   /* theme management (light | dark | system) */
   const THEME_KEY = "edgeos:theme";
@@ -286,14 +332,15 @@ const STATE = { strategies: [], platforms: {}, active: "overview", sort: { key: 
       $$("#theme-options button").forEach((b) => b.classList.toggle("active", b.getAttribute("data-theme-val") === currentThemeChoice));
     }
   }
-  $$(".rail-link").forEach((a) =>
+  $$(".rail-link, .brand-home").forEach((a) => {
+    a.href = "#" + a.dataset.section;
     a.addEventListener("click", (e) => {
       e.preventDefault();
       const section = a.dataset.section;
       setSection(section);
       history.pushState(null, "", "#" + section);
-    })
-  );
+    });
+  });
   window.addEventListener("popstate", () => {
     const id = location.hash.replace("#", "") || "overview";
     if (id === "detail") { setSection("detail"); return; }

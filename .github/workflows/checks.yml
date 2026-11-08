@@ -22,6 +22,7 @@ jobs:
           node --check js/app.js
           node --check publish-here-now.mjs
           node --check tests/sidebar-check.js
+          node --check tests/sidebar-interactions-check.js
           node --check tests/transition-check.js
           node --check tests/ui-consistency-check.js
       - name: Exercise isolated publisher gates

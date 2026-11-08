@@ -31,7 +31,7 @@
   }
   const pinned = shell.classList.contains('rail-pinned');
   const hovered = rail.matches(':hover');
-  const expanded = pinned || hovered;
+   const expanded = rail.classList.contains('rail-expanded');
   const width = rail.getBoundingClientRect().width;
   const gridWidth = parseFloat(shellStyle.gridTemplateColumns);
   const visible = selector => {

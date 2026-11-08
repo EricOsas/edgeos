@@ -2,6 +2,14 @@
 
 Git history records source changes; Issues record acceptance. This chronology does not confer user verification.
 
+## 2026-11-08 — intentional hover and shared draggable sidebar
+
+Implemented the latest TASK-02 interaction request: two-second mouse dwell with cancellation, direct item taps, Overview logo link, empty-space opening and continuous mouse/touch edge dragging. The same compact rail serves all viewport modes; redundant drawer removed. Pinning follows drag width and closing persists an unpinned state. Existing logo motion, reduced motion and numeric/trading data are preserved. Cache versions match the changed runtime bytes.
+
+All 12 local interaction cases passed across desktop, mobile Desktop-site layout and narrow mobile, both themes and reduced motion, including pinned drag and keyboard navigation. Native Chrome DevTools hover/frame captures also passed in both themes at 1280 × 850. [Matrix evidence](research/evidence/TASK-02-sidebar-interactions-2026-11-08.json) and [native frames](research/evidence/TASK-02-sidebar-native-2026-11-08.json) distinguish local checks from physical-device acceptance. Publisher and cloud gates remain release requirements.
+
+Read final user directives in the prior continuation: earlier TASK-02 Android dismissal and DEP-01 were explicitly accepted. DEP-01 is user verified; TASK-02 is awaiting verification for this new follow-up. Earlier pending statements remain historical. New publication awaits approval under the existing commit-scoped release authorization. [Follow-up report](research/TASK-02-INTERACTION-FOLLOWUP-2026-11-08.md).
+
 ## 2026-11-07 — handoff review batch: logo and market-data contract
 
 Continued TASK-02 transcript history and applied the latest revised product directive plus subsequent upload/storage clarifications. Current batch ends for review; revised prototype, theme pair, uploader, bridge runtime and engine remain separate queued tasks.

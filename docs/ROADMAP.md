@@ -4,7 +4,7 @@ Authority: [revised directive](requirements/REVISED-PRODUCT-ARCHITECTURE-2026-11
 
 | Order | Phase | Primary IDs | Entry/exit gate |
 |---|---|---|---|
-| 0 | GitHub governance and consolidation | GOV-01, DEP-01 | Reviewed-fix publication delivered at source `311a957` / version `01M6VA4ND2T2G32S8TWSGA26T6`; final evidence/coordination sync and deployment-work user acceptance remain |
+| 0 | GitHub governance and consolidation | GOV-01, DEP-01 | Earlier release at source `311a957` / version `01M6VA4ND2T2G32S8TWSGA26T6` and DEP-01 deployment work user accepted; governance remains separately tracked |
 | 1 | Focused UI stabilization | TASK-02, UI-01–05, UI-07–09, UI-13–20 | Preserve accepted behavior; one/two scoped issues; observed browser evidence and user verification |
 | 2 | Product-reference research and UX architecture | DISC-01 | Actual reference-page interactions, evidence/limits, scope/IA alternatives, reviewable prototypes |
 | 3 | Design system and module blueprints | DISC-01, UI-03–05, UI-10–14, UI-21, LIB-01 | User reviews major design direction before implementation |
@@ -19,6 +19,6 @@ Authority: [revised directive](requirements/REVISED-PRODUCT-ARCHITECTURE-2026-11
 | 12 | Overview intelligence and Economic Calendar | OVW-01 | Actual data/event sources, freshness and honest uncertainty |
 | 13 | Production hardening | OPS-01, DEP-01 | Privacy, backup/recovery, observability, release/rollback proof |
 
-Reviewed-fix publication batch delivered: source `311a95711987082e154ce655fcb7418ba4fc6696`, version `01M6VA4ND2T2G32S8TWSGA26T6`. UI-01/UI-02 and TASK-02's Desktop-mode logo compression are user accepted; TASK-02's physical Android Chrome touch-dismissal remains unverified. DEP-01 is delivered/awaiting user verification. Current batch reconciles release evidence and coordination only; no deployment. Return the signed report here for manual user relay and await the entire forwarded directive. Uploader, bridge implementation, tick conversion, revised prototype, Library, engines, UI-04/UI-05 and UI-22 remain separate tasks.
+The final prior continuation explicitly accepts all earlier TASK-02 criteria and DEP-01. UI-01/UI-02 remain closed. The new 2026-11-08 sidebar interaction follow-up is the current scoped batch, with browser evidence and publication approval required before live acceptance. Return its signed report here for manual relay. Uploader, bridge, tick conversion, prototype, Library, engines and other UI issues remain separate tasks.
 
 Research/strategy comparison needs no accounts. Adaptive mobile sidebar is selected; verify its later prototype before implementation. UI-04/UI-05 remain a focused theme pair. UI-22 waits for implemented, explicitly user-verified Library redesign. Every next slice has its own review checkpoint; no second website.

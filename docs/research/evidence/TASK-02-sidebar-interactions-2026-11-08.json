@@ -1,0 +1,150 @@
+{
+  "date": "2026-11-08",
+  "gate": "Playwright MCP using installed Chromium Headless Shell",
+  "scope": "Local preview; trusted mouse and CDP touch input; pointercancel synthetic; fonts requests blocked; timer boundary controlled using Playwright clock; no physical handset acceptance claimed",
+  "covered": [
+    "1999ms still collapsed, 2000ms starts opening",
+    "pending hover cancelled on leave",
+    "direct page-item taps and logo navigation stay compact",
+    "empty space opens and outside touch dismisses",
+    "drag follows 105px and 180px intermediate positions",
+    "release midpoint snap and cancelled drag restoration",
+    "keyboard logo and edge navigation",
+    "pinned drag grid follows at 155px; closing unpins and persists"
+  ],
+  "passed": 12,
+  "results": [
+    {
+      "mode": "desktop",
+      "theme": "dark",
+      "reduced": false,
+      "dragFrame": {
+        "width": 105,
+        "grid": 55,
+        "logos": 1
+      },
+      "passed": true
+    },
+    {
+      "mode": "desktop",
+      "theme": "dark",
+      "reduced": true,
+      "dragFrame": {
+        "width": 105,
+        "grid": 55,
+        "logos": 1
+      },
+      "passed": true
+    },
+    {
+      "mode": "desktop",
+      "theme": "light",
+      "reduced": false,
+      "dragFrame": {
+        "width": 105,
+        "grid": 55,
+        "logos": 1
+      },
+      "passed": true
+    },
+    {
+      "mode": "desktop",
+      "theme": "light",
+      "reduced": true,
+      "dragFrame": {
+        "width": 105,
+        "grid": 55,
+        "logos": 1
+      },
+      "passed": true
+    },
+    {
+      "mode": "mobile-desktop",
+      "theme": "dark",
+      "reduced": false,
+      "dragFrame": {
+        "width": 105,
+        "grid": 55,
+        "logos": 1
+      },
+      "passed": true
+    },
+    {
+      "mode": "mobile-desktop",
+      "theme": "dark",
+      "reduced": true,
+      "dragFrame": {
+        "width": 105,
+        "grid": 55,
+        "logos": 1
+      },
+      "passed": true
+    },
+    {
+      "mode": "mobile-desktop",
+      "theme": "light",
+      "reduced": false,
+      "dragFrame": {
+        "width": 105,
+        "grid": 55,
+        "logos": 1
+      },
+      "passed": true
+    },
+    {
+      "mode": "mobile-desktop",
+      "theme": "light",
+      "reduced": true,
+      "dragFrame": {
+        "width": 105,
+        "grid": 55,
+        "logos": 1
+      },
+      "passed": true
+    },
+    {
+      "mode": "mobile",
+      "theme": "dark",
+      "reduced": false,
+      "dragFrame": {
+        "width": 105,
+        "grid": 55,
+        "logos": 1
+      },
+      "passed": true
+    },
+    {
+      "mode": "mobile",
+      "theme": "dark",
+      "reduced": true,
+      "dragFrame": {
+        "width": 105,
+        "grid": 55,
+        "logos": 1
+      },
+      "passed": true
+    },
+    {
+      "mode": "mobile",
+      "theme": "light",
+      "reduced": false,
+      "dragFrame": {
+        "width": 105,
+        "grid": 55,
+        "logos": 1
+      },
+      "passed": true
+    },
+    {
+      "mode": "mobile",
+      "theme": "light",
+      "reduced": true,
+      "dragFrame": {
+        "width": 105,
+        "grid": 55,
+        "logos": 1
+      },
+      "passed": true
+    }
+  ]
+}

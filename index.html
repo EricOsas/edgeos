@@ -8,17 +8,17 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/app.css?v=f3aed4dd752f">
+<link rel="stylesheet" href="css/app.css?v=0c243f4ec250">
 </head>
 <body>
 <div class="shell">
-  <button class="btn-ghost" id="mobile-menu" aria-label="Open navigation menu">
-    ☰ Menu
-  </button>
   <nav class="rail" aria-label="Navigation">
+    <div class="rail-edge" role="separator" tabindex="0" aria-label="Resize sidebar" aria-orientation="vertical" aria-valuemin="55" aria-valuemax="220" aria-valuenow="55"></div>
     <div class="brand" id="brand">
+      <a class="brand-home" href="#overview" data-section="overview" aria-label="EdgeOS Overview">
       <span class="brand-word"><span class="brand-edge">edge</span><span class="brand-os">os</span></span>
       <span class="brand-sq">eos</span>
+      </a>
       <button class="pin-toggle" id="pin-toggle" aria-expanded="false" aria-label="Toggle sidebar" title="Toggle sidebar">
         <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2" stroke="currentColor" fill="none" stroke-width="2"/><path d="M9 3v18" stroke="currentColor" stroke-width="2"/></svg>
       </button>
@@ -56,23 +56,6 @@
     </div>
   </nav>
 
-  <div id="mobile-drawer" class="mobile-drawer" role="dialog" aria-hidden="true" aria-label="Navigation">
-    <button class="btn-ghost" id="mobile-drawer-close" aria-label="Close navigation">✕ Close</button>
-    <nav class="rail rail-drawer">
-      <div class="brand">
-        <span class="brand-word"><span class="brand-edge">edge</span><span class="brand-os">os</span></span>
-      </div>
-      <a class="rail-link" data-section="overview"><svg viewBox="0 0 24 24"><path d="M3 12l2-2m0 0l7-7 7 7M3 12v12"/></svg><span>Overview</span></a>
-      <a class="rail-link" data-section="strategy-library"><svg viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8"/></svg><span>Strategy Library</span></a>
-      <a class="rail-link" data-section="portfolio"><svg viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5"/></svg><span>Portfolio</span></a>
-      <a class="rail-link" data-section="research"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg><span>Research</span></a>
-      <a class="rail-link" data-section="prop-firms"><svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg><span>Prop Firms</span></a>
-      <a class="rail-link" data-section="accounts"><svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg><span>Accounts</span></a>
-      <div class="rail-foot" style="margin-top: auto;">
-        <a class="rail-link" data-section="settings"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="4" stroke="currentColor" fill="none" stroke-width="2"/><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1-1.51l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33h.09a1.65 1.65 0 0 0 1-1.51v-.09a2 2 0 0 1 2-2h.01"/></svg><span>Settings</span></a>
-      </div>
-    </nav>
-  </div>
 
   <div class="canvas">
     <div id="overview" class="section">
@@ -213,6 +196,6 @@
     </div>
   </div>
 </div>
-<script src="js/app.js?v=12d53bfa47a9"></script>
+<script src="js/app.js?v=5b61ab79780c"></script>
 </body>
 </html>
