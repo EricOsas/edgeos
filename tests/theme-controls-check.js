@@ -1,0 +1,101 @@
+/* Run in installed Chrome through the existing owned DevTools Protocol runner. */
+async (page) => {
+  const results = [];
+  await page.route(/fonts\.(googleapis|gstatic)\.com/, route => route.abort());
+  const rgb = color => color.match(/[\d.]+/g).slice(0, 3).map(Number);
+  const luminance = color => rgb(color).map(v => v / 255).map(v => v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4).reduce((sum, v, i) => sum + v * [.2126, .7152, .0722][i], 0);
+  const contrast = (a, b) => (Math.max(luminance(a), luminance(b)) + .05) / (Math.min(luminance(a), luminance(b)) + .05);
+  for (const mode of ['mobile-desktop', 'mobile', 'desktop']) {
+    for (const theme of ['dark', 'light']) {
+      for (const reduced of [false, true]) {
+        const width = mode === 'mobile' ? 390 : mode === 'desktop' ? 1280 : 980;
+        const cdp = await page.context().newCDPSession(page), failures = [], states = [], controls = {};
+        const check = (ok, message) => { if (!ok) failures.push(message); };
+        try {
+          await cdp.send('Emulation.setDeviceMetricsOverride', { width, height:850, deviceScaleFactor:1, mobile:mode === 'mobile' });
+          await cdp.send('Emulation.setTouchEmulationEnabled', { enabled:true, maxTouchPoints:2 });
+          const media = color => cdp.send('Emulation.setEmulatedMedia', { features:[{name:'prefers-reduced-motion',value:reduced ? 'reduce' : 'no-preference'},{name:'prefers-color-scheme',value:color}] });
+          await media(theme);
+          await page.addInitScript(theme => { localStorage.setItem('edgeos:theme', theme); localStorage.setItem('edgeos:sidebar:pinned','false'); localStorage.setItem('edgeos:timeRange','all'); }, theme);
+          await page.goto('http://127.0.0.1:8770/', { waitUntil:'domcontentloaded', timeout:30000 });
+          console.log('Theme initialized',mode,theme,reduced ? 'reduced' : 'normal');
+          await page.bringToFront();
+          await page.waitForFunction(() => document.querySelector('#eq-canvas')?._equityLayout);
+          await page.mouse.move(width - 10, 25); await page.waitForTimeout(450);
+          const readStyle = locator => locator.evaluate(el => { const c=getComputedStyle(el); return {bg:c.backgroundColor,ink:c.color,border:c.borderColor,outline:c.outlineStyle,outlineWidth:parseFloat(c.outlineWidth),outlineColor:c.outlineColor,focus:el.matches(':focus-visible')}; });
+          const checkpoint = async state => {
+            const item = await page.evaluate(() => {
+              const color = selector => getComputedStyle(document.querySelector(selector));
+              return {page:color('body').backgroundColor,card:color('#overview .card').backgroundColor,kpi:color('.kpi-cell').backgroundColor,rail:color('.rail').backgroundColor,nav:color('.rail-link.active').backgroundColor,navInk:color('.rail-link.active').color,navIcon:color('.rail-link.active svg').stroke,square:color('.brand-sq').color,os:color('.brand-os').color,width:document.querySelector('.rail').getBoundingClientRect().width,pinned:document.querySelector('.shell').classList.contains('rail-pinned')};
+            });
+            states.push({state,...item}); return item;
+          };
+          const fingerprint = () => page.evaluate(() => { const l=document.querySelector('#eq-canvas')._equityLayout; return JSON.stringify({vals:l.vals,peakIndices:l.peakIndices,range:l.range}); });
+          const originalData = await fingerprint();
+          const activate = async locator => {
+            if (mode === 'desktop') return locator.click();
+            await locator.scrollIntoViewIfNeeded(); const b=await locator.boundingBox();
+            await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:b.x+b.width/2,y:b.y+b.height/2}]});
+            await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+            await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+          };
+          const compact = await checkpoint('collapsed');
+          await page.mouse.move(25,110); await page.waitForTimeout(1000);
+          await page.waitForFunction(() => Math.abs(document.querySelector('.rail').getBoundingClientRect().width-220)<1);
+          const hover = await checkpoint('hover');
+          check(Math.abs(hover.width-220)<1,'Native mouse dwell must still expand');
+          const pin=page.locator('#pin-toggle');
+          controls.pinNormal=await readStyle(pin);
+          await pin.hover(); await page.waitForTimeout(220); controls.pinHover=await readStyle(pin);
+          await activate(pin); await page.mouse.move(width-10,25); await page.waitForTimeout(450);
+          const pinned=await checkpoint('pinned'); check(pinned.pinned,'Pin activation must still pin');
+          await page.screenshot({path:'C:/Users/Administrator/Documents/site/ui04-05-'+mode+'-'+theme+'-'+(reduced?'reduced':'normal')+'.png'});
+          controls.pinSelected=await readStyle(pin);
+          await page.keyboard.press('Tab'); await pin.focus(); controls.pinFocus=await readStyle(pin);
+          await page.keyboard.press('Enter'); await page.mouse.move(width-10,25); await page.waitForTimeout(600);
+          const unpinned=await checkpoint('unpinned'); check(!unpinned.pinned && Math.abs(unpinned.width-55)<1,'Unpin must restore compact sidebar');
+          check(await fingerprint()===originalData,'Pin/unpin must preserve curve values and peak identities');
+          check(states.every(s=>s.nav===compact.nav && s.navInk===compact.navInk && s.navIcon===compact.navIcon),'Selected navigation colors must remain constant');
+          if (theme==='light') {
+            check(luminance(compact.page)>luminance(compact.card) && luminance(compact.page)>luminance(compact.kpi),'Light page must be brighter than cards and KPIs');
+            check([compact,hover,unpinned].every(s=>s.rail===s.page),'Unpinned light sidebar must match the page, including hover');
+            check(luminance(pinned.rail)<luminance(pinned.page),'Pinned light sidebar must be darker than page');
+            check(states.every(s=>contrast(s.navInk,s.nav)>=4.5),'Selected navigation text must be readable');
+          } else {
+            check(compact.page==='rgb(23, 23, 25)' && compact.card==='rgb(19, 18, 23)' && compact.kpi==='rgb(33, 32, 35)','Accepted dark surfaces must remain unchanged');
+            check(compact.rail===compact.page && hover.rail===compact.card && pinned.rail===compact.card,'Accepted dark sidebar surfaces must remain unchanged');
+          }
+          check(states.every(s=>s.square==='rgb(255, 255, 255)' && s.os==='rgb(255, 255, 255)'),theme+': compact eos and expanded os must be white');
+          const year=page.locator('.time-btn[data-range="1y"]'), all=page.locator('.time-btn[data-range="all"]');
+          await year.scrollIntoViewIfNeeded(); controls.rangeNormal=await readStyle(year); controls.rangeSelected=await readStyle(all);
+          await year.hover(); await page.waitForTimeout(220); controls.rangeHover=await readStyle(year);
+          await page.mouse.move(width-10,25); await page.keyboard.press('Tab'); await year.focus(); controls.rangeFocus=await readStyle(year);
+          await activate(year); check(await page.evaluate(()=>localStorage.getItem('edgeos:timeRange'))==='1y','Range pointer activation must work');
+          await all.focus(); await page.keyboard.press('Enter'); await page.waitForTimeout(200);
+          check(await fingerprint()===originalData,'Keyboard range restore must preserve chart values');
+          await activate(page.locator('.rail-link[data-section="settings"]'));
+          const own=page.locator('.time-btn[data-theme-val="'+theme+'"]'); await own.scrollIntoViewIfNeeded(); controls.themeSelected=await readStyle(own);
+          const other=theme==='light' ? 'dark' : 'light';
+          await activate(page.locator('.time-btn[data-theme-val="'+other+'"]'));
+          check(await page.evaluate(()=>document.documentElement.dataset.theme)===other,'Theme pointer activation must work');
+          await own.focus(); await page.keyboard.press('Enter');
+          check(await page.evaluate(()=>document.documentElement.dataset.theme)===theme,'Theme keyboard activation must work');
+          await page.mouse.move(width-10,25); await own.focus(); controls.themeFocus=await readStyle(own);
+          if (theme==='light') {
+            for (const name of ['rangeNormal','rangeSelected','themeSelected','pinNormal','pinSelected']) check(contrast(controls[name].ink,controls[name].bg)>=4.5,name+': readable normal/selected contrast');
+            for (const name of ['rangeHover','pinHover']) check(controls[name].ink==='rgb(255, 255, 255)' && contrast(controls[name].ink,controls[name].bg)>=4.5,name+': white hover text/icons on contrasting surface');
+            for (const name of ['rangeFocus','themeFocus','pinFocus']) check(controls[name].focus && controls[name].outlineWidth>=2 && controls[name].outline!=='none',name+': visible keyboard focus');
+          }
+          await activate(page.locator('.time-btn[data-theme-val="system"]')); await media(other);
+          await page.waitForFunction(t=>document.documentElement.dataset.theme===t,other);
+          check(await page.evaluate(()=>localStorage.getItem('edgeos:theme'))==='system','System theme choice must persist');
+          await media(theme); await activate(page.locator('.rail-link[data-section="overview"]')); await page.waitForTimeout(450);
+          check(await fingerprint()===originalData,'Theme and navigation must preserve chart values');
+          results.push({mode,theme,reduced,states,controls,failures,passed:!failures.length});
+          console.log('UI-04/UI-05',mode,theme,reduced?'reduced':'normal',failures.length?'FAIL: '+failures.join('; '):'PASS');
+        } finally { await cdp.detach(); }
+      }
+    }
+  }
+  return {passed:results.filter(r=>r.passed).length,failed:results.filter(r=>!r.passed).length,gate:'Installed Chrome with native DevTools Protocol input',physicalAndroid:'not claimed',results};
+}

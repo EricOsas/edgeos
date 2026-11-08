@@ -1,0 +1,13 @@
+{
+  "baseline": "be870cadca9334c723bbdff3a54da00ea5b3bb6b",
+  "unchangedJavaScript": true,
+  "unchangedDataAndChartAssets": true,
+  "unchangedDesignTokenFile": true,
+  "unchangedCSSOutsideAllowedPaletteControlAndLogoRules": true,
+  "unchangedMarkupExceptCSSCacheHash": true,
+  "unchangedSidebarEventsGeometryAndMotionRules": true,
+  "unchangedChartEventsCalculationsAxesAndLayoutRules": true,
+  "selectedNavigationColorRulesPreserved": true,
+  "changedRuntimeFiles": ["css/app.css", "index.html"],
+  "cssHash": "6692e794db2ebc894c0c1c09f86e99861d4b6e5ff8fb2009550aa7b426b4165c"
+}

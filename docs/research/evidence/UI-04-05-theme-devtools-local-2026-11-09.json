@@ -1,0 +1,14 @@
+{
+  "gate": "Direct Chrome DevTools MCP native hover",
+  "theme": "light",
+  "page": "rgb(255, 255, 255)",
+  "card": "rgb(241, 244, 248)",
+  "rail": "rgb(255, 255, 255)",
+  "nav": "rgb(231, 235, 241)",
+  "logo": "rgb(255, 255, 255)",
+  "width": 220,
+  "selectedRange": {
+    "bg": "rgb(194, 203, 216)",
+    "ink": "rgb(23, 32, 51)"
+  }
+}

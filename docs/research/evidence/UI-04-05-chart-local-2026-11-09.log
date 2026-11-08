@@ -1,0 +1,15 @@
+Connected to owned Chrome through its actual DevTools endpoint.
+Using the existing owned Chrome page.
+UI-18 initialized: mobile-desktop dark
+UI-18 passed: mobile-desktop dark
+UI-18 initialized: mobile-desktop light
+UI-18 passed: mobile-desktop light
+UI-18 initialized: mobile dark
+UI-18 passed: mobile dark
+UI-18 initialized: mobile light
+UI-18 passed: mobile light
+UI-18 initialized: desktop dark
+UI-18 passed: desktop dark
+UI-18 initialized: desktop light
+UI-18 passed: desktop light
+UI-18 browser cases passed: 6

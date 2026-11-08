@@ -1,0 +1,15 @@
+Connected to owned Chrome through its actual DevTools endpoint.
+Using the existing owned Chrome page.
+Sidebar passed: desktop dark motion
+Sidebar passed: desktop dark reduced motion
+Sidebar passed: desktop light motion
+Sidebar passed: desktop light reduced motion
+Sidebar passed: mobile-desktop dark motion
+Sidebar passed: mobile-desktop dark reduced motion
+Sidebar passed: mobile-desktop light motion
+Sidebar passed: mobile-desktop light reduced motion
+Sidebar passed: mobile dark motion
+Sidebar passed: mobile dark reduced motion
+Sidebar passed: mobile light motion
+Sidebar passed: mobile light reduced motion
+{"passed":12,"results":[{"mode":"desktop","theme":"dark","reduced":false,"dragFrame":{"width":105,"grid":55,"logos":1},"passed":true},{"mode":"desktop","theme":"dark","reduced":true,"dragFrame":{"width":105,"grid":55,"logos":1},"passed":true},{"mode":"desktop","theme":"light","reduced":false,"dragFrame":{"width":105,"grid":55,"logos":1},"passed":true},{"mode":"desktop","theme":"light","reduced":true,"dragFrame":{"width":105,"grid":55,"logos":1},"passed":true},{"mode":"mobile-desktop","theme":"dark","reduced":false,"dragFrame":{"width":105,"grid":55,"logos":1},"passed":true},{"mode":"mobile-desktop","theme":"dark","reduced":true,"dragFrame":{"width":105,"grid":55,"logos":1},"passed":true},{"mode":"mobile-desktop","theme":"light","reduced":false,"dragFrame":{"width":105,"grid":55,"logos":1},"passed":true},{"mode":"mobile-desktop","theme":"light","reduced":true,"dragFrame":{"width":105,"grid":55,"logos":1},"passed":true},{"mode":"mobile","theme":"dark","reduced":false,"dragFrame":{"width":105,"grid":55,"logos":1},"passed":true},{"mode":"mobile","theme":"dark","reduced":true,"dragFrame":{"width":105,"grid":55,"logos":1},"passed":true},{"mode":"mobile","theme":"light","reduced":false,"dragFrame":{"width":105,"grid":55,"logos":1},"passed":true},{"mode":"mobile","theme":"light","reduced":true,"dragFrame":{"width":105,"grid":55,"logos":1},"passed":true}]}

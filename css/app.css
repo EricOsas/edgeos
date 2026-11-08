@@ -69,8 +69,8 @@ td.num, th.num { text-align: right; }
   --warning: #c49038;
 }
 [data-theme="light"] {
-  --ground: #eef1f5;
-  --surface: #f7f8fa;
+  --ground: #ffffff;
+  --surface: #f1f4f8;
   --raised: #e7ebf1;
   --border: #d8dee8;
   --rule: #e2e7ef;
@@ -157,6 +157,7 @@ td.num, th.num { text-align: right; }
 [data-theme="light"] .shell:not(.rail-pinned) .rail.rail-expanded,
 [data-theme="light"] .shell:not(.rail-pinned) .rail-hover,
 [data-theme="light"] .shell:not(.rail-pinned) .rail:hover:not(.rail-collapsed) {
+  background: var(--ground);
   box-shadow: 4px 0 20px rgba(0, 0, 0, 0.12);
 }
 /* pinned rail in-flow: static positioning, pushes grid */
@@ -188,7 +189,7 @@ td.num, th.num { text-align: right; }
 }
 .rail .brand-edge { color: var(--text); text-transform: lowercase; letter-spacing: -0.03em; }
 .rail .brand-os {
-  color: #171719;
+  color: #ffffff;
   background: var(--accent);
   padding: 1px 4px;
   border-radius: 4px;
@@ -208,7 +209,7 @@ td.num, th.num { text-align: right; }
   height: 34px;
   border-radius: 6px;
   background: var(--accent);
-  color: #171719 !important;
+  color: #ffffff !important;
   font-weight: 800;
   font-size: 12px;
   margin: 0;
@@ -373,6 +374,11 @@ td.num, th.num { text-align: right; }
 .time-btn.active { background: var(--accent); color: var(--text); border-color: var(--accent); }
 .time-btn:hover { border-color: var(--accent); color: var(--text); background: var(--raised); }
 .time-btn.active:hover { color: var(--text); background: var(--accent-muted); }
+
+[data-theme="light"] :is(.time-btn, .pin-toggle) { background: var(--raised); color: var(--text); }
+[data-theme="light"] :is(.time-btn.active, .pin-toggle[aria-expanded="true"]) { background: var(--control); border-color: var(--muted); }
+[data-theme="light"] :is(.time-btn, .pin-toggle):is(:hover, :active) { background: var(--accent-muted); color: #ffffff; border-color: var(--accent-muted); }
+[data-theme="light"] :is(.time-btn, .pin-toggle):focus-visible { outline: 2px solid var(--accent-muted); outline-offset: 2px; }
 .btn-ghost {
   display: inline-flex; align-items: center; gap: 6px;
   padding: 6px 12px; font-size: 12px; font-weight: 500;

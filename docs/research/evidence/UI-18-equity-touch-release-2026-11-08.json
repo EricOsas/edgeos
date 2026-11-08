@@ -164,6 +164,7 @@
     "publisherSafetyCases": 28,
     "cloudArchiveRecords": 120
   },
-  "userVerification": "pending",
+  "userVerification": "Accepted delivered criterion on 2026-11-09; broader UI-18 audit remains queued",
+  "userVerificationEvidence": "UI-18-user-verification-2026-11-09.json",
   "physicalAndroid": "not claimed"
 }

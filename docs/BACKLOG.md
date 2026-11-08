@@ -11,8 +11,8 @@ Status labels: backlog, ready, in-progress, blocked, awaiting-user-verification.
 | [UI-01](https://github.com/EricOsas/edgeos/issues/3) | P1 | Closed — User Verified | User confirmed new equity-high dots on released version; `c73796e` behavior retained |
 | [UI-02](https://github.com/EricOsas/edgeos/issues/4) | P1 | Closed — User Verified | User selected Theme sync and confirmed fixed on released version |
 | [UI-03](https://github.com/EricOsas/edgeos/issues/5) | P2 | Backlog | Professional icons; researched design-system direction |
-| [UI-04](https://github.com/EricOsas/edgeos/issues/6) | P1 | Backlog | Light page brighter than cards; pinned sidebar darker, collapsed/hover sidebar matches page; preserve dark surfaces |
-| [UI-05](https://github.com/EricOsas/edgeos/issues/7) | P1 | Backlog | Light controls and constant selected-nav highlight across sidebar states; dark compact eos/expanded os text white; includes former UI-06 |
+| [UI-04](https://github.com/EricOsas/edgeos/issues/6) | P1 | In Progress | Authorized next batch: light page brighter than cards; pinned sidebar darker, collapsed/hover sidebar matches page; preserve dark surfaces |
+| [UI-05](https://github.com/EricOsas/edgeos/issues/7) | P1 | In Progress | Authorized next batch: light controls and constant selected-nav highlight across sidebar states; dark compact eos/expanded os text white; includes former UI-06 |
 | [UI-22](https://github.com/EricOsas/edgeos/issues/36) | P2 | Backlog | Reveal only after implemented, user-verified Library redesign; reduced motion/no replay |
 | [UI-07](https://github.com/EricOsas/edgeos/issues/8) | P1 | Backlog | Needs Attention whole-row contrast and readable controls |
 | [UI-08](https://github.com/EricOsas/edgeos/issues/9) | P2 | Backlog | System-accent-aware theme; browser-chrome color stays separately queued from TASK-02 |
@@ -24,7 +24,7 @@ Status labels: backlog, ready, in-progress, blocked, awaiting-user-verification.
 | [UI-14](https://github.com/EricOsas/edgeos/issues/15) | P1 | Backlog | Selected adaptive sidebar; touch, keyboard and dismissal proof; revised prototype pending |
 | [UI-15](https://github.com/EricOsas/edgeos/issues/16) | P2 | Backlog | Pull-to-refresh; native behavior investigation, UI-14 |
 | [UI-16](https://github.com/EricOsas/edgeos/issues/17) | P2 | Backlog | Accessible sorting, metrics and data integrity |
-| [UI-18](https://github.com/EricOsas/edgeos/issues/18) | P1 | Awaiting User Verification | Bounded Overview touch scrub published at `01M6YN00W1E9M7YK1SKT58VRCM`; six local and six live Chrome/CDP cases pass; physical Android confirmation pending; general audit remains queued; TASK-02 stays closed |
+| [UI-18](https://github.com/EricOsas/edgeos/issues/18) | P1 | Backlog — remaining audit | Overview touch scrub at `01M6YN00W1E9M7YK1SKT58VRCM` explicitly accepted on 2026-11-09: delivered criterion Closed / User Verified; broader audit remains queued |
 | [UI-19](https://github.com/EricOsas/edgeos/issues/19) | P1 | Backlog | Mobile safe areas/browser viewport; UI-14 |
 | [UI-20](https://github.com/EricOsas/edgeos/issues/20) | P2 | Backlog | Mobile Desktop-site scrollbar usability; UI-14/UI-19, physical Android |
 | [UI-21](https://github.com/EricOsas/edgeos/issues/21) | P1 | Backlog | Independent overlays, daily Overview/change, same-query trades; strict forward comparison separate; DATA-01 |
@@ -48,4 +48,4 @@ UI-06 is merged into UI-05; no duplicate issue exists. UI-17 was not specified; 
 
 The master roadmap phases are represented by stable future IDs. Research/blueprints do not authorize backend, trading-engine, paid or live-order changes. Current index has 37 canonical issues; DATA-02 was created/read back for the distinct market-data requirement. TASK-02 closed on explicit physical acceptance; UI-18 remains open for user verification.
 
-Current batch ends at review after the 2026-11-08 UI-18 production release, evidence and record updates. [Release report](research/UI-18-EQUITY-TOUCH-2026-11-08.md). Wait for the user's physical-device verification before another implementation batch. Revised prototype, other themes, bridge and uploads remain separate queued slices.
+The user accepted the UI-18 chart fix on 2026-11-09 and authorized the next roadmap batch, UI-04/UI-05. [Theme report](research/UI-04-05-THEME-REFINEMENT-2026-11-09.md). Preserve accepted sidebar/chart behavior and stop after this pair for user verification. Revised prototype, remaining themes, bridge and uploads remain separate queued slices.

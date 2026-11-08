@@ -1,5 +1,9 @@
 # EdgeOS changelog and evidence history
 
+## 2026-11-09 — chart acceptance and next theme batch
+
+The user confirmed “Fix approved & confirmed, proceed with the next batch.” UI-18's delivered Overview touch-scrubbing criterion is Closed / User Verified at `01M6YN00W1E9M7YK1SKT58VRCM`; [confirmation](research/evidence/UI-18-user-verification-2026-11-09.json). Its broader audit remains queued on the same issue. UI-04/UI-05 is the next authorized roadmap batch; [scope and checks](research/UI-04-05-THEME-REFINEMENT-2026-11-09.md). Accepted chart/sidebar implementation and data remain frozen.
+
 ## 2026-11-08 — TASK-02 physical acceptance and bounded UI-18 touch correction
 
 UI-18 published source `992dd97ab2ab5738b4a8204af592af70d45de794` after [CI success](https://github.com/EricOsas/edgeos/actions/runs/42531074877), at version `01M6YN00W1E9M7YK1SKT58VRCM`. [Release proof](research/evidence/UI-18-equity-touch-release-2026-11-08.json) confirms all 24 runtime assets and 21 unchanged assets. Six local and six production Chrome/CDP cases passed, including continuous touch, retained release, cancel, tap, mouse hover, keyboard range selection, scroll and chart-data/pixel invariants. [Live evidence](research/evidence/UI-18-equity-touch-live-2026-11-08.json). UI-18 remains open awaiting physical Android user verification; broader audit stays queued. Final private evidence/docs push does not republish.

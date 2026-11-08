@@ -1,0 +1,31 @@
+Connected to owned Chrome through its actual DevTools endpoint.
+Using the existing owned Chrome page.
+UI-04/UI-05 mobile-desktop dark normal FAIL: Native mouse dwell must still expand; Accepted dark sidebar surfaces must remain unchanged; dark: compact eos and expanded os must be white
+UI-04/UI-05 mobile-desktop dark reduced FAIL: dark: compact eos and expanded os must be white
+UI-04/UI-05 mobile-desktop light normal FAIL: Light page must be brighter than cards and KPIs; Unpinned light sidebar must match the page, including hover; Pinned light sidebar must be darker than page; rangeSelected: readable normal/selected contrast; themeSelected: readable normal/selected contrast; pinSelected: readable normal/selected contrast; rangeHover: white hover text/icons on contrasting surface; pinHover: white hover text/icons on contrasting surface; rangeFocus: visible keyboard focus; themeFocus: visible keyboard focus; pinFocus: visible keyboard focus
+UI-04/UI-05 mobile-desktop light reduced FAIL: Light page must be brighter than cards and KPIs; Unpinned light sidebar must match the page, including hover; Pinned light sidebar must be darker than page; rangeSelected: readable normal/selected contrast; themeSelected: readable normal/selected contrast; pinSelected: readable normal/selected contrast; rangeHover: white hover text/icons on contrasting surface; pinHover: white hover text/icons on contrasting surface; rangeFocus: visible keyboard focus; themeFocus: visible keyboard focus; pinFocus: visible keyboard focus
+UI-04/UI-05 mobile dark normal FAIL: dark: compact eos and expanded os must be white
+UI-04/UI-05 mobile dark reduced FAIL: dark: compact eos and expanded os must be white
+UI-04/UI-05 mobile light normal FAIL: Light page must be brighter than cards and KPIs; Unpinned light sidebar must match the page, including hover; Pinned light sidebar must be darker than page; rangeSelected: readable normal/selected contrast; themeSelected: readable normal/selected contrast; pinSelected: readable normal/selected contrast; rangeHover: white hover text/icons on contrasting surface; pinHover: white hover text/icons on contrasting surface; rangeFocus: visible keyboard focus; themeFocus: visible keyboard focus; pinFocus: visible keyboard focus
+UI-04/UI-05 mobile light reduced FAIL: Light page must be brighter than cards and KPIs; Unpinned light sidebar must match the page, including hover; Pinned light sidebar must be darker than page; rangeSelected: readable normal/selected contrast; themeSelected: readable normal/selected contrast; pinSelected: readable normal/selected contrast; rangeHover: white hover text/icons on contrasting surface; pinHover: white hover text/icons on contrasting surface; rangeFocus: visible keyboard focus; themeFocus: visible keyboard focus; pinFocus: visible keyboard focus
+locator.click: Timeout 30000ms exceeded.
+Call log:
+  - waiting for locator('#pin-toggle')
+    - locator resolved to <button id="pin-toggle" class="pin-toggle" aria-expanded="false" title="Toggle sidebar" aria-label="Toggle sidebar">…</button>
+  - attempting click action
+    2 × waiting for element to be visible, enabled and stable
+      - element is not visible
+    - retrying click action
+    - waiting 20ms
+    2 × waiting for element to be visible, enabled and stable
+      - element is not visible
+    - retrying click action
+      - waiting 100ms
+    57 × waiting for element to be visible, enabled and stable
+       - element is not visible
+     - retrying click action
+       - waiting 500ms
+
+    at activate (<anonymous>:33:52)
+    at eval (<anonymous>:89:81)
+    at async C:\Users\Administrator\Documents\site\run-sidebar-browser.cjs:45:20
