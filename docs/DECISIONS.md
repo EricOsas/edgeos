@@ -1,5 +1,7 @@
 # EdgeOS decisions
 
+Latest user directive, 2026-11-08: physical confirmation closes TASK-02 as User Verified at `01M6YFCEE7VJ5TQ6EX00DYE41W`. Overview horizontal touch scrubbing is a bounded UI-18 criterion, separately authorized for production-first release after tests/CI/safety gates. Preserve mouse hover, taps, accessibility, vertical scrolling, chart geometry and all data/calculations. Leave UI-18 awaiting physical user verification after release; do not bundle other work. This supersedes the earlier TASK-02 pending/stop status below.
+
 Latest TASK-02 directive, 2026-11-08: 500 ms mouse dwell supersedes the original two-second request. Empty-space touch opens immediately; live measured width controls logo switching during drag. A full-width drag holds open until mouse re-entry then exit, with outside press/Escape dismissal retained. The user authorizes production-first release for this bounded refinement after checks, exact-commit CI and deployment gates. Earlier approval-pending records are historical. Keep TASK-02 open awaiting user verification and stop after this batch.
 
 Recorded 2026-11-06 from explicit directives and baseline audit. **Required** means user constraint; **proposed** means reviewable recommendation, not approval. Research decisions must reference observed evidence, not inferred product features.

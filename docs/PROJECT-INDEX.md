@@ -1,6 +1,6 @@
 # EdgeOS project index
 
-Current TASK-02 delivery: [interaction/refinement report](research/TASK-02-INTERACTION-FOLLOWUP-2026-11-08.md), [updated 12-case matrix](research/evidence/TASK-02-sidebar-refinement-interactions-2026-11-08.json), [native DevTools frames](research/evidence/TASK-02-sidebar-refinement-native-2026-11-08.json), [first follow-up release proof](research/evidence/TASK-02-first-followup-release-2026-11-08.json), and [current refinement release](research/evidence/TASK-02-sidebar-refinement-release-2026-11-08.json). User verification remains pending.
+TASK-02 is closed/user verified: [physical confirmation](research/evidence/TASK-02-user-verification-2026-11-08.json) and [accepted release](research/evidence/TASK-02-sidebar-refinement-release-2026-11-08.json). Current batch: [UI-18 Overview touch-scrubbing report](research/UI-18-EQUITY-TOUCH-2026-11-08.md). Historical sidebar [report](research/TASK-02-INTERACTION-FOLLOWUP-2026-11-08.md), local/native evidence and failed attempts remain preserved.
 
 ## Cloud record coverage
 

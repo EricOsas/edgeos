@@ -1,0 +1,18 @@
+{
+  "task": "TASK-02",
+  "status": "closed-user-verified",
+  "confirmationSource": "Direct user directive in this Codex chat",
+  "clientDate": "2026-11-08",
+  "productionVersion": "01M6YFCEE7VJ5TQ6EX00DYE41W",
+  "sourceCommit": "9f06d519af8adc4d2365c044a2ff683e928c1fdf",
+  "physicallyConfirmedByUser": [
+    "Full-width dragging holds the sidebar open until the mouse enters and then leaves.",
+    "The 500 ms hover delay works.",
+    "Empty-space touch opening works on mobile Desktop-site mode.",
+    "Compact and expanded logo alignment is correct.",
+    "Previous sidebar navigation and logo-click behaviour remain confirmed."
+  ],
+  "releaseEvidence": "TASK-02-sidebar-refinement-release-2026-11-08.json",
+  "separateNewDefect": "UI-18 Overview equity-curve touch scrubbing",
+  "sidebarImplementationChangesAuthorizedForNewDefect": false
+}

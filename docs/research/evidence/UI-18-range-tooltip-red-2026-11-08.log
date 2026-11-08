@@ -1,0 +1,7 @@
+Connected to owned Chrome through its actual DevTools endpoint.
+Using the existing owned Chrome page.
+UI-18 initialized: mobile-desktop dark
+Error: Range activation must clear retained details from the previous range
+    at assert (eval at <anonymous> (C:\Users\Administrator\Documents\site\run-sidebar-browser.cjs:43:19), <anonymous>:3:52)
+    at eval (eval at <anonymous> (C:\Users\Administrator\Documents\site\run-sidebar-browser.cjs:43:19), <anonymous>:117:9)
+    at async C:\Users\Administrator\Documents\site\run-sidebar-browser.cjs:44:20

@@ -1,6 +1,6 @@
 # TASK-02: preserved requirements and acceptance history
 
-Canonical issue: [TASK-02](https://github.com/EricOsas/edgeos/issues/2). Status: **Awaiting User Verification**. Latest directive consolidates governance separately; it does not erase remaining physical-device acceptance.
+Canonical issue: [TASK-02](https://github.com/EricOsas/edgeos/issues/2). Status: **Closed / User Verified**. On 2026-11-08 the user physically confirmed the full-width drag hold/re-entry, 500 ms hover, empty-space mobile Desktop-site touch, compact/expanded logos and previous navigation/logo-click behavior at release `01M6YFCEE7VJ5TQ6EX00DYE41W`. [Confirmation](../research/evidence/TASK-02-user-verification-2026-11-08.json) and [production evidence](../research/evidence/TASK-02-sidebar-refinement-release-2026-11-08.json). Earlier pending statements below remain historical. The new Overview touch-scrubbing defect belongs only to UI-18; do not reopen or modify this sidebar implementation.
 
 ## Original corrective scope
 

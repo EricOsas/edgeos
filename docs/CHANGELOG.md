@@ -1,5 +1,11 @@
 # EdgeOS changelog and evidence history
 
+## 2026-11-08 — TASK-02 physical acceptance and bounded UI-18 touch correction
+
+User physically accepted the full sidebar refinement at `01M6YFCEE7VJ5TQ6EX00DYE41W`; TASK-02 is closed/user verified with [confirmation](research/evidence/TASK-02-user-verification-2026-11-08.json). Sidebar code remains unchanged.
+
+UI-18 owns Overview touch scrubbing separately. The custom canvas now selects on primary touch-down using plotted horizontal bounds, captures continuous movement, retains the final marker/details, and ends on up/cancel/capture loss. Existing mouse mapping/formatting is preserved; touch compatibility mouse events are ignored. Canvas-only `pan-y pinch-zoom` preserves native vertical scrolling. The original touch-down defect was reproduced before code changes; all six local Chrome/native-CDP cases passed across three layouts and both themes, including pixel/value/tick/peak invariants and three vertical-scroll locations. [Report](research/UI-18-EQUITY-TOUCH-2026-11-08.md). Physical chart verification remains pending.
+
 ## 2026-11-08 — sidebar refinement after production testing
 
 Published source `9f06d519af8adc4d2365c044a2ff683e928c1fdf` after [CI success](https://github.com/EricOsas/edgeos/actions/runs/42522824335), at `01M6YFCEE7VJ5TQ6EX00DYE41W`. The exact 24-asset commit package and fresh prior owner manifest passed; publisher finalization and independent owner readback matched all 24 assets. Twenty-one assets remain unchanged. [Release proof](research/evidence/TASK-02-sidebar-refinement-release-2026-11-08.json). TASK-02 remains Awaiting User Verification.

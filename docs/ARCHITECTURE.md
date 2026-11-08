@@ -4,6 +4,8 @@ Audit: 2026-11-06, commit `74bb8fb`; correction: 2026-11-07. Historical [DATA_AR
 
 ## Actual runtime
 
+Overview equity uses the application's own canvas renderer, axes/series cache and tooltip; no external chart library owns interaction. UI-18's touch fix belongs at this existing canvas event layer. Browser Pointer Events/capture and chart-scoped vertical pan ownership must preserve the existing calculations, cached geometry and desktop mouse path.
+
 Vanilla HTML/CSS/JS on static here.now hosting. `index.html`, `css/`, `js/app.js`, generated `data/` JSON and chart images supply the site. No framework or conventional build step. Python/export generation is separate and excluded from presentation/consolidation changes.
 
 Current JSON supplies 19 strategy research/export aggregates and daily cumulative curves: nine MT5 Strategy Tester, nine NT8 Strategy Analyzer and one custom ledger. It has no complete account/deployment/version/execution/individual-trade/currency/R/percentage contract.

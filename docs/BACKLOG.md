@@ -1,13 +1,13 @@
 # EdgeOS issue index
 
-[GitHub Issues](https://github.com/EricOsas/edgeos/issues) are canonical. This index preserves stable IDs, intent and dependencies. The final prior continuation accepts all earlier TASK-02 criteria and DEP-01. The latest sidebar interaction request is a new TASK-02 follow-up awaiting verification; earlier acceptance and failed-attempt history remain preserved.
+[GitHub Issues](https://github.com/EricOsas/edgeos/issues) are canonical. TASK-02 is fully physically user verified and closed. UI-18's bounded Overview touch-scrubbing correction is the current batch; broader audits remain queued. Earlier acceptance and failed-attempt history remain preserved.
 
 Status labels: backlog, ready, in-progress, blocked, awaiting-user-verification. Priority labels: P0, P1, P2. Read actual issue status before starting work.
 
 | ID | Priority | Current status | Scope/dependency |
 |---|---|---|---|
 | [GOV-01](https://github.com/EricOsas/edgeos/issues/1) | P0 | Awaiting User Verification | Consolidate instructions, tracker, materials, architecture and safe checks |
-| [TASK-02](https://github.com/EricOsas/edgeos/issues/2) | P0 | Awaiting User Verification | 500 ms hover, immediate empty-space touch, fitted logos during dragging and full-drag mouse re-entry hold published at `01M6YFCEE7VJ5TQ6EX00DYE41W`; owner manifest verified; earlier criteria remain accepted |
+| [TASK-02](https://github.com/EricOsas/edgeos/issues/2) | P0 | Closed — User Verified | User physically confirmed the full refinement at `01M6YFCEE7VJ5TQ6EX00DYE41W`, including hold, hover, touch, logos and navigation; chart defect is separate UI-18 |
 | [UI-01](https://github.com/EricOsas/edgeos/issues/3) | P1 | Closed — User Verified | User confirmed new equity-high dots on released version; `c73796e` behavior retained |
 | [UI-02](https://github.com/EricOsas/edgeos/issues/4) | P1 | Closed — User Verified | User selected Theme sync and confirmed fixed on released version |
 | [UI-03](https://github.com/EricOsas/edgeos/issues/5) | P2 | Backlog | Professional icons; researched design-system direction |
@@ -24,7 +24,7 @@ Status labels: backlog, ready, in-progress, blocked, awaiting-user-verification.
 | [UI-14](https://github.com/EricOsas/edgeos/issues/15) | P1 | Backlog | Selected adaptive sidebar; touch, keyboard and dismissal proof; revised prototype pending |
 | [UI-15](https://github.com/EricOsas/edgeos/issues/16) | P2 | Backlog | Pull-to-refresh; native behavior investigation, UI-14 |
 | [UI-16](https://github.com/EricOsas/edgeos/issues/17) | P2 | Backlog | Accessible sorting, metrics and data integrity |
-| [UI-18](https://github.com/EricOsas/edgeos/issues/18) | P1 | Backlog | General button/pointer audit; preserve accepted TASK-02 mouse behavior |
+| [UI-18](https://github.com/EricOsas/edgeos/issues/18) | P1 | In Progress | Bounded Overview touch scrub passes local native Chrome checks; authorized release preparation underway; general audit remains queued; TASK-02 stays closed |
 | [UI-19](https://github.com/EricOsas/edgeos/issues/19) | P1 | Backlog | Mobile safe areas/browser viewport; UI-14 |
 | [UI-20](https://github.com/EricOsas/edgeos/issues/20) | P2 | Backlog | Mobile Desktop-site scrollbar usability; UI-14/UI-19, physical Android |
 | [UI-21](https://github.com/EricOsas/edgeos/issues/21) | P1 | Backlog | Independent overlays, daily Overview/change, same-query trades; strict forward comparison separate; DATA-01 |

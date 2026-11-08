@@ -1,5 +1,9 @@
 # TASK-02 sidebar interaction follow-up
 
+## User acceptance
+
+The user physically confirmed the full latest refinement on 2026-11-08: full-width drag hold/re-entry, 500 ms hover, empty-space Desktop-site touch, compact/expanded logos, navigation and logo click. TASK-02 is **Closed / User Verified** at release `01M6YFCEE7VJ5TQ6EX00DYE41W`; [confirmation](evidence/TASK-02-user-verification-2026-11-08.json). Earlier pending statements below describe delivery history. The new chart touch-scrubbing defect belongs only to UI-18; sidebar implementation remains frozen.
+
 ## Latest authorized refinement
 
 Published source `9f06d519af8adc4d2365c044a2ff683e928c1fdf` at `2026-11-08T21:00:24.792Z`, version `01M6YFCEE7VJ5TQ6EX00DYE41W`, after [exact-commit CI success](https://github.com/EricOsas/edgeos/actions/runs/42522824335). The existing publisher updated only HTML/CSS/JS in place; 21 assets remain unchanged. [Independent owner release proof](evidence/TASK-02-sidebar-refinement-release-2026-11-08.json) confirms all 24 paths/hashes/sizes/types and the unchanged prior base. No new site was created.

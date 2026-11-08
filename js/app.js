@@ -785,7 +785,8 @@ const STATE = { strategies: [], platforms: {}, active: "overview", sort: { key: 
         wrap.appendChild(eqTooltipEl);
       }
 
-      canvas.addEventListener("mousemove", (e) => {
+      let touchPointer = null;
+      function showPoint(e, touch = false) {
         const rect = canvas.getBoundingClientRect();
         const mx = e.clientX - rect.left;
         const curSeries = equityCurve();
@@ -794,11 +795,11 @@ const STATE = { strategies: [], platforms: {}, active: "overview", sort: { key: 
         const curVals = curSeries.map((p) => money(p.v));
         const curW = wrap.clientWidth || 700;
         const curH = wrap.clientHeight || 260;
-        const cLeft = 74;
+        const cLeft = touch ? leftPad : 74;
         const cRight = 24;
         const cPlotW = Math.max(10, curW - cLeft - cRight);
 
-        if (mx < cLeft - 10 || mx > curW - cRight + 10) {
+        if (!touch && (mx < cLeft - 10 || mx > curW - cRight + 10)) {
           if (eqTooltipEl) eqTooltipEl.style.display = "none";
           renderEquityCurve(null);
           return;
@@ -831,9 +832,38 @@ const STATE = { strategies: [], platforms: {}, active: "overview", sort: { key: 
           eqTooltipEl.style.left = Math.max(8, tipX) + "px";
           eqTooltipEl.style.top = Math.max(8, Math.min(e.clientY - rect.top - 20, curH - 70)) + "px";
         }
+      }
+
+      canvas.addEventListener("mousemove", (e) => {
+        if (touchPointer !== null || e.sourceCapabilities?.firesTouchEvents) return;
+        showPoint(e);
+      });
+      canvas.addEventListener("pointerdown", (e) => {
+        if (e.pointerType !== "touch" || !e.isPrimary || !canvas._equityLayout || touchPointer !== null) return;
+        const rect = canvas.getBoundingClientRect();
+        const mx = e.clientX - rect.left;
+        const my = e.clientY - rect.top;
+        if (mx < leftPad || mx > wrap.clientWidth - rightPad || my < topPad || my > wrap.clientHeight - bottomPad) return;
+        touchPointer = e.pointerId;
+        canvas.setPointerCapture(e.pointerId);
+        showPoint(e, true);
+      });
+      canvas.addEventListener("pointermove", (e) => {
+        if (e.pointerType === "touch" && touchPointer === e.pointerId) showPoint(e, true);
+      });
+      function finishTouch(e) {
+        if (touchPointer !== e.pointerId) return;
+        touchPointer = null;
+        if (canvas.hasPointerCapture(e.pointerId)) canvas.releasePointerCapture(e.pointerId);
+      }
+      for (const type of ["pointerup", "pointercancel", "lostpointercapture"]) canvas.addEventListener(type, finishTouch);
+
+      wrap.parentElement.addEventListener("click", (e) => {
+        if (e.target.closest(".time-btn[data-range]") && eqTooltipEl) eqTooltipEl.style.display = "none";
       });
 
-      canvas.addEventListener("mouseleave", () => {
+      canvas.addEventListener("mouseleave", (e) => {
+        if (touchPointer !== null || e.sourceCapabilities?.firesTouchEvents) return;
         if (eqTooltipEl) eqTooltipEl.style.display = "none";
         renderEquityCurve(null);
       });

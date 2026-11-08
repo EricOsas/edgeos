@@ -1,0 +1,8 @@
+Connected to owned Chrome through its actual DevTools endpoint.
+Using the existing owned Chrome page.
+UI-18 initialized: mobile-desktop dark
+Error: Touch down/movement must immediately show details without lifting
+    at assert (eval at <anonymous> (C:\Users\Administrator\Documents\site\run-sidebar-browser.cjs:43:19), <anonymous>:3:52)
+    at selected (eval at <anonymous> (C:\Users\Administrator\Documents\site\run-sidebar-browser.cjs:43:19), <anonymous>:53:11)
+    at async eval (eval at <anonymous> (C:\Users\Administrator\Documents\site\run-sidebar-browser.cjs:43:19), <anonymous>:69:24)
+    at async C:\Users\Administrator\Documents\site\run-sidebar-browser.cjs:44:20
