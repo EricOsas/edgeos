@@ -1,8 +1,10 @@
 # EdgeOS integrations and capability register
 
+UI-18 delivery, 2026-11-08: six local and six production cases passed in installed Chrome using native DevTools Protocol input, across Desktop-site, narrow mobile and desktop layouts in both themes. Direct Chrome DevTools MCP opened the live Overview and confirmed the deployed app JS/CSS hashes and canvas-only `pan-y pinch-zoom`. Owner readback matched all 24 runtime assets at `01M6YN00W1E9M7YK1SKT58VRCM`; 21 assets remain unchanged. [Report](research/UI-18-EQUITY-TOUCH-2026-11-08.md). UI-18 awaits physical Android user verification; TASK-02 is closed/user verified. No new dependency, integration or site was added.
+
 2026-11-08 TASK-02 refinement: installed Chrome DevTools MCP through direct stdio connected to an actual returned page and passed both-theme 500 ms hover/motion checks. The desktop binding stalled at page-list retrieval. A fresh local Chrome input matrix passed all 12 layout/theme/motion cases. Earlier local/public navigation, raw-CDP and context-mode timeout attempts remain failures, not browser or device proof. Current release authorization is recorded in DEPLOYMENT; only the existing site may be updated.
 
-After release, public native DevTools hover/motion passed both themes and the full 12-case public interaction matrix passed. DevTools public fetches match 23 committed files byte-for-byte; served HTML adds here.now Open Graph/Twitter tags while preserving all original markup. Owner manifest verifies all 24 uploaded hashes, sizes and types. Physical Android acceptance remains pending.
+After that sidebar release, public native DevTools hover/motion passed both themes and the full 12-case public interaction matrix passed. DevTools public fetches matched 23 committed files byte-for-byte; served HTML added here.now Open Graph/Twitter tags while preserving all original markup. Owner manifest verified all 24 uploaded hashes, sizes and types. The user subsequently physically accepted the full sidebar refinement; TASK-02 is closed/user verified.
 
 Baseline audit: 2026-11-06. Availability, connectivity and implemented product integration are separate states. No secret values belong here.
 
@@ -17,7 +19,7 @@ Baseline audit: 2026-11-06. Availability, connectivity and implemented product i
 | UI Skills MCP | Tools exposed; previously called during TASK-02 | `mcp__ui_skills__list_skills`, `mcp__ui_skills__get_skill`; actual skill names come from catalog, never guesses. | Design guidance |
 | Inspo MCP | Tools exposed/configured; not invoked during TASK-02 | Upstream/discovery references were checked, rather than a design-research tool call. Existing EdgeOS tokens remain primary. | DISC-01 |
 | MCP Marketplace | Available discovery | Prior UI Skills/Inspo/Shadcn discovery recorded in Task 2 report. Install only for an unmet concrete capability. | Tool discovery |
-| here.now | Existing static site/manual Node publisher | Only `keen-mango-7h4k`; rollback baseline `01M6REW6B7WSZ9CKZV7RC7QTRJ`. Reviewed TASK-02/UI-01/UI-02 publication now authorized after 24-asset, base-version and owner readback gates. | DEP-01 |
+| here.now | Existing static site/manual Node publisher | Only `keen-mango-7h4k`; UI-18 source `992dd97` published at `01M6YN00W1E9M7YK1SKT58VRCM` after exact-commit CI, 24-asset, base-version and owner readback gates. Rollback follows DEPLOYMENT. | DEP-01/UI-18 |
 | Here.now Drive | Read-only API context/usage inspected, 2026-11-07 | Private cloud storage documented; one existing Drive, 0 bytes used, 10 GiB live ceiling. No Drive write or site upload integration. | DATA-02/INF-01 |
 | GitHub data bridge | Specification only | Free LFS: 10 GiB storage/download quota; Release assets under 2 GiB, 1,000/release, no stated total release-size/bandwidth limit. Private assets/Git manifests through authenticated bridge; no bridge/Release/upload created. | INF-01/DATA-02 |
 | MT5/NT8 | Research/export aggregates present | No implemented live execution import/attribution pipeline; platform-native exports required. | INT-01 |

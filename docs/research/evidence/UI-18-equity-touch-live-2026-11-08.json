@@ -1,0 +1,1292 @@
+{
+  "target": "https://keen-mango-7h4k.here.now/",
+  "passed": 6,
+  "gate": "Installed Chrome with native DevTools Protocol mouse/touch input",
+  "physicalAndroid": "not claimed",
+  "results": [
+    {
+      "mode": "mobile-desktop",
+      "theme": "dark",
+      "dates": [
+        "2020-10-27",
+        "2021-11-28",
+        "2023-03-16",
+        "2024-08-22",
+        "2025-12-09"
+      ],
+      "dataFingerprint": "752378c97066453356ee1b642091b048ec004df797bed7250a97037ee7edbe4b",
+      "verticalInside": 85,
+      "verticalMargin": 85,
+      "verticalOutside": 85,
+      "events": [
+        {
+          "type": "pointerdown",
+          "id": 2,
+          "x": 284.1600036621094,
+          "y": 436.375,
+          "trusted": true
+        },
+        {
+          "type": "pointermove",
+          "id": 2,
+          "x": 395.0400085449219,
+          "y": 436.375,
+          "trusted": true
+        },
+        {
+          "type": "pointermove",
+          "id": 2,
+          "x": 526.7100219726562,
+          "y": 436.375,
+          "trusted": true
+        },
+        {
+          "type": "pointermove",
+          "id": 2,
+          "x": 672.239990234375,
+          "y": 436.375,
+          "trusted": true
+        },
+        {
+          "type": "pointermove",
+          "id": 2,
+          "x": 803.9099731445312,
+          "y": 436.375,
+          "trusted": true
+        },
+        {
+          "type": "pointerup",
+          "id": 2,
+          "x": 803.9099731445312,
+          "y": 436.375,
+          "trusted": true
+        },
+        {
+          "type": "lostpointercapture",
+          "id": 2,
+          "x": 803.9099731445312,
+          "y": 436.375,
+          "trusted": true
+        },
+        {
+          "type": "pointerdown",
+          "id": 3,
+          "x": 443.54998779296875,
+          "y": 436.375,
+          "trusted": true
+        },
+        {
+          "type": "pointerup",
+          "id": 3,
+          "x": 443.54998779296875,
+          "y": 436.375,
+          "trusted": true
+        },
+        {
+          "type": "lostpointercapture",
+          "id": 3,
+          "x": 443.54998779296875,
+          "y": 436.375,
+          "trusted": true
+        },
+        {
+          "type": "pointerdown",
+          "id": 4,
+          "x": 408.8999938964844,
+          "y": 436.375,
+          "trusted": true
+        },
+        {
+          "type": "pointermove",
+          "id": 4,
+          "x": 582.1500244140625,
+          "y": 436.375,
+          "trusted": true
+        },
+        {
+          "type": "pointercancel",
+          "id": 4,
+          "x": 582.1500244140625,
+          "y": 436.375,
+          "trusted": true
+        },
+        {
+          "type": "lostpointercapture",
+          "id": 4,
+          "x": 582.1500244140625,
+          "y": 436.375,
+          "trusted": true
+        },
+        {
+          "type": "pointerdown",
+          "id": 5,
+          "x": 720.75,
+          "y": 436.375,
+          "trusted": true
+        },
+        {
+          "type": "pointerup",
+          "id": 5,
+          "x": 720.75,
+          "y": 436.375,
+          "trusted": true
+        },
+        {
+          "type": "lostpointercapture",
+          "id": 5,
+          "x": 720.75,
+          "y": 436.375,
+          "trusted": true
+        },
+        {
+          "type": "pointerdown",
+          "id": 6,
+          "x": 547.5,
+          "y": 604.375,
+          "trusted": true
+        },
+        {
+          "type": "pointermove",
+          "id": 6,
+          "x": 547.5,
+          "y": 584.375,
+          "trusted": true
+        },
+        {
+          "type": "pointercancel",
+          "id": 6,
+          "x": 0,
+          "y": 0,
+          "trusted": true
+        },
+        {
+          "type": "lostpointercapture",
+          "id": 6,
+          "x": 0,
+          "y": 0,
+          "trusted": true
+        },
+        {
+          "type": "pointerdown",
+          "id": 7,
+          "x": 129,
+          "y": 604.375,
+          "trusted": true
+        },
+        {
+          "type": "pointermove",
+          "id": 7,
+          "x": 129,
+          "y": 584.375,
+          "trusted": true
+        },
+        {
+          "type": "pointercancel",
+          "id": 7,
+          "x": 0,
+          "y": 0,
+          "trusted": true
+        },
+        {
+          "type": "lostpointercapture",
+          "id": 7,
+          "x": 0,
+          "y": 0,
+          "trusted": true
+        },
+        {
+          "type": "pointerdown",
+          "id": 9,
+          "x": 616.7999877929688,
+          "y": 436.375,
+          "trusted": true
+        },
+        {
+          "type": "pointerup",
+          "id": 9,
+          "x": 616.7999877929688,
+          "y": 436.375,
+          "trusted": true
+        },
+        {
+          "type": "lostpointercapture",
+          "id": 9,
+          "x": 616.7999877929688,
+          "y": 436.375,
+          "trusted": true
+        }
+      ],
+      "passed": true
+    },
+    {
+      "mode": "mobile-desktop",
+      "theme": "light",
+      "dates": [
+        "2020-10-27",
+        "2021-11-28",
+        "2023-03-16",
+        "2024-08-22",
+        "2025-12-09"
+      ],
+      "dataFingerprint": "752378c97066453356ee1b642091b048ec004df797bed7250a97037ee7edbe4b",
+      "verticalInside": 85,
+      "verticalMargin": 85,
+      "verticalOutside": 85,
+      "events": [
+        {
+          "type": "pointerdown",
+          "id": 2,
+          "x": 284.1600036621094,
+          "y": 436.375,
+          "trusted": true
+        },
+        {
+          "type": "pointermove",
+          "id": 2,
+          "x": 395.0400085449219,
+          "y": 436.375,
+          "trusted": true
+        },
+        {
+          "type": "pointermove",
+          "id": 2,
+          "x": 526.7100219726562,
+          "y": 436.375,
+          "trusted": true
+        },
+        {
+          "type": "pointermove",
+          "id": 2,
+          "x": 672.239990234375,
+          "y": 436.375,
+          "trusted": true
+        },
+        {
+          "type": "pointermove",
+          "id": 2,
+          "x": 803.9099731445312,
+          "y": 436.375,
+          "trusted": true
+        },
+        {
+          "type": "pointerup",
+          "id": 2,
+          "x": 803.9099731445312,
+          "y": 436.375,
+          "trusted": true
+        },
+        {
+          "type": "lostpointercapture",
+          "id": 2,
+          "x": 803.9099731445312,
+          "y": 436.375,
+          "trusted": true
+        },
+        {
+          "type": "pointerdown",
+          "id": 3,
+          "x": 443.54998779296875,
+          "y": 436.375,
+          "trusted": true
+        },
+        {
+          "type": "pointerup",
+          "id": 3,
+          "x": 443.54998779296875,
+          "y": 436.375,
+          "trusted": true
+        },
+        {
+          "type": "lostpointercapture",
+          "id": 3,
+          "x": 443.54998779296875,
+          "y": 436.375,
+          "trusted": true
+        },
+        {
+          "type": "pointerdown",
+          "id": 4,
+          "x": 408.8999938964844,
+          "y": 436.375,
+          "trusted": true
+        },
+        {
+          "type": "pointermove",
+          "id": 4,
+          "x": 582.1500244140625,
+          "y": 436.375,
+          "trusted": true
+        },
+        {
+          "type": "pointercancel",
+          "id": 4,
+          "x": 582.1500244140625,
+          "y": 436.375,
+          "trusted": true
+        },
+        {
+          "type": "lostpointercapture",
+          "id": 4,
+          "x": 582.1500244140625,
+          "y": 436.375,
+          "trusted": true
+        },
+        {
+          "type": "pointerdown",
+          "id": 5,
+          "x": 720.75,
+          "y": 436.375,
+          "trusted": true
+        },
+        {
+          "type": "pointerup",
+          "id": 5,
+          "x": 720.75,
+          "y": 436.375,
+          "trusted": true
+        },
+        {
+          "type": "lostpointercapture",
+          "id": 5,
+          "x": 720.75,
+          "y": 436.375,
+          "trusted": true
+        },
+        {
+          "type": "pointerdown",
+          "id": 6,
+          "x": 547.5,
+          "y": 604.375,
+          "trusted": true
+        },
+        {
+          "type": "pointermove",
+          "id": 6,
+          "x": 547.5,
+          "y": 584.375,
+          "trusted": true
+        },
+        {
+          "type": "pointercancel",
+          "id": 6,
+          "x": 0,
+          "y": 0,
+          "trusted": true
+        },
+        {
+          "type": "lostpointercapture",
+          "id": 6,
+          "x": 0,
+          "y": 0,
+          "trusted": true
+        },
+        {
+          "type": "pointerdown",
+          "id": 7,
+          "x": 129,
+          "y": 604.375,
+          "trusted": true
+        },
+        {
+          "type": "pointermove",
+          "id": 7,
+          "x": 129,
+          "y": 584.375,
+          "trusted": true
+        },
+        {
+          "type": "pointercancel",
+          "id": 7,
+          "x": 0,
+          "y": 0,
+          "trusted": true
+        },
+        {
+          "type": "lostpointercapture",
+          "id": 7,
+          "x": 0,
+          "y": 0,
+          "trusted": true
+        },
+        {
+          "type": "pointerdown",
+          "id": 9,
+          "x": 616.7999877929688,
+          "y": 436.375,
+          "trusted": true
+        },
+        {
+          "type": "pointerup",
+          "id": 9,
+          "x": 616.7999877929688,
+          "y": 436.375,
+          "trusted": true
+        },
+        {
+          "type": "lostpointercapture",
+          "id": 9,
+          "x": 616.7999877929688,
+          "y": 436.375,
+          "trusted": true
+        }
+      ],
+      "passed": true
+    },
+    {
+      "mode": "mobile",
+      "theme": "dark",
+      "dates": [
+        "2020-08-27",
+        "2021-07-09",
+        "2022-07-22",
+        "2023-09-13",
+        "2024-09-26"
+      ],
+      "dataFingerprint": "1c1268c6b74bc6f906320d2f9361a932071237d76ee2d2053e535fe781bead13",
+      "verticalInside": 85,
+      "verticalMargin": 85,
+      "verticalOutside": 85,
+      "events": [
+        {
+          "type": "pointerdown",
+          "id": 2,
+          "x": 210.24000549316406,
+          "y": 612.734375,
+          "trusted": true
+        },
+        {
+          "type": "pointermove",
+          "id": 2,
+          "x": 238.55999755859375,
+          "y": 612.734375,
+          "trusted": true
+        },
+        {
+          "type": "pointermove",
+          "id": 2,
+          "x": 272.19000244140625,
+          "y": 612.734375,
+          "trusted": true
+        },
+        {
+          "type": "pointermove",
+          "id": 2,
+          "x": 309.3599853515625,
+          "y": 612.734375,
+          "trusted": true
+        },
+        {
+          "type": "pointermove",
+          "id": 2,
+          "x": 342.989990234375,
+          "y": 612.734375,
+          "trusted": true
+        },
+        {
+          "type": "pointerup",
+          "id": 2,
+          "x": 342.989990234375,
+          "y": 612.734375,
+          "trusted": true
+        },
+        {
+          "type": "lostpointercapture",
+          "id": 2,
+          "x": 342.989990234375,
+          "y": 612.734375,
+          "trusted": true
+        },
+        {
+          "type": "pointerdown",
+          "id": 3,
+          "x": 250.9499969482422,
+          "y": 612.734375,
+          "trusted": true
+        },
+        {
+          "type": "pointerup",
+          "id": 3,
+          "x": 250.9499969482422,
+          "y": 612.734375,
+          "trusted": true
+        },
+        {
+          "type": "lostpointercapture",
+          "id": 3,
+          "x": 250.9499969482422,
+          "y": 612.734375,
+          "trusted": true
+        },
+        {
+          "type": "pointerdown",
+          "id": 4,
+          "x": 242.10000610351562,
+          "y": 612.734375,
+          "trusted": true
+        },
+        {
+          "type": "pointermove",
+          "id": 4,
+          "x": 286.3500061035156,
+          "y": 612.734375,
+          "trusted": true
+        },
+        {
+          "type": "pointercancel",
+          "id": 4,
+          "x": 286.3500061035156,
+          "y": 612.734375,
+          "trusted": true
+        },
+        {
+          "type": "lostpointercapture",
+          "id": 4,
+          "x": 286.3500061035156,
+          "y": 612.734375,
+          "trusted": true
+        },
+        {
+          "type": "pointerdown",
+          "id": 5,
+          "x": 321.75,
+          "y": 612.734375,
+          "trusted": true
+        },
+        {
+          "type": "pointerup",
+          "id": 5,
+          "x": 321.75,
+          "y": 612.734375,
+          "trusted": true
+        },
+        {
+          "type": "lostpointercapture",
+          "id": 5,
+          "x": 321.75,
+          "y": 612.734375,
+          "trusted": true
+        },
+        {
+          "type": "pointerdown",
+          "id": 6,
+          "x": 277.5,
+          "y": 780.734375,
+          "trusted": true
+        },
+        {
+          "type": "pointermove",
+          "id": 6,
+          "x": 277.5,
+          "y": 760.734375,
+          "trusted": true
+        },
+        {
+          "type": "pointercancel",
+          "id": 6,
+          "x": 0,
+          "y": 0,
+          "trusted": true
+        },
+        {
+          "type": "lostpointercapture",
+          "id": 6,
+          "x": 0,
+          "y": 0,
+          "trusted": true
+        },
+        {
+          "type": "pointerdown",
+          "id": 7,
+          "x": 117,
+          "y": 780.734375,
+          "trusted": true
+        },
+        {
+          "type": "pointermove",
+          "id": 7,
+          "x": 117,
+          "y": 760.734375,
+          "trusted": true
+        },
+        {
+          "type": "pointercancel",
+          "id": 7,
+          "x": 0,
+          "y": 0,
+          "trusted": true
+        },
+        {
+          "type": "lostpointercapture",
+          "id": 7,
+          "x": 0,
+          "y": 0,
+          "trusted": true
+        },
+        {
+          "type": "pointerdown",
+          "id": 9,
+          "x": 295.20001220703125,
+          "y": 612.734375,
+          "trusted": true
+        },
+        {
+          "type": "pointerup",
+          "id": 9,
+          "x": 295.20001220703125,
+          "y": 612.734375,
+          "trusted": true
+        },
+        {
+          "type": "lostpointercapture",
+          "id": 9,
+          "x": 295.20001220703125,
+          "y": 612.734375,
+          "trusted": true
+        }
+      ],
+      "passed": true
+    },
+    {
+      "mode": "mobile",
+      "theme": "light",
+      "dates": [
+        "2020-08-27",
+        "2021-07-09",
+        "2022-07-22",
+        "2023-09-13",
+        "2024-09-26"
+      ],
+      "dataFingerprint": "1c1268c6b74bc6f906320d2f9361a932071237d76ee2d2053e535fe781bead13",
+      "verticalInside": 85,
+      "verticalMargin": 85,
+      "verticalOutside": 85,
+      "events": [
+        {
+          "type": "pointerdown",
+          "id": 2,
+          "x": 210.24000549316406,
+          "y": 612.734375,
+          "trusted": true
+        },
+        {
+          "type": "pointermove",
+          "id": 2,
+          "x": 238.55999755859375,
+          "y": 612.734375,
+          "trusted": true
+        },
+        {
+          "type": "pointermove",
+          "id": 2,
+          "x": 272.19000244140625,
+          "y": 612.734375,
+          "trusted": true
+        },
+        {
+          "type": "pointermove",
+          "id": 2,
+          "x": 309.3599853515625,
+          "y": 612.734375,
+          "trusted": true
+        },
+        {
+          "type": "pointermove",
+          "id": 2,
+          "x": 342.989990234375,
+          "y": 612.734375,
+          "trusted": true
+        },
+        {
+          "type": "pointerup",
+          "id": 2,
+          "x": 342.989990234375,
+          "y": 612.734375,
+          "trusted": true
+        },
+        {
+          "type": "lostpointercapture",
+          "id": 2,
+          "x": 342.989990234375,
+          "y": 612.734375,
+          "trusted": true
+        },
+        {
+          "type": "pointerdown",
+          "id": 3,
+          "x": 250.9499969482422,
+          "y": 612.734375,
+          "trusted": true
+        },
+        {
+          "type": "pointerup",
+          "id": 3,
+          "x": 250.9499969482422,
+          "y": 612.734375,
+          "trusted": true
+        },
+        {
+          "type": "lostpointercapture",
+          "id": 3,
+          "x": 250.9499969482422,
+          "y": 612.734375,
+          "trusted": true
+        },
+        {
+          "type": "pointerdown",
+          "id": 4,
+          "x": 242.10000610351562,
+          "y": 612.734375,
+          "trusted": true
+        },
+        {
+          "type": "pointermove",
+          "id": 4,
+          "x": 286.3500061035156,
+          "y": 612.734375,
+          "trusted": true
+        },
+        {
+          "type": "pointercancel",
+          "id": 4,
+          "x": 286.3500061035156,
+          "y": 612.734375,
+          "trusted": true
+        },
+        {
+          "type": "lostpointercapture",
+          "id": 4,
+          "x": 286.3500061035156,
+          "y": 612.734375,
+          "trusted": true
+        },
+        {
+          "type": "pointerdown",
+          "id": 5,
+          "x": 321.75,
+          "y": 612.734375,
+          "trusted": true
+        },
+        {
+          "type": "pointerup",
+          "id": 5,
+          "x": 321.75,
+          "y": 612.734375,
+          "trusted": true
+        },
+        {
+          "type": "lostpointercapture",
+          "id": 5,
+          "x": 321.75,
+          "y": 612.734375,
+          "trusted": true
+        },
+        {
+          "type": "pointerdown",
+          "id": 6,
+          "x": 277.5,
+          "y": 780.734375,
+          "trusted": true
+        },
+        {
+          "type": "pointermove",
+          "id": 6,
+          "x": 277.5,
+          "y": 760.734375,
+          "trusted": true
+        },
+        {
+          "type": "pointercancel",
+          "id": 6,
+          "x": 0,
+          "y": 0,
+          "trusted": true
+        },
+        {
+          "type": "lostpointercapture",
+          "id": 6,
+          "x": 0,
+          "y": 0,
+          "trusted": true
+        },
+        {
+          "type": "pointerdown",
+          "id": 7,
+          "x": 117,
+          "y": 780.734375,
+          "trusted": true
+        },
+        {
+          "type": "pointermove",
+          "id": 7,
+          "x": 117,
+          "y": 760.734375,
+          "trusted": true
+        },
+        {
+          "type": "pointercancel",
+          "id": 7,
+          "x": 0,
+          "y": 0,
+          "trusted": true
+        },
+        {
+          "type": "lostpointercapture",
+          "id": 7,
+          "x": 0,
+          "y": 0,
+          "trusted": true
+        },
+        {
+          "type": "pointerdown",
+          "id": 9,
+          "x": 295.20001220703125,
+          "y": 612.734375,
+          "trusted": true
+        },
+        {
+          "type": "pointerup",
+          "id": 9,
+          "x": 295.20001220703125,
+          "y": 612.734375,
+          "trusted": true
+        },
+        {
+          "type": "lostpointercapture",
+          "id": 9,
+          "x": 295.20001220703125,
+          "y": 612.734375,
+          "trusted": true
+        }
+      ],
+      "passed": true
+    },
+    {
+      "mode": "desktop",
+      "theme": "dark",
+      "dates": [
+        "2020-10-27",
+        "2021-11-28",
+        "2023-03-16",
+        "2024-08-22",
+        "2025-12-09"
+      ],
+      "dataFingerprint": "00f134055072bd895ee96338e195551ea5f3bc9bb7cc04c42e2f4daf467a0c51",
+      "verticalInside": 85,
+      "verticalMargin": 85,
+      "verticalOutside": 85,
+      "events": [
+        {
+          "type": "pointerdown",
+          "id": 2,
+          "x": 324.7200012207031,
+          "y": 329.328125,
+          "trusted": true
+        },
+        {
+          "type": "pointermove",
+          "id": 2,
+          "x": 481.67999267578125,
+          "y": 329.328125,
+          "trusted": true
+        },
+        {
+          "type": "pointermove",
+          "id": 2,
+          "x": 668.0700073242188,
+          "y": 329.328125,
+          "trusted": true
+        },
+        {
+          "type": "pointermove",
+          "id": 2,
+          "x": 874.0800170898438,
+          "y": 329.328125,
+          "trusted": true
+        },
+        {
+          "type": "pointermove",
+          "id": 2,
+          "x": 1060.469970703125,
+          "y": 329.328125,
+          "trusted": true
+        },
+        {
+          "type": "pointerup",
+          "id": 2,
+          "x": 1060.469970703125,
+          "y": 329.328125,
+          "trusted": true
+        },
+        {
+          "type": "lostpointercapture",
+          "id": 2,
+          "x": 1060.469970703125,
+          "y": 329.328125,
+          "trusted": true
+        },
+        {
+          "type": "pointerdown",
+          "id": 3,
+          "x": 550.3499755859375,
+          "y": 329.328125,
+          "trusted": true
+        },
+        {
+          "type": "pointerup",
+          "id": 3,
+          "x": 550.3499755859375,
+          "y": 329.328125,
+          "trusted": true
+        },
+        {
+          "type": "lostpointercapture",
+          "id": 3,
+          "x": 550.3499755859375,
+          "y": 329.328125,
+          "trusted": true
+        },
+        {
+          "type": "pointerdown",
+          "id": 4,
+          "x": 501.29998779296875,
+          "y": 329.328125,
+          "trusted": true
+        },
+        {
+          "type": "pointermove",
+          "id": 4,
+          "x": 746.5499877929688,
+          "y": 329.328125,
+          "trusted": true
+        },
+        {
+          "type": "pointercancel",
+          "id": 4,
+          "x": 746.5499877929688,
+          "y": 329.328125,
+          "trusted": true
+        },
+        {
+          "type": "lostpointercapture",
+          "id": 4,
+          "x": 746.5499877929688,
+          "y": 329.328125,
+          "trusted": true
+        },
+        {
+          "type": "pointerdown",
+          "id": 5,
+          "x": 942.75,
+          "y": 329.328125,
+          "trusted": true
+        },
+        {
+          "type": "pointerup",
+          "id": 5,
+          "x": 942.75,
+          "y": 329.328125,
+          "trusted": true
+        },
+        {
+          "type": "lostpointercapture",
+          "id": 5,
+          "x": 942.75,
+          "y": 329.328125,
+          "trusted": true
+        },
+        {
+          "type": "pointerdown",
+          "id": 6,
+          "x": 697.5,
+          "y": 497.328125,
+          "trusted": true
+        },
+        {
+          "type": "pointermove",
+          "id": 6,
+          "x": 697.5,
+          "y": 477.328125,
+          "trusted": true
+        },
+        {
+          "type": "pointercancel",
+          "id": 6,
+          "x": 0,
+          "y": 0,
+          "trusted": true
+        },
+        {
+          "type": "lostpointercapture",
+          "id": 6,
+          "x": 0,
+          "y": 0,
+          "trusted": true
+        },
+        {
+          "type": "pointerdown",
+          "id": 7,
+          "x": 135,
+          "y": 497.328125,
+          "trusted": true
+        },
+        {
+          "type": "pointermove",
+          "id": 7,
+          "x": 135,
+          "y": 477.328125,
+          "trusted": true
+        },
+        {
+          "type": "pointercancel",
+          "id": 7,
+          "x": 0,
+          "y": 0,
+          "trusted": true
+        },
+        {
+          "type": "lostpointercapture",
+          "id": 7,
+          "x": 0,
+          "y": 0,
+          "trusted": true
+        },
+        {
+          "type": "pointerdown",
+          "id": 9,
+          "x": 795.5999755859375,
+          "y": 329.328125,
+          "trusted": true
+        },
+        {
+          "type": "pointerup",
+          "id": 9,
+          "x": 795.5999755859375,
+          "y": 329.328125,
+          "trusted": true
+        },
+        {
+          "type": "lostpointercapture",
+          "id": 9,
+          "x": 795.5999755859375,
+          "y": 329.328125,
+          "trusted": true
+        }
+      ],
+      "passed": true
+    },
+    {
+      "mode": "desktop",
+      "theme": "light",
+      "dates": [
+        "2020-10-27",
+        "2021-11-28",
+        "2023-03-16",
+        "2024-08-22",
+        "2025-12-09"
+      ],
+      "dataFingerprint": "00f134055072bd895ee96338e195551ea5f3bc9bb7cc04c42e2f4daf467a0c51",
+      "verticalInside": 85,
+      "verticalMargin": 85,
+      "verticalOutside": 85,
+      "events": [
+        {
+          "type": "pointerdown",
+          "id": 2,
+          "x": 324.7200012207031,
+          "y": 329.328125,
+          "trusted": true
+        },
+        {
+          "type": "pointermove",
+          "id": 2,
+          "x": 481.67999267578125,
+          "y": 329.328125,
+          "trusted": true
+        },
+        {
+          "type": "pointermove",
+          "id": 2,
+          "x": 668.0700073242188,
+          "y": 329.328125,
+          "trusted": true
+        },
+        {
+          "type": "pointermove",
+          "id": 2,
+          "x": 874.0800170898438,
+          "y": 329.328125,
+          "trusted": true
+        },
+        {
+          "type": "pointermove",
+          "id": 2,
+          "x": 1060.469970703125,
+          "y": 329.328125,
+          "trusted": true
+        },
+        {
+          "type": "pointerup",
+          "id": 2,
+          "x": 1060.469970703125,
+          "y": 329.328125,
+          "trusted": true
+        },
+        {
+          "type": "lostpointercapture",
+          "id": 2,
+          "x": 1060.469970703125,
+          "y": 329.328125,
+          "trusted": true
+        },
+        {
+          "type": "pointerdown",
+          "id": 3,
+          "x": 550.3499755859375,
+          "y": 329.328125,
+          "trusted": true
+        },
+        {
+          "type": "pointerup",
+          "id": 3,
+          "x": 550.3499755859375,
+          "y": 329.328125,
+          "trusted": true
+        },
+        {
+          "type": "lostpointercapture",
+          "id": 3,
+          "x": 550.3499755859375,
+          "y": 329.328125,
+          "trusted": true
+        },
+        {
+          "type": "pointerdown",
+          "id": 4,
+          "x": 501.29998779296875,
+          "y": 329.328125,
+          "trusted": true
+        },
+        {
+          "type": "pointermove",
+          "id": 4,
+          "x": 746.5499877929688,
+          "y": 329.328125,
+          "trusted": true
+        },
+        {
+          "type": "pointercancel",
+          "id": 4,
+          "x": 746.5499877929688,
+          "y": 329.328125,
+          "trusted": true
+        },
+        {
+          "type": "lostpointercapture",
+          "id": 4,
+          "x": 746.5499877929688,
+          "y": 329.328125,
+          "trusted": true
+        },
+        {
+          "type": "pointerdown",
+          "id": 5,
+          "x": 942.75,
+          "y": 329.328125,
+          "trusted": true
+        },
+        {
+          "type": "pointerup",
+          "id": 5,
+          "x": 942.75,
+          "y": 329.328125,
+          "trusted": true
+        },
+        {
+          "type": "lostpointercapture",
+          "id": 5,
+          "x": 942.75,
+          "y": 329.328125,
+          "trusted": true
+        },
+        {
+          "type": "pointerdown",
+          "id": 6,
+          "x": 697.5,
+          "y": 497.328125,
+          "trusted": true
+        },
+        {
+          "type": "pointermove",
+          "id": 6,
+          "x": 697.5,
+          "y": 477.328125,
+          "trusted": true
+        },
+        {
+          "type": "pointercancel",
+          "id": 6,
+          "x": 0,
+          "y": 0,
+          "trusted": true
+        },
+        {
+          "type": "lostpointercapture",
+          "id": 6,
+          "x": 0,
+          "y": 0,
+          "trusted": true
+        },
+        {
+          "type": "pointerdown",
+          "id": 7,
+          "x": 135,
+          "y": 497.328125,
+          "trusted": true
+        },
+        {
+          "type": "pointermove",
+          "id": 7,
+          "x": 135,
+          "y": 477.328125,
+          "trusted": true
+        },
+        {
+          "type": "pointercancel",
+          "id": 7,
+          "x": 0,
+          "y": 0,
+          "trusted": true
+        },
+        {
+          "type": "lostpointercapture",
+          "id": 7,
+          "x": 0,
+          "y": 0,
+          "trusted": true
+        },
+        {
+          "type": "pointerdown",
+          "id": 9,
+          "x": 795.5999755859375,
+          "y": 329.328125,
+          "trusted": true
+        },
+        {
+          "type": "pointerup",
+          "id": 9,
+          "x": 795.5999755859375,
+          "y": 329.328125,
+          "trusted": true
+        },
+        {
+          "type": "lostpointercapture",
+          "id": 9,
+          "x": 795.5999755859375,
+          "y": 329.328125,
+          "trusted": true
+        }
+      ],
+      "passed": true
+    }
+  ]
+}

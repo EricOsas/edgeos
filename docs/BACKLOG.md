@@ -24,7 +24,7 @@ Status labels: backlog, ready, in-progress, blocked, awaiting-user-verification.
 | [UI-14](https://github.com/EricOsas/edgeos/issues/15) | P1 | Backlog | Selected adaptive sidebar; touch, keyboard and dismissal proof; revised prototype pending |
 | [UI-15](https://github.com/EricOsas/edgeos/issues/16) | P2 | Backlog | Pull-to-refresh; native behavior investigation, UI-14 |
 | [UI-16](https://github.com/EricOsas/edgeos/issues/17) | P2 | Backlog | Accessible sorting, metrics and data integrity |
-| [UI-18](https://github.com/EricOsas/edgeos/issues/18) | P1 | In Progress | Bounded Overview touch scrub passes local native Chrome checks; authorized release preparation underway; general audit remains queued; TASK-02 stays closed |
+| [UI-18](https://github.com/EricOsas/edgeos/issues/18) | P1 | Awaiting User Verification | Bounded Overview touch scrub published at `01M6YN00W1E9M7YK1SKT58VRCM`; six local and six live Chrome/CDP cases pass; physical Android confirmation pending; general audit remains queued; TASK-02 stays closed |
 | [UI-19](https://github.com/EricOsas/edgeos/issues/19) | P1 | Backlog | Mobile safe areas/browser viewport; UI-14 |
 | [UI-20](https://github.com/EricOsas/edgeos/issues/20) | P2 | Backlog | Mobile Desktop-site scrollbar usability; UI-14/UI-19, physical Android |
 | [UI-21](https://github.com/EricOsas/edgeos/issues/21) | P1 | Backlog | Independent overlays, daily Overview/change, same-query trades; strict forward comparison separate; DATA-01 |
@@ -46,6 +46,6 @@ Status labels: backlog, ready, in-progress, blocked, awaiting-user-verification.
 
 UI-06 is merged into UI-05; no duplicate issue exists. UI-17 was not specified; no invented task exists. UI-21 is the next available stable UI ID and owns dynamic scope/trade drilldown. TASK-02 retains its original identity and failed-attempt history.
 
-The master roadmap phases are represented by stable future IDs. Research/blueprints do not authorize backend, trading-engine, paid or live-order changes. Current index has 37 canonical issues; DATA-02 was created/read back for the distinct market-data requirement. No issue closes in this batch.
+The master roadmap phases are represented by stable future IDs. Research/blueprints do not authorize backend, trading-engine, paid or live-order changes. Current index has 37 canonical issues; DATA-02 was created/read back for the distinct market-data requirement. TASK-02 closed on explicit physical acceptance; UI-18 remains open for user verification.
 
-Current batch ends at review after the 2026-11-08 sidebar follow-up, evidence and record updates. Revised prototype, other themes, bridge and uploads remain separate queued slices.
+Current batch ends at review after the 2026-11-08 UI-18 production release, evidence and record updates. [Release report](research/UI-18-EQUITY-TOUCH-2026-11-08.md). Wait for the user's physical-device verification before another implementation batch. Revised prototype, other themes, bridge and uploads remain separate queued slices.

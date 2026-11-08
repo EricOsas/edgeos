@@ -1,0 +1,32 @@
+{
+  "url": "https://keen-mango-7h4k.here.now/",
+  "title": "EdgeOS — Overview",
+  "checkedAt": "2026-11-08T22:49:03.304Z",
+  "assets": [
+    {
+      "path": "css/app.css",
+      "status": 200,
+      "bytes": 24349,
+      "hash": "246fe701a1788295c5e67ef8162ad564393b18995044a8b4d79f273de2f51ab1",
+      "matches": true
+    },
+    {
+      "path": "js/app.js",
+      "status": 200,
+      "bytes": 51010,
+      "hash": "906b41a916258d3d2eb33bd8c02dd34b04782a0ac16eb3e8272a24c23b3adc8c",
+      "matches": true
+    }
+  ],
+  "refs": [
+    "https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap",
+    "css/app.css?v=246fe701a178",
+    "js/app.js?v=906b41a91625"
+  ],
+  "plot": {
+    "width": 1273,
+    "height": 300,
+    "touchAction": "pan-y pinch-zoom"
+  },
+  "physicalAndroid": "not claimed"
+}

@@ -1,6 +1,6 @@
 # EdgeOS project index
 
-TASK-02 is closed/user verified: [physical confirmation](research/evidence/TASK-02-user-verification-2026-11-08.json) and [accepted release](research/evidence/TASK-02-sidebar-refinement-release-2026-11-08.json). Current batch: [UI-18 Overview touch-scrubbing report](research/UI-18-EQUITY-TOUCH-2026-11-08.md). Historical sidebar [report](research/TASK-02-INTERACTION-FOLLOWUP-2026-11-08.md), local/native evidence and failed attempts remain preserved.
+TASK-02 is closed/user verified: [physical confirmation](research/evidence/TASK-02-user-verification-2026-11-08.json) and [accepted release](research/evidence/TASK-02-sidebar-refinement-release-2026-11-08.json). Delivered batch: [UI-18 Overview touch-scrubbing report](research/UI-18-EQUITY-TOUCH-2026-11-08.md), [release proof](research/evidence/UI-18-equity-touch-release-2026-11-08.json) and [six production Chrome/CDP cases](research/evidence/UI-18-equity-touch-live-2026-11-08.json). Version `01M6YN00W1E9M7YK1SKT58VRCM` awaits physical user verification; no next batch starts yet. Historical sidebar [report](research/TASK-02-INTERACTION-FOLLOWUP-2026-11-08.md), local/native evidence and failed attempts remain preserved.
 
 ## Cloud record coverage
 
