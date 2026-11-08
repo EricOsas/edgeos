@@ -7,7 +7,7 @@ Status labels: backlog, ready, in-progress, blocked, awaiting-user-verification.
 | ID | Priority | Current status | Scope/dependency |
 |---|---|---|---|
 | [GOV-01](https://github.com/EricOsas/edgeos/issues/1) | P0 | Awaiting User Verification | Consolidate instructions, tracker, materials, architecture and safe checks |
-| [TASK-02](https://github.com/EricOsas/edgeos/issues/2) | P0 | Awaiting User Verification | Earlier criteria user accepted; new two-second hover, direct item/logo navigation and draggable edge follow-up implemented locally; publication approval and new live verification pending |
+| [TASK-02](https://github.com/EricOsas/edgeos/issues/2) | P0 | Awaiting User Verification | Earlier criteria user accepted; 500 ms hover, immediate empty-space touch, fitted logos during dragging and full-drag mouse re-entry hold pass local Chrome checks; authorized refinement release being prepared |
 | [UI-01](https://github.com/EricOsas/edgeos/issues/3) | P1 | Closed — User Verified | User confirmed new equity-high dots on released version; `c73796e` behavior retained |
 | [UI-02](https://github.com/EricOsas/edgeos/issues/4) | P1 | Closed — User Verified | User selected Theme sync and confirmed fixed on released version |
 | [UI-03](https://github.com/EricOsas/edgeos/issues/5) | P2 | Backlog | Professional icons; researched design-system direction |

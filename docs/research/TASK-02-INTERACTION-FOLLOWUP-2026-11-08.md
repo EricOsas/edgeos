@@ -1,5 +1,19 @@
 # TASK-02 sidebar interaction follow-up
 
+## Latest authorized refinement
+
+The later pasted user directive replaces the two-second delay below with **500 ms**. Empty-space touch pointerup opens immediately, including the Android Chrome Desktop-site layout; touch movement/cancellation and compatibility clicks cannot accidentally open it. Item taps still navigate directly and the EOS/EdgeOS link navigates to Overview. The logo link resets inherited item padding/margins. Natural wordmark width is measured and compared with live panel width, including padding, border and the pin control, so the wordmark appears during dragging once it fits.
+
+The additional direct user requirement holds a fully dragged-open sidebar until a fresh mouse entry followed by a leave. Continued movement outside after full release does not close it. Outside presses and Escape still dismiss; partial drag release keeps ordinary hover closing. Cancellation restores the prior drag/hold state.
+
+All 12 updated local Chrome interaction cases passed across desktop (1280 px), touch-capable Desktop-site layout (980 px) and narrow mobile (390 px), both themes and both reduced-motion settings. Checks include compact logo bounds, the exact 499/500 ms boundary, intermediate wordmark visibility, touch pointerup without click, scroll/cancel suppression, full-drag re-entry, dismissal, pinning and keyboard navigation. [Updated matrix](evidence/TASK-02-sidebar-refinement-interactions-2026-11-08.json) and [native DevTools frames](evidence/TASK-02-sidebar-refinement-native-2026-11-08.json) are distinct from the original evidence below. Native DevTools real-time hover/motion passed both themes. Pointer cancellation and touch-without-click cases include synthetic events; other touch/drag inputs use Chrome CDP. External fonts are blocked in the matrix, and physical Android acceptance remains the user's gate.
+
+The user approved and published the original follow-up `8263aa3` at version `01M6Y9871W5RXNK227XRPYKR7N` (24 verified assets, 21 unchanged). Their later directive explicitly authorizes this bounded refinement's production-first release after checks, CI and deployment gates. Earlier approval-pending statements below are historical and superseded. TASK-02 stays open awaiting user verification; UI-04/UI-05 remain queued.
+
+Tooling limitations: the desktop DevTools binding stalled at page-list retrieval; installed DevTools MCP through direct stdio succeeded. Earlier local/public navigation and raw-CDP attempts timed out and were not counted as passes. A fresh bounded Chrome probe then verified page initialization, and the updated matrix/native DevTools runs passed. Context-mode execution/search/doctor calls also stalled or timed out, so remaining analysis used bounded local output. No public-browser or physical-device result is implied by the local checks.
+
+## Original follow-up history
+
 The 2026-11-08 user request replaces immediate hover with a two-second dwell. Leaving or pressing before expiry cancels the timer. Item taps navigate directly; EOS/EdgeOS links to Overview. Empty rail space opens the sidebar. Its right edge follows mouse or touch dragging continuously, then opens/closes according to the release position. Cancellation restores the prior state. Keyboard arrows provide an accessible alternative to edge dragging.
 
 The existing rail now serves desktop, mobile browser Desktop-site layout and narrow mobile layout. The redundant mobile drawer was removed. Unpinned dragging remains an overlay; pinned dragging moves the canvas track continuously, and dragging closed clears the saved pin. Existing 350 ms transitions, logo container rules and reduced-motion behavior remain. Source data, charts' calculations and trading engines are unchanged.

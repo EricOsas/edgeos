@@ -73,8 +73,28 @@ const STATE = { strategies: [], platforms: {}, active: "overview", sort: { key: 
   let isHovered = false;
   let hoverTimer;
   let drag = null;
+  let emptyTap = null;
+  let dragAwaitingReentry = false;
   const railWidth = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--rail-width"));
   const expandedWidth = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--rail-expanded-width"));
+  const brand = $("#brand");
+  function measureLogoWidth() {
+    const sample = $(".brand-word", brand).cloneNode(true);
+    sample.setAttribute("aria-hidden", "true");
+    sample.style.cssText = "position:absolute;visibility:hidden;display:flex!important;width:max-content!important";
+    $(".brand-home", brand).appendChild(sample);
+    const width = sample.getBoundingClientRect().width;
+    sample.remove();
+    const brandStyle = getComputedStyle(brand);
+    const railStyle = getComputedStyle(RAIL);
+    return width + parseFloat(brandStyle.paddingLeft) + parseFloat(brandStyle.paddingRight)
+      + parseFloat(getComputedStyle(PIN_BTN).width) + (parseFloat(brandStyle.columnGap) || 0)
+      + parseFloat(railStyle.borderLeftWidth) + parseFloat(railStyle.borderRightWidth);
+  }
+  let logoWidth = measureLogoWidth();
+  function updateLogo(width) { RAIL.classList.toggle("rail-logo-expanded", width >= logoWidth); }
+  new ResizeObserver(() => updateLogo(RAIL.getBoundingClientRect().width)).observe(RAIL);
+  document.fonts.ready.then(() => { logoWidth = measureLogoWidth(); updateLogo(RAIL.getBoundingClientRect().width); });
   function cancelHover() { clearTimeout(hoverTimer); }
 
   function updateSidebar() {
@@ -86,6 +106,7 @@ const STATE = { strategies: [], platforms: {}, active: "overview", sort: { key: 
     RAIL.classList.toggle("rail-hover", isHovered && !isPinned);
     RAIL.classList.toggle("rail-expanded", isExpanded);
     RAIL.classList.toggle("rail-collapsed", !isHovered && !isPinned);
+    updateLogo(RAIL.getBoundingClientRect().width);
     PIN_BTN.setAttribute("aria-expanded", String(isPinned));
     RAIL_EDGE.setAttribute("aria-valuenow", String(isExpanded ? expandedWidth : railWidth));
     PIN_BTN.title = isPinned ? "Toggle sidebar" : "Toggle sidebar";
@@ -96,11 +117,12 @@ const STATE = { strategies: [], platforms: {}, active: "overview", sort: { key: 
   RAIL.addEventListener("pointerenter", (e) => {
     if (e.pointerType !== "mouse" || e.buttons || drag) return;
     cancelHover();
+    dragAwaitingReentry = false;
     if (STATE.expanded) { isHovered = true; return; }
-    hoverTimer = setTimeout(() => { isHovered = true; updateSidebar(); }, 2000);
+    hoverTimer = setTimeout(() => { isHovered = true; updateSidebar(); }, 500);
   });
   RAIL.addEventListener("pointerleave", (e) => {
-    if (e.pointerType !== "mouse" || drag) return;
+    if (e.pointerType !== "mouse" || drag || dragAwaitingReentry) return;
     cancelHover();
     isHovered = false;
     updateSidebar();
@@ -108,19 +130,35 @@ const STATE = { strategies: [], platforms: {}, active: "overview", sort: { key: 
   document.addEventListener("pointerdown", (e) => {
     cancelHover();
     if (e.pointerType === "touch") RAIL.classList.add("rail-touch");
-    if (!RAIL.contains(e.target)) { isHovered = false; updateSidebar(); }
+    if (!RAIL.contains(e.target)) { dragAwaitingReentry = false; isHovered = false; updateSidebar(); }
   }, { passive: true });
+  function isEmptyRailSpace(target) { return !target.closest("a, button, input, select, textarea, .rail-edge"); }
   RAIL.addEventListener("click", (e) => {
-    if (e.target.closest("a, button, input, select, textarea, .rail-edge")) return;
+    if (e.pointerType === "touch" || e.sourceCapabilities?.firesTouchEvents) return;
+    if (!isEmptyRailSpace(e.target)) return;
     isHovered = true;
     updateSidebar();
   });
+  RAIL.addEventListener("pointerdown", (e) => {
+    emptyTap = e.pointerType === "touch" && e.isPrimary && !drag && isEmptyRailSpace(e.target)
+      ? { pointerId: e.pointerId, x: e.clientX, y: e.clientY } : null;
+  }, { passive: true });
+  RAIL.addEventListener("pointermove", (e) => {
+    if (emptyTap && emptyTap.pointerId === e.pointerId
+      && (Math.abs(e.clientX - emptyTap.x) > 8 || Math.abs(e.clientY - emptyTap.y) > 8)) emptyTap = null;
+  }, { passive: true });
+  RAIL.addEventListener("pointerup", (e) => {
+    if (!emptyTap || emptyTap.pointerId !== e.pointerId) return;
+    emptyTap = null;
+    if (isEmptyRailSpace(e.target)) { isHovered = true; updateSidebar(); }
+  }, { passive: true });
+  RAIL.addEventListener("pointercancel", () => { emptyTap = null; }, { passive: true });
 
   RAIL_EDGE.addEventListener("pointerdown", (e) => {
     if (!e.isPrimary || e.button !== 0 || drag) return;
     cancelHover();
     drag = { pointerId: e.pointerId, x: e.clientX, width: RAIL.getBoundingClientRect().width,
-      expanded: STATE.expanded, pinned: STATE.pin };
+      expanded: STATE.expanded, pinned: STATE.pin, awaitingReentry: dragAwaitingReentry };
     RAIL_EDGE.setPointerCapture(e.pointerId);
     RAIL.classList.add("rail-dragging");
     shellEl.classList.add("rail-dragging");
@@ -131,13 +169,17 @@ const STATE = { strategies: [], platforms: {}, active: "overview", sort: { key: 
     if (!drag || drag.pointerId !== e.pointerId) return;
     const width = Math.max(railWidth, Math.min(expandedWidth, drag.width + e.clientX - drag.x));
     RAIL.style.setProperty("--rail-drag-width", width + "px");
+    updateLogo(width);
     RAIL_EDGE.setAttribute("aria-valuenow", String(Math.round(width)));
     if (drag.pinned) shellEl.style.setProperty("--rail-width", width + "px");
   });
   function finishDrag(e) {
     if (!drag || drag.pointerId !== e.pointerId) return;
     const previous = drag;
-    const expanded = e.type === "pointerup" ? RAIL.getBoundingClientRect().width >= (railWidth + expandedWidth) / 2 : previous.expanded;
+    const width = RAIL.getBoundingClientRect().width;
+    const expanded = e.type === "pointerup" ? width >= (railWidth + expandedWidth) / 2 : previous.expanded;
+    /* A full drag stays open until a fresh mouse entry followed by a leave. */
+    dragAwaitingReentry = e.type === "pointerup" ? expanded && width >= expandedWidth : previous.awaitingReentry;
     drag = null;
     isHovered = expanded;
     STATE.pin = previous.pinned && expanded;
@@ -154,6 +196,7 @@ const STATE = { strategies: [], platforms: {}, active: "overview", sort: { key: 
     if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(e.key)) return;
     e.preventDefault();
     cancelHover();
+    dragAwaitingReentry = false;
     isHovered = e.key === "ArrowRight" || e.key === "End";
     if (!isHovered && STATE.pin) {
       STATE.pin = false;
@@ -162,12 +205,13 @@ const STATE = { strategies: [], platforms: {}, active: "overview", sort: { key: 
     updateSidebar();
   });
   window.addEventListener("keydown", (e) => {
-    if (e.key === "Escape") { cancelHover(); isHovered = false; updateSidebar(); }
+    if (e.key === "Escape") { cancelHover(); dragAwaitingReentry = false; isHovered = false; updateSidebar(); }
   });
 
   /* pin toggle: shifts canvas right when pinned; unpin restores canvas while keeping overlay open if mouse is over */
   PIN_BTN.addEventListener("click", (e) => {
     e.stopPropagation();
+    dragAwaitingReentry = false;
     STATE.pin = !STATE.pin;
     localStorage.setItem("edgeos:sidebar:pinned", String(STATE.pin));
     updateSidebar();

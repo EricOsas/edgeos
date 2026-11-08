@@ -1,5 +1,7 @@
 # EdgeOS decisions
 
+Latest TASK-02 directive, 2026-11-08: 500 ms mouse dwell supersedes the original two-second request. Empty-space touch opens immediately; live measured width controls logo switching during drag. A full-width drag holds open until mouse re-entry then exit, with outside press/Escape dismissal retained. The user authorizes production-first release for this bounded refinement after checks, exact-commit CI and deployment gates. Earlier approval-pending records are historical. Keep TASK-02 open awaiting user verification and stop after this batch.
+
 Recorded 2026-11-06 from explicit directives and baseline audit. **Required** means user constraint; **proposed** means reviewable recommendation, not approval. Research decisions must reference observed evidence, not inferred product features.
 
 | ID | State | Decision and reason |

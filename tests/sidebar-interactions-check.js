@@ -1,4 +1,4 @@
-/* Playwright MCP: run this file against the local site at port 8765. */
+/* Playwright MCP: run this file against the local site at port 8770. */
 async (page) => {
   const assert = (ok, message) => { if (!ok) throw new Error(message); };
   const results = [];
@@ -21,7 +21,7 @@ async (page) => {
             localStorage.setItem('edgeos:theme', theme);
             localStorage.setItem('edgeos:sidebar:pinned', 'false');
           }, theme);
-          await tab.goto('http://127.0.0.1:8765/', { waitUntil: 'domcontentloaded' });
+          await tab.goto('http://127.0.0.1:8770/', { waitUntil: 'domcontentloaded', timeout: 30000 });
           await tab.mouse.move(400, 400);
           await tab.waitForTimeout(400);
           assert(!errors.length, `Initialization errors: ${errors.join('; ')}`);
@@ -33,17 +33,21 @@ async (page) => {
           const compact = async message => assert(
             !await rail.evaluate(el => el.classList.contains('rail-expanded')) && Math.abs(await width() - 55) < 1, message);
           await compact(`${mode}: compact rail must remain available`);
+          const badge = await rail.locator('.brand-sq').boundingBox();
+          const railBox = await rail.boundingBox();
+          assert(badge.x >= railBox.x && badge.x + badge.width <= railBox.x + railBox.width,
+            'Compact EOS must remain fully visible inside the rail');
           if (!touch) {
             await tab.mouse.move(25, 175);
-            await tab.clock.fastForward(1999);
-            await compact('Hover must wait two seconds before opening');
+            await tab.clock.fastForward(499);
+            await compact('Hover must wait 500 ms before opening');
             await tab.clock.fastForward(1);
             await settle();
             assert(Math.abs(await width() - 220) < 1, 'Meaningful hover must open');
             await tab.mouse.move(400, 400);
             await settle();
             await tab.mouse.move(25, 175);
-            await tab.clock.fastForward(1000);
+            await tab.clock.fastForward(250);
             await tab.mouse.move(400, 400);
             await tab.clock.fastForward(3000);
             await settle();
@@ -67,6 +71,26 @@ async (page) => {
           if (touch) await tab.touchscreen.tap(350, 420); else await tab.mouse.move(400, 400);
           await settle();
           await compact('Outside interaction must dismiss the overlay');
+          if (touch) {
+            const tapState = await tab.evaluate(() => {
+              const rail = document.querySelector('.rail');
+              const event = (type, y) => rail.dispatchEvent(new PointerEvent(type, {
+                pointerType:'touch', pointerId:99, isPrimary:true, bubbles:true, clientX:25, clientY:y
+              }));
+              event('pointerdown', 420); event('pointerup', 420);
+              const immediate = rail.classList.contains('rail-expanded');
+              window.dispatchEvent(new KeyboardEvent('keydown', {key:'Escape'}));
+              event('pointerdown', 420); event('pointermove', 440); event('pointerup', 440);
+              rail.dispatchEvent(new PointerEvent('click', {pointerType:'touch', bubbles:true}));
+              const scrolling = !rail.classList.contains('rail-expanded');
+              event('pointerdown', 420); event('pointercancel', 420); event('pointerup', 420);
+              const cancelled = !rail.classList.contains('rail-expanded');
+              return {immediate, scrolling, cancelled};
+            });
+            assert(tapState.immediate && tapState.scrolling && tapState.cancelled,
+              'Touch pointerup must open immediately without a click; movement and cancellation must not open');
+            await settle();
+          }
           const session = await context.newCDPSession(tab);
           const pointer = async (type, x) => {
             if (touch) await session.send('Input.dispatchTouchEvent', {
@@ -90,6 +114,10 @@ async (page) => {
           assert(frame.grid === 55 && frame.logos === 1, 'Drag overlay must preserve the canvas track and one logo');
           await pointer('move', 176);
           assert(Math.abs(await width() - 180) < 2, `Drag width must follow the pointer at its second position; got ${await width()}`);
+          const word = await rail.locator('.brand-word').boundingBox();
+          const duringDrag = await rail.boundingBox();
+          assert(word && word.x >= duringDrag.x && word.x + word.width <= duringDrag.x + duringDrag.width,
+            'Wordmark must be fully visible before drag release once it fits');
           await pointer('up', 176);
           await settle();
           assert(Math.abs(await width() - 220) < 1, 'Release past halfway must open');
@@ -108,6 +136,24 @@ async (page) => {
           await pointer('up', 101);
           await settle();
           await compact('Cancelled drag must restore the prior state');
+          await pointer('down', 51);
+          await pointer('move', 251);
+          await pointer('up', 251);
+          await settle();
+          await tab.mouse.move(350, 420);
+          await settle();
+          assert(Math.abs(await width() - 220) < 1, 'Full drag must hold open while the mouse remains outside');
+          await tab.mouse.move(120, 420);
+          await tab.mouse.move(350, 420);
+          await settle();
+          await compact('Mouse re-entry then exit must restore hover closing after a full drag');
+          await pointer('down', 51); await pointer('move', 251); await pointer('up', 251);
+          await tab.keyboard.press('Escape'); await settle();
+          await compact('Escape must dismiss a fully dragged overlay before re-entry');
+          await pointer('down', 51); await pointer('move', 251); await pointer('up', 251);
+          if (touch) await tab.touchscreen.tap(350, 420); else await tab.mouse.click(350, 420);
+          await settle();
+          await compact('Outside press must dismiss a fully dragged overlay before re-entry');
           await tab.locator('.brand-home').focus();
           await tab.keyboard.press('Enter');
           await compact('Keyboard logo navigation must not expand');
@@ -128,6 +174,7 @@ async (page) => {
           assert(await tab.evaluate(() => localStorage.getItem('edgeos:sidebar:pinned')) === 'false', 'Closed pin state must persist');
           assert(!errors.length, `Page errors: ${errors.join('; ')}`);
           results.push({ mode, theme, reduced, dragFrame: frame, passed: true });
+          console.log('Sidebar passed:', mode, theme, reduced ? 'reduced motion' : 'motion');
         } finally { await context.close(); }
       }
     }

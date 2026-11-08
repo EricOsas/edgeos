@@ -1,5 +1,7 @@
 # EdgeOS project index
 
+Current TASK-02 delivery: [interaction/refinement report](research/TASK-02-INTERACTION-FOLLOWUP-2026-11-08.md), [updated 12-case matrix](research/evidence/TASK-02-sidebar-refinement-interactions-2026-11-08.json), [native DevTools frames](research/evidence/TASK-02-sidebar-refinement-native-2026-11-08.json), and [first follow-up release proof](research/evidence/TASK-02-first-followup-release-2026-11-08.json). Latest refinement release is authorized; user verification remains pending.
+
 ## Cloud record coverage
 
 Private GitHub holds source/specs and all 24 runtime assets, including the previously ignored 19 chart PNGs. [Cloud coverage manifest](research/CLOUD-COVERAGE.json) maps 120 local records to [archived originals](archive/local-history/2026-11-07/README.md) with checksums: 119 verbatim, one credential-redacted copy. Original local paths below remain provenance references; their site reports, evidence, design model, directives and RoboQuant images have cloud copies.
