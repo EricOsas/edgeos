@@ -2,6 +2,8 @@
 
 2026-11-08 TASK-02 refinement: installed Chrome DevTools MCP through direct stdio connected to an actual returned page and passed both-theme 500 ms hover/motion checks. The desktop binding stalled at page-list retrieval. A fresh local Chrome input matrix passed all 12 layout/theme/motion cases. Earlier local/public navigation, raw-CDP and context-mode timeout attempts remain failures, not browser or device proof. Current release authorization is recorded in DEPLOYMENT; only the existing site may be updated.
 
+After release, public native DevTools hover/motion passed both themes and the full 12-case public interaction matrix passed. DevTools public fetches match 23 committed files byte-for-byte; served HTML adds here.now Open Graph/Twitter tags while preserving all original markup. Owner manifest verifies all 24 uploaded hashes, sizes and types. Physical Android acceptance remains pending.
+
 Baseline audit: 2026-11-06. Availability, connectivity and implemented product integration are separate states. No secret values belong here.
 
 | Capability | Actual state | Evidence/limit | Owner |

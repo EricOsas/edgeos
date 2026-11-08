@@ -1,6 +1,6 @@
 # EdgeOS project index
 
-Current TASK-02 delivery: [interaction/refinement report](research/TASK-02-INTERACTION-FOLLOWUP-2026-11-08.md), [updated 12-case matrix](research/evidence/TASK-02-sidebar-refinement-interactions-2026-11-08.json), [native DevTools frames](research/evidence/TASK-02-sidebar-refinement-native-2026-11-08.json), and [first follow-up release proof](research/evidence/TASK-02-first-followup-release-2026-11-08.json). Latest refinement release is authorized; user verification remains pending.
+Current TASK-02 delivery: [interaction/refinement report](research/TASK-02-INTERACTION-FOLLOWUP-2026-11-08.md), [updated 12-case matrix](research/evidence/TASK-02-sidebar-refinement-interactions-2026-11-08.json), [native DevTools frames](research/evidence/TASK-02-sidebar-refinement-native-2026-11-08.json), [first follow-up release proof](research/evidence/TASK-02-first-followup-release-2026-11-08.json), and [current refinement release](research/evidence/TASK-02-sidebar-refinement-release-2026-11-08.json). User verification remains pending.
 
 ## Cloud record coverage
 

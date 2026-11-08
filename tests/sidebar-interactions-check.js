@@ -100,7 +100,7 @@ async (page) => {
             else if (type === 'down') { await tab.mouse.move(x, 420); await tab.mouse.down(); }
             else if (type === 'up') await tab.mouse.up();
             else await tab.mouse.move(x, 420);
-            if (type === 'move') await tab.evaluate(() => new Promise(requestAnimationFrame));
+            if (type === 'move') await tab.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
           };
           await tab.evaluate(() => document.addEventListener('pointerdown', event => { window.__edgePointer = event.pointerId; }));
           await pointer('down', 51);

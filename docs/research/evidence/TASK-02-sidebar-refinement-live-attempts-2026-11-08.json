@@ -1,0 +1,29 @@
+{
+  "sourceCommit": "9f06d519af8adc4d2365c044a2ff683e928c1fdf",
+  "version": "01M6YFCEE7VJ5TQ6EX00DYE41W",
+  "attempts": [
+    {
+      "gate": "first live interaction matrix",
+      "completedCases": 10,
+      "outcome": "failed touch-width assertion in narrow mobile light motion",
+      "error": "Drag width must follow the pointer at its second position; got 180",
+      "resolution": "Wait two rendering frames after native movement before measuring; fresh full 12-case public run passed without changing app bytes."
+    },
+    {
+      "gate": "initial public byte verification",
+      "outcome": "rejected index.html hash mismatch",
+      "resolution": "Compared all assets and identified here.now's 715-byte social-preview metadata insertion; 23 exact public hashes match and all original HTML is preserved."
+    },
+    {
+      "gate": "HTML difference diagnostic",
+      "outcome": "Invalid regular expression: missing /",
+      "resolution": "Used String.raw for the browser function template; diagnostic then completed."
+    },
+    {
+      "gate": "initial committed package preparation",
+      "outcome": "Node execFileSync git show exceeded the default 1 MiB buffer before package creation",
+      "resolution": "Raised buffer to accommodate existing data bytes; exact 24-file committed package then verified."
+    }
+  ],
+  "physicalAndroidAcceptance": "not claimed"
+}

@@ -2,6 +2,10 @@
 
 ## 2026-11-08 — sidebar refinement after production testing
 
+Published source `9f06d519af8adc4d2365c044a2ff683e928c1fdf` after [CI success](https://github.com/EricOsas/edgeos/actions/runs/42522824335), at `01M6YFCEE7VJ5TQ6EX00DYE41W`. The exact 24-asset commit package and fresh prior owner manifest passed; publisher finalization and independent owner readback matched all 24 assets. Twenty-one assets remain unchanged. [Release proof](research/evidence/TASK-02-sidebar-refinement-release-2026-11-08.json). TASK-02 remains Awaiting User Verification.
+
+All 12 live Chrome interaction cases and both-theme live native DevTools motion passed. Public byte checks match 23 original files; served HTML preserves the original markup with here.now's social-preview metadata inserted. A native touch-delivery timing failure led to a two-frame test wait, followed by a successful full live rerun; app bytes were unchanged. Initial hash/probe failures and physical-device limits are preserved in the follow-up report.
+
 The later TASK-02 directive reduces dwell to 500 ms, opens empty-space touch on pointerup, corrects inherited logo-link spacing and reveals the measured wordmark during edge dragging. Full-width drag now holds the overlay open until mouse re-entry then exit; outside press and Escape still dismiss. Twelve updated local interaction cases and native DevTools motion in both themes pass. Physical Android verification remains separate; prior failed attempts are preserved in the [follow-up report](research/TASK-02-INTERACTION-FOLLOWUP-2026-11-08.md).
 
 The approved first follow-up `8263aa3` was published at `01M6Y9871W5RXNK227XRPYKR7N`, with all 24 owner-manifest hashes verified and 21 unchanged assets. The latest directive authorizes the bounded refinement release after exact-commit CI and deployment safeguards, superseding the historical approval-pending statement below. TASK-02 remains open awaiting user verification; DEP-01 is accepted and closed.
