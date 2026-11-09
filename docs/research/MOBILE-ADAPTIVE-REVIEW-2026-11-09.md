@@ -1,5 +1,7 @@
 # Adaptive mobile: live-test candidate and private review harness
 
+**Published, awaiting personal verification:** https://keen-mango-7h4k.here.now/ — version `01M6ZW5PA9ESRC2PSYZW1MS1XY`, source `c60362123d3544611608ade04051ad1bbbff3dc7`. [Exact-source CI passed](https://github.com/EricOsas/edgeos/actions/runs/42597803168). [Independent owner release proof](evidence/UI-14-19-mobile-release-2026-11-09.json) verifies all 24 asset hashes, sizes and types, with 21 unchanged. Only HTML, app CSS and app JS changed. **All 28 production browser cases passed**; [results and live screenshots](evidence/mobile-adaptive-live-2026-11-09/). No physical-device acceptance is claimed.
+
 The user superseded the prototype-only stop during this task: **“Ignore this, publish to the site so i can test it on my phone.”** This authorizes the bounded UI-14 + UI-19 candidate and the two UI-05 carry-overs at the existing site. It does not constitute personal verification. TASK-02, UI-04, UI-07 and UI-18's delivered chart criterion remain accepted; the broader UI-18 audit remains queued.
 
 Later in the same task the user explicitly requested one UI-18 follow-up: a subsequent touch outside the equity chart dismisses its retained tooltip. The candidate clears both the tooltip and selection marker on that outside touch; normal release still retains details, inside touches still select, and cancellation releases capture. This adds a single passive dismissal listener under the existing canvas listener guard, without changing calculations or gesture ownership.
@@ -68,7 +70,7 @@ The browser matrix covers 320, 375, 390, 430, 600, 768 and 1024 px mobile; 980 p
 
 Pre-release evidence retains the first two failed runs: the initial run found the mobile pin visibility rule losing to the logo rule; the second run exposed an incorrect test expectation that normal release hides retained details. The runtime chart release behavior was already correct. The visibility rule was fixed at its owner and the test was corrected. Review also corrected a late grid declaration overriding the existing 980/1024 two-column layout. Relevant cases were rerun after those changes; the later outside-touch requirement has its own native gesture assertions.
 
-Approval still required after the live check: real Android/iPhone mode signals and Desktop-site behavior; physical insets/toolbars/keyboard/rotation; the 600 px geometry breakpoint; marker aesthetics. UI-14/UI-19/UI-05 must remain open Awaiting User Verification after publication. Broader Library/Monitor redesign, scrollbars and pull-to-refresh remain separate work.
+Approval still required after the live check: real Android/iPhone mode signals and Desktop-site behavior; physical insets/toolbars/keyboard/rotation; the 600 px geometry breakpoint; marker aesthetics. UI-14/UI-19/UI-05 and the bounded UI-18/UI-20 follow-ups remain open Awaiting User Verification. Broader Library/Monitor redesign, scrollbar audits and pull-to-refresh remain separate work.
 
 ## Final local verification
 
