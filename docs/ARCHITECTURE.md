@@ -4,6 +4,8 @@ Audit: 2026-11-06, commit `74bb8fb`; correction: 2026-11-07. Historical [DATA_AR
 
 ## Actual runtime
 
+Option selection stays at the existing button/event layer: `setButtonSelected` synchronizes active styling and `aria-pressed`; a scoped Left/Right handler focuses and clicks the adjacent enabled button in current time/theme/Library groups. Click handlers still own theme/range/view effects. `updateSidebar` owns pin labels/pressed state; shared CSS owns resting/hover/focus colors and the pinned-navigation marker. Needs attention rendering inherits theme text without changing alert conditions or data.
+
 Overview equity uses the application's own canvas renderer, axes/series cache and tooltip; no external chart library owns interaction. UI-18's touch fix belongs at this existing canvas event layer. Browser Pointer Events/capture and chart-scoped vertical pan ownership must preserve the existing calculations, cached geometry and desktop mouse path.
 
 Vanilla HTML/CSS/JS on static here.now hosting. `index.html`, `css/`, `js/app.js`, generated `data/` JSON and chart images supply the site. No framework or conventional build step. Python/export generation is separate and excluded from presentation/consolidation changes.

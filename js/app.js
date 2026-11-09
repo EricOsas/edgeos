@@ -61,6 +61,22 @@ const STATE = { strategies: [], platforms: {}, active: "overview", sort: { key: 
 
   const $ = (s, root = document) => root.querySelector(s);
   const $$ = (s, root = document) => Array.from(root.querySelectorAll(s));
+  function setButtonSelected(button, selected) {
+    button.classList.toggle("active", selected);
+    button.setAttribute("aria-pressed", String(selected));
+  }
+  document.addEventListener("keydown", (e) => {
+    if (!["ArrowLeft", "ArrowRight"].includes(e.key) || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+    const group = e.target.closest(".time-range, .tabs");
+    if (!group) return;
+    const buttons = $$("button:not(:disabled)", group);
+    const index = buttons.indexOf(e.target.closest("button"));
+    if (index < 0) return;
+    e.preventDefault();
+    const next = buttons[(index + (e.key === "ArrowRight" ? 1 : -1) + buttons.length) % buttons.length];
+    next.focus();
+    next.click();
+  });
 
   const RAIL = $(".rail");
   const PIN_BTN = $("#pin-toggle");
@@ -108,9 +124,10 @@ const STATE = { strategies: [], platforms: {}, active: "overview", sort: { key: 
     RAIL.classList.toggle("rail-collapsed", !isHovered && !isPinned);
     updateLogo(RAIL.getBoundingClientRect().width);
     PIN_BTN.setAttribute("aria-expanded", String(isPinned));
+    PIN_BTN.setAttribute("aria-pressed", String(isPinned));
     RAIL_EDGE.setAttribute("aria-valuenow", String(isExpanded ? expandedWidth : railWidth));
-    PIN_BTN.title = isPinned ? "Toggle sidebar" : "Toggle sidebar";
-    PIN_BTN.setAttribute("aria-label", "Toggle sidebar");
+    PIN_BTN.title = isPinned ? "Unpin sidebar" : "Pin sidebar";
+    PIN_BTN.setAttribute("aria-label", PIN_BTN.title);
   }
 
   /* A passing mouse must not start the opening animation. */
@@ -255,7 +272,7 @@ const STATE = { strategies: [], platforms: {}, active: "overview", sort: { key: 
     }
 
     $$("#theme-options button").forEach((btn) => {
-      btn.classList.toggle("active", btn.getAttribute("data-theme-val") === choice);
+      setButtonSelected(btn, btn.getAttribute("data-theme-val") === choice);
     });
 
     if (STATE.strategies && STATE.strategies.length > 0) {
@@ -341,7 +358,8 @@ const STATE = { strategies: [], platforms: {}, active: "overview", sort: { key: 
     ["library", "live-monitor"].forEach((id) => {
       const b = document.createElement("button");
       b.textContent = id.charAt(0).toUpperCase() + id.slice(1).replace("-", " ");
-      b.className = id === STATE.libSubTab ? "active" : "";
+      b.dataset.tab = id;
+      setButtonSelected(b, id === STATE.libSubTab);
       b.addEventListener("click", () => { STATE.libSubTab = id; setSection("strategy-library"); });
       box.appendChild(b);
     });
@@ -363,17 +381,18 @@ const STATE = { strategies: [], platforms: {}, active: "overview", sort: { key: 
 
     if (id === "overview") {
       renderOverview();
-      $$(".time-btn").forEach((b) => b.classList.toggle("active", b.dataset.range === STATE.timeRange));
+      $$("#overview .time-btn[data-range]").forEach((b) => setButtonSelected(b, b.dataset.range === STATE.timeRange));
     }
     else if (id === "detail") {
       renderDetail();
     }
     else if (id === "strategy-library") {
+      $$("#library-tabs button").forEach((b) => setButtonSelected(b, b.dataset.tab === STATE.libSubTab));
       if (STATE.libSubTab === "library") renderLibrary();
       else renderLiveMonitor();
     }
     else if (id === "settings") {
-      $$("#theme-options button").forEach((b) => b.classList.toggle("active", b.getAttribute("data-theme-val") === currentThemeChoice));
+      $$("#theme-options button").forEach((b) => setButtonSelected(b, b.getAttribute("data-theme-val") === currentThemeChoice));
     }
   }
   $$(".rail-link, .brand-home").forEach((a) => {
@@ -922,8 +941,8 @@ const STATE = { strategies: [], platforms: {}, active: "overview", sort: { key: 
       li.style.marginBottom = "8px";
       li.innerHTML =
         "<span class='pill " + a.cls + "'>" + a.cls + "</span>" +
-        "<div style='font-size:12px;line-height:1.3'><div style='color:#c7c9d0;font-weight:500'>" + a.t + "</div>" +
-        "<div style='color:var(--muted);font-size:11px'>" + a.d + "</div></div>";
+        "<div style='font-size:12px;line-height:1.3;color:var(--text)'><div style='font-weight:500'>" + a.t + "</div>" +
+        "<div style='font-size:11px'>" + a.d + "</div></div>";
       list.appendChild(li);
     });
   }
@@ -955,9 +974,6 @@ const STATE = { strategies: [], platforms: {}, active: "overview", sort: { key: 
         history.pushState(null, "", "#detail");
       });
       tbody.appendChild(tr);
-    });
-    $$("#library-tabs button").forEach((b) => {
-      b.classList.toggle("active", b.textContent.toLowerCase() === STATE.libSubTab);
     });
   }
 
@@ -1167,11 +1183,9 @@ const STATE = { strategies: [], platforms: {}, active: "overview", sort: { key: 
     if (eqNote) eqNote.textContent = `${startStr} to ${endStr}`;
   }
   $$("#overview .time-btn[data-range]").forEach((btn) => {
-    if (btn.dataset.range === STATE.timeRange) btn.classList.add("active");
-    else btn.classList.remove("active");
+    setButtonSelected(btn, btn.dataset.range === STATE.timeRange);
     btn.addEventListener("click", () => {
-      $$("#overview .time-btn[data-range]").forEach((b) => b.classList.remove("active"));
-      btn.classList.add("active");
+      $$("#overview .time-btn[data-range]").forEach((b) => setButtonSelected(b, b === btn));
       STATE.timeRange = btn.dataset.range;
       localStorage.setItem("edgeos:timeRange", STATE.timeRange);
       updateRangeLabel();

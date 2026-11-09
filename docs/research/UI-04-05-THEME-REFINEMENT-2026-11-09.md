@@ -1,5 +1,7 @@
 # UI-04/UI-05 — bounded theme refinement
 
+2026-11-09 live feedback supersedes the pending acceptance below: the user accepted UI-04 surfaces, unpinned navigation and white dark logo lettering. UI-04 is user verified. Remaining control/pin/pinned-navigation/keyboard work and the warning-text screenshot are tracked in the bounded [UI-05/UI-07 follow-up](UI-05-07-CONTROL-FOLLOWUP-2026-11-09.md); historical delivery evidence remains intact.
+
 The user accepted UI-18's delivered chart fix on 2026-11-09 and authorized the next roadmap batch. UI-04/UI-05 already specify the coordinated light surface/control correction and the narrow dark logo lettering change. Preserve accepted sidebar geometry/events, chart gestures/data/calculations, other dark colors and unrelated issues.
 
 The responsible layer is `css/app.css`: its light variables override the older design-token palette, and existing sidebar/time/theme/pin selectors own these colors. Reuse those variables and selectors. The page becomes white, card/pinned surfaces a darker light grey, and unpinned hover uses the page color. Preserve the existing selected-navigation background/text/icon colors across states. Light controls use grey normal/selected surfaces, white text/icons on blue hover and a visible keyboard outline. Only dark `eos`/`os` lettering becomes white.

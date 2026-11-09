@@ -1,0 +1,138 @@
+{
+  "target": "http://127.0.0.1:8770/",
+  "passed": 12,
+  "results": [
+    {
+      "mode": "desktop",
+      "theme": "dark",
+      "reduced": false,
+      "dragFrame": {
+        "width": 105,
+        "grid": 55,
+        "logos": 1
+      },
+      "passed": true
+    },
+    {
+      "mode": "desktop",
+      "theme": "dark",
+      "reduced": true,
+      "dragFrame": {
+        "width": 105,
+        "grid": 55,
+        "logos": 1
+      },
+      "passed": true
+    },
+    {
+      "mode": "desktop",
+      "theme": "light",
+      "reduced": false,
+      "dragFrame": {
+        "width": 105,
+        "grid": 55,
+        "logos": 1
+      },
+      "passed": true
+    },
+    {
+      "mode": "desktop",
+      "theme": "light",
+      "reduced": true,
+      "dragFrame": {
+        "width": 105,
+        "grid": 55,
+        "logos": 1
+      },
+      "passed": true
+    },
+    {
+      "mode": "mobile-desktop",
+      "theme": "dark",
+      "reduced": false,
+      "dragFrame": {
+        "width": 105,
+        "grid": 55,
+        "logos": 1
+      },
+      "passed": true
+    },
+    {
+      "mode": "mobile-desktop",
+      "theme": "dark",
+      "reduced": true,
+      "dragFrame": {
+        "width": 105,
+        "grid": 55,
+        "logos": 1
+      },
+      "passed": true
+    },
+    {
+      "mode": "mobile-desktop",
+      "theme": "light",
+      "reduced": false,
+      "dragFrame": {
+        "width": 105,
+        "grid": 55,
+        "logos": 1
+      },
+      "passed": true
+    },
+    {
+      "mode": "mobile-desktop",
+      "theme": "light",
+      "reduced": true,
+      "dragFrame": {
+        "width": 105,
+        "grid": 55,
+        "logos": 1
+      },
+      "passed": true
+    },
+    {
+      "mode": "mobile",
+      "theme": "dark",
+      "reduced": false,
+      "dragFrame": {
+        "width": 105,
+        "grid": 55,
+        "logos": 1
+      },
+      "passed": true
+    },
+    {
+      "mode": "mobile",
+      "theme": "dark",
+      "reduced": true,
+      "dragFrame": {
+        "width": 105,
+        "grid": 55,
+        "logos": 1
+      },
+      "passed": true
+    },
+    {
+      "mode": "mobile",
+      "theme": "light",
+      "reduced": false,
+      "dragFrame": {
+        "width": 105,
+        "grid": 55,
+        "logos": 1
+      },
+      "passed": true
+    },
+    {
+      "mode": "mobile",
+      "theme": "light",
+      "reduced": true,
+      "dragFrame": {
+        "width": 105,
+        "grid": 55,
+        "logos": 1
+      },
+      "passed": true
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+# UI-05/UI-07 — control, keyboard and warning contrast follow-up
+
+The user accepted the light page, card/pinned-sidebar and unpinned-sidebar surfaces, unpinned navigation highlighting and white dark logo lettering on 2026-11-09. UI-04 is user verified. Their remaining feedback authorizes this bounded follow-up and the Needs attention screenshot repair. UI-05/UI-07 remain open for personal live acceptance after release.
+
+Both themes now use grey normal/selected control surfaces with a distinct selected border and blue/white hover or press. Keyboard focus retains its visible outline. Pinning fills the sidebar icon pane and changes its action label to Unpin sidebar; unpinning restores the outline and Pin sidebar label. Pinned navigation has a raised surface and blue edge, preserving accepted unpinned colors.
+
+Left/Right moves focus and activates the adjacent enabled button within the current time-range, theme or Library view group, wrapping at either end. Tab and modified shortcuts retain their existing behavior. Buttons expose pressed state; Library/Live Monitor selection is refreshed at the shared section owner. No new keyboard behavior is attached to chart or page scrolling.
+
+The screenshot's warning titles used hard-coded `#c7c9d0`; supporting text also measured only 4.47:1 on the dark card. Both lines now inherit theme text. Checks require 4.5:1 normal-text contrast and 3:1 for the pinned blue indicator, including existing warning badge text/background. Alert conditions, warning semantics, source data and calculations are unchanged.
+
+The [saved mobile scope](MOBILE-IMPLEMENTATION-SCOPE-2026-11-09.md) is tracked and retained for the later reviewed UI-14/UI-19 batch. No mobile layout implementation is included here.
+
+## Verification and release
+
+The initial [12-case baseline](evidence/UI-05-07-controls-red-2026-11-09.json) reproduced the control, pin/nav, arrow and warning failures. A [first implementation matrix](evidence/UI-05-07-controls-first-attempt-2026-11-09.json) passed the new keyboard and warning cases but exposed the legacy pinned-icon foreground rule; it was removed at its owner. Touch-state checks now explicitly tap outside before sampling the resting pin. These failed attempts remain evidence, not claimed passes.
+
+All [12 final local control cases](evidence/UI-05-07-controls-local-2026-11-09.json) passed at 390, 980 and 1280 px, both themes and both motion settings. They cover native mouse/touch activation, grey selection after pointer exit, readable blue hover, pin/unpin semantics/icon, pinned marker, keyboard arrows/wrap/disabled/modifier behavior, Library selection, warning row contrast, System theme and unchanged equity values/peak identities after range restoration. Eight JS syntax checks, 28 isolated publisher safety cases, 24 runtime/cache checks, 120 archived-record checks, one Python AST parse and whitespace validation passed.
+
+All [12 local sidebar regressions](evidence/UI-05-07-sidebar-local-2026-11-09.json) and [six local chart regressions](evidence/UI-05-07-chart-local-2026-11-09.json) passed. Native Chrome DevTools separately confirmed Right-arrow range activation, pin fill/foreground, the pinned marker and readable warning rows; the warning screenshot was visually inspected inline. Its file-path writer rejected both configured local roots, so generated matrix captures are retained through the existing runner. Source checks confirm the equity calculation, equity renderer and strategy renderer are byte-identical to the prior source; data and design tokens are unchanged.
+
+Exact source/CI, fresh owner baseline, reviewed manifest and independent production readback will be recorded below after those gates finish. Physical Android/iPhone acceptance is the user's gate; browser emulation does not establish it.
+
+**Codex — EdgeOS implementation agent**

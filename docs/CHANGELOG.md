@@ -1,5 +1,9 @@
 # EdgeOS changelog and evidence history
 
+## 2026-11-09 — accepted surfaces and bounded control/contrast follow-up
+
+User accepted light page/card/sidebar surfaces, unpinned navigation and white dark logo lettering. UI-04 is user verified. [UI-05/UI-07 follow-up](research/UI-05-07-CONTROL-FOLLOWUP-2026-11-09.md) aligns grey resting selection/blue hover in both themes, distinguishes pin and pinned navigation, adds scoped option-group Left/Right selection and fixes warning title/supporting-text contrast. Baseline and first-attempt failures are retained; the final 12 local control cases and CI-equivalent static/safety/coverage gates pass. Sidebar/chart regression and publication evidence are recorded in the follow-up. Mobile scope remains available and queued.
+
 ## 2026-11-09 — mobile implementation scoping only
 
 User requested mobile scoping after theme delivery and plans morning live verification. [Scope](research/MOBILE-IMPLEMENTATION-SCOPE-2026-11-09.md) recommends a reviewed UI-14/UI-19 batch, preserving accepted chart/sidebar semantics; UI-13 compatibility, UI-20 native scrollbar investigation and deferred UI-15 are tracked separately. [Chrome measurements](research/evidence/UI-14-19-mobile-scope-browser-2026-11-09.json) show clipped content at 390 px and 600 px pinned desktop, and Settings at the landscape viewport edge. Reconciled historical mobile-pin/1100 px/opener proposals with the authoritative adaptive direction; mode/persistence still need revised-prototype review. No runtime, data, issue status or production release changed.

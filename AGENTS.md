@@ -2,6 +2,8 @@
 
 This repository inherits machine-wide instructions. Latest user directives outrank older proposals. Permanent project record: private `EricOsas/edgeos`, branch `main`. Product authority: [revised directive](docs/requirements/REVISED-PRODUCT-ARCHITECTURE-2026-11-07.md), then later [decisions](docs/DECISIONS.md).
 
+Latest user feedback, 2026-11-09: light page/card/sidebar surfaces, unpinned navigation and white dark logo lettering are accepted. UI-04 is user verified. Complete only the UI-05/UI-07 follow-up: shared grey selected/blue hover controls in both themes, distinct pin and pinned-navigation states, Left/Right option-group selection, and readable Needs attention rows. Follow existing production-first gates; leave these delivered fixes awaiting user verification. Preserve the tracked mobile scope for its later reviewed UI-14/UI-19 batch; this feedback does not start mobile implementation. [Follow-up record](docs/research/UI-05-07-CONTROL-FOLLOWUP-2026-11-09.md).
+
 ## Start every task
 
 Read this file, [roadmap](docs/ROADMAP.md), [backlog](docs/BACKLOG.md), relevant [decisions](docs/DECISIONS.md), [architecture](docs/ARCHITECTURE.md), [integrations](docs/INTEGRATIONS.md), [project index](docs/PROJECT-INDEX.md), [changelog](docs/CHANGELOG.md), relevant GitHub Issues and current Git state. Reconcile conflicting records without erasing history. Full [master directive](docs/requirements/MASTER-DIRECTIVE-2026-11-06.md) is preserved verbatim; its broken pasted line wrapping does not change intended filenames.
