@@ -1,5 +1,8 @@
 # EdgeOS changelog and evidence history
 
+Current production, 2026-11-09: **D-31 Published / Awaiting User Verification** at `01M70M93BEK4A2C5C68ZRXKMSH`, source `aafedb06d11db085c73d93bc0156a87a4fc77aae`; [exact-source CI](https://github.com/EricOsas/edgeos/actions/runs/42660519526) and [release proof](research/evidence/RESPONSIVE-STRATEGY-DETAIL-release-2026-11-09.json). All 26 owner/public assets verified; 25 match byte-for-byte and full committed HTML matches after removing only five exact host metadata tags recorded for each URL. Direct Chrome DevTools passed 22 local and 22 live cases, plus live native keyboard and saved-period checks. The 18-case detailed local matrix, six native mouse/touch cases, data reconciliation and publisher gates passed. Original strategy aggregates and chart files remain unchanged. D-30 is the verified release base/history; its earlier current-release wording below is superseded. The next gate is user review, followed by outlining the logged-in RoboQuant read-only investigation.
+
+
 ## 2026-11-09 — phone navigation and density candidate published
 
 The user superseded D-29's dedicated-phone rail/shift and pinned-only marker treatment while preserving its published release evidence. [D-30 contract](research/PHONE-NAV-DENSITY-2026-11-09.md): keep the MOBILE signal; classify PHONE after it when viewport width or physical screen shorter side is below `768px`; use Overview / Strategy Library / Builder / Portfolio / More in a bottom bar, with More alone opening a full-logo no-pin/no-shift overlay. Regular tablets retain adaptive rail and Desktop-site retains desktop sidebar. Builder is read-only Preview / Coming Soon; BUILD-01 remains Backlog.

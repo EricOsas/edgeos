@@ -1,6 +1,6 @@
 # Responsive overview and strategy-detail follow-up
 
-Status: Verified locally; publication pending. Base production is D-30 `01M704D04PR1NNQ79M9FVAP21D`, source `987a8d9`. This document does not claim a new release.
+Status: **Published / Awaiting User Verification** at `01M70M93BEK4A2C5C68ZRXKMSH`, source `aafedb06d11db085c73d93bc0156a87a4fc77aae`. [Exact-source CI](https://github.com/EricOsas/edgeos/actions/runs/42660519526) passed. [Release proof](evidence/RESPONSIVE-STRATEGY-DETAIL-release-2026-11-09.json) verifies all 26 owner/public assets, 21 unchanged, plus [22/22 live Chrome DevTools cases](evidence/strategy-detail-live-2026-11-09/devtools-results.json), native keyboard and persisted-period checks. D-30 `01M704D04PR1NNQ79M9FVAP21D` is the verified release base/history. Physical-device acceptance remains pending.
 
 ## User acceptance and current scope
 
@@ -45,4 +45,8 @@ Required: responsive/detail Chrome cases across both themes, all 19 original cur
 
 The reviewed runtime package grows from 24 to 26 assets by adding the sanitized trade and source-grounded profile JSON files; 21 existing assets remain unchanged. Original strategy aggregates and 19 chart image files remain byte-identical. Publisher preflight supports adding both required assets to the existing site's verified base; every new upload and the complete final manifest must be verified. Exact-source CI, fresh existing-site baseline, owner/public readback and live browser evidence remain release gates. Physical-device acceptance remains separate.
 
+Tracking: [UI-12](https://github.com/EricOsas/edgeos/issues/13) and [UI-13](https://github.com/EricOsas/edgeos/issues/14) are Published / Awaiting User Verification for this bounded layout/detail batch. UI-05/UI-14/UI-19 retain that status. The delivered sidebar icon, monitor-selection and existing-record filter subsets are linked to UI-03/UI-10/UI-21; their broader scopes remain Backlog. Full Library gallery tabs remain LIB-01. [D-31](../DECISIONS.md) supersedes the older side-by-side detail layout.
+
 After this fix release and the user's review, outline the logged-in mobile RoboQuant read-only investigation. Do not perform or implement that future investigation before review.
+
+Review this release on phone, Desktop-site and desktop: confirm two phone KPI columns and one compact range row; monitor fill; monitor selection with exact strategy/platform headings and All strategies reset; sidebar Builder and icons; capped thesis/profile and read-only parameter basis; interactive equity above selected-period metrics; shared Trades with genuine rows or explicit unavailable state. Account/comparison scopes, editable parameters, engines, broader Library views and the RoboQuant investigation remain later work.

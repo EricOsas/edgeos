@@ -1,5 +1,8 @@
 # EdgeOS issue index
 
+Current production, 2026-11-09: **D-31 Published / Awaiting User Verification** at `01M70M93BEK4A2C5C68ZRXKMSH`, source `aafedb06d11db085c73d93bc0156a87a4fc77aae`; [exact-source CI](https://github.com/EricOsas/edgeos/actions/runs/42660519526) and [release proof](research/evidence/RESPONSIVE-STRATEGY-DETAIL-release-2026-11-09.json). All 26 owner/public assets verified; 25 match byte-for-byte and full committed HTML matches after removing only five exact host metadata tags recorded for each URL. Direct Chrome DevTools passed 22 local and 22 live cases, plus live native keyboard and saved-period checks. The 18-case detailed local matrix, six native mouse/touch cases, data reconciliation and publisher gates passed. Original strategy aggregates and chart files remain unchanged. D-30 is the verified release base/history; its earlier current-release wording below is superseded. The next gate is user review, followed by outlining the logged-in RoboQuant read-only investigation.
+
+
 [GitHub Issues](https://github.com/EricOsas/edgeos/issues) are canonical. Production is `01M704D04PR1NNQ79M9FVAP21D`, source `987a8d92e5d232cac94416b0c59a3f6601183af3`; [release proof](research/evidence/UI-14-19-phone-release-2026-11-09.json). Owner proof verifies 24 assets, 21 unchanged; public verification matched 23 assets and normalized only five recorded here.now metadata tags from HTML. The [live 30-case matrix](research/evidence/phone-navigation-live-2026-11-09/results.json) passed 30/30. TASK-02, UI-04, UI-07, UI-19 safe areas and both delivered UI-18 chart criteria are user verified. UI-14/UI-19/UI-05 are Awaiting User Verification; UI-18/UI-20 broader audits remain Backlog.
 
 Status labels: backlog, ready, in-progress, blocked, awaiting-user-verification. Priority labels: P0, P1, P2. Read actual issue status before starting work.
@@ -10,24 +13,24 @@ Status labels: backlog, ready, in-progress, blocked, awaiting-user-verification.
 | [TASK-02](https://github.com/EricOsas/edgeos/issues/2) | P0 | Closed — User Verified | User physically confirmed the full refinement at `01M6YFCEE7VJ5TQ6EX00DYE41W`, including hold, hover, touch, logos and navigation; chart defect is separate UI-18 |
 | [UI-01](https://github.com/EricOsas/edgeos/issues/3) | P1 | Closed — User Verified | User confirmed new equity-high dots on released version; `c73796e` behavior retained |
 | [UI-02](https://github.com/EricOsas/edgeos/issues/4) | P1 | Closed — User Verified | User selected Theme sync and confirmed fixed on released version |
-| [UI-03](https://github.com/EricOsas/edgeos/issues/5) | P2 | Backlog | Professional icons; researched design-system direction |
+| [UI-03](https://github.com/EricOsas/edgeos/issues/5) | P2 | Backlog | D-31 sidebar/Settings icon subset awaits review; broader KPI/icon redesign remains queued |
 | [UI-04](https://github.com/EricOsas/edgeos/issues/6) | P1 | Closed — User Verified | User accepted light page/card/sidebar surfaces at `01M6YRJY253650Y5W6ZKSY16E2` on 2026-11-09 |
 | [UI-05](https://github.com/EricOsas/edgeos/issues/7) | P1 | Awaiting User Verification | Published complete focus outline and centered `3px × 18px` pill marker at 55% opacity in pinned and unpinned rail states; includes former UI-06 |
 | [UI-22](https://github.com/EricOsas/edgeos/issues/36) | P2 | Backlog | Reveal only after implemented, user-verified Library redesign; reduced motion/no replay |
 | [UI-07](https://github.com/EricOsas/edgeos/issues/8) | P1 | Closed — User Verified | User accepted the released warning title/supporting-text and badge contrast at `01M6ZNS3ZSDJHAY2BKCBT1DBT4` on 2026-11-09 |
 | [UI-08](https://github.com/EricOsas/edgeos/issues/9) | P2 | Backlog | System-accent-aware theme; browser-chrome color stays separately queued from TASK-02 |
 | [UI-09](https://github.com/EricOsas/edgeos/issues/10) | P1 | Backlog | KPI definitions/Max Drawdown; DATA-01 metric/provenance contracts |
-| [UI-10](https://github.com/EricOsas/edgeos/issues/11) | P1 | Backlog | Research, Account / Execution and Strategy Comparison modes; accounts only for execution; DATA-01, UI-21 |
+| [UI-10](https://github.com/EricOsas/edgeos/issues/11) | P1 | Backlog | D-31 monitor fill and single-strategy selection await review; Research, Account / Execution and Strategy Comparison modes remain queued; DATA-01, UI-21 |
 | [UI-11](https://github.com/EricOsas/edgeos/issues/12) | P1 | Backlog | Currency/R/%; USD/EUR/GBP/CHF/CAD/AUD/JPY/NGN; explicit bases/daily change; DATA-01, UI-21 |
-| [UI-12](https://github.com/EricOsas/edgeos/issues/13) | P2 | Backlog | Completed-trade detail curves; Results/Chart/Trades/Risk/Prop Firm tabs; LIB-01 |
-| [UI-13](https://github.com/EricOsas/edgeos/issues/14) | P1 | Backlog | Narrow desktop layout; researched blueprint, preserve accepted motion |
+| [UI-12](https://github.com/EricOsas/edgeos/issues/13) | P2 | Awaiting User Verification | D-31 interactive equity above selected-period metrics, capped recorded profiles and shared Equity/Trades; full gallery tabs remain LIB-01 |
+| [UI-13](https://github.com/EricOsas/edgeos/issues/14) | P1 | Awaiting User Verification | D-31 narrow/pinned desktop and wider-phone fit, full-width monitor; accepted motion preserved |
 | [UI-14](https://github.com/EricOsas/edgeos/issues/15) | P1 | Awaiting User Verification | Published PHONE five-item bottom bar and More-only full-logo overlay; no rail/pin/shift; tablets adaptive, Desktop-site desktop; shared route/input owner |
 | [UI-15](https://github.com/EricOsas/edgeos/issues/16) | P2 | Backlog | Pull-to-refresh; native behavior investigation, UI-14 |
 | [UI-16](https://github.com/EricOsas/edgeos/issues/17) | P2 | Backlog | Accessible sorting, metrics and data integrity |
 | [UI-18](https://github.com/EricOsas/edgeos/issues/18) | P1 | Backlog — remaining audit | Retained scrub and outside-chart tooltip/marker dismissal are User Verified; broader audit remains Backlog |
 | [UI-19](https://github.com/EricOsas/edgeos/issues/19) | P1 | Awaiting User Verification — safe areas User Verified | Published density/content fit while preserving accepted safe areas; UI-14/UI-21 |
 | [UI-20](https://github.com/EricOsas/edgeos/issues/20) | P2 | Awaiting User Verification — bounded criterion | Published scrollbar-button/rail-fit correction; broader audit remains Backlog |
-| [UI-21](https://github.com/EricOsas/edgeos/issues/21) | P1 | Backlog | Future dynamic range/data-scope/query redesign and same-query trades; current UI-19 work is presentation-only; DATA-01 |
+| [UI-21](https://github.com/EricOsas/edgeos/issues/21) | P1 | Backlog | D-31 existing-record single-strategy/range filtering awaits review; broader account/comparison/query model and same-query ledgers remain deferred; DATA-01 |
 | [DISC-01](https://github.com/EricOsas/edgeos/issues/22) | P1 | Awaiting User Verification | Corrected architecture/data review; bounded mobile contract linked, broader protected workflows unverified |
 | [DATA-01](https://github.com/EricOsas/edgeos/issues/23) | P0 | Backlog | Separate ledgers, canonical identities, compatible metric/query contracts |
 | [DATA-02](https://github.com/EricOsas/edgeos/issues/37) | P1 | Backlog | OHLC Settings/uploads and exact interval replacement; one active broker per platform/instrument interval; later ticks/derived OHLC |

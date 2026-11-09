@@ -1,0 +1,36 @@
+{
+  "savedRange": "1m",
+  "overviewSelected": [
+    "1m"
+  ],
+  "detailSelected": [
+    "1m"
+  ],
+  "note": "2026-10-01 to 2026-10-30 · daily net P&L",
+  "metric": "Total net P&L−$208.60",
+  "takeoverRecheck": {
+    "verifiedAt": "2026-11-09T17:50:00Z",
+    "gate": "Chrome DevTools MCP: fresh production navigation restores the saved range",
+    "savedRange": "1m",
+    "overviewSelected": [
+      "1m"
+    ],
+    "detailSelected": [
+      "1m"
+    ],
+    "passed": true,
+    "attempts": [
+      {
+        "result": "failed",
+        "gate": "ignore-cache reload",
+        "error": "net::ERR_NAME_NOT_RESOLVED",
+        "navigationTimeoutMs": 20000
+      },
+      {
+        "result": "passed",
+        "gate": "fresh same-URL navigation",
+        "url": "https://keen-mango-7h4k.here.now/#detail"
+      }
+    ]
+  }
+}

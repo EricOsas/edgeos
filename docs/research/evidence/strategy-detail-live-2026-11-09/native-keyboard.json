@@ -1,0 +1,16 @@
+{
+  "passed": true,
+  "gate": "Chrome DevTools native keyboard input on live strategy results",
+  "keys": [
+    {
+      "key": "ArrowRight",
+      "trusted": true
+    },
+    {
+      "key": "ArrowLeft",
+      "trusted": true
+    }
+  ],
+  "selectedRange": "1m",
+  "equityVisible": true
+}
