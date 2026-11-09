@@ -57,10 +57,10 @@ async (page,{baseUrl='http://127.0.0.1:8770/',outputDir,onlyProfiles}={})=>{
       if(outputDir)await tab.screenshot({path:`${outputDir}/${p.name}-${theme}-selection.png`});
       await tab.locator('#overview .time-btn[data-range="1w"]').click();
       assert(await tab.locator('#monitor-table button[aria-pressed="true"]').count()===1,'selection persists across period changes');
-      await tab.locator('#overview-reset').click();
-      assert(await tab.locator('#overview-equity-title').textContent()==='Portfolio equity','All strategies restores portfolio title');
+      await tab.locator('#monitor-table button[aria-pressed="true"]').focus();await tab.keyboard.press('Enter');
+      assert(await tab.locator('#overview-equity-title').textContent()==='Portfolio equity','second activation clears strategy selection');
       await tab.locator('#overview .time-btn[data-range="1m"]').click();
-      assert(equalSeries(await tab.locator('#eq-canvas').evaluate(e=>e._equityLayout.series),portfolioPeriod),'All strategies restores portfolio curve');
+      assert(equalSeries(await tab.locator('#eq-canvas').evaluate(e=>e._equityLayout.series),portfolioPeriod),'deselection restores portfolio curve');
       await tab.locator('#overview .time-btn[data-range="all"]').click();
       checks.push({monitorSelection:true,selectedPeriod:true,portfolioReset:true});
       const nav=section=>tab.locator(`${metrics.phone?'.phone-link':'.rail-link'}[data-section="${section}"]`);

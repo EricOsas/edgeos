@@ -366,7 +366,6 @@ td.num, th.num { text-align: right; }
   background: var(--ground);
   overflow-y: auto;
   overflow-x: auto;
-  container-type: inline-size;
   min-height: 0;
   scroll-padding-block: 20px;
   padding: 28px 36px 48px 36px;
@@ -603,6 +602,9 @@ tr.clickable td:first-child { font-weight: 500; color: var(--text); }
 }
 
 /* Strategy profile followed by one shared equity/metrics and trades card. */
+#detail > .title-row { flex-direction: row; flex-wrap: nowrap; align-items: flex-start; }
+#detail > .title-row > :first-child { flex: 1; min-width: 0; }
+#detail .title-actions { width: auto; margin-left: auto; flex-shrink: 0; }
 #detail-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; align-items: flex-start; }
 #detail-grid .chart-wrap { height: 260px; width: 100%; min-width: 0; }
 #detail-grid canvas { display: block; width: 100%; height: 100%; }
@@ -610,11 +612,10 @@ tr.clickable td:first-child { font-weight: 500; color: var(--text); }
 #detail [hidden] { display: none !important; }
 .chart-caption { color: var(--muted); font-size: 11px; line-height: 1.5; margin: 0 0 12px; }
 .equity-heading p { color: var(--muted); font-size: 10px; line-height: 1.4; margin: 4px 0 0; }
-#detail-trades-wrap { max-height: clamp(240px, 55dvh, 480px); }
+#detail-trades-wrap { max-height: clamp(240px, 55vh, 480px); max-height: clamp(240px, 55dvh, 480px); }
 .trade-pagination { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 12px; font-size: 11px; }
 .trade-pagination button { min-height: 44px; }
 #overview [hidden] { display: none !important; }
-#overview-reset { min-height: 44px; }
 .rail-link .settings-icon { fill: currentColor; stroke: none; }
 .monitor-select { display: block; width: 100%; min-height: 44px; padding: 0; border: 0; background: transparent; color: inherit; font: inherit; text-align: left; line-height: 1.4; cursor: pointer; }
 .monitor-select span { color: var(--muted); font-size: 11px; font-weight: 400; }
@@ -634,11 +635,9 @@ tr.clickable td:first-child { font-weight: 500; color: var(--text); }
 #profile-parameters dd { font-family: "IBM Plex Mono", monospace; }
 .detail-metrics-panel { margin-top: 20px; }
 .detail-metrics-panel td { background: transparent; overflow-wrap: anywhere; }
-@container (max-width: 780px) {
-  .profile-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .profile-variant { grid-column: 1 / -1; }
-  .profile-summary { font-size: 12px; }
-}
+:where(.canvas.compact) .profile-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+:where(.canvas.compact) .profile-variant { grid-column: 1 / -1; }
+:where(.canvas.compact) .profile-summary { font-size: 12px; }
 @media (max-width: 768px) {
   #detail-grid { grid-template-columns: 1fr; }
   #detail-grid > .card { grid-column: 1 !important; }
@@ -687,26 +686,18 @@ input, select, textarea { max-width: 100%; }
 .tablewrap table { min-width: 640px; }
 .eq-tooltip { max-width: 100%; white-space: normal; }
 .eq-tooltip-row { flex-wrap: wrap; }
-@container (max-width: 780px) {
-  .grid, .detail-grid, #detail-grid { grid-template-columns: minmax(0, 1fr); }
-  .grid > .card, #detail-grid > .card { grid-column: 1 !important; }
-}
-@container (max-width: 420px) {
-  .title-row { align-items: flex-start; flex-direction: column; }
-  .title-actions { margin-left: 0; }
-  .title-row h1 { font-size: 22px; }
-  .card { padding: 16px; }
-  .kpi-strip { grid-template-columns: minmax(0, 1fr); }
-}
+:where(.canvas.compact) .grid, :where(.canvas.compact) .detail-grid, :where(.canvas.compact) #detail-grid { grid-template-columns: minmax(0, 1fr); }
+:where(.canvas.compact) .grid > .card, :where(.canvas.compact) #detail-grid > .card { grid-column: 1 !important; }
+:where(.canvas.narrow) .title-row { align-items: flex-start; flex-direction: column; }
+:where(.canvas.narrow) .title-actions { margin-left: 0; }
+:where(.canvas.narrow) .title-row h1 { font-size: 22px; }
+:where(.canvas.narrow) .card { padding: 16px; }
+:where(.canvas.narrow) .kpi-strip { grid-template-columns: minmax(0, 1fr); }
 @media (max-width: 700px) { .canvas { padding: 20px 16px 32px; } }
 @media (max-width: 360px) { .canvas { padding-inline: 12px; } }
 [data-presentation="mobile"] .rail-link { min-height: 44px; }
 [data-presentation="mobile"] :is(.time-btn, .tabs button, input, .btn-refresh) { min-height: 44px; }
 [data-presentation="mobile"] input { font-size: 16px !important; }
-@supports not (container-type: inline-size) {
-  .grid, .detail-grid, #detail-grid { grid-template-columns: minmax(0, 1fr); }
-  .grid > .card, #detail-grid > .card { grid-column: 1 !important; }
-}
 
 .phone-nav, .range-short { display: none; }
 .builder-preview { margin-top: 16px; max-width: 620px; }
@@ -752,38 +743,34 @@ input, select, textarea { max-width: 100%; }
 [data-navigation="phone"] .rail .rail-link:focus-visible { outline: 2px solid var(--accent-muted); outline-offset: -2px; }
 
 @media (max-width: 1024px) { .canvas { padding: 16px 12px 24px; } }
-@container (max-width: 780px) {
-  #monitor-table { width: 100%; min-width: 0; }
-  #monitor-table :is(th, td) { padding: 9px 6px; font-size: 11px; }
-  #monitor-table :is(th, td):first-child { width: 148px; min-width: 148px; max-width: 148px; white-space: normal; }
-  #monitor-table td:first-child span { display: block; }
-  .title-row h1 { font-size: 20px; }
-  .title-sub { font-size: 11px; }
-  .kpi-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-bottom: 14px; }
-  .kpi-cell { padding: 12px; border-radius: 6px; }
-  .kpi-header { gap: 5px; margin-bottom: 6px; align-items: flex-start; }
-  .kpi-icon { width: 12px; height: 12px; flex-shrink: 0; }
-  .kpi-icon svg { display: block; width: 12px; height: 12px; }
-  .kpi-label { font-size: 9px; line-height: 1.4; }
-  .kpi-value { font-size: clamp(11px, 4cqw, 17px); letter-spacing: -.02em; white-space: nowrap; }
-  .kpi-sub { font-size: 10px; line-height: 1.4; }
-  .grid { gap: 14px; }
-  .card { padding: 12px; }
-  .card-head { margin-bottom: 10px; gap: 6px; }
-  .card-head h3 { font-size: 14px; }
-  #equity-note { font-size: 10px; }
-  #overview-grid > .card:first-child { padding: 10px 8px; }
-  #overview .chart-wrap { height: clamp(210px, 65cqw, 280px); }
-  :is(#overview, #detail) .time-range { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px; padding: 3px; }
-  :is(#overview, #detail) .time-btn { padding-inline: 2px; white-space: nowrap; }
-  .range-full { display: none; }
-  .range-short { display: inline; }
-}
-@container (max-width: 240px) {
-  .kpi-strip { grid-template-columns: minmax(0, 1fr); }
-  :is(#overview, #detail) .time-range { display: flex; flex-wrap: nowrap; max-width: 100%; overflow-x: auto; }
-  :is(#overview, #detail) .time-btn { flex: 0 0 28px; }
-}
+:where(.canvas.compact) #monitor-table { width: 100%; min-width: 0; }
+:where(.canvas.compact) #monitor-table :is(th, td) { padding: 9px 6px; font-size: 11px; }
+:where(.canvas.compact) #monitor-table :is(th, td):first-child { width: 148px; min-width: 148px; max-width: 148px; white-space: normal; }
+:where(.canvas.compact) #monitor-table td:first-child span { display: block; }
+:where(.canvas.compact) .title-row h1 { font-size: 20px; }
+:where(.canvas.compact) .title-sub { font-size: 11px; }
+:where(.canvas.compact) .kpi-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-bottom: 14px; }
+:where(.canvas.compact) .kpi-cell { padding: 12px; border-radius: 6px; }
+:where(.canvas.compact) .kpi-header { gap: 5px; margin-bottom: 6px; align-items: flex-start; }
+:where(.canvas.compact) .kpi-icon { width: 12px; height: 12px; flex-shrink: 0; }
+:where(.canvas.compact) .kpi-icon svg { display: block; width: 12px; height: 12px; }
+:where(.canvas.compact) .kpi-label { font-size: 9px; line-height: 1.4; }
+:where(.canvas.compact) .kpi-value { font-size: clamp(11px, calc(var(--content-width) * .04), 17px); letter-spacing: -.02em; white-space: nowrap; }
+:where(.canvas.compact) .kpi-sub { font-size: 10px; line-height: 1.4; }
+:where(.canvas.compact) .grid { gap: 14px; }
+:where(.canvas.compact) .card { padding: 12px; }
+:where(.canvas.compact) .card-head { margin-bottom: 10px; gap: 6px; }
+:where(.canvas.compact) .card-head h3 { font-size: 14px; }
+:where(.canvas.compact) #equity-note { font-size: 10px; }
+:where(.canvas.compact) #overview-grid > .card:first-child { padding: 10px 8px; }
+:where(.canvas.compact) #overview .chart-wrap { height: clamp(210px, calc(var(--content-width) * .65), 280px); }
+:where(.canvas.compact) :is(#overview, #detail) .time-range { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px; padding: 3px; }
+:where(.canvas.compact) :is(#overview, #detail) .time-btn { padding-inline: 2px; white-space: nowrap; }
+:where(.canvas.compact) .range-full { display: none; }
+:where(.canvas.compact) .range-short { display: inline; }
+:where(.canvas.tiny) .kpi-strip { grid-template-columns: minmax(0, 1fr); }
+:where(.canvas.tiny) :is(#overview, #detail) .time-range { display: flex; flex-wrap: nowrap; max-width: 100%; overflow-x: auto; }
+:where(.canvas.tiny) :is(#overview, #detail) .time-btn { flex: 0 0 28px; }
 
 /* reduced motion */
 @media (prefers-reduced-motion: reduce) {

@@ -1,0 +1,396 @@
+{
+  "siteUrl": "http://127.0.0.1:8770/",
+  "browser": "Chrome/150.0.7871.24",
+  "assets": {
+    "css/app.css": "ce1bc24218eaad720759a22e10f62a814ac26fb91ac77af2d39470a52f4d1c89",
+    "js/app.js": "02badc28488119db1a6d933431ea91556d7524cc06702e34006686b55677ba48"
+  },
+  "results": [
+    {
+      "profile": "tecno-portrait",
+      "theme": "dark",
+      "passed": true,
+      "layout": {
+        "viewport": {
+          "width": 360,
+          "height": 800
+        },
+        "phone": true,
+        "supportsContainerQueries": true,
+        "supportsDynamicViewport": true,
+        "columns": 2,
+        "rangeRows": 1,
+        "valueFont": 11.8344,
+        "paneWidth": 308,
+        "paneScrollWidth": 308
+      },
+      "checks": {
+        "passed": true,
+        "viewport": {
+          "width": 360,
+          "height": 800
+        },
+        "phone": true,
+        "columns": 2,
+        "rangeRows": 1,
+        "strategies": [
+          {
+            "strategy": "MT5::Tokyo Coil",
+            "points": 1782,
+            "completedTradesAvailable": false
+          },
+          {
+            "strategy": "NT8::NQ Precision Bot",
+            "points": 1791,
+            "completedTradesAvailable": true
+          },
+          {
+            "strategy": "MT5::NQ Precision Bot",
+            "points": 1782,
+            "completedTradesAvailable": true
+          }
+        ],
+        "nativeInput": "checked separately"
+      },
+      "tradeMaxHeight": 440
+    },
+    {
+      "profile": "tecno-portrait",
+      "theme": "light",
+      "passed": true,
+      "layout": {
+        "viewport": {
+          "width": 360,
+          "height": 800
+        },
+        "phone": true,
+        "supportsContainerQueries": true,
+        "supportsDynamicViewport": true,
+        "columns": 2,
+        "rangeRows": 1,
+        "valueFont": 13.4062,
+        "paneWidth": 347,
+        "paneScrollWidth": 347
+      },
+      "checks": {
+        "passed": true,
+        "viewport": {
+          "width": 360,
+          "height": 800
+        },
+        "phone": true,
+        "columns": 2,
+        "rangeRows": 1,
+        "strategies": [
+          {
+            "strategy": "MT5::Tokyo Coil",
+            "points": 1782,
+            "completedTradesAvailable": false
+          },
+          {
+            "strategy": "NT8::NQ Precision Bot",
+            "points": 1791,
+            "completedTradesAvailable": true
+          },
+          {
+            "strategy": "MT5::NQ Precision Bot",
+            "points": 1782,
+            "completedTradesAvailable": true
+          }
+        ],
+        "nativeInput": "checked separately"
+      },
+      "tradeMaxHeight": 440
+    },
+    {
+      "profile": "android-display-scale",
+      "theme": "dark",
+      "passed": true,
+      "layout": {
+        "viewport": {
+          "width": 384,
+          "height": 800
+        },
+        "phone": true,
+        "supportsContainerQueries": true,
+        "supportsDynamicViewport": true,
+        "columns": 2,
+        "rangeRows": 1,
+        "valueFont": 14.3494,
+        "paneWidth": 371,
+        "paneScrollWidth": 371
+      },
+      "checks": {
+        "passed": true,
+        "viewport": {
+          "width": 384,
+          "height": 800
+        },
+        "phone": true,
+        "columns": 2,
+        "rangeRows": 1,
+        "strategies": [
+          {
+            "strategy": "MT5::Tokyo Coil",
+            "points": 1782,
+            "completedTradesAvailable": false
+          },
+          {
+            "strategy": "NT8::NQ Precision Bot",
+            "points": 1791,
+            "completedTradesAvailable": true
+          },
+          {
+            "strategy": "MT5::NQ Precision Bot",
+            "points": 1782,
+            "completedTradesAvailable": true
+          }
+        ],
+        "nativeInput": "checked separately"
+      },
+      "tradeMaxHeight": 440
+    },
+    {
+      "profile": "android-display-scale",
+      "theme": "light",
+      "passed": true,
+      "layout": {
+        "viewport": {
+          "width": 384,
+          "height": 800
+        },
+        "phone": true,
+        "supportsContainerQueries": true,
+        "supportsDynamicViewport": true,
+        "columns": 2,
+        "rangeRows": 1,
+        "valueFont": 14.3781,
+        "paneWidth": 371,
+        "paneScrollWidth": 371
+      },
+      "checks": {
+        "passed": true,
+        "viewport": {
+          "width": 384,
+          "height": 800
+        },
+        "phone": true,
+        "columns": 2,
+        "rangeRows": 1,
+        "strategies": [
+          {
+            "strategy": "MT5::Tokyo Coil",
+            "points": 1782,
+            "completedTradesAvailable": false
+          },
+          {
+            "strategy": "NT8::NQ Precision Bot",
+            "points": 1791,
+            "completedTradesAvailable": true
+          },
+          {
+            "strategy": "MT5::NQ Precision Bot",
+            "points": 1782,
+            "completedTradesAvailable": true
+          }
+        ],
+        "nativeInput": "checked separately"
+      },
+      "tradeMaxHeight": 440
+    },
+    {
+      "profile": "tecno-landscape",
+      "theme": "dark",
+      "passed": true,
+      "layout": {
+        "viewport": {
+          "width": 800,
+          "height": 360
+        },
+        "phone": true,
+        "supportsContainerQueries": true,
+        "supportsDynamicViewport": true,
+        "columns": 2,
+        "rangeRows": 1,
+        "valueFont": 17,
+        "paneWidth": 783,
+        "paneScrollWidth": 783
+      },
+      "checks": {
+        "passed": true,
+        "viewport": {
+          "width": 800,
+          "height": 360
+        },
+        "phone": true,
+        "columns": 2,
+        "rangeRows": 1,
+        "strategies": [
+          {
+            "strategy": "MT5::Tokyo Coil",
+            "points": 1782,
+            "completedTradesAvailable": false
+          },
+          {
+            "strategy": "NT8::NQ Precision Bot",
+            "points": 1791,
+            "completedTradesAvailable": true
+          },
+          {
+            "strategy": "MT5::NQ Precision Bot",
+            "points": 1782,
+            "completedTradesAvailable": true
+          }
+        ],
+        "nativeInput": "checked separately"
+      },
+      "tradeMaxHeight": 240
+    },
+    {
+      "profile": "tecno-landscape",
+      "theme": "light",
+      "passed": true,
+      "layout": {
+        "viewport": {
+          "width": 800,
+          "height": 360
+        },
+        "phone": true,
+        "supportsContainerQueries": true,
+        "supportsDynamicViewport": true,
+        "columns": 2,
+        "rangeRows": 1,
+        "valueFont": 17,
+        "paneWidth": 787,
+        "paneScrollWidth": 787
+      },
+      "checks": {
+        "passed": true,
+        "viewport": {
+          "width": 800,
+          "height": 360
+        },
+        "phone": true,
+        "columns": 2,
+        "rangeRows": 1,
+        "strategies": [
+          {
+            "strategy": "MT5::Tokyo Coil",
+            "points": 1782,
+            "completedTradesAvailable": false
+          },
+          {
+            "strategy": "NT8::NQ Precision Bot",
+            "points": 1791,
+            "completedTradesAvailable": true
+          },
+          {
+            "strategy": "MT5::NQ Precision Bot",
+            "points": 1782,
+            "completedTradesAvailable": true
+          }
+        ],
+        "nativeInput": "checked separately"
+      },
+      "tradeMaxHeight": 240
+    },
+    {
+      "profile": "pinned-desktop",
+      "theme": "dark",
+      "passed": true,
+      "layout": {
+        "viewport": {
+          "width": 980,
+          "height": 850
+        },
+        "phone": false,
+        "supportsContainerQueries": true,
+        "supportsDynamicViewport": true,
+        "columns": 2,
+        "rangeRows": 1,
+        "valueFont": 17,
+        "paneWidth": 749,
+        "paneScrollWidth": 749
+      },
+      "checks": {
+        "passed": true,
+        "viewport": {
+          "width": 980,
+          "height": 850
+        },
+        "phone": false,
+        "columns": 2,
+        "rangeRows": 1,
+        "strategies": [
+          {
+            "strategy": "MT5::Tokyo Coil",
+            "points": 1782,
+            "completedTradesAvailable": false
+          },
+          {
+            "strategy": "NT8::NQ Precision Bot",
+            "points": 1791,
+            "completedTradesAvailable": true
+          },
+          {
+            "strategy": "MT5::NQ Precision Bot",
+            "points": 1782,
+            "completedTradesAvailable": true
+          }
+        ],
+        "nativeInput": "checked separately"
+      },
+      "tradeMaxHeight": 467.5
+    },
+    {
+      "profile": "pinned-desktop",
+      "theme": "light",
+      "passed": true,
+      "layout": {
+        "viewport": {
+          "width": 980,
+          "height": 850
+        },
+        "phone": false,
+        "supportsContainerQueries": true,
+        "supportsDynamicViewport": true,
+        "columns": 2,
+        "rangeRows": 1,
+        "valueFont": 17,
+        "paneWidth": 749,
+        "paneScrollWidth": 749
+      },
+      "checks": {
+        "passed": true,
+        "viewport": {
+          "width": 980,
+          "height": 850
+        },
+        "phone": false,
+        "columns": 2,
+        "rangeRows": 1,
+        "strategies": [
+          {
+            "strategy": "MT5::Tokyo Coil",
+            "points": 1782,
+            "completedTradesAvailable": false
+          },
+          {
+            "strategy": "NT8::NQ Precision Bot",
+            "points": 1791,
+            "completedTradesAvailable": true
+          },
+          {
+            "strategy": "MT5::NQ Precision Bot",
+            "points": 1782,
+            "completedTradesAvailable": true
+          }
+        ],
+        "nativeInput": "checked separately"
+      },
+      "tradeMaxHeight": 467.5
+    }
+  ],
+  "passed": 8,
+  "failed": 0
+}

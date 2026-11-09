@@ -61,6 +61,17 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
 
   const $ = (s, root = document) => root.querySelector(s);
   const $$ = (s, root = document) => Array.from(root.querySelectorAll(s));
+  const CANVAS = $(".canvas");
+  // Chrome 101 lacks container queries; share the same content-width rules across browsers.
+  new ResizeObserver(([entry]) => {
+    requestAnimationFrame(() => {
+      const width = entry.contentRect.width;
+      CANVAS.classList.toggle("compact", width <= 780);
+      CANVAS.classList.toggle("narrow", width <= 420);
+      CANVAS.classList.toggle("tiny", width <= 240);
+      CANVAS.style.setProperty("--content-width", width + "px");
+    });
+  }).observe(CANVAS);
   function setButtonSelected(button, selected) {
     button.classList.toggle("active", selected);
     button.setAttribute("aria-pressed", String(selected));
@@ -608,11 +619,12 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
   function updateOverviewSelection() {
     const strategy = STATE.overviewStrategy;
     $("#overview-selection-name").textContent = strategy ? strategy.name + " · " + strategy.platform : "";
-    $("#overview-selection-name").hidden = $("#overview-reset").hidden = !strategy;
+    $("#overview-selection-name").hidden = !strategy;
     $("#overview-equity-title").textContent = strategy ? strategy.name + " · " + strategy.platform + " equity" : "Portfolio equity";
     updateRangeLabel();
   }
-  function selectOverviewStrategy(strategy) {
+  function toggleOverviewStrategy(strategy) {
+    if (STATE.overviewStrategy === strategy) strategy = null;
     STATE.overviewStrategy = strategy;
     $$("#monitor-table tbody tr").forEach(row => {
       const selected = !!strategy && row.dataset.strategy === strategy.platform + "::" + strategy.name;
@@ -623,7 +635,6 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
     renderKpis();
     renderEquityCurve();
   }
-  $("#overview-reset").addEventListener("click", () => selectOverviewStrategy(null));
 
   function renderEquityChart(canvas, dataSource, selectedRange, getSeries, hoverPt = null) {
     if (!canvas) return;
@@ -1005,7 +1016,7 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
       const tr = document.createElement("tr");
       tr.className = "clickable" + (STATE.overviewStrategy === s ? " selected" : "");
       tr.dataset.strategy = s.platform + "::" + s.name;
-      tr.addEventListener("click", () => selectOverviewStrategy(s));
+      tr.addEventListener("click", () => toggleOverviewStrategy(s));
       const status = money(s.positive_days_share) > 50 ? "neu" : "warn";
       const statusText = money(s.positive_days_share) > 50 ? "Current" : "Review";
       const pnl = money(s.total_net_pnl_usd) / Math.max(money(s.active_days), 1);

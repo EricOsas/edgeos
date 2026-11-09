@@ -1,5 +1,7 @@
 # EdgeOS issue index
 
+Current corrective batch, 2026-11-09: UI-13 / UI-19 failed verification on Tecno Camon 12 / Android 9 / Chrome 101. The shared content-width fix, second-tap strategy deselection and top-right detail Close action pass 18 native DevTools cases in each of Chromium 101 and modern Chrome. Exact-source CI/publication remain pending; existing issues stay open. [Correction and evidence](research/ANDROID9-CHROME101-COMPATIBILITY-2026-11-09.md).
+
 Current production, 2026-11-09: **D-31 Published / Awaiting User Verification** at `01M70M93BEK4A2C5C68ZRXKMSH`, source `aafedb06d11db085c73d93bc0156a87a4fc77aae`; [exact-source CI](https://github.com/EricOsas/edgeos/actions/runs/42660519526) and [release proof](research/evidence/RESPONSIVE-STRATEGY-DETAIL-release-2026-11-09.json). All 26 owner/public assets verified; 25 match byte-for-byte and full committed HTML matches after removing only five exact host metadata tags recorded for each URL. Direct Chrome DevTools passed 22 local and 22 live cases, plus live native keyboard and saved-period checks. The 18-case detailed local matrix, six native mouse/touch cases, data reconciliation and publisher gates passed. Original strategy aggregates and chart files remain unchanged. D-30 is the verified release base/history; its earlier current-release wording below is superseded. The next gate is user review, followed by outlining the logged-in RoboQuant read-only investigation.
 
 

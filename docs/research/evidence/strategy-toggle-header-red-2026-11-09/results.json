@@ -1,0 +1,372 @@
+{
+  "siteUrl": "http://127.0.0.1:8770/",
+  "browser": "HeadlessChrome/101.0.4950.0",
+  "assets": {
+    "css/app.css": "3e768ee68cfa32380cf00f7f85683ee3f6fc0eb150e2f940f162486f6ef9278d",
+    "js/app.js": "48364b0a4fd4605f0181541995e267ba9bef25e0b53c44c501060e1b0d277a21"
+  },
+  "results": [
+    {
+      "profile": "tecno-portrait",
+      "theme": "dark",
+      "passed": false,
+      "layout": {
+        "viewport": {
+          "width": 360,
+          "height": 800
+        },
+        "phone": true,
+        "supportsContainerQueries": false,
+        "supportsDynamicViewport": false,
+        "columns": 2,
+        "rangeRows": 1,
+        "valueFont": 12.96,
+        "paneWidth": 348,
+        "paneScrollWidth": 348
+      },
+      "error": "Error: Second tap clears selection and restores portfolio"
+    },
+    {
+      "profile": "tecno-portrait",
+      "theme": "light",
+      "passed": false,
+      "layout": {
+        "viewport": {
+          "width": 360,
+          "height": 800
+        },
+        "phone": true,
+        "supportsContainerQueries": false,
+        "supportsDynamicViewport": false,
+        "columns": 2,
+        "rangeRows": 1,
+        "valueFont": 12.96,
+        "paneWidth": 348,
+        "paneScrollWidth": 348
+      },
+      "error": "Error: Second tap clears selection and restores portfolio"
+    },
+    {
+      "profile": "android-display-scale",
+      "theme": "dark",
+      "passed": false,
+      "layout": {
+        "viewport": {
+          "width": 384,
+          "height": 800
+        },
+        "phone": true,
+        "supportsContainerQueries": false,
+        "supportsDynamicViewport": false,
+        "columns": 2,
+        "rangeRows": 1,
+        "valueFont": 13.92,
+        "paneWidth": 372,
+        "paneScrollWidth": 372
+      },
+      "error": "Error: Second tap clears selection and restores portfolio"
+    },
+    {
+      "profile": "android-display-scale",
+      "theme": "light",
+      "passed": false,
+      "layout": {
+        "viewport": {
+          "width": 384,
+          "height": 800
+        },
+        "phone": true,
+        "supportsContainerQueries": false,
+        "supportsDynamicViewport": false,
+        "columns": 2,
+        "rangeRows": 1,
+        "valueFont": 13.92,
+        "paneWidth": 372,
+        "paneScrollWidth": 372
+      },
+      "error": "Error: Second tap clears selection and restores portfolio"
+    },
+    {
+      "profile": "wide-phone",
+      "theme": "dark",
+      "passed": false,
+      "layout": {
+        "viewport": {
+          "width": 414,
+          "height": 896
+        },
+        "phone": true,
+        "supportsContainerQueries": false,
+        "supportsDynamicViewport": false,
+        "columns": 2,
+        "rangeRows": 1,
+        "valueFont": 15.12,
+        "paneWidth": 402,
+        "paneScrollWidth": 402
+      },
+      "error": "Error: Second tap clears selection and restores portfolio"
+    },
+    {
+      "profile": "wide-phone",
+      "theme": "light",
+      "passed": false,
+      "layout": {
+        "viewport": {
+          "width": 414,
+          "height": 896
+        },
+        "phone": true,
+        "supportsContainerQueries": false,
+        "supportsDynamicViewport": false,
+        "columns": 2,
+        "rangeRows": 1,
+        "valueFont": 15.12,
+        "paneWidth": 402,
+        "paneScrollWidth": 402
+      },
+      "error": "Error: Second tap clears selection and restores portfolio"
+    },
+    {
+      "profile": "tecno-landscape",
+      "theme": "dark",
+      "passed": false,
+      "layout": {
+        "viewport": {
+          "width": 800,
+          "height": 360
+        },
+        "phone": true,
+        "supportsContainerQueries": false,
+        "supportsDynamicViewport": false,
+        "columns": 2,
+        "rangeRows": 1,
+        "valueFont": 17,
+        "paneWidth": 788,
+        "paneScrollWidth": 788
+      },
+      "error": "Error: Second tap clears selection and restores portfolio"
+    },
+    {
+      "profile": "tecno-landscape",
+      "theme": "light",
+      "passed": false,
+      "layout": {
+        "viewport": {
+          "width": 800,
+          "height": 360
+        },
+        "phone": true,
+        "supportsContainerQueries": false,
+        "supportsDynamicViewport": false,
+        "columns": 2,
+        "rangeRows": 1,
+        "valueFont": 17,
+        "paneWidth": 788,
+        "paneScrollWidth": 788
+      },
+      "error": "Error: Second tap clears selection and restores portfolio"
+    },
+    {
+      "profile": "pinned-desktop",
+      "theme": "dark",
+      "passed": false,
+      "layout": {
+        "viewport": {
+          "width": 980,
+          "height": 850
+        },
+        "phone": false,
+        "supportsContainerQueries": false,
+        "supportsDynamicViewport": false,
+        "columns": 2,
+        "rangeRows": 1,
+        "valueFont": 17,
+        "paneWidth": 748,
+        "paneScrollWidth": 748
+      },
+      "error": "Error: Second tap clears selection and restores portfolio"
+    },
+    {
+      "profile": "pinned-desktop",
+      "theme": "light",
+      "passed": false,
+      "layout": {
+        "viewport": {
+          "width": 980,
+          "height": 850
+        },
+        "phone": false,
+        "supportsContainerQueries": false,
+        "supportsDynamicViewport": false,
+        "columns": 2,
+        "rangeRows": 1,
+        "valueFont": 17,
+        "paneWidth": 748,
+        "paneScrollWidth": 748
+      },
+      "error": "Error: Second tap clears selection and restores portfolio"
+    },
+    {
+      "profile": "narrow-desktop",
+      "theme": "dark",
+      "passed": false,
+      "layout": {
+        "viewport": {
+          "width": 480,
+          "height": 850
+        },
+        "phone": false,
+        "supportsContainerQueries": false,
+        "supportsDynamicViewport": false,
+        "columns": 2,
+        "rangeRows": 1,
+        "valueFont": 15.56,
+        "paneWidth": 413,
+        "paneScrollWidth": 413
+      },
+      "error": "Error: Second tap clears selection and restores portfolio"
+    },
+    {
+      "profile": "narrow-desktop",
+      "theme": "light",
+      "passed": false,
+      "layout": {
+        "viewport": {
+          "width": 480,
+          "height": 850
+        },
+        "phone": false,
+        "supportsContainerQueries": false,
+        "supportsDynamicViewport": false,
+        "columns": 2,
+        "rangeRows": 1,
+        "valueFont": 15.56,
+        "paneWidth": 413,
+        "paneScrollWidth": 413
+      },
+      "error": "Error: Second tap clears selection and restores portfolio"
+    },
+    {
+      "profile": "mobile-desktop",
+      "theme": "dark",
+      "passed": false,
+      "layout": {
+        "viewport": {
+          "width": 980,
+          "height": 850
+        },
+        "phone": false,
+        "supportsContainerQueries": false,
+        "supportsDynamicViewport": false,
+        "columns": 2,
+        "rangeRows": 1,
+        "valueFont": 20,
+        "paneWidth": 913,
+        "paneScrollWidth": 913
+      },
+      "error": "Error: Second tap clears selection and restores portfolio"
+    },
+    {
+      "profile": "mobile-desktop",
+      "theme": "light",
+      "passed": false,
+      "layout": {
+        "viewport": {
+          "width": 980,
+          "height": 850
+        },
+        "phone": false,
+        "supportsContainerQueries": false,
+        "supportsDynamicViewport": false,
+        "columns": 2,
+        "rangeRows": 1,
+        "valueFont": 20,
+        "paneWidth": 913,
+        "paneScrollWidth": 913
+      },
+      "error": "Error: Second tap clears selection and restores portfolio"
+    },
+    {
+      "profile": "tiny-pinned-desktop",
+      "theme": "dark",
+      "passed": false,
+      "layout": {
+        "viewport": {
+          "width": 480,
+          "height": 850
+        },
+        "phone": false,
+        "supportsContainerQueries": false,
+        "supportsDynamicViewport": false,
+        "columns": 1,
+        "rangeRows": 1,
+        "valueFont": 11,
+        "paneWidth": 248,
+        "paneScrollWidth": 248
+      },
+      "error": "Error: Second tap clears selection and restores portfolio"
+    },
+    {
+      "profile": "tiny-pinned-desktop",
+      "theme": "light",
+      "passed": false,
+      "layout": {
+        "viewport": {
+          "width": 480,
+          "height": 850
+        },
+        "phone": false,
+        "supportsContainerQueries": false,
+        "supportsDynamicViewport": false,
+        "columns": 1,
+        "rangeRows": 1,
+        "valueFont": 11,
+        "paneWidth": 248,
+        "paneScrollWidth": 248
+      },
+      "error": "Error: Second tap clears selection and restores portfolio"
+    },
+    {
+      "profile": "wide-desktop",
+      "theme": "dark",
+      "passed": false,
+      "layout": {
+        "viewport": {
+          "width": 1440,
+          "height": 900
+        },
+        "phone": false,
+        "supportsContainerQueries": false,
+        "supportsDynamicViewport": false,
+        "columns": 5,
+        "rangeRows": 1,
+        "valueFont": 20,
+        "paneWidth": 1373,
+        "paneScrollWidth": 1373
+      },
+      "error": "Error: Second tap clears selection and restores portfolio"
+    },
+    {
+      "profile": "wide-desktop",
+      "theme": "light",
+      "passed": false,
+      "layout": {
+        "viewport": {
+          "width": 1440,
+          "height": 900
+        },
+        "phone": false,
+        "supportsContainerQueries": false,
+        "supportsDynamicViewport": false,
+        "columns": 5,
+        "rangeRows": 1,
+        "valueFont": 20,
+        "paneWidth": 1373,
+        "paneScrollWidth": 1373
+      },
+      "error": "Error: Second tap clears selection and restores portfolio"
+    }
+  ],
+  "passed": 0,
+  "failed": 18
+}

@@ -40,8 +40,8 @@ async () => {
   assert(equal($('#eq-canvas')._equityLayout.series, expected), 'Selected Overview curve matches source and period');
   assert(Math.abs(number($('#kpis .kpi-value').textContent) - total) < .005, 'Selected Overview KPI');
   assert($('#overview-equity-title').textContent.includes(selected.name + ' · ' + selected.platform), 'Selected chart identifies strategy/platform');
-  $('#overview-reset').click();
-  assert($('#overview-equity-title').textContent === 'Portfolio equity' && equal($('#eq-canvas')._equityLayout.series, portfolio), 'All strategies resets portfolio');
+  row.querySelector('button').click();
+  assert(row.querySelector('button').getAttribute('aria-pressed') === 'false' && $('#overview-equity-title').textContent === 'Portfolio equity' && equal($('#eq-canvas')._equityLayout.series, portfolio), 'Second tap clears selection and restores portfolio');
   $('#overview .time-btn[data-range="all"]').click();
   $(phone ? '.phone-link[data-section="strategy-library"]' : '.rail-link[data-section="strategy-library"]').click();
   const checked = [];
@@ -50,6 +50,8 @@ async () => {
     $('#lib-filter').dispatchEvent(new Event('input', {bubbles:true}));
     $('#library-table tbody tr').click();
     await wait(() => $('#detail-canvas')?._equityLayout && !$('#profile-summary').textContent.startsWith('Loading'), 'Strategy profile and chart');
+    const header = $('#detail > .title-row').getBoundingClientRect(), close = $('#detail-close').getBoundingClientRect();
+    assert(Math.abs(close.right - header.right) <= 1 && Math.abs(close.top - header.top) <= 1, 'Strategy close button stays at header top right');
     assert(!$('#profile-details').open && $('#profile-summary').textContent.length > 20, 'Capped source-backed profile');
     $('#profile-details').open = true;
     assert($('#profile-thesis').textContent.length > 20 && !$('#strategy-profile input'), 'Read-only thesis and parameters');

@@ -1,0 +1,172 @@
+{
+  "siteUrl": "http://127.0.0.1:8770/",
+  "browser": "HeadlessChrome/101.0.4950.0",
+  "assets": {
+    "css/app.css": "ce1bc24218eaad720759a22e10f62a814ac26fb91ac77af2d39470a52f4d1c89",
+    "js/app.js": "02badc28488119db1a6d933431ea91556d7524cc06702e34006686b55677ba48"
+  },
+  "results": [
+    {
+      "profile": "tecno-portrait",
+      "theme": "dark",
+      "passed": false,
+      "layout": {
+        "viewport": {
+          "width": 360,
+          "height": 800
+        },
+        "phone": true,
+        "supportsContainerQueries": false,
+        "supportsDynamicViewport": false,
+        "columns": 1,
+        "rangeRows": 2,
+        "valueFont": 18,
+        "paneWidth": 348,
+        "paneScrollWidth": 348
+      },
+      "error": "Error: Phone keeps two KPI columns and one range row"
+    },
+    {
+      "profile": "tecno-portrait",
+      "theme": "light",
+      "passed": false,
+      "layout": {
+        "viewport": {
+          "width": 360,
+          "height": 800
+        },
+        "phone": true,
+        "supportsContainerQueries": false,
+        "supportsDynamicViewport": false,
+        "columns": 1,
+        "rangeRows": 2,
+        "valueFont": 18,
+        "paneWidth": 348,
+        "paneScrollWidth": 348
+      },
+      "error": "Error: Phone keeps two KPI columns and one range row"
+    },
+    {
+      "profile": "android-display-scale",
+      "theme": "dark",
+      "passed": false,
+      "layout": {
+        "viewport": {
+          "width": 384,
+          "height": 800
+        },
+        "phone": true,
+        "supportsContainerQueries": false,
+        "supportsDynamicViewport": false,
+        "columns": 1,
+        "rangeRows": 2,
+        "valueFont": 18,
+        "paneWidth": 372,
+        "paneScrollWidth": 372
+      },
+      "error": "Error: Phone keeps two KPI columns and one range row"
+    },
+    {
+      "profile": "android-display-scale",
+      "theme": "light",
+      "passed": false,
+      "layout": {
+        "viewport": {
+          "width": 384,
+          "height": 800
+        },
+        "phone": true,
+        "supportsContainerQueries": false,
+        "supportsDynamicViewport": false,
+        "columns": 1,
+        "rangeRows": 2,
+        "valueFont": 18,
+        "paneWidth": 372,
+        "paneScrollWidth": 372
+      },
+      "error": "Error: Phone keeps two KPI columns and one range row"
+    },
+    {
+      "profile": "tecno-landscape",
+      "theme": "dark",
+      "passed": false,
+      "layout": {
+        "viewport": {
+          "width": 800,
+          "height": 360
+        },
+        "phone": true,
+        "supportsContainerQueries": false,
+        "supportsDynamicViewport": false,
+        "columns": 2,
+        "rangeRows": 1,
+        "valueFont": 20,
+        "paneWidth": 788,
+        "paneScrollWidth": 788
+      },
+      "error": "Error: Compact phone values"
+    },
+    {
+      "profile": "tecno-landscape",
+      "theme": "light",
+      "passed": false,
+      "layout": {
+        "viewport": {
+          "width": 800,
+          "height": 360
+        },
+        "phone": true,
+        "supportsContainerQueries": false,
+        "supportsDynamicViewport": false,
+        "columns": 2,
+        "rangeRows": 1,
+        "valueFont": 20,
+        "paneWidth": 788,
+        "paneScrollWidth": 788
+      },
+      "error": "Error: Compact phone values"
+    },
+    {
+      "profile": "pinned-desktop",
+      "theme": "dark",
+      "passed": false,
+      "layout": {
+        "viewport": {
+          "width": 980,
+          "height": 850
+        },
+        "phone": false,
+        "supportsContainerQueries": false,
+        "supportsDynamicViewport": false,
+        "columns": 2,
+        "rangeRows": 1,
+        "valueFont": 20,
+        "paneWidth": 748,
+        "paneScrollWidth": 748
+      },
+      "error": "Pinned content uses compact density"
+    },
+    {
+      "profile": "pinned-desktop",
+      "theme": "light",
+      "passed": false,
+      "layout": {
+        "viewport": {
+          "width": 980,
+          "height": 850
+        },
+        "phone": false,
+        "supportsContainerQueries": false,
+        "supportsDynamicViewport": false,
+        "columns": 2,
+        "rangeRows": 1,
+        "valueFont": 20,
+        "paneWidth": 748,
+        "paneScrollWidth": 748
+      },
+      "error": "Pinned content uses compact density"
+    }
+  ],
+  "passed": 0,
+  "failed": 8
+}
