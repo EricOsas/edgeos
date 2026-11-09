@@ -1,5 +1,15 @@
 # UI-05/UI-07 — control, keyboard and warning contrast follow-up
 
+## Latest user acceptance and next-batch carry-over
+
+On 2026-11-09 the user confirmed all delivered behavior at `01M6ZNS3ZSDJHAY2BKCBT1DBT4` except the pin button's keyboard focus outline clipping at the top after Enter activation. [User screenshot](evidence/UI-05-pin-focus-user-2026-11-09.png); [acceptance record](evidence/UI-05-07-user-acceptance-2026-11-09.json). UI-07 is Closed/User Verified. UI-05's delivered control, pin/nav, arrow-key and logo behavior is accepted; the issue stays open only for this remaining focus-outline defect.
+
+The user explicitly requests fixing this with the next authorized batch, not as a standalone change/release. Carry UI-05 into that batch's scope and acceptance checks. The proposed mobile UI-14/UI-19 batch still requires its revised-prototype review; this carry-over does not start mobile implementation.
+
+Deferred acceptance criterion: after keyboard focus and Enter activation, the pin button's complete focus outline must remain visible on all sides, including the top, in both themes and pinned/unpinned states. Verify Tab/Enter, pin/unpin and focus retention in the existing desktop/mobile-layout keyboard checks. Preserve the accepted control styles, sidebar geometry/motion/navigation and option-arrow behavior. Root cause investigation, code changes and native browser proof belong to that later batch; this update does not claim the clipping is fixed.
+
+Earlier delivery and awaiting-verification statements below remain historical. Runtime and production remain unchanged.
+
 The user accepted the light page, card/pinned-sidebar and unpinned-sidebar surfaces, unpinned navigation highlighting and white dark logo lettering on 2026-11-09. UI-04 is user verified. Their remaining feedback authorizes this bounded follow-up and the Needs attention screenshot repair. UI-05/UI-07 remain open for personal live acceptance after release.
 
 Both themes now use grey normal/selected control surfaces with a distinct selected border and blue/white hover or press. Keyboard focus retains its visible outline. Pinning fills the sidebar icon pane and changes its action label to Unpin sidebar; unpinning restores the outline and Pin sidebar label. Pinned navigation has a raised surface and blue edge, preserving accepted unpinned colors.

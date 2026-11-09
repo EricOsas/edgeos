@@ -1,5 +1,9 @@
 # EdgeOS changelog and evidence history
 
+## 2026-11-09 — user acceptance and deferred pin focus outline
+
+User confirmed all delivered UI-05/UI-07 changes at `01M6ZNS3ZSDJHAY2BKCBT1DBT4` except the pin-button keyboard focus outline clipped at the top after Enter activation. UI-07 is closed/user verified; UI-05 retains only this bounded defect. The user explicitly requests adding it to the next authorized batch, avoiding a standalone repair/release. [Acceptance and next-batch check](research/UI-05-07-CONTROL-FOLLOWUP-2026-11-09.md). This update changes project records and canonical issue status only; runtime and production are unchanged.
+
 ## 2026-11-09 — UI-05/UI-07 production verification
 
 Published source `7bbe5a4` after exact-commit CI at `01M6ZNS3ZSDJHAY2BKCBT1DBT4`; [release proof](research/evidence/UI-05-07-controls-release-2026-11-09.json) verifies all 24 asset hashes/sizes/types, 21 unchanged. All 30 local and 30 production browser cases passed; native DevTools confirms both-theme resting/hover controls, pin/nav state and warning contrast. UI-04 is closed/user verified. UI-05/UI-07 await personal live acceptance; saved mobile scope remains unchanged. [Full follow-up](research/UI-05-07-CONTROL-FOLLOWUP-2026-11-09.md). Evidence-only commits do not publish another version.

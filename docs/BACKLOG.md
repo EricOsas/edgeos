@@ -1,6 +1,6 @@
 # EdgeOS issue index
 
-[GitHub Issues](https://github.com/EricOsas/edgeos/issues) are canonical. TASK-02, UI-18's delivered chart criterion and UI-04 surfaces are user verified. UI-05/UI-07's bounded control/contrast follow-up is in progress; broader audits remain queued. Earlier acceptance and failed-attempt history remain preserved.
+[GitHub Issues](https://github.com/EricOsas/edgeos/issues) are canonical. TASK-02, UI-18's delivered chart criterion, UI-04 surfaces and UI-07 warning contrast are user verified. UI-05 delivery is accepted except the pin-button focus outline; carry that bounded defect into the next authorized batch. Broader audits remain queued; earlier acceptance and failed-attempt history remain preserved.
 
 Status labels: backlog, ready, in-progress, blocked, awaiting-user-verification. Priority labels: P0, P1, P2. Read actual issue status before starting work.
 
@@ -12,9 +12,9 @@ Status labels: backlog, ready, in-progress, blocked, awaiting-user-verification.
 | [UI-02](https://github.com/EricOsas/edgeos/issues/4) | P1 | Closed — User Verified | User selected Theme sync and confirmed fixed on released version |
 | [UI-03](https://github.com/EricOsas/edgeos/issues/5) | P2 | Backlog | Professional icons; researched design-system direction |
 | [UI-04](https://github.com/EricOsas/edgeos/issues/6) | P1 | Closed — User Verified | User accepted light page/card/sidebar surfaces at `01M6YRJY253650Y5W6ZKSY16E2` on 2026-11-09 |
-| [UI-05](https://github.com/EricOsas/edgeos/issues/7) | P1 | In Progress | Logo and unpinned navigation accepted; shared both-theme control states, pin visibility, pinned navigation and option-group arrows are the bounded follow-up; includes former UI-06 |
+| [UI-05](https://github.com/EricOsas/edgeos/issues/7) | P1 | Ready — Next Batch | All delivered controls, pin/nav states and option arrows accepted; only pin-button keyboard focus outline clipped at top remains, explicitly deferred to the next authorized batch; includes former UI-06 |
 | [UI-22](https://github.com/EricOsas/edgeos/issues/36) | P2 | Backlog | Reveal only after implemented, user-verified Library redesign; reduced motion/no replay |
-| [UI-07](https://github.com/EricOsas/edgeos/issues/8) | P1 | In Progress | User screenshot confirms pale titles; title/supporting-text contrast corrected in both themes and existing warning badges checked |
+| [UI-07](https://github.com/EricOsas/edgeos/issues/8) | P1 | Closed — User Verified | User accepted the released warning title/supporting-text and badge contrast at `01M6ZNS3ZSDJHAY2BKCBT1DBT4` on 2026-11-09 |
 | [UI-08](https://github.com/EricOsas/edgeos/issues/9) | P2 | Backlog | System-accent-aware theme; browser-chrome color stays separately queued from TASK-02 |
 | [UI-09](https://github.com/EricOsas/edgeos/issues/10) | P1 | Backlog | KPI definitions/Max Drawdown; DATA-01 metric/provenance contracts |
 | [UI-10](https://github.com/EricOsas/edgeos/issues/11) | P1 | Backlog | Research, Account / Execution and Strategy Comparison modes; accounts only for execution; DATA-01, UI-21 |

@@ -1,5 +1,7 @@
 # EdgeOS project index
 
+Latest acceptance, 2026-11-09: the user accepted all delivered UI-05/UI-07 changes at `01M6ZNS3ZSDJHAY2BKCBT1DBT4` except the pin-button keyboard focus outline clipping. UI-07 is user verified; UI-05 carries only that defect into the next authorized batch at the user's request. [Acceptance and criterion](research/UI-05-07-CONTROL-FOLLOWUP-2026-11-09.md). Production remains unchanged; earlier pending statements below are history.
+
 Latest production, 2026-11-09: [UI-05/UI-07 follow-up](research/UI-05-07-CONTROL-FOLLOWUP-2026-11-09.md) at `01M6ZNS3ZSDJHAY2BKCBT1DBT4`, source `7bbe5a4`, [owner proof](research/evidence/UI-05-07-controls-release-2026-11-09.json), 30 local and 30 production browser cases passed. UI-04 is user verified; the new control/keyboard/pin/nav/warning fixes await personal acceptance. Mobile scope is retained; earlier production/pending statements below are history.
 
 Latest user verification, 2026-11-09: light surfaces and white dark logo lettering accepted. UI-04 is user verified; [UI-05/UI-07 follow-up](research/UI-05-07-CONTROL-FOLLOWUP-2026-11-09.md) owns the remaining control, keyboard, pinned-navigation and warning-text work. The [mobile scope](research/MOBILE-IMPLEMENTATION-SCOPE-2026-11-09.md) is tracked and retained for its later reviewed batch. Earlier delivery/pending statements below remain historical.

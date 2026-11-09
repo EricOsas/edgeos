@@ -1,0 +1,13 @@
+{
+  "date": "2026-11-09",
+  "releaseVersion": "01M6ZNS3ZSDJHAY2BKCBT1DBT4",
+  "source": "Direct user live verification and attached screenshot in the continuing Codex chat",
+  "userStatement": "The keyboard 'Enter' wrapping on the pin button is clipped at the top, asides this every other thing is confirmed/accepted. Add this fix to the next batch, so you do not waste time fixing just that one issue.",
+  "ui07": "Closed / User Verified",
+  "ui05DeliveredBehavior": "Accepted except pin-button keyboard focus outline clipping",
+  "ui05Remaining": "Ready - carry into the next authorized batch",
+  "deferredDefect": "Pin-button focus outline clipped at top after Enter activation",
+  "screenshot": "UI-05-pin-focus-user-2026-11-09.png",
+  "runtimeChange": false,
+  "publication": false
+}
