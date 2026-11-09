@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>EdgeOS — adaptive mobile review proposal</title>
+  <style>
+    *{box-sizing:border-box} body{margin:0;background:#f4f4f5;color:#202024;font:14px/1.5 system-ui,sans-serif}
+    header{padding:20px 24px;border-bottom:1px solid #d4d4d8;background:white} h1{font-size:22px;margin:0 0 8px}
+    p{margin:8px 0;max-width:1000px} a{color:#1d4ed8} .controls{display:flex;flex-wrap:wrap;gap:12px;margin-top:16px;align-items:end}
+    label{display:grid;gap:4px} select,button{font:inherit;padding:8px;border:1px solid #a1a1aa;border-radius:6px;background:white;color:inherit}
+    button{cursor:pointer} :focus-visible{outline:2px solid #2563eb;outline-offset:3px}
+    .stage{padding:24px;overflow:auto} iframe{display:block;border:1px solid #aaa;background:white} #state{font-weight:600}
+  </style>
+</head>
+<body>
+<header>
+  <h1>Adaptive mobile · review proposal</h1>
+  <p>Private review harness for the authorized live-test candidate. Device and inset fixtures remain private; the application uses actual device signals. Personal phone verification remains required.</p>
+  <p>Tap a rail icon to navigate. Touch empty rail space, hover for 500 ms, or drag the right edge to expand. Escape or an outside press dismisses it. On wider mobile, choosing a page keeps it open until dismissed; reload resets it.</p>
+  <p><a href="../research/MOBILE-ADAPTIVE-REVIEW-2026-11-09.md">Review document</a> · <a id="direct" href="?surface=app">Open prototype at actual window size</a></p>
+  <div class="controls">
+    <label>Review viewport<select id="size">
+      <option value="320,740">Phone · 320 × 740</option><option value="375,812">Phone · 375 × 812</option>
+      <option value="390,844" selected>Phone · 390 × 844</option><option value="430,932">Phone · 430 × 932</option>
+      <option value="600,800">Narrow/tablet · 600 × 800</option><option value="768,1024">Tablet portrait · 768 × 1024</option>
+      <option value="1024,768">Tablet landscape · 1024 × 768</option><option value="980,720">Chrome Desktop-site · 980 × 720</option>
+      <option value="1440,900">Desktop · 1440 × 900</option><option value="850,390">Phone landscape · 850 × 390</option>
+      <option value="390,500">Browser bars / short viewport · 390 × 500</option><option value="390,320">Keyboard-height approximation · 390 × 320</option>
+    </select></label>
+    <label>Test fixture, not a product switch<select id="mode"><option value="mobile">Dedicated mobile</option><option value="desktop">Desktop / Desktop-site</option><option value="auto">Actual device signals</option></select></label>
+    <label>Theme fixture<select id="theme"><option value="light">Light</option><option value="dark">Dark</option></select></label>
+    <label>Inset fixture<select id="safe"><option value="0">Native insets</option><option value="1">Simulate 24 top / 34 bottom</option></select></label>
+    <label>UI-05 comparison<select id="marker"><option value="pinned">Proposed pill on pinned only</option><option value="all">Collapsed/expanded pill specimen</option></select></label>
+    <button id="load">Reload fixture</button>
+  </div>
+  <p id="state" role="status"></p>
+</header>
+<main class="stage"><iframe title="EdgeOS proposed adaptive layout" id="preview"></iframe></main>
+<script type="module">
+import { compose, presentation } from './mobile-adaptive-source.mjs';
+const params = new URLSearchParams(location.search);
+if (params.get('surface') !== 'app') {
+  const get = id => document.getElementById(id);
+  function refresh() {
+    const [width,height] = get('size').value.split(',');
+    const query = new URLSearchParams({surface:'app',mode:get('mode').value,theme:get('theme').value,safe:get('safe').value,marker:get('marker').value});
+    get('preview').width = width; get('preview').height = height;
+    get('preview').src = '?' + query;
+    get('direct').href = '?' + query;
+    get('state').textContent = `${width} × ${height} CSS px · proposals await review · simulations do not prove physical browser bars or keyboard behavior`;
+  }
+  get('load').addEventListener('click', refresh);
+  refresh();
+} else {
+  try {
+    const root = new URL('../../', location.href);
+    const responses = await Promise.all(['index.html','js/app.js'].map(p => fetch(new URL(p,root))));
+    if (responses.some(r => !r.ok)) throw new Error('Serve the repository root locally; current app sources are required.');
+    const [html,source] = await Promise.all(responses.map(r => r.text()));
+    const signals = {mobile:navigator.userAgentData?.mobile,ua:navigator.userAgent,platform:navigator.platform,touchPoints:navigator.maxTouchPoints};
+    const fixture = params.get('mode');
+    const mode = ['mobile','desktop'].includes(fixture) ? fixture : presentation(signals);
+    const script = compose(source, mode === 'mobile');
+    const doc = new DOMParser().parseFromString(html,'text/html');
+    doc.querySelectorAll('script').forEach(s => s.remove());
+    const base = doc.createElement('base'); base.href = root.href; doc.head.prepend(base);
+    doc.querySelector('meta[name="viewport"]').content = 'width=device-width, initial-scale=1, viewport-fit=cover';
+    doc.title = 'EdgeOS — PRIVATE PROPOSAL · ' + mode;
+    const css = doc.createElement('link'); css.rel = 'stylesheet'; css.href = new URL('mobile-adaptive-review.css',location.href).href; doc.head.append(css);
+    document.head.replaceWith(doc.head); document.body.replaceWith(doc.body);
+    document.documentElement.dataset.presentation = mode;
+    document.documentElement.dataset.modeEvidence = fixture === mode ? 'review-fixture' : 'device-signals';
+    if (params.get('marker') === 'all') document.documentElement.setAttribute('data-marker-specimen','');
+    if (params.get('safe') === '1') {
+      document.documentElement.style.setProperty('--review-top','24px');
+      document.documentElement.style.setProperty('--review-bottom','34px');
+    }
+    if (['light','dark'].includes(params.get('theme'))) localStorage.setItem('edgeos:mobile-review:theme',params.get('theme'));
+    document.querySelectorAll('div.tablewrap').forEach(el => { el.tabIndex = 0; el.setAttribute('role','region'); el.setAttribute('aria-label','Scrollable trading table'); });
+    await Promise.all([...document.querySelectorAll('link[rel="stylesheet"]')].map(link => link.sheet ? Promise.resolve() : new Promise((resolve,reject) => {link.onload = resolve; link.onerror = () => reject(new Error('Stylesheet failed: '+link.href));})));
+    const url = URL.createObjectURL(new Blob([script], {type:'text/javascript'}));
+    const app = document.createElement('script'); app.src = url;
+    app.onload = () => { URL.revokeObjectURL(url); document.documentElement.dataset.reviewReady = 'true'; };
+    app.onerror = () => { URL.revokeObjectURL(url); document.body.textContent = 'Prototype failed to start. See the review source baseline check.'; };
+    document.body.append(app);
+  } catch (error) {
+    document.body.textContent = 'Prototype unavailable: ' + error.message;
+    console.error(error);
+  }
+}
+</script>
+</body>
+</html>

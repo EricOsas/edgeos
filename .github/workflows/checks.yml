@@ -27,6 +27,13 @@ jobs:
           node --check tests/theme-controls-check.js
           node --check tests/transition-check.js
           node --check tests/ui-consistency-check.js
+          node --check tests/mobile-adaptive-browser.js
+          node --check tests/mobile-review-fixtures.js
+          node --check docs/prototypes/mobile-adaptive-source.mjs
+      - name: Check adaptive source invariants and private fixture
+        run: |
+          git fetch --no-tags --depth=1 origin 7bbe5a4cf6344edbe202e36345c3a62a29de6bb2
+          node tests/mobile-adaptive-check.mjs
       - name: Exercise isolated publisher gates
         run: node tests/publish-check.mjs
       - name: Verify cloud record coverage

@@ -1,6 +1,6 @@
 # EdgeOS issue index
 
-[GitHub Issues](https://github.com/EricOsas/edgeos/issues) are canonical. TASK-02, UI-18's delivered chart criterion, UI-04 surfaces and UI-07 warning contrast are user verified. UI-05 delivery is accepted except the pin-button focus outline; carry that bounded defect into the next authorized batch. Broader audits remain queued; earlier acceptance and failed-attempt history remain preserved.
+[GitHub Issues](https://github.com/EricOsas/edgeos/issues) are canonical. TASK-02, UI-18's delivered retained-scrub criterion, UI-04 surfaces and UI-07 warning contrast are user verified. The active authorized batch is UI-14/UI-19, UI-05's complete pin focus outline and pinned-only `3px × 18px` centered marker, UI-18's later outside-touch dismissal, and a bounded UI-20/rail-fit correction: remove forced WebKit scrollbar buttons, retain native tracks/thumbs, use a `6px` rail track and center collapsed links with the logo while preserving drag expansion. Production remains `01M6ZNS3ZSDJHAY2BKCBT1DBT4` while implementation is in progress. Broader UI-18/UI-20 audits and other audits remain queued; earlier acceptance and failed-attempt history remain preserved.
 
 Status labels: backlog, ready, in-progress, blocked, awaiting-user-verification. Priority labels: P0, P1, P2. Read actual issue status before starting work.
 
@@ -12,7 +12,7 @@ Status labels: backlog, ready, in-progress, blocked, awaiting-user-verification.
 | [UI-02](https://github.com/EricOsas/edgeos/issues/4) | P1 | Closed — User Verified | User selected Theme sync and confirmed fixed on released version |
 | [UI-03](https://github.com/EricOsas/edgeos/issues/5) | P2 | Backlog | Professional icons; researched design-system direction |
 | [UI-04](https://github.com/EricOsas/edgeos/issues/6) | P1 | Closed — User Verified | User accepted light page/card/sidebar surfaces at `01M6YRJY253650Y5W6ZKSY16E2` on 2026-11-09 |
-| [UI-05](https://github.com/EricOsas/edgeos/issues/7) | P1 | Ready — Next Batch | All delivered controls, pin/nav states and option arrows accepted; only pin-button keyboard focus outline clipped at top remains, explicitly deferred to the next authorized batch; includes former UI-06 |
+| [UI-05](https://github.com/EricOsas/edgeos/issues/7) | P1 | In Progress | Complete pin-button keyboard focus outline plus pinned-only `3px × 18px` centered rounded selected-navigation marker; accepted unpinned appearance unchanged; includes former UI-06 |
 | [UI-22](https://github.com/EricOsas/edgeos/issues/36) | P2 | Backlog | Reveal only after implemented, user-verified Library redesign; reduced motion/no replay |
 | [UI-07](https://github.com/EricOsas/edgeos/issues/8) | P1 | Closed — User Verified | User accepted the released warning title/supporting-text and badge contrast at `01M6ZNS3ZSDJHAY2BKCBT1DBT4` on 2026-11-09 |
 | [UI-08](https://github.com/EricOsas/edgeos/issues/9) | P2 | Backlog | System-accent-aware theme; browser-chrome color stays separately queued from TASK-02 |
@@ -21,14 +21,14 @@ Status labels: backlog, ready, in-progress, blocked, awaiting-user-verification.
 | [UI-11](https://github.com/EricOsas/edgeos/issues/12) | P1 | Backlog | Currency/R/%; USD/EUR/GBP/CHF/CAD/AUD/JPY/NGN; explicit bases/daily change; DATA-01, UI-21 |
 | [UI-12](https://github.com/EricOsas/edgeos/issues/13) | P2 | Backlog | Completed-trade detail curves; Results/Chart/Trades/Risk/Prop Firm tabs; LIB-01 |
 | [UI-13](https://github.com/EricOsas/edgeos/issues/14) | P1 | Backlog | Narrow desktop layout; researched blueprint, preserve accepted motion |
-| [UI-14](https://github.com/EricOsas/edgeos/issues/15) | P1 | Backlog | Selected adaptive sidebar; touch, keyboard and dismissal proof; revised prototype pending |
+| [UI-14](https://github.com/EricOsas/edgeos/issues/15) | P1 | In Progress | Dedicated mobile adaptive sidebar; no pin; narrow overlay, wider shift/persistence, mode compatibility and input proof |
 | [UI-15](https://github.com/EricOsas/edgeos/issues/16) | P2 | Backlog | Pull-to-refresh; native behavior investigation, UI-14 |
 | [UI-16](https://github.com/EricOsas/edgeos/issues/17) | P2 | Backlog | Accessible sorting, metrics and data integrity |
-| [UI-18](https://github.com/EricOsas/edgeos/issues/18) | P1 | Backlog — remaining audit | Overview touch scrub at `01M6YN00W1E9M7YK1SKT58VRCM` explicitly accepted on 2026-11-09: delivered criterion Closed / User Verified; broader audit remains queued |
-| [UI-19](https://github.com/EricOsas/edgeos/issues/19) | P1 | Backlog | Mobile safe areas/browser viewport; UI-14 |
-| [UI-20](https://github.com/EricOsas/edgeos/issues/20) | P2 | Backlog | Mobile Desktop-site scrollbar usability; UI-14/UI-19, physical Android |
+| [UI-18](https://github.com/EricOsas/edgeos/issues/18) | P1 | In Progress — bounded criterion | Retained scrub is user verified; later outside touch must dismiss tooltip and marker, inside tap still selects; broader audit remains Backlog |
+| [UI-19](https://github.com/EricOsas/edgeos/issues/19) | P1 | In Progress | Mobile safe areas/browser viewport and content fit; UI-14 |
+| [UI-20](https://github.com/EricOsas/edgeos/issues/20) | P2 | In Progress — bounded criterion | Hide forced WebKit scrollbar buttons, retain native tracks/thumbs, use `6px` rail track and align collapsed `34px` links with logo; broader audit remains Backlog |
 | [UI-21](https://github.com/EricOsas/edgeos/issues/21) | P1 | Backlog | Independent overlays, daily Overview/change, same-query trades; strict forward comparison separate; DATA-01 |
-| [DISC-01](https://github.com/EricOsas/edgeos/issues/22) | P1 | Awaiting User Verification | Corrected architecture/data review; old prototype superseded, revised prototype next batch; protected workflows unverified |
+| [DISC-01](https://github.com/EricOsas/edgeos/issues/22) | P1 | Awaiting User Verification | Corrected architecture/data review; bounded mobile contract linked, broader protected workflows unverified |
 | [DATA-01](https://github.com/EricOsas/edgeos/issues/23) | P0 | Backlog | Separate ledgers, canonical identities, compatible metric/query contracts |
 | [DATA-02](https://github.com/EricOsas/edgeos/issues/37) | P1 | Backlog | OHLC Settings/uploads and exact interval replacement; one active broker per platform/instrument interval; later ticks/derived OHLC |
 | [INF-01](https://github.com/EricOsas/edgeos/issues/24) | P1 | Backlog | Private GitHub Release-asset bridge/Git manifests; auth/streams; reviewed read path then upload slice |
@@ -46,8 +46,8 @@ Status labels: backlog, ready, in-progress, blocked, awaiting-user-verification.
 
 UI-06 is merged into UI-05; no duplicate issue exists. UI-17 was not specified; no invented task exists. UI-21 is the next available stable UI ID and owns dynamic scope/trade drilldown. TASK-02 retains its original identity and failed-attempt history.
 
-The master roadmap phases are represented by stable future IDs. Research/blueprints do not authorize backend, trading-engine, paid or live-order changes. Current index has 37 canonical issues; DATA-02 was created/read back for the distinct market-data requirement. TASK-02 closed on explicit physical acceptance; UI-18 remains open for user verification.
+The master roadmap phases are represented by stable future IDs. Research/blueprints do not authorize backend, trading-engine, paid or live-order changes. Current index has 37 canonical issues; DATA-02 was created/read back for the distinct market-data requirement. TASK-02 and UI-18's delivered chart criterion are user verified; UI-18's broader audit remains queued.
 
-The user accepted the UI-18 chart fix on 2026-11-09 and authorized the next roadmap batch, UI-04/UI-05. The pair is published and awaits user verification; [theme report](research/UI-04-05-THEME-REFINEMENT-2026-11-09.md). Stop here. Revised prototype, remaining themes, bridge and uploads remain separate queued slices.
+Historical batch record: the user accepted UI-18's chart fix and then authorized UI-04/UI-05. The delivered theme/control work is now user verified except UI-05's two bounded active refinements. [Theme report](research/UI-04-05-THEME-REFINEMENT-2026-11-09.md).
 
-Later 2026-11-09 scope-only request: [mobile implementation scope](research/MOBILE-IMPLEMENTATION-SCOPE-2026-11-09.md) proposes UI-14/UI-19 after revised-prototype review, with UI-13 compatibility and later UI-20/UI-15 investigation. [Chrome baseline measurements](research/evidence/UI-14-19-mobile-scope-browser-2026-11-09.json) record current content clipping. Mobile issue statuses remain Backlog; the live UI-04/UI-05 release still awaits the user's morning verification.
+Current 2026-11-09 authorization supersedes the earlier scope-only stop: UI-14/UI-19, the two UI-05 refinements, the bounded UI-18 dismissal and bounded UI-20/rail-fit criteria are in progress for the existing site. [Mobile scope](research/MOBILE-IMPLEMENTATION-SCOPE-2026-11-09.md), [review contract](research/MOBILE-ADAPTIVE-REVIEW-2026-11-09.md) and [Chrome baseline](research/evidence/UI-14-19-mobile-scope-browser-2026-11-09.json). UI-13 compatibility is included; UI-15 and broader UI-18/UI-20 audits remain later work.

@@ -1,0 +1,647 @@
+{
+  "gate": "Installed Chrome via native CDP input; physical devices not claimed",
+  "passed": 0,
+  "failed": 28,
+  "results": [
+    {
+      "profile": "mobile-320",
+      "theme": "light",
+      "passed": false,
+      "error": "no mobile pin",
+      "checks": [
+        {
+          "label": "Overview initial",
+          "page": 320,
+          "viewport": 320,
+          "content": 253,
+          "scroll": 253,
+          "bad": []
+        }
+      ]
+    },
+    {
+      "profile": "mobile-320",
+      "theme": "dark",
+      "passed": false,
+      "error": "no mobile pin",
+      "checks": [
+        {
+          "label": "Overview initial",
+          "page": 320,
+          "viewport": 320,
+          "content": 253,
+          "scroll": 253,
+          "bad": []
+        }
+      ]
+    },
+    {
+      "profile": "mobile-375",
+      "theme": "light",
+      "passed": false,
+      "error": "no mobile pin",
+      "checks": [
+        {
+          "label": "Overview initial",
+          "page": 375,
+          "viewport": 375,
+          "content": 308,
+          "scroll": 308,
+          "bad": []
+        }
+      ]
+    },
+    {
+      "profile": "mobile-375",
+      "theme": "dark",
+      "passed": false,
+      "error": "no mobile pin",
+      "checks": [
+        {
+          "label": "Overview initial",
+          "page": 375,
+          "viewport": 375,
+          "content": 308,
+          "scroll": 308,
+          "bad": []
+        }
+      ]
+    },
+    {
+      "profile": "mobile-390",
+      "theme": "light",
+      "passed": false,
+      "error": "no mobile pin",
+      "checks": [
+        {
+          "label": "Overview initial",
+          "page": 390,
+          "viewport": 390,
+          "content": 323,
+          "scroll": 323,
+          "bad": []
+        }
+      ]
+    },
+    {
+      "profile": "mobile-390",
+      "theme": "dark",
+      "passed": false,
+      "error": "no mobile pin",
+      "checks": [
+        {
+          "label": "Overview initial",
+          "page": 390,
+          "viewport": 390,
+          "content": 323,
+          "scroll": 323,
+          "bad": []
+        }
+      ]
+    },
+    {
+      "profile": "mobile-430",
+      "theme": "light",
+      "passed": false,
+      "error": "no mobile pin",
+      "checks": [
+        {
+          "label": "Overview initial",
+          "page": 430,
+          "viewport": 430,
+          "content": 363,
+          "scroll": 363,
+          "bad": []
+        }
+      ]
+    },
+    {
+      "profile": "mobile-430",
+      "theme": "dark",
+      "passed": false,
+      "error": "no mobile pin",
+      "checks": [
+        {
+          "label": "Overview initial",
+          "page": 430,
+          "viewport": 430,
+          "content": 363,
+          "scroll": 363,
+          "bad": []
+        }
+      ]
+    },
+    {
+      "profile": "mobile-600",
+      "theme": "light",
+      "passed": false,
+      "error": "no mobile pin",
+      "checks": [
+        {
+          "label": "Overview initial",
+          "page": 600,
+          "viewport": 600,
+          "content": 533,
+          "scroll": 533,
+          "bad": []
+        }
+      ]
+    },
+    {
+      "profile": "mobile-600",
+      "theme": "dark",
+      "passed": false,
+      "error": "no mobile pin",
+      "checks": [
+        {
+          "label": "Overview initial",
+          "page": 600,
+          "viewport": 600,
+          "content": 533,
+          "scroll": 533,
+          "bad": []
+        }
+      ]
+    },
+    {
+      "profile": "mobile-768",
+      "theme": "light",
+      "passed": false,
+      "error": "no mobile pin",
+      "checks": [
+        {
+          "label": "Overview initial",
+          "page": 768,
+          "viewport": 768,
+          "content": 701,
+          "scroll": 701,
+          "bad": []
+        }
+      ]
+    },
+    {
+      "profile": "mobile-768",
+      "theme": "dark",
+      "passed": false,
+      "error": "no mobile pin",
+      "checks": [
+        {
+          "label": "Overview initial",
+          "page": 768,
+          "viewport": 768,
+          "content": 701,
+          "scroll": 701,
+          "bad": []
+        }
+      ]
+    },
+    {
+      "profile": "mobile-1024",
+      "theme": "light",
+      "passed": false,
+      "error": "no mobile pin",
+      "checks": [
+        {
+          "label": "Overview initial",
+          "page": 1024,
+          "viewport": 1024,
+          "content": 957,
+          "scroll": 957,
+          "bad": []
+        }
+      ]
+    },
+    {
+      "profile": "mobile-1024",
+      "theme": "dark",
+      "passed": false,
+      "error": "no mobile pin",
+      "checks": [
+        {
+          "label": "Overview initial",
+          "page": 1024,
+          "viewport": 1024,
+          "content": 957,
+          "scroll": 957,
+          "bad": []
+        }
+      ]
+    },
+    {
+      "profile": "landscape",
+      "theme": "light",
+      "passed": false,
+      "error": "no mobile pin",
+      "checks": [
+        {
+          "label": "Overview initial",
+          "page": 850,
+          "viewport": 850,
+          "content": 783,
+          "scroll": 783,
+          "bad": []
+        }
+      ]
+    },
+    {
+      "profile": "landscape",
+      "theme": "dark",
+      "passed": false,
+      "error": "no mobile pin",
+      "checks": [
+        {
+          "label": "Overview initial",
+          "page": 850,
+          "viewport": 850,
+          "content": 783,
+          "scroll": 783,
+          "bad": []
+        }
+      ]
+    },
+    {
+      "profile": "short-keyboard",
+      "theme": "light",
+      "passed": false,
+      "error": "no mobile pin",
+      "checks": [
+        {
+          "label": "Overview initial",
+          "page": 390,
+          "viewport": 390,
+          "content": 323,
+          "scroll": 323,
+          "bad": []
+        }
+      ]
+    },
+    {
+      "profile": "short-keyboard",
+      "theme": "dark",
+      "passed": false,
+      "error": "no mobile pin",
+      "checks": [
+        {
+          "label": "Overview initial",
+          "page": 390,
+          "viewport": 390,
+          "content": 323,
+          "scroll": 323,
+          "bad": []
+        }
+      ]
+    },
+    {
+      "profile": "desktop-site",
+      "theme": "light",
+      "passed": false,
+      "error": "centered pin marker",
+      "checks": [
+        {
+          "label": "Overview initial",
+          "page": 980,
+          "viewport": 980,
+          "content": 913,
+          "scroll": 913,
+          "bad": []
+        },
+        {
+          "label": "Settings",
+          "page": 980,
+          "viewport": 980,
+          "content": 913,
+          "scroll": 913,
+          "bad": []
+        },
+        {
+          "label": "Library",
+          "page": 980,
+          "viewport": 980,
+          "content": 913,
+          "scroll": 913,
+          "bad": []
+        },
+        {
+          "label": "Focused search",
+          "page": 980,
+          "viewport": 980,
+          "content": 913,
+          "scroll": 913,
+          "bad": []
+        }
+      ]
+    },
+    {
+      "profile": "desktop-site",
+      "theme": "dark",
+      "passed": false,
+      "error": "centered pin marker",
+      "checks": [
+        {
+          "label": "Overview initial",
+          "page": 980,
+          "viewport": 980,
+          "content": 913,
+          "scroll": 913,
+          "bad": []
+        },
+        {
+          "label": "Settings",
+          "page": 980,
+          "viewport": 980,
+          "content": 913,
+          "scroll": 913,
+          "bad": []
+        },
+        {
+          "label": "Library",
+          "page": 980,
+          "viewport": 980,
+          "content": 913,
+          "scroll": 913,
+          "bad": []
+        },
+        {
+          "label": "Focused search",
+          "page": 980,
+          "viewport": 980,
+          "content": 913,
+          "scroll": 913,
+          "bad": []
+        }
+      ]
+    },
+    {
+      "profile": "narrow-pinned-desktop",
+      "theme": "light",
+      "passed": false,
+      "error": "centered pin marker",
+      "checks": [
+        {
+          "label": "Overview initial",
+          "page": 600,
+          "viewport": 600,
+          "content": 368,
+          "scroll": 368,
+          "bad": []
+        },
+        {
+          "label": "Settings",
+          "page": 600,
+          "viewport": 600,
+          "content": 368,
+          "scroll": 368,
+          "bad": []
+        },
+        {
+          "label": "Library",
+          "page": 600,
+          "viewport": 600,
+          "content": 368,
+          "scroll": 368,
+          "bad": []
+        },
+        {
+          "label": "Focused search",
+          "page": 600,
+          "viewport": 600,
+          "content": 368,
+          "scroll": 368,
+          "bad": []
+        }
+      ]
+    },
+    {
+      "profile": "narrow-pinned-desktop",
+      "theme": "dark",
+      "passed": false,
+      "error": "centered pin marker",
+      "checks": [
+        {
+          "label": "Overview initial",
+          "page": 600,
+          "viewport": 600,
+          "content": 368,
+          "scroll": 368,
+          "bad": []
+        },
+        {
+          "label": "Settings",
+          "page": 600,
+          "viewport": 600,
+          "content": 368,
+          "scroll": 368,
+          "bad": []
+        },
+        {
+          "label": "Library",
+          "page": 600,
+          "viewport": 600,
+          "content": 368,
+          "scroll": 368,
+          "bad": []
+        },
+        {
+          "label": "Focused search",
+          "page": 600,
+          "viewport": 600,
+          "content": 368,
+          "scroll": 368,
+          "bad": []
+        }
+      ]
+    },
+    {
+      "profile": "wide-desktop",
+      "theme": "light",
+      "passed": false,
+      "error": "centered pin marker",
+      "checks": [
+        {
+          "label": "Overview initial",
+          "page": 1440,
+          "viewport": 1440,
+          "content": 1208,
+          "scroll": 1208,
+          "bad": []
+        },
+        {
+          "label": "Settings",
+          "page": 1440,
+          "viewport": 1440,
+          "content": 1220,
+          "scroll": 1220,
+          "bad": []
+        },
+        {
+          "label": "Library",
+          "page": 1440,
+          "viewport": 1440,
+          "content": 1208,
+          "scroll": 1208,
+          "bad": []
+        },
+        {
+          "label": "Focused search",
+          "page": 1440,
+          "viewport": 1440,
+          "content": 1208,
+          "scroll": 1208,
+          "bad": []
+        }
+      ]
+    },
+    {
+      "profile": "wide-desktop",
+      "theme": "dark",
+      "passed": false,
+      "error": "centered pin marker",
+      "checks": [
+        {
+          "label": "Overview initial",
+          "page": 1440,
+          "viewport": 1440,
+          "content": 1208,
+          "scroll": 1208,
+          "bad": []
+        },
+        {
+          "label": "Settings",
+          "page": 1440,
+          "viewport": 1440,
+          "content": 1220,
+          "scroll": 1220,
+          "bad": []
+        },
+        {
+          "label": "Library",
+          "page": 1440,
+          "viewport": 1440,
+          "content": 1208,
+          "scroll": 1208,
+          "bad": []
+        },
+        {
+          "label": "Focused search",
+          "page": 1440,
+          "viewport": 1440,
+          "content": 1208,
+          "scroll": 1208,
+          "bad": []
+        }
+      ]
+    },
+    {
+      "profile": "hybrid",
+      "theme": "light",
+      "passed": false,
+      "error": "centered pin marker",
+      "checks": [
+        {
+          "label": "Overview initial",
+          "page": 768,
+          "viewport": 768,
+          "content": 701,
+          "scroll": 701,
+          "bad": []
+        },
+        {
+          "label": "Settings",
+          "page": 768,
+          "viewport": 768,
+          "content": 701,
+          "scroll": 701,
+          "bad": []
+        },
+        {
+          "label": "Library",
+          "page": 768,
+          "viewport": 768,
+          "content": 701,
+          "scroll": 701,
+          "bad": []
+        },
+        {
+          "label": "Focused search",
+          "page": 768,
+          "viewport": 768,
+          "content": 701,
+          "scroll": 701,
+          "bad": []
+        }
+      ]
+    },
+    {
+      "profile": "hybrid",
+      "theme": "dark",
+      "passed": false,
+      "error": "centered pin marker",
+      "checks": [
+        {
+          "label": "Overview initial",
+          "page": 768,
+          "viewport": 768,
+          "content": 701,
+          "scroll": 701,
+          "bad": []
+        },
+        {
+          "label": "Settings",
+          "page": 768,
+          "viewport": 768,
+          "content": 701,
+          "scroll": 701,
+          "bad": []
+        },
+        {
+          "label": "Library",
+          "page": 768,
+          "viewport": 768,
+          "content": 701,
+          "scroll": 701,
+          "bad": []
+        },
+        {
+          "label": "Focused search",
+          "page": 768,
+          "viewport": 768,
+          "content": 701,
+          "scroll": 701,
+          "bad": []
+        }
+      ]
+    },
+    {
+      "profile": "reduced-mobile",
+      "theme": "light",
+      "passed": false,
+      "error": "no mobile pin",
+      "checks": [
+        {
+          "label": "Overview initial",
+          "page": 390,
+          "viewport": 390,
+          "content": 323,
+          "scroll": 323,
+          "bad": []
+        }
+      ]
+    },
+    {
+      "profile": "reduced-mobile",
+      "theme": "dark",
+      "passed": false,
+      "error": "no mobile pin",
+      "checks": [
+        {
+          "label": "Overview initial",
+          "page": 390,
+          "viewport": 390,
+          "content": 323,
+          "scroll": 323,
+          "bad": []
+        }
+      ]
+    }
+  ]
+}

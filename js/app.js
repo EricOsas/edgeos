@@ -84,8 +84,18 @@ const STATE = { strategies: [], platforms: {}, active: "overview", sort: { key: 
   RAIL.classList.add("nav-scroll");
   $$("#detail-metrics").forEach((el) => el.classList.add("nav-scroll"));
   $$("#library-table tbody, #monitor-table tbody").forEach((el) => el.classList.add("nav-scroll"));
+  $$("div.tablewrap").forEach((el) => {
+    el.tabIndex = 0;
+    el.setAttribute("role", "region");
+    el.setAttribute("aria-label", "Scrollable trading table");
+  });
 
   /* sidebar expand/collapse */
+  /* Presentation is independent of viewport width and the currently used pointer. */
+  const MOBILE = navigator.userAgentData?.mobile === true || /Android|iPhone|iPad|iPod/.test(navigator.userAgent)
+    || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  document.documentElement.dataset.presentation = MOBILE ? "mobile" : "desktop";
+  const widerMobile = window.matchMedia("(min-width: 600px)");
   let isHovered = false;
   let hoverTimer;
   let drag = null;
@@ -114,9 +124,11 @@ const STATE = { strategies: [], platforms: {}, active: "overview", sort: { key: 
   function cancelHover() { clearTimeout(hoverTimer); }
 
   function updateSidebar() {
-    const isPinned = !!STATE.pin;
+    const isPinned = !MOBILE && !!STATE.pin;
     const isExpanded = isPinned || isHovered;
     STATE.expanded = isExpanded;
+    shellEl.classList.toggle("mobile-shift", MOBILE && widerMobile.matches && isExpanded);
+    PIN_BTN.hidden = MOBILE;
     const shell = document.querySelector(".shell");
     if (shell) shell.classList.toggle("rail-pinned", isPinned);
     RAIL.classList.toggle("rail-hover", isHovered && !isPinned);
@@ -188,7 +200,7 @@ const STATE = { strategies: [], platforms: {}, active: "overview", sort: { key: 
     RAIL.style.setProperty("--rail-drag-width", width + "px");
     updateLogo(width);
     RAIL_EDGE.setAttribute("aria-valuenow", String(Math.round(width)));
-    if (drag.pinned) shellEl.style.setProperty("--rail-width", width + "px");
+    if (drag.pinned || (MOBILE && widerMobile.matches)) shellEl.style.setProperty("--rail-width", width + "px");
   });
   function finishDrag(e) {
     if (!drag || drag.pointerId !== e.pointerId) return;
@@ -200,7 +212,7 @@ const STATE = { strategies: [], platforms: {}, active: "overview", sort: { key: 
     drag = null;
     isHovered = expanded;
     STATE.pin = previous.pinned && expanded;
-    localStorage.setItem("edgeos:sidebar:pinned", String(STATE.pin));
+    if (!MOBILE) localStorage.setItem("edgeos:sidebar:pinned", String(STATE.pin));
     RAIL.classList.remove("rail-dragging");
     shellEl.classList.remove("rail-dragging");
     RAIL.style.removeProperty("--rail-drag-width");
@@ -228,6 +240,7 @@ const STATE = { strategies: [], platforms: {}, active: "overview", sort: { key: 
   /* pin toggle: shifts canvas right when pinned; unpin restores canvas while keeping overlay open if mouse is over */
   PIN_BTN.addEventListener("click", (e) => {
     e.stopPropagation();
+    if (MOBILE) return;
     dragAwaitingReentry = false;
     STATE.pin = !STATE.pin;
     localStorage.setItem("edgeos:sidebar:pinned", String(STATE.pin));
@@ -235,10 +248,25 @@ const STATE = { strategies: [], platforms: {}, active: "overview", sort: { key: 
   });
 
   const saved = localStorage.getItem("edgeos:sidebar:pinned");
-  if (saved === "true") {
+  if (!MOBILE && saved === "true") {
     STATE.pin = true;
   }
   updateSidebar();
+
+  widerMobile.addEventListener("change", () => {
+    if (drag) finishDrag({ pointerId: drag.pointerId, type: "pointercancel" });
+    updateSidebar();
+  });
+  /* Browser keyboard shrink is independent of layout width and input capability. */
+  function fitVisualViewport() {
+    if (!window.visualViewport || window.visualViewport.scale !== 1) {
+      document.documentElement.style.removeProperty("--usable-height");
+      return;
+    }
+    document.documentElement.style.setProperty("--usable-height", window.visualViewport.height + "px");
+  }
+  window.visualViewport?.addEventListener("resize", fitVisualViewport);
+  fitVisualViewport();
 
   /* theme management (light | dark | system) */
   const THEME_KEY = "edgeos:theme";
@@ -378,6 +406,9 @@ const STATE = { strategies: [], platforms: {}, active: "overview", sort: { key: 
 
     $$(".canvas > div[id]").forEach((el) => (el.style.display = el.id === id ? "block" : "none"));
     STATE.active = id;
+    if (MOBILE && !widerMobile.matches) {
+      cancelHover(); dragAwaitingReentry = false; isHovered = false; updateSidebar();
+    }
 
     if (id === "overview") {
       renderOverview();
@@ -876,6 +907,13 @@ const STATE = { strategies: [], platforms: {}, active: "overview", sort: { key: 
         if (canvas.hasPointerCapture(e.pointerId)) canvas.releasePointerCapture(e.pointerId);
       }
       for (const type of ["pointerup", "pointercancel", "lostpointercapture"]) canvas.addEventListener(type, finishTouch);
+
+      document.addEventListener("pointerdown", (e) => {
+        if (e.pointerType !== "touch" || !e.isPrimary || wrap.contains(e.target)
+          || STATE.active !== "overview" || !eqTooltipEl || eqTooltipEl.style.display === "none") return;
+        eqTooltipEl.style.display = "none";
+        renderEquityCurve(null);
+      }, { passive: true });
 
       wrap.parentElement.addEventListener("click", (e) => {
         if (e.target.closest(".time-btn[data-range]") && eqTooltipEl) eqTooltipEl.style.display = "none";

@@ -1,0 +1,53 @@
+{
+  "gate": "Private inset, rotation, keyboard-height and marker fixtures; no physical-device claim",
+  "passed": 2,
+  "failed": 0,
+  "results": [
+    {
+      "profile": "private-fixtures",
+      "theme": "light",
+      "passed": true,
+      "initial": {
+        "height": 844,
+        "top": "24px",
+        "bottom": "34px",
+        "rail": 55,
+        "canvasX": 55,
+        "scroll": 323,
+        "width": 323
+      },
+      "landscape": {
+        "height": 390,
+        "top": "24px",
+        "bottom": "34px",
+        "rail": 220,
+        "canvasX": 220,
+        "scroll": 612,
+        "width": 612
+      }
+    },
+    {
+      "profile": "private-fixtures",
+      "theme": "dark",
+      "passed": true,
+      "initial": {
+        "height": 844,
+        "top": "24px",
+        "bottom": "34px",
+        "rail": 55,
+        "canvasX": 55,
+        "scroll": 323,
+        "width": 323
+      },
+      "landscape": {
+        "height": 390,
+        "top": "24px",
+        "bottom": "34px",
+        "rail": 220,
+        "canvasX": 220,
+        "scroll": 612,
+        "width": 612
+      }
+    }
+  ]
+}

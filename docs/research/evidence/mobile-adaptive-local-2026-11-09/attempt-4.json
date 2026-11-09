@@ -1,0 +1,467 @@
+{
+  "gate": "Installed Chrome via native CDP input; physical devices not claimed",
+  "passed": 4,
+  "failed": 24,
+  "results": [
+    {
+      "profile": "mobile-320",
+      "theme": "light",
+      "passed": false,
+      "error": "collapsed rail alignment {\"buttons\":\"none\",\"badgeLeft\":10,\"linkLeft\":10,\"linkWidth\":34,\"iconCenter\":-0.890625,\"badgeCenter\":27,\"linkRight\":44,\"contentRight\":54}",
+      "checks": []
+    },
+    {
+      "profile": "mobile-320",
+      "theme": "dark",
+      "passed": false,
+      "error": "collapsed rail alignment {\"buttons\":\"none\",\"badgeLeft\":10,\"linkLeft\":10,\"linkWidth\":34,\"iconCenter\":0.546875,\"badgeCenter\":27,\"linkRight\":44,\"contentRight\":54}",
+      "checks": []
+    },
+    {
+      "profile": "mobile-375",
+      "theme": "light",
+      "passed": false,
+      "error": "collapsed rail alignment {\"buttons\":\"none\",\"badgeLeft\":10,\"linkLeft\":10,\"linkWidth\":34,\"iconCenter\":-0.890625,\"badgeCenter\":27,\"linkRight\":44,\"contentRight\":54}",
+      "checks": []
+    },
+    {
+      "profile": "mobile-375",
+      "theme": "dark",
+      "passed": false,
+      "error": "collapsed rail alignment {\"buttons\":\"none\",\"badgeLeft\":10,\"linkLeft\":10,\"linkWidth\":34,\"iconCenter\":-0.890625,\"badgeCenter\":27,\"linkRight\":44,\"contentRight\":54}",
+      "checks": []
+    },
+    {
+      "profile": "mobile-390",
+      "theme": "light",
+      "passed": false,
+      "error": "collapsed rail alignment {\"buttons\":\"none\",\"badgeLeft\":10,\"linkLeft\":10,\"linkWidth\":34,\"iconCenter\":-0.890625,\"badgeCenter\":27,\"linkRight\":44,\"contentRight\":54}",
+      "checks": []
+    },
+    {
+      "profile": "mobile-390",
+      "theme": "dark",
+      "passed": false,
+      "error": "collapsed rail alignment {\"buttons\":\"none\",\"badgeLeft\":10,\"linkLeft\":10,\"linkWidth\":34,\"iconCenter\":-0.890625,\"badgeCenter\":27,\"linkRight\":44,\"contentRight\":54}",
+      "checks": []
+    },
+    {
+      "profile": "mobile-430",
+      "theme": "light",
+      "passed": false,
+      "error": "collapsed rail alignment {\"buttons\":\"none\",\"badgeLeft\":10,\"linkLeft\":10,\"linkWidth\":34,\"iconCenter\":-0.890625,\"badgeCenter\":27,\"linkRight\":44,\"contentRight\":54}",
+      "checks": []
+    },
+    {
+      "profile": "mobile-430",
+      "theme": "dark",
+      "passed": false,
+      "error": "collapsed rail alignment {\"buttons\":\"none\",\"badgeLeft\":10,\"linkLeft\":10,\"linkWidth\":34,\"iconCenter\":-0.890625,\"badgeCenter\":27,\"linkRight\":44,\"contentRight\":54}",
+      "checks": []
+    },
+    {
+      "profile": "mobile-600",
+      "theme": "light",
+      "passed": false,
+      "error": "collapsed rail alignment {\"buttons\":\"none\",\"badgeLeft\":10,\"linkLeft\":10,\"linkWidth\":34,\"iconCenter\":-0.890625,\"badgeCenter\":27,\"linkRight\":44,\"contentRight\":54}",
+      "checks": []
+    },
+    {
+      "profile": "mobile-600",
+      "theme": "dark",
+      "passed": false,
+      "error": "collapsed rail alignment {\"buttons\":\"none\",\"badgeLeft\":10,\"linkLeft\":10,\"linkWidth\":34,\"iconCenter\":-0.890625,\"badgeCenter\":27,\"linkRight\":44,\"contentRight\":54}",
+      "checks": []
+    },
+    {
+      "profile": "mobile-768",
+      "theme": "light",
+      "passed": false,
+      "error": "collapsed rail alignment {\"buttons\":\"none\",\"badgeLeft\":10,\"linkLeft\":10,\"linkWidth\":34,\"iconCenter\":-0.890625,\"badgeCenter\":27,\"linkRight\":44,\"contentRight\":54}",
+      "checks": []
+    },
+    {
+      "profile": "mobile-768",
+      "theme": "dark",
+      "passed": false,
+      "error": "collapsed rail alignment {\"buttons\":\"none\",\"badgeLeft\":10,\"linkLeft\":10,\"linkWidth\":34,\"iconCenter\":-0.890625,\"badgeCenter\":27,\"linkRight\":44,\"contentRight\":54}",
+      "checks": []
+    },
+    {
+      "profile": "mobile-1024",
+      "theme": "light",
+      "passed": false,
+      "error": "collapsed rail alignment {\"buttons\":\"none\",\"badgeLeft\":10,\"linkLeft\":10,\"linkWidth\":34,\"iconCenter\":-0.890625,\"badgeCenter\":27,\"linkRight\":44,\"contentRight\":54}",
+      "checks": []
+    },
+    {
+      "profile": "mobile-1024",
+      "theme": "dark",
+      "passed": false,
+      "error": "collapsed rail alignment {\"buttons\":\"none\",\"badgeLeft\":10,\"linkLeft\":10,\"linkWidth\":34,\"iconCenter\":-0.890625,\"badgeCenter\":27,\"linkRight\":44,\"contentRight\":54}",
+      "checks": []
+    },
+    {
+      "profile": "landscape",
+      "theme": "light",
+      "passed": false,
+      "error": "collapsed rail alignment {\"buttons\":\"none\",\"badgeLeft\":10,\"linkLeft\":10,\"linkWidth\":34,\"iconCenter\":-0.890625,\"badgeCenter\":27,\"linkRight\":44,\"contentRight\":48}",
+      "checks": []
+    },
+    {
+      "profile": "landscape",
+      "theme": "dark",
+      "passed": false,
+      "error": "collapsed rail alignment {\"buttons\":\"none\",\"badgeLeft\":10,\"linkLeft\":10,\"linkWidth\":34,\"iconCenter\":-0.890625,\"badgeCenter\":27,\"linkRight\":44,\"contentRight\":48}",
+      "checks": []
+    },
+    {
+      "profile": "short-keyboard",
+      "theme": "light",
+      "passed": false,
+      "error": "collapsed rail alignment {\"buttons\":\"none\",\"badgeLeft\":10,\"linkLeft\":10,\"linkWidth\":34,\"iconCenter\":-0.890625,\"badgeCenter\":27,\"linkRight\":44,\"contentRight\":48}",
+      "checks": []
+    },
+    {
+      "profile": "short-keyboard",
+      "theme": "dark",
+      "passed": false,
+      "error": "collapsed rail alignment {\"buttons\":\"none\",\"badgeLeft\":10,\"linkLeft\":10,\"linkWidth\":34,\"iconCenter\":-0.890625,\"badgeCenter\":27,\"linkRight\":44,\"contentRight\":48}",
+      "checks": []
+    },
+    {
+      "profile": "desktop-site",
+      "theme": "light",
+      "passed": false,
+      "error": "collapsed rail alignment {\"buttons\":\"none\",\"badgeLeft\":10,\"linkLeft\":10,\"linkWidth\":34,\"iconCenter\":-0.890625,\"badgeCenter\":27,\"linkRight\":44,\"contentRight\":54}",
+      "checks": []
+    },
+    {
+      "profile": "desktop-site",
+      "theme": "dark",
+      "passed": false,
+      "error": "collapsed rail alignment {\"buttons\":\"none\",\"badgeLeft\":10,\"linkLeft\":10,\"linkWidth\":34,\"iconCenter\":-0.890625,\"badgeCenter\":27,\"linkRight\":44,\"contentRight\":54}",
+      "checks": []
+    },
+    {
+      "profile": "narrow-pinned-desktop",
+      "theme": "light",
+      "passed": true,
+      "checks": [
+        {
+          "railLayout": {
+            "buttons": "none",
+            "badgeLeft": 0,
+            "linkLeft": 8,
+            "linkWidth": 203,
+            "iconCenter": 28,
+            "badgeCenter": 0,
+            "linkRight": 211,
+            "contentRight": 219
+          }
+        },
+        {
+          "label": "Overview initial",
+          "page": 600,
+          "viewport": 600,
+          "content": 368,
+          "scroll": 368,
+          "bad": []
+        },
+        {
+          "label": "Settings",
+          "page": 600,
+          "viewport": 600,
+          "content": 368,
+          "scroll": 368,
+          "bad": []
+        },
+        {
+          "label": "Library",
+          "page": 600,
+          "viewport": 600,
+          "content": 368,
+          "scroll": 368,
+          "bad": []
+        },
+        {
+          "label": "Focused search",
+          "page": 600,
+          "viewport": 600,
+          "content": 368,
+          "scroll": 368,
+          "bad": []
+        },
+        {
+          "focus": {
+            "visible": true,
+            "outline": "solid",
+            "clips": []
+          },
+          "marker": {
+            "height": "18px",
+            "width": "3px",
+            "radius": "999px",
+            "top": "19.0625px",
+            "itemHeight": 38.140625
+          }
+        },
+        {
+          "label": "Pinned desktop",
+          "page": 600,
+          "viewport": 600,
+          "content": 368,
+          "scroll": 368,
+          "bad": []
+        }
+      ]
+    },
+    {
+      "profile": "narrow-pinned-desktop",
+      "theme": "dark",
+      "passed": true,
+      "checks": [
+        {
+          "railLayout": {
+            "buttons": "none",
+            "badgeLeft": 0,
+            "linkLeft": 8,
+            "linkWidth": 203,
+            "iconCenter": 28,
+            "badgeCenter": 0,
+            "linkRight": 211,
+            "contentRight": 219
+          }
+        },
+        {
+          "label": "Overview initial",
+          "page": 600,
+          "viewport": 600,
+          "content": 368,
+          "scroll": 368,
+          "bad": []
+        },
+        {
+          "label": "Settings",
+          "page": 600,
+          "viewport": 600,
+          "content": 368,
+          "scroll": 368,
+          "bad": []
+        },
+        {
+          "label": "Library",
+          "page": 600,
+          "viewport": 600,
+          "content": 368,
+          "scroll": 368,
+          "bad": []
+        },
+        {
+          "label": "Focused search",
+          "page": 600,
+          "viewport": 600,
+          "content": 368,
+          "scroll": 368,
+          "bad": []
+        },
+        {
+          "focus": {
+            "visible": true,
+            "outline": "solid",
+            "clips": []
+          },
+          "marker": {
+            "height": "18px",
+            "width": "3px",
+            "radius": "999px",
+            "top": "19.0625px",
+            "itemHeight": 38.140625
+          }
+        },
+        {
+          "label": "Pinned desktop",
+          "page": 600,
+          "viewport": 600,
+          "content": 368,
+          "scroll": 368,
+          "bad": []
+        }
+      ]
+    },
+    {
+      "profile": "wide-desktop",
+      "theme": "light",
+      "passed": true,
+      "checks": [
+        {
+          "railLayout": {
+            "buttons": "none",
+            "badgeLeft": 0,
+            "linkLeft": 8,
+            "linkWidth": 203,
+            "iconCenter": 28,
+            "badgeCenter": 0,
+            "linkRight": 211,
+            "contentRight": 219
+          }
+        },
+        {
+          "label": "Overview initial",
+          "page": 1440,
+          "viewport": 1440,
+          "content": 1208,
+          "scroll": 1208,
+          "bad": []
+        },
+        {
+          "label": "Settings",
+          "page": 1440,
+          "viewport": 1440,
+          "content": 1220,
+          "scroll": 1220,
+          "bad": []
+        },
+        {
+          "label": "Library",
+          "page": 1440,
+          "viewport": 1440,
+          "content": 1208,
+          "scroll": 1208,
+          "bad": []
+        },
+        {
+          "label": "Focused search",
+          "page": 1440,
+          "viewport": 1440,
+          "content": 1208,
+          "scroll": 1208,
+          "bad": []
+        },
+        {
+          "focus": {
+            "visible": true,
+            "outline": "solid",
+            "clips": []
+          },
+          "marker": {
+            "height": "18px",
+            "width": "3px",
+            "radius": "999px",
+            "top": "19.0625px",
+            "itemHeight": 38.140625
+          }
+        },
+        {
+          "label": "Pinned desktop",
+          "page": 1440,
+          "viewport": 1440,
+          "content": 1208,
+          "scroll": 1208,
+          "bad": []
+        }
+      ]
+    },
+    {
+      "profile": "wide-desktop",
+      "theme": "dark",
+      "passed": true,
+      "checks": [
+        {
+          "railLayout": {
+            "buttons": "none",
+            "badgeLeft": 0,
+            "linkLeft": 8,
+            "linkWidth": 203,
+            "iconCenter": 28,
+            "badgeCenter": 0,
+            "linkRight": 211,
+            "contentRight": 219
+          }
+        },
+        {
+          "label": "Overview initial",
+          "page": 1440,
+          "viewport": 1440,
+          "content": 1208,
+          "scroll": 1208,
+          "bad": []
+        },
+        {
+          "label": "Settings",
+          "page": 1440,
+          "viewport": 1440,
+          "content": 1220,
+          "scroll": 1220,
+          "bad": []
+        },
+        {
+          "label": "Library",
+          "page": 1440,
+          "viewport": 1440,
+          "content": 1208,
+          "scroll": 1208,
+          "bad": []
+        },
+        {
+          "label": "Focused search",
+          "page": 1440,
+          "viewport": 1440,
+          "content": 1208,
+          "scroll": 1208,
+          "bad": []
+        },
+        {
+          "focus": {
+            "visible": true,
+            "outline": "solid",
+            "clips": []
+          },
+          "marker": {
+            "height": "18px",
+            "width": "3px",
+            "radius": "999px",
+            "top": "19.0625px",
+            "itemHeight": 38.140625
+          }
+        },
+        {
+          "label": "Pinned desktop",
+          "page": 1440,
+          "viewport": 1440,
+          "content": 1208,
+          "scroll": 1208,
+          "bad": []
+        }
+      ]
+    },
+    {
+      "profile": "hybrid",
+      "theme": "light",
+      "passed": false,
+      "error": "collapsed rail alignment {\"buttons\":\"none\",\"badgeLeft\":10,\"linkLeft\":10,\"linkWidth\":34,\"iconCenter\":-0.890625,\"badgeCenter\":27,\"linkRight\":44,\"contentRight\":54}",
+      "checks": []
+    },
+    {
+      "profile": "hybrid",
+      "theme": "dark",
+      "passed": false,
+      "error": "collapsed rail alignment {\"buttons\":\"none\",\"badgeLeft\":10,\"linkLeft\":10,\"linkWidth\":34,\"iconCenter\":-0.890625,\"badgeCenter\":27,\"linkRight\":44,\"contentRight\":54}",
+      "checks": []
+    },
+    {
+      "profile": "reduced-mobile",
+      "theme": "light",
+      "passed": false,
+      "error": "collapsed rail alignment {\"buttons\":\"none\",\"badgeLeft\":10,\"linkLeft\":10,\"linkWidth\":34,\"iconCenter\":-0.890625,\"badgeCenter\":27,\"linkRight\":44,\"contentRight\":54}",
+      "checks": []
+    },
+    {
+      "profile": "reduced-mobile",
+      "theme": "dark",
+      "passed": false,
+      "error": "collapsed rail alignment {\"buttons\":\"none\",\"badgeLeft\":10,\"linkLeft\":10,\"linkWidth\":34,\"iconCenter\":-0.890625,\"badgeCenter\":27,\"linkRight\":44,\"contentRight\":54}",
+      "checks": []
+    }
+  ]
+}

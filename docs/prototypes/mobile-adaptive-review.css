@@ -1,0 +1,11 @@
+/* Private specimens only; real responsive layout is shared with the live candidate. */
+:root { --review-top: 0px; --review-bottom: 0px; }
+.shell {
+  padding-top: max(env(safe-area-inset-top, 0px), var(--review-top));
+  padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--review-bottom));
+}
+/* Compare placement in unpinned states. This extension is not shipped. */
+[data-marker-specimen] .rail .rail-link.active::before {
+  content: ''; position: absolute; left: 0; top: 50%; transform: translateY(-50%);
+  width: 3px; height: 18px; border-radius: 999px; background: var(--accent);
+}
