@@ -1,9 +1,11 @@
 /* Private specimens only; real responsive layout is shared with the live candidate. */
 :root { --review-top: 0px; --review-bottom: 0px; }
-.shell {
+[data-navigation] .shell {
   padding-top: max(env(safe-area-inset-top, 0px), var(--review-top));
-  padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--review-bottom));
+  padding-bottom: calc(max(env(safe-area-inset-bottom, 0px), var(--review-bottom)) + var(--review-nav-height, 0px));
 }
+[data-navigation="phone"] { --review-nav-height: 60px; }
+[data-navigation="phone"] .phone-nav { padding-bottom: calc(4px + max(env(safe-area-inset-bottom, 0px), var(--review-bottom))); }
 /* Compare placement in unpinned states. This extension is not shipped. */
 [data-marker-specimen] .rail .rail-link.active::before {
   content: ''; position: absolute; left: 0; top: 50%; transform: translateY(-50%);

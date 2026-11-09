@@ -3,18 +3,12 @@ import fs from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { compose, presentation } from '../docs/prototypes/mobile-adaptive-source.mjs';
 const source = fs.readFileSync(new URL('../js/app.js',import.meta.url),'utf8');
-const old = execFileSync('git',['show','7bbe5a4:js/app.js'],{encoding:'utf8'});
-const dismissal = `      document.addEventListener("pointerdown", (e) => {
-        if (e.pointerType !== "touch" || !e.isPrimary || wrap.contains(e.target)
-          || STATE.active !== "overview" || !eqTooltipEl || eqTooltipEl.style.display === "none") return;
-        eqTooltipEl.style.display = "none";
-        renderEquityCurve(null);
-      }, { passive: true });
-
-`;
-assert.equal(source.split(dismissal).length,2,'One scoped outside-touch dismissal');
-const preserved=source.replace(dismissal,'');
-assert.equal(preserved.slice(preserved.indexOf('  function equityCurve()')),old.slice(old.indexOf('  function equityCurve()')),'Only outside-touch dismissal changes; chart calculations, datasets and downstream renderers unchanged');
+const old = execFileSync('git',['show','c603621:js/app.js'],{encoding:'utf8'});
+const between=(text,start,end)=>{assert(text.includes(start)&&text.includes(end));return text.slice(text.indexOf(start),text.indexOf(end));};
+assert.equal(between(source,'  function equityCurve()','  function renderEquityCurve('),between(old,'  function equityCurve()','  function renderEquityCurve('),'Equity/range calculations and KPI values unchanged');
+assert.equal(between(source,'  function money(','  async function load('),between(old,'  function money(','  async function load('),'Currency and numerical formatting unchanged');
+assert.equal(source.slice(source.indexOf('  function renderMonitorTable()')),old.slice(old.indexOf('  function renderMonitorTable()')),'Monitor, strategy charts and downstream data renderers unchanged');
+execFileSync('git',['diff','--exit-code','c603621','--','data','charts'],{stdio:'pipe'});
 for (const mobile of [false,true]) {
   const script=compose(source,mobile);new Function(script);
   assert.equal((script.match(/function updateSidebar\(/g)||[]).length,1);
@@ -31,4 +25,4 @@ const profiles=[
 ];
 for(const [signals,expected] of profiles)assert.equal(presentation(signals),expected);
 assert.throws(()=>compose(source.replace('const MOBILE =','const REMOVED ='),true),/source changed/);
-console.log('PASS: 7 mode profiles; one state owner; isolated review storage; unchanged chart/rendering code; stale fixture guard.');
+console.log('PASS: 7 presentation profiles; one state owner; isolated review storage; unchanged calculations, formatters, data and downstream renderers; stale fixture guard.');

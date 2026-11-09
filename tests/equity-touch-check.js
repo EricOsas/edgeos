@@ -1,12 +1,13 @@
 /* Installed Chrome/DevTools Protocol input; local site at port 8770. */
-async (page) => {
+async (page, {baseUrl='http://127.0.0.1:8770/'}={}) => {
   const assert = (ok, message) => { if (!ok) throw new Error(message); };
   const browser = page.context().browser(), results = [];
   for (const mode of ['mobile-desktop', 'mobile', 'desktop']) {
     for (const theme of ['dark', 'light']) {
       const viewport = { width:mode === 'mobile' ? 390 : mode === 'desktop' ? 1280 : 980, height:850 };
-      const context = page.context();
-      const tab = page;
+      const context = await browser.newContext({viewport,hasTouch:true,isMobile:mode==='mobile',
+        ...(mode==='mobile'?{userAgent:'Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36'}:{})});
+      const tab = await context.newPage();
       let cdp;
       try {
         cdp = await context.newCDPSession(tab);
@@ -18,8 +19,9 @@ async (page) => {
         await tab.addInitScript(theme => {
           localStorage.setItem('edgeos:theme',theme);
           localStorage.setItem('edgeos:sidebar:pinned','false');
+          localStorage.setItem('edgeos:timeRange','all');
         }, theme);
-        await tab.goto('http://127.0.0.1:8770/',{waitUntil:'domcontentloaded',timeout:30000});
+        await tab.goto(baseUrl,{waitUntil:'domcontentloaded',timeout:30000});
         console.log('UI-18 initialized:',mode,theme);
         await tab.mouse.move(viewport.width-15,30);
         await tab.waitForFunction(() => !!document.querySelector('#eq-canvas')._equityLayout);
@@ -36,10 +38,10 @@ async (page) => {
         });
         const canvas = tab.locator('#eq-canvas'), tooltip = tab.locator('.eq-tooltip');
         const box = await canvas.boundingBox();
-        const geometry = await canvas.evaluate(el => ({width:el.parentElement.clientWidth, height:el.parentElement.clientHeight}));
-        const visiblePlotW = Math.min(geometry.width-120,viewport.width-box.x-96-24);
-        const x = fraction => box.x+96+fraction*visiblePlotW;
-        const y = box.y+32;
+        const geometry = await canvas.evaluate(el => ({width:el._equityLayout.width,left:el._equityLayout.leftPad,right:el._equityLayout.rightPad,top:el._equityLayout.topPad}));
+        const visiblePlotW = Math.min(geometry.width-geometry.left-geometry.right,viewport.width-box.x-geometry.left-geometry.right);
+        const x = fraction => box.x+geometry.left+fraction*visiblePlotW;
+        const y = box.y+geometry.top+16;
         const touch = async (type, tx, ty=y) => {
           await cdp.send('Input.dispatchTouchEvent',{type, touchPoints:['touchEnd','touchCancel'].includes(type) ? [] : [{x:tx,y:ty}]});
           await tab.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
@@ -48,8 +50,8 @@ async (page) => {
           const event = await tab.evaluate(() => window.__eqEvents.filter(e=>e.type==='pointerdown'||e.type==='pointermove').at(-1));
           assert(event.x >= 0 && event.x < viewport.width,'Touch input must stay within the visible device viewport');
           const expected = await canvas.evaluate((el, clientX) => {
-            const n = el._equityLayout.series.length, mx = clientX-el.getBoundingClientRect().left;
-            const idx = Math.round(Math.max(0,Math.min(1,(mx-96)/(el.parentElement.clientWidth-120)))*(n-1));
+            const l = el._equityLayout, n = l.series.length, mx = clientX-el.getBoundingClientRect().left;
+            const idx = Math.round(Math.max(0,Math.min(1,(mx-l.leftPad)/(l.width-l.leftPad-l.rightPad)))*(n-1));
             return el._equityLayout.series[idx].d;
           },event.x);
           assert(await tooltip.isVisible(),'Touch down/movement must immediately show details without lifting');
@@ -126,7 +128,7 @@ async (page) => {
         assert(!errors.length,'Page errors: '+errors.join('; '));
         results.push({mode,theme,dates,dataFingerprint:dataBefore,verticalInside,verticalMargin,verticalOutside,events,passed:true});
         console.log('UI-18 passed:',mode,theme);
-      } finally { await cdp?.detach(); }
+      } finally { await cdp?.detach(); await context.close(); }
     }
   }
   return {passed:results.length,gate:'Installed Chrome with native DevTools Protocol mouse/touch input',physicalAndroid:'not claimed',results};

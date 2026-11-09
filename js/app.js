@@ -96,13 +96,15 @@ const STATE = { strategies: [], platforms: {}, active: "overview", sort: { key: 
     || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
   document.documentElement.dataset.presentation = MOBILE ? "mobile" : "desktop";
   const widerMobile = window.matchMedia("(min-width: 600px)");
+  const PHONE_NAV = $("#phone-nav"), MORE_BTN = $("#phone-more");
+  let PHONE = false;
   let isHovered = false;
   let hoverTimer;
   let drag = null;
   let emptyTap = null;
   let dragAwaitingReentry = false;
-  const railWidth = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--rail-width"));
-  const expandedWidth = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--rail-expanded-width"));
+  let railWidth = 55;
+  let expandedWidth = 220;
   const brand = $("#brand");
   function measureLogoWidth() {
     const sample = $(".brand-word", brand).cloneNode(true);
@@ -124,10 +126,24 @@ const STATE = { strategies: [], platforms: {}, active: "overview", sort: { key: 
   function cancelHover() { clearTimeout(hoverTimer); }
 
   function updateSidebar() {
+    PHONE = MOBILE && (innerWidth < 768 || Math.min(screen.width || innerWidth, screen.height || innerHeight) < 768);
+    railWidth = PHONE ? 0 : 55;
+    expandedWidth = PHONE ? Math.min(280, Math.floor(innerWidth * .75)) : 220;
+    document.documentElement.dataset.navigation = PHONE ? "phone" : "sidebar";
+    shellEl.style.setProperty("--phone-panel-width", expandedWidth + "px");
     const isPinned = !MOBILE && !!STATE.pin;
     const isExpanded = isPinned || isHovered;
     STATE.expanded = isExpanded;
-    shellEl.classList.toggle("mobile-shift", MOBILE && widerMobile.matches && isExpanded);
+    shellEl.classList.toggle("mobile-shift", MOBILE && !PHONE && widerMobile.matches && isExpanded);
+    PHONE_NAV.hidden = !PHONE;
+    RAIL.inert = PHONE && !isExpanded;
+    RAIL.setAttribute("aria-hidden", String(PHONE && !isExpanded));
+    $(".canvas").inert = PHONE && isExpanded;
+    MORE_BTN.setAttribute("aria-expanded", String(PHONE && isExpanded));
+    RAIL_EDGE.setAttribute("aria-valuemin", String(railWidth));
+    RAIL_EDGE.setAttribute("aria-valuemax", String(expandedWidth));
+    RAIL_EDGE.setAttribute("aria-label", PHONE ? "Slide menu" : "Resize sidebar");
+    if (PHONE && !isExpanded && RAIL.contains(document.activeElement)) MORE_BTN.focus({ preventScroll: true });
     PIN_BTN.hidden = MOBILE;
     const shell = document.querySelector(".shell");
     if (shell) shell.classList.toggle("rail-pinned", isPinned);
@@ -144,6 +160,7 @@ const STATE = { strategies: [], platforms: {}, active: "overview", sort: { key: 
 
   /* A passing mouse must not start the opening animation. */
   RAIL.addEventListener("pointerenter", (e) => {
+    if (PHONE) return;
     if (e.pointerType !== "mouse" || e.buttons || drag) return;
     cancelHover();
     dragAwaitingReentry = false;
@@ -151,6 +168,7 @@ const STATE = { strategies: [], platforms: {}, active: "overview", sort: { key: 
     hoverTimer = setTimeout(() => { isHovered = true; updateSidebar(); }, 500);
   });
   RAIL.addEventListener("pointerleave", (e) => {
+    if (PHONE) return;
     if (e.pointerType !== "mouse" || drag || dragAwaitingReentry) return;
     cancelHover();
     isHovered = false;
@@ -159,13 +177,13 @@ const STATE = { strategies: [], platforms: {}, active: "overview", sort: { key: 
   document.addEventListener("pointerdown", (e) => {
     cancelHover();
     if (e.pointerType === "touch") RAIL.classList.add("rail-touch");
-    if (!RAIL.contains(e.target)) { dragAwaitingReentry = false; isHovered = false; updateSidebar(); }
+    if (!RAIL.contains(e.target) && !MORE_BTN.contains(e.target)) { dragAwaitingReentry = false; isHovered = false; updateSidebar(); }
   }, { passive: true });
   function isEmptyRailSpace(target) { return !target.closest("a, button, input, select, textarea, .rail-edge"); }
   RAIL.addEventListener("click", (e) => {
     if (e.pointerType === "touch" || e.sourceCapabilities?.firesTouchEvents) return;
     if (!isEmptyRailSpace(e.target)) return;
-    isHovered = true;
+    isHovered = !PHONE;
     updateSidebar();
   });
   RAIL.addEventListener("pointerdown", (e) => {
@@ -179,7 +197,7 @@ const STATE = { strategies: [], platforms: {}, active: "overview", sort: { key: 
   RAIL.addEventListener("pointerup", (e) => {
     if (!emptyTap || emptyTap.pointerId !== e.pointerId) return;
     emptyTap = null;
-    if (isEmptyRailSpace(e.target)) { isHovered = true; updateSidebar(); }
+    if (isEmptyRailSpace(e.target)) { isHovered = !PHONE; updateSidebar(); }
   }, { passive: true });
   RAIL.addEventListener("pointercancel", () => { emptyTap = null; }, { passive: true });
 
@@ -200,12 +218,12 @@ const STATE = { strategies: [], platforms: {}, active: "overview", sort: { key: 
     RAIL.style.setProperty("--rail-drag-width", width + "px");
     updateLogo(width);
     RAIL_EDGE.setAttribute("aria-valuenow", String(Math.round(width)));
-    if (drag.pinned || (MOBILE && widerMobile.matches)) shellEl.style.setProperty("--rail-width", width + "px");
+    if (drag.pinned || (MOBILE && !PHONE && widerMobile.matches)) shellEl.style.setProperty("--rail-width", width + "px");
   });
   function finishDrag(e) {
     if (!drag || drag.pointerId !== e.pointerId) return;
     const previous = drag;
-    const width = RAIL.getBoundingClientRect().width;
+    const width = PHONE ? parseFloat(RAIL.style.getPropertyValue("--rail-drag-width")) : RAIL.getBoundingClientRect().width;
     const expanded = e.type === "pointerup" ? width >= (railWidth + expandedWidth) / 2 : previous.expanded;
     /* A full drag stays open until a fresh mouse entry followed by a leave. */
     dragAwaitingReentry = e.type === "pointerup" ? expanded && width >= expandedWidth : previous.awaitingReentry;
@@ -234,7 +252,15 @@ const STATE = { strategies: [], platforms: {}, active: "overview", sort: { key: 
     updateSidebar();
   });
   window.addEventListener("keydown", (e) => {
-    if (e.key === "Escape") { cancelHover(); dragAwaitingReentry = false; isHovered = false; updateSidebar(); }
+    if (e.key === "Escape") {
+      if (drag) finishDrag({ type: "pointercancel", pointerId: drag.pointerId });
+      cancelHover(); dragAwaitingReentry = false; isHovered = false; updateSidebar();
+    }
+  });
+
+  MORE_BTN.addEventListener("click", () => {
+    cancelHover(); dragAwaitingReentry = false; isHovered = !STATE.expanded; updateSidebar();
+    if (STATE.expanded) $(".rail-link", RAIL).focus({ preventScroll: true });
   });
 
   /* pin toggle: shifts canvas right when pinned; unpin restores canvas while keeping overlay open if mouse is over */
@@ -253,7 +279,7 @@ const STATE = { strategies: [], platforms: {}, active: "overview", sort: { key: 
   }
   updateSidebar();
 
-  widerMobile.addEventListener("change", () => {
+  window.addEventListener("resize", () => {
     if (drag) finishDrag({ pointerId: drag.pointerId, type: "pointercancel" });
     updateSidebar();
   });
@@ -406,7 +432,13 @@ const STATE = { strategies: [], platforms: {}, active: "overview", sort: { key: 
 
     $$(".canvas > div[id]").forEach((el) => (el.style.display = el.id === id ? "block" : "none"));
     STATE.active = id;
-    if (MOBILE && !widerMobile.matches) {
+    $$(".phone-link").forEach(a => {
+      const active = a.dataset.section === id || (id === "detail" && a.dataset.section === "strategy-library");
+      a.classList.toggle("active", active);
+      a.setAttribute("aria-current", active ? "page" : "false");
+    });
+    MORE_BTN.classList.toggle("active", !$$(".phone-link").some(a => a.classList.contains("active")));
+    if (PHONE || (MOBILE && !widerMobile.matches)) {
       cancelHover(); dragAwaitingReentry = false; isHovered = false; updateSidebar();
     }
 
@@ -426,7 +458,7 @@ const STATE = { strategies: [], platforms: {}, active: "overview", sort: { key: 
       $$("#theme-options button").forEach((b) => setButtonSelected(b, b.getAttribute("data-theme-val") === currentThemeChoice));
     }
   }
-  $$(".rail-link, .brand-home").forEach((a) => {
+  $$(".rail-link, .brand-home, .phone-link").forEach((a) => {
     a.href = "#" + a.dataset.section;
     a.addEventListener("click", (e) => {
       e.preventDefault();
@@ -607,10 +639,12 @@ const STATE = { strategies: [], platforms: {}, active: "overview", sort: { key: 
     const top = maxV + pad;
     const bot = minV - pad;
 
-    const leftPad = 96;
-    const rightPad = 24;
-    const topPad = 20;
-    const bottomPad = 42;
+    ctx.font = "10px IBM Plex Mono, monospace";
+    const yTicks = [0, 0.25, 0.5, 0.75, 1];
+    const leftPad = w <= 600 ? Math.ceil(Math.max(...yTicks.map(f => ctx.measureText(fmtUsd(bot + (top - bot) * f, false)).width))) + 12 : 96;
+    const rightPad = w <= 600 ? 8 : 24;
+    const topPad = w <= 600 ? 16 : 20;
+    const bottomPad = w <= 600 ? 32 : 42;
     let plotW = Math.max(10, w - leftPad - rightPad);
     let plotH = Math.max(10, h - topPad - bottomPad);
 
@@ -624,14 +658,12 @@ const STATE = { strategies: [], platforms: {}, active: "overview", sort: { key: 
     const zeroLineColor = isLight ? "rgba(0, 0, 0, 0.22)" : "rgba(255, 255, 255, 0.2)";
     const textColor = isLight ? "#6b6b70" : "#808288";
 
-    // Keep date ticks stable across pin/unpin and subsequent hover redraws.
-    const xTickCount = sameData ? previous.ticks : Math.min(series.length, Math.max(3, Math.floor(plotW / 95)));
+    let xTickCount;
     function drawAxes() {
       ctx.lineWidth = 1;
       ctx.font = "10px IBM Plex Mono, monospace";
 
       // Horizontal grid lines and Y-axis labels
-      const yTicks = [0, 0.25, 0.5, 0.75, 1];
       yTicks.forEach((f) => {
         const v = bot + (top - bot) * f;
         const yy = Math.round(y(v)) + 0.5;
@@ -659,9 +691,24 @@ const STATE = { strategies: [], platforms: {}, active: "overview", sort: { key: 
       }
 
       // Vertical grid lines and X-axis date labels
+      const dateWidth = Math.max(ctx.measureText(series[0].d).width, ctx.measureText(series.at(-1).d).width);
+      xTickCount = Math.min(series.length, Math.max(1, Math.floor(plotW / (dateWidth * 1.5 + 12)) + 1));
+      let dateTicks;
+      // Rounded observation indices can crowd labels even when the average gap fits.
+      do {
+        dateTicks = Array.from({ length: xTickCount }, (_, i) => {
+          const idx = xTickCount === 1 ? series.length - 1 : Math.round(i * (series.length - 1) / (xTickCount - 1));
+          const width = ctx.measureText(series[idx].d).width;
+          const align = i === xTickCount - 1 ? "right" : i === 0 ? "left" : "center";
+          const anchor = align === "right" ? w - rightPad : align === "left" ? leftPad : Math.round(x(idx)) + 0.5;
+          const left = anchor - (align === "right" ? width : align === "center" ? width / 2 : 0);
+          return { idx, align, anchor, left, right: left + width };
+        });
+        if (dateTicks.every((tick, i) => i === 0 || tick.left >= dateTicks[i - 1].right + 12)) break;
+        xTickCount--;
+      } while (xTickCount > 0);
       ctx.textBaseline = "top";
-      for (let i = 0; i < xTickCount; i++) {
-        const idx = Math.round(i * (series.length - 1) / (xTickCount - 1 || 1));
+      for (const { idx, align, anchor } of dateTicks) {
         const xx = Math.round(x(idx)) + 0.5;
         ctx.strokeStyle = gridColor;
         ctx.lineWidth = 1;
@@ -671,16 +718,8 @@ const STATE = { strategies: [], platforms: {}, active: "overview", sort: { key: 
         ctx.stroke();
 
         ctx.fillStyle = textColor;
-        if (i === xTickCount - 1) {
-          ctx.textAlign = "right";
-          ctx.fillText(series[idx].d, w - rightPad, topPad + plotH + 8);
-        } else if (i === 0) {
-          ctx.textAlign = "left";
-          ctx.fillText(series[idx].d, leftPad, topPad + plotH + 8);
-        } else {
-          ctx.textAlign = "center";
-          ctx.fillText(series[idx].d, xx, topPad + plotH + 8);
-        }
+        ctx.textAlign = align;
+        ctx.fillText(series[idx].d, anchor, topPad + plotH + 8);
       }
     }
     drawAxes();
@@ -806,7 +845,7 @@ const STATE = { strategies: [], platforms: {}, active: "overview", sort: { key: 
     }
     drawHover(hoverPt);
     canvas._equityLayout = {
-      viewport, range: STATE.timeRange, strategies: STATE.strategies, isLight, series, vals, peakIndices, ticks: xTickCount, width: w, height: h,
+      viewport, range: STATE.timeRange, strategies: STATE.strategies, isLight, series, vals, peakIndices, ticks: xTickCount, width: w, height: h, leftPad, rightPad, topPad, bottomPad,
       resize(hoverPt = null) {
         w = wrap.clientWidth || 700;
         h = wrap.clientHeight || 260;
@@ -816,6 +855,7 @@ const STATE = { strategies: [], platforms: {}, active: "overview", sort: { key: 
         plotW = Math.max(10, w - leftPad - rightPad);
         plotH = Math.max(10, h - topPad - bottomPad);
         drawAxes();
+        this.ticks = xTickCount;
         ctx.save();
         ctx.translate(leftPad, topPad);
         ctx.scale(plotW / basePlotW, plotH / basePlotH);
@@ -845,8 +885,8 @@ const STATE = { strategies: [], platforms: {}, active: "overview", sort: { key: 
         const curVals = curSeries.map((p) => money(p.v));
         const curW = wrap.clientWidth || 700;
         const curH = wrap.clientHeight || 260;
-        const cLeft = touch ? leftPad : 74;
-        const cRight = 24;
+        const cLeft = canvas._equityLayout.leftPad;
+        const cRight = canvas._equityLayout.rightPad;
         const cPlotW = Math.max(10, curW - cLeft - cRight);
 
         if (!touch && (mx < cLeft - 10 || mx > curW - cRight + 10)) {
@@ -893,7 +933,8 @@ const STATE = { strategies: [], platforms: {}, active: "overview", sort: { key: 
         const rect = canvas.getBoundingClientRect();
         const mx = e.clientX - rect.left;
         const my = e.clientY - rect.top;
-        if (mx < leftPad || mx > wrap.clientWidth - rightPad || my < topPad || my > wrap.clientHeight - bottomPad) return;
+        const layout = canvas._equityLayout;
+        if (mx < layout.leftPad || mx > wrap.clientWidth - layout.rightPad || my < layout.topPad || my > wrap.clientHeight - layout.bottomPad) return;
         touchPointer = e.pointerId;
         canvas.setPointerCapture(e.pointerId);
         showPoint(e, true);
