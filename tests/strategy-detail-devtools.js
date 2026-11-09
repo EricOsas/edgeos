@@ -1,0 +1,83 @@
+/* Run with Chrome DevTools evaluate_script. Native input is checked separately. */
+async () => {
+  const $ = selector => document.querySelector(selector);
+  const assert = (ok, message) => { if (!ok) throw Error(message); };
+  const wait = async (test, label) => {
+    const deadline = performance.now() + 10000;
+    while (!test()) {
+      if (performance.now() > deadline) throw Error('Timed out: ' + label);
+      await new Promise(resolve => setTimeout(resolve, 50));
+    }
+    await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+  };
+  const equal = (a, b) => a.length === b.length && a.every((point, index) => point.d === b[index].d && Math.abs(point.v - b[index].v) < 1e-8);
+  const number = text => Number(text.replace(/\u2212/g, '-').replace(/[^\d.-]/g, ''));
+  const [source, activity] = await Promise.all(['data/strategies.json', 'data/strategy-trades.json'].map(async path => {
+    const response = await fetch(path);
+    assert(response.ok, path + ' loads');
+    return response.json();
+  }));
+  await wait(() => $('#eq-canvas')?._equityLayout, 'Overview chart');
+  const phone = document.documentElement.dataset.navigation === 'phone';
+  const columns = getComputedStyle($('#kpis')).gridTemplateColumns.split(' ').length;
+  const rangeRows = new Set([...document.querySelectorAll('#overview .time-btn')].map(button => Math.round(button.getBoundingClientRect().y))).size;
+  if (phone) {
+    assert(columns === 2 && rangeRows === 1, 'Phone keeps two KPI columns and one range row');
+    assert(parseFloat(getComputedStyle($('.kpi-value')).fontSize) <= 17, 'Compact phone values');
+  }
+  assert($('.canvas').scrollWidth <= $('.canvas').clientWidth + 1, 'No page horizontal overflow');
+  assert($('#monitor-table').getBoundingClientRect().width >= $('#monitor-table').parentElement.clientWidth - 1, 'Monitor fills card');
+  assert(!$('#overview-sub') && $('.rail-link[data-section="builder"]'), 'Overview period removed and sidebar Builder present');
+  for (const section of ['overview', 'portfolio']) assert($('.rail-link[data-section="' + section + '"] svg').innerHTML === $('.phone-link[data-section="' + section + '"] svg').innerHTML, 'Shared ' + section + ' icon');
+  assert(getComputedStyle($('.settings-icon')).stroke === 'none' && getComputedStyle($('.settings-icon')).fill !== 'none', 'Filled Settings gear');
+  $('#overview .time-btn[data-range="1m"]').click();
+  const portfolio = $('#eq-canvas')._equityLayout.series.map(point => ({...point}));
+  const row = $('#monitor-table tbody tr'), selected = source.strategies.find(strategy => strategy.platform + '::' + strategy.name === row.dataset.strategy);
+  row.querySelector('button').click();
+  const daily = {}; let previous = 0, total = 0;
+  for (const point of selected.curve) { daily[point.d] = point.v - previous; previous = point.v; }
+  const expected = portfolio.map(point => ({d:point.d, v:total += daily[point.d] || 0}));
+  assert(equal($('#eq-canvas')._equityLayout.series, expected), 'Selected Overview curve matches source and period');
+  assert(Math.abs(number($('#kpis .kpi-value').textContent) - total) < .005, 'Selected Overview KPI');
+  assert($('#overview-equity-title').textContent.includes(selected.name + ' · ' + selected.platform), 'Selected chart identifies strategy/platform');
+  $('#overview-reset').click();
+  assert($('#overview-equity-title').textContent === 'Portfolio equity' && equal($('#eq-canvas')._equityLayout.series, portfolio), 'All strategies resets portfolio');
+  $('#overview .time-btn[data-range="all"]').click();
+  $(phone ? '.phone-link[data-section="strategy-library"]' : '.rail-link[data-section="strategy-library"]').click();
+  const checked = [];
+  for (const strategy of source.strategies.filter(item => item.name === 'NQ Precision Bot' || item.platform === 'MT5' && item.name === 'Tokyo Coil')) {
+    $('#lib-filter').value = strategy.name + ' ' + strategy.platform;
+    $('#lib-filter').dispatchEvent(new Event('input', {bubbles:true}));
+    $('#library-table tbody tr').click();
+    await wait(() => $('#detail-canvas')?._equityLayout && !$('#profile-summary').textContent.startsWith('Loading'), 'Strategy profile and chart');
+    assert(!$('#profile-details').open && $('#profile-summary').textContent.length > 20, 'Capped source-backed profile');
+    $('#profile-details').open = true;
+    assert($('#profile-thesis').textContent.length > 20 && !$('#strategy-profile input'), 'Read-only thesis and parameters');
+    $('#profile-details').open = false;
+    assert(equal($('#detail-canvas')._equityLayout.series, strategy.curve), 'Original real strategy curve');
+    assert($('#detail-equity').contains($('#detail-metrics')) && $('#detail-equity').contains($('#detail-canvas')), 'Equity above metrics in shared card');
+    const note = $('#detail-equity-note'), title = note.previousElementSibling;
+    assert(note.getBoundingClientRect().y >= title.getBoundingClientRect().bottom && parseFloat(getComputedStyle(note).fontSize) < parseFloat(getComputedStyle(title).fontSize), 'Date is smaller text beneath title');
+    if (phone) assert(new Set([...document.querySelectorAll('#detail .time-btn')].map(button => Math.round(button.getBoundingClientRect().y))).size === 1, 'Detail range fits one row');
+    $('#detail .time-btn[data-range="1m"]').click();
+    await wait(() => $('#detail-metrics tr')?.cells.length === 2 && $('#detail-metrics').rows.length === 15, 'Filtered metrics');
+    const entry = activity[strategy.platform + '::' + strategy.name];
+    const cutoff = Date.parse(strategy.curve.at(-1).d) - 30 * 86400000;
+    const days = entry.daily_activity.filter(day => Date.parse(day.date) > cutoff); let sum = 0;
+    const series = days.map(day => ({d:day.date, v:sum += day.net_pnl}));
+    assert(equal($('#detail-canvas')._equityLayout.series, series), 'Filtered real daily curve');
+    assert(Math.abs(number($('#detail-metrics tr').cells[1].textContent) - sum) < .005, 'Metrics follow selected period');
+    $('#detail-trades-tab').click();
+    await wait(() => !$('#detail-trades-status').textContent.startsWith('Loading'), 'Trades');
+    if (entry.available) {
+      const dates = new Set(days.map(day => day.date));
+      assert(document.querySelectorAll('#detail-trades-table tbody tr').length === Math.min(50, entry.rows.filter(trade => dates.has(trade.exit_timestamp.slice(0, 10))).length), 'Trades follow selected exit dates');
+    } else assert($('#detail-trades-status').textContent.includes('individual deal cashflows'), 'Unavailable completed trades are explicit');
+    checked.push({strategy:strategy.platform + '::' + strategy.name, points:strategy.curve.length, completedTradesAvailable:entry.available});
+    $('#detail-equity-tab').click();
+    $('#detail .time-btn[data-range="all"]').click();
+    $('#detail-close').click();
+  }
+  assert(!(window.__devtoolsErrors || []).length, 'No page errors');
+  return {passed:true, viewport:{width:innerWidth,height:innerHeight}, phone, columns, rangeRows, strategies:checked, nativeInput:'checked separately'};
+}

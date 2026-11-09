@@ -5,10 +5,14 @@ import { compose, presentation } from '../docs/prototypes/mobile-adaptive-source
 const source = fs.readFileSync(new URL('../js/app.js',import.meta.url),'utf8');
 const old = execFileSync('git',['show','c603621:js/app.js'],{encoding:'utf8'});
 const between=(text,start,end)=>{assert(text.includes(start)&&text.includes(end));return text.slice(text.indexOf(start),text.indexOf(end));};
-assert.equal(between(source,'  function equityCurve()','  function renderEquityCurve('),between(old,'  function equityCurve()','  function renderEquityCurve('),'Equity/range calculations and KPI values unchanged');
+assert.equal(between(source,'  function equityCurve(','  /* overview */').replace('function equityCurve(strategies = STATE.strategies, selectedDates = null)', 'function equityCurve()').replace('strategies.forEach', 'STATE.strategies.forEach').replace('selectedDates || ', ''), between(old,'  function equityCurve()','  /* overview */'),'Original equity/range calculation is preserved with explicit input selection');
+assert.equal(between(source,'  function renderKpis()','  /* cached daily aggregate').replace('overviewEquityCurve()', 'equityCurve()'), between(old,'  function renderKpis()','  /* cached daily aggregate'),'KPI formulas unchanged');
 assert.equal(between(source,'  function money(','  async function load('),between(old,'  function money(','  async function load('),'Currency and numerical formatting unchanged');
-assert.equal(source.slice(source.indexOf('  function renderMonitorTable()')),old.slice(old.indexOf('  function renderMonitorTable()')),'Monitor, strategy charts and downstream data renderers unchanged');
-execFileSync('git',['diff','--exit-code','c603621','--','data','charts'],{stdio:'pipe'});
+assert.equal(between(source,'      const status = money(s.positive_days_share)','      tr.innerHTML ='),between(old,'      const status = money(s.positive_days_share)','      tr.innerHTML ='),'Monitor formulas unchanged');
+const monitorValues = text => between(between(text,'  function renderMonitorTable()','  function renderAlerts()'), '        "<td class=\'num\'>"', '      tbody.appendChild(tr);');
+assert.equal(monitorValues(source), monitorValues(old), 'Monitor numerical cells unchanged');
+assert.equal(between(source,'  function renderAlerts()','  function renderLibrary()'),between(old,'  function renderAlerts()','  function renderLibrary()'),'Alert values unchanged');
+execFileSync('git',['diff','--exit-code','c603621','--','data/strategies.json','charts'],{stdio:'pipe'});
 for (const mobile of [false,true]) {
   const script=compose(source,mobile);new Function(script);
   assert.equal((script.match(/function updateSidebar\(/g)||[]).length,1);
@@ -25,4 +29,4 @@ const profiles=[
 ];
 for(const [signals,expected] of profiles)assert.equal(presentation(signals),expected);
 assert.throws(()=>compose(source.replace('const MOBILE =','const REMOVED ='),true),/source changed/);
-console.log('PASS: 7 presentation profiles; one state owner; isolated review storage; unchanged calculations, formatters, data and downstream renderers; stale fixture guard.');
+console.log('PASS: 7 presentation profiles; one navigation owner; isolated review storage; unchanged overview calculations, formatters, monitor values, strategy aggregates and original curves.');

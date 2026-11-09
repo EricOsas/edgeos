@@ -1,0 +1,153 @@
+{
+  "sources": [
+    {
+      "platform": "MT5",
+      "ledger": "portfolio-research/MT5/reports/normalized_event_ledger.csv",
+      "sha256": "1a4a5c991fe558d7a3ece51010c17316d87aef0cb427348ebe98f79c8d8c942c"
+    },
+    {
+      "platform": "NT8",
+      "ledger": "portfolio-research/NT8/reports/normalized_event_ledger.csv",
+      "sha256": "0747b902fb411b565d9a9694ce162ffe11448ac4af75d64c11e770c39fa27159"
+    }
+  ],
+  "reconciliation": [
+    {
+      "strategy": "MT5::Tokyo Coil",
+      "completed_trade_rows": 0,
+      "source_events": 1564,
+      "closed_rows": 782,
+      "net_pnl": "679863.50"
+    },
+    {
+      "strategy": "NT8::Sigma ORB",
+      "completed_trade_rows": 1066,
+      "source_events": 1066,
+      "closed_rows": 1066,
+      "net_pnl": "422052.24"
+    },
+    {
+      "strategy": "NT8::Gold ORB (RBE)",
+      "completed_trade_rows": 1216,
+      "source_events": 1216,
+      "closed_rows": 1216,
+      "net_pnl": "309603.2"
+    },
+    {
+      "strategy": "NT8::Open Drive",
+      "completed_trade_rows": 1760,
+      "source_events": 1760,
+      "closed_rows": 1760,
+      "net_pnl": "298131.40"
+    },
+    {
+      "strategy": "MT5::Noise Band Momentum",
+      "completed_trade_rows": 0,
+      "source_events": 2460,
+      "closed_rows": 1230,
+      "net_pnl": "279243.5299999999996"
+    },
+    {
+      "strategy": "NT8::Overnight Bias ORB",
+      "completed_trade_rows": 673,
+      "source_events": 673,
+      "closed_rows": 673,
+      "net_pnl": "267560.72"
+    },
+    {
+      "strategy": "MT5::Open Drive",
+      "completed_trade_rows": 0,
+      "source_events": 3518,
+      "closed_rows": 1759,
+      "net_pnl": "262356.67"
+    },
+    {
+      "strategy": "MT5::Gold ORB (RBE)",
+      "completed_trade_rows": 0,
+      "source_events": 2328,
+      "closed_rows": 1164,
+      "net_pnl": "205922.61"
+    },
+    {
+      "strategy": "NT8::Flash ORB",
+      "completed_trade_rows": 1207,
+      "source_events": 1207,
+      "closed_rows": 1207,
+      "net_pnl": "182897.48"
+    },
+    {
+      "strategy": "NT8::Vault Break",
+      "completed_trade_rows": 1443,
+      "source_events": 1443,
+      "closed_rows": 1443,
+      "net_pnl": "134530.0"
+    },
+    {
+      "strategy": "MT5::Overnight Bias ORB",
+      "completed_trade_rows": 0,
+      "source_events": 1444,
+      "closed_rows": 722,
+      "net_pnl": "118213.20"
+    },
+    {
+      "strategy": "MT5::Vault Break",
+      "completed_trade_rows": 0,
+      "source_events": 3082,
+      "closed_rows": 1541,
+      "net_pnl": "81245.08"
+    },
+    {
+      "strategy": "NT8::VWAP Pullback",
+      "completed_trade_rows": 657,
+      "source_events": 657,
+      "closed_rows": 657,
+      "net_pnl": "65920.48"
+    },
+    {
+      "strategy": "NT8::Opening-Shock Continuation",
+      "completed_trade_rows": 482,
+      "source_events": 482,
+      "closed_rows": 482,
+      "net_pnl": "55765.0"
+    },
+    {
+      "strategy": "MT5::Opening-Shock Continuation",
+      "completed_trade_rows": 0,
+      "source_events": 990,
+      "closed_rows": 495,
+      "net_pnl": "28792.30"
+    },
+    {
+      "strategy": "MT5::Sigma ORB",
+      "completed_trade_rows": 0,
+      "source_events": 4298,
+      "closed_rows": 2149,
+      "net_pnl": "9281.31"
+    },
+    {
+      "strategy": "MT5::Flash ORB",
+      "completed_trade_rows": 0,
+      "source_events": 2560,
+      "closed_rows": 1280,
+      "net_pnl": "9259.469999999999788"
+    },
+    {
+      "strategy": "NT8::NQ Precision Bot",
+      "completed_trade_rows": 688,
+      "source_events": 688,
+      "closed_rows": 688,
+      "net_pnl": "7260.32"
+    },
+    {
+      "strategy": "MT5::NQ Precision Bot",
+      "completed_trade_rows": 796,
+      "source_events": 796,
+      "closed_rows": 796,
+      "net_pnl": "2124.95"
+    }
+  ],
+  "export_sha256": "7de10fdbe88987033eb44950a9906e1b3f9b6d30cd326faea790187eabf7cac5",
+  "daily_activity": "Per-strategy business-day calendar unioned with actual event dates. net_pnl sums every normalized source event by exit/cashflow date; source_events counts all ledger rows; closed_rows counts is_closed_trade rows.",
+  "excluded": "Raw source filenames, account identifiers, deal IDs, balances and private metadata. MT5 deal cashflows are not paired into trades.",
+  "timestamps": "As exported; no timezone conversion."
+}

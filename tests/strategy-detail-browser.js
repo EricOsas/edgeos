@@ -1,0 +1,177 @@
+async (page,{baseUrl='http://127.0.0.1:8770/',outputDir,onlyProfiles}={})=>{
+  const assert=(ok,message)=>{if(!ok)throw Error(message);};
+  const profiles=[...[390,600,650,750,767].map(width=>({name:'phone-'+width,width,height:844,mobile:true})),
+    {name:'tablet',width:768,height:1024,mobile:true},
+    {name:'pinned-desktop',width:858,height:900,pinned:true},
+    {name:'desktop-site',width:980,height:850},
+    {name:'wide-desktop',width:1440,height:900,pinned:true}];
+  const results=[];
+  const strategies=(await (await page.request.get(new URL('data/strategies.json',baseUrl).href)).json()).strategies;
+  const tradeData=await (await page.request.get(new URL('data/strategy-trades.json',baseUrl).href)).json();
+  const profilesData=await (await page.request.get(new URL('data/strategy-profiles.json',baseUrl).href)).json();
+  const equalSeries=(actual,expected)=>actual.length===expected.length&&actual.every((point,i)=>point.d===expected[i].d&&Math.abs(point.v-expected[i].v)<1e-6);
+  const usd=value=>(value>=0?'+':'−')+'$'+Math.abs(value).toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g,',');
+  for(const p of profiles.filter(p=>!onlyProfiles||onlyProfiles.includes(p.name)))for(const theme of ['light','dark']){
+    const context=await page.context().browser().newContext({viewport:{width:p.width,height:p.height},hasTouch:!!p.mobile,isMobile:!!p.mobile,
+      ...(p.mobile?{userAgent:'Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36'}:{})});
+    const tab=await context.newPage(),checks=[],errors=[],cdp=await context.newCDPSession(tab);
+    let tradeRequests=0;
+    tab.on('pageerror',error=>errors.push(error.message));
+    tab.on('request',request=>{if(request.url().includes('strategy-trades.json'))tradeRequests++;});
+    const touch=async(type,x,y)=>{await cdp.send('Input.dispatchTouchEvent',{type,touchPoints:['touchEnd','touchCancel'].includes(type)?[]:[{x,y}]});await tab.evaluate(()=>new Promise(r=>requestAnimationFrame(r)));};
+    try{
+      await tab.addInitScript(({theme,pinned})=>{localStorage.setItem('edgeos:theme',theme);localStorage.setItem('edgeos:sidebar:pinned',String(pinned));localStorage.setItem('edgeos:timeRange','all');},{theme,pinned:!!p.pinned});
+      await tab.addInitScript(()=>document.addEventListener('mousemove',event=>{if(event.target.id==='detail-canvas')window.__detailMouseX=event.clientX;}));
+      await tab.goto(baseUrl,{waitUntil:'networkidle'});await tab.waitForFunction(()=>document.querySelector('#eq-canvas')?._equityLayout);
+      const metrics=await tab.evaluate(()=>{
+        const table=document.querySelector('#monitor-table'),c=document.querySelector('.canvas');
+        return {phone:document.documentElement.dataset.navigation==='phone',columns:getComputedStyle(document.querySelector('#kpis')).gridTemplateColumns.split(' ').length,
+          rangeRows:new Set([...document.querySelectorAll('#overview .time-btn')].map(e=>Math.round(e.getBoundingClientRect().y))).size,
+          tableWidth:table.getBoundingClientRect().width,tableWrapWidth:table.parentElement.clientWidth,canvasWidth:c.clientWidth,canvasScroll:c.scrollWidth,
+          kpiHeights:[...document.querySelectorAll('.kpi-cell')].map(e=>e.clientHeight),kpiFont:parseFloat(getComputedStyle(document.querySelector('.kpi-value')).fontSize)};
+      });
+      checks.push({metrics});
+      assert(await tab.locator('#overview-sub').count()===0,'redundant overview period removed');
+      assert(await tab.locator('#equity-note').evaluate(e=>e.getBoundingClientRect().y>=e.previousElementSibling.getBoundingClientRect().bottom&&parseFloat(getComputedStyle(e).fontSize)<parseFloat(getComputedStyle(e.previousElementSibling).fontSize)),'overview dates are smaller text beneath heading');
+      for(const section of ['overview','portfolio'])assert(await tab.locator(`.rail-link[data-section="${section}"] svg`).innerHTML()===await tab.locator(`.phone-link[data-section="${section}"] svg`).innerHTML(),'shared '+section+' icon geometry');
+      if(outputDir)await tab.screenshot({path:`${outputDir}/${p.name}-${theme}-overview.png`});
+      if(metrics.phone){assert(metrics.columns===2,'phone must keep two KPI columns');assert(metrics.rangeRows===1,'phone range controls must stay on one row');assert(metrics.kpiFont<=17,'phone values use compact scaling');}
+      assert(metrics.tableWidth>=metrics.tableWrapWidth-1,'monitor must fill the available card width');
+      assert(metrics.canvasScroll<=metrics.canvasWidth+1,'no page-level horizontal overflow');
+      assert(await tab.locator('.settings-icon').evaluate(e=>getComputedStyle(e).stroke==='none'&&getComputedStyle(e).fill!=='none'),'conventional filled Settings gear');
+      await tab.locator('#overview .time-btn[data-range="1m"]').click();
+      const portfolioPeriod=await tab.locator('#eq-canvas').evaluate(e=>e._equityLayout.series);
+      const monitorKeys=await tab.locator('#monitor-table tbody tr').evaluateAll(rows=>rows.map(row=>row.dataset.strategy));
+      for(const key of (p.name==='wide-desktop'&&theme==='light'?monitorKeys:monitorKeys.slice(0,2))){
+        const row=tab.locator('#monitor-table tbody tr').filter({has:tab.locator('button')}).nth(monitorKeys.indexOf(key));
+        await row.locator('button').focus();await tab.keyboard.press('Enter');
+        const strategy=strategies.find(s=>s.platform+'::'+s.name===key),daily={};let prev=0,total=0;
+        for(const point of strategy.curve){daily[point.d]=point.v-prev;prev=point.v;}
+        const expected=portfolioPeriod.map(point=>({d:point.d,v:total+=daily[point.d]||0}));
+        assert(await tab.locator('#overview').isVisible(),'monitor selection stays on Overview');
+        assert(equalSeries(await tab.locator('#eq-canvas').evaluate(e=>e._equityLayout.series),expected),'overview curve uses exact selected strategy/platform and existing period');
+        assert(await tab.locator('#kpis .kpi-value').first().textContent()===usd(total),'overview KPI follows selected strategy');
+        assert((await tab.locator('#overview-equity-title').textContent()).includes(strategy.name+' · '+strategy.platform),'chart title identifies the selected strategy and platform');
+        assert(await row.locator('button').getAttribute('aria-pressed')==='true','selected monitor button is accessible');
+      }
+      if(outputDir)await tab.screenshot({path:`${outputDir}/${p.name}-${theme}-selection.png`});
+      await tab.locator('#overview .time-btn[data-range="1w"]').click();
+      assert(await tab.locator('#monitor-table button[aria-pressed="true"]').count()===1,'selection persists across period changes');
+      await tab.locator('#overview-reset').click();
+      assert(await tab.locator('#overview-equity-title').textContent()==='Portfolio equity','All strategies restores portfolio title');
+      await tab.locator('#overview .time-btn[data-range="1m"]').click();
+      assert(equalSeries(await tab.locator('#eq-canvas').evaluate(e=>e._equityLayout.series),portfolioPeriod),'All strategies restores portfolio curve');
+      await tab.locator('#overview .time-btn[data-range="all"]').click();
+      checks.push({monitorSelection:true,selectedPeriod:true,portfolioReset:true});
+      const nav=section=>tab.locator(`${metrics.phone?'.phone-link':'.rail-link'}[data-section="${section}"]`);
+      if(metrics.phone)await tab.locator('#phone-more').click();
+      await tab.locator('.rail-link[data-section="builder"]').click();
+      assert(await tab.locator('#builder').isVisible()&&(await tab.locator('#builder').textContent()).includes('Coming soon'),'sidebar Builder opens labelled preview');
+      await nav('strategy-library').click();
+      assert(tradeRequests===0,'trade data is lazy-loaded');
+      const selected=p.name==='wide-desktop'&&theme==='light'?strategies:strategies.filter(s=>s.name==='NQ Precision Bot'||s.platform==='MT5'&&s.name==='Tokyo Coil');
+      for(const strategy of selected){
+        await tab.locator('#lib-filter').fill(strategy.name+' '+strategy.platform);
+        await tab.locator('#library-table tbody tr').first().click();
+        await tab.waitForFunction(()=>!document.querySelector('#profile-summary').textContent.startsWith('Loading'));
+        const profile=profilesData[strategy.platform+'::'+strategy.name];
+        assert(await tab.locator('#profile-summary').textContent()===profile.summary,'source-grounded strategy summary');
+        assert(!await tab.locator('#profile-details').evaluate(e=>e.open),'profile starts capped');
+        await tab.locator('#profile-details summary').click();assert(await tab.locator('#profile-details').evaluate(e=>e.open),'Read more expands profile');
+        assert(await tab.locator('#profile-parameters dt').count()===profile.parameters.length,'recorded parameters shown without invented defaults');
+        assert(await tab.locator('#strategy-profile input').count()===0,'parameters remain read-only');
+        await tab.locator('#profile-details summary').click();
+        if(outputDir&&strategy.name==='NQ Precision Bot'&&strategy.platform==='NT8'){
+          await tab.locator('#strategy-profile').scrollIntoViewIfNeeded();
+          await tab.screenshot({path:`${outputDir}/${p.name}-${theme}-profile.png`});
+        }
+        const chart=tab.locator('#detail-canvas');await tab.waitForFunction(()=>document.querySelector('#detail-canvas')?._equityLayout);
+        await chart.scrollIntoViewIfNeeded();
+        const actual=await chart.evaluate(e=>({series:e._equityLayout.series,width:e.getBoundingClientRect().width,wrap:e.parentElement.clientWidth}));
+        assert(JSON.stringify(actual.series)===JSON.stringify(strategy.curve),'detail curve equals exported daily values: '+strategy.platform+' '+strategy.name);
+        assert(Math.abs(actual.width-actual.wrap)<=1&&!await tab.locator('#detail-chart-img').count(),'responsive canvas replaces PNG');
+        assert(!(await tab.locator('#detail-sub').textContent()).includes(' trades')&&(await tab.locator('#detail-metrics').textContent()).includes('Source events'),'source events are not advertised as completed trades');
+        assert(await tab.locator('#detail-equity-note').evaluate(e=>e.getBoundingClientRect().y>=e.previousElementSibling.getBoundingClientRect().bottom&&parseFloat(getComputedStyle(e).fontSize)<parseFloat(getComputedStyle(e.previousElementSibling).fontSize)),'strategy dates beneath heading');
+        const card=await tab.locator('#detail-performance').boundingBox(),metricCard=await tab.locator('.detail-metrics-panel').boundingBox(),box=await chart.boundingBox();
+        assert(box.x>=card.x&&box.x+box.width<=card.x+card.width+1,'chart stays aligned within its card');
+        assert(metricCard.y>=box.y+box.height-1&&metricCard.y+metricCard.height<=card.y+card.height,'metrics sit below equity within the shared card');
+        const layout=await chart.evaluate(e=>({left:e._equityLayout.leftPad,right:e._equityLayout.rightPad,top:e._equityLayout.topPad}));
+        const x=box.x+layout.left+(box.width-layout.left-layout.right)*.35,y=box.y+layout.top+20;
+        const tip=tab.locator('#detail-equity .eq-tooltip');
+        await tab.mouse.move(x,y);assert(await tip.isVisible(),'detail mouse hover');
+        const index=await chart.evaluate(e=>{const l=e._equityLayout;return Math.round((window.__detailMouseX-e.getBoundingClientRect().x-l.leftPad)/(e.parentElement.clientWidth-l.leftPad-l.rightPad)*(l.series.length-1));});
+        const date=strategy.curve[index].d;
+        assert(await tip.locator('.eq-tooltip-date').textContent()===date,'detail tooltip uses current strategy point');
+        if(p.mobile){
+          assert(await chart.evaluate(e=>getComputedStyle(e).touchAction)==='pan-y pinch-zoom','detail horizontal scrub preserves vertical browser gestures');
+          await touch('touchStart',x,y);await touch('touchMove',x+60,y);await touch('touchEnd');assert(await tip.isVisible(),'detail horizontal scrub and release retain details');
+          const cx=await tab.locator('.canvas').evaluate(e=>e.getBoundingClientRect().x);await touch('touchStart',cx+2,y);await touch('touchEnd');assert(!await tip.isVisible(),'outside detail chart clears tooltip');
+          await touch('touchStart',x,y);await touch('touchCancel');await touch('touchStart',x+5,y);await touch('touchEnd');assert(await tip.isVisible(),'detail touch recovers after cancel');
+        }
+        await tab.locator('#detail-equity-tab').focus();await tab.keyboard.press('ArrowRight');
+        await tab.waitForFunction(()=>!document.querySelector('#detail-trades-status').textContent.startsWith('Loading'));
+        assert(await tab.locator('#detail-trades-tab').getAttribute('aria-selected')==='true','shared tabs support arrow-key selection');
+        assert(!await tab.locator('.detail-metrics-panel').isVisible(),'Trades replaces the equity and metrics pane');
+        const expected=tradeData[strategy.platform+'::'+strategy.name];
+        if(expected.available){
+          const rows=tab.locator('#detail-trades-table tbody tr');assert(await rows.count()===Math.min(50,expected.rows.length),'completed trade rows paginated');
+          assert(await rows.first().locator('td').nth(0).textContent()===expected.rows[0].entry_timestamp,'trade entry is from exported row');
+          assert(await rows.first().locator('td').nth(1).textContent()===expected.rows[0].exit_timestamp,'trade exit is from exported row');
+          await tab.locator('#detail-trades-next').click();await tab.waitForFunction(()=>document.querySelector('#detail-trades-page').textContent.startsWith('51'));
+          assert(await rows.first().locator('td').nth(0).textContent()===expected.rows[50].entry_timestamp,'next trade page uses real rows');
+        }else{
+          assert((await tab.locator('#detail-trades-status').textContent()).includes('individual deal cashflows'),'unavailable trade semantics explicit');
+          assert(!await tab.locator('#detail-trades-wrap').isVisible(),'no fabricated trades');
+        }
+        if(outputDir&&strategy.name==='NQ Precision Bot'&&strategy.platform==='NT8')await tab.screenshot({path:`${outputDir}/${p.name}-${theme}-trades.png`});
+        await tab.locator('#detail-trades-tab').focus();await tab.keyboard.press('ArrowLeft');
+        assert(await chart.isVisible()&&!await tip.isVisible(),'return to equity clears stale tooltip');
+        assert(await chart.evaluate(e=>e._equityLayout.series.at(-1).v)===strategy.curve.at(-1).v,'trade tab does not change curve');
+        if(outputDir&&strategy.name==='NQ Precision Bot'&&strategy.platform==='NT8')await tab.screenshot({path:`${outputDir}/${p.name}-${theme}-equity.png`});
+        assert((await tab.locator('#detail-equity-title').textContent()).includes(strategy.name+' · '+strategy.platform),'detail chart title identifies strategy and platform');
+        if(metrics.phone)assert(await tab.locator('#detail .time-btn').evaluateAll(buttons=>new Set(buttons.map(e=>Math.round(e.getBoundingClientRect().y))).size)===1,'detail period controls fit one row');
+        const ranges=p.name==='wide-desktop'&&theme==='light'&&strategy.name==='NQ Precision Bot'?['1y','1q','1m','1w','1d']:['1m'];
+        for(const range of ranges){
+          await tab.locator(`#detail .time-btn[data-range="${range}"]`).click();
+          await tab.waitForFunction(()=>document.querySelectorAll('#detail-metrics tr').length===15);
+          const days={ '1y':365,'1q':90,'1m':30,'1w':7,'1d':1 }[range];
+          const cutoff=Date.parse(strategy.curve.at(-1).d)-days*86400000;
+          const activity=expected.daily_activity.filter(day=>Date.parse(day.date)>cutoff);let sum=0;
+          const series=activity.map(day=>({d:day.date,v:sum+=day.net_pnl}));
+          assert(equalSeries(await chart.evaluate(e=>e._equityLayout.series),series),'detail period curve uses source daily calendar');
+          assert(await tab.locator('#detail-metrics tr').first().locator('td').nth(1).textContent()===usd(sum),'detail metrics recalculate for selected period');
+          const counts=await tab.locator('#detail-metrics tr').evaluateAll(rows=>Object.fromEntries(rows.map(row=>[row.cells[0].textContent,row.cells[1].textContent])));
+          assert(counts['Source events']===activity.reduce((n,d)=>n+d.source_events,0).toLocaleString(),'filtered source event count is exact');
+          assert(counts['Closed trade / exit rows']===activity.reduce((n,d)=>n+d.closed_rows,0).toLocaleString(),'filtered closed row count is exact');
+        }
+        await tab.locator('#detail-trades-tab').click();
+        await tab.waitForFunction(()=>!document.querySelector('#detail-trades-status').textContent.startsWith('Loading'));
+        if(expected.available){
+          const selectedDates=new Set(await chart.evaluate(e=>e._equityLayout.series.map(point=>point.d)));
+          const filtered=expected.rows.filter(row=>selectedDates.has(row.exit_timestamp.slice(0,10)));
+          assert(await tab.locator('#detail-trades-table tbody tr').count()===Math.min(50,filtered.length),'Trades uses selected period by exit date');
+        }
+        await tab.locator('#detail-equity-tab').click();
+        await tab.locator('#detail .time-btn[data-range="all"]').click();
+        checks.push({strategy:strategy.platform+'::'+strategy.name,points:actual.series.length,completedTrades:expected.rows.length});
+        await tab.locator('#detail-close').click();
+      }
+      assert(tradeRequests===1,'trade asset cached across strategy switches');
+      if(p.name==='phone-390'&&theme==='light'){
+        let failOnce=true;
+        await tab.route('**/data/strategy-trades.json*',route=>{if(failOnce){failOnce=false;return route.fulfill({status:503,body:'Unavailable'});}return route.continue();});
+        await tab.reload({waitUntil:'networkidle'});await nav('strategy-library').click();
+        await tab.locator('#lib-filter').fill('NQ Precision Bot NT8');await tab.locator('#library-table tbody tr').first().click();
+        await tab.locator('#detail-trades-tab').click();await tab.locator('#detail-trades-retry').waitFor({state:'visible'});
+        assert(!await tab.locator('#detail-trades-wrap').isVisible(),'failed load never displays fake trades');
+        await tab.locator('#detail-trades-retry').click();await tab.locator('#detail-trades-wrap').waitFor({state:'visible'});
+        assert(await tab.locator('#detail-trades-table tbody tr').count()===50,'retry recovers real completed trades');
+        checks.push({failedLoadAndRetry:true});
+      }
+      assert(errors.length===0,'page errors: '+errors.join('; '));
+      results.push({profile:p.name,theme,passed:true,checks});
+    }catch(error){results.push({profile:p.name,theme,passed:false,error:error.message,checks});}
+    finally{await context.close();}
+  }
+  return {gate:'Native Chrome/CDP; physical-device verification remains separate',passed:results.filter(r=>r.passed).length,failed:results.filter(r=>!r.passed).length,results};
+}

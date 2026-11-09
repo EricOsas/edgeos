@@ -78,7 +78,7 @@ return {page:color('body').backgroundColor,card:color('#overview .card').backgro
             check(compact.rail===compact.page && hover.rail===compact.card && pinned.rail===compact.card,'Accepted dark sidebar surfaces must remain unchanged');
           }
           check(states.every(s=>s.square==='rgb(255, 255, 255)' && s.os==='rgb(255, 255, 255)'),theme+': compact eos and expanded os must be white');
-          const year=page.locator('.time-btn[data-range="1y"]'), all=page.locator('.time-btn[data-range="all"]');
+          const year=page.locator('#overview .time-btn[data-range="1y"]'), all=page.locator('#overview .time-btn[data-range="all"]');
           await year.scrollIntoViewIfNeeded(); controls.rangeNormal=await readStyle(year); controls.rangeSelected=await readStyle(all);
           await year.hover(); await page.waitForTimeout(220); controls.rangeHover=await readStyle(year);
           await page.mouse.move(width-10,25); await page.keyboard.press('Tab'); await year.focus(); controls.rangeFocus=await readStyle(year);
@@ -87,12 +87,12 @@ return {page:color('body').backgroundColor,card:color('#overview .card').backgro
           check(await page.evaluate(()=>localStorage.getItem('edgeos:timeRange')==='1q' && document.activeElement.dataset.range==='1q'),'Right arrow must focus and select the next range');
           await page.keyboard.press('ArrowLeft');
           check(await page.evaluate(()=>localStorage.getItem('edgeos:timeRange')==='1y' && document.activeElement.dataset.range==='1y'),'Left arrow must focus and select the previous range');
-          await page.locator('.time-btn[data-range="1d"]').focus(); await page.keyboard.press('ArrowRight');
+          await page.locator('#overview .time-btn[data-range="1d"]').focus(); await page.keyboard.press('ArrowRight');
           check(await page.evaluate(()=>localStorage.getItem('edgeos:timeRange')==='all' && document.activeElement.dataset.range==='all'),'Range arrows must wrap at the last option');
           await page.keyboard.press('ArrowLeft');
           check(await page.evaluate(()=>localStorage.getItem('edgeos:timeRange')==='1d' && document.activeElement.dataset.range==='1d'),'Range arrows must wrap at the first option');
           await all.focus(); await page.keyboard.press('Enter'); await page.waitForTimeout(200);
-          check(await page.locator('.time-btn[data-range][aria-pressed="true"]').count()===1,'Range selection must expose one pressed option');
+          check(await page.locator('#overview .time-btn[data-range][aria-pressed="true"]').count()===1,'Range selection must expose one pressed option');
           await year.evaluate(el=>el.disabled=true); await page.keyboard.press('ArrowRight');
           check(await page.evaluate(()=>localStorage.getItem('edgeos:timeRange')==='1q'),'Range arrows must skip disabled options');
           await year.evaluate(el=>el.disabled=false); await all.focus(); await page.keyboard.press('Enter');

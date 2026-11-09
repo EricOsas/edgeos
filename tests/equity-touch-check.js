@@ -43,7 +43,10 @@ async (page, {baseUrl='http://127.0.0.1:8770/'}={}) => {
         const x = fraction => box.x+geometry.left+fraction*visiblePlotW;
         const y = box.y+geometry.top+16;
         const touch = async (type, tx, ty=y) => {
+          const expectsDown = type === 'touchStart' && await canvas.evaluate((el, point) => document.elementFromPoint(point.x, point.y) === el, {x:tx,y:ty});
+          const downs = expectsDown ? await tab.evaluate(() => window.__eqEvents.filter(e=>e.type==='pointerdown').length) : 0;
           await cdp.send('Input.dispatchTouchEvent',{type, touchPoints:['touchEnd','touchCancel'].includes(type) ? [] : [{x:tx,y:ty}]});
+          if (expectsDown) await tab.waitForFunction(count=>window.__eqEvents.filter(e=>e.type==='pointerdown').length>count, downs);
           await tab.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
         };
         const selected = async () => {
@@ -54,7 +57,7 @@ async (page, {baseUrl='http://127.0.0.1:8770/'}={}) => {
             const idx = Math.round(Math.max(0,Math.min(1,(mx-l.leftPad)/(l.width-l.leftPad-l.rightPad)))*(n-1));
             return el._equityLayout.series[idx].d;
           },event.x);
-          assert(await tooltip.isVisible(),'Touch down/movement must immediately show details without lifting');
+          if(!await tooltip.isVisible())throw Error('Touch details hidden: '+JSON.stringify(await canvas.evaluate(el=>({events:window.__eqEvents.slice(-8),box:el.getBoundingClientRect().toJSON(),tip:el._tooltip?.style.cssText,layout:!!el._equityLayout}))));
           assert(await tooltip.locator('.eq-tooltip-date').textContent() === expected,'Touch must select the nearest point by plotted horizontal position');
           return expected;
         };
@@ -113,13 +116,13 @@ async (page, {baseUrl='http://127.0.0.1:8770/'}={}) => {
         const verticalMargin = await swipe(box.x+24,box.y+200);
         const verticalOutside = await swipe(viewport.width-40,box.y-30);
         await touch('touchStart',x(.6)); await selected(); await touch('touchEnd');
-        const year = tab.locator('.time-btn[data-range="1y"]');
+        const year = tab.locator('#overview .time-btn[data-range="1y"]');
         await year.scrollIntoViewIfNeeded();
         const yearBox = await year.boundingBox();
         await touch('touchStart',yearBox.x+yearBox.width/2,yearBox.y+yearBox.height/2); await touch('touchEnd');
         assert(await tab.evaluate(()=>localStorage.getItem('edgeos:timeRange')) === '1y','Existing range tap must still work');
         assert(!await tooltip.isVisible(),'Range activation must clear retained details from the previous range');
-        await tab.locator('.time-btn[data-range="all"]').focus(); await tab.keyboard.press('Enter');
+        await tab.locator('#overview .time-btn[data-range="all"]').focus(); await tab.keyboard.press('Enter');
         assert(await tab.evaluate(()=>localStorage.getItem('edgeos:timeRange')) === 'all','Existing range keyboard activation must work');
         assert(await fingerprint() === dataBefore,'Restoring the range must preserve the original chart data');
         const events = await tab.evaluate(()=>window.__eqEvents);

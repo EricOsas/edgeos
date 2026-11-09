@@ -61,7 +61,7 @@ async (page,{baseUrl='http://127.0.0.1:8770/',outputDir,onlyProfiles}={})=>{
       const chart=tab.locator('#eq-canvas'),fingerprint=()=>chart.evaluate(e=>JSON.stringify({values:e._equityLayout.vals,peaks:e._equityLayout.peakIndices}));
       const original=await fingerprint();
       for(const range of ['1m','all']){
-        await tab.locator(`.time-btn[data-range="${range}"]`).click();await settle();await chart.scrollIntoViewIfNeeded();
+        await tab.locator(`#overview .time-btn[data-range="${range}"]`).click();await settle();await chart.scrollIntoViewIfNeeded();
         const axis=await chart.evaluate(e=>({dates:e.__dates.slice(-e._equityLayout.ticks),width:e._equityLayout.width,left:e._equityLayout.leftPad}));
         for(let i=0;i<axis.dates.length;i++){assert(axis.dates[i].left>=-1&&axis.dates[i].right<=axis.width+1,'date stays in canvas');if(i)assert(axis.dates[i].left-axis.dates[i-1].right>=5,'date labels do not overlap');}
         checks.push({range,axis});if(range==='1m')await shot('monthly-chart');

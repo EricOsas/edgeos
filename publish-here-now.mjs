@@ -12,7 +12,7 @@ const ENDPOINT = `${BASE}/api/v1/publish/${TARGET_SLUG}`;
 const SLUG = process.argv[2] || TARGET_SLUG;
 const API_KEY = process.env.HERENOW_API_KEY;
 const BASE_VERSION_ID = process.env.HERENOW_BASE_VERSION_ID;
-const CORE_FILES = ["index.html", "css/app.css", "css/design-tokens.css", "js/app.js", "data/strategies.json"];
+const CORE_FILES = ["index.html", "css/app.css", "css/design-tokens.css", "js/app.js", "data/strategies.json", "data/strategy-trades.json", "data/strategy-profiles.json"];
 
 if (SLUG !== TARGET_SLUG) {
   console.error(`error: target slug must be ${TARGET_SLUG}, got ${SLUG}`);
@@ -59,7 +59,7 @@ function httpsUrl(value, label) {
   return url;
 }
 
-function siteManifest(site, required) {
+function siteManifest(site, required, complete = true) {
   if (site.slug !== TARGET_SLUG || site.siteUrl !== SITE_URL) throw new Error("Safety check failed: target slug or URL differs");
   if (!Array.isArray(site.manifest)) throw new Error("Invalid server manifest");
   const files = new Map();
@@ -70,7 +70,7 @@ function siteManifest(site, required) {
     }
     files.set(file.path, file);
   }
-  if (files.size !== required.size) throw new Error("Incomplete server manifest");
+  if (complete && files.size !== required.size) throw new Error("Incomplete server manifest");
   return files;
 }
 
@@ -111,10 +111,10 @@ async function main() {
 
   const live = await request("site read", ENDPOINT, { method: "GET", headers });
   if (live.currentVersionId !== BASE_VERSION_ID) throw new Error("Safety check failed: stale base version");
-  const previous = siteManifest(live, required);
+  const previous = siteManifest(live, required, false);
   const unchanged = file => {
     const old = previous.get(file.path);
-    return old.hash === file.hash && old.size === file.size && old.contentType === file.contentType;
+    return !!old && old.hash === file.hash && old.size === file.size && old.contentType === file.contentType;
   };
   const created = await request("update", ENDPOINT, { method: "PUT", headers,
     body: JSON.stringify({ files: manifest, slug: SLUG, baseVersionId: BASE_VERSION_ID }) });

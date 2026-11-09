@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/app.css?v=bcdbb26e4c00">
+<link rel="stylesheet" href="css/app.css?v=ce1bc24218ea">
 </head>
 <body>
 <div class="shell">
@@ -24,15 +24,19 @@
       </button>
     </div>
     <a class="rail-link active" data-section="overview" aria-current="page">
-      <svg viewBox="0 0 24 24"><path d="M3 12l2-2m0 0l7-7 7 7M3 12v12"/></svg>
+      <svg viewBox="0 0 24 24"><path d="m3 11 9-8 9 8v10h-6v-7H9v7H3z"/></svg>
       <span>Overview</span>
     </a>
     <a class="rail-link" data-section="strategy-library">
       <svg viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8"/></svg>
       <span>Strategy Library</span>
     </a>
+    <a class="rail-link" data-section="builder">
+      <svg viewBox="0 0 24 24"><path d="m12 3 2.5 6.5L21 12l-6.5 2.5L12 21l-2.5-6.5L3 12l6.5-2.5z"/></svg>
+      <span>Strategy Builder</span>
+    </a>
     <a class="rail-link" data-section="portfolio">
-      <svg viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5"/></svg>
+      <svg viewBox="0 0 24 24"><path d="m12 3 10 5-10 5L2 8zM2 13l10 5 10-5M2 18l10 5 10-5"/></svg>
       <span>Portfolio</span>
     </a>
     <a class="rail-link" data-section="research">
@@ -50,7 +54,7 @@
     <div class="divider"></div>
     <div class="rail-foot" style="margin-top: auto;">
       <a class="rail-link" data-section="settings" title="Settings">
-        <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="4" stroke="currentColor" fill="none" stroke-width="2"/><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1-1.51l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33h.09a1.65 1.65 0 0 0 1-1.51v-.09a2 2 0 0 1 2-2h.01"/></svg>
+        <svg viewBox="0 0 24 24" class="settings-icon" aria-hidden="true"><path d="M19.43 12.98c.04-.32.07-.65.07-.98s-.03-.66-.08-.98l2.11-1.65c.19-.15.24-.42.12-.64l-2-3.46c-.12-.22-.39-.31-.61-.22l-2.49 1c-.52-.4-1.07-.73-1.68-.98l-.38-2.65A.488.488 0 0 0 14 2h-4c-.25 0-.45.18-.49.42l-.38 2.65c-.61.25-1.17.59-1.68.98l-2.49-1c-.23-.09-.49 0-.61.22l-2 3.46c-.13.22-.07.49.12.64l2.11 1.65c-.05.32-.09.66-.09.98s.03.66.08.98l-2.11 1.65c-.19.15-.24.42-.12.64l2 3.46c.12.22.39.31.61.22l2.49-1c.52.4 1.07.73 1.68.98l.38 2.65c.05.24.25.42.5.42h4c.25 0 .46-.18.49-.42l.38-2.65c.61-.25 1.17-.58 1.68-.98l2.49 1c.23.09.49 0 .61-.22l2-3.46c.12-.22.07-.49-.12-.64l-2.1-1.65zm-7.43 2.52a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z"/></svg>
         <span>Settings</span>
       </a>
     </div>
@@ -69,15 +73,16 @@
       <div class="title-row">
         <div>
           <h1>Overview</h1>
-          <span class="title-sub" id="overview-sub">All time · all deployments</span>
+          <span class="title-sub" id="overview-selection-name" aria-live="polite" hidden></span>
         </div>
+        <button class="btn ghost" id="overview-reset" hidden>All strategies</button>
       </div>
 
       <div class="kpi-strip" id="kpis"></div>
 
       <div class="grid" id="overview-grid">
         <div class="card" style="grid-column: 1 / -1;">
-          <div class="card-head"><h3>Portfolio equity</h3><span class="small" id="equity-note"></span></div>
+          <div class="card-head"><div class="equity-heading"><h3 id="overview-equity-title">Portfolio equity</h3><p id="equity-note"></p></div></div>
           <div class="chart-wrap"><canvas id="eq-canvas"></canvas></div>
           <div class="time-range" role="group" aria-label="Equity time range" style="margin-top:10px;">
             <button class="time-btn active" data-range="all" aria-label="All time" title="All time"><span class="range-full">All time</span><span class="range-short" aria-hidden="true">All</span></button>
@@ -192,21 +197,55 @@
         <div class="title-actions"><button class="btn ghost" id="detail-close">Close</button></div>
       </div>
       <div class="detail-grid" id="detail-grid">
-        <div class="card" style="grid-column: 1 / span 2;">
-          <div class="card-head"><h3>Equity curve</h3></div>
-          <div class="chart-wrap"><canvas id="detail-canvas"></canvas></div>
-          <img id="detail-chart-img" src="" alt="Strategy equity curve" style="display:none;width:100%;height:auto;border:1px solid var(--border);border-radius:6px;">
+        <div class="card" id="strategy-profile">
+          <div class="card-head"><h3>Strategy profile</h3></div>
+          <p id="profile-summary" class="profile-summary">Loading strategy profile…</p>
+          <div class="profile-facts">
+            <div class="profile-subcard"><span class="profile-label">Base asset</span><strong id="profile-asset"></strong></div>
+            <div class="profile-subcard"><span class="profile-label">Recorded period</span><strong id="profile-period"></strong><span class="profile-hint">First–last recorded event</span></div>
+            <div class="profile-subcard profile-variant"><span class="profile-label" id="profile-parameter-label">Platform parameters</span><strong id="profile-variant"></strong><span class="profile-hint" id="profile-parameter-summary"></span></div>
+          </div>
+          <details id="profile-details" class="profile-details">
+            <summary><span class="when-closed">Read more</span><span class="when-open">Read less</span></summary>
+            <div id="profile-thesis"></div>
+            <ul id="profile-rules"></ul>
+            <p class="chart-caption" id="profile-source-note"></p>
+            <h4>Parameters</h4>
+            <p class="chart-caption" id="profile-parameter-note"></p>
+            <dl id="profile-parameters"></dl>
+          </details>
         </div>
-        <div class="card">
-          <div class="card-head"><h3>Metrics</h3></div>
-          <table class="tablewrap" style="width:100%;border-collapse:collapse;font-size:13px;">
-            <tbody id="detail-metrics"></tbody>
-          </table>
+        <div class="card" id="detail-performance">
+          <div class="card-head"><div class="tabs" id="detail-tabs" role="tablist" aria-label="Strategy results">
+            <button id="detail-equity-tab" data-detail-tab="equity" role="tab" aria-controls="detail-equity" aria-selected="true">Equity</button>
+            <button id="detail-trades-tab" data-detail-tab="trades" role="tab" aria-controls="detail-trades" aria-selected="false" tabindex="-1">Trades</button>
+          </div></div>
+          <div id="detail-equity" role="tabpanel" aria-labelledby="detail-equity-tab">
+            <div class="card-head"><div class="equity-heading"><h3 id="detail-equity-title">Strategy equity</h3><p id="detail-equity-note"></p></div></div>
+            <div class="chart-wrap"><canvas id="detail-canvas" aria-label="Strategy cumulative daily net P&amp;L chart"></canvas></div>
+            <div id="detail-time-range" class="time-range" role="group" aria-label="Strategy equity time range" style="margin-top:10px;"></div>
+            <div class="profile-subcard detail-metrics-panel">
+              <div class="card-head"><h3>Metrics</h3></div>
+              <table style="width:100%;border-collapse:collapse;font-size:13px;"><tbody id="detail-metrics"></tbody></table>
+            </div>
+          </div>
+          <div id="detail-trades" role="tabpanel" aria-labelledby="detail-trades-tab" hidden>
+            <p class="chart-caption" id="detail-trades-status" role="status"></p>
+            <button class="btn" id="detail-trades-retry" hidden>Retry</button>
+            <div class="tablewrap" id="detail-trades-wrap" hidden>
+              <table id="detail-trades-table"><thead><tr><th>Entry</th><th>Exit</th><th>Instrument</th><th>Side</th><th class="num">Quantity</th><th class="num">Net P&amp;L</th></tr></thead><tbody></tbody></table>
+            </div>
+            <div class="trade-pagination" id="detail-trade-pages" hidden>
+              <button class="btn ghost" id="detail-trades-prev">Previous</button>
+              <span id="detail-trades-page" aria-live="polite"></span>
+              <button class="btn ghost" id="detail-trades-next">Next</button>
+            </div>
+          </div>
         </div>
       </div>
     </div>
   </div>
 </div>
-<script src="js/app.js?v=9551bcb17c6c"></script>
+<script src="js/app.js?v=02badc284881"></script>
 </body>
 </html>

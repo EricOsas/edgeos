@@ -15,6 +15,8 @@ const fixtureFiles = {
   'css/design-tokens.css': ':root { color-scheme: dark light; }',
   'js/app.js': 'console.log("fixture");',
   'data/strategies.json': JSON.stringify({ strategies: [{ chart_png: 'charts/MT5/example.png' }] }),
+  'data/strategy-trades.json': '{}',
+  'data/strategy-profiles.json': '{}',
   'charts/MT5/example.png': Buffer.from([137, 80, 78, 71])
 };
 
@@ -31,12 +33,15 @@ if (process.env.EDGEOS_PUBLISH_CHECK) {
       name.endsWith('.json') ? 'application/json; charset=utf-8' : 'image/png'
   }));
   if (scenario !== 'identical') base.find(file => file.path === 'index.html').hash = '0'.repeat(64);
+  if (['add-trade-asset','missing-new-asset-upload'].includes(scenario)) base.splice(base.findIndex(file => file.path === 'data/strategy-trades.json'), 1);
+  if (['add-profile-asset','missing-profile-upload'].includes(scenario)) base.splice(base.findIndex(file => file.path === 'data/strategy-profiles.json'), 1);
   const response = (body, status = 200) => ({ ok: status < 400, status, json: async () => body });
   globalThis.fetch = async (url, options) => {
     fs.appendFileSync(process.env.EDGEOS_PUBLISH_TRACE, `${options.method} ${url}\n`);
     if (url === endpoint && options.method === 'GET') {
       if (scenario === 'invalid-key') return response({ error: 'unauthorized' }, 401);
       const manifest = finalized ? submitted.map(file => ({ ...file })) : base;
+      if (finalized && scenario === 'incomplete-final-manifest') manifest.pop();
       if (finalized && scenario === 'live-mismatch') manifest[0].hash = 'f'.repeat(64);
       return response({ slug: 'keen-mango-7h4k', siteUrl,
         currentVersionId: scenario === 'stale-base' ? 'other-writer' :
@@ -52,6 +57,8 @@ if (process.env.EDGEOS_PUBLISH_CHECK) {
         url: `https://upload.example.invalid/${encodeURIComponent(file.path)}` }));
       if (scenario === 'unchanged-skip') uploads = uploads.filter(file => file.path !== 'css/app.css');
       if (scenario === 'missing-upload') uploads = uploads.filter(file => file.path !== 'index.html');
+      if (scenario === 'missing-new-asset-upload') uploads = uploads.filter(file => file.path !== 'data/strategy-trades.json');
+      if (scenario === 'missing-profile-upload') uploads = uploads.filter(file => file.path !== 'data/strategy-profiles.json');
       if (scenario === 'identical') uploads = [];
       if (scenario === 'duplicate-upload') uploads.push(uploads[0]);
       if (scenario === 'unexpected-upload') uploads.push({ path: '../secret.txt', url: 'https://upload.example.invalid/secret' });
@@ -81,6 +88,8 @@ if (process.env.EDGEOS_PUBLISH_CHECK) {
     ['unexpected-file', /Unexpected asset/],
     ['missing-index', /Missing asset.*index\.html/],
     ['missing-css', /Missing asset.*css\/app\.css/],
+    ['missing-trades', /Missing asset.*strategy-trades\.json/],
+    ['missing-profiles', /Missing asset.*strategy-profiles\.json/],
     ['missing-chart', /Missing asset.*example\.png/],
     ['unsafe-chart-path', /Invalid chart path/],
     ['missing-html-reference', /Unlisted HTML asset/],
@@ -91,6 +100,8 @@ if (process.env.EDGEOS_PUBLISH_CHECK) {
     ['wrong-slug', /target slug/],
     ['missing-version', /Invalid pending version/],
     ['missing-upload', /Missing upload target.*index\.html/],
+    ['missing-new-asset-upload', /Missing upload target.*strategy-trades\.json/],
+    ['missing-profile-upload', /Missing upload target.*strategy-profiles\.json/],
     ['duplicate-upload', /Duplicate upload path/],
     ['unexpected-upload', /Unexpected upload path/],
     ['unsafe-upload-url', /Invalid upload URL/],
@@ -99,11 +110,12 @@ if (process.env.EDGEOS_PUBLISH_CHECK) {
     ['finalize-fails', /finalize failed.*500/],
     ['wrong-final-version', /Unexpected finalized version/],
     ['live-mismatch', /Live manifest mismatch/],
+    ['incomplete-final-manifest', /Incomplete server manifest/],
     ['missing-base', /HERENOW_BASE_VERSION_ID/],
     ['missing-key', /HERENOW_API_KEY/],
     ['password-change', /HERENOW_PASSWORD/],
     ['wrong-argument', /target slug/],
-    ['success'], ['unchanged-skip'], ['identical']
+    ['success'], ['unchanged-skip'], ['identical'], ['add-trade-asset'], ['add-profile-asset']
   ];
   const temp = fs.mkdtempSync(path.join(os.tmpdir(), 'edgeos-publish-check-'));
   try {
@@ -117,6 +129,8 @@ if (process.env.EDGEOS_PUBLISH_CHECK) {
       if (scenario === 'unexpected-file') fs.writeFileSync(path.join(fixture, 'private.txt'), 'must stay private');
       if (scenario === 'missing-index') fs.unlinkSync(path.join(fixture, 'index.html'));
       if (scenario === 'missing-css') fs.unlinkSync(path.join(fixture, 'css/app.css'));
+      if (scenario === 'missing-trades') fs.unlinkSync(path.join(fixture, 'data/strategy-trades.json'));
+      if (scenario === 'missing-profiles') fs.unlinkSync(path.join(fixture, 'data/strategy-profiles.json'));
       if (scenario === 'missing-chart') fs.unlinkSync(path.join(fixture, 'charts/MT5/example.png'));
       if (scenario === 'unsafe-chart-path') fs.writeFileSync(path.join(fixture, 'data/strategies.json'), JSON.stringify({ strategies: [{ chart_png: '../secret.txt' }] }));
       if (scenario === 'missing-html-reference') fs.appendFileSync(path.join(fixture, 'index.html'), '<script src="js/missing.js"></script>');
@@ -137,10 +151,10 @@ if (process.env.EDGEOS_PUBLISH_CHECK) {
       const calls = fs.existsSync(trace) ? fs.readFileSync(trace, 'utf8') : '';
       if (error) {
         assert.match(result.stderr, error, scenario);
-        if (!['finalize-fails', 'wrong-final-version', 'live-mismatch'].includes(scenario)) {
+        if (!['finalize-fails', 'wrong-final-version', 'live-mismatch', 'incomplete-final-manifest'].includes(scenario)) {
           assert(!calls.includes('/finalize'), `${scenario}: finalized unsafe release`);
         }
-        if (cases.findIndex(([name]) => name === scenario) < 7 ||
+        if (['unexpected-file','missing-index','missing-css','missing-trades','missing-profiles','missing-chart','unsafe-chart-path','missing-html-reference','symlink'].includes(scenario) ||
           ['missing-base', 'missing-key', 'password-change', 'wrong-argument'].includes(scenario)) assert.equal(calls, '', `${scenario}: contacted API before local validation`);
         if (['stale-base', 'invalid-key'].includes(scenario)) assert(!calls.includes('PUT '), `${scenario}: updated after failed preflight`);
       } else {

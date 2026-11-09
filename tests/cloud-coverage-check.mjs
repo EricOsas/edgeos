@@ -9,7 +9,7 @@ const tracked = new Set(execFileSync('git', ['ls-files', '-z'], { cwd: root, enc
 const data = JSON.parse(readFileSync(path.join(root, 'data/strategies.json'), 'utf8'));
 const strategies = Array.isArray(data) ? data : data.strategies;
 const owned = ['css', 'js'].flatMap(dir => readdirSync(path.join(root, dir)).filter(file => /\.(css|js)$/.test(file)).map(file => `${dir}/${file}`));
-const assets = ['index.html', 'data/strategies.json', ...owned, ...strategies.map(s => s.chart_png)];
+const assets = ['index.html', 'data/strategies.json', 'data/strategy-trades.json', 'data/strategy-profiles.json', ...owned, ...strategies.map(s => s.chart_png)];
 const missing = assets.filter(file => !tracked.has(file));
 assert.deepEqual(missing, [], `Runtime assets missing from Git: ${missing.join(', ')}`);
 
@@ -30,3 +30,7 @@ for (const file of ['css/app.css', 'js/app.js']) {
   assert.equal(version, hash.slice(0, 12), `Stale cache version: ${file}`);
 }
 console.log(`Cloud coverage: ${assets.length} runtime assets and ${manifest.records.length} archived records tracked; checksums/cache versions pass.`);
+const tradeHash = createHash('sha256').update(readFileSync(path.join(root, 'data/strategy-trades.json'))).digest('hex');
+assert(readFileSync(path.join(root, 'js/app.js'), 'utf8').includes('data/strategy-trades.json?v=' + tradeHash.slice(0, 12)), 'Stale completed-trades cache version');
+const profileHash = createHash('sha256').update(readFileSync(path.join(root, 'data/strategy-profiles.json'))).digest('hex');
+assert(readFileSync(path.join(root, 'js/app.js'), 'utf8').includes('data/strategy-profiles.json?v=' + profileHash.slice(0, 12)), 'Stale strategy-profiles cache version');

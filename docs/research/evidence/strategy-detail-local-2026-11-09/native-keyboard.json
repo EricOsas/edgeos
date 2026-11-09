@@ -1,0 +1,25 @@
+{
+  "passed": true,
+  "gate": "Chrome DevTools native keyboard input",
+  "keys": [
+    {
+      "key": "ArrowRight",
+      "trusted": true
+    },
+    {
+      "key": "Enter",
+      "trusted": true
+    },
+    {
+      "key": "Enter",
+      "trusted": true
+    },
+    {
+      "key": "Escape",
+      "trusted": true
+    }
+  ],
+  "range": "1y",
+  "title": "Tokyo Coil · MT5 equity",
+  "moreExpanded": "false"
+}

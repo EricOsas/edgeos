@@ -3,7 +3,7 @@
   const savedRange = localStorage.getItem("edgeos:timeRange") || "all";
 const VALID_RANGES = ["all", "1y", "1q", "1m", "1w", "1d"];
 if (!VALID_RANGES.includes(savedRange)) localStorage.removeItem("edgeos:timeRange");
-const STATE = { strategies: [], platforms: {}, active: "overview", sort: { key: "pnl", dir: -1 }, detail: null, libSubTab: "library", pin: false, expanded: false, timeRange: savedRange };
+const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrategy: null, sort: { key: "pnl", dir: -1 }, detail: null, detailTab: "equity", tradePage: 0, libSubTab: "library", pin: false, expanded: false, timeRange: savedRange };
 
   /* chart resize management — per-container ResizeObserver */
   const CHART_OBSERVERS = new WeakMap();
@@ -30,20 +30,20 @@ const STATE = { strategies: [], platforms: {}, active: "overview", sort: { key: 
   window.addEventListener("resize", () => {
     requestAnimationFrame(() => {
       if (STATE.active === "overview") renderEquityCurve();
-      if (STATE.active === "detail" && STATE.detail && !STATE.detail.chart_png) renderStrategyCurve(STATE.detail);
+      if (STATE.active === "detail" && STATE.detail) renderStrategyCurve(STATE.detail);
     });
   });
   window.addEventListener("orientationchange", () => {
     setTimeout(() => {
       if (STATE.active === "overview") renderEquityCurve();
-      if (STATE.active === "detail" && STATE.detail && !STATE.detail.chart_png) renderStrategyCurve(STATE.detail);
+      if (STATE.active === "detail" && STATE.detail) renderStrategyCurve(STATE.detail);
     }, 200);
   });
   document.addEventListener("visibilitychange", () => {
     if (!document.hidden) {
       requestAnimationFrame(() => {
         if (STATE.active === "overview") renderEquityCurve();
-        if (STATE.active === "detail" && STATE.detail && !STATE.detail.chart_png) renderStrategyCurve(STATE.detail);
+        if (STATE.active === "detail" && STATE.detail) renderStrategyCurve(STATE.detail);
       });
     }
   });
@@ -53,7 +53,7 @@ const STATE = { strategies: [], platforms: {}, active: "overview", sort: { key: 
       if (e.propertyName === "grid-template-columns") {
         requestAnimationFrame(() => {
           if (STATE.active === "overview") renderEquityCurve();
-          if (STATE.active === "detail" && STATE.detail && !STATE.detail.chart_png) renderStrategyCurve(STATE.detail);
+          if (STATE.active === "detail" && STATE.detail) renderStrategyCurve(STATE.detail);
         });
       }
     });
@@ -393,6 +393,7 @@ const STATE = { strategies: [], platforms: {}, active: "overview", sort: { key: 
       const res = await fetch("data/strategies.json", { cache: "no-store" });
       const payload = await res.json();
       STATE.strategies = payload.strategies || [];
+      if (STATE.overviewStrategy) STATE.overviewStrategy = STATE.strategies.find(strategy => strategy.platform === STATE.overviewStrategy.platform && strategy.name === STATE.overviewStrategy.name) || null;
       STATE.platforms = payload.platforms || {};
       const formattedUtc = fmtDate(payload.generated_utc);
       $("#freshness-time").textContent = formattedUtc;
@@ -479,9 +480,9 @@ const STATE = { strategies: [], platforms: {}, active: "overview", sort: { key: 
   });
 
   /* helpers */
-  function equityCurve() {
+  function equityCurve(strategies = STATE.strategies, selectedDates = null) {
     const byDate = {};
-    STATE.strategies.forEach((x) => {
+    strategies.forEach((x) => {
       let prev = 0;
       (x.curve || []).forEach((pt) => {
         const v = money(pt.v);
@@ -490,7 +491,7 @@ const STATE = { strategies: [], platforms: {}, active: "overview", sort: { key: 
         byDate[pt.d] = (byDate[pt.d] || 0) + change;
       });
     });
-    const dates = Object.keys(byDate).sort();
+    const dates = selectedDates || Object.keys(byDate).sort();
     let range = dates;
     const maxDateMs = dates.length ? new Date(dates[dates.length - 1]).getTime() : Date.now();
     if (STATE.timeRange === "1y") range = dates.filter((d) => new Date(d).getTime() > maxDateMs - 365 * 86400000);
@@ -504,6 +505,7 @@ const STATE = { strategies: [], platforms: {}, active: "overview", sort: { key: 
 
   /* overview */
   function renderOverview() {
+    updateOverviewSelection();
     renderKpis();
     renderEquityCurve();
     renderMonitorTable();
@@ -514,7 +516,7 @@ const STATE = { strategies: [], platforms: {}, active: "overview", sort: { key: 
   function renderKpis() {
     const box = $("#kpis");
     box.innerHTML = "";
-    const series = equityCurve();
+    const series = overviewEquityCurve();
     const first = series.length ? series[0].d : "—";
     const last = series.length ? series[series.length - 1].d : "—";
 
@@ -595,18 +597,46 @@ const STATE = { strategies: [], platforms: {}, active: "overview", sort: { key: 
     return byDate;
   }
 
-  let eqTooltipEl = null;
-
   function renderEquityCurve(hoverPt = null) {
-    const canvas = $("#eq-canvas");
+    renderEquityChart($("#eq-canvas"), STATE.overviewStrategy || STATE.strategies, STATE.timeRange, overviewEquityCurve, hoverPt);
+  }
+
+  function overviewEquityCurve() {
+    const portfolio = equityCurve();
+    return STATE.overviewStrategy ? equityCurve([STATE.overviewStrategy], portfolio.map(point => point.d)) : portfolio;
+  }
+  function updateOverviewSelection() {
+    const strategy = STATE.overviewStrategy;
+    $("#overview-selection-name").textContent = strategy ? strategy.name + " · " + strategy.platform : "";
+    $("#overview-selection-name").hidden = $("#overview-reset").hidden = !strategy;
+    $("#overview-equity-title").textContent = strategy ? strategy.name + " · " + strategy.platform + " equity" : "Portfolio equity";
+    updateRangeLabel();
+  }
+  function selectOverviewStrategy(strategy) {
+    STATE.overviewStrategy = strategy;
+    $$("#monitor-table tbody tr").forEach(row => {
+      const selected = !!strategy && row.dataset.strategy === strategy.platform + "::" + strategy.name;
+      row.classList.toggle("selected", selected);
+      row.querySelector("button").setAttribute("aria-pressed", String(selected));
+    });
+    updateOverviewSelection();
+    renderKpis();
+    renderEquityCurve();
+  }
+  $("#overview-reset").addEventListener("click", () => selectOverviewStrategy(null));
+
+  function renderEquityChart(canvas, dataSource, selectedRange, getSeries, hoverPt = null) {
     if (!canvas) return;
+    if (!canvas.parentElement.clientWidth || !canvas.parentElement.clientHeight) return;
+    canvas._redraw = (point = null) => renderEquityChart(canvas, dataSource, selectedRange, getSeries, point);
     let ctx = canvas.getContext("2d");
     const dpr = window.devicePixelRatio || 1;
     const wrap = canvas.parentElement;
     const isLight = document.documentElement.getAttribute("data-theme") === "light";
     const viewport = `${window.innerWidth}:${window.innerHeight}:${dpr}`;
     const previous = canvas._equityLayout;
-    const sameData = previous && previous.viewport === viewport && previous.range === STATE.timeRange && previous.strategies === STATE.strategies;
+    const sameData = previous && previous.viewport === viewport && previous.range === selectedRange && previous.dataSource === dataSource;
+    if ((!sameData || !hoverPt) && canvas._tooltip) canvas._tooltip.style.display = "none";
     if (sameData && previous.isLight === isLight &&
         ((previous.width === wrap.clientWidth && previous.height === wrap.clientHeight) || shellEl?.getAnimations().some(animation => animation.transitionProperty === "grid-template-columns"))) {
       previous.resize(hoverPt);
@@ -620,7 +650,7 @@ const STATE = { strategies: [], platforms: {}, active: "overview", sort: { key: 
     canvas.style.width = "100%";
     canvas.style.height = "100%";
 
-    const series = sameData ? previous.series : equityCurve();
+    const series = sameData ? previous.series : getSeries();
     if (series.length === 0) {
       canvas._equityLayout = null;
       ctx.clearRect(0, 0, w, h);
@@ -794,7 +824,7 @@ const STATE = { strategies: [], platforms: {}, active: "overview", sort: { key: 
 
     // Record-high membership follows data; resizing moves markers, never filters them.
     const dotRadius = series.length > 200 ? 1.5 : series.length > 80 ? 2 : 3;
-    const sameValues = previous && previous.range === STATE.timeRange && previous.strategies === STATE.strategies &&
+    const sameValues = previous && previous.range === selectedRange && previous.dataSource === dataSource &&
       previous.vals.length === vals.length && previous.vals.every((v, i) => v === vals[i]);
     let peakIndices = sameValues ? previous.peakIndices : null;
     if (!peakIndices) {
@@ -845,7 +875,7 @@ const STATE = { strategies: [], platforms: {}, active: "overview", sort: { key: 
     }
     drawHover(hoverPt);
     canvas._equityLayout = {
-      viewport, range: STATE.timeRange, strategies: STATE.strategies, isLight, series, vals, peakIndices, ticks: xTickCount, width: w, height: h, leftPad, rightPad, topPad, bottomPad,
+      viewport, range: selectedRange, dataSource, isLight, series, vals, peakIndices, ticks: xTickCount, width: w, height: h, leftPad, rightPad, topPad, bottomPad,
       resize(hoverPt = null) {
         w = wrap.clientWidth || 700;
         h = wrap.clientHeight || 260;
@@ -868,18 +898,17 @@ const STATE = { strategies: [], platforms: {}, active: "overview", sort: { key: 
     // Set up hover and tooltip listeners once per canvas
     if (!canvas._listenersAttached) {
       canvas._listenersAttached = true;
-      if (!eqTooltipEl) {
-        eqTooltipEl = document.createElement("div");
-        eqTooltipEl.className = "eq-tooltip";
-        eqTooltipEl.style.display = "none";
-        wrap.appendChild(eqTooltipEl);
-      }
+      const eqTooltipEl = document.createElement("div");
+      eqTooltipEl.className = "eq-tooltip";
+      eqTooltipEl.style.display = "none";
+      wrap.appendChild(eqTooltipEl);
+      canvas._tooltip = eqTooltipEl;
 
       let touchPointer = null;
       function showPoint(e, touch = false) {
         const rect = canvas.getBoundingClientRect();
         const mx = e.clientX - rect.left;
-        const curSeries = equityCurve();
+        const curSeries = canvas._equityLayout?.series || [];
         if (curSeries.length === 0) return;
 
         const curVals = curSeries.map((p) => money(p.v));
@@ -891,7 +920,7 @@ const STATE = { strategies: [], platforms: {}, active: "overview", sort: { key: 
 
         if (!touch && (mx < cLeft - 10 || mx > curW - cRight + 10)) {
           if (eqTooltipEl) eqTooltipEl.style.display = "none";
-          renderEquityCurve(null);
+          canvas._redraw();
           return;
         }
 
@@ -904,12 +933,12 @@ const STATE = { strategies: [], platforms: {}, active: "overview", sort: { key: 
         for (let j = 0; j <= idx; j++) if (curVals[j] > peak) peak = curVals[j];
         const dd = peak - val;
 
-        renderEquityCurve({ idx });
+        canvas._redraw({ idx });
 
         if (eqTooltipEl) {
           eqTooltipEl.innerHTML =
             '<div class="eq-tooltip-date">' + esc(pt.d) + '</div>' +
-            '<div class="eq-tooltip-row"><span>Equity:</span><span class="eq-tooltip-val ' + clsSign(val) + '">' + fmtUsd(val, true) + '</span></div>' +
+            '<div class="eq-tooltip-row"><span>Cumulative P&amp;L:</span><span class="eq-tooltip-val ' + clsSign(val) + '">' + fmtUsd(val, true) + '</span></div>' +
             '<div class="eq-tooltip-row"><span>Drawdown:</span><span class="eq-tooltip-val neg">' + fmtUsd(dd, false) + '</span></div>';
           eqTooltipEl.style.display = "block";
 
@@ -951,9 +980,9 @@ const STATE = { strategies: [], platforms: {}, active: "overview", sort: { key: 
 
       document.addEventListener("pointerdown", (e) => {
         if (e.pointerType !== "touch" || !e.isPrimary || wrap.contains(e.target)
-          || STATE.active !== "overview" || !eqTooltipEl || eqTooltipEl.style.display === "none") return;
+          || !canvas.getClientRects().length || eqTooltipEl.style.display === "none") return;
         eqTooltipEl.style.display = "none";
-        renderEquityCurve(null);
+        canvas._redraw();
       }, { passive: true });
 
       wrap.parentElement.addEventListener("click", (e) => {
@@ -963,7 +992,7 @@ const STATE = { strategies: [], platforms: {}, active: "overview", sort: { key: 
       canvas.addEventListener("mouseleave", (e) => {
         if (touchPointer !== null || e.sourceCapabilities?.firesTouchEvents) return;
         if (eqTooltipEl) eqTooltipEl.style.display = "none";
-        renderEquityCurve(null);
+        canvas._redraw();
       });
     }
   }
@@ -974,16 +1003,14 @@ const STATE = { strategies: [], platforms: {}, active: "overview", sort: { key: 
     const rows = sortRows(STATE.strategies).slice(0, 8);
     rows.forEach((s) => {
       const tr = document.createElement("tr");
-      tr.className = "clickable";
-      tr.addEventListener("click", () => {
-        $$("tr.selected").forEach((r) => r.classList.remove("selected"));
-        tr.classList.add("selected");
-      });
+      tr.className = "clickable" + (STATE.overviewStrategy === s ? " selected" : "");
+      tr.dataset.strategy = s.platform + "::" + s.name;
+      tr.addEventListener("click", () => selectOverviewStrategy(s));
       const status = money(s.positive_days_share) > 50 ? "neu" : "warn";
       const statusText = money(s.positive_days_share) > 50 ? "Current" : "Review";
       const pnl = money(s.total_net_pnl_usd) / Math.max(money(s.active_days), 1);
       tr.innerHTML =
-        "<td>" + esc(s.name) + " <span style='font-size:11px;color:var(--muted);font-weight:400'>· " + esc(s.platform) + "</span></td>" +
+        "<td><button class='monitor-select' aria-pressed='" + (STATE.overviewStrategy === s) + "'>" + esc(s.name) + " <span>· " + esc(s.platform) + "</span></button></td>" +
         "<td class='num'>" + s.trades + "</td>" +
         "<td class='num " + clsSign(pnl) + "'>" + fmtUsd(pnl) + "</td>" +
         "<td class='num " + clsSign(money(s.daily_profit_factor) - 1) + "'>" + fmtNum(s.daily_profit_factor) + "</td>" +
@@ -1049,6 +1076,8 @@ const STATE = { strategies: [], platforms: {}, active: "overview", sort: { key: 
         "<td><span class='pill neu'>Historical</span></td>";
       tr.addEventListener("click", () => {
         STATE.detail = s;
+        STATE.detailTab = "equity";
+        STATE.tradePage = 0;
         setSection("detail");
         history.pushState(null, "", "#detail");
       });
@@ -1119,37 +1148,78 @@ const STATE = { strategies: [], platforms: {}, active: "overview", sort: { key: 
   /* detail panel */
   function renderDetail() {
     const s = STATE.detail;
-    if (!s) { setSection("library"); return; }
+    if (!s) { setSection("strategy-library"); return; }
     $("#detail-title").textContent = esc(s.name);
-    $("#detail-sub").textContent = s.platform + " · " + esc(s.instrument || "—") + " · " + s.trades + " trades";
+    $("#detail-sub").textContent = s.platform + " · " + (s.instrument || "—");
+    $("#detail-equity-title").textContent = s.name + " · " + s.platform + " equity";
+    renderStrategyProfile(s);
 
-    const img = $("#detail-chart-img");
     const canvas = $("#detail-canvas");
-    if (s.chart_png) {
-      img.src = s.chart_png;
-      img.style.display = "block";
-      canvas.style.display = "none";
-    } else {
-      img.style.display = "none";
-      canvas.style.display = "block";
-      renderStrategyCurve(s);
-      attachChartObserver(canvas, () => renderStrategyCurve(s));
-    }
+    setDetailTab(STATE.detailTab);
+    attachChartObserver(canvas, () => renderStrategyCurve(STATE.detail), true);
 
+    renderDetailMetrics(s);
+  }
+  function detailSeries(strategy) {
+    if (STATE.timeRange === "all") return strategy.curve || [];
+    const series = equityCurve([strategy]);
+    const activity = strategyTradesData?.[strategy.platform + "::" + strategy.name]?.daily_activity;
+    if (!activity) return series;
+    const dates = new Set(series.map(point => point.d));
+    let total = 0;
+    return activity.filter(day => dates.has(day.date)).map(day => ({d: day.date, v: total += day.net_pnl}));
+  }
+  function strategyPeriodMetrics(activity) {
+    const values = activity.map(day => day.net_pnl), count = values.length;
+    const net = values.reduce((total, value) => total + value, 0);
+    const positive = values.filter(value => value > 0), negative = values.filter(value => value < 0);
+    const profit = positive.reduce((total, value) => total + value, 0), loss = -negative.reduce((total, value) => total + value, 0);
+    const active = positive.length + negative.length, mean = count ? net / count : 0;
+    const std = count > 1 ? Math.sqrt(values.reduce((total, value) => total + (value - mean) ** 2, 0) / (count - 1)) : 0;
+    let cumulative = 0, peak = -Infinity, drawdown = 0;
+    for (const value of values) { cumulative += value; peak = Math.max(peak, cumulative); drawdown = Math.max(drawdown, peak - cumulative); }
+    return {total_net_pnl_usd: net, daily_profit_factor: loss ? profit / loss : profit ? Infinity : 0,
+      daily_sharpe_252: std ? mean / std * Math.sqrt(252) : 0, max_drawdown_usd: drawdown,
+      net_profit_to_max_drawdown: drawdown ? net / drawdown : net > 0 ? Infinity : 0,
+      positive_days_share: active ? positive.length / active * 100 : 0, best_day_usd: count ? Math.max(...values) : 0,
+      worst_day_usd: count ? Math.min(...values) : 0, daily_pnl_std_usd: std, active_days: active,
+      trades: activity.reduce((total, day) => total + day.source_events, 0), closed_trades: activity.reduce((total, day) => total + day.closed_rows, 0),
+      first_date: activity[0]?.date || "—", last_date: activity.at(-1)?.date || "—"};
+  }
+  async function renderDetailMetrics(strategy) {
     const tbody = $("#detail-metrics");
+    let s = strategy;
+    const range = STATE.timeRange;
+    if (range !== "all") {
+      tbody.innerHTML = "<tr><td colspan='2'>Loading period metrics…</td></tr>";
+      try {
+        const data = await loadStrategyTrades();
+        if (STATE.detail !== strategy || STATE.timeRange !== range) return;
+        const activity = data[strategy.platform + "::" + strategy.name]?.daily_activity;
+        if (!Array.isArray(activity) || !activity.every(day => typeof day.date === "string" && Number.isFinite(day.net_pnl) && Number.isInteger(day.source_events) && day.source_events >= 0 && Number.isInteger(day.closed_rows) && day.closed_rows >= 0)) throw new Error("Invalid daily activity");
+        const dates = new Set(equityCurve([strategy]).map(point => point.d));
+        s = {...strategy, ...strategyPeriodMetrics(activity.filter(day => dates.has(day.date)))};
+        renderStrategyCurve(strategy);
+      } catch {
+        if (STATE.detail !== strategy || STATE.timeRange !== range) return;
+        tbody.innerHTML = "<tr><td colspan='2'>Period metrics could not load. Select the period again to retry.</td></tr>";
+        return;
+      }
+    }
     tbody.innerHTML = "";
+    const ratio = value => Number.isFinite(value) ? fmtNum(value) : "—";
     const rows = [
       ["Total net P&L", fmtUsd(s.total_net_pnl_usd)],
-      ["Profit factor", fmtNum(s.daily_profit_factor)],
+      ["Daily profit factor", ratio(s.daily_profit_factor)],
       ["Sharpe (252)", s.daily_sharpe_252.toFixed(2)],
       ["Max drawdown", fmtUsd(s.max_drawdown_usd, false)],
-      ["P&L / max DD", fmtNum(s.net_profit_to_max_drawdown)],
+      ["P&L / max DD", ratio(s.net_profit_to_max_drawdown)],
       ["Positive days", s.positive_days_share.toFixed(1) + "%"],
       ["Best day", fmtUsd(s.best_day_usd)],
       ["Worst day", fmtUsd(s.worst_day_usd, false)],
       ["Daily P&L std", fmtUsd(s.daily_pnl_std_usd)],
-      ["Trades", s.trades.toLocaleString()],
-      ["Closed trades", s.closed_trades.toLocaleString()],
+      ["Source events", s.trades.toLocaleString()],
+      ["Closed trade / exit rows", s.closed_trades.toLocaleString()],
       ["Active days", s.active_days.toLocaleString()],
       ["First date", s.first_date],
       ["Last date", s.last_date],
@@ -1164,42 +1234,108 @@ const STATE = { strategies: [], platforms: {}, active: "overview", sort: { key: 
   }
 
   function renderStrategyCurve(s) {
-    const canvas = $("#detail-canvas");
-    if (!canvas) return;
-    const ctx = canvas.getContext("2d");
-    const wrap = canvas.parentElement;
-    const w = wrap.clientWidth || 600;
-    const h = 220;
-    const dpr = window.devicePixelRatio || 1;
-    canvas.width = w * dpr; canvas.height = h * dpr;
-    ctx.scale(dpr, dpr);
-    canvas.style.width = "100%"; canvas.style.height = h + "px";
-
-    const curve = s.curve || [];
-    if (curve.length === 0) return;
-    const vals = curve.map((p) => money(p.v));
-    const minV = Math.min(0, ...vals);
-    const maxV = Math.max(0, ...vals);
-    const range = maxV - minV || 1;
-    const pad = range * 0.2;
-    const top = maxV + pad;
-    const bot = minV - pad;
-    const x = (i) => (i / (curve.length - 1 || 1)) * (w - 40) + 20;
-    const y = (v) => h - 20 - ((v - bot) / (top - bot)) * (h - 40);
-
-    ctx.clearRect(0, 0, w, h);
-    ctx.strokeStyle = "#2a292e"; ctx.lineWidth = 1;
-    ctx.beginPath(); ctx.moveTo(20, y(0)); ctx.lineTo(w - 20, y(0)); ctx.stroke();
-    ctx.beginPath();
-    ctx.moveTo(x(0), y(curve[0].v));
-    curve.forEach((pt, i) => ctx.lineTo(x(i), y(pt.v)));
-    ctx.strokeStyle = "#4a8ad6"; ctx.lineWidth = 1.5; ctx.stroke();
-    ctx.fillStyle = "#7a7c82"; ctx.font = "11px IBM Plex Mono, monospace";
-    ctx.textAlign = "left";
-    ctx.fillText(curve[0].d, 20, h - 6);
-    ctx.textAlign = "right";
-    ctx.fillText(fmtUsd(vals[vals.length - 1], true), w - 24, h - 6);
+    if (!s) return;
+    const series = detailSeries(s);
+    $("#detail-equity-note").textContent = (series.length ? series[0].d + " to " + series.at(-1).d : "No dated observations") + " · daily net P&L";
+    const dataSource = STATE.timeRange === "all" ? s : strategyTradesData?.[s.platform + "::" + s.name]?.daily_activity || s;
+    renderEquityChart($("#detail-canvas"), dataSource, STATE.timeRange, () => series);
   }
+  let strategyProfilesPromise;
+  async function renderStrategyProfile(strategy) {
+    $("#profile-summary").textContent = "Loading strategy profile…";
+    $("#profile-asset").textContent = strategy.instrument || "Not recorded";
+    $("#profile-period").textContent = strategy.first_date + " to " + strategy.last_date;
+    $("#profile-variant").textContent = strategy.platform;
+    $("#profile-parameter-label").textContent = "Platform parameters";
+    $("#profile-parameter-summary").textContent = "Checking recorded information…";
+    $("#profile-details").open = false;
+    for (const id of ["profile-thesis", "profile-rules", "profile-source-note", "profile-parameter-note", "profile-parameters"]) $("#" + id).textContent = "";
+    try {
+      if (!strategyProfilesPromise) strategyProfilesPromise = fetch("data/strategy-profiles.json?v=4da543828e57").then(response => {
+        if (!response.ok) throw new Error("Profiles unavailable");
+        return response.json();
+      }).catch(error => { strategyProfilesPromise = null; throw error; });
+      const data = await strategyProfilesPromise;
+      if (STATE.detail !== strategy) return;
+      const profile = data[strategy.platform + "::" + strategy.name];
+      if (!profile || typeof profile.summary !== "string" || typeof profile.thesis !== "string" || !Array.isArray(profile.rules) || !profile.rules.every(text => typeof text === "string") || !Array.isArray(profile.parameters) || !profile.parameters.every(item => item && typeof item.name === "string" && typeof item.value === "string")) throw new Error("Invalid profile");
+      $("#profile-summary").textContent = profile.summary;
+      $("#profile-thesis").innerHTML = profile.thesis.split(/\n\n+/).map(text => "<p>" + esc(text) + "</p>").join("");
+      $("#profile-rules").innerHTML = profile.rules.map(text => "<li>" + esc(text) + "</li>").join("");
+      $("#profile-source-note").textContent = profile.source_note || "";
+      $("#profile-variant").textContent = profile.variant || strategy.platform;
+      $("#profile-parameter-label").textContent = profile.parameter_basis === "implementation_defaults" ? "Implementation defaults" : "Recorded test inputs";
+      $("#profile-parameter-summary").textContent = profile.parameters.length ? profile.parameters.length + " values · read-only" : "Not captured in the available record";
+      $("#profile-parameter-note").textContent = profile.parameter_note || "";
+      $("#profile-parameters").innerHTML = profile.parameters.map(item => "<dt>" + esc(item.name) + "</dt><dd>" + esc(item.value) + "</dd>").join("");
+    } catch {
+      if (STATE.detail !== strategy) return;
+      $("#profile-summary").textContent = "Detailed strategy notes are unavailable. The asset and period above come from the recorded results.";
+      $("#profile-parameter-summary").textContent = "Not captured in the available record";
+    }
+  }
+  function setDetailTab(tab) {
+    STATE.detailTab = tab;
+    $$("#detail-tabs button").forEach(button => {
+      const selected = button.dataset.detailTab === tab;
+      setButtonSelected(button, selected);
+      button.setAttribute("aria-selected", String(selected));
+      button.tabIndex = selected ? 0 : -1;
+    });
+    $("#detail-equity").hidden = tab !== "equity";
+    $("#detail-trades").hidden = tab !== "trades";
+    if (tab === "equity") renderStrategyCurve(STATE.detail);
+    else renderStrategyTrades();
+  }
+  $$("#detail-tabs button").forEach(button => button.addEventListener("click", () => setDetailTab(button.dataset.detailTab)));
+  let strategyTradesPromise;
+  let strategyTradesData;
+  function loadStrategyTrades() {
+    if (!strategyTradesPromise) strategyTradesPromise = fetch("data/strategy-trades.json?v=7de10fdbe889").then(response => {
+      if (!response.ok) throw new Error("Trades unavailable");
+      return response.json();
+    }).then(data => { strategyTradesData = data; return data; }).catch(error => { strategyTradesPromise = null; throw error; });
+    return strategyTradesPromise;
+  }
+  async function renderStrategyTrades() {
+    const strategy = STATE.detail;
+    if (!strategy) return;
+    const status = $("#detail-trades-status"), table = $("#detail-trades-wrap"), pages = $("#detail-trade-pages"), retry = $("#detail-trades-retry");
+    status.textContent = "Loading completed trades…";
+    table.hidden = pages.hidden = retry.hidden = true;
+    try {
+      const range = STATE.timeRange;
+      const data = await loadStrategyTrades();
+      if (STATE.detail !== strategy || STATE.detailTab !== "trades" || STATE.timeRange !== range) return;
+      const entry = data[strategy.platform + "::" + strategy.name];
+      if (!entry || entry.platform !== strategy.platform || entry.strategy !== strategy.name || !Array.isArray(entry.rows)) throw new Error("Invalid trade data");
+      if (!entry.available) {
+        status.textContent = "Completed trades are unavailable for this report. Its source records individual deal cashflows, not completed trade rows.";
+        return;
+      }
+      const dates = new Set(detailSeries(strategy).map(point => point.d));
+      const rows = range === "all" ? entry.rows : entry.rows.filter(row => dates.has(row.exit_timestamp.slice(0, 10)));
+      if (!rows.every(row => Number.isFinite(row.net_pnl) && Number.isFinite(row.quantity) && row.quantity > 0 && [row.entry_timestamp, row.exit_timestamp, row.instrument, row.side].every(value => typeof value === "string"))) throw new Error("Invalid trade rows");
+      const pageSize = 50;
+      STATE.tradePage = Math.max(0, Math.min(STATE.tradePage, Math.ceil(rows.length / pageSize) - 1));
+      const start = STATE.tradePage * pageSize, visible = rows.slice(start, start + pageSize);
+      status.textContent = rows.length.toLocaleString() + " completed trades · " + (range === "all" ? "all recorded dates" : "selected period, by exit date") + ". Timestamps as exported; timezone not converted.";
+      $("#detail-trades-table tbody").innerHTML = visible.map(row => "<tr><td>" + esc(row.entry_timestamp) + "</td><td>" + esc(row.exit_timestamp) + "</td><td>" + esc(row.instrument) + "</td><td>" + esc(row.side) + "</td><td class='num'>" + esc(row.quantity) + "</td><td class='num " + clsSign(row.net_pnl) + "'>" + fmtUsd(row.net_pnl) + "</td></tr>").join("");
+      $("#detail-trades-page").textContent = rows.length ? (start + 1) + "–" + (start + visible.length) + " of " + rows.length.toLocaleString() : "No completed trades";
+      $("#detail-trades-prev").disabled = STATE.tradePage === 0;
+      $("#detail-trades-next").disabled = start + pageSize >= rows.length;
+      table.hidden = !rows.length;
+      pages.hidden = rows.length <= pageSize;
+    } catch {
+      strategyTradesPromise = null;
+      if (STATE.detail !== strategy || STATE.detailTab !== "trades") return;
+      status.textContent = "Completed trades could not load. Please try again.";
+      retry.hidden = false;
+    }
+  }
+  $("#detail-trades-prev").addEventListener("click", () => { STATE.tradePage--; renderStrategyTrades(); });
+  $("#detail-trades-next").addEventListener("click", () => { STATE.tradePage++; renderStrategyTrades(); });
+  $("#detail-trades-retry").addEventListener("click", renderStrategyTrades);
 
   /* column sort */
   $$("th[data-sort]").forEach((th) => {
@@ -1236,7 +1372,7 @@ const STATE = { strategies: [], platforms: {}, active: "overview", sort: { key: 
 
   $("#lib-filter").addEventListener("input", (e) => {
     STATE.libFilter = e.target.value;
-    if (STATE.active === "library") renderLibrary();
+    if (STATE.active === "strategy-library" && STATE.libSubTab === "library") renderLibrary();
   });
 
   $("#btn-refresh").addEventListener("click", () => {
@@ -1251,24 +1387,28 @@ const STATE = { strategies: [], platforms: {}, active: "overview", sort: { key: 
     history.pushState(null, "", "#strategy-library");
   });
 
-  const rangeLabels = { all: "All time", "1y": "Last year", "1q": "Last quarter", "1m": "1 month", "1w": "1 week", "1d": "1 day" };
   function updateRangeLabel() {
-    const series = equityCurve();
+    const series = overviewEquityCurve();
     const startStr = series.length ? series[0].d : "YYYY-MM-DD";
     const endStr = series.length ? series[series.length - 1].d : "YYYY-MM-DD";
-    const label = rangeLabels[STATE.timeRange] || rangeLabels.all;
-    $("#overview-sub").textContent = `${label} | ${startStr} to ${endStr}`;
     const eqNote = $("#equity-note");
     if (eqNote) eqNote.textContent = `${startStr} to ${endStr}`;
   }
-  $$("#overview .time-btn[data-range]").forEach((btn) => {
+  $("#detail-time-range").replaceChildren(...$$("#overview .time-btn[data-range]").map(button => button.cloneNode(true)));
+  $$(".time-btn[data-range]").forEach((btn) => {
     setButtonSelected(btn, btn.dataset.range === STATE.timeRange);
     btn.addEventListener("click", () => {
-      $$("#overview .time-btn[data-range]").forEach((b) => setButtonSelected(b, b === btn));
+      $$(".time-btn[data-range]").forEach((b) => setButtonSelected(b, b.dataset.range === btn.dataset.range));
       STATE.timeRange = btn.dataset.range;
       localStorage.setItem("edgeos:timeRange", STATE.timeRange);
       updateRangeLabel();
       if (STATE.active === "overview") renderOverview();
+      if (STATE.active === "detail" && STATE.detail) {
+        STATE.tradePage = 0;
+        renderStrategyCurve(STATE.detail);
+        renderDetailMetrics(STATE.detail);
+        if (STATE.detailTab === "trades") renderStrategyTrades();
+      }
     });
   });
 

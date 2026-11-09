@@ -431,7 +431,7 @@ td.num, th.num { text-align: right; }
 /* ── chart ── */
 .chart-wrap { position: relative; height: 300px; width: 100%; }
 .chart-wrap canvas { display: block; width: 100%; height: 100%; }
-#eq-canvas { touch-action: pan-y pinch-zoom; }
+#eq-canvas, #detail-canvas { touch-action: pan-y pinch-zoom; }
 .eq-tooltip {
   position: absolute;
   pointer-events: none;
@@ -602,13 +602,43 @@ tr.clickable td:first-child { font-weight: 500; color: var(--text); }
   .btn-refresh { padding: 5px 10px; font-size: 11px; }
 }
 
-/* Detail panel layout — chart + metrics side-by-side on desktop */
-.detail-grid { display: grid; grid-template-columns: 2fr 1fr; gap: 24px; align-items: flex-start; }
-#detail-grid { display: grid; grid-template-columns: 2fr 1fr; gap: 24px; align-items: flex-start; }
+/* Strategy profile followed by one shared equity/metrics and trades card. */
+#detail-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; align-items: flex-start; }
 #detail-grid .chart-wrap { height: 260px; width: 100%; min-width: 0; }
 #detail-grid canvas { display: block; width: 100%; height: 100%; }
-#detail-grid img { display: block; width: 100%; height: auto; border: 1px solid var(--border); border-radius: 6px; margin-top: 0; }
-#detail .chart-wrap { height: auto; }
+#detail-grid > .card { min-width: 0; }
+#detail [hidden] { display: none !important; }
+.chart-caption { color: var(--muted); font-size: 11px; line-height: 1.5; margin: 0 0 12px; }
+.equity-heading p { color: var(--muted); font-size: 10px; line-height: 1.4; margin: 4px 0 0; }
+#detail-trades-wrap { max-height: clamp(240px, 55dvh, 480px); }
+.trade-pagination { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 12px; font-size: 11px; }
+.trade-pagination button { min-height: 44px; }
+#overview [hidden] { display: none !important; }
+#overview-reset { min-height: 44px; }
+.rail-link .settings-icon { fill: currentColor; stroke: none; }
+.monitor-select { display: block; width: 100%; min-height: 44px; padding: 0; border: 0; background: transparent; color: inherit; font: inherit; text-align: left; line-height: 1.4; cursor: pointer; }
+.monitor-select span { color: var(--muted); font-size: 11px; font-weight: 400; }
+.monitor-select:focus-visible { outline: 2px solid var(--accent-muted); outline-offset: 2px; border-radius: 3px; }
+.profile-summary { font-size: 13px; line-height: 1.6; min-height: 3.2em; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.profile-facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: 16px; }
+.profile-subcard { min-width: 0; background: var(--raised); border-radius: 6px; padding: 12px; }
+.profile-label, .profile-hint { display: block; color: var(--muted); font-size: 10px; line-height: 1.5; }
+.profile-subcard strong { display: block; font-size: 12px; font-weight: 500; margin: 5px 0; overflow-wrap: anywhere; }
+.profile-details { margin-top: 16px; font-size: 12px; line-height: 1.6; }
+.profile-details summary { cursor: pointer; color: var(--accent-muted); width: fit-content; }
+.profile-details summary:focus-visible { outline: 2px solid var(--accent-muted); outline-offset: 3px; }
+.profile-details .when-open, .profile-details[open] .when-closed { display: none; }
+.profile-details[open] .when-open { display: inline; }
+#profile-parameters { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px 16px; }
+#profile-parameters :is(dt, dd) { margin: 0; overflow-wrap: anywhere; }
+#profile-parameters dd { font-family: "IBM Plex Mono", monospace; }
+.detail-metrics-panel { margin-top: 20px; }
+.detail-metrics-panel td { background: transparent; overflow-wrap: anywhere; }
+@container (max-width: 780px) {
+  .profile-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .profile-variant { grid-column: 1 / -1; }
+  .profile-summary { font-size: 12px; }
+}
 @media (max-width: 768px) {
   #detail-grid { grid-template-columns: 1fr; }
   #detail-grid > .card { grid-column: 1 !important; }
@@ -723,12 +753,10 @@ input, select, textarea { max-width: 100%; }
 
 @media (max-width: 1024px) { .canvas { padding: 16px 12px 24px; } }
 @container (max-width: 780px) {
-  #monitor-table { width: max-content; min-width: 0; }
+  #monitor-table { width: 100%; min-width: 0; }
   #monitor-table :is(th, td) { padding: 9px 6px; font-size: 11px; }
   #monitor-table :is(th, td):first-child { width: 148px; min-width: 148px; max-width: 148px; white-space: normal; }
   #monitor-table td:first-child span { display: block; }
-}
-@container (max-width: 560px) {
   .title-row h1 { font-size: 20px; }
   .title-sub { font-size: 11px; }
   .kpi-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-bottom: 14px; }
@@ -746,15 +774,15 @@ input, select, textarea { max-width: 100%; }
   #equity-note { font-size: 10px; }
   #overview-grid > .card:first-child { padding: 10px 8px; }
   #overview .chart-wrap { height: clamp(210px, 65cqw, 280px); }
-  #overview .time-range { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px; padding: 3px; }
-  #overview .time-btn { padding-inline: 2px; white-space: nowrap; }
+  :is(#overview, #detail) .time-range { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px; padding: 3px; }
+  :is(#overview, #detail) .time-btn { padding-inline: 2px; white-space: nowrap; }
   .range-full { display: none; }
   .range-short { display: inline; }
 }
 @container (max-width: 240px) {
   .kpi-strip { grid-template-columns: minmax(0, 1fr); }
-  #overview .time-range { display: flex; flex-wrap: nowrap; max-width: 100%; overflow-x: auto; }
-  #overview .time-btn { flex: 0 0 28px; }
+  :is(#overview, #detail) .time-range { display: flex; flex-wrap: nowrap; max-width: 100%; overflow-x: auto; }
+  :is(#overview, #detail) .time-btn { flex: 0 0 28px; }
 }
 
 /* reduced motion */
