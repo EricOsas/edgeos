@@ -1,0 +1,302 @@
+{
+  "scope": "Read-only mobile implementation scoping",
+  "productionVersion": "01M6YRJY253650Y5W6ZKSY16E2",
+  "runtimeSourceCommit": "0ac266b102da6048b8000e7b1c053771bba8b695",
+  "gate": "Direct Chrome DevTools MCP emulation and native Escape/hover/pin input",
+  "physicalDeviceVerification": "Not claimed",
+  "cases": [
+    {
+      "mode": "phone-portrait-390",
+      "url": "https://keen-mango-7h4k.here.now/",
+      "checkedAt": "2026-11-09T00:00:24.749Z",
+      "viewport": {
+        "innerWidth": 390,
+        "innerHeight": 850,
+        "dpr": 1,
+        "visualWidth": 390,
+        "visualHeight": 850
+      },
+      "elements": [
+        {
+          "selector": "html",
+          "width": 390,
+          "height": 850,
+          "left": 0,
+          "right": 390,
+          "clientWidth": 390,
+          "scrollWidth": 390,
+          "clientHeight": 850,
+          "scrollHeight": 850,
+          "overflowX": "visible",
+          "overflowY": "visible",
+          "position": "static"
+        },
+        {
+          "selector": "body",
+          "width": 390,
+          "height": 850,
+          "left": 0,
+          "right": 390,
+          "clientWidth": 390,
+          "scrollWidth": 390,
+          "clientHeight": 850,
+          "scrollHeight": 850,
+          "overflowX": "hidden",
+          "overflowY": "hidden",
+          "position": "static"
+        },
+        {
+          "selector": ".shell",
+          "width": 390,
+          "height": 850,
+          "left": 0,
+          "right": 390,
+          "clientWidth": 390,
+          "scrollWidth": 390,
+          "clientHeight": 850,
+          "scrollHeight": 850,
+          "overflowX": "visible",
+          "overflowY": "visible",
+          "position": "static"
+        },
+        {
+          "selector": ".rail",
+          "width": 55,
+          "height": 850,
+          "left": 0,
+          "right": 55,
+          "clientWidth": 54,
+          "scrollWidth": 54,
+          "clientHeight": 850,
+          "scrollHeight": 850,
+          "overflowX": "hidden",
+          "overflowY": "auto",
+          "position": "relative"
+        },
+        {
+          "selector": ".canvas",
+          "width": 335,
+          "height": 850,
+          "left": 55,
+          "right": 390,
+          "clientWidth": 335,
+          "scrollWidth": 417,
+          "clientHeight": 850,
+          "scrollHeight": 1938,
+          "overflowX": "hidden",
+          "overflowY": "auto",
+          "position": "static"
+        },
+        {
+          "selector": "#overview .card",
+          "width": 399.453125,
+          "height": 434.890625,
+          "left": 73,
+          "right": 472.453125,
+          "clientWidth": 399,
+          "scrollWidth": 399,
+          "clientHeight": 435,
+          "scrollHeight": 435,
+          "overflowX": "visible",
+          "overflowY": "visible",
+          "position": "static"
+        },
+        {
+          "selector": "#eq-canvas",
+          "width": 359.453125,
+          "height": 300,
+          "left": 93,
+          "right": 452.453125,
+          "clientWidth": 359,
+          "scrollWidth": 359,
+          "clientHeight": 300,
+          "scrollHeight": 300,
+          "overflowX": "clip",
+          "overflowY": "clip",
+          "position": "static"
+        },
+        {
+          "selector": ".kpi-strip",
+          "width": 299,
+          "height": 424.796875,
+          "left": 73,
+          "right": 372,
+          "clientWidth": 299,
+          "scrollWidth": 299,
+          "clientHeight": 425,
+          "scrollHeight": 425,
+          "overflowX": "visible",
+          "overflowY": "visible",
+          "position": "static"
+        },
+        {
+          "selector": ".time-range",
+          "width": 343.453125,
+          "height": 44.09375,
+          "left": 109,
+          "right": 452.453125,
+          "clientWidth": 343,
+          "scrollWidth": 343,
+          "clientHeight": 44,
+          "scrollHeight": 44,
+          "overflowX": "visible",
+          "overflowY": "visible",
+          "position": "static"
+        }
+      ],
+      "phoneProof": "emulation only"
+    },
+    {
+      "mode": "phone-landscape-850",
+      "checkedAt": "2026-11-09T00:02:18.635Z",
+      "theme": "light",
+      "viewport": {
+        "innerWidth": 850,
+        "innerHeight": 390,
+        "visualWidth": 850,
+        "visualHeight": 390
+      },
+      "elements": [
+        {
+          "selector": ".rail",
+          "left": 0,
+          "right": 55,
+          "top": 0,
+          "bottom": 390,
+          "width": 55,
+          "height": 390,
+          "scrollWidth": 54,
+          "clientWidth": 54,
+          "scrollHeight": 414,
+          "clientHeight": 390,
+          "overflowX": "hidden",
+          "overflowY": "auto"
+        },
+        {
+          "selector": ".rail-link[data-section=\"settings\"]",
+          "left": 8,
+          "right": 46,
+          "top": 351.84375,
+          "bottom": 389.984375,
+          "width": 38,
+          "height": 38.140625,
+          "scrollWidth": 102,
+          "clientWidth": 38,
+          "scrollHeight": 38,
+          "clientHeight": 38,
+          "overflowX": "hidden",
+          "overflowY": "hidden"
+        },
+        {
+          "selector": ".canvas",
+          "left": 55,
+          "right": 850,
+          "top": 0,
+          "bottom": 390,
+          "width": 795,
+          "height": 390,
+          "scrollWidth": 795,
+          "clientWidth": 795,
+          "scrollHeight": 1685,
+          "clientHeight": 390,
+          "overflowX": "hidden",
+          "overflowY": "auto"
+        },
+        {
+          "selector": "#overview .card",
+          "left": 85,
+          "right": 820,
+          "top": 345.578125,
+          "bottom": 763.421875,
+          "width": 735,
+          "height": 417.84375,
+          "scrollWidth": 735,
+          "clientWidth": 735,
+          "scrollHeight": 418,
+          "clientHeight": 418,
+          "overflowX": "visible",
+          "overflowY": "visible"
+        },
+        {
+          "selector": "#eq-canvas",
+          "left": 105,
+          "right": 800,
+          "top": 406.375,
+          "bottom": 706.375,
+          "width": 695,
+          "height": 300,
+          "scrollWidth": 695,
+          "clientWidth": 695,
+          "scrollHeight": 300,
+          "clientHeight": 300,
+          "overflowX": "clip",
+          "overflowY": "clip"
+        },
+        {
+          "selector": ".time-range",
+          "left": 121,
+          "right": 800,
+          "top": 716.375,
+          "bottom": 743.421875,
+          "width": 679,
+          "height": 27.046875,
+          "scrollWidth": 679,
+          "clientWidth": 679,
+          "scrollHeight": 27,
+          "clientHeight": 27,
+          "overflowX": "visible",
+          "overflowY": "visible"
+        }
+      ],
+      "gate": "Chrome emulation, not physical phone/browser chrome proof"
+    },
+    {
+      "mode": "narrow-desktop-pinned-600",
+      "checkedAt": "2026-11-09T00:05:48.746Z",
+      "viewport": {
+        "innerWidth": 600,
+        "innerHeight": 850
+      },
+      "pinned": true,
+      "elements": [
+        {
+          "selector": ".canvas",
+          "width": 380,
+          "left": 220,
+          "right": 600,
+          "clientWidth": 380,
+          "scrollWidth": 466,
+          "overflowX": "hidden"
+        },
+        {
+          "selector": "#overview .card",
+          "width": 446.15625,
+          "left": 240,
+          "right": 686.15625,
+          "clientWidth": 446,
+          "scrollWidth": 446,
+          "overflowX": "visible"
+        },
+        {
+          "selector": "#eq-canvas",
+          "width": 406.15625,
+          "left": 260,
+          "right": 666.15625,
+          "clientWidth": 406,
+          "scrollWidth": 406,
+          "overflowX": "clip"
+        },
+        {
+          "selector": ".time-range",
+          "width": 390.15625,
+          "left": 276,
+          "right": 666.15625,
+          "clientWidth": 390,
+          "scrollWidth": 390,
+          "overflowX": "visible"
+        }
+      ],
+      "gate": "Chrome narrow desktop emulation, not a physical device"
+    }
+  ]
+}

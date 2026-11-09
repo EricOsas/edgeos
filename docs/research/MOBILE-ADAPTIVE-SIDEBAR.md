@@ -2,6 +2,10 @@
 
 Revised 2026-11-07. Adaptive sidebar is the user's chosen direction; the prior top drawer recommendation is superseded. Share routes, data, selection and tokens across layouts. Design specification only; revised prototype and production mobile rewrite remain queued after review.
 
+2026-11-09 reconciliation: [current mobile scope](MOBILE-IMPLEMENTATION-SCOPE-2026-11-09.md) separates authoritative dedicated-mobile requirements from the older proposals below. The revised directive requires dedicated mobile to remain unpinned with no pin toggle; desktop/Chrome Desktop-site pin behavior is preserved. The 1100 px cutoff, saved mobile preference and separate expansion control below are historical proposals, not approved implementation rules. The revised prototype must resolve presentation-mode classification and wider-mobile persistence. TASK-02 has since delivered accepted edge dragging, 500 ms hover and empty-space touch opening; the old future-swipe wording is historical.
+
+## Historical November 7 proposal
+
 ## States and ownership
 
 | State | Panel | Main content | Exit |

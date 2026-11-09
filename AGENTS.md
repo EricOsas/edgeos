@@ -44,6 +44,8 @@ Manual report/response relay remains in effect; direct browser messaging is stop
 
 ## Release rules
 
+Latest scope-only request, 2026-11-09: the user asks to scope mobile implementation while planning morning live verification of UI-04/UI-05. Prepare private documents, evidence and canonical issue annotations; preserve Backlog status for mobile implementation. Follow [mobile scope](docs/research/MOBILE-IMPLEMENTATION-SCOPE-2026-11-09.md). Do not alter runtime or publish from this request; revised-prototype review remains the mobile implementation gate.
+
 Only production URL: `https://keen-mango-7h4k.here.now/`. Never create another site or use deployment for testing. TASK-02 and UI-18's bounded chart fix are user verified. The latest continuation authorizes the roadmap's UI-04/UI-05 theme pair under the standing production-first release policy, after tests, exact-commit CI and all deployment gates. No repeated publication approval is needed for this authorized slice. Library, bridge, uploads, engines and other UI issues remain separate tasks.
 
 Follow [DEPLOYMENT](docs/DEPLOYMENT.md). Commit/push normally, pass checks, release only reviewed assets to the existing slug with a verified base version, then verify exact live URL/version and record evidence. Missing/invalid credentials or upload failures must fail closed. Never expose secrets or request an email code before a release is concretely ready. Roll back with `git revert`; never force-push.

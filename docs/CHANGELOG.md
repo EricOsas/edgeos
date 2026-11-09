@@ -1,5 +1,9 @@
 # EdgeOS changelog and evidence history
 
+## 2026-11-09 — mobile implementation scoping only
+
+User requested mobile scoping after theme delivery and plans morning live verification. [Scope](research/MOBILE-IMPLEMENTATION-SCOPE-2026-11-09.md) recommends a reviewed UI-14/UI-19 batch, preserving accepted chart/sidebar semantics; UI-13 compatibility, UI-20 native scrollbar investigation and deferred UI-15 are tracked separately. [Chrome measurements](research/evidence/UI-14-19-mobile-scope-browser-2026-11-09.json) show clipped content at 390 px and 600 px pinned desktop, and Settings at the landscape viewport edge. Reconciled historical mobile-pin/1100 px/opener proposals with the authoritative adaptive direction; mode/persistence still need revised-prototype review. No runtime, data, issue status or production release changed.
+
 ## 2026-11-09 — chart acceptance and next theme batch
 
 UI-04/UI-05 published source `0ac266b102da6048b8000e7b1c053771bba8b695` after [CI success](https://github.com/EricOsas/edgeos/actions/runs/42536210049), at version `01M6YRJY253650Y5W6ZKSY16E2`. [Release proof](research/evidence/UI-04-05-theme-release-2026-11-09.json) confirms all 24 assets and 22 unchanged files. The runtime patch changes only app CSS and its HTML cache reference: white light page, darker card/pinned surfaces, page-matching unpinned hover, readable grey/white-hover controls, visible light keyboard focus and white dark logo lettering. Selected-navigation color rules and all JavaScript/data/layout/motion remain unchanged. Thirty local and 30 production Chrome/CDP cases passed. Both issues await user verification; no further implementation or publication follows this evidence push.
