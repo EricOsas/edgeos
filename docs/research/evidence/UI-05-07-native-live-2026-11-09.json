@@ -1,0 +1,100 @@
+{
+  "target": "https://keen-mango-7h4k.here.now/",
+  "version": "01M6ZNS3ZSDJHAY2BKCBT1DBT4",
+  "gate": "Native Chrome DevTools hover, pin click, pointer exit, option arrow keys and computed styles",
+  "light": {
+    "theme": "light",
+    "pinned": true,
+    "pinAction": "Unpin sidebar",
+    "pin": {
+      "bg": "rgb(194, 203, 216)",
+      "ink": "rgb(23, 32, 51)",
+      "border": "rgb(89, 101, 121)",
+      "fill": "rgb(0, 0, 0)",
+      "shadow": "none"
+    },
+    "pinIcon": {
+      "bg": "rgba(0, 0, 0, 0)",
+      "ink": "rgb(23, 32, 51)",
+      "border": "rgb(23, 32, 51)",
+      "fill": "rgb(23, 32, 51)",
+      "shadow": "none"
+    },
+    "selectedRange": {
+      "bg": "rgb(194, 203, 216)",
+      "ink": "rgb(23, 32, 51)",
+      "border": "rgb(89, 101, 121)",
+      "fill": "rgb(0, 0, 0)",
+      "shadow": "none"
+    },
+    "nav": {
+      "bg": "rgb(231, 235, 241)",
+      "ink": "rgb(23, 32, 51)",
+      "border": "rgb(23, 32, 51)",
+      "fill": "rgb(0, 0, 0)",
+      "shadow": "rgb(59, 130, 246) 3px 0px 0px 0px inset"
+    },
+    "warningTitle": {
+      "bg": "rgba(0, 0, 0, 0)",
+      "ink": "rgb(23, 32, 51)",
+      "border": "rgb(23, 32, 51)",
+      "fill": "rgb(0, 0, 0)",
+      "shadow": "none"
+    },
+    "warningDescription": {
+      "bg": "rgba(0, 0, 0, 0)",
+      "ink": "rgb(23, 32, 51)",
+      "border": "rgb(23, 32, 51)",
+      "fill": "rgb(0, 0, 0)",
+      "shadow": "none"
+    }
+  },
+  "dark": {
+    "theme": "dark",
+    "range": "all",
+    "focused": "all",
+    "pin": {
+      "bg": "rgb(58, 58, 62)",
+      "ink": "rgb(232, 233, 235)",
+      "border": "rgb(122, 124, 130)",
+      "fill": "rgb(0, 0, 0)",
+      "shadow": "none"
+    },
+    "pinIcon": {
+      "bg": "rgba(0, 0, 0, 0)",
+      "ink": "rgb(232, 233, 235)",
+      "border": "rgb(232, 233, 235)",
+      "fill": "rgb(232, 233, 235)",
+      "shadow": "none"
+    },
+    "selectedRange": {
+      "bg": "rgb(58, 58, 62)",
+      "ink": "rgb(232, 233, 235)",
+      "border": "rgb(122, 124, 130)",
+      "fill": "rgb(0, 0, 0)",
+      "shadow": "none"
+    },
+    "nav": {
+      "bg": "rgb(33, 32, 35)",
+      "ink": "rgb(232, 233, 235)",
+      "border": "rgb(232, 233, 235)",
+      "fill": "rgb(0, 0, 0)",
+      "shadow": "rgb(59, 130, 246) 3px 0px 0px 0px inset"
+    },
+    "warningTitle": {
+      "bg": "rgba(0, 0, 0, 0)",
+      "ink": "rgb(232, 233, 235)",
+      "border": "rgb(232, 233, 235)",
+      "fill": "rgb(0, 0, 0)",
+      "shadow": "none"
+    },
+    "warningDescription": {
+      "bg": "rgba(0, 0, 0, 0)",
+      "ink": "rgb(232, 233, 235)",
+      "border": "rgb(232, 233, 235)",
+      "fill": "rgb(0, 0, 0)",
+      "shadow": "none"
+    }
+  },
+  "physicalDeviceAcceptance": "pending"
+}

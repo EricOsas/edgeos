@@ -1,5 +1,7 @@
 # EdgeOS integrations and capability register
 
+UI-05/UI-07 production verification, 2026-11-09: [release](research/evidence/UI-05-07-controls-release-2026-11-09.json) `01M6ZNS3ZSDJHAY2BKCBT1DBT4`, source `7bbe5a4`, exact source CI and all 30 local/30 production Chrome/CDP cases passed. Native DevTools separately confirms active-control hover, resting selection, pin/nav visibility and warning contrast. Twenty-four runtime assets verified; 21 unchanged. New fixes await personal verification; UI-04 surfaces are user verified. No new dependency, integration or site.
+
 2026-11-09 follow-up: UI-04 surfaces and dark logo lettering are explicitly accepted. [UI-05/UI-07](research/UI-05-07-CONTROL-FOLLOWUP-2026-11-09.md) reuses the existing Chrome/CDP matrices and single-site publisher for control/keyboard/pin/nav consistency and warning contrast. No new dependency or integration. Earlier awaiting-verification statements below are delivery history.
 
 2026-11-09: UI-18's delivered chart fix was explicitly user accepted; its broader audit remains queued. UI-04/UI-05 passed 30 local and 30 production Chrome/CDP cases: 12 theme, 12 sidebar and six chart cases per target. Direct Chrome DevTools confirms both-theme colors and public CSS/JS/dataset hashes. Owner readback verified all 24 assets at `01M6YRJY253650Y5W6ZKSY16E2`, with 22 unchanged. [Theme report](research/UI-04-05-THEME-REFINEMENT-2026-11-09.md). Both issues await user verification. No new integration, dependency or site.

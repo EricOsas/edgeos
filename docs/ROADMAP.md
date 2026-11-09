@@ -1,6 +1,6 @@
 # EdgeOS roadmap
 
-Current bounded follow-up, 2026-11-09: UI-04 surfaces are user accepted; finish UI-05 control/keyboard/pinned-state consistency and UI-07 warning contrast, publish after existing gates, then await personal live verification. The saved [mobile scope](research/MOBILE-IMPLEMENTATION-SCOPE-2026-11-09.md) remains available for the proposed UI-14/UI-19 batch after revised-prototype review. [Follow-up record](research/UI-05-07-CONTROL-FOLLOWUP-2026-11-09.md).
+Current bounded follow-up, 2026-11-09: UI-04 surfaces are user accepted; UI-05 control/keyboard/pinned-state consistency and UI-07 warning contrast are published at `01M6ZNS3ZSDJHAY2BKCBT1DBT4` and await personal live verification. All 30 local/30 production browser cases and source CI passed. The saved [mobile scope](research/MOBILE-IMPLEMENTATION-SCOPE-2026-11-09.md) remains available for the proposed UI-14/UI-19 batch after revised-prototype review. [Follow-up record](research/UI-05-07-CONTROL-FOLLOWUP-2026-11-09.md).
 
 Authority: [revised directive](requirements/REVISED-PRODUCT-ARCHITECTURE-2026-11-07.md), later [decisions](DECISIONS.md), then preserved [master](requirements/MASTER-DIRECTIVE-2026-11-06.md). Tracker: [GitHub Issues](https://github.com/EricOsas/edgeos/issues), indexed in [BACKLOG](BACKLOG.md). Audit baseline: `74bb8fb` on 2026-11-06. No phase is accepted by an agent's completion claim.
 

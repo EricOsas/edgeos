@@ -1,5 +1,7 @@
 # EdgeOS project index
 
+Latest production, 2026-11-09: [UI-05/UI-07 follow-up](research/UI-05-07-CONTROL-FOLLOWUP-2026-11-09.md) at `01M6ZNS3ZSDJHAY2BKCBT1DBT4`, source `7bbe5a4`, [owner proof](research/evidence/UI-05-07-controls-release-2026-11-09.json), 30 local and 30 production browser cases passed. UI-04 is user verified; the new control/keyboard/pin/nav/warning fixes await personal acceptance. Mobile scope is retained; earlier production/pending statements below are history.
+
 Latest user verification, 2026-11-09: light surfaces and white dark logo lettering accepted. UI-04 is user verified; [UI-05/UI-07 follow-up](research/UI-05-07-CONTROL-FOLLOWUP-2026-11-09.md) owns the remaining control, keyboard, pinned-navigation and warning-text work. The [mobile scope](research/MOBILE-IMPLEMENTATION-SCOPE-2026-11-09.md) is tracked and retained for its later reviewed batch. Earlier delivery/pending statements below remain historical.
 
 Mobile scoping, 2026-11-09: [implementation scope](research/MOBILE-IMPLEMENTATION-SCOPE-2026-11-09.md) and [read-only Chrome measurements](research/evidence/UI-14-19-mobile-scope-browser-2026-11-09.json). First proposed batch is UI-14/UI-19 after revised-prototype review; mobile implementation remains Backlog. Current UI-04/UI-05 production remains awaiting the user's morning live verification.

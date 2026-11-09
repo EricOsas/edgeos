@@ -1,0 +1,167 @@
+{
+  "siteUrl": "https://keen-mango-7h4k.here.now/",
+  "slug": "keen-mango-7h4k",
+  "sourceCommit": "7bbe5a4cf6344edbe202e36345c3a62a29de6bb2",
+  "ciUrl": "https://github.com/EricOsas/edgeos/actions/runs/42583776733",
+  "baseVersionId": "01M6YRJY253650Y5W6ZKSY16E2",
+  "currentVersionId": "01M6ZNS3ZSDJHAY2BKCBT1DBT4",
+  "currentVersionCreatedAt": "2026-11-09T08:11:28.566Z",
+  "verifiedAt": "2026-11-09T08:11:33.387Z",
+  "verifiedAssetCount": 24,
+  "unchangedAssetCount": 21,
+  "manifest": [
+    {
+      "path": "charts/MT5/flash-orb.png",
+      "hash": "b97364954d0a1cff7b5d2f675e7c878198defadbbaf4298d660f70c6c388e056",
+      "size": 252623,
+      "contentType": "image/png"
+    },
+    {
+      "path": "charts/MT5/gold-orb-rbe.png",
+      "hash": "4d0e81eff5af7b2294621fc15952f8e5518903b2d948379de171c07b36844fd4",
+      "size": 213692,
+      "contentType": "image/png"
+    },
+    {
+      "path": "charts/MT5/noise-band-momentum.png",
+      "hash": "646f2f3826f80dba7c109f8ae772785259ee3f087678454d8ef68410b7e1e7fb",
+      "size": 227901,
+      "contentType": "image/png"
+    },
+    {
+      "path": "charts/MT5/nq-precision-bot.png",
+      "hash": "471a5ccdbab3e930fa7e7966f0de8e7174a7a51d81efcc11b481fc2124ce637d",
+      "size": 223000,
+      "contentType": "image/png"
+    },
+    {
+      "path": "charts/MT5/open-drive.png",
+      "hash": "38d08949dc2503b9825b7c4b2c499b2ff999d9127a0125131ae19f798571e4e1",
+      "size": 237760,
+      "contentType": "image/png"
+    },
+    {
+      "path": "charts/MT5/opening-shock-continuation.png",
+      "hash": "7518f200afd79baa6d346cca604c41385477e72cdf50d81d23de8611e4275bc0",
+      "size": 211710,
+      "contentType": "image/png"
+    },
+    {
+      "path": "charts/MT5/overnight-bias-orb.png",
+      "hash": "c8fab33b58c3802abf1bbe81f3852abef95c59e5ec2f832a2d5ed6aa5e2114a5",
+      "size": 225226,
+      "contentType": "image/png"
+    },
+    {
+      "path": "charts/MT5/sigma-orb.png",
+      "hash": "b853d5a523345a1ad0ba317dfb929e569704c42ae3977a1480815bc197ae4c97",
+      "size": 248471,
+      "contentType": "image/png"
+    },
+    {
+      "path": "charts/MT5/tokyo-coil.png",
+      "hash": "3ad38e154b864fa7df81e883bc98ea60618c990f7466156f19ab91e35dfa55ef",
+      "size": 217161,
+      "contentType": "image/png"
+    },
+    {
+      "path": "charts/MT5/vault-break.png",
+      "hash": "a60b12684b2e4c51ec38de6c92c41f7f3e2681013c9d9b4d758aadbfb0d630c0",
+      "size": 228490,
+      "contentType": "image/png"
+    },
+    {
+      "path": "charts/NT8/flash-orb.png",
+      "hash": "d31e057e95cd707a2bb29d997816c0e37bd72cdc270ce00265ebb6dd6742753d",
+      "size": 266378,
+      "contentType": "image/png"
+    },
+    {
+      "path": "charts/NT8/gold-orb-rbe.png",
+      "hash": "3847cf99dcecabbaa8ee1e6dada4236c93dccf86267c24ab2d983c7f1a1ab3bc",
+      "size": 213380,
+      "contentType": "image/png"
+    },
+    {
+      "path": "charts/NT8/nq-precision-bot.png",
+      "hash": "783820a8c075b9e54ac770163008baae6bb82cf1e2ee23de349481c10a921b12",
+      "size": 173809,
+      "contentType": "image/png"
+    },
+    {
+      "path": "charts/NT8/open-drive.png",
+      "hash": "cbe7637c3a26c8501727d46c91d301584009a475909e8865a5fd745ec4e0f09d",
+      "size": 238488,
+      "contentType": "image/png"
+    },
+    {
+      "path": "charts/NT8/opening-shock-continuation.png",
+      "hash": "cd4bd42a688a8bff487649b93c3c0a7a87cfb6c20654bcce8728c2b74e9a1ea0",
+      "size": 200051,
+      "contentType": "image/png"
+    },
+    {
+      "path": "charts/NT8/overnight-bias-orb.png",
+      "hash": "646a403177fd5b993fcba70c9389e957527a910a8f04973958d9f6860f6add60",
+      "size": 221303,
+      "contentType": "image/png"
+    },
+    {
+      "path": "charts/NT8/sigma-orb.png",
+      "hash": "2a7d201e04d1aa9dff9f9ad9c46f08d27691a0a9361f4de2265ee3aab9c74da1",
+      "size": 220347,
+      "contentType": "image/png"
+    },
+    {
+      "path": "charts/NT8/vault-break.png",
+      "hash": "233a0613a22f36d92e328c9940349443e843cd678075277541797dd2d9f64484",
+      "size": 236710,
+      "contentType": "image/png"
+    },
+    {
+      "path": "charts/NT8/vwap-pullback.png",
+      "hash": "5163a24f1323dcfd979504425919b3e35fe01ba3a6b7035b377b745eb4d9af1f",
+      "size": 238079,
+      "contentType": "image/png"
+    },
+    {
+      "path": "css/app.css",
+      "hash": "31913acbe68bef9fc225fafea32592574645122def88ee2e7940c66afa841c6d",
+      "size": 24553,
+      "contentType": "text/css; charset=utf-8"
+    },
+    {
+      "path": "css/design-tokens.css",
+      "hash": "f130dd061327a2bf902fb519429e93cd152bc3c47ccb83ea42ef65df04ce19b2",
+      "size": 7842,
+      "contentType": "text/css; charset=utf-8"
+    },
+    {
+      "path": "data/strategies.json",
+      "hash": "08702cd474613a831b10ffd39c272e96fb59b53aa1f8b8ca5b5d0d207ac4656a",
+      "size": 2673663,
+      "contentType": "application/json; charset=utf-8"
+    },
+    {
+      "path": "index.html",
+      "hash": "7e3f8fb2f41e7fae923bb81e2b85a182e651ceec136e6ef7642bb9d888627370",
+      "size": 10852,
+      "contentType": "text/html; charset=utf-8"
+    },
+    {
+      "path": "js/app.js",
+      "hash": "301719513db2d2bc40d6cda0abefcfa693f8c3ce62d4ad4a4a88d8431df6cd68",
+      "size": 51669,
+      "contentType": "text/javascript; charset=utf-8"
+    }
+  ],
+  "verification": {
+    "localControlCases": 12,
+    "localSidebarCases": 12,
+    "localChartCases": 6,
+    "publisherSafetyCases": 28,
+    "cloudArchiveRecords": 120
+  },
+  "userVerification": "pending",
+  "physicalAndroid": "not claimed"
+}

@@ -1,0 +1,18 @@
+{
+  "target": "https://keen-mango-7h4k.here.now/",
+  "version": "01M6ZNS3ZSDJHAY2BKCBT1DBT4",
+  "gate": "Native Chrome DevTools hover of selected range and selected pin",
+  "range": {
+    "theme": "dark",
+    "bg": "rgb(37, 99, 235)",
+    "ink": "rgb(255, 255, 255)",
+    "border": "rgb(37, 99, 235)"
+  },
+  "pin": {
+    "theme": "dark",
+    "bg": "rgb(37, 99, 235)",
+    "ink": "rgb(255, 255, 255)",
+    "border": "rgb(37, 99, 235)",
+    "pressed": "true"
+  }
+}

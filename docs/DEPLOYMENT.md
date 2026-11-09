@@ -1,5 +1,7 @@
 # EdgeOS deployment and rollback policy
 
+2026-11-09 UI-05/UI-07 follow-up: published source `7bbe5a4cf6344edbe202e36345c3a62a29de6bb2` after [exact-commit CI success](https://github.com/EricOsas/edgeos/actions/runs/42583776733) at `01M6ZNS3ZSDJHAY2BKCBT1DBT4`. [Owner release proof](research/evidence/UI-05-07-controls-release-2026-11-09.json) verifies all 24 hashes/sizes/types against reviewed commit blobs, with 21 unchanged assets and a fresh unchanged prior base. Existing site only; source data and chart PNGs preserved. [Follow-up report](research/UI-05-07-CONTROL-FOLLOWUP-2026-11-09.md). UI-04 surfaces are user verified; new UI-05/UI-07 fixes await personal verification. Re-read the actual live version before any later release.
+
 Canonical production: [keen-mango-7h4k](https://keen-mango-7h4k.here.now/). Slug: `keen-mango-7h4k`. **Never create a second site or change slug.** The user approved publication of `8263aa3`; their later 2026-11-08 TASK-02 refinement directive authorizes production-first publication after browser tests, exact-commit CI and all publisher/cloud safeguards. This supersedes earlier commit-scoped approval requirements only for the bounded sidebar refinement. Bridge, uploads, engines, Library redesign and other queued theme work remain excluded. Historical Cloudflare directions are superseded.
 
 ## Baseline and safe checks

@@ -1,0 +1,20 @@
+{
+  "acceptedReleaseVersion": "01M6YRJY253650Y5W6ZKSY16E2",
+  "date": "2026-11-09",
+  "source": "Direct user live verification in the continuing Codex chat",
+  "ui04": "Closed / User Verified",
+  "accepted": [
+    "White light page background",
+    "Light card and pinned-sidebar surfaces",
+    "Unpinned sidebar matches the white page",
+    "Unpinned navigation highlighting",
+    "White dark logo lettering"
+  ],
+  "remainingFollowup": [
+    "Both-theme resting/hover control-state alignment",
+    "Distinguishable pin and pinned-navigation states",
+    "Left/Right option-group selection",
+    "Needs attention text contrast"
+  ],
+  "mobileScope": "Retain the saved specification for later implementation"
+}

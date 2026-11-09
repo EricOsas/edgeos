@@ -1,5 +1,9 @@
 # EdgeOS changelog and evidence history
 
+## 2026-11-09 — UI-05/UI-07 production verification
+
+Published source `7bbe5a4` after exact-commit CI at `01M6ZNS3ZSDJHAY2BKCBT1DBT4`; [release proof](research/evidence/UI-05-07-controls-release-2026-11-09.json) verifies all 24 asset hashes/sizes/types, 21 unchanged. All 30 local and 30 production browser cases passed; native DevTools confirms both-theme resting/hover controls, pin/nav state and warning contrast. UI-04 is closed/user verified. UI-05/UI-07 await personal live acceptance; saved mobile scope remains unchanged. [Full follow-up](research/UI-05-07-CONTROL-FOLLOWUP-2026-11-09.md). Evidence-only commits do not publish another version.
+
 ## 2026-11-09 — accepted surfaces and bounded control/contrast follow-up
 
 User accepted light page/card/sidebar surfaces, unpinned navigation and white dark logo lettering. UI-04 is user verified. [UI-05/UI-07 follow-up](research/UI-05-07-CONTROL-FOLLOWUP-2026-11-09.md) aligns grey resting selection/blue hover in both themes, distinguishes pin and pinned navigation, adds scoped option-group Left/Right selection and fixes warning title/supporting-text contrast. Baseline and first-attempt failures are retained; the final 12 local control cases and CI-equivalent static/safety/coverage gates pass. Sidebar/chart regression and publication evidence are recorded in the follow-up. Mobile scope remains available and queued.
