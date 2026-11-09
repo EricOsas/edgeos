@@ -1,0 +1,5457 @@
+{
+  "gate": "Native Chrome CDP input; physical devices not claimed",
+  "passed": 30,
+  "failed": 0,
+  "results": [
+    {
+      "profile": "phone-280",
+      "theme": "light",
+      "passed": true,
+      "checks": [
+        {
+          "label": "Overview",
+          "viewport": 280,
+          "page": 280,
+          "client": 268,
+          "scroll": 268
+        },
+        {
+          "metrics": {
+            "canvasWidth": 268,
+            "columns": 2,
+            "kpiHeights": [
+              72.234375,
+              72.234375,
+              104.234375,
+              104.234375
+            ],
+            "range": [
+              {
+                "x": 23,
+                "y": 561.796875,
+                "width": 33.65625,
+                "height": 44,
+                "top": 561.796875,
+                "right": 56.65625,
+                "bottom": 605.796875,
+                "left": 23
+              },
+              {
+                "x": 60.65625,
+                "y": 561.796875,
+                "width": 33.671875,
+                "height": 44,
+                "top": 561.796875,
+                "right": 94.328125,
+                "bottom": 605.796875,
+                "left": 60.65625
+              },
+              {
+                "x": 98.328125,
+                "y": 561.796875,
+                "width": 33.671875,
+                "height": 44,
+                "top": 561.796875,
+                "right": 132,
+                "bottom": 605.796875,
+                "left": 98.328125
+              },
+              {
+                "x": 136,
+                "y": 561.796875,
+                "width": 33.65625,
+                "height": 44,
+                "top": 561.796875,
+                "right": 169.65625,
+                "bottom": 605.796875,
+                "left": 136
+              },
+              {
+                "x": 173.65625,
+                "y": 561.796875,
+                "width": 33.671875,
+                "height": 44,
+                "top": 561.796875,
+                "right": 207.328125,
+                "bottom": 605.796875,
+                "left": 173.65625
+              },
+              {
+                "x": 211.328125,
+                "y": 561.796875,
+                "width": 33.671875,
+                "height": 44,
+                "top": 561.796875,
+                "right": 245,
+                "bottom": 605.796875,
+                "left": 211.328125
+              }
+            ],
+            "plotWidth": 130,
+            "chartWidth": 228
+          }
+        },
+        {
+          "range": "1m",
+          "axis": {
+            "dates": [
+              {
+                "text": "2026-10-01",
+                "left": 78,
+                "right": 138,
+                "y": 186
+              },
+              {
+                "text": "2026-10-30",
+                "left": 160,
+                "right": 220,
+                "y": 186
+              }
+            ],
+            "width": 228,
+            "left": 78
+          }
+        },
+        {
+          "range": "all",
+          "axis": {
+            "dates": [
+              {
+                "text": "2026-10-30",
+                "left": 160,
+                "right": 220,
+                "y": 186
+              }
+            ],
+            "width": 228,
+            "left": 90
+          }
+        },
+        {
+          "monitor": {
+            "firstWidth": 148,
+            "gap": 0
+          }
+        },
+        {
+          "label": "Settings",
+          "viewport": 280,
+          "page": 280,
+          "client": 268,
+          "scroll": 268
+        },
+        {
+          "dragMiddle": {
+            "phone": true,
+            "expanded": true,
+            "pinned": false,
+            "canvasX": 0,
+            "railX": -80,
+            "railWidth": 210,
+            "stored": "true"
+          }
+        }
+      ]
+    },
+    {
+      "profile": "phone-280",
+      "theme": "dark",
+      "passed": true,
+      "checks": [
+        {
+          "label": "Overview",
+          "viewport": 280,
+          "page": 280,
+          "client": 268,
+          "scroll": 268
+        },
+        {
+          "metrics": {
+            "canvasWidth": 268,
+            "columns": 2,
+            "kpiHeights": [
+              72.234375,
+              72.234375,
+              104.234375,
+              104.234375
+            ],
+            "range": [
+              {
+                "x": 23,
+                "y": 561.796875,
+                "width": 33.65625,
+                "height": 44,
+                "top": 561.796875,
+                "right": 56.65625,
+                "bottom": 605.796875,
+                "left": 23
+              },
+              {
+                "x": 60.65625,
+                "y": 561.796875,
+                "width": 33.671875,
+                "height": 44,
+                "top": 561.796875,
+                "right": 94.328125,
+                "bottom": 605.796875,
+                "left": 60.65625
+              },
+              {
+                "x": 98.328125,
+                "y": 561.796875,
+                "width": 33.671875,
+                "height": 44,
+                "top": 561.796875,
+                "right": 132,
+                "bottom": 605.796875,
+                "left": 98.328125
+              },
+              {
+                "x": 136,
+                "y": 561.796875,
+                "width": 33.65625,
+                "height": 44,
+                "top": 561.796875,
+                "right": 169.65625,
+                "bottom": 605.796875,
+                "left": 136
+              },
+              {
+                "x": 173.65625,
+                "y": 561.796875,
+                "width": 33.671875,
+                "height": 44,
+                "top": 561.796875,
+                "right": 207.328125,
+                "bottom": 605.796875,
+                "left": 173.65625
+              },
+              {
+                "x": 211.328125,
+                "y": 561.796875,
+                "width": 33.671875,
+                "height": 44,
+                "top": 561.796875,
+                "right": 245,
+                "bottom": 605.796875,
+                "left": 211.328125
+              }
+            ],
+            "plotWidth": 130,
+            "chartWidth": 228
+          }
+        },
+        {
+          "range": "1m",
+          "axis": {
+            "dates": [
+              {
+                "text": "2026-10-01",
+                "left": 78,
+                "right": 138,
+                "y": 186
+              },
+              {
+                "text": "2026-10-30",
+                "left": 160,
+                "right": 220,
+                "y": 186
+              }
+            ],
+            "width": 228,
+            "left": 78
+          }
+        },
+        {
+          "range": "all",
+          "axis": {
+            "dates": [
+              {
+                "text": "2026-10-30",
+                "left": 160,
+                "right": 220,
+                "y": 186
+              }
+            ],
+            "width": 228,
+            "left": 90
+          }
+        },
+        {
+          "monitor": {
+            "firstWidth": 148,
+            "gap": 0
+          }
+        },
+        {
+          "label": "Settings",
+          "viewport": 280,
+          "page": 280,
+          "client": 268,
+          "scroll": 268
+        },
+        {
+          "dragMiddle": {
+            "phone": true,
+            "expanded": true,
+            "pinned": false,
+            "canvasX": 0,
+            "railX": -80,
+            "railWidth": 210,
+            "stored": "true"
+          }
+        }
+      ]
+    },
+    {
+      "profile": "phone-320",
+      "theme": "light",
+      "passed": true,
+      "checks": [
+        {
+          "label": "Overview",
+          "viewport": 320,
+          "page": 320,
+          "client": 308,
+          "scroll": 308
+        },
+        {
+          "metrics": {
+            "canvasWidth": 308,
+            "columns": 2,
+            "kpiHeights": [
+              60.9375,
+              60.9375,
+              92.9375,
+              92.9375
+            ],
+            "range": [
+              {
+                "x": 23,
+                "y": 517.703125,
+                "width": 40.328125,
+                "height": 44,
+                "top": 517.703125,
+                "right": 63.328125,
+                "bottom": 561.703125,
+                "left": 23
+              },
+              {
+                "x": 67.328125,
+                "y": 517.703125,
+                "width": 40.328125,
+                "height": 44,
+                "top": 517.703125,
+                "right": 107.65625,
+                "bottom": 561.703125,
+                "left": 67.328125
+              },
+              {
+                "x": 111.65625,
+                "y": 517.703125,
+                "width": 40.328125,
+                "height": 44,
+                "top": 517.703125,
+                "right": 151.984375,
+                "bottom": 561.703125,
+                "left": 111.65625
+              },
+              {
+                "x": 155.984375,
+                "y": 517.703125,
+                "width": 40.34375,
+                "height": 44,
+                "top": 517.703125,
+                "right": 196.328125,
+                "bottom": 561.703125,
+                "left": 155.984375
+              },
+              {
+                "x": 200.328125,
+                "y": 517.703125,
+                "width": 40.328125,
+                "height": 44,
+                "top": 517.703125,
+                "right": 240.65625,
+                "bottom": 561.703125,
+                "left": 200.328125
+              },
+              {
+                "x": 244.65625,
+                "y": 517.703125,
+                "width": 40.328125,
+                "height": 44,
+                "top": 517.703125,
+                "right": 284.984375,
+                "bottom": 561.703125,
+                "left": 244.65625
+              }
+            ],
+            "plotWidth": 170,
+            "chartWidth": 268
+          }
+        },
+        {
+          "range": "1m",
+          "axis": {
+            "dates": [
+              {
+                "text": "2026-10-01",
+                "left": 78,
+                "right": 138,
+                "y": 186
+              },
+              {
+                "text": "2026-10-30",
+                "left": 200,
+                "right": 260,
+                "y": 186
+              }
+            ],
+            "width": 268,
+            "left": 78
+          }
+        },
+        {
+          "range": "all",
+          "axis": {
+            "dates": [
+              {
+                "text": "2020-01-02",
+                "left": 90,
+                "right": 150,
+                "y": 186
+              },
+              {
+                "text": "2026-10-30",
+                "left": 200,
+                "right": 260,
+                "y": 186
+              }
+            ],
+            "width": 268,
+            "left": 90
+          }
+        },
+        {
+          "monitor": {
+            "firstWidth": 148,
+            "gap": 0
+          }
+        },
+        {
+          "label": "Settings",
+          "viewport": 320,
+          "page": 320,
+          "client": 308,
+          "scroll": 308
+        },
+        {
+          "dragMiddle": {
+            "phone": true,
+            "expanded": true,
+            "pinned": false,
+            "canvasX": 0,
+            "railX": -80,
+            "railWidth": 240,
+            "stored": "true"
+          }
+        }
+      ]
+    },
+    {
+      "profile": "phone-320",
+      "theme": "dark",
+      "passed": true,
+      "checks": [
+        {
+          "label": "Overview",
+          "viewport": 320,
+          "page": 320,
+          "client": 308,
+          "scroll": 308
+        },
+        {
+          "metrics": {
+            "canvasWidth": 308,
+            "columns": 2,
+            "kpiHeights": [
+              60.9375,
+              60.9375,
+              92.9375,
+              92.9375
+            ],
+            "range": [
+              {
+                "x": 23,
+                "y": 517.703125,
+                "width": 40.328125,
+                "height": 44,
+                "top": 517.703125,
+                "right": 63.328125,
+                "bottom": 561.703125,
+                "left": 23
+              },
+              {
+                "x": 67.328125,
+                "y": 517.703125,
+                "width": 40.328125,
+                "height": 44,
+                "top": 517.703125,
+                "right": 107.65625,
+                "bottom": 561.703125,
+                "left": 67.328125
+              },
+              {
+                "x": 111.65625,
+                "y": 517.703125,
+                "width": 40.328125,
+                "height": 44,
+                "top": 517.703125,
+                "right": 151.984375,
+                "bottom": 561.703125,
+                "left": 111.65625
+              },
+              {
+                "x": 155.984375,
+                "y": 517.703125,
+                "width": 40.34375,
+                "height": 44,
+                "top": 517.703125,
+                "right": 196.328125,
+                "bottom": 561.703125,
+                "left": 155.984375
+              },
+              {
+                "x": 200.328125,
+                "y": 517.703125,
+                "width": 40.328125,
+                "height": 44,
+                "top": 517.703125,
+                "right": 240.65625,
+                "bottom": 561.703125,
+                "left": 200.328125
+              },
+              {
+                "x": 244.65625,
+                "y": 517.703125,
+                "width": 40.328125,
+                "height": 44,
+                "top": 517.703125,
+                "right": 284.984375,
+                "bottom": 561.703125,
+                "left": 244.65625
+              }
+            ],
+            "plotWidth": 170,
+            "chartWidth": 268
+          }
+        },
+        {
+          "range": "1m",
+          "axis": {
+            "dates": [
+              {
+                "text": "2026-10-01",
+                "left": 78,
+                "right": 138,
+                "y": 186
+              },
+              {
+                "text": "2026-10-30",
+                "left": 200,
+                "right": 260,
+                "y": 186
+              }
+            ],
+            "width": 268,
+            "left": 78
+          }
+        },
+        {
+          "range": "all",
+          "axis": {
+            "dates": [
+              {
+                "text": "2020-01-02",
+                "left": 90,
+                "right": 150,
+                "y": 186
+              },
+              {
+                "text": "2026-10-30",
+                "left": 200,
+                "right": 260,
+                "y": 186
+              }
+            ],
+            "width": 268,
+            "left": 90
+          }
+        },
+        {
+          "monitor": {
+            "firstWidth": 148,
+            "gap": 0
+          }
+        },
+        {
+          "label": "Settings",
+          "viewport": 320,
+          "page": 320,
+          "client": 308,
+          "scroll": 308
+        },
+        {
+          "dragMiddle": {
+            "phone": true,
+            "expanded": true,
+            "pinned": false,
+            "canvasX": 0,
+            "railX": -80,
+            "railWidth": 240,
+            "stored": "true"
+          }
+        }
+      ]
+    },
+    {
+      "profile": "phone-375",
+      "theme": "light",
+      "passed": true,
+      "checks": [
+        {
+          "label": "Overview",
+          "viewport": 375,
+          "page": 375,
+          "client": 363,
+          "scroll": 363
+        },
+        {
+          "metrics": {
+            "canvasWidth": 363,
+            "columns": 2,
+            "kpiHeights": [
+              64.359375,
+              64.359375,
+              96.359375,
+              96.359375
+            ],
+            "range": [
+              {
+                "x": 23,
+                "y": 542.6875,
+                "width": 49.5,
+                "height": 44,
+                "top": 542.6875,
+                "right": 72.5,
+                "bottom": 586.6875,
+                "left": 23
+              },
+              {
+                "x": 76.5,
+                "y": 542.6875,
+                "width": 49.5,
+                "height": 44,
+                "top": 542.6875,
+                "right": 126,
+                "bottom": 586.6875,
+                "left": 76.5
+              },
+              {
+                "x": 130,
+                "y": 542.6875,
+                "width": 49.5,
+                "height": 44,
+                "top": 542.6875,
+                "right": 179.5,
+                "bottom": 586.6875,
+                "left": 130
+              },
+              {
+                "x": 183.5,
+                "y": 542.6875,
+                "width": 49.5,
+                "height": 44,
+                "top": 542.6875,
+                "right": 233,
+                "bottom": 586.6875,
+                "left": 183.5
+              },
+              {
+                "x": 237,
+                "y": 542.6875,
+                "width": 49.5,
+                "height": 44,
+                "top": 542.6875,
+                "right": 286.5,
+                "bottom": 586.6875,
+                "left": 237
+              },
+              {
+                "x": 290.5,
+                "y": 542.6875,
+                "width": 49.5,
+                "height": 44,
+                "top": 542.6875,
+                "right": 340,
+                "bottom": 586.6875,
+                "left": 290.5
+              }
+            ],
+            "plotWidth": 225,
+            "chartWidth": 323
+          }
+        },
+        {
+          "range": "1m",
+          "axis": {
+            "dates": [
+              {
+                "text": "2026-10-01",
+                "left": 78,
+                "right": 138,
+                "y": 204
+              },
+              {
+                "text": "2026-10-16",
+                "left": 172.5,
+                "right": 232.5,
+                "y": 204
+              },
+              {
+                "text": "2026-10-30",
+                "left": 255,
+                "right": 315,
+                "y": 204
+              }
+            ],
+            "width": 323,
+            "left": 78
+          }
+        },
+        {
+          "range": "all",
+          "axis": {
+            "dates": [
+              {
+                "text": "2020-01-02",
+                "left": 90,
+                "right": 150,
+                "y": 204
+              },
+              {
+                "text": "2023-05-31",
+                "left": 173.5,
+                "right": 233.5,
+                "y": 204
+              },
+              {
+                "text": "2026-10-30",
+                "left": 255,
+                "right": 315,
+                "y": 204
+              }
+            ],
+            "width": 323,
+            "left": 90
+          }
+        },
+        {
+          "monitor": {
+            "firstWidth": 148,
+            "gap": 0
+          }
+        },
+        {
+          "label": "Settings",
+          "viewport": 375,
+          "page": 375,
+          "client": 363,
+          "scroll": 363
+        },
+        {
+          "dragMiddle": {
+            "phone": true,
+            "expanded": true,
+            "pinned": false,
+            "canvasX": 0,
+            "railX": -80,
+            "railWidth": 280,
+            "stored": "true"
+          }
+        }
+      ]
+    },
+    {
+      "profile": "phone-375",
+      "theme": "dark",
+      "passed": true,
+      "checks": [
+        {
+          "label": "Overview",
+          "viewport": 375,
+          "page": 375,
+          "client": 363,
+          "scroll": 363
+        },
+        {
+          "metrics": {
+            "canvasWidth": 363,
+            "columns": 2,
+            "kpiHeights": [
+              64.359375,
+              64.359375,
+              96.359375,
+              96.359375
+            ],
+            "range": [
+              {
+                "x": 23,
+                "y": 542.6875,
+                "width": 49.5,
+                "height": 44,
+                "top": 542.6875,
+                "right": 72.5,
+                "bottom": 586.6875,
+                "left": 23
+              },
+              {
+                "x": 76.5,
+                "y": 542.6875,
+                "width": 49.5,
+                "height": 44,
+                "top": 542.6875,
+                "right": 126,
+                "bottom": 586.6875,
+                "left": 76.5
+              },
+              {
+                "x": 130,
+                "y": 542.6875,
+                "width": 49.5,
+                "height": 44,
+                "top": 542.6875,
+                "right": 179.5,
+                "bottom": 586.6875,
+                "left": 130
+              },
+              {
+                "x": 183.5,
+                "y": 542.6875,
+                "width": 49.5,
+                "height": 44,
+                "top": 542.6875,
+                "right": 233,
+                "bottom": 586.6875,
+                "left": 183.5
+              },
+              {
+                "x": 237,
+                "y": 542.6875,
+                "width": 49.5,
+                "height": 44,
+                "top": 542.6875,
+                "right": 286.5,
+                "bottom": 586.6875,
+                "left": 237
+              },
+              {
+                "x": 290.5,
+                "y": 542.6875,
+                "width": 49.5,
+                "height": 44,
+                "top": 542.6875,
+                "right": 340,
+                "bottom": 586.6875,
+                "left": 290.5
+              }
+            ],
+            "plotWidth": 225,
+            "chartWidth": 323
+          }
+        },
+        {
+          "range": "1m",
+          "axis": {
+            "dates": [
+              {
+                "text": "2026-10-01",
+                "left": 78,
+                "right": 138,
+                "y": 204
+              },
+              {
+                "text": "2026-10-16",
+                "left": 172.5,
+                "right": 232.5,
+                "y": 204
+              },
+              {
+                "text": "2026-10-30",
+                "left": 255,
+                "right": 315,
+                "y": 204
+              }
+            ],
+            "width": 323,
+            "left": 78
+          }
+        },
+        {
+          "range": "all",
+          "axis": {
+            "dates": [
+              {
+                "text": "2020-01-02",
+                "left": 90,
+                "right": 150,
+                "y": 204
+              },
+              {
+                "text": "2023-05-31",
+                "left": 173.5,
+                "right": 233.5,
+                "y": 204
+              },
+              {
+                "text": "2026-10-30",
+                "left": 255,
+                "right": 315,
+                "y": 204
+              }
+            ],
+            "width": 323,
+            "left": 90
+          }
+        },
+        {
+          "monitor": {
+            "firstWidth": 148,
+            "gap": 0
+          }
+        },
+        {
+          "label": "Settings",
+          "viewport": 375,
+          "page": 375,
+          "client": 363,
+          "scroll": 363
+        },
+        {
+          "dragMiddle": {
+            "phone": true,
+            "expanded": true,
+            "pinned": false,
+            "canvasX": 0,
+            "railX": -80,
+            "railWidth": 280,
+            "stored": "true"
+          }
+        }
+      ]
+    },
+    {
+      "profile": "phone-390",
+      "theme": "light",
+      "passed": true,
+      "checks": [
+        {
+          "label": "Overview",
+          "viewport": 390,
+          "page": 390,
+          "client": 378,
+          "scroll": 378
+        },
+        {
+          "metrics": {
+            "canvasWidth": 378,
+            "columns": 2,
+            "kpiHeights": [
+              65.28125,
+              65.28125,
+              83.28125,
+              83.28125
+            ],
+            "range": [
+              {
+                "x": 23,
+                "y": 540.28125,
+                "width": 52,
+                "height": 44,
+                "top": 540.28125,
+                "right": 75,
+                "bottom": 584.28125,
+                "left": 23
+              },
+              {
+                "x": 79,
+                "y": 540.28125,
+                "width": 52,
+                "height": 44,
+                "top": 540.28125,
+                "right": 131,
+                "bottom": 584.28125,
+                "left": 79
+              },
+              {
+                "x": 135,
+                "y": 540.28125,
+                "width": 52,
+                "height": 44,
+                "top": 540.28125,
+                "right": 187,
+                "bottom": 584.28125,
+                "left": 135
+              },
+              {
+                "x": 191,
+                "y": 540.28125,
+                "width": 52,
+                "height": 44,
+                "top": 540.28125,
+                "right": 243,
+                "bottom": 584.28125,
+                "left": 191
+              },
+              {
+                "x": 247,
+                "y": 540.28125,
+                "width": 52,
+                "height": 44,
+                "top": 540.28125,
+                "right": 299,
+                "bottom": 584.28125,
+                "left": 247
+              },
+              {
+                "x": 303,
+                "y": 540.28125,
+                "width": 52,
+                "height": 44,
+                "top": 540.28125,
+                "right": 355,
+                "bottom": 584.28125,
+                "left": 303
+              }
+            ],
+            "plotWidth": 240,
+            "chartWidth": 338
+          }
+        },
+        {
+          "range": "1m",
+          "axis": {
+            "dates": [
+              {
+                "text": "2026-10-01",
+                "left": 78,
+                "right": 138,
+                "y": 214
+              },
+              {
+                "text": "2026-10-16",
+                "left": 180.5,
+                "right": 240.5,
+                "y": 214
+              },
+              {
+                "text": "2026-10-30",
+                "left": 270,
+                "right": 330,
+                "y": 214
+              }
+            ],
+            "width": 338,
+            "left": 78
+          }
+        },
+        {
+          "range": "all",
+          "axis": {
+            "dates": [
+              {
+                "text": "2020-01-02",
+                "left": 90,
+                "right": 150,
+                "y": 214
+              },
+              {
+                "text": "2023-05-31",
+                "left": 180.5,
+                "right": 240.5,
+                "y": 214
+              },
+              {
+                "text": "2026-10-30",
+                "left": 270,
+                "right": 330,
+                "y": 214
+              }
+            ],
+            "width": 338,
+            "left": 90
+          }
+        },
+        {
+          "monitor": {
+            "firstWidth": 148,
+            "gap": 0
+          }
+        },
+        {
+          "label": "Settings",
+          "viewport": 390,
+          "page": 390,
+          "client": 378,
+          "scroll": 378
+        },
+        {
+          "dragMiddle": {
+            "phone": true,
+            "expanded": true,
+            "pinned": false,
+            "canvasX": 0,
+            "railX": -80,
+            "railWidth": 280,
+            "stored": "true"
+          }
+        }
+      ]
+    },
+    {
+      "profile": "phone-390",
+      "theme": "dark",
+      "passed": true,
+      "checks": [
+        {
+          "label": "Overview",
+          "viewport": 390,
+          "page": 390,
+          "client": 378,
+          "scroll": 378
+        },
+        {
+          "metrics": {
+            "canvasWidth": 378,
+            "columns": 2,
+            "kpiHeights": [
+              65.28125,
+              65.28125,
+              83.28125,
+              83.28125
+            ],
+            "range": [
+              {
+                "x": 23,
+                "y": 540.28125,
+                "width": 52,
+                "height": 44,
+                "top": 540.28125,
+                "right": 75,
+                "bottom": 584.28125,
+                "left": 23
+              },
+              {
+                "x": 79,
+                "y": 540.28125,
+                "width": 52,
+                "height": 44,
+                "top": 540.28125,
+                "right": 131,
+                "bottom": 584.28125,
+                "left": 79
+              },
+              {
+                "x": 135,
+                "y": 540.28125,
+                "width": 52,
+                "height": 44,
+                "top": 540.28125,
+                "right": 187,
+                "bottom": 584.28125,
+                "left": 135
+              },
+              {
+                "x": 191,
+                "y": 540.28125,
+                "width": 52,
+                "height": 44,
+                "top": 540.28125,
+                "right": 243,
+                "bottom": 584.28125,
+                "left": 191
+              },
+              {
+                "x": 247,
+                "y": 540.28125,
+                "width": 52,
+                "height": 44,
+                "top": 540.28125,
+                "right": 299,
+                "bottom": 584.28125,
+                "left": 247
+              },
+              {
+                "x": 303,
+                "y": 540.28125,
+                "width": 52,
+                "height": 44,
+                "top": 540.28125,
+                "right": 355,
+                "bottom": 584.28125,
+                "left": 303
+              }
+            ],
+            "plotWidth": 246,
+            "chartWidth": 338
+          }
+        },
+        {
+          "range": "1m",
+          "axis": {
+            "dates": [
+              {
+                "text": "2026-10-01",
+                "left": 78,
+                "right": 138,
+                "y": 214
+              },
+              {
+                "text": "2026-10-16",
+                "left": 180.5,
+                "right": 240.5,
+                "y": 214
+              },
+              {
+                "text": "2026-10-30",
+                "left": 270,
+                "right": 330,
+                "y": 214
+              }
+            ],
+            "width": 338,
+            "left": 78
+          }
+        },
+        {
+          "range": "all",
+          "axis": {
+            "dates": [
+              {
+                "text": "2020-01-02",
+                "left": 90,
+                "right": 150,
+                "y": 214
+              },
+              {
+                "text": "2023-05-31",
+                "left": 180.5,
+                "right": 240.5,
+                "y": 214
+              },
+              {
+                "text": "2026-10-30",
+                "left": 270,
+                "right": 330,
+                "y": 214
+              }
+            ],
+            "width": 338,
+            "left": 90
+          }
+        },
+        {
+          "monitor": {
+            "firstWidth": 148,
+            "gap": 0
+          }
+        },
+        {
+          "label": "Settings",
+          "viewport": 390,
+          "page": 390,
+          "client": 378,
+          "scroll": 378
+        },
+        {
+          "dragMiddle": {
+            "phone": true,
+            "expanded": true,
+            "pinned": false,
+            "canvasX": 0,
+            "railX": -80,
+            "railWidth": 280,
+            "stored": "true"
+          }
+        }
+      ]
+    },
+    {
+      "profile": "phone-430",
+      "theme": "light",
+      "passed": true,
+      "checks": [
+        {
+          "label": "Overview",
+          "viewport": 430,
+          "page": 430,
+          "client": 418,
+          "scroll": 418
+        },
+        {
+          "metrics": {
+            "canvasWidth": 418,
+            "columns": 2,
+            "kpiHeights": [
+              67.75,
+              67.75,
+              85.75,
+              85.75
+            ],
+            "range": [
+              {
+                "x": 23,
+                "y": 571.21875,
+                "width": 58.65625,
+                "height": 44,
+                "top": 571.21875,
+                "right": 81.65625,
+                "bottom": 615.21875,
+                "left": 23
+              },
+              {
+                "x": 85.65625,
+                "y": 571.21875,
+                "width": 58.671875,
+                "height": 44,
+                "top": 571.21875,
+                "right": 144.328125,
+                "bottom": 615.21875,
+                "left": 85.65625
+              },
+              {
+                "x": 148.328125,
+                "y": 571.21875,
+                "width": 58.671875,
+                "height": 44,
+                "top": 571.21875,
+                "right": 207,
+                "bottom": 615.21875,
+                "left": 148.328125
+              },
+              {
+                "x": 211,
+                "y": 571.21875,
+                "width": 58.65625,
+                "height": 44,
+                "top": 571.21875,
+                "right": 269.65625,
+                "bottom": 615.21875,
+                "left": 211
+              },
+              {
+                "x": 273.65625,
+                "y": 571.21875,
+                "width": 58.671875,
+                "height": 44,
+                "top": 571.21875,
+                "right": 332.328125,
+                "bottom": 615.21875,
+                "left": 273.65625
+              },
+              {
+                "x": 336.328125,
+                "y": 571.21875,
+                "width": 58.671875,
+                "height": 44,
+                "top": 571.21875,
+                "right": 395,
+                "bottom": 615.21875,
+                "left": 336.328125
+              }
+            ],
+            "plotWidth": 280,
+            "chartWidth": 378
+          }
+        },
+        {
+          "range": "1m",
+          "axis": {
+            "dates": [
+              {
+                "text": "2026-10-01",
+                "left": 78,
+                "right": 138,
+                "y": 240
+              },
+              {
+                "text": "2026-10-16",
+                "left": 201.5,
+                "right": 261.5,
+                "y": 240
+              },
+              {
+                "text": "2026-10-30",
+                "left": 310,
+                "right": 370,
+                "y": 240
+              }
+            ],
+            "width": 378,
+            "left": 78
+          }
+        },
+        {
+          "range": "all",
+          "axis": {
+            "dates": [
+              {
+                "text": "2020-01-02",
+                "left": 90,
+                "right": 150,
+                "y": 240
+              },
+              {
+                "text": "2023-05-31",
+                "left": 200.5,
+                "right": 260.5,
+                "y": 240
+              },
+              {
+                "text": "2026-10-30",
+                "left": 310,
+                "right": 370,
+                "y": 240
+              }
+            ],
+            "width": 378,
+            "left": 90
+          }
+        },
+        {
+          "monitor": {
+            "firstWidth": 148,
+            "gap": 0
+          }
+        },
+        {
+          "label": "Settings",
+          "viewport": 430,
+          "page": 430,
+          "client": 418,
+          "scroll": 418
+        },
+        {
+          "dragMiddle": {
+            "phone": true,
+            "expanded": true,
+            "pinned": false,
+            "canvasX": 0,
+            "railX": -80,
+            "railWidth": 280,
+            "stored": "true"
+          }
+        }
+      ]
+    },
+    {
+      "profile": "phone-430",
+      "theme": "dark",
+      "passed": true,
+      "checks": [
+        {
+          "label": "Overview",
+          "viewport": 430,
+          "page": 430,
+          "client": 418,
+          "scroll": 418
+        },
+        {
+          "metrics": {
+            "canvasWidth": 418,
+            "columns": 2,
+            "kpiHeights": [
+              67.75,
+              67.75,
+              85.75,
+              85.75
+            ],
+            "range": [
+              {
+                "x": 23,
+                "y": 571.21875,
+                "width": 58.65625,
+                "height": 44,
+                "top": 571.21875,
+                "right": 81.65625,
+                "bottom": 615.21875,
+                "left": 23
+              },
+              {
+                "x": 85.65625,
+                "y": 571.21875,
+                "width": 58.671875,
+                "height": 44,
+                "top": 571.21875,
+                "right": 144.328125,
+                "bottom": 615.21875,
+                "left": 85.65625
+              },
+              {
+                "x": 148.328125,
+                "y": 571.21875,
+                "width": 58.671875,
+                "height": 44,
+                "top": 571.21875,
+                "right": 207,
+                "bottom": 615.21875,
+                "left": 148.328125
+              },
+              {
+                "x": 211,
+                "y": 571.21875,
+                "width": 58.65625,
+                "height": 44,
+                "top": 571.21875,
+                "right": 269.65625,
+                "bottom": 615.21875,
+                "left": 211
+              },
+              {
+                "x": 273.65625,
+                "y": 571.21875,
+                "width": 58.671875,
+                "height": 44,
+                "top": 571.21875,
+                "right": 332.328125,
+                "bottom": 615.21875,
+                "left": 273.65625
+              },
+              {
+                "x": 336.328125,
+                "y": 571.21875,
+                "width": 58.671875,
+                "height": 44,
+                "top": 571.21875,
+                "right": 395,
+                "bottom": 615.21875,
+                "left": 336.328125
+              }
+            ],
+            "plotWidth": 280,
+            "chartWidth": 378
+          }
+        },
+        {
+          "range": "1m",
+          "axis": {
+            "dates": [
+              {
+                "text": "2026-10-01",
+                "left": 78,
+                "right": 138,
+                "y": 240
+              },
+              {
+                "text": "2026-10-16",
+                "left": 201.5,
+                "right": 261.5,
+                "y": 240
+              },
+              {
+                "text": "2026-10-30",
+                "left": 310,
+                "right": 370,
+                "y": 240
+              }
+            ],
+            "width": 378,
+            "left": 78
+          }
+        },
+        {
+          "range": "all",
+          "axis": {
+            "dates": [
+              {
+                "text": "2020-01-02",
+                "left": 90,
+                "right": 150,
+                "y": 240
+              },
+              {
+                "text": "2023-05-31",
+                "left": 200.5,
+                "right": 260.5,
+                "y": 240
+              },
+              {
+                "text": "2026-10-30",
+                "left": 310,
+                "right": 370,
+                "y": 240
+              }
+            ],
+            "width": 378,
+            "left": 90
+          }
+        },
+        {
+          "monitor": {
+            "firstWidth": 148,
+            "gap": 0
+          }
+        },
+        {
+          "label": "Settings",
+          "viewport": 430,
+          "page": 430,
+          "client": 418,
+          "scroll": 418
+        },
+        {
+          "dragMiddle": {
+            "phone": true,
+            "expanded": true,
+            "pinned": false,
+            "canvasX": 0,
+            "railX": -80,
+            "railWidth": 280,
+            "stored": "true"
+          }
+        }
+      ]
+    },
+    {
+      "profile": "phone-600",
+      "theme": "light",
+      "passed": true,
+      "checks": [
+        {
+          "label": "Overview",
+          "viewport": 600,
+          "page": 600,
+          "client": 588,
+          "scroll": 588
+        },
+        {
+          "metrics": {
+            "canvasWidth": 588,
+            "columns": 1,
+            "kpiHeights": [
+              96.046875,
+              96.046875,
+              96.046875,
+              117.09375
+            ],
+            "range": [
+              {
+                "x": 36,
+                "y": 936.46875,
+                "width": 61.8125,
+                "height": 44,
+                "top": 936.46875,
+                "right": 97.8125,
+                "bottom": 980.46875,
+                "left": 36
+              },
+              {
+                "x": 103.8125,
+                "y": 936.46875,
+                "width": 68.84375,
+                "height": 44,
+                "top": 936.46875,
+                "right": 172.65625,
+                "bottom": 980.46875,
+                "left": 103.8125
+              },
+              {
+                "x": 178.65625,
+                "y": 936.46875,
+                "width": 84.28125,
+                "height": 44,
+                "top": 936.46875,
+                "right": 262.9375,
+                "bottom": 980.46875,
+                "left": 178.65625
+              },
+              {
+                "x": 268.9375,
+                "y": 936.46875,
+                "width": 61.625,
+                "height": 44,
+                "top": 936.46875,
+                "right": 330.5625,
+                "bottom": 980.46875,
+                "left": 268.9375
+              },
+              {
+                "x": 336.5625,
+                "y": 936.46875,
+                "width": 56.1875,
+                "height": 44,
+                "top": 936.46875,
+                "right": 392.75,
+                "bottom": 980.46875,
+                "left": 336.5625
+              },
+              {
+                "x": 398.75,
+                "y": 936.46875,
+                "width": 47.359375,
+                "height": 44,
+                "top": 936.46875,
+                "right": 446.109375,
+                "bottom": 980.46875,
+                "left": 398.75
+              }
+            ],
+            "plotWidth": 426,
+            "chartWidth": 524
+          }
+        },
+        {
+          "range": "1m",
+          "axis": {
+            "dates": [
+              {
+                "text": "2026-10-01",
+                "left": 78,
+                "right": 138,
+                "y": 276
+              },
+              {
+                "text": "2026-10-08",
+                "left": 152.5,
+                "right": 212.5,
+                "y": 276
+              },
+              {
+                "text": "2026-10-16",
+                "left": 277.5,
+                "right": 337.5,
+                "y": 276
+              },
+              {
+                "text": "2026-10-23",
+                "left": 382.5,
+                "right": 442.5,
+                "y": 276
+              },
+              {
+                "text": "2026-10-30",
+                "left": 456,
+                "right": 516,
+                "y": 276
+              }
+            ],
+            "width": 524,
+            "left": 78
+          }
+        },
+        {
+          "range": "all",
+          "axis": {
+            "dates": [
+              {
+                "text": "2020-01-02",
+                "left": 90,
+                "right": 150,
+                "y": 276
+              },
+              {
+                "text": "2021-09-15",
+                "left": 167.5,
+                "right": 227.5,
+                "y": 276
+              },
+              {
+                "text": "2023-05-31",
+                "left": 273.5,
+                "right": 333.5,
+                "y": 276
+              },
+              {
+                "text": "2025-02-13",
+                "left": 380.5,
+                "right": 440.5,
+                "y": 276
+              },
+              {
+                "text": "2026-10-30",
+                "left": 456,
+                "right": 516,
+                "y": 276
+              }
+            ],
+            "width": 524,
+            "left": 90
+          }
+        },
+        {
+          "monitor": {
+            "firstWidth": 148,
+            "gap": 0
+          }
+        },
+        {
+          "label": "Settings",
+          "viewport": 600,
+          "page": 600,
+          "client": 588,
+          "scroll": 588
+        },
+        {
+          "dragMiddle": {
+            "phone": true,
+            "expanded": true,
+            "pinned": false,
+            "canvasX": 0,
+            "railX": -80,
+            "railWidth": 280,
+            "stored": "true"
+          }
+        }
+      ]
+    },
+    {
+      "profile": "phone-600",
+      "theme": "dark",
+      "passed": true,
+      "checks": [
+        {
+          "label": "Overview",
+          "viewport": 600,
+          "page": 600,
+          "client": 588,
+          "scroll": 588
+        },
+        {
+          "metrics": {
+            "canvasWidth": 588,
+            "columns": 1,
+            "kpiHeights": [
+              96.046875,
+              96.046875,
+              96.046875,
+              117.09375
+            ],
+            "range": [
+              {
+                "x": 36,
+                "y": 936.46875,
+                "width": 61.8125,
+                "height": 44,
+                "top": 936.46875,
+                "right": 97.8125,
+                "bottom": 980.46875,
+                "left": 36
+              },
+              {
+                "x": 103.8125,
+                "y": 936.46875,
+                "width": 68.84375,
+                "height": 44,
+                "top": 936.46875,
+                "right": 172.65625,
+                "bottom": 980.46875,
+                "left": 103.8125
+              },
+              {
+                "x": 178.65625,
+                "y": 936.46875,
+                "width": 84.28125,
+                "height": 44,
+                "top": 936.46875,
+                "right": 262.9375,
+                "bottom": 980.46875,
+                "left": 178.65625
+              },
+              {
+                "x": 268.9375,
+                "y": 936.46875,
+                "width": 61.625,
+                "height": 44,
+                "top": 936.46875,
+                "right": 330.5625,
+                "bottom": 980.46875,
+                "left": 268.9375
+              },
+              {
+                "x": 336.5625,
+                "y": 936.46875,
+                "width": 56.1875,
+                "height": 44,
+                "top": 936.46875,
+                "right": 392.75,
+                "bottom": 980.46875,
+                "left": 336.5625
+              },
+              {
+                "x": 398.75,
+                "y": 936.46875,
+                "width": 47.359375,
+                "height": 44,
+                "top": 936.46875,
+                "right": 446.109375,
+                "bottom": 980.46875,
+                "left": 398.75
+              }
+            ],
+            "plotWidth": 432,
+            "chartWidth": 524
+          }
+        },
+        {
+          "range": "1m",
+          "axis": {
+            "dates": [
+              {
+                "text": "2026-10-01",
+                "left": 78,
+                "right": 138,
+                "y": 276
+              },
+              {
+                "text": "2026-10-08",
+                "left": 152.5,
+                "right": 212.5,
+                "y": 276
+              },
+              {
+                "text": "2026-10-16",
+                "left": 277.5,
+                "right": 337.5,
+                "y": 276
+              },
+              {
+                "text": "2026-10-23",
+                "left": 382.5,
+                "right": 442.5,
+                "y": 276
+              },
+              {
+                "text": "2026-10-30",
+                "left": 456,
+                "right": 516,
+                "y": 276
+              }
+            ],
+            "width": 524,
+            "left": 78
+          }
+        },
+        {
+          "range": "all",
+          "axis": {
+            "dates": [
+              {
+                "text": "2020-01-02",
+                "left": 90,
+                "right": 150,
+                "y": 276
+              },
+              {
+                "text": "2021-09-15",
+                "left": 167.5,
+                "right": 227.5,
+                "y": 276
+              },
+              {
+                "text": "2023-05-31",
+                "left": 273.5,
+                "right": 333.5,
+                "y": 276
+              },
+              {
+                "text": "2025-02-13",
+                "left": 380.5,
+                "right": 440.5,
+                "y": 276
+              },
+              {
+                "text": "2026-10-30",
+                "left": 456,
+                "right": 516,
+                "y": 276
+              }
+            ],
+            "width": 524,
+            "left": 90
+          }
+        },
+        {
+          "monitor": {
+            "firstWidth": 148,
+            "gap": 0
+          }
+        },
+        {
+          "label": "Settings",
+          "viewport": 600,
+          "page": 600,
+          "client": 588,
+          "scroll": 588
+        },
+        {
+          "dragMiddle": {
+            "phone": true,
+            "expanded": true,
+            "pinned": false,
+            "canvasX": 0,
+            "railX": -80,
+            "railWidth": 280,
+            "stored": "true"
+          }
+        }
+      ]
+    },
+    {
+      "profile": "phone-landscape",
+      "theme": "light",
+      "passed": true,
+      "checks": [
+        {
+          "label": "Overview",
+          "viewport": 850,
+          "page": 850,
+          "client": 838,
+          "scroll": 838
+        },
+        {
+          "metrics": {
+            "canvasWidth": 838,
+            "columns": 2,
+            "kpiHeights": [
+              96.046875,
+              96.046875,
+              117.09375,
+              117.09375
+            ],
+            "range": [
+              {
+                "x": 36,
+                "y": 712.375,
+                "width": 61.8125,
+                "height": 44,
+                "top": 712.375,
+                "right": 97.8125,
+                "bottom": 756.375,
+                "left": 36
+              },
+              {
+                "x": 103.8125,
+                "y": 712.375,
+                "width": 68.84375,
+                "height": 44,
+                "top": 712.375,
+                "right": 172.65625,
+                "bottom": 756.375,
+                "left": 103.8125
+              },
+              {
+                "x": 178.65625,
+                "y": 712.375,
+                "width": 84.28125,
+                "height": 44,
+                "top": 712.375,
+                "right": 262.9375,
+                "bottom": 756.375,
+                "left": 178.65625
+              },
+              {
+                "x": 268.9375,
+                "y": 712.375,
+                "width": 61.625,
+                "height": 44,
+                "top": 712.375,
+                "right": 330.5625,
+                "bottom": 756.375,
+                "left": 268.9375
+              },
+              {
+                "x": 336.5625,
+                "y": 712.375,
+                "width": 56.1875,
+                "height": 44,
+                "top": 712.375,
+                "right": 392.75,
+                "bottom": 756.375,
+                "left": 336.5625
+              },
+              {
+                "x": 398.75,
+                "y": 712.375,
+                "width": 47.359375,
+                "height": 44,
+                "top": 712.375,
+                "right": 446.109375,
+                "bottom": 756.375,
+                "left": 398.75
+              }
+            ],
+            "plotWidth": 654,
+            "chartWidth": 774
+          }
+        },
+        {
+          "range": "1m",
+          "axis": {
+            "dates": [
+              {
+                "text": "2026-10-01",
+                "left": 96,
+                "right": 156,
+                "y": 266
+              },
+              {
+                "text": "2026-10-07",
+                "left": 191.5,
+                "right": 251.5,
+                "y": 266
+              },
+              {
+                "text": "2026-10-13",
+                "left": 315.5,
+                "right": 375.5,
+                "y": 266
+              },
+              {
+                "text": "2026-10-20",
+                "left": 471.5,
+                "right": 531.5,
+                "y": 266
+              },
+              {
+                "text": "2026-10-26",
+                "left": 595.5,
+                "right": 655.5,
+                "y": 266
+              },
+              {
+                "text": "2026-10-30",
+                "left": 690,
+                "right": 750,
+                "y": 266
+              }
+            ],
+            "width": 774,
+            "left": 96
+          }
+        },
+        {
+          "range": "all",
+          "axis": {
+            "dates": [
+              {
+                "text": "2020-01-02",
+                "left": 96,
+                "right": 156,
+                "y": 266
+              },
+              {
+                "text": "2021-02-17",
+                "left": 175.5,
+                "right": 235.5,
+                "y": 266
+              },
+              {
+                "text": "2022-04-11",
+                "left": 284.5,
+                "right": 344.5,
+                "y": 266
+              },
+              {
+                "text": "2023-05-31",
+                "left": 393.5,
+                "right": 453.5,
+                "y": 266
+              },
+              {
+                "text": "2024-07-19",
+                "left": 502.5,
+                "right": 562.5,
+                "y": 266
+              },
+              {
+                "text": "2025-09-10",
+                "left": 611.5,
+                "right": 671.5,
+                "y": 266
+              },
+              {
+                "text": "2026-10-30",
+                "left": 690,
+                "right": 750,
+                "y": 266
+              }
+            ],
+            "width": 774,
+            "left": 96
+          }
+        },
+        {
+          "monitor": {
+            "firstWidth": 257.59375,
+            "gap": 0
+          }
+        },
+        {
+          "label": "Settings",
+          "viewport": 850,
+          "page": 850,
+          "client": 838,
+          "scroll": 838
+        },
+        {
+          "dragMiddle": {
+            "phone": true,
+            "expanded": true,
+            "pinned": false,
+            "canvasX": 0,
+            "railX": -80,
+            "railWidth": 280,
+            "stored": "true"
+          }
+        }
+      ]
+    },
+    {
+      "profile": "phone-landscape",
+      "theme": "dark",
+      "passed": true,
+      "checks": [
+        {
+          "label": "Overview",
+          "viewport": 850,
+          "page": 850,
+          "client": 838,
+          "scroll": 838
+        },
+        {
+          "metrics": {
+            "canvasWidth": 838,
+            "columns": 2,
+            "kpiHeights": [
+              96.046875,
+              96.046875,
+              117.09375,
+              117.09375
+            ],
+            "range": [
+              {
+                "x": 36,
+                "y": 712.375,
+                "width": 61.8125,
+                "height": 44,
+                "top": 712.375,
+                "right": 97.8125,
+                "bottom": 756.375,
+                "left": 36
+              },
+              {
+                "x": 103.8125,
+                "y": 712.375,
+                "width": 68.84375,
+                "height": 44,
+                "top": 712.375,
+                "right": 172.65625,
+                "bottom": 756.375,
+                "left": 103.8125
+              },
+              {
+                "x": 178.65625,
+                "y": 712.375,
+                "width": 84.28125,
+                "height": 44,
+                "top": 712.375,
+                "right": 262.9375,
+                "bottom": 756.375,
+                "left": 178.65625
+              },
+              {
+                "x": 268.9375,
+                "y": 712.375,
+                "width": 61.625,
+                "height": 44,
+                "top": 712.375,
+                "right": 330.5625,
+                "bottom": 756.375,
+                "left": 268.9375
+              },
+              {
+                "x": 336.5625,
+                "y": 712.375,
+                "width": 56.1875,
+                "height": 44,
+                "top": 712.375,
+                "right": 392.75,
+                "bottom": 756.375,
+                "left": 336.5625
+              },
+              {
+                "x": 398.75,
+                "y": 712.375,
+                "width": 47.359375,
+                "height": 44,
+                "top": 712.375,
+                "right": 446.109375,
+                "bottom": 756.375,
+                "left": 398.75
+              }
+            ],
+            "plotWidth": 654,
+            "chartWidth": 774
+          }
+        },
+        {
+          "range": "1m",
+          "axis": {
+            "dates": [
+              {
+                "text": "2026-10-01",
+                "left": 96,
+                "right": 156,
+                "y": 266
+              },
+              {
+                "text": "2026-10-07",
+                "left": 191.5,
+                "right": 251.5,
+                "y": 266
+              },
+              {
+                "text": "2026-10-13",
+                "left": 315.5,
+                "right": 375.5,
+                "y": 266
+              },
+              {
+                "text": "2026-10-20",
+                "left": 471.5,
+                "right": 531.5,
+                "y": 266
+              },
+              {
+                "text": "2026-10-26",
+                "left": 595.5,
+                "right": 655.5,
+                "y": 266
+              },
+              {
+                "text": "2026-10-30",
+                "left": 690,
+                "right": 750,
+                "y": 266
+              }
+            ],
+            "width": 774,
+            "left": 96
+          }
+        },
+        {
+          "range": "all",
+          "axis": {
+            "dates": [
+              {
+                "text": "2020-01-02",
+                "left": 96,
+                "right": 156,
+                "y": 266
+              },
+              {
+                "text": "2021-02-17",
+                "left": 175.5,
+                "right": 235.5,
+                "y": 266
+              },
+              {
+                "text": "2022-04-11",
+                "left": 284.5,
+                "right": 344.5,
+                "y": 266
+              },
+              {
+                "text": "2023-05-31",
+                "left": 393.5,
+                "right": 453.5,
+                "y": 266
+              },
+              {
+                "text": "2024-07-19",
+                "left": 502.5,
+                "right": 562.5,
+                "y": 266
+              },
+              {
+                "text": "2025-09-10",
+                "left": 611.5,
+                "right": 671.5,
+                "y": 266
+              },
+              {
+                "text": "2026-10-30",
+                "left": 690,
+                "right": 750,
+                "y": 266
+              }
+            ],
+            "width": 774,
+            "left": 96
+          }
+        },
+        {
+          "monitor": {
+            "firstWidth": 257.59375,
+            "gap": 0
+          }
+        },
+        {
+          "label": "Settings",
+          "viewport": 850,
+          "page": 850,
+          "client": 838,
+          "scroll": 838
+        },
+        {
+          "dragMiddle": {
+            "phone": true,
+            "expanded": true,
+            "pinned": false,
+            "canvasX": 0,
+            "railX": -80,
+            "railWidth": 280,
+            "stored": "true"
+          }
+        }
+      ]
+    },
+    {
+      "profile": "tablet-portrait",
+      "theme": "light",
+      "passed": true,
+      "checks": [
+        {
+          "label": "Overview",
+          "viewport": 768,
+          "page": 768,
+          "client": 701,
+          "scroll": 701
+        },
+        {
+          "metrics": {
+            "canvasWidth": 701,
+            "columns": 1,
+            "kpiHeights": [
+              96.046875,
+              96.046875,
+              96.046875,
+              117.09375
+            ],
+            "range": [
+              {
+                "x": 91,
+                "y": 936.46875,
+                "width": 61.8125,
+                "height": 44,
+                "top": 936.46875,
+                "right": 152.8125,
+                "bottom": 980.46875,
+                "left": 91
+              },
+              {
+                "x": 158.8125,
+                "y": 936.46875,
+                "width": 68.84375,
+                "height": 44,
+                "top": 936.46875,
+                "right": 227.65625,
+                "bottom": 980.46875,
+                "left": 158.8125
+              },
+              {
+                "x": 233.65625,
+                "y": 936.46875,
+                "width": 84.28125,
+                "height": 44,
+                "top": 936.46875,
+                "right": 317.9375,
+                "bottom": 980.46875,
+                "left": 233.65625
+              },
+              {
+                "x": 323.9375,
+                "y": 936.46875,
+                "width": 61.625,
+                "height": 44,
+                "top": 936.46875,
+                "right": 385.5625,
+                "bottom": 980.46875,
+                "left": 323.9375
+              },
+              {
+                "x": 391.5625,
+                "y": 936.46875,
+                "width": 56.1875,
+                "height": 44,
+                "top": 936.46875,
+                "right": 447.75,
+                "bottom": 980.46875,
+                "left": 391.5625
+              },
+              {
+                "x": 453.75,
+                "y": 936.46875,
+                "width": 47.359375,
+                "height": 44,
+                "top": 936.46875,
+                "right": 501.109375,
+                "bottom": 980.46875,
+                "left": 453.75
+              }
+            ],
+            "plotWidth": 517,
+            "chartWidth": 637
+          }
+        },
+        {
+          "range": "1m",
+          "axis": {
+            "dates": [
+              {
+                "text": "2026-10-01",
+                "left": 96,
+                "right": 156,
+                "y": 266
+              },
+              {
+                "text": "2026-10-08",
+                "left": 189.5,
+                "right": 249.5,
+                "y": 266
+              },
+              {
+                "text": "2026-10-16",
+                "left": 337.5,
+                "right": 397.5,
+                "y": 266
+              },
+              {
+                "text": "2026-10-23",
+                "left": 460.5,
+                "right": 520.5,
+                "y": 266
+              },
+              {
+                "text": "2026-10-30",
+                "left": 553,
+                "right": 613,
+                "y": 266
+              }
+            ],
+            "width": 637,
+            "left": 96
+          }
+        },
+        {
+          "range": "all",
+          "axis": {
+            "dates": [
+              {
+                "text": "2020-01-02",
+                "left": 96,
+                "right": 156,
+                "y": 266
+              },
+              {
+                "text": "2021-05-12",
+                "left": 169.5,
+                "right": 229.5,
+                "y": 266
+              },
+              {
+                "text": "2022-09-23",
+                "left": 273.5,
+                "right": 333.5,
+                "y": 266
+              },
+              {
+                "text": "2024-02-05",
+                "left": 376.5,
+                "right": 436.5,
+                "y": 266
+              },
+              {
+                "text": "2025-06-18",
+                "left": 480.5,
+                "right": 540.5,
+                "y": 266
+              },
+              {
+                "text": "2026-10-30",
+                "left": 553,
+                "right": 613,
+                "y": 266
+              }
+            ],
+            "width": 637,
+            "left": 96
+          }
+        },
+        {
+          "monitor": {
+            "firstWidth": 148,
+            "gap": 0
+          }
+        },
+        {
+          "label": "Expanded layout",
+          "viewport": 768,
+          "page": 768,
+          "client": 548,
+          "scroll": 548
+        }
+      ]
+    },
+    {
+      "profile": "tablet-portrait",
+      "theme": "dark",
+      "passed": true,
+      "checks": [
+        {
+          "label": "Overview",
+          "viewport": 768,
+          "page": 768,
+          "client": 701,
+          "scroll": 701
+        },
+        {
+          "metrics": {
+            "canvasWidth": 701,
+            "columns": 1,
+            "kpiHeights": [
+              96.046875,
+              96.046875,
+              96.046875,
+              117.09375
+            ],
+            "range": [
+              {
+                "x": 91,
+                "y": 936.46875,
+                "width": 61.8125,
+                "height": 44,
+                "top": 936.46875,
+                "right": 152.8125,
+                "bottom": 980.46875,
+                "left": 91
+              },
+              {
+                "x": 158.8125,
+                "y": 936.46875,
+                "width": 68.84375,
+                "height": 44,
+                "top": 936.46875,
+                "right": 227.65625,
+                "bottom": 980.46875,
+                "left": 158.8125
+              },
+              {
+                "x": 233.65625,
+                "y": 936.46875,
+                "width": 84.28125,
+                "height": 44,
+                "top": 936.46875,
+                "right": 317.9375,
+                "bottom": 980.46875,
+                "left": 233.65625
+              },
+              {
+                "x": 323.9375,
+                "y": 936.46875,
+                "width": 61.625,
+                "height": 44,
+                "top": 936.46875,
+                "right": 385.5625,
+                "bottom": 980.46875,
+                "left": 323.9375
+              },
+              {
+                "x": 391.5625,
+                "y": 936.46875,
+                "width": 56.1875,
+                "height": 44,
+                "top": 936.46875,
+                "right": 447.75,
+                "bottom": 980.46875,
+                "left": 391.5625
+              },
+              {
+                "x": 453.75,
+                "y": 936.46875,
+                "width": 47.359375,
+                "height": 44,
+                "top": 936.46875,
+                "right": 501.109375,
+                "bottom": 980.46875,
+                "left": 453.75
+              }
+            ],
+            "plotWidth": 517,
+            "chartWidth": 637
+          }
+        },
+        {
+          "range": "1m",
+          "axis": {
+            "dates": [
+              {
+                "text": "2026-10-01",
+                "left": 96,
+                "right": 156,
+                "y": 266
+              },
+              {
+                "text": "2026-10-08",
+                "left": 189.5,
+                "right": 249.5,
+                "y": 266
+              },
+              {
+                "text": "2026-10-16",
+                "left": 337.5,
+                "right": 397.5,
+                "y": 266
+              },
+              {
+                "text": "2026-10-23",
+                "left": 460.5,
+                "right": 520.5,
+                "y": 266
+              },
+              {
+                "text": "2026-10-30",
+                "left": 553,
+                "right": 613,
+                "y": 266
+              }
+            ],
+            "width": 637,
+            "left": 96
+          }
+        },
+        {
+          "range": "all",
+          "axis": {
+            "dates": [
+              {
+                "text": "2020-01-02",
+                "left": 96,
+                "right": 156,
+                "y": 266
+              },
+              {
+                "text": "2021-05-12",
+                "left": 169.5,
+                "right": 229.5,
+                "y": 266
+              },
+              {
+                "text": "2022-09-23",
+                "left": 273.5,
+                "right": 333.5,
+                "y": 266
+              },
+              {
+                "text": "2024-02-05",
+                "left": 376.5,
+                "right": 436.5,
+                "y": 266
+              },
+              {
+                "text": "2025-06-18",
+                "left": 480.5,
+                "right": 540.5,
+                "y": 266
+              },
+              {
+                "text": "2026-10-30",
+                "left": 553,
+                "right": 613,
+                "y": 266
+              }
+            ],
+            "width": 637,
+            "left": 96
+          }
+        },
+        {
+          "monitor": {
+            "firstWidth": 148,
+            "gap": 0
+          }
+        },
+        {
+          "label": "Expanded layout",
+          "viewport": 768,
+          "page": 768,
+          "client": 548,
+          "scroll": 548
+        }
+      ]
+    },
+    {
+      "profile": "tablet-landscape",
+      "theme": "light",
+      "passed": true,
+      "checks": [
+        {
+          "label": "Overview",
+          "viewport": 1024,
+          "page": 1024,
+          "client": 957,
+          "scroll": 957
+        },
+        {
+          "metrics": {
+            "canvasWidth": 957,
+            "columns": 2,
+            "kpiHeights": [
+              96.046875,
+              96.046875,
+              117.09375,
+              117.09375
+            ],
+            "range": [
+              {
+                "x": 91,
+                "y": 712.375,
+                "width": 61.8125,
+                "height": 44,
+                "top": 712.375,
+                "right": 152.8125,
+                "bottom": 756.375,
+                "left": 91
+              },
+              {
+                "x": 158.8125,
+                "y": 712.375,
+                "width": 68.84375,
+                "height": 44,
+                "top": 712.375,
+                "right": 227.65625,
+                "bottom": 756.375,
+                "left": 158.8125
+              },
+              {
+                "x": 233.65625,
+                "y": 712.375,
+                "width": 84.28125,
+                "height": 44,
+                "top": 712.375,
+                "right": 317.9375,
+                "bottom": 756.375,
+                "left": 233.65625
+              },
+              {
+                "x": 323.9375,
+                "y": 712.375,
+                "width": 61.625,
+                "height": 44,
+                "top": 712.375,
+                "right": 385.5625,
+                "bottom": 756.375,
+                "left": 323.9375
+              },
+              {
+                "x": 391.5625,
+                "y": 712.375,
+                "width": 56.1875,
+                "height": 44,
+                "top": 712.375,
+                "right": 447.75,
+                "bottom": 756.375,
+                "left": 391.5625
+              },
+              {
+                "x": 453.75,
+                "y": 712.375,
+                "width": 47.359375,
+                "height": 44,
+                "top": 712.375,
+                "right": 501.109375,
+                "bottom": 756.375,
+                "left": 453.75
+              }
+            ],
+            "plotWidth": 773,
+            "chartWidth": 893
+          }
+        },
+        {
+          "range": "1m",
+          "axis": {
+            "dates": [
+              {
+                "text": "2026-10-01",
+                "left": 96,
+                "right": 156,
+                "y": 266
+              },
+              {
+                "text": "2026-10-06",
+                "left": 176.5,
+                "right": 236.5,
+                "y": 266
+              },
+              {
+                "text": "2026-10-09",
+                "left": 287.5,
+                "right": 347.5,
+                "y": 266
+              },
+              {
+                "text": "2026-10-14",
+                "left": 397.5,
+                "right": 457.5,
+                "y": 266
+              },
+              {
+                "text": "2026-10-19",
+                "left": 508.5,
+                "right": 568.5,
+                "y": 266
+              },
+              {
+                "text": "2026-10-22",
+                "left": 618.5,
+                "right": 678.5,
+                "y": 266
+              },
+              {
+                "text": "2026-10-27",
+                "left": 729.5,
+                "right": 789.5,
+                "y": 266
+              },
+              {
+                "text": "2026-10-30",
+                "left": 809,
+                "right": 869,
+                "y": 266
+              }
+            ],
+            "width": 893,
+            "left": 96
+          }
+        },
+        {
+          "range": "all",
+          "axis": {
+            "dates": [
+              {
+                "text": "2020-01-02",
+                "left": 96,
+                "right": 156,
+                "y": 266
+              },
+              {
+                "text": "2020-12-22",
+                "left": 177.5,
+                "right": 237.5,
+                "y": 266
+              },
+              {
+                "text": "2021-12-10",
+                "left": 287.5,
+                "right": 347.5,
+                "y": 266
+              },
+              {
+                "text": "2022-12-02",
+                "left": 397.5,
+                "right": 457.5,
+                "y": 266
+              },
+              {
+                "text": "2023-11-26",
+                "left": 508.5,
+                "right": 568.5,
+                "y": 266
+              },
+              {
+                "text": "2024-11-18",
+                "left": 618.5,
+                "right": 678.5,
+                "y": 266
+              },
+              {
+                "text": "2025-11-07",
+                "left": 728.5,
+                "right": 788.5,
+                "y": 266
+              },
+              {
+                "text": "2026-10-30",
+                "left": 809,
+                "right": 869,
+                "y": 266
+              }
+            ],
+            "width": 893,
+            "left": 96
+          }
+        },
+        {
+          "monitor": {
+            "firstWidth": 297.203125,
+            "gap": 0
+          }
+        },
+        {
+          "label": "Expanded layout",
+          "viewport": 1024,
+          "page": 1024,
+          "client": 792,
+          "scroll": 792
+        }
+      ]
+    },
+    {
+      "profile": "tablet-landscape",
+      "theme": "dark",
+      "passed": true,
+      "checks": [
+        {
+          "label": "Overview",
+          "viewport": 1024,
+          "page": 1024,
+          "client": 957,
+          "scroll": 957
+        },
+        {
+          "metrics": {
+            "canvasWidth": 957,
+            "columns": 2,
+            "kpiHeights": [
+              96.046875,
+              96.046875,
+              117.09375,
+              117.09375
+            ],
+            "range": [
+              {
+                "x": 91,
+                "y": 712.375,
+                "width": 61.8125,
+                "height": 44,
+                "top": 712.375,
+                "right": 152.8125,
+                "bottom": 756.375,
+                "left": 91
+              },
+              {
+                "x": 158.8125,
+                "y": 712.375,
+                "width": 68.84375,
+                "height": 44,
+                "top": 712.375,
+                "right": 227.65625,
+                "bottom": 756.375,
+                "left": 158.8125
+              },
+              {
+                "x": 233.65625,
+                "y": 712.375,
+                "width": 84.28125,
+                "height": 44,
+                "top": 712.375,
+                "right": 317.9375,
+                "bottom": 756.375,
+                "left": 233.65625
+              },
+              {
+                "x": 323.9375,
+                "y": 712.375,
+                "width": 61.625,
+                "height": 44,
+                "top": 712.375,
+                "right": 385.5625,
+                "bottom": 756.375,
+                "left": 323.9375
+              },
+              {
+                "x": 391.5625,
+                "y": 712.375,
+                "width": 56.1875,
+                "height": 44,
+                "top": 712.375,
+                "right": 447.75,
+                "bottom": 756.375,
+                "left": 391.5625
+              },
+              {
+                "x": 453.75,
+                "y": 712.375,
+                "width": 47.359375,
+                "height": 44,
+                "top": 712.375,
+                "right": 501.109375,
+                "bottom": 756.375,
+                "left": 453.75
+              }
+            ],
+            "plotWidth": 773,
+            "chartWidth": 893
+          }
+        },
+        {
+          "range": "1m",
+          "axis": {
+            "dates": [
+              {
+                "text": "2026-10-01",
+                "left": 96,
+                "right": 156,
+                "y": 266
+              },
+              {
+                "text": "2026-10-06",
+                "left": 176.5,
+                "right": 236.5,
+                "y": 266
+              },
+              {
+                "text": "2026-10-09",
+                "left": 287.5,
+                "right": 347.5,
+                "y": 266
+              },
+              {
+                "text": "2026-10-14",
+                "left": 397.5,
+                "right": 457.5,
+                "y": 266
+              },
+              {
+                "text": "2026-10-19",
+                "left": 508.5,
+                "right": 568.5,
+                "y": 266
+              },
+              {
+                "text": "2026-10-22",
+                "left": 618.5,
+                "right": 678.5,
+                "y": 266
+              },
+              {
+                "text": "2026-10-27",
+                "left": 729.5,
+                "right": 789.5,
+                "y": 266
+              },
+              {
+                "text": "2026-10-30",
+                "left": 809,
+                "right": 869,
+                "y": 266
+              }
+            ],
+            "width": 893,
+            "left": 96
+          }
+        },
+        {
+          "range": "all",
+          "axis": {
+            "dates": [
+              {
+                "text": "2020-01-02",
+                "left": 96,
+                "right": 156,
+                "y": 266
+              },
+              {
+                "text": "2020-12-22",
+                "left": 177.5,
+                "right": 237.5,
+                "y": 266
+              },
+              {
+                "text": "2021-12-10",
+                "left": 287.5,
+                "right": 347.5,
+                "y": 266
+              },
+              {
+                "text": "2022-12-02",
+                "left": 397.5,
+                "right": 457.5,
+                "y": 266
+              },
+              {
+                "text": "2023-11-26",
+                "left": 508.5,
+                "right": 568.5,
+                "y": 266
+              },
+              {
+                "text": "2024-11-18",
+                "left": 618.5,
+                "right": 678.5,
+                "y": 266
+              },
+              {
+                "text": "2025-11-07",
+                "left": 728.5,
+                "right": 788.5,
+                "y": 266
+              },
+              {
+                "text": "2026-10-30",
+                "left": 809,
+                "right": 869,
+                "y": 266
+              }
+            ],
+            "width": 893,
+            "left": 96
+          }
+        },
+        {
+          "monitor": {
+            "firstWidth": 297.203125,
+            "gap": 0
+          }
+        },
+        {
+          "label": "Expanded layout",
+          "viewport": 1024,
+          "page": 1024,
+          "client": 792,
+          "scroll": 792
+        }
+      ]
+    },
+    {
+      "profile": "narrow-desktop",
+      "theme": "light",
+      "passed": true,
+      "checks": [
+        {
+          "label": "Overview",
+          "viewport": 390,
+          "page": 390,
+          "client": 323,
+          "scroll": 323
+        },
+        {
+          "metrics": {
+            "canvasWidth": 323,
+            "columns": 2,
+            "kpiHeights": [
+              61.859375,
+              61.859375,
+              93.859375,
+              93.859375
+            ],
+            "range": [
+              {
+                "x": 78,
+                "y": 519.546875,
+                "width": 42.828125,
+                "height": 27.046875,
+                "top": 519.546875,
+                "right": 120.828125,
+                "bottom": 546.59375,
+                "left": 78
+              },
+              {
+                "x": 124.828125,
+                "y": 519.546875,
+                "width": 42.828125,
+                "height": 27.046875,
+                "top": 519.546875,
+                "right": 167.65625,
+                "bottom": 546.59375,
+                "left": 124.828125
+              },
+              {
+                "x": 171.65625,
+                "y": 519.546875,
+                "width": 42.828125,
+                "height": 27.046875,
+                "top": 519.546875,
+                "right": 214.484375,
+                "bottom": 546.59375,
+                "left": 171.65625
+              },
+              {
+                "x": 218.484375,
+                "y": 519.546875,
+                "width": 42.84375,
+                "height": 27.046875,
+                "top": 519.546875,
+                "right": 261.328125,
+                "bottom": 546.59375,
+                "left": 218.484375
+              },
+              {
+                "x": 265.328125,
+                "y": 519.546875,
+                "width": 42.828125,
+                "height": 27.046875,
+                "top": 519.546875,
+                "right": 308.15625,
+                "bottom": 546.59375,
+                "left": 265.328125
+              },
+              {
+                "x": 312.15625,
+                "y": 519.546875,
+                "width": 42.828125,
+                "height": 27.046875,
+                "top": 519.546875,
+                "right": 354.984375,
+                "bottom": 546.59375,
+                "left": 312.15625
+              }
+            ],
+            "plotWidth": 191,
+            "chartWidth": 283
+          }
+        },
+        {
+          "range": "1m",
+          "axis": {
+            "dates": [
+              {
+                "text": "2026-10-01",
+                "left": 78,
+                "right": 138,
+                "y": 186
+              },
+              {
+                "text": "2026-10-30",
+                "left": 215,
+                "right": 275,
+                "y": 186
+              }
+            ],
+            "width": 283,
+            "left": 78
+          }
+        },
+        {
+          "range": "all",
+          "axis": {
+            "dates": [
+              {
+                "text": "2020-01-02",
+                "left": 90,
+                "right": 150,
+                "y": 186
+              },
+              {
+                "text": "2026-10-30",
+                "left": 215,
+                "right": 275,
+                "y": 186
+              }
+            ],
+            "width": 283,
+            "left": 90
+          }
+        },
+        {
+          "monitor": {
+            "firstWidth": 148,
+            "gap": 0
+          }
+        },
+        {
+          "label": "Expanded layout",
+          "viewport": 390,
+          "page": 390,
+          "client": 158,
+          "scroll": 158
+        }
+      ]
+    },
+    {
+      "profile": "narrow-desktop",
+      "theme": "dark",
+      "passed": true,
+      "checks": [
+        {
+          "label": "Overview",
+          "viewport": 390,
+          "page": 390,
+          "client": 323,
+          "scroll": 323
+        },
+        {
+          "metrics": {
+            "canvasWidth": 323,
+            "columns": 2,
+            "kpiHeights": [
+              61.859375,
+              61.859375,
+              93.859375,
+              93.859375
+            ],
+            "range": [
+              {
+                "x": 78,
+                "y": 519.546875,
+                "width": 42.828125,
+                "height": 27.046875,
+                "top": 519.546875,
+                "right": 120.828125,
+                "bottom": 546.59375,
+                "left": 78
+              },
+              {
+                "x": 124.828125,
+                "y": 519.546875,
+                "width": 42.828125,
+                "height": 27.046875,
+                "top": 519.546875,
+                "right": 167.65625,
+                "bottom": 546.59375,
+                "left": 124.828125
+              },
+              {
+                "x": 171.65625,
+                "y": 519.546875,
+                "width": 42.828125,
+                "height": 27.046875,
+                "top": 519.546875,
+                "right": 214.484375,
+                "bottom": 546.59375,
+                "left": 171.65625
+              },
+              {
+                "x": 218.484375,
+                "y": 519.546875,
+                "width": 42.84375,
+                "height": 27.046875,
+                "top": 519.546875,
+                "right": 261.328125,
+                "bottom": 546.59375,
+                "left": 218.484375
+              },
+              {
+                "x": 265.328125,
+                "y": 519.546875,
+                "width": 42.828125,
+                "height": 27.046875,
+                "top": 519.546875,
+                "right": 308.15625,
+                "bottom": 546.59375,
+                "left": 265.328125
+              },
+              {
+                "x": 312.15625,
+                "y": 519.546875,
+                "width": 42.828125,
+                "height": 27.046875,
+                "top": 519.546875,
+                "right": 354.984375,
+                "bottom": 546.59375,
+                "left": 312.15625
+              }
+            ],
+            "plotWidth": 191,
+            "chartWidth": 283
+          }
+        },
+        {
+          "range": "1m",
+          "axis": {
+            "dates": [
+              {
+                "text": "2026-10-01",
+                "left": 78,
+                "right": 138,
+                "y": 186
+              },
+              {
+                "text": "2026-10-30",
+                "left": 215,
+                "right": 275,
+                "y": 186
+              }
+            ],
+            "width": 283,
+            "left": 78
+          }
+        },
+        {
+          "range": "all",
+          "axis": {
+            "dates": [
+              {
+                "text": "2020-01-02",
+                "left": 90,
+                "right": 150,
+                "y": 186
+              },
+              {
+                "text": "2026-10-30",
+                "left": 215,
+                "right": 275,
+                "y": 186
+              }
+            ],
+            "width": 283,
+            "left": 90
+          }
+        },
+        {
+          "monitor": {
+            "firstWidth": 148,
+            "gap": 0
+          }
+        },
+        {
+          "label": "Expanded layout",
+          "viewport": 390,
+          "page": 390,
+          "client": 158,
+          "scroll": 158
+        }
+      ]
+    },
+    {
+      "profile": "pinned-600",
+      "theme": "light",
+      "passed": true,
+      "checks": [
+        {
+          "label": "Overview",
+          "viewport": 600,
+          "page": 600,
+          "client": 368,
+          "scroll": 368
+        },
+        {
+          "metrics": {
+            "canvasWidth": 368,
+            "columns": 2,
+            "kpiHeights": [
+              64.65625,
+              64.65625,
+              82.65625,
+              82.65625
+            ],
+            "range": [
+              {
+                "x": 243,
+                "y": 532.53125,
+                "width": 50.328125,
+                "height": 27.046875,
+                "top": 532.53125,
+                "right": 293.328125,
+                "bottom": 559.578125,
+                "left": 243
+              },
+              {
+                "x": 297.328125,
+                "y": 532.53125,
+                "width": 50.328125,
+                "height": 27.046875,
+                "top": 532.53125,
+                "right": 347.65625,
+                "bottom": 559.578125,
+                "left": 297.328125
+              },
+              {
+                "x": 351.65625,
+                "y": 532.53125,
+                "width": 50.328125,
+                "height": 27.046875,
+                "top": 532.53125,
+                "right": 401.984375,
+                "bottom": 559.578125,
+                "left": 351.65625
+              },
+              {
+                "x": 405.984375,
+                "y": 532.53125,
+                "width": 50.34375,
+                "height": 27.046875,
+                "top": 532.53125,
+                "right": 456.328125,
+                "bottom": 559.578125,
+                "left": 405.984375
+              },
+              {
+                "x": 460.328125,
+                "y": 532.53125,
+                "width": 50.328125,
+                "height": 27.046875,
+                "top": 532.53125,
+                "right": 510.65625,
+                "bottom": 559.578125,
+                "left": 460.328125
+              },
+              {
+                "x": 514.65625,
+                "y": 532.53125,
+                "width": 50.328125,
+                "height": 27.046875,
+                "top": 532.53125,
+                "right": 564.984375,
+                "bottom": 559.578125,
+                "left": 514.65625
+              }
+            ],
+            "plotWidth": 230,
+            "chartWidth": 328
+          }
+        },
+        {
+          "range": "1m",
+          "axis": {
+            "dates": [
+              {
+                "text": "2026-10-01",
+                "left": 78,
+                "right": 138,
+                "y": 207
+              },
+              {
+                "text": "2026-10-16",
+                "left": 175.5,
+                "right": 235.5,
+                "y": 207
+              },
+              {
+                "text": "2026-10-30",
+                "left": 260,
+                "right": 320,
+                "y": 207
+              }
+            ],
+            "width": 328,
+            "left": 78
+          }
+        },
+        {
+          "range": "all",
+          "axis": {
+            "dates": [
+              {
+                "text": "2020-01-02",
+                "left": 90,
+                "right": 150,
+                "y": 207
+              },
+              {
+                "text": "2023-05-31",
+                "left": 175.5,
+                "right": 235.5,
+                "y": 207
+              },
+              {
+                "text": "2026-10-30",
+                "left": 260,
+                "right": 320,
+                "y": 207
+              }
+            ],
+            "width": 328,
+            "left": 90
+          }
+        },
+        {
+          "monitor": {
+            "firstWidth": 148,
+            "gap": 0
+          }
+        },
+        {
+          "label": "Expanded layout",
+          "viewport": 600,
+          "page": 600,
+          "client": 533,
+          "scroll": 533
+        }
+      ]
+    },
+    {
+      "profile": "pinned-600",
+      "theme": "dark",
+      "passed": true,
+      "checks": [
+        {
+          "label": "Overview",
+          "viewport": 600,
+          "page": 600,
+          "client": 368,
+          "scroll": 368
+        },
+        {
+          "metrics": {
+            "canvasWidth": 368,
+            "columns": 2,
+            "kpiHeights": [
+              64.65625,
+              64.65625,
+              82.65625,
+              82.65625
+            ],
+            "range": [
+              {
+                "x": 243,
+                "y": 532.53125,
+                "width": 50.328125,
+                "height": 27.046875,
+                "top": 532.53125,
+                "right": 293.328125,
+                "bottom": 559.578125,
+                "left": 243
+              },
+              {
+                "x": 297.328125,
+                "y": 532.53125,
+                "width": 50.328125,
+                "height": 27.046875,
+                "top": 532.53125,
+                "right": 347.65625,
+                "bottom": 559.578125,
+                "left": 297.328125
+              },
+              {
+                "x": 351.65625,
+                "y": 532.53125,
+                "width": 50.328125,
+                "height": 27.046875,
+                "top": 532.53125,
+                "right": 401.984375,
+                "bottom": 559.578125,
+                "left": 351.65625
+              },
+              {
+                "x": 405.984375,
+                "y": 532.53125,
+                "width": 50.34375,
+                "height": 27.046875,
+                "top": 532.53125,
+                "right": 456.328125,
+                "bottom": 559.578125,
+                "left": 405.984375
+              },
+              {
+                "x": 460.328125,
+                "y": 532.53125,
+                "width": 50.328125,
+                "height": 27.046875,
+                "top": 532.53125,
+                "right": 510.65625,
+                "bottom": 559.578125,
+                "left": 460.328125
+              },
+              {
+                "x": 514.65625,
+                "y": 532.53125,
+                "width": 50.328125,
+                "height": 27.046875,
+                "top": 532.53125,
+                "right": 564.984375,
+                "bottom": 559.578125,
+                "left": 514.65625
+              }
+            ],
+            "plotWidth": 230,
+            "chartWidth": 328
+          }
+        },
+        {
+          "range": "1m",
+          "axis": {
+            "dates": [
+              {
+                "text": "2026-10-01",
+                "left": 78,
+                "right": 138,
+                "y": 207
+              },
+              {
+                "text": "2026-10-16",
+                "left": 175.5,
+                "right": 235.5,
+                "y": 207
+              },
+              {
+                "text": "2026-10-30",
+                "left": 260,
+                "right": 320,
+                "y": 207
+              }
+            ],
+            "width": 328,
+            "left": 78
+          }
+        },
+        {
+          "range": "all",
+          "axis": {
+            "dates": [
+              {
+                "text": "2020-01-02",
+                "left": 90,
+                "right": 150,
+                "y": 207
+              },
+              {
+                "text": "2023-05-31",
+                "left": 175.5,
+                "right": 235.5,
+                "y": 207
+              },
+              {
+                "text": "2026-10-30",
+                "left": 260,
+                "right": 320,
+                "y": 207
+              }
+            ],
+            "width": 328,
+            "left": 90
+          }
+        },
+        {
+          "monitor": {
+            "firstWidth": 148,
+            "gap": 0
+          }
+        },
+        {
+          "label": "Expanded layout",
+          "viewport": 600,
+          "page": 600,
+          "client": 533,
+          "scroll": 533
+        }
+      ]
+    },
+    {
+      "profile": "desktop-site",
+      "theme": "light",
+      "passed": true,
+      "checks": [
+        {
+          "label": "Overview",
+          "viewport": 980,
+          "page": 980,
+          "client": 913,
+          "scroll": 913
+        },
+        {
+          "metrics": {
+            "canvasWidth": 913,
+            "columns": 2,
+            "kpiHeights": [
+              96.046875,
+              96.046875,
+              117.09375,
+              117.09375
+            ],
+            "range": [
+              {
+                "x": 91,
+                "y": 712.375,
+                "width": 61.8125,
+                "height": 27.046875,
+                "top": 712.375,
+                "right": 152.8125,
+                "bottom": 739.421875,
+                "left": 91
+              },
+              {
+                "x": 158.8125,
+                "y": 712.375,
+                "width": 68.84375,
+                "height": 27.046875,
+                "top": 712.375,
+                "right": 227.65625,
+                "bottom": 739.421875,
+                "left": 158.8125
+              },
+              {
+                "x": 233.65625,
+                "y": 712.375,
+                "width": 84.28125,
+                "height": 27.046875,
+                "top": 712.375,
+                "right": 317.9375,
+                "bottom": 739.421875,
+                "left": 233.65625
+              },
+              {
+                "x": 323.9375,
+                "y": 712.375,
+                "width": 61.625,
+                "height": 27.046875,
+                "top": 712.375,
+                "right": 385.5625,
+                "bottom": 739.421875,
+                "left": 323.9375
+              },
+              {
+                "x": 391.5625,
+                "y": 712.375,
+                "width": 56.1875,
+                "height": 27.046875,
+                "top": 712.375,
+                "right": 447.75,
+                "bottom": 739.421875,
+                "left": 391.5625
+              },
+              {
+                "x": 453.75,
+                "y": 712.375,
+                "width": 47.359375,
+                "height": 27.046875,
+                "top": 712.375,
+                "right": 501.109375,
+                "bottom": 739.421875,
+                "left": 453.75
+              }
+            ],
+            "plotWidth": 729,
+            "chartWidth": 849
+          }
+        },
+        {
+          "range": "1m",
+          "axis": {
+            "dates": [
+              {
+                "text": "2026-10-01",
+                "left": 96,
+                "right": 156,
+                "y": 266
+              },
+              {
+                "text": "2026-10-06",
+                "left": 170.5,
+                "right": 230.5,
+                "y": 266
+              },
+              {
+                "text": "2026-10-09",
+                "left": 274.5,
+                "right": 334.5,
+                "y": 266
+              },
+              {
+                "text": "2026-10-14",
+                "left": 378.5,
+                "right": 438.5,
+                "y": 266
+              },
+              {
+                "text": "2026-10-19",
+                "left": 483.5,
+                "right": 543.5,
+                "y": 266
+              },
+              {
+                "text": "2026-10-22",
+                "left": 587.5,
+                "right": 647.5,
+                "y": 266
+              },
+              {
+                "text": "2026-10-27",
+                "left": 691.5,
+                "right": 751.5,
+                "y": 266
+              },
+              {
+                "text": "2026-10-30",
+                "left": 765,
+                "right": 825,
+                "y": 266
+              }
+            ],
+            "width": 849,
+            "left": 96
+          }
+        },
+        {
+          "range": "all",
+          "axis": {
+            "dates": [
+              {
+                "text": "2020-01-02",
+                "left": 96,
+                "right": 156,
+                "y": 266
+              },
+              {
+                "text": "2020-12-22",
+                "left": 170.5,
+                "right": 230.5,
+                "y": 266
+              },
+              {
+                "text": "2021-12-10",
+                "left": 274.5,
+                "right": 334.5,
+                "y": 266
+              },
+              {
+                "text": "2022-12-02",
+                "left": 378.5,
+                "right": 438.5,
+                "y": 266
+              },
+              {
+                "text": "2023-11-26",
+                "left": 483.5,
+                "right": 543.5,
+                "y": 266
+              },
+              {
+                "text": "2024-11-18",
+                "left": 587.5,
+                "right": 647.5,
+                "y": 266
+              },
+              {
+                "text": "2025-11-07",
+                "left": 691.5,
+                "right": 751.5,
+                "y": 266
+              },
+              {
+                "text": "2026-10-30",
+                "left": 765,
+                "right": 825,
+                "y": 266
+              }
+            ],
+            "width": 849,
+            "left": 96
+          }
+        },
+        {
+          "monitor": {
+            "firstWidth": 282.5625,
+            "gap": 0
+          }
+        },
+        {
+          "label": "Expanded layout",
+          "viewport": 980,
+          "page": 980,
+          "client": 748,
+          "scroll": 748
+        }
+      ]
+    },
+    {
+      "profile": "desktop-site",
+      "theme": "dark",
+      "passed": true,
+      "checks": [
+        {
+          "label": "Overview",
+          "viewport": 980,
+          "page": 980,
+          "client": 913,
+          "scroll": 913
+        },
+        {
+          "metrics": {
+            "canvasWidth": 913,
+            "columns": 2,
+            "kpiHeights": [
+              96.046875,
+              96.046875,
+              117.09375,
+              117.09375
+            ],
+            "range": [
+              {
+                "x": 91,
+                "y": 712.375,
+                "width": 61.8125,
+                "height": 27.046875,
+                "top": 712.375,
+                "right": 152.8125,
+                "bottom": 739.421875,
+                "left": 91
+              },
+              {
+                "x": 158.8125,
+                "y": 712.375,
+                "width": 68.84375,
+                "height": 27.046875,
+                "top": 712.375,
+                "right": 227.65625,
+                "bottom": 739.421875,
+                "left": 158.8125
+              },
+              {
+                "x": 233.65625,
+                "y": 712.375,
+                "width": 84.28125,
+                "height": 27.046875,
+                "top": 712.375,
+                "right": 317.9375,
+                "bottom": 739.421875,
+                "left": 233.65625
+              },
+              {
+                "x": 323.9375,
+                "y": 712.375,
+                "width": 61.625,
+                "height": 27.046875,
+                "top": 712.375,
+                "right": 385.5625,
+                "bottom": 739.421875,
+                "left": 323.9375
+              },
+              {
+                "x": 391.5625,
+                "y": 712.375,
+                "width": 56.1875,
+                "height": 27.046875,
+                "top": 712.375,
+                "right": 447.75,
+                "bottom": 739.421875,
+                "left": 391.5625
+              },
+              {
+                "x": 453.75,
+                "y": 712.375,
+                "width": 47.359375,
+                "height": 27.046875,
+                "top": 712.375,
+                "right": 501.109375,
+                "bottom": 739.421875,
+                "left": 453.75
+              }
+            ],
+            "plotWidth": 729,
+            "chartWidth": 849
+          }
+        },
+        {
+          "range": "1m",
+          "axis": {
+            "dates": [
+              {
+                "text": "2026-10-01",
+                "left": 96,
+                "right": 156,
+                "y": 266
+              },
+              {
+                "text": "2026-10-06",
+                "left": 170.5,
+                "right": 230.5,
+                "y": 266
+              },
+              {
+                "text": "2026-10-09",
+                "left": 274.5,
+                "right": 334.5,
+                "y": 266
+              },
+              {
+                "text": "2026-10-14",
+                "left": 378.5,
+                "right": 438.5,
+                "y": 266
+              },
+              {
+                "text": "2026-10-19",
+                "left": 483.5,
+                "right": 543.5,
+                "y": 266
+              },
+              {
+                "text": "2026-10-22",
+                "left": 587.5,
+                "right": 647.5,
+                "y": 266
+              },
+              {
+                "text": "2026-10-27",
+                "left": 691.5,
+                "right": 751.5,
+                "y": 266
+              },
+              {
+                "text": "2026-10-30",
+                "left": 765,
+                "right": 825,
+                "y": 266
+              }
+            ],
+            "width": 849,
+            "left": 96
+          }
+        },
+        {
+          "range": "all",
+          "axis": {
+            "dates": [
+              {
+                "text": "2020-01-02",
+                "left": 96,
+                "right": 156,
+                "y": 266
+              },
+              {
+                "text": "2020-12-22",
+                "left": 170.5,
+                "right": 230.5,
+                "y": 266
+              },
+              {
+                "text": "2021-12-10",
+                "left": 274.5,
+                "right": 334.5,
+                "y": 266
+              },
+              {
+                "text": "2022-12-02",
+                "left": 378.5,
+                "right": 438.5,
+                "y": 266
+              },
+              {
+                "text": "2023-11-26",
+                "left": 483.5,
+                "right": 543.5,
+                "y": 266
+              },
+              {
+                "text": "2024-11-18",
+                "left": 587.5,
+                "right": 647.5,
+                "y": 266
+              },
+              {
+                "text": "2025-11-07",
+                "left": 691.5,
+                "right": 751.5,
+                "y": 266
+              },
+              {
+                "text": "2026-10-30",
+                "left": 765,
+                "right": 825,
+                "y": 266
+              }
+            ],
+            "width": 849,
+            "left": 96
+          }
+        },
+        {
+          "monitor": {
+            "firstWidth": 282.5625,
+            "gap": 0
+          }
+        },
+        {
+          "label": "Expanded layout",
+          "viewport": 980,
+          "page": 980,
+          "client": 748,
+          "scroll": 748
+        }
+      ]
+    },
+    {
+      "profile": "wide-desktop",
+      "theme": "light",
+      "passed": true,
+      "checks": [
+        {
+          "label": "Overview",
+          "viewport": 1440,
+          "page": 1440,
+          "client": 1208,
+          "scroll": 1208
+        },
+        {
+          "metrics": {
+            "canvasWidth": 1208,
+            "columns": 4,
+            "kpiHeights": [
+              117.09375,
+              117.09375,
+              117.09375,
+              117.09375
+            ],
+            "range": [
+              {
+                "x": 280,
+                "y": 612.328125,
+                "width": 61.8125,
+                "height": 27.046875,
+                "top": 612.328125,
+                "right": 341.8125,
+                "bottom": 639.375,
+                "left": 280
+              },
+              {
+                "x": 347.8125,
+                "y": 612.328125,
+                "width": 68.84375,
+                "height": 27.046875,
+                "top": 612.328125,
+                "right": 416.65625,
+                "bottom": 639.375,
+                "left": 347.8125
+              },
+              {
+                "x": 422.65625,
+                "y": 612.328125,
+                "width": 84.28125,
+                "height": 27.046875,
+                "top": 612.328125,
+                "right": 506.9375,
+                "bottom": 639.375,
+                "left": 422.65625
+              },
+              {
+                "x": 512.9375,
+                "y": 612.328125,
+                "width": 61.625,
+                "height": 27.046875,
+                "top": 612.328125,
+                "right": 574.5625,
+                "bottom": 639.375,
+                "left": 512.9375
+              },
+              {
+                "x": 580.5625,
+                "y": 612.328125,
+                "width": 56.1875,
+                "height": 27.046875,
+                "top": 612.328125,
+                "right": 636.75,
+                "bottom": 639.375,
+                "left": 580.5625
+              },
+              {
+                "x": 642.75,
+                "y": 612.328125,
+                "width": 47.359375,
+                "height": 27.046875,
+                "top": 612.328125,
+                "right": 690.109375,
+                "bottom": 639.375,
+                "left": 642.75
+              }
+            ],
+            "plotWidth": 976,
+            "chartWidth": 1096
+          }
+        },
+        {
+          "range": "1m",
+          "axis": {
+            "dates": [
+              {
+                "text": "2026-10-01",
+                "left": 96,
+                "right": 156,
+                "y": 266
+              },
+              {
+                "text": "2026-10-06",
+                "left": 205.5,
+                "right": 265.5,
+                "y": 266
+              },
+              {
+                "text": "2026-10-08",
+                "left": 298.5,
+                "right": 358.5,
+                "y": 266
+              },
+              {
+                "text": "2026-10-13",
+                "left": 438.5,
+                "right": 498.5,
+                "y": 266
+              },
+              {
+                "text": "2026-10-16",
+                "left": 577.5,
+                "right": 637.5,
+                "y": 266
+              },
+              {
+                "text": "2026-10-20",
+                "left": 670.5,
+                "right": 730.5,
+                "y": 266
+              },
+              {
+                "text": "2026-10-23",
+                "left": 810.5,
+                "right": 870.5,
+                "y": 266
+              },
+              {
+                "text": "2026-10-27",
+                "left": 903.5,
+                "right": 963.5,
+                "y": 266
+              },
+              {
+                "text": "2026-10-30",
+                "left": 1012,
+                "right": 1072,
+                "y": 266
+              }
+            ],
+            "width": 1096,
+            "left": 96
+          }
+        },
+        {
+          "range": "all",
+          "axis": {
+            "dates": [
+              {
+                "text": "2020-01-02",
+                "left": 96,
+                "right": 156,
+                "y": 266
+              },
+              {
+                "text": "2020-10-06",
+                "left": 175.5,
+                "right": 235.5,
+                "y": 266
+              },
+              {
+                "text": "2021-07-07",
+                "left": 283.5,
+                "right": 343.5,
+                "y": 266
+              },
+              {
+                "text": "2022-04-11",
+                "left": 392.5,
+                "right": 452.5,
+                "y": 266
+              },
+              {
+                "text": "2023-01-12",
+                "left": 500.5,
+                "right": 560.5,
+                "y": 266
+              },
+              {
+                "text": "2023-10-17",
+                "left": 608.5,
+                "right": 668.5,
+                "y": 266
+              },
+              {
+                "text": "2024-07-19",
+                "left": 716.5,
+                "right": 776.5,
+                "y": 266
+              },
+              {
+                "text": "2025-04-23",
+                "left": 825.5,
+                "right": 885.5,
+                "y": 266
+              },
+              {
+                "text": "2026-01-26",
+                "left": 933.5,
+                "right": 993.5,
+                "y": 266
+              },
+              {
+                "text": "2026-10-30",
+                "left": 1012,
+                "right": 1072,
+                "y": 266
+              }
+            ],
+            "width": 1096,
+            "left": 96
+          }
+        },
+        {
+          "monitor": {
+            "firstWidth": 236.0625,
+            "gap": 0
+          }
+        },
+        {
+          "label": "Expanded layout",
+          "viewport": 1440,
+          "page": 1440,
+          "client": 1373,
+          "scroll": 1373
+        }
+      ]
+    },
+    {
+      "profile": "wide-desktop",
+      "theme": "dark",
+      "passed": true,
+      "checks": [
+        {
+          "label": "Overview",
+          "viewport": 1440,
+          "page": 1440,
+          "client": 1208,
+          "scroll": 1208
+        },
+        {
+          "metrics": {
+            "canvasWidth": 1208,
+            "columns": 4,
+            "kpiHeights": [
+              117.09375,
+              117.09375,
+              117.09375,
+              117.09375
+            ],
+            "range": [
+              {
+                "x": 280,
+                "y": 612.328125,
+                "width": 61.8125,
+                "height": 27.046875,
+                "top": 612.328125,
+                "right": 341.8125,
+                "bottom": 639.375,
+                "left": 280
+              },
+              {
+                "x": 347.8125,
+                "y": 612.328125,
+                "width": 68.84375,
+                "height": 27.046875,
+                "top": 612.328125,
+                "right": 416.65625,
+                "bottom": 639.375,
+                "left": 347.8125
+              },
+              {
+                "x": 422.65625,
+                "y": 612.328125,
+                "width": 84.28125,
+                "height": 27.046875,
+                "top": 612.328125,
+                "right": 506.9375,
+                "bottom": 639.375,
+                "left": 422.65625
+              },
+              {
+                "x": 512.9375,
+                "y": 612.328125,
+                "width": 61.625,
+                "height": 27.046875,
+                "top": 612.328125,
+                "right": 574.5625,
+                "bottom": 639.375,
+                "left": 512.9375
+              },
+              {
+                "x": 580.5625,
+                "y": 612.328125,
+                "width": 56.1875,
+                "height": 27.046875,
+                "top": 612.328125,
+                "right": 636.75,
+                "bottom": 639.375,
+                "left": 580.5625
+              },
+              {
+                "x": 642.75,
+                "y": 612.328125,
+                "width": 47.359375,
+                "height": 27.046875,
+                "top": 612.328125,
+                "right": 690.109375,
+                "bottom": 639.375,
+                "left": 642.75
+              }
+            ],
+            "plotWidth": 976,
+            "chartWidth": 1096
+          }
+        },
+        {
+          "range": "1m",
+          "axis": {
+            "dates": [
+              {
+                "text": "2026-10-01",
+                "left": 96,
+                "right": 156,
+                "y": 266
+              },
+              {
+                "text": "2026-10-06",
+                "left": 205.5,
+                "right": 265.5,
+                "y": 266
+              },
+              {
+                "text": "2026-10-08",
+                "left": 298.5,
+                "right": 358.5,
+                "y": 266
+              },
+              {
+                "text": "2026-10-13",
+                "left": 438.5,
+                "right": 498.5,
+                "y": 266
+              },
+              {
+                "text": "2026-10-16",
+                "left": 577.5,
+                "right": 637.5,
+                "y": 266
+              },
+              {
+                "text": "2026-10-20",
+                "left": 670.5,
+                "right": 730.5,
+                "y": 266
+              },
+              {
+                "text": "2026-10-23",
+                "left": 810.5,
+                "right": 870.5,
+                "y": 266
+              },
+              {
+                "text": "2026-10-27",
+                "left": 903.5,
+                "right": 963.5,
+                "y": 266
+              },
+              {
+                "text": "2026-10-30",
+                "left": 1012,
+                "right": 1072,
+                "y": 266
+              }
+            ],
+            "width": 1096,
+            "left": 96
+          }
+        },
+        {
+          "range": "all",
+          "axis": {
+            "dates": [
+              {
+                "text": "2020-01-02",
+                "left": 96,
+                "right": 156,
+                "y": 266
+              },
+              {
+                "text": "2020-10-06",
+                "left": 175.5,
+                "right": 235.5,
+                "y": 266
+              },
+              {
+                "text": "2021-07-07",
+                "left": 283.5,
+                "right": 343.5,
+                "y": 266
+              },
+              {
+                "text": "2022-04-11",
+                "left": 392.5,
+                "right": 452.5,
+                "y": 266
+              },
+              {
+                "text": "2023-01-12",
+                "left": 500.5,
+                "right": 560.5,
+                "y": 266
+              },
+              {
+                "text": "2023-10-17",
+                "left": 608.5,
+                "right": 668.5,
+                "y": 266
+              },
+              {
+                "text": "2024-07-19",
+                "left": 716.5,
+                "right": 776.5,
+                "y": 266
+              },
+              {
+                "text": "2025-04-23",
+                "left": 825.5,
+                "right": 885.5,
+                "y": 266
+              },
+              {
+                "text": "2026-01-26",
+                "left": 933.5,
+                "right": 993.5,
+                "y": 266
+              },
+              {
+                "text": "2026-10-30",
+                "left": 1012,
+                "right": 1072,
+                "y": 266
+              }
+            ],
+            "width": 1096,
+            "left": 96
+          }
+        },
+        {
+          "monitor": {
+            "firstWidth": 236.0625,
+            "gap": 0
+          }
+        },
+        {
+          "label": "Expanded layout",
+          "viewport": 1440,
+          "page": 1440,
+          "client": 1373,
+          "scroll": 1373
+        }
+      ]
+    },
+    {
+      "profile": "hybrid",
+      "theme": "light",
+      "passed": true,
+      "checks": [
+        {
+          "label": "Overview",
+          "viewport": 768,
+          "page": 768,
+          "client": 701,
+          "scroll": 701
+        },
+        {
+          "metrics": {
+            "canvasWidth": 701,
+            "columns": 1,
+            "kpiHeights": [
+              96.046875,
+              96.046875,
+              96.046875,
+              117.09375
+            ],
+            "range": [
+              {
+                "x": 91,
+                "y": 936.46875,
+                "width": 61.8125,
+                "height": 27.046875,
+                "top": 936.46875,
+                "right": 152.8125,
+                "bottom": 963.515625,
+                "left": 91
+              },
+              {
+                "x": 158.8125,
+                "y": 936.46875,
+                "width": 68.84375,
+                "height": 27.046875,
+                "top": 936.46875,
+                "right": 227.65625,
+                "bottom": 963.515625,
+                "left": 158.8125
+              },
+              {
+                "x": 233.65625,
+                "y": 936.46875,
+                "width": 84.28125,
+                "height": 27.046875,
+                "top": 936.46875,
+                "right": 317.9375,
+                "bottom": 963.515625,
+                "left": 233.65625
+              },
+              {
+                "x": 323.9375,
+                "y": 936.46875,
+                "width": 61.625,
+                "height": 27.046875,
+                "top": 936.46875,
+                "right": 385.5625,
+                "bottom": 963.515625,
+                "left": 323.9375
+              },
+              {
+                "x": 391.5625,
+                "y": 936.46875,
+                "width": 56.1875,
+                "height": 27.046875,
+                "top": 936.46875,
+                "right": 447.75,
+                "bottom": 963.515625,
+                "left": 391.5625
+              },
+              {
+                "x": 453.75,
+                "y": 936.46875,
+                "width": 47.359375,
+                "height": 27.046875,
+                "top": 936.46875,
+                "right": 501.109375,
+                "bottom": 963.515625,
+                "left": 453.75
+              }
+            ],
+            "plotWidth": 517,
+            "chartWidth": 637
+          }
+        },
+        {
+          "range": "1m",
+          "axis": {
+            "dates": [
+              {
+                "text": "2026-10-01",
+                "left": 96,
+                "right": 156,
+                "y": 266
+              },
+              {
+                "text": "2026-10-08",
+                "left": 189.5,
+                "right": 249.5,
+                "y": 266
+              },
+              {
+                "text": "2026-10-16",
+                "left": 337.5,
+                "right": 397.5,
+                "y": 266
+              },
+              {
+                "text": "2026-10-23",
+                "left": 460.5,
+                "right": 520.5,
+                "y": 266
+              },
+              {
+                "text": "2026-10-30",
+                "left": 553,
+                "right": 613,
+                "y": 266
+              }
+            ],
+            "width": 637,
+            "left": 96
+          }
+        },
+        {
+          "range": "all",
+          "axis": {
+            "dates": [
+              {
+                "text": "2020-01-02",
+                "left": 96,
+                "right": 156,
+                "y": 266
+              },
+              {
+                "text": "2021-05-12",
+                "left": 169.5,
+                "right": 229.5,
+                "y": 266
+              },
+              {
+                "text": "2022-09-23",
+                "left": 273.5,
+                "right": 333.5,
+                "y": 266
+              },
+              {
+                "text": "2024-02-05",
+                "left": 376.5,
+                "right": 436.5,
+                "y": 266
+              },
+              {
+                "text": "2025-06-18",
+                "left": 480.5,
+                "right": 540.5,
+                "y": 266
+              },
+              {
+                "text": "2026-10-30",
+                "left": 553,
+                "right": 613,
+                "y": 266
+              }
+            ],
+            "width": 637,
+            "left": 96
+          }
+        },
+        {
+          "monitor": {
+            "firstWidth": 148,
+            "gap": 0
+          }
+        },
+        {
+          "label": "Expanded layout",
+          "viewport": 768,
+          "page": 768,
+          "client": 536,
+          "scroll": 536
+        }
+      ]
+    },
+    {
+      "profile": "hybrid",
+      "theme": "dark",
+      "passed": true,
+      "checks": [
+        {
+          "label": "Overview",
+          "viewport": 768,
+          "page": 768,
+          "client": 701,
+          "scroll": 701
+        },
+        {
+          "metrics": {
+            "canvasWidth": 701,
+            "columns": 1,
+            "kpiHeights": [
+              96.046875,
+              96.046875,
+              96.046875,
+              117.09375
+            ],
+            "range": [
+              {
+                "x": 91,
+                "y": 936.46875,
+                "width": 61.8125,
+                "height": 27.046875,
+                "top": 936.46875,
+                "right": 152.8125,
+                "bottom": 963.515625,
+                "left": 91
+              },
+              {
+                "x": 158.8125,
+                "y": 936.46875,
+                "width": 68.84375,
+                "height": 27.046875,
+                "top": 936.46875,
+                "right": 227.65625,
+                "bottom": 963.515625,
+                "left": 158.8125
+              },
+              {
+                "x": 233.65625,
+                "y": 936.46875,
+                "width": 84.28125,
+                "height": 27.046875,
+                "top": 936.46875,
+                "right": 317.9375,
+                "bottom": 963.515625,
+                "left": 233.65625
+              },
+              {
+                "x": 323.9375,
+                "y": 936.46875,
+                "width": 61.625,
+                "height": 27.046875,
+                "top": 936.46875,
+                "right": 385.5625,
+                "bottom": 963.515625,
+                "left": 323.9375
+              },
+              {
+                "x": 391.5625,
+                "y": 936.46875,
+                "width": 56.1875,
+                "height": 27.046875,
+                "top": 936.46875,
+                "right": 447.75,
+                "bottom": 963.515625,
+                "left": 391.5625
+              },
+              {
+                "x": 453.75,
+                "y": 936.46875,
+                "width": 47.359375,
+                "height": 27.046875,
+                "top": 936.46875,
+                "right": 501.109375,
+                "bottom": 963.515625,
+                "left": 453.75
+              }
+            ],
+            "plotWidth": 517,
+            "chartWidth": 637
+          }
+        },
+        {
+          "range": "1m",
+          "axis": {
+            "dates": [
+              {
+                "text": "2026-10-01",
+                "left": 96,
+                "right": 156,
+                "y": 266
+              },
+              {
+                "text": "2026-10-08",
+                "left": 189.5,
+                "right": 249.5,
+                "y": 266
+              },
+              {
+                "text": "2026-10-16",
+                "left": 337.5,
+                "right": 397.5,
+                "y": 266
+              },
+              {
+                "text": "2026-10-23",
+                "left": 460.5,
+                "right": 520.5,
+                "y": 266
+              },
+              {
+                "text": "2026-10-30",
+                "left": 553,
+                "right": 613,
+                "y": 266
+              }
+            ],
+            "width": 637,
+            "left": 96
+          }
+        },
+        {
+          "range": "all",
+          "axis": {
+            "dates": [
+              {
+                "text": "2020-01-02",
+                "left": 96,
+                "right": 156,
+                "y": 266
+              },
+              {
+                "text": "2021-05-12",
+                "left": 169.5,
+                "right": 229.5,
+                "y": 266
+              },
+              {
+                "text": "2022-09-23",
+                "left": 273.5,
+                "right": 333.5,
+                "y": 266
+              },
+              {
+                "text": "2024-02-05",
+                "left": 376.5,
+                "right": 436.5,
+                "y": 266
+              },
+              {
+                "text": "2025-06-18",
+                "left": 480.5,
+                "right": 540.5,
+                "y": 266
+              },
+              {
+                "text": "2026-10-30",
+                "left": 553,
+                "right": 613,
+                "y": 266
+              }
+            ],
+            "width": 637,
+            "left": 96
+          }
+        },
+        {
+          "monitor": {
+            "firstWidth": 148,
+            "gap": 0
+          }
+        },
+        {
+          "label": "Expanded layout",
+          "viewport": 768,
+          "page": 768,
+          "client": 536,
+          "scroll": 536
+        }
+      ]
+    },
+    {
+      "profile": "phone-reduced",
+      "theme": "light",
+      "passed": true,
+      "checks": [
+        {
+          "label": "Overview",
+          "viewport": 390,
+          "page": 390,
+          "client": 378,
+          "scroll": 378
+        },
+        {
+          "metrics": {
+            "canvasWidth": 378,
+            "columns": 2,
+            "kpiHeights": [
+              65.28125,
+              65.28125,
+              83.28125,
+              83.28125
+            ],
+            "range": [
+              {
+                "x": 23,
+                "y": 540.28125,
+                "width": 52,
+                "height": 44,
+                "top": 540.28125,
+                "right": 75,
+                "bottom": 584.28125,
+                "left": 23
+              },
+              {
+                "x": 79,
+                "y": 540.28125,
+                "width": 52,
+                "height": 44,
+                "top": 540.28125,
+                "right": 131,
+                "bottom": 584.28125,
+                "left": 79
+              },
+              {
+                "x": 135,
+                "y": 540.28125,
+                "width": 52,
+                "height": 44,
+                "top": 540.28125,
+                "right": 187,
+                "bottom": 584.28125,
+                "left": 135
+              },
+              {
+                "x": 191,
+                "y": 540.28125,
+                "width": 52,
+                "height": 44,
+                "top": 540.28125,
+                "right": 243,
+                "bottom": 584.28125,
+                "left": 191
+              },
+              {
+                "x": 247,
+                "y": 540.28125,
+                "width": 52,
+                "height": 44,
+                "top": 540.28125,
+                "right": 299,
+                "bottom": 584.28125,
+                "left": 247
+              },
+              {
+                "x": 303,
+                "y": 540.28125,
+                "width": 52,
+                "height": 44,
+                "top": 540.28125,
+                "right": 355,
+                "bottom": 584.28125,
+                "left": 303
+              }
+            ],
+            "plotWidth": 240,
+            "chartWidth": 338
+          }
+        },
+        {
+          "range": "1m",
+          "axis": {
+            "dates": [
+              {
+                "text": "2026-10-01",
+                "left": 78,
+                "right": 138,
+                "y": 214
+              },
+              {
+                "text": "2026-10-16",
+                "left": 180.5,
+                "right": 240.5,
+                "y": 214
+              },
+              {
+                "text": "2026-10-30",
+                "left": 270,
+                "right": 330,
+                "y": 214
+              }
+            ],
+            "width": 338,
+            "left": 78
+          }
+        },
+        {
+          "range": "all",
+          "axis": {
+            "dates": [
+              {
+                "text": "2020-01-02",
+                "left": 90,
+                "right": 150,
+                "y": 214
+              },
+              {
+                "text": "2023-05-31",
+                "left": 180.5,
+                "right": 240.5,
+                "y": 214
+              },
+              {
+                "text": "2026-10-30",
+                "left": 270,
+                "right": 330,
+                "y": 214
+              }
+            ],
+            "width": 338,
+            "left": 90
+          }
+        },
+        {
+          "monitor": {
+            "firstWidth": 148,
+            "gap": 0
+          }
+        },
+        {
+          "label": "Settings",
+          "viewport": 390,
+          "page": 390,
+          "client": 378,
+          "scroll": 378
+        },
+        {
+          "dragMiddle": {
+            "phone": true,
+            "expanded": true,
+            "pinned": false,
+            "canvasX": 0,
+            "railX": -80,
+            "railWidth": 280,
+            "stored": "true"
+          }
+        }
+      ]
+    },
+    {
+      "profile": "phone-reduced",
+      "theme": "dark",
+      "passed": true,
+      "checks": [
+        {
+          "label": "Overview",
+          "viewport": 390,
+          "page": 390,
+          "client": 378,
+          "scroll": 378
+        },
+        {
+          "metrics": {
+            "canvasWidth": 378,
+            "columns": 2,
+            "kpiHeights": [
+              65.28125,
+              65.28125,
+              83.28125,
+              83.28125
+            ],
+            "range": [
+              {
+                "x": 23,
+                "y": 540.28125,
+                "width": 52,
+                "height": 44,
+                "top": 540.28125,
+                "right": 75,
+                "bottom": 584.28125,
+                "left": 23
+              },
+              {
+                "x": 79,
+                "y": 540.28125,
+                "width": 52,
+                "height": 44,
+                "top": 540.28125,
+                "right": 131,
+                "bottom": 584.28125,
+                "left": 79
+              },
+              {
+                "x": 135,
+                "y": 540.28125,
+                "width": 52,
+                "height": 44,
+                "top": 540.28125,
+                "right": 187,
+                "bottom": 584.28125,
+                "left": 135
+              },
+              {
+                "x": 191,
+                "y": 540.28125,
+                "width": 52,
+                "height": 44,
+                "top": 540.28125,
+                "right": 243,
+                "bottom": 584.28125,
+                "left": 191
+              },
+              {
+                "x": 247,
+                "y": 540.28125,
+                "width": 52,
+                "height": 44,
+                "top": 540.28125,
+                "right": 299,
+                "bottom": 584.28125,
+                "left": 247
+              },
+              {
+                "x": 303,
+                "y": 540.28125,
+                "width": 52,
+                "height": 44,
+                "top": 540.28125,
+                "right": 355,
+                "bottom": 584.28125,
+                "left": 303
+              }
+            ],
+            "plotWidth": 240,
+            "chartWidth": 338
+          }
+        },
+        {
+          "range": "1m",
+          "axis": {
+            "dates": [
+              {
+                "text": "2026-10-01",
+                "left": 78,
+                "right": 138,
+                "y": 214
+              },
+              {
+                "text": "2026-10-16",
+                "left": 180.5,
+                "right": 240.5,
+                "y": 214
+              },
+              {
+                "text": "2026-10-30",
+                "left": 270,
+                "right": 330,
+                "y": 214
+              }
+            ],
+            "width": 338,
+            "left": 78
+          }
+        },
+        {
+          "range": "all",
+          "axis": {
+            "dates": [
+              {
+                "text": "2020-01-02",
+                "left": 90,
+                "right": 150,
+                "y": 214
+              },
+              {
+                "text": "2023-05-31",
+                "left": 180.5,
+                "right": 240.5,
+                "y": 214
+              },
+              {
+                "text": "2026-10-30",
+                "left": 270,
+                "right": 330,
+                "y": 214
+              }
+            ],
+            "width": 338,
+            "left": 90
+          }
+        },
+        {
+          "monitor": {
+            "firstWidth": 148,
+            "gap": 0
+          }
+        },
+        {
+          "label": "Settings",
+          "viewport": 390,
+          "page": 390,
+          "client": 378,
+          "scroll": 378
+        },
+        {
+          "dragMiddle": {
+            "phone": true,
+            "expanded": true,
+            "pinned": false,
+            "canvasX": 0,
+            "railX": -80,
+            "railWidth": 280,
+            "stored": "true"
+          }
+        }
+      ]
+    }
+  ]
+}

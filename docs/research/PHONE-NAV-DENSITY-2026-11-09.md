@@ -1,6 +1,6 @@
 # Phone navigation and density contract — 2026-11-09
 
-Status: **UI-14/UI-19/UI-05 in progress**. This contract supersedes only D-29's dedicated-phone collapsed rail/content-shift behavior and pinned-only marker rule. The published production baseline remains `01M6ZW5PA9ESRC2PSYZW1MS1XY`, source `c60362123d3544611608ade04051ad1bbbff3dc7`; no release is created by this record.
+Status: **Published / Awaiting User Verification** for UI-14/UI-19/UI-05 at `01M704D04PR1NNQ79M9FVAP21D`, source `987a8d92e5d232cac94416b0c59a3f6601183af3`, after [exact-source CI](https://github.com/EricOsas/edgeos/actions/runs/42616944184). [Owner proof](evidence/UI-14-19-phone-release-2026-11-09.json) verifies 24 assets, 21 unchanged; public verification matched 23 assets and the committed HTML after removing only five exact here.now metadata tags recorded in the proof. The [live 30-case matrix](evidence/phone-navigation-live-2026-11-09/results.json) passed 30/30. D-29 `01M6ZW5PA9ESRC2PSYZW1MS1XY` is rollback/history.
 
 ## Presentation classification
 
@@ -42,7 +42,7 @@ Keep the existing MOBILE presentation signal unchanged. Only after that signal s
 - The user explicitly verifies UI-18's delivered outside-chart tooltip/marker dismissal; its broader interaction audit remains Backlog.
 - UI-14 owns PHONE navigation and mode compatibility. UI-19 owns this bounded density/content-fit follow-up. UI-05 owns the shared quieter marker.
 - UI-21 remains Backlog for the future dynamic time-range/data-scope/query redesign and matching trades. BUILD-01 remains Backlog for approved-spec code generation and native validation.
-- The current production release and its 28/28 evidence remain historical baseline proof, not proof of this in-progress follow-up. Physical/browser acceptance of the new work requires fresh evidence and user verification.
+- D-29 and its 28/28 evidence remain historical baseline proof. D-30 publication proof and the passing live 30-case matrix do not establish physical user verification.
 
 ## Pre-release verification
 
@@ -50,4 +50,4 @@ Keep the existing MOBILE presentation signal unchanged. Only after that signal s
 - [Private fixtures](evidence/phone-navigation-fixtures-2026-11-09/results.json) passed 2/2 for inset, rotation, keyboard-height and marker specimens; this is not physical-device proof.
 - [D-30 legacy chart regressions](evidence/phone-navigation-legacy-chart-2026-11-09/results.json) passed 6/6 using installed Chrome/native DevTools Protocol input; the restored D-29 evidence remains separate.
 - JavaScript syntax, adaptive source invariants, cloud coverage/cache versions and all 28 isolated publisher-safety cases pass locally.
-- No exact-commit CI, production publication, owner manifest readback or live D-30 result is claimed yet. D-29 remains production and D-30 remains In Progress.
+- Exact-commit CI, production publication and owner/public asset readback pass. The live D-30 result is 30/30 passing; physical user verification remains pending.
