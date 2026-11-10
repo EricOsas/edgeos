@@ -1,8 +1,8 @@
 # EdgeOS changelog and evidence history
 
-## 2026-11-10 — persistent project context in progress
+## 2026-11-11 — persistent project context awaiting user verification
 
-Opened [CTX-01 #38](https://github.com/EricOsas/edgeos/issues/38) and approved the hybrid continuity design. Added the tracked project-state/continuity contract, bounded OpenCode live snapshot, project config/plugin, guarded local Graphify refresh and repository-local hook. Context-mode remains the cross-session narrative index; Graphify is local code-only structural memory. Runtime assets/data/calculations remain unchanged and no publication occurs for this tooling-only batch. Fresh-session/user verification remains pending.
+Implemented [CTX-01 #38](https://github.com/EricOsas/edgeos/issues/38): tracked project-state/continuity instructions, bounded OpenCode live snapshot, project config/plugin, guarded local Graphify refresh and repository-local hook. Context-mode doctor passes 12/12 with 45 sources / 621 chunks. Graphify reports 309 nodes / 535 raw edges and zero model tokens; two self-loops and 47 directed same-endpoint collapses stay visible. Forced refresh failure restored the prior graph/health hashes exactly, and a live untracked-file probe refreshed dirty/clean state without restart. Runtime assets/data/calculations remain unchanged and no publication occurs for this tooling-only batch. Fresh-chat/user verification remains pending.
 
 ## 2026-11-10 — authenticated evidence review and module scope
 

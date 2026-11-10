@@ -8,6 +8,8 @@
 
 **Tech Stack:** OpenCode V2 project config and server plugin API, Node.js 24 ESM and `node:test`, PowerShell 5.1+, Git hooks, Context-mode 2.1.7, Graphify 0.9.105, GitHub CLI.
 
+**Execution status (2026-11-11):** Tasks 1–6 are implemented and locally verified. Remaining delivery gates are the final checkpoint commit/push, exact-source CI, CTX-01 tracker transition and user fresh-chat verification with `Resume EdgeOS`.
+
 ---
 
 ## Execution constraints

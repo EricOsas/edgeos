@@ -4,6 +4,8 @@
 
 CTX-01 uses OpenCode V2 project instructions/plugin hooks, Context-mode 2.1.7 and Graphify 0.9.105. The plugin is read-only and local; Context-mode indexes an explicit sanitized allowlist; Graphify runs code-only with no model backend and generated output is ignored. Git post-commit refresh is repository-local and restores the previous graph on failure. GitHub and here.now remain governed separately; this batch performs no publication or account mutation.
 
+Local acceptance evidence: OpenCode loads `edgeos.context-continuity`; Context-mode doctor passes 12/12 with 45 sources / 621 chunks; Graphify refresh and incremental post-commit update return 309 nodes / 535 raw edges with zero model tokens; forced refresh failure restores graph and health hashes byte-for-byte. Fresh-chat user acceptance remains pending.
+
 ## Evidence and tool availability — 2026-11-10
 
 [Plan / evidence ledger](research/ROBOQUANT-EDGEOS-ADAPTATION-PLAN-2026-11-10.md) separates historical authenticated observations from today's accessible tools. Managed Chrome exposed only about:blank; the current in-app browser had no tabs and native inventory timed out. No fresh authenticated page or account workflow is claimed.

@@ -1,8 +1,8 @@
 # EdgeOS roadmap
 
-## Context continuity gate — 2026-11-10
+## Context continuity gate — 2026-11-11
 
-[CTX-01 #38](https://github.com/EricOsas/edgeos/issues/38) is the active P1 governance batch. The approved hybrid layer adds always-loaded project state/protocol, a bounded read-only OpenCode snapshot, Context-mode cross-session retrieval and a local ignored zero-model Graphify graph. Complete and user-verify CTX-01, then return to DISC-01's D-32 review decisions. No runtime publication belongs to this tooling-only batch.
+[CTX-01 #38](https://github.com/EricOsas/edgeos/issues/38) is implemented and awaiting fresh-chat user verification. The hybrid layer loads project state/protocol, injects a bounded read-only OpenCode snapshot, retains Context-mode cross-session retrieval and maintains a local ignored zero-model Graphify graph. After acceptance, return to DISC-01's D-32 review decisions. No runtime publication belongs to this tooling-only batch.
 
 ## Research review gate — 2026-11-10
 
