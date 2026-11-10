@@ -12,7 +12,7 @@ Current gate: User fresh-chat verification of CTX-01; then return to DISC-01 use
 
 Next authorized action: Open a new chat in this project and say `Resume EdgeOS`; verify that current authority, HEAD, changed files, graph health and next gate are recovered without the prior chat. No Library/runtime implementation is authorized by this checkpoint.
 
-Last verified checkpoint: D-32 research commit `402c61ec9853f7ffcf70dca57118d4da36dd7d9d` is on private `main`; Static checks run `42913477730` passed. CTX-01 implementation commits run from `d3e5b0d` through `cd5b397`; local plugin/config checks, 6/6 snapshot tests, full pre-existing CI, hook rollback, dirty/clean refresh and unchanged runtime hashes pass. Context-mode reports 45 sources / 621 chunks. Graphify 0.9.105 reports 309 nodes / 535 raw edges with zero model tokens.
+Last verified checkpoint: D-32 research commit `402c61ec9853f7ffcf70dca57118d4da36dd7d9d` is on private `main`; Static checks run `42913477730` passed. CTX-01 implementation commits run from `d3e5b0d` through `cd5b397`; local plugin/config checks, 6/6 snapshot tests, full pre-existing CI, Context-mode doctor/allowlist, hook rollback, dirty/clean refresh and unchanged runtime hashes pass. Graphify 0.9.105 reports 309 nodes / 535 raw edges with zero model tokens.
 
 Explicitly unauthorized: runtime UI work before its separate design approval, trading/account actions, paid engine jobs, source export, new site creation, force-push, and publication for documentation/tooling-only changes.
 

@@ -133,4 +133,18 @@ for (const path of [
   assert.match(read(path), /CTX-01|PROJECT-STATE|context continuity/i, `missing CTX-01 record: ${path}`);
 }
 
+for (const path of [
+  "docs/PROJECT-STATE.md",
+  "docs/ARCHITECTURE.md",
+  "docs/INTEGRATIONS.md",
+  "docs/PROJECT-INDEX.md",
+  "docs/CHANGELOG.md",
+]) {
+  assert.doesNotMatch(
+    read(path),
+    /Context-mode[^\n]*\d+ sources\s*\/\s*\d+ chunks/i,
+    `volatile Context-mode counts must not be canonicalized: ${path}`,
+  );
+}
+
 console.log("Context tracked-contract check passed.");

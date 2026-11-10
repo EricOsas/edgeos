@@ -4,7 +4,7 @@
 
 CTX-01 adds a non-runtime project layer. `docs/PROJECT-STATE.md` and `docs/CONTEXT-CONTINUITY.md` load in every OpenCode location; `edgeos.context-continuity` injects only Git/path/state/graph metadata and marks it dirty after tool activity. Context-mode retains narrative progress and decisions. Graphify retains code ownership under ignored `graphify-out/` with zero-model code-only extraction and last-known-good rollback. None of these sources establishes execution or trading validity, and none enters the public runtime package.
 
-Verified local state on 2026-11-11: the plugin is active, Context-mode has 45 sources / 621 chunks, and Graphify has 309 nodes / 535 raw edges. Graphify diagnostics expose two self-loops and 47 directed same-endpoint collapses; these remain visible uncertainty, not execution proof.
+Verified local state on 2026-11-11: the plugin is active, Context-mode doctor and allowlisted indexing pass, and Graphify has 309 nodes / 535 raw edges. Graphify diagnostics expose two self-loops and 47 directed same-endpoint collapses; these remain visible uncertainty, not execution proof.
 
 ## Current product-scope layer — 2026-11-10
 

@@ -6,7 +6,7 @@
 - [Context continuity protocol](CONTEXT-CONTINUITY.md): Context-mode allowlist/recovery, Graphify freshness, Caveman handoff and product-design gate.
 - [Approved design](superpowers/specs/2026-11-10-edgeos-context-continuity-design.md) and [implementation plan](superpowers/plans/2026-11-10-edgeos-context-continuity.md), owned by [CTX-01 #38](https://github.com/EricOsas/edgeos/issues/38).
 - `opencode.json`, `plugins/edgeos-continuity/`, `scripts/refresh-graph.ps1` and `.githooks/post-commit` implement local continuity only; `graphify-out/` is ignored.
-- Local proof: Context-mode 45 sources / 621 chunks; Graphify 309 nodes / 535 raw edges, zero model tokens, guarded rollback; fresh-chat user verification remains pending.
+- Local proof: Context-mode doctor/allowlisted retrieval pass; Graphify 309 nodes / 535 raw edges, zero model tokens, guarded rollback; fresh-chat user verification remains pending.
 
 ## Current research package — 2026-11-10
 
