@@ -34,6 +34,16 @@ jobs:
           node --check tests/strategy-detail-devtools.js
           node --check tests/layout-compatibility-check.mjs
           node --check docs/prototypes/mobile-adaptive-source.mjs
+      - name: Check context continuity tooling
+        run: |
+          node --check plugins/edgeos-continuity/snapshot.mjs
+          node --experimental-strip-types --check plugins/edgeos-continuity/index.ts
+          node --check tests/context-continuity.test.mjs
+          node --check tests/context-config-check.mjs
+          node --test tests/context-continuity.test.mjs
+          node tests/context-config-check.mjs
+          sh -n .githooks/post-commit
+          pwsh -NoProfile -Command '$errors=@(); foreach($path in @("scripts/refresh-graph.ps1","scripts/install-context-hooks.ps1")){ $tokens=$null; $localErrors=$null; [System.Management.Automation.Language.Parser]::ParseFile($path,[ref]$tokens,[ref]$localErrors)|Out-Null; $errors+=@($localErrors) }; if($errors.Count){ $errors|ForEach-Object Message; exit 1 }'
       - name: Check adaptive source invariants and private fixture
         run: |
           git fetch --no-tags --depth=1 origin c60362123d3544611608ade04051ad1bbbff3dc7

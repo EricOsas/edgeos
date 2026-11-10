@@ -1,5 +1,9 @@
 # EdgeOS changelog and evidence history
 
+## 2026-11-10 — persistent project context in progress
+
+Opened [CTX-01 #38](https://github.com/EricOsas/edgeos/issues/38) and approved the hybrid continuity design. Added the tracked project-state/continuity contract, bounded OpenCode live snapshot, project config/plugin, guarded local Graphify refresh and repository-local hook. Context-mode remains the cross-session narrative index; Graphify is local code-only structural memory. Runtime assets/data/calculations remain unchanged and no publication occurs for this tooling-only batch. Fresh-session/user verification remains pending.
+
 ## 2026-11-10 — authenticated evidence review and module scope
 
 Added the [dated adaptation plan](research/ROBOQUANT-EDGEOS-ADAPTATION-PLAN-2026-11-10.md), the complete [175-image sanitized ledger](research/evidence/ROBOQUANT-IMAGE-LEDGER-2026-11-10.md), and updated research, architecture, integration and tracker records. Reconciled the separate Guides and enlarged authenticated-tour collections, template identities, duplicate/blank/stale captures, privacy and unobserved workflows. One exact-source NQ detail is specified before Overview, read-only Accounts, thesis-first AI and the three Chart surfaces.

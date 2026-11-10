@@ -1,5 +1,9 @@
 # EdgeOS issue index
 
+## Active context continuity — 2026-11-10
+
+- [CTX-01 #38](https://github.com/EricOsas/edgeos/issues/38) — P1 / In Progress / governance. Persist current authority, changed-file state, cross-session Context-mode retrieval and local structural Graphify memory. Acceptance requires fresh-session proof, unchanged runtime/data hashes and explicit user verification. It precedes the pending DISC-01 product review but does not authorize LIB-01 runtime work.
+
 ## Dated research scope — 2026-11-10
 
 [Adaptation plan / complete image index](research/ROBOQUANT-EDGEOS-ADAPTATION-PLAN-2026-11-10.md) updates DISC-01 and the single-template LIB-01 scope. DISC-01 remains open for user review; LIB-01 remains Backlog pending design approval. UI-14 owns the one-line visible Library/full accessible Strategy Library label, preserving five-item/More behavior. LIB-01 owns mechanism-first text, Base Asset header removal and disclosure spacing, linked to UI-12 only for relevant layout.

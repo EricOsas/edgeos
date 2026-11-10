@@ -1,5 +1,9 @@
 # EdgeOS architecture: actual state and proposed foundation
 
+## Local agent-continuity layer — 2026-11-10
+
+CTX-01 adds a non-runtime project layer. `docs/PROJECT-STATE.md` and `docs/CONTEXT-CONTINUITY.md` load in every OpenCode location; `edgeos.context-continuity` injects only Git/path/state/graph metadata and marks it dirty after tool activity. Context-mode retains narrative progress and decisions. Graphify retains code ownership under ignored `graphify-out/` with zero-model code-only extraction and last-known-good rollback. None of these sources establishes execution or trading validity, and none enters the public runtime package.
+
 ## Current product-scope layer — 2026-11-10
 
 [Authenticated adaptation plan](research/ROBOQUANT-EDGEOS-ADAPTATION-PLAN-2026-11-10.md) is research, not implemented architecture. Current recorded release/source is D-32/`7fc80d4` from saved proof; 26 public assets plus root freshly match. Exact current owner version is region-blocked and not freshly verified; earlier D-31 current-release text below is historical. [Release audit](research/evidence/D32-RELEASE-RECONCILIATION-2026-11-10.json). Physical Tecno acceptance remains pending.

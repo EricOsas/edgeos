@@ -1,5 +1,12 @@
 # EdgeOS project index
 
+## Persistent context package — 2026-11-10
+
+- [Current project state](PROJECT-STATE.md): compact authority, release, active gate, next action, blockers and resume pointer.
+- [Context continuity protocol](CONTEXT-CONTINUITY.md): Context-mode allowlist/recovery, Graphify freshness, Caveman handoff and product-design gate.
+- [Approved design](superpowers/specs/2026-11-10-edgeos-context-continuity-design.md) and [implementation plan](superpowers/plans/2026-11-10-edgeos-context-continuity.md), owned by [CTX-01 #38](https://github.com/EricOsas/edgeos/issues/38).
+- `opencode.json`, `plugins/edgeos-continuity/`, `scripts/refresh-graph.ps1` and `.githooks/post-commit` implement local continuity only; `graphify-out/` is ignored.
+
 ## Current research package — 2026-11-10
 
 - [RoboQuant to EdgeOS adaptation plan](research/ROBOQUANT-EDGEOS-ADAPTATION-PLAN-2026-11-10.md): evidence ledger and complete image-by-image original-resolution index, historical/authenticated reconciliation, exact-version NQ detail specification, Overview/Accounts/AI/Charts scope, decisions/dependencies and review sequence.

@@ -94,4 +94,35 @@ assert.match(postCommit, /scripts\/refresh-graph\.ps1/);
 assert.match(postCommit, /last known-good graph was restored/);
 assert.match(postCommit, /exit 0/);
 
+const workflow = read(".github/workflows/checks.yml");
+for (const phrase of [
+  "Check context continuity tooling",
+  "node --check plugins/edgeos-continuity/snapshot.mjs",
+  "node --experimental-strip-types --check plugins/edgeos-continuity/index.ts",
+  "node --test tests/context-continuity.test.mjs",
+  "node tests/context-config-check.mjs",
+  "sh -n .githooks/post-commit",
+  "scripts/refresh-graph.ps1",
+]) {
+  assert.ok(workflow.includes(phrase), `missing CI behavior: ${phrase}`);
+}
+
+const agents = read("AGENTS.md");
+assert.match(agents, /docs\/PROJECT-STATE\.md/);
+assert.match(agents, /docs\/CONTEXT-CONTINUITY\.md/);
+assert.match(agents, /ctx_resume/);
+assert.match(agents, /OpenCode — EdgeOS implementation agent/);
+
+for (const path of [
+  "docs/ROADMAP.md",
+  "docs/BACKLOG.md",
+  "docs/DECISIONS.md",
+  "docs/ARCHITECTURE.md",
+  "docs/INTEGRATIONS.md",
+  "docs/PROJECT-INDEX.md",
+  "docs/CHANGELOG.md",
+]) {
+  assert.match(read(path), /CTX-01|PROJECT-STATE|context continuity/i, `missing CTX-01 record: ${path}`);
+}
+
 console.log("Context tracked-contract check passed.");

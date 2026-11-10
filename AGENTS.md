@@ -35,7 +35,9 @@ Earlier 2026-11-09 feedback, preserved as history: light page/card/sidebar surfa
 
 ## Start every task
 
-Read this file, [roadmap](docs/ROADMAP.md), [backlog](docs/BACKLOG.md), relevant [decisions](docs/DECISIONS.md), [architecture](docs/ARCHITECTURE.md), [integrations](docs/INTEGRATIONS.md), [project index](docs/PROJECT-INDEX.md), [changelog](docs/CHANGELOG.md), relevant GitHub Issues and current Git state. Reconcile conflicting records without erasing history. Full [master directive](docs/requirements/MASTER-DIRECTIVE-2026-11-06.md) is preserved verbatim; its broken pasted line wrapping does not change intended filenames.
+Read this file, [project state](docs/PROJECT-STATE.md), [context continuity protocol](docs/CONTEXT-CONTINUITY.md), [roadmap](docs/ROADMAP.md), [backlog](docs/BACKLOG.md), relevant [decisions](docs/DECISIONS.md), [architecture](docs/ARCHITECTURE.md), [integrations](docs/INTEGRATIONS.md), [project index](docs/PROJECT-INDEX.md), [changelog](docs/CHANGELOG.md), relevant GitHub Issues and current Git state. Run `ctx_resume` and project-scoped `ctx_search`; query an existing Graphify graph first for structural questions and refresh it when stale. Reconcile conflicting records without erasing history. Full [master directive](docs/requirements/MASTER-DIRECTIVE-2026-11-06.md) is preserved verbatim; its broken pasted line wrapping does not change intended filenames.
+
+Every progress/handoff report uses the Caveman contract in `docs/CONTEXT-CONTINUITY.md`: Outcome, Files, Verification, Blocker / uncertainty and Next gate. Never hide failure or stale evidence behind compression. UI/product work requires approved brainstorming followed by `design-taste-frontend`, `ui-ux-pro-max` and observed browser proof; design skills are not decorative invocations.
 
 ## Execution and acceptance
 
