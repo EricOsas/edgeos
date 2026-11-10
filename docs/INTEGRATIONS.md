@@ -1,5 +1,19 @@
 # EdgeOS integrations and capability register
 
+## Evidence and tool availability — 2026-11-10
+
+[Plan / evidence ledger](research/ROBOQUANT-EDGEOS-ADAPTATION-PLAN-2026-11-10.md) separates historical authenticated observations from today's accessible tools. Managed Chrome exposed only about:blank; the current in-app browser had no tabs and native inventory timed out. No fresh authenticated page or account workflow is claimed.
+
+Saved account/provider UI offers paper/funded/simulated choices and Tradovate/MT5, with later Topstep/cTrader metadata. These are choices/claims, not tested integrations. Accounts is a read-only DATA-01/INF-01/INT-01 workspace; INT-02 Myfxbook remains separately evaluated. Static hosting holds neither private broker credentials nor account authorization.
+
+The established read-only owner GET and connected here.now GET returned 403; the latter reported region_blocked/NG. [Fresh release audit](research/evidence/D32-RELEASE-RECONCILIATION-2026-11-10.json) verifies 26 public assets plus root against `7fc80d4`; the exact current owner version remains unverified in this audit. Saved D-32 owner/version/CI evidence is retained; older D-31 production wording below is historical. No publish/update endpoint, new site or credential inspection was used.
+
+Installed Graphify 0.9.105 performed a deterministic one-file AST pass (51 nodes, 179 relationships, zero external model input/output tokens) through context-mode. Existing GitHub CLI authentication was used for source/issue/CI reads and authorized tracker updates; no interactive connector form. Individual local images were opened at original resolution. Raw account/AX/JSON/PNG and proprietary source remain local; only sanitized ledger/specification evidence enters Git.
+
+Saved AI/menu and market-chart/grid/indicator/display controls are partial UI evidence. No AI workflow, layout persistence, provider job, account connection, live order action, data upload or paid run was executed. Physical Tecno acceptance remains pending.
+
+**Preserved earlier record follows.** Its original observations, proposals and release evidence remain dated history.
+
 Latest production, 2026-11-09: D-31 is Published / Awaiting User Verification at `01M70M93BEK4A2C5C68ZRXKMSH`, source `aafedb06d11db085c73d93bc0156a87a4fc77aae`, after [exact-source CI success](https://github.com/EricOsas/edgeos/actions/runs/42660519526). [Release proof](research/evidence/RESPONSIVE-STRATEGY-DETAIL-release-2026-11-09.json) verifies 26 owner/public assets, 21 unchanged; 25 public assets match exact bytes and committed HTML matches after removing the five recorded host metadata tags. Existing Chrome DevTools MCP and the single-site publisher were reused. The 22 local and 22 live DevTools cases, native keyboard and saved-period checks passed; physical-device acceptance remains pending. No new integration, dependency or backend was added. The earlier D-30 records below are the verified release base/history.
 
 Current production, 2026-11-09: [D-30 release proof](research/evidence/UI-14-19-phone-release-2026-11-09.json) `01M704D04PR1NNQ79M9FVAP21D`, source `987a8d92e5d232cac94416b0c59a3f6601183af3`, [exact-source CI success](https://github.com/EricOsas/edgeos/actions/runs/42616944184). Owner readback verified 24 assets, 21 unchanged; public verification matched 23 assets and normalized only five recorded here.now metadata tags from HTML. The [live 30-case matrix](research/evidence/phone-navigation-live-2026-11-09/results.json) passed 30/30. Existing browser/CDP and single-site publisher integrations were reused; no new dependency, backend, Builder engine, query service, integration or site. D-29 is rollback/history.

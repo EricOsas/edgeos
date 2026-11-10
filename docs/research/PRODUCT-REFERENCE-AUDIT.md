@@ -1,5 +1,17 @@
 # Product-reference audit
 
+## Authenticated-tour layer — 2026-11-10
+
+The [adaptation plan and complete individual image ledger](ROBOQUANT-EDGEOS-ADAPTATION-PLAN-2026-11-10.md) add the saved authenticated evidence. The earlier sign-in/public observations below retain their original browser-context limits; they do not describe the later authenticated Templates tour.
+
+The current requested collections are separate: Guides 48 PNGs (38 RoboQuant, 10 QuantLab), saved tour 127 PNGs, zero cross-collection exact hashes. The reported 116-artifact handoff predates the 288-file directory inventory. Each original is reviewed separately, including raw/prepared variants, duplicates and unusable states; no proprietary image or private account artifact is copied into Git.
+
+Protected catalog/filter/search/sort and five-tab presentation were observed historically. NQ Precision's template ID is `2f358fd1-cfbc-49c7-b6e7-45fdc4fb7587`; most generic five-tab captures instead identify London Liquidity / IFVG `fdfb9229-a14f-40d5-92f4-5fabd4b2dfc2`. Identical/blank light phone/tablet images and stale selected-tab metadata do not fill responsive gaps. The source-grounded NQ exemplar keeps version-specific parameters and result provenance separate.
+
+Saved RoboCharts grouped indicators, market-chart/grid/display controls and read-only pane affordances, account/provider choices and AI entry points are partial evidence. Menus, provider claims and executed interactions are labeled separately. The current chat has no attached authenticated tab; substantive account, AI and layout persistence workflows remain unobserved. DISC-01 remains open for review; no new runs, exports, account actions, implementation or publication.
+
+**Preserved earlier record follows.** Its original observations, proposals and release evidence remain dated history.
+
 2026-11-06, updated 2026-11-07. Governance was committed/pushed as `03acf6168f8d5263183b01bdd8841320d01b9591` before reference browsing; non-deploying [CI passed](https://github.com/EricOsas/edgeos/actions/runs/42261446649). UI-01/UI-02 candidate `c73796e0e19e182bf772aab50650180cac113048` was later pushed without deployment. This audit distinguishes **observed UI**, **provider claims**, **interpretation** and **proposed EdgeOS behavior**. The research browser submitted no credentials, account connection, purchase, backtest/optimizer run or strategy generation. The user is signed in to RoboQuant in the app, but Chrome does not share that authenticated context, so protected workflows remain unobserved.
 
 ## Primary pages actually inspected

@@ -1,5 +1,21 @@
 # Strategy Library, detail and research analytics design
 
+## Single-template reference and content hierarchy — 2026-11-10
+
+[Full NQ specification, panel contracts and evidence](ROBOQUANT-EDGEOS-ADAPTATION-PLAN-2026-11-10.md). LIB-01 remains Backlog until design approval. The exemplar is NQ Precision Bot, provider ID `2f358fd1-cfbc-49c7-b6e7-45fdc4fb7587`, with the exact user-owned NT8 source blob `08be567c146760e924a52a52a11f8ae3a6619eeb` inspected at Portfolio-Research `aaedab7ef29183d722e53377257de1443c38349a`. Its 0.8 ATR target / one-contract defaults differ from the provider's 0.3 / six-contract showcase and older description; versions/results must not be silently joined.
+
+Header: name, platform/implementation/version and validation context; remove asset from the subtitle. The Base Asset card below owns contract/specification, timeframe/session, source and coverage. Explain thesis, setup/session, signal/trigger, entry conditions, filters, exits, risk/sizing and invalidation/limits using source facts; interpretations and missing evidence stay explicit.
+
+The mechanism uses completed ETH-minute Wilder ATR/RVOL/regime snapshots and a fresh print beyond the opening range, configured trigger/window, ATR-derived protection and optional time close. Missing history, risk budget or unresolved execution/recovery can prevent entry. No edge or native/live readiness claim follows.
+
+Disclosure: retain native keyboard/focus behavior, approximately 1.55–1.65 paragraph line-height, 12–16px text/control separation and a comfortable roughly 44px target across desktop/phone. LIB-01 owns content/hierarchy/spacing; UI-12 links the appropriate detail layout. UI-14 owns the separate visible Library/full accessible Strategy Library phone label.
+
+Keep Results | Chart | Trades | Risk | Prop Firm as the target. Existing D-32 Equity/Trades and daily curves are unchanged. Future Results uses genuine completed trades; Chart needs versioned OHLC plus actual prices/timestamps/recorded brackets; Trades needs stable IDs/cost/provenance; Risk needs saved seeds/method/assumptions/intervals; Prop Firm needs dated rules/drawdown/min-days/consistency/sizing and modeled-outcome limits. NQ has 688 NT8 and 796 MT5 available completed rows; their public six-field shape lacks full version/run/cost/price/bracket identity. Other MT5 event-only records remain unavailable as completed trades.
+
+Most complete provider five-tab images show London Liquidity / IFVG, not NQ. NQ-specific tab/responsive gaps and identical/blank light captures remain explicit. One exemplar is sufficient; no deep design of all 25 provider templates, source download or analysis run.
+
+**Preserved earlier record follows.** Its original observations, proposals and release evidence remain dated history.
+
 Revised 2026-11-07. A dedicated platform-separated gallery leads to one deep strategy environment. Research requires no account. The supplied RoboQuant screenshots inform structure and analytic depth; they are reference observations, not EdgeOS performance data.
 
 ## Gallery

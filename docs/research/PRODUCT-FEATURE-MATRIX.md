@@ -1,5 +1,27 @@
 # Product feature matrix
 
+## Authenticated evidence update — 2026-11-10
+
+The earlier matrix below is preserved historical/public evidence. Current authority is the [dated adaptation plan](ROBOQUANT-EDGEOS-ADAPTATION-PLAN-2026-11-10.md), including the complete original-image index, identity checks and remaining gaps.
+
+| Area | Saved authenticated evidence | EdgeOS scope / validity |
+|---|---|---|
+| Templates catalog | Platform/type/search/sort controls and responsive catalog/navigation states | Adapt actual implementation/version gallery under LIB-01; no repeated 25-template tour |
+| Individual detail | NQ setup/description ID matches; most complete five-tab visuals belong to London Liquidity / IFVG | One source-verified NQ specification; do not borrow London's results or universalize defaults |
+| Results / Trades | Recorded result panels, chart interactions and pagination; available EdgeOS NQ completed rows | DATA-01/UI-21/RPT-01 query/provenance, stable IDs/costs and completed-trade equity; existing daily curves unchanged |
+| Chart | Candles/markers/controls where visible in valid captures | Genuine versioned OHLC, fill times/prices and recorded SL/TP; missing fields unavailable |
+| Risk / Prop Firm | Rendered controls, provider/rule menus and end-of-day limitation text | Saved reproducible artifacts, seed/assumptions/intervals and dated challenge rules; no job executed |
+| Responsive detail | Dark originals and later light captures/metadata | Duplicate/blank/stale tab captures leave explicit visual and NQ-specific gaps |
+| Home / Overview | Dashboard/watchlist/AI entry points, partial tour | Existing Overview cockpit; daily observations separate from Library completed trades |
+| Accounts | Paper/funded/simulated choices; Tradovate/MT5 and later Topstep/cTrader metadata | Read-only native inventory/equity/executions/costs/deployments/reconciliation; DATA-01/INF-01/INT-01, INT-02 separate |
+| AI | Persistent chat/starter/model/settings affordances and workflow claims | Thesis-first AI-01 Workbench, all 17 safeguards, human spec/code/experiment review |
+| Standalone market chart | Grouped indicators, grid/layout popup with symbol/interval/crosshair/time/date-range sync controls, display controls and Positions/Orders/History affordances | Optional separate scope; controls observed, synchronized behavior/persistence/feed fidelity not proven; no new issue before review |
+| Phone label / detail readability | Latest user report: two-line Strategy Library, cramped disclosure and repeated asset | UI-14 visible Library/full accessible name; LIB-01 mechanism/header/spacing with UI-12 layout link |
+
+No provider performance/badge, proprietary asset or unverified workflow is adopted as EdgeOS capability. No backend, account connection, paid operation, engine run or release is implemented by this matrix.
+
+**Preserved earlier record follows.** Its original observations, proposals and release evidence remain dated history.
+
 Evidence sources: [reference audit](PRODUCT-REFERENCE-AUDIT.md), [baseline architecture](../ARCHITECTURE.md), master directive. **UI** = genuinely observed public interface; **claim/docs** = provider text/documentation, not independently executed capability; **unobserved** = protected or deeper workflow not inspected. The user is signed in to RoboQuant in the app, but Chrome does not share that authenticated context. Proposed equivalents are not implemented EdgeOS features.
 
 | Area | RoboQuant evidence | QuantLab evidence | Vela/LuxAlgo evidence | EdgeOS disposition / dependency |

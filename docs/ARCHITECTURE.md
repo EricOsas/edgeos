@@ -1,5 +1,22 @@
 # EdgeOS architecture: actual state and proposed foundation
 
+## Current product-scope layer — 2026-11-10
+
+[Authenticated adaptation plan](research/ROBOQUANT-EDGEOS-ADAPTATION-PLAN-2026-11-10.md) is research, not implemented architecture. Current recorded release/source is D-32/`7fc80d4` from saved proof; 26 public assets plus root freshly match. Exact current owner version is region-blocked and not freshly verified; earlier D-31 current-release text below is historical. [Release audit](research/evidence/D32-RELEASE-RECONCILIATION-2026-11-10.json). Physical Tecno acceptance remains pending.
+
+| Owner | Scope / invariant |
+|---|---|
+| Overview / Monitor | Existing Home route; daily portfolio observations, compact selection/attention, second activation restores portfolio |
+| Library | One NQ source/version-grounded mechanism page; five-tab target uses completed trades and per-run evidence, not Overview daily equity |
+| Query / reporting | DATA-01/UI-21/RPT-01 validate canonical IDs, ledger/date/timezone/unit/coverage and one chart/totals/trades query |
+| Accounts / integrations | INF-01/INT-01 protected read-only native equity/execution/cost/deployment/reconciliation; INT-02 separately evaluated; research needs no account |
+| AI / engine | AI-01's 17 thesis/spec/approval/validation safeguards; ENG-01/RPT-01 immutable artifacts; no core-engine edits for better results |
+| Market charts | Optional independent genuine OHLC workspace; no trading controls or new issue before review |
+
+Graphify/source identified existing selection/detail/profile/trade owners. Current NQ ledgers are genuine available six-field rows but lack stable IDs, full version/run/source context, separate costs/prices and recorded brackets needed by the deeper target. Keep unknowns explicit. Future OHLC/fill/SL/TP data cannot be derived from an equity curve or current ATR. No backend, engine, database, integration or runtime renderer was changed.
+
+**Preserved earlier record follows.** Its original observations, proposals and release evidence remain dated history.
+
 Audit: 2026-11-06, commit `74bb8fb`; correction: 2026-11-07. Historical [DATA_ARCHITECTURE](DATA_ARCHITECTURE.md) remains a preserved proposal. Authority: [revised directive](requirements/REVISED-PRODUCT-ARCHITECTURE-2026-11-07.md), later [decisions](DECISIONS.md), then [master](requirements/MASTER-DIRECTIVE-2026-11-06.md).
 
 ## Actual runtime

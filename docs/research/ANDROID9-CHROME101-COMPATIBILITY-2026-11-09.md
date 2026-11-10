@@ -1,5 +1,15 @@
 # Android 9 / Chrome 101 compatibility and strategy controls
 
+## Release evidence reconciliation — 2026-11-10 audit
+
+[Fresh release audit](evidence/D32-RELEASE-RECONCILIATION-2026-11-10.json) preserves the saved D-32 version `01M718HTKYFFD59QP5NMVT03X8`, source `7fc80d4b360b3faf4c612ec0151edad01c5669e4` and CI `42716181820`. Public source is freshly confirmed: 26/26 assets plus root HTML, 25 byte-exact non-HTML assets and exact recorded nine-tag-only HTML normalization. Fresh owner GET is 403 region_blocked/NG, so exact current live owner version is not freshly verified. D-31/pending-publication statements below retain their historical dates.
+
+Saved HeadlessChrome/101.0.4950.0 and Chrome/150.0.7871.24 live matrices each pass 18/18. Physical Tecno Camon 12 / Android 9 / Chrome 101.0.4951.61 acceptance remains pending. User-reported individual behavior does not close the full device gate.
+
+The [authenticated adaptation plan](ROBOQUANT-EDGEOS-ADAPTATION-PLAN-2026-11-10.md) scopes the one-line Library/full accessible name under UI-14 and NQ mechanism/header/disclosure changes under LIB-01, with UI-12 layout linkage. Preserve five-item/More navigation, selected-strategy second activation, top-right Close and current chart data/calculations. Research/docs/tracker changes only; no compatibility/runtime implementation or deployment in this audit.
+
+**Preserved earlier record follows.** Its original observations, proposals and release evidence remain dated history.
+
 Status: local verification passed; exact-source CI and publication pending. This continues failed verification on UI-13 / UI-19, with the user's latest strategy selection and header corrections. Production remains D-31 at `01M70M93BEK4A2C5C68ZRXKMSH` until the verified corrective release is recorded.
 
 The reported device is Tecno Camon 12, Android 9, Chrome 101.0.4951.61, with Desktop site off. iPhone 11 was reported correct. An actual Chromium 101 engine (`HeadlessChrome/101.0.4950.0`, official snapshot 982053) reproduced the oversized layout: portrait had one KPI column, two range rows and 18px values; landscape and pinned desktop retained 20px values. Container queries, `cqw` and dynamic viewport units are unsupported in that engine. The viewport meta was already correct.
@@ -10,6 +20,8 @@ The strategy header keeps its title and Close action in one row, with the action
 
 ## Verification
 
+- Published to the existing [production site](https://keen-mango-7h4k.here.now/) at `01M718HTKYFFD59QP5NMVT03X8`, source `7fc80d4b360b3faf4c612ec0151edad01c5669e4`, after [exact-source CI](https://github.com/EricOsas/edgeos/actions/runs/42716181820). [Release proof](evidence/ANDROID9-CHROME101-release-2026-11-09.json), verified 2026-11-10: owner/public 26/26 assets, 23 unchanged. The 25 non-HTML files are byte-exact; root and `/index.html` equal committed HTML after removing only each unique nine-tag host metadata block, retaining the original separator before `</head>`. No second publication was needed to complete verification.
+- [Live Chromium 101](evidence/android9-chrome101-live-2026-11-10/results.json) and [live Chrome 150](evidence/android9-modern-live-2026-11-10/results.json) each pass 18/18 with 18 screenshots, real tap/Enter activation, deselection, current-period restoration and top-right Close geometry. Physical Tecno/user acceptance remains pending on the existing UI-13/UI-19 issues.
 - [Original Chromium 101 failure](evidence/android9-chrome101-red-2026-11-09/results.json): 0/8 passed. [Unchanged modern baseline](evidence/android9-modern-baseline-2026-11-09/results.json): 8/8 passed.
 - [Second-tap regression before the handler fix](evidence/strategy-toggle-header-red-2026-11-09/results.json): 0/18 passed for the expected deselection failure.
 - [Final Chromium 101](evidence/android9-chrome101-verified-local-2026-11-09/results.json) and [modern Chrome](evidence/android9-modern-verified-local-2026-11-09/results.json): 18/18 each. Both themes cover 360/384/414px phones, landscape, narrow desktop, pinned and exceptionally narrow pinned desktop, desktop-mode phone metrics, and 1440px desktop.

@@ -1,5 +1,19 @@
 # EdgeOS UX architecture proposal
 
+## Current adaptation scope — 2026-11-10
+
+The [dated plan](ROBOQUANT-EDGEOS-ADAPTATION-PLAN-2026-11-10.md) adds authenticated-tour evidence without replacing historical observations below. Review sequence: one source-grounded NQ Library detail, then Home/Overview, Accounts, AI and Charts.
+
+Home is the existing Overview. It keeps concise portfolio KPIs, daily equity/date/unit scope, compact Monitor/Needs Attention and explicit navigation to Library detail. Selected-strategy second activation restores the portfolio; detail Close remains top-right and current chart data/calculations stay unchanged.
+
+Library explains mechanism before asset metadata, removes header asset duplication and gives the native Read more/less control breathing room. UI-14's phone visible label should be Library with full accessible name Strategy Library; retain five items and More behavior. LIB-01 owns detail content/hierarchy, UI-12 only its appropriate layout.
+
+Accounts is an optional read-only native inventory/equity/execution/deployment/reconciliation workspace, separate from account-free research. AI is the thesis/spec/source/approval/validation/research-log workflow with all 17 AI-01 safeguards. Charts have three owners: Overview daily equity, Library genuine OHLC/trade markers, and an optional independent market workbench. A market grid is not an equity chart or a trading ticket.
+
+Saved authenticated catalog and partial market/account/AI controls are observations; provider workflow claims, missing responsive/NQ states and EdgeOS proposals are marked separately. The current chat's authenticated browser is unavailable. No runtime feature, backend, paid operation, account action or new publication follows from this design.
+
+**Preserved earlier record follows.** Its original observations, proposals and release evidence remain dated history.
+
 Historical proposal superseded on 2026-11-07 by [revised directive](../requirements/REVISED-PRODUCT-ARCHITECTURE-2026-11-07.md) and [current Monitor/Library architecture](STRATEGY-MONITOR-AND-LIBRARY-ARCHITECTURE.md). Research/main strategy comparison works without accounts; adaptive sidebar is selected. Preserve observations below; old account-first/drawer recommendations are not current requirements. Revised prototype queued after current review.
 
 **Review candidate, not an approved design or implemented product.** Source: [actual reference audit](PRODUCT-REFERENCE-AUDIT.md), [feature matrix](PRODUCT-FEATURE-MATRIX.md), master §5–9/15. The user is signed in to RoboQuant in the app, but Chrome does not share that authenticated context; protected RoboQuant/report flows remain unverified.

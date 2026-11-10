@@ -1,5 +1,17 @@
 # Strategy Monitor and Library architecture
 
+## Authenticated-tour adaptation addendum — 2026-11-10
+
+[Plan / complete original-image ledger](ROBOQUANT-EDGEOS-ADAPTATION-PLAN-2026-11-10.md). Preserve the compact Monitor versus deep Library boundary. Home maps to Overview; no second Home route. D-32's selected-strategy second activation restores portfolio scope at the same period and Close remains top-right; current chart values/calculations are unchanged.
+
+One NQ Precision detail is the reference, verified against its exact user-owned NT8 source revision. Header identity/version/status and mechanism sections precede the Base Asset metadata card; avoid repeated asset emphasis and cramped disclosure. LIB-01 owns the content/hierarchy and five-tab target; UI-12 is linked for detail layout, UI-14 for visible Library/full accessible phone name.
+
+Overview daily observations stay distinct from Library completed-trade Results and genuine OHLC/fill/bracket Chart. Chart/totals/trades share validated canonical version/run/dataset/query identity under DATA-01/UI-21/RPT-01. Research needs no account. Actual account/deployment/execution views need INF-01/INT-01 attribution and reconciliation; INT-02 remains a separate evaluation.
+
+The current six-field NQ ledgers provide genuine available NT8/MT5 completed rows but not full price/cost/stable-ID/version/bracket context. Provider catalog/five-tab structure is observed; London's result visuals do not identify NQ. Duplicate/blank light responsive captures and unobserved account/AI/market workflows remain gaps. No UI-22 reveal, engine, integration or market-chart implementation is authorized here.
+
+**Preserved earlier record follows.** Its original observations, proposals and release evidence remain dated history.
+
 Revised 2026-11-07 from the corrected and revised user directives. This replaces the account-centric and drawer recommendations in delivery 8668232; that delivery remains in Git history. Implementation of the production Monitor, Library, data service and research engine is deferred.
 
 ## Product ownership

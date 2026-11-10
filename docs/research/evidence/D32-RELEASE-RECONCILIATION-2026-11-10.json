@@ -1,0 +1,100 @@
+{
+  "auditDate": "2026-11-10",
+  "siteUrl": "https://keen-mango-7h4k.here.now/",
+  "sourceCommit": "7fc80d4b360b3faf4c612ec0151edad01c5669e4",
+  "ciUrl": "https://github.com/EricOsas/edgeos/actions/runs/42716181820",
+  "recordedD32VersionId": "01M718HTKYFFD59QP5NMVT03X8",
+  "recordedD31VersionId": "01M70M93BEK4A2C5C68ZRXKMSH",
+  "savedOwnerProof": {
+    "path": "ANDROID9-CHROME101-release-2026-11-09.json",
+    "sha256": "15158f13690478b53b24c77eed6a041ac1e8229aa5376cbdba41880628fb2102",
+    "versionCreatedAt": "2026-11-09T22:58:49.104Z",
+    "verifiedAt": "2026-11-09T22:58:53.641Z",
+    "assetCount": 26,
+    "publicVerifiedAt": "2026-11-10T00:03:00.507Z"
+  },
+  "freshOwnerVerification": {
+    "establishedReadOnlyProcedure": "C:/Users/Administrator/Documents/site/verify-android9-release-readonly.mjs",
+    "method": "GET",
+    "endpoint": "https://here.now/api/v1/publish/keen-mango-7h4k",
+    "status": 403,
+    "connectorErrorCode": "region_blocked",
+    "connectorCountry": "NG",
+    "exactCurrentVersionId": null,
+    "result": "blocked; exact current owner version was not freshly verified",
+    "restrictionBypass": false,
+    "credentialInspection": false
+  },
+  "freshPublicVerification": {
+    "startedAt": "2026-11-10T15:02:34.522348Z",
+    "completedAt": "2026-11-10T15:09:39.966638Z",
+    "completedAtWAT": "2026-11-10 16:09:39 WAT",
+    "manifestSource": "edgeos-android9-package.json matched to committed source and recorded owner proof",
+    "assetsVerified": 26,
+    "rootHtmlAlsoVerified": true,
+    "successfulChecksAfterFocusedRetries": 27,
+    "exactNonHtmlAssets": 25,
+    "unchangedAssetsRelativeToRecordedD31Package": 23,
+    "normalizedHtmlPaths": [
+      "https://keen-mango-7h4k.here.now/",
+      "https://keen-mango-7h4k.here.now/index.html"
+    ],
+    "normalizedHtmlSha256": "f1195caff805d84c7250ca61b81158ea4bc177ddfc0b1d39c641e80714de39b6",
+    "rootServedSha256": "17d75ad25b9b3b92275964ec9a071118a1d384f15aee066928b594aced0c3cde",
+    "indexServedSha256": "7482514268d3fcd906892913e941c9c1b8dc834ca8ae398490e9bfa0b6599496",
+    "htmlNormalization": "Only each unique exact recorded nine-tag host social-metadata block removed; original separator and all other HTML retained.",
+    "initialTimeoutPaths": [
+      "charts/MT5/overnight-bias-orb.png",
+      "charts/NT8/open-drive.png",
+      "data/strategies.json"
+    ],
+    "retries": [
+      {
+        "path": "charts/MT5/overnight-bias-orb.png",
+        "verifiedAt": "2026-11-10T15:07:52.449418Z",
+        "status": 200,
+        "bytes": 225226,
+        "sha256": "c8fab33b58c3802abf1bbe81f3852abef95c59e5ec2f832a2d5ed6aa5e2114a5"
+      },
+      {
+        "path": "data/strategies.json",
+        "verifiedAt": "2026-11-10T15:07:52.449418Z",
+        "status": 200,
+        "bytes": 2673663,
+        "sha256": "08702cd474613a831b10ffd39c272e96fb59b53aa1f8b8ca5b5d0d207ac4656a"
+      },
+      {
+        "path": "charts/NT8/open-drive.png",
+        "verifiedAt": "2026-11-10T15:09:39.966638Z",
+        "status": 200,
+        "bytes": 238488,
+        "sha256": "cbe7637c3a26c8501727d46c91d301584009a475909e8865a5fd745ec4e0f09d"
+      }
+    ],
+    "limitation": "Public source/asset equality does not establish an exact owner version ID."
+  },
+  "savedNativeBrowserEvidence": [
+    {
+      "path": "android9-chrome101-live-2026-11-10/results.json",
+      "sha256": "c849799cb33e7df956a90eac2f15473c46438a306bd3d58168f8b8fe316d2e56",
+      "browser": "HeadlessChrome/101.0.4950.0",
+      "passed": 18,
+      "failed": 0
+    },
+    {
+      "path": "android9-modern-live-2026-11-10/results.json",
+      "sha256": "9a8c5252f6a0ffdcca660bda7c79069149eddd7384c8b5b23193529a0eab19db",
+      "browser": "Chrome/150.0.7871.24",
+      "passed": 18,
+      "failed": 0
+    }
+  ],
+  "physicalDeviceAcceptance": {
+    "device": "Tecno Camon 12",
+    "os": "Android 9",
+    "browser": "Chrome 101.0.4951.61",
+    "status": "pending"
+  },
+  "runtimeChanges": false,
+  "publicationPerformed": false
+}
