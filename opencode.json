@@ -1,0 +1,24 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "instructions": [
+    "docs/PROJECT-STATE.md",
+    "docs/CONTEXT-CONTINUITY.md",
+    "docs/research/ROBOQUANT-EDGEOS-ADAPTATION-PLAN-2026-11-10.md"
+  ],
+  "plugins": [
+    {
+      "package": "./plugins/edgeos-continuity",
+      "options": {
+        "stateFile": "docs/PROJECT-STATE.md",
+        "graphFile": "graphify-out/graph.json",
+        "maxChangedPaths": 80
+      }
+    }
+  ],
+  "commands": {
+    "refresh-context": {
+      "description": "Refresh EdgeOS Git, issue, Context-mode and Graphify state without runtime changes",
+      "template": "Refresh EdgeOS context now. Read AGENTS.md, docs/PROJECT-STATE.md and docs/CONTEXT-CONTINUITY.md; run ctx_resume and project-scoped ctx_search; refresh the safe Context-mode allowlist; compare Git and relevant GitHub issue state; run scripts/refresh-graph.ps1 when graph state is stale; update docs/PROJECT-STATE.md only for a deliberate checkpoint; report Outcome, Files, Verification, Blocker / uncertainty and Next gate. Do not publish or change runtime assets."
+    }
+  }
+}
