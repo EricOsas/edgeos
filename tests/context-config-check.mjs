@@ -68,4 +68,30 @@ for (const phrase of [
   assert.ok(plugin.includes(phrase), `missing plugin behavior: ${phrase}`);
 }
 
+const ignoreLines = read(".gitignore").split(/\r?\n/);
+assert.ok(ignoreLines.includes("graphify-out/"), "graphify-out/ must be ignored");
+
+const refreshGraph = read("scripts/refresh-graph.ps1");
+for (const phrase of [
+  "graphify extract . --code-only --no-cluster --out .",
+  "graphify update . --no-cluster",
+  "graphify diagnose multigraph --graph graphify-out/graph.json --json",
+  "Copy-Item",
+  "Move-Item",
+  "[switch]$Check",
+]) {
+  assert.ok(refreshGraph.includes(phrase), `missing graph refresh behavior: ${phrase}`);
+}
+
+const installHooks = read("scripts/install-context-hooks.ps1");
+assert.match(installHooks, /core\.hooksPath/);
+assert.match(installHooks, /\.githooks/);
+assert.match(installHooks, /Refusing to replace/);
+assert.doesNotMatch(installHooks, /--global/);
+
+const postCommit = read(".githooks/post-commit");
+assert.match(postCommit, /scripts\/refresh-graph\.ps1/);
+assert.match(postCommit, /last known-good graph was restored/);
+assert.match(postCommit, /exit 0/);
+
 console.log("Context tracked-contract check passed.");

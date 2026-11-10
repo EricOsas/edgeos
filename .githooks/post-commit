@@ -1,0 +1,8 @@
+#!/bin/sh
+root="$(git rev-parse --show-toplevel 2>/dev/null)" || exit 0
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File "$root/scripts/refresh-graph.ps1" -Quiet
+code=$?
+if [ "$code" -ne 0 ]; then
+  echo "EdgeOS context warning: Graphify refresh failed; the last known-good graph was restored." >&2
+fi
+exit 0
