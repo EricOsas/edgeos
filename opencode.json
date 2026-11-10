@@ -18,7 +18,7 @@
   "commands": {
     "refresh-context": {
       "description": "Refresh EdgeOS Git, issue, Context-mode and Graphify state without runtime changes",
-      "template": "Refresh EdgeOS context now. Read AGENTS.md, docs/PROJECT-STATE.md and docs/CONTEXT-CONTINUITY.md; run ctx_resume and project-scoped ctx_search; refresh the safe Context-mode allowlist; compare Git and relevant GitHub issue state; run scripts/refresh-graph.ps1 when graph state is stale; update docs/PROJECT-STATE.md only for a deliberate checkpoint; report Outcome, Files, Verification, Blocker / uncertainty and Next gate. Do not publish or change runtime assets."
+      "template": "Refresh EdgeOS context now. Read AGENTS.md, docs/PROJECT-STATE.md and docs/CONTEXT-CONTINUITY.md; run ctx_resume and project-scoped ctx_search; for each changed allowlisted Context-mode source use ctx_purge with its exact source label and then ctx_index that path, never a project/session purge; compare Git and relevant GitHub issue state; run scripts/refresh-graph.ps1 when graph state is stale; update docs/PROJECT-STATE.md only for a deliberate checkpoint; report Outcome, Files, Verification, Blocker / uncertainty and Next gate. Do not publish or change runtime assets."
     }
   }
 }

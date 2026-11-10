@@ -68,10 +68,15 @@ async function graphState(root, graphFile, warnings) {
       : Array.isArray(graph.edges)
         ? graph.edges
         : [];
+    let refreshMtime = fileStat.mtimeMs;
     try {
-      const health = JSON.parse(
-        await readFile(join(dirname(path), "health.json"), "utf8"),
-      );
+      const healthPath = join(dirname(path), "health.json");
+      const [healthText, healthStat] = await Promise.all([
+        readFile(healthPath, "utf8"),
+        stat(healthPath),
+      ]);
+      const health = JSON.parse(healthText);
+      refreshMtime = Math.max(refreshMtime, healthStat.mtimeMs);
       const summary = health.summary ?? {};
       const selfLoops = Number(summary.self_loop_edges ?? 0);
       const collapsed = Number(summary.directed_same_endpoint_collapsed_edges ?? 0);
@@ -97,10 +102,10 @@ async function graphState(root, graphFile, warnings) {
     if (nodes === 0) warnings.push("Graphify graph has no nodes.");
     return {
       present: true,
-      stale: nodes === 0 || fileStat.mtimeMs < sourceMtime,
+      stale: nodes === 0 || refreshMtime < sourceMtime,
       nodes,
       edges: relationships.length,
-      modifiedAt: fileStat.mtime.toISOString(),
+      modifiedAt: new Date(refreshMtime).toISOString(),
     };
   } catch (error) {
     if (error?.code !== "ENOENT") {

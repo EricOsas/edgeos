@@ -35,7 +35,7 @@ Use `/refresh-context` at task start when state is stale, before architecture/ow
 
 1. resumes and searches Context-mode;
 2. compares fresh Git and relevant GitHub issue state;
-3. re-indexes only changed allowlisted sources;
+3. replaces only changed allowlisted sources: use `ctx_purge` with the exact source label, then `ctx_index` that path; never purge the whole project or session during refresh;
 4. refreshes Graphify only when the local graph is missing or stale;
 5. updates `docs/PROJECT-STATE.md` only for a deliberate checkpoint;
 6. reports stale or failed sources rather than claiming freshness.

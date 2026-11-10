@@ -20,6 +20,7 @@ const continuity = read("docs/CONTEXT-CONTINUITY.md");
 for (const phrase of [
   "ctx_resume",
   "ctx_search",
+  "ctx_purge",
   "Azure cross-resource recovery",
   "Caveman response contract",
   "design-taste-frontend",
@@ -52,6 +53,7 @@ assert.equal(
 );
 assert.match(config.commands["refresh-context"].template, /ctx_resume/);
 assert.match(config.commands["refresh-context"].template, /ctx_search/);
+assert.match(config.commands["refresh-context"].template, /ctx_purge/);
 for (const forbidden of ["providers", "mcp", "model"]) {
   assert.equal(forbidden in config, false, `project config must not define ${forbidden}`);
 }

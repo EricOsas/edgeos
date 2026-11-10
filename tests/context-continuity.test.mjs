@@ -122,6 +122,27 @@ test("accepts a graph newer than tracked code", async () => {
   });
 });
 
+test("uses the successful health record as the refresh marker", async () => {
+  await withFixture(async (root) => {
+    await mkdir(join(root, "graphify-out"), { recursive: true });
+    const code = join(root, "js", "app.js");
+    const graph = join(root, "graphify-out", "graph.json");
+    const health = join(root, "graphify-out", "health.json");
+    const old = new Date(Date.now() - 120_000);
+    const middle = new Date(Date.now() - 60_000);
+    const fresh = new Date();
+    await writeFile(graph, JSON.stringify({ nodes: [{ id: "a" }], edges: [] }));
+    await writeFile(health, JSON.stringify({ summary: {} }));
+    await utimes(graph, old, old);
+    await utimes(code, middle, middle);
+    await utimes(health, fresh, fresh);
+
+    const snapshot = await buildSnapshot({ root });
+
+    assert.equal(snapshot.graph.stale, false);
+  });
+});
+
 test("surfaces malformed graph state without throwing", async () => {
   await withFixture(async (root) => {
     await mkdir(join(root, "graphify-out"), { recursive: true });
