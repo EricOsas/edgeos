@@ -133,3 +133,32 @@ test("surfaces malformed graph state without throwing", async () => {
     assert.ok(snapshot.warnings.some((warning) => warning.includes("Graphify")));
   });
 });
+
+test("surfaces persisted Graphify health warnings", async () => {
+  await withFixture(async (root) => {
+    await mkdir(join(root, "graphify-out"), { recursive: true });
+    await writeFile(
+      join(root, "graphify-out", "graph.json"),
+      JSON.stringify({ nodes: [{ id: "a" }], edges: [] }),
+    );
+    await writeFile(
+      join(root, "graphify-out", "health.json"),
+      JSON.stringify({
+        summary: {
+          self_loop_edges: 2,
+          directed_same_endpoint_collapsed_edges: 47,
+          missing_endpoint_edges: 0,
+          dangling_endpoint_edges: 0,
+        },
+      }),
+    );
+
+    const snapshot = await buildSnapshot({ root });
+
+    assert.ok(
+      snapshot.warnings.some((warning) =>
+        warning.includes("2 self-loops; 47 directed same-endpoint collapses"),
+      ),
+    );
+  });
+});

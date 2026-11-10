@@ -82,6 +82,14 @@ for (const phrase of [
 ]) {
   assert.ok(refreshGraph.includes(phrase), `missing graph refresh behavior: ${phrase}`);
 }
+assert.match(refreshGraph, /\$nativeErrorPreference = \$ErrorActionPreference/);
+assert.match(refreshGraph, /\$ErrorActionPreference = 'Continue'/);
+assert.match(refreshGraph, /\$ErrorActionPreference = \$nativeErrorPreference/);
+assert.match(refreshGraph, /PSObject\.Properties\.Name -contains 'links'/);
+assert.match(refreshGraph, /PSObject\.Properties\.Name -contains 'edges'/);
+assert.match(refreshGraph, /graphify-out\\health\.json/);
+assert.match(refreshGraph, /missing_endpoint_edges/);
+assert.match(refreshGraph, /dangling_endpoint_edges/);
 
 const installHooks = read("scripts/install-context-hooks.ps1");
 assert.match(installHooks, /core\.hooksPath/);

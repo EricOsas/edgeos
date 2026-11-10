@@ -8,6 +8,7 @@ Set-StrictMode -Version Latest
 
 $root = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
 $graphPath = Join-Path $root 'graphify-out\graph.json'
+$healthPath = Join-Path $root 'graphify-out\health.json'
 $tempRoot = Join-Path $env:LOCALAPPDATA 'Temp\opencode'
 $backup = $null
 
@@ -60,23 +61,52 @@ try {
         Copy-Item -LiteralPath $outputDir -Destination $backup -Recurse -Force
     }
 
-    if (Test-Path -LiteralPath $graphPath) {
-        $graphifyOutput = & graphify update . --no-cluster 2>&1
-    } else {
-        $graphifyOutput = & graphify extract . --code-only --no-cluster --out . 2>&1
+    $nativeErrorPreference = $ErrorActionPreference
+    $ErrorActionPreference = 'Continue'
+    try {
+        if (Test-Path -LiteralPath $graphPath) {
+            $graphifyOutput = & graphify update . --no-cluster 2>&1
+        } else {
+            $graphifyOutput = & graphify extract . --code-only --no-cluster --out . 2>&1
+        }
+        $graphifyExit = $LASTEXITCODE
+    } finally {
+        $ErrorActionPreference = $nativeErrorPreference
     }
-    if ($LASTEXITCODE -ne 0) {
+    if ($graphifyExit -ne 0) {
         throw "Graphify refresh failed: $($graphifyOutput | Select-Object -Last 8 | Out-String)"
     }
 
-    $diagnostic = & graphify diagnose multigraph --graph graphify-out/graph.json --json 2>&1
-    if ($LASTEXITCODE -ne 0) {
+    $nativeErrorPreference = $ErrorActionPreference
+    $ErrorActionPreference = 'Continue'
+    try {
+        $diagnostic = & graphify diagnose multigraph --graph graphify-out/graph.json --json 2>&1
+        $diagnosticExit = $LASTEXITCODE
+    } finally {
+        $ErrorActionPreference = $nativeErrorPreference
+    }
+    if ($diagnosticExit -ne 0) {
         throw "Graphify diagnostic failed: $($diagnostic | Select-Object -Last 8 | Out-String)"
     }
+    $diagnosticText = $diagnostic | Out-String
+    $diagnosticObject = $diagnosticText | ConvertFrom-Json
+    $diagnosticSummary = $diagnosticObject.summary
+    if ([int]$diagnosticSummary.missing_endpoint_edges -gt 0 -or [int]$diagnosticSummary.dangling_endpoint_edges -gt 0) {
+        throw "Graphify endpoint integrity failed: missing=$($diagnosticSummary.missing_endpoint_edges), dangling=$($diagnosticSummary.dangling_endpoint_edges)"
+    }
+    $utf8 = New-Object System.Text.UTF8Encoding($false)
+    [System.IO.File]::WriteAllText($healthPath, ($diagnosticObject | ConvertTo-Json -Depth 20), $utf8)
 
     $graph = Get-Content -LiteralPath $graphPath -Raw | ConvertFrom-Json
     $nodeCount = @($graph.nodes).Count
-    $edgeCount = if ($null -ne $graph.links) { @($graph.links).Count } else { @($graph.edges).Count }
+    $propertyNames = @($graph.PSObject.Properties.Name)
+    $edgeCount = if ($graph.PSObject.Properties.Name -contains 'links') {
+        @($graph.links).Count
+    } elseif ($graph.PSObject.Properties.Name -contains 'edges') {
+        @($graph.edges).Count
+    } else {
+        0
+    }
     if ($nodeCount -lt 1) {
         throw 'Graphify produced an empty graph.'
     }
@@ -92,6 +122,10 @@ try {
         edges = $edgeCount
         mode = 'code-only'
         externalModelTokens = 0
+        healthWarnings = @(
+            if ([int]$diagnosticSummary.self_loop_edges -gt 0) { "$($diagnosticSummary.self_loop_edges) self-loops" }
+            if ([int]$diagnosticSummary.directed_same_endpoint_collapsed_edges -gt 0) { "$($diagnosticSummary.directed_same_endpoint_collapsed_edges) directed same-endpoint collapses" }
+        )
     })
 } catch {
     $outputDir = Join-Path $root 'graphify-out'

@@ -1,7 +1,7 @@
 import { execFile } from "node:child_process";
 import { createHash } from "node:crypto";
 import { readFile, stat } from "node:fs/promises";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 import { promisify } from "node:util";
 
 const exec = promisify(execFile);
@@ -68,6 +68,32 @@ async function graphState(root, graphFile, warnings) {
       : Array.isArray(graph.edges)
         ? graph.edges
         : [];
+    try {
+      const health = JSON.parse(
+        await readFile(join(dirname(path), "health.json"), "utf8"),
+      );
+      const summary = health.summary ?? {};
+      const selfLoops = Number(summary.self_loop_edges ?? 0);
+      const collapsed = Number(summary.directed_same_endpoint_collapsed_edges ?? 0);
+      const missing = Number(summary.missing_endpoint_edges ?? 0);
+      const dangling = Number(summary.dangling_endpoint_edges ?? 0);
+      if (selfLoops || collapsed) {
+        warnings.push(
+          `Graphify health: ${selfLoops} self-loops; ${collapsed} directed same-endpoint collapses.`,
+        );
+      }
+      if (missing || dangling) {
+        warnings.push(
+          `Graphify health is invalid: ${missing} missing-endpoint edges; ${dangling} dangling-endpoint edges.`,
+        );
+      }
+    } catch (error) {
+      if (error?.code !== "ENOENT") {
+        warnings.push(
+          `Graphify health record is unreadable: ${error instanceof Error ? error.message : "unknown error"}`,
+        );
+      }
+    }
     if (nodes === 0) warnings.push("Graphify graph has no nodes.");
     return {
       present: true,
