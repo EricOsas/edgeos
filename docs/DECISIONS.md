@@ -1,5 +1,13 @@
 # EdgeOS decisions
 
+## CTX-02 shared-design decision — 2026-11-11
+
+The user clarified `C:\` as **Project-isolated global setup**, then selected **Approve shared design (Recommended)** for a written spec before installation. One shared read-only plugin supplies automatic Git metadata only inside safe actual project/worktree roots; non-Git/narrative/index/graph use requires explicit contained opt-in. Preserve existing configuration and CTX-01 local ownership, prevent duplicate EdgeOS snapshots, and never copy EdgeOS permissions, private data or history into another project. [Written spec](superpowers/specs/2026-11-11-project-isolated-shared-continuity-design.md), [CTX-02 #39](https://github.com/EricOsas/edgeos/issues/39).
+
+Fresh native Graphify query/path/impact checks retain all 535 complete edge records; two reviewed self-loops and 47 parallel same-endpoint extras are not observed native loss. Keep raw diagnostics and prior evidence, but correct their reporting interpretation only after written-spec review. Current-source hash certification, extract/update retention and installed isolation remain unverified; [baseline evidence](research/evidence/CTX-02-design-health-2026-11-11.json). Context-mode doctor passes every row; dated report-only artifacts/errors remain visible. No installation, implementation plan, runtime change, provider probe or publication occurs in this design handoff.
+
+Later same-day steering: the user asked to continue EdgeOS immediately and assign a subagent while the continuity handoff finishes. A bounded read-only DISC-01/first NQ-Library approval packet is authorized in parallel; there is no wait-for-global-installation gate on product review. This is not written-spec acceptance or separate Library/runtime design approval.
+
 ## CTX-01 continuity decision — 2026-11-10
 
 The user approved the hybrid continuity layer: tracked sanitized project state/protocol, a project-local read-only OpenCode snapshot before agent-loop continuations, Context-mode safe allowlist/retrieval, and a local ignored zero-model Graphify graph with guarded refresh. Inaccessible Azure cross-resource chat items are never canonical; new sessions recover from Git, GitHub Issues, state/protocol, Context-mode and Graphify. Reports use the OpenCode/Caveman contract. UI work is hard-gated by real design skills and browser evidence. This tooling batch does not republish unchanged site assets.

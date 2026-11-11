@@ -1,5 +1,11 @@
 # EdgeOS project instructions
 
+## Current tooling review gate — 2026-11-11
+
+[CTX-02 #39](https://github.com/EricOsas/edgeos/issues/39) owns the [project-isolated shared continuity spec](docs/superpowers/specs/2026-11-11-project-isolated-shared-continuity-design.md). The user approved the high-level shared design for a written spec before installation; written-spec review is the current gate. No global installation, implementation plan or health-report code correction starts before that review. No `C:\` root configuration/scan, cross-project memory, duplicated EdgeOS snapshot or copied credentials/permissions. CTX-01 #38 stays closed/user-verified; DISC-01 product review remains pending and LIB-01 stays Backlog.
+
+Fresh [health evidence](docs/research/evidence/CTX-02-design-health-2026-11-11.json): every Context-mode doctor row passes; native Graphify query/path/impact retain all 309 nodes / 535 complete edge records with zero loss. The two reviewed self-loops and 47 distinct same-endpoint extras are not native corruption. Existing reporting still misclassifies these counts; the correction, extract/update round-trip and installed cross-project isolation remain unimplemented/unverified. Preserve earlier diagnostic wording as dated history, not a fresh failure claim. No runtime changes or publication belong to this design batch.
+
 ## Latest research authority — 2026-11-10 audit
 
 Use the [RoboQuant to EdgeOS adaptation plan](docs/research/ROBOQUANT-EDGEOS-ADAPTATION-PLAN-2026-11-10.md) for the current review scope. One exact-source NQ detail reference precedes existing Home/Overview, read-only Accounts, thesis-first AI (all 17 AI-01 requirements) and three distinct Chart surfaces. UI-14 owns visible Library/full accessible Strategy Library; LIB-01 owns mechanism-first hierarchy, header asset removal and disclosure spacing with UI-12 layout links. DISC-01 stays open for review and LIB-01 stays Backlog until approval. No implementation, account action, paid job, source export, new chart issue or publication is authorized by the research document.

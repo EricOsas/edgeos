@@ -1,5 +1,9 @@
 # EdgeOS issue index
 
+## Active shared-continuity design — 2026-11-11
+
+- [CTX-02 #39](https://github.com/EricOsas/edgeos/issues/39) — P1 / Awaiting User Verification **of the written spec** / governance. [Project-isolated global design](superpowers/specs/2026-11-11-project-isolated-shared-continuity-design.md) and [sanitized health baseline](research/evidence/CTX-02-design-health-2026-11-11.json). High-level architecture approved; user written-spec review is required before implementation planning, health-code correction or installation. No drive-root scanning, cross-project memory, duplicate EdgeOS snapshot or configuration overwrite. CTX-01 stays closed; DISC-01 review and LIB-01 Backlog remain separate.
+
 ## User-verified context continuity — 2026-11-11
 
 - [CTX-01 #38](https://github.com/EricOsas/edgeos/issues/38) — P1 / Closed — User Verified / governance. The user confirmed both fresh-chat bootstrap messages succeeded and recovered the expected six fields; [acceptance evidence](research/evidence/CTX-01-user-verification-2026-11-11.json). Continuity loads automatically without a trigger phrase; the exact two-step wording remains a tested AgentRouter fallback, not a mandatory startup sequence. DISC-01 review is next; LIB-01 runtime work is not authorized.

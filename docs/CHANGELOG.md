@@ -1,5 +1,13 @@
 # EdgeOS changelog and evidence history
 
+## 2026-11-11 — CTX-02 shared continuity written design, awaiting review
+
+Recorded the user's project-isolated global choice and high-level architecture approval in [CTX-02 #39](https://github.com/EricOsas/edgeos/issues/39), the [written spec](superpowers/specs/2026-11-11-project-isolated-shared-continuity-design.md), checkpoint and indexes. The current gate is written-spec user review, not installation or implementation planning. CTX-01 stays closed/user-verified and the separate product review remains pending.
+
+[Fresh read-only health evidence](research/evidence/CTX-02-design-health-2026-11-11.json) passes every Context-mode doctor row and proves native Graphify query/path/impact retain 309 nodes / 535 full edge records with zero missing/unexpected records. Two source-reviewed self-loops and 47 distinct parallel same-endpoint extras are not observed native loss. Older warnings and acceptance history remain preserved. Existing reporting-code correction, current-source hash certification, extract/update round-trip and installed project isolation remain pending. No global config, plugin/helper code, runtime/trading data or graph bytes changed; no provider probes or publication.
+
+The user subsequently requested immediate EdgeOS continuation and parallel delegation. The read-only subagent failed with the known cross-Azure-resource access error and was not retried. The main session recovered DISC-01's four decisions and first NQ/Library approval packet from canonical sources. No new wait-for-installation dependency is imposed on product review; separate runtime approval is still required.
+
 ## 2026-11-11 — CTX-01 fresh-chat user verification accepted
 
 The user confirmed both bootstrap messages succeeded and recovered the expected six fields. [CTX-01 #38](https://github.com/EricOsas/edgeos/issues/38) is user verified; [sanitized acceptance record](research/evidence/CTX-01-user-verification-2026-11-11.json). Clarified that project continuity loads automatically and does not require exact opening or acceptance wording; the two-step bootstrap remains a tested AgentRouter fallback, while arbitrary wording is not systematically provider-tested. The current gate returns to DISC-01 review. This documentation-only handoff changes no runtime assets or trading data and performs no publication. Earlier pending-verification entries below are preserved delivery history, superseded by this user confirmation.

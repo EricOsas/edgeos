@@ -1,0 +1,102 @@
+{
+  "issue": "CTX-02",
+  "issue_url": "https://github.com/EricOsas/edgeos/issues/39",
+  "date": "2026-11-11",
+  "stage": "written design; implementation and installation not started",
+  "baseline_head": "56841247303b99497225da990e8b328f218c309b",
+  "baseline_working_tree": "clean",
+  "authorization": {
+    "root_scope_choice": "Project-isolated global setup (Recommended)",
+    "architecture_choice": "Approve shared design (Recommended)",
+    "boundary": "Written spec and tracking only; user reviews the written spec before implementation planning or installation.",
+    "later_parallel_review_request": "The user requested immediate EdgeOS continuation and a subagent in parallel; bounded read-only DISC-01/NQ-Library approval preparation is authorized without assuming product/runtime approval.",
+    "subagent_recovery": "The delegated read-only item became inaccessible because it was created under a different Azure resource. It was not retried; the main session recovered from canonical Git, GitHub, Context-mode and project documents."
+  },
+  "context_mode": {
+    "version": "2.1.7",
+    "opencode_version": "2.2.7",
+    "node_version": "24.18.0",
+    "fresh_doctor_result": "every reported row PASS",
+    "passed_rows": [
+      "D1 version",
+      "D2 node",
+      "D3 host config",
+      "D4 old entries",
+      "D5 hook round trip",
+      "D5b double-fire",
+      "D6 MCP",
+      "D7 project and worktree",
+      "D8 context.db",
+      "D9 index",
+      "D10 enforcement mode",
+      "D11 shell"
+    ],
+    "retained_report_only_history": [
+      "Old context-mode temporary files are safe to keep; not deleted.",
+      "Dated hook error at decode on 2026-11-06 predates the successful current round-trip."
+    ],
+    "cross_project_installed_isolation": "not yet tested"
+  },
+  "graphify": {
+    "version": "0.9.105",
+    "graph_sha256": "4549c7bff043cd6538c5a9990513123561603318c6a801387c02efbb656ea5b6",
+    "source_graph_unchanged_after_proof": true,
+    "format": { "directed": false, "multigraph": true },
+    "nodes": 309,
+    "complete_edge_records": 535,
+    "integrity": {
+      "duplicate_node_ids": 0,
+      "missing_endpoint_records": 0,
+      "dangling_endpoint_records": 0,
+      "exact_duplicate_edge_records": 0
+    },
+    "native_loaders": {
+      "query": { "model": "MultiGraph", "nodes": 309, "edges": 535, "missing_full_records": 0, "unexpected_full_records": 0 },
+      "path": { "model": "MultiDiGraph", "nodes": 309, "edges": 535, "missing_full_records": 0, "unexpected_full_records": 0 },
+      "impact": { "model": "MultiDiGraph", "nodes": 309, "edges": 535, "missing_full_records": 0, "unexpected_full_records": 0 }
+    },
+    "comparison_method": "Multisets of complete edge records; native _src/_tgt representation normalized back to source/target without dropping other attributes.",
+    "self_loop_records": [
+      { "owner": "renderEquityChart()", "node_location": "js/app.js:639", "observed_relationship_location": "js/app.js:642", "interpretation": "legitimate redraw callback" },
+      { "owner": "collectFiles.walk()", "node_location": "publish-here-now.mjs:39", "observed_relationship_location": "publish-here-now.mjs:46", "interpretation": "legitimate recursive traversal" }
+    ],
+    "directed_same_endpoint_extra_records": 47,
+    "parallel_record_interpretation": "Distinct relationship records retained by the tested native multigraph loaders; not observed loss.",
+    "counterfactual_simple_undirected_projection": {
+      "historically_observed_edges": 486,
+      "hypothetically_merged_records": 49,
+      "boundary": "Prior read-only experiment; not a native-loader result and not re-run in this design handoff."
+    },
+    "fresh_check_script": "scripts/refresh-graph.ps1 -Check: exit 0; executable/version/graph existence confirmed; not a source-hash health certificate",
+    "interpreter_resolution": "uv tool dir -> graphifyy/Scripts/python.exe; installed imports verified",
+    "reporting_correction": "not implemented",
+    "extract_update_round_trip": "pending written-spec approval and implementation verification",
+    "other_consumers_exports_visualization": "not covered by native query/path/impact proof"
+  },
+  "scope_boundary": {
+    "global_configuration_changed": false,
+    "runtime_assets_changed": false,
+    "graph_bytes_changed": false,
+    "new_shared_plugin_installed": false,
+    "provider_probes_performed": false,
+    "publication_performed": false,
+    "raw_private_data_included": false
+  },
+  "retained_uncertainties": [
+    "Persisted EdgeOS reporting still misclassifies reviewed recursion/projection counts; code correction awaits approval.",
+    "Current-source digest, extraction/update retention, V2 effective-config merging and installed two-project isolation are not established by this baseline.",
+    "Exposed AgentRouter key still requires provider-side rotation before further provider probes; protected storage alone did not invalidate it.",
+    "Physical Tecno acceptance remains pending and fresh here.now owner GET remains region-blocked in the recorded release evidence."
+  ],
+  "spec_self_review": {
+    "result": "passed inline review; not implementation acceptance",
+    "checks": [
+      "No unfinished placeholders; local reference links resolve.",
+      "High-level approval is distinct from written-spec approval and installed verification.",
+      "Root/session ownership, snapshot budgets, native isolation and compatibility failure/rollback rules are explicit.",
+      "One bounded tooling design; product review can proceed in parallel without runtime authorization."
+    ]
+  },
+  "next_gate": "User review of the CTX-02 written spec; no installation or implementation plan before approval. DISC-01 product approval packet proceeds in parallel.",
+  "signed_by": "OpenCode — EdgeOS implementation agent"
+}

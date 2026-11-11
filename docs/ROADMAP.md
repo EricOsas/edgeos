@@ -1,5 +1,9 @@
 # EdgeOS roadmap
 
+## Shared-continuity written-spec gate — 2026-11-11
+
+[CTX-02 #39](https://github.com/EricOsas/edgeos/issues/39) is awaiting user review of the [written shared design](superpowers/specs/2026-11-11-project-isolated-shared-continuity-design.md). High-level project-isolated global approval is recorded; installation, implementation planning and reporting-code correction have not started. [Fresh health proof](research/evidence/CTX-02-design-health-2026-11-11.json) verifies native edge retention and passing Context-mode doctor rows, not an installed shared setup. CTX-01 remains closed/user-verified. The user's latest direction authorizes parallel read-only preparation of DISC-01's decisions and first NQ/Library approval packet immediately; no wait for global installation, Library/runtime approval or publication is implied. Earlier next-gate wording below is preserved checkpoint history.
+
 ## Context continuity user verified — 2026-11-11
 
 [CTX-01 #38](https://github.com/EricOsas/edgeos/issues/38) is user verified: both fresh-chat bootstrap messages succeeded and recovered the expected six fields. The hybrid layer loads project state/protocol and a bounded read-only snapshot automatically; no trigger phrase is required. The exact bootstrap remains a tested AgentRouter fallback. [Acceptance evidence](research/evidence/CTX-01-user-verification-2026-11-11.json). The current gate is DISC-01's D-32 review decisions. No runtime publication belongs to this documentation/tooling handoff.

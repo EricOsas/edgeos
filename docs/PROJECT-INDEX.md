@@ -1,5 +1,12 @@
 # EdgeOS project index
 
+## Active shared-continuity proposal — 2026-11-11
+
+- [CTX-02 #39](https://github.com/EricOsas/edgeos/issues/39): project-isolated global design; high-level approval recorded, written-spec review pending before implementation planning or installation.
+- [Written design](superpowers/specs/2026-11-11-project-isolated-shared-continuity-design.md): root/session isolation, explicit project data opt-in, single snapshot ownership, compatibility/rollback and verified graph-health contract.
+- [Sanitized design health evidence](research/evidence/CTX-02-design-health-2026-11-11.json): passing Context-mode doctor rows; 535/535 complete records retained by each native query/path/impact loader; unimplemented reporting correction and untested installation/update boundaries.
+- CTX-01 acceptance stays recorded below. No runtime, global configuration or publication changes belong to this proposal.
+
 ## Persistent context package — 2026-11-11
 
 - [Current project state](PROJECT-STATE.md): compact authority, release, active gate, next action, blockers and resume pointer.

@@ -1,5 +1,11 @@
 # EdgeOS integrations and capability register
 
+## Shared-continuity proposal — 2026-11-11; written review only
+
+[CTX-02 #39 / spec](superpowers/specs/2026-11-11-project-isolated-shared-continuity-design.md) proposes a shared V2 plugin, not a new Context-mode installation, provider/MCP migration or global Git hook. The existing global legacy `plugin` entry and project-local `plugins` ownership must remain effective; compatibility is a tested gate, not an assumption. Global configuration is unchanged. CTX-01 fresh-chat acceptance is complete; older pending-acceptance paragraphs below remain history.
+
+[Current health baseline](research/evidence/CTX-02-design-health-2026-11-11.json): every Context-mode doctor row passes and native Graphify query/path/impact preserve all 535 full records. Existing reporting still misclassifies reviewed recursion/projection counts. Installed cross-project/worktree isolation and extract/update round-trip remain unverified. No provider probes, credential changes or publication occur; the exposed AgentRouter key still needs provider-side rotation before later provider probes.
+
 ## Project continuity tooling — 2026-11-10
 
 CTX-01 uses OpenCode V2 project instructions/plugin hooks, Context-mode 2.1.7 and Graphify 0.9.105. The plugin is read-only and local; Context-mode indexes an explicit sanitized allowlist; Graphify runs code-only with no model backend and generated output is ignored. Git post-commit refresh is repository-local and restores the previous graph on failure. GitHub and here.now remain governed separately; this batch performs no publication or account mutation.

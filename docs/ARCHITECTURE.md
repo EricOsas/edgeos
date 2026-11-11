@@ -1,5 +1,11 @@
 # EdgeOS architecture: actual state and proposed foundation
 
+## Proposed shared continuity — 2026-11-11; not installed
+
+[CTX-02 design](superpowers/specs/2026-11-11-project-isolated-shared-continuity-design.md) separates session/root resolution, bounded snapshots, project opt-in, native Context-mode storage, hash-bound Graphify verification and reversible installation. The user approved the high-level design for written-spec review, not implementation. The shared package will be explicitly registered outside auto-discovery folders; per-session actual worktree ownership and effective configuration must be tested. CTX-01's local owner remains in place and EdgeOS must emit exactly one snapshot.
+
+[Fresh native graph proof](research/evidence/CTX-02-design-health-2026-11-11.json) retains all 309 nodes / 535 complete records. Reviewed recursion and distinct parallel edges are not corruption; prior uncertainty wording below is superseded for the tested loaders only. Reporting correction, source-hash freshness, extract/update and installed isolation remain pending. No runtime architecture changed.
+
 ## Local agent-continuity layer — 2026-11-10
 
 CTX-01 adds a non-runtime project layer. `docs/PROJECT-STATE.md` and `docs/CONTEXT-CONTINUITY.md` load in every OpenCode location; `edgeos.context-continuity` injects only Git/path/state/graph metadata and marks it dirty after tool activity. Its context hook does not match or require an opening phrase; the exact bootstrap wording is only a tested provider fallback. Context-mode retains narrative progress and decisions. Graphify retains code ownership under ignored `graphify-out/` with zero-model code-only extraction and last-known-good rollback. None of these sources establishes execution or trading validity, and none enters the public runtime package.

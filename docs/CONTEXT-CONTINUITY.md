@@ -37,10 +37,19 @@ Index only:
 
 - root governance documents and deployment guide;
 - `docs/PROJECT-STATE.md` and this protocol;
+- the current continuity tooling design and its explicitly linked sanitized health/index evidence;
 - the current dated research authority and sanitized evidence indexes it references;
 - tracked runtime source and small sanitized runtime manifests.
 
 Raw account data, credentials, private screenshots/browser captures, proprietary source outside this repository, temporary archives and large ignored datasets are excluded.
+
+## CTX-02 shared-design review — 2026-11-11
+
+The user approved a project-isolated global design **for a written spec before installation**. [CTX-02 spec](superpowers/specs/2026-11-11-project-isolated-shared-continuity-design.md) is the current tooling review gate. No shared plugin is installed and no health-report code is changed by this handoff. Do not treat high-level approval as written-spec acceptance. CTX-01 stays closed/user-verified; the separate DISC-01 product review remains pending.
+
+Latest steering: the user requested immediate EdgeOS continuation and a subagent in parallel with this tooling handoff. The bounded read-only subagent became inaccessible because its item was created under a different Azure resource. Per recovery protocol it was not retried; the main session recovered the DISC-01 decisions and first NQ/Library slice from canonical Git/GitHub/Context-mode sources. Global installation and runtime implementation retain their separate approval gates. Do not impose a new wait-for-installation dependency on product review.
+
+Fresh [health proof](research/evidence/CTX-02-design-health-2026-11-11.json) passes every Context-mode doctor row and retains every Graphify native query/path/impact record: 309 nodes / 535 edges, zero loss. The two reviewed recursion/callback self-loops and 47 distinct parallel records are information, not an observed native graph fault. Earlier collapse/uncertainty wording is preserved diagnostic history; existing reporting still needs its approved correction. Extraction/update, current-source hash certification and installed cross-project isolation are not established by this proof.
 
 ## Refresh protocol
 
