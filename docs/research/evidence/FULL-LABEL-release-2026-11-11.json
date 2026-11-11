@@ -217,7 +217,7 @@
     "sourceCiReconfirmed": true,
     "liveGates": {
       "nq": "4/4 (Chrome 150 + Chromium 101, light/dark)",
-      "navigation": "in flight — recorded when complete",
+      "navigation": "complete 18/18 (original phone-280/320/390/landscape/tablet-portrait/desktop-site/wide-desktop/phone-reduced x light/dark, plus tablet-portrait + wide-desktop reruns resolving earlier network-idle timeouts)",
       "runner": "tests/phone-navigation-browser.js native CDP"
     }
   }
