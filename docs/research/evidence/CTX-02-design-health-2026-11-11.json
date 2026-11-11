@@ -5,6 +5,12 @@
   "stage": "written design; implementation and installation not started",
   "baseline_head": "56841247303b99497225da990e8b328f218c309b",
   "baseline_working_tree": "clean",
+  "design_delivery": {
+    "commit": "3bca964f623eee463ab37e13174c16b801a94e0a",
+    "ci_run": "https://github.com/EricOsas/edgeos/actions/runs/42983443536",
+    "ci_result": "success",
+    "issue_status_after_delivery": "open / status:awaiting-user-verification of written spec"
+  },
   "authorization": {
     "root_scope_choice": "Project-isolated global setup (Recommended)",
     "architecture_choice": "Approve shared design (Recommended)",
