@@ -46,8 +46,17 @@ async (page,{baseUrl='http://127.0.0.1:8770/',outputDir,onlyProfiles}={})=>{
       if(p.phone){
         assert(!await tab.locator('.rail').isVisible()&&initial.canvasX===0,'no collapsed rail or leftover page gutter');
         assert(await tab.locator('.rail').evaluate(e=>e.inert),'hidden menu is not keyboard reachable');
-        assert(await tab.locator('#phone-nav').evaluate(e=>[...e.children].map(x=>x.textContent.trim()).join('|'))==='Overview|Library|Builder|Portfolio|More','bottom bar order');
+        assert(await tab.locator('#phone-nav').evaluate(e=>[...e.children].map(x=>x.textContent.trim()).join('|'))==='Overview|Strategy Library|Builder|Portfolio|More','full-label bottom bar order');
         assert(await tab.locator('.phone-link[data-section="strategy-library"]').getAttribute('aria-label')==='Strategy Library','full accessible Library name');
+        const labels=await tab.locator('#phone-nav').evaluate(bar=>[...bar.children].map(control=>{
+          const range=document.createRange();range.selectNodeContents(control.querySelector('span'));
+          return {label:control.textContent.trim(),bounds:control.getBoundingClientRect().toJSON(),lines:[...range.getClientRects()].filter(r=>r.width>0).map(r=>r.toJSON()),font:parseFloat(getComputedStyle(control).fontSize)};
+        }));
+        assert(labels.every(x=>x.bounds.width>=44&&x.bounds.height>=44),'all five tap targets retain 44px minimum');
+        assert(labels.every(x=>x.font>=10&&x.font<=12&&Math.abs(x.font-labels[0].font)<.01),'one shared readable text scale');
+        assert(labels.every(x=>x.lines.length===1&&x.lines[0].left>=x.bounds.left-1&&x.lines[0].right<=x.bounds.right+1),'all full labels fit one line within their own target');
+        assert(labels[1].bounds.width>labels[0].bounds.width,'Strategy Library receives the wider slot');
+        checks.push({labels});
         await tab.mouse.move(2,100);await tab.waitForTimeout(650);assert(!(await state()).expanded,'hidden edge/hover cannot open menu');
       }
       await fit('Overview');

@@ -1,5 +1,11 @@
 # EdgeOS context continuity protocol
 
+## Latest correction and approval — 2026-11-11
+
+[User feedback](research/evidence/USER-CORRECTIONS-2026-11-11.json) restores full visible **Strategy Library** through the approved wider-slot/shared 10–12px scale, preserving five-item/More navigation. The bounded correction is in progress; D-33 release proof remains historical and is not physical/user acceptance. Myfxbook's first-slice design is approved with the primary five-minute EA Publisher path, optional investor-password-dependent MT5 native path and no EdgeOS broker-password custody. Bounded planning/private-service/code gates follow; no authenticated account connection or hosting is authorized.
+
+CTX-02 Tasks 1–9 are approved **only for a separate session**; the main EdgeOS product session supplies the prompt but must not execute or delegate CTX work. A separate worktree avoids product/shared-governance collisions. Global installation and provider/key-rotation gates remain separate. Routine project continuity reads do not authorize CTX implementation, and the unresolved D5 timing failure must not become a product-work detour. Earlier pending-approval wording below remains dated history.
+
 ## Session start and resume
 
 1. Read `AGENTS.md` and `docs/PROJECT-STATE.md`.

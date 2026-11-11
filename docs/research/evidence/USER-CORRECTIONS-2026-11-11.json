@@ -1,0 +1,34 @@
+{
+  "date": "2026-11-11",
+  "source": "Direct user feedback after the D-33 release handoff, followed by the mobile sizing choice in this session",
+  "mobileLabel": {
+    "owner": "UI-14 #15",
+    "supersedes": "D-33's visible Library abbreviation only; preserve its NQ/content release evidence",
+    "visibleAndAccessibleName": "Strategy Library",
+    "selectedApproach": "Wider Library slot",
+    "design": "One-line full label; wider Library track; one shared 10–12px text scale across all five items; every supported tap target at least 44px; unchanged navigation and More behavior",
+    "authorization": "Bounded correction implementation and existing single-site release protocol",
+    "acceptance": "Not yet user verified"
+  },
+  "myfxbook": {
+    "owner": "INT-02 #26",
+    "designApproved": "docs/research/MYFXBOOK-FIRST-SLICE-2026-11-11.md, with the user-reported connection context incorporated",
+    "primaryUserPath": "Five-minute EA Publisher",
+    "optionalUserPath": "MT5 native connector when both master and investor passwords are available",
+    "userReportedConstraint": "Many of the user's prop firms provide only a master password; Myfxbook does not use that password for the native connector path described by the user",
+    "credentialDecision": "Retain encrypted Myfxbook site credentials for automatic reconnection; do not ask again",
+    "brokerCredentialBoundary": "EdgeOS must not request or retain broker master/investor passwords; an existing EA Publisher account does not need an investor password for EdgeOS API linkage",
+    "nextAuthorization": "Bounded implementation plan, followed by explicit code and private-service/authentication/hosting/cost approvals",
+    "notAuthorized": ["Authenticated account connection", "Vendor selection or paid hosting", "Broker/account changes", "Connector implementation from design approval alone"]
+  },
+  "ctx02": {
+    "approvedTasks": "Repository-code Tasks 1–9",
+    "executionLocation": "Separate session only; dedicated CTX worktree recommended",
+    "currentSessionAction": "Provide the new-session prompt and record the boundary; do not launch or implement CTX work here",
+    "globalInstallation": "Task 10 remains separately unauthorized",
+    "unchangedSafetyGates": ["No C:\\ root scan/configuration/index", "No cross-project memory", "No provider probes before key rotation and probe authorization", "No publication for tooling-only work"],
+    "recordedLimit": "D5 timing failed at 59ms then 54ms against 40ms; no resolution claimed"
+  },
+  "researchLedgerBoundary": "Python/OHLCV-generated research trades remain separate from observed account executions",
+  "signedBy": "OpenCode — EdgeOS implementation agent"
+}

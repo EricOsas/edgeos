@@ -1,0 +1,97 @@
+{
+ "date": "2026-11-11",
+ "issues": [
+  "UI-14 #15",
+  "LIB-01 #27"
+ ],
+ "layoutLink": "UI-12 #13",
+ "stage": "full-label correction: local implementation and verification; release proof recorded separately",
+ "baselineCommit": "a0d2e31eef990576285af736009846839e827bec",
+ "releaseBaseline": "01M755E4GGRTEANSMKT4Z6J83D",
+ "designAuthority": "docs/superpowers/specs/2026-11-11-phone-full-library-label-design.md",
+ "change": {
+  "summary": "Phone bottom-drawer label restored to the full visible 'Strategy Library' with a wider Library slot and one shared 10–12px scale; five-item/More navigation, selection, Close, calculations, data and all runtime assets otherwise preserved.",
+  "runtimeChanges": ["index.html", "css/app.css"],
+  "testChanges": ["tests/nq-library-devtools.js", "tests/phone-navigation-browser.js"],
+  "cacheVersions": {"css/app.css": "fb359c198160"}
+ },
+ "runtimeFingerprints": {
+  "index.html": "0623e8fa3784da023eb64ab45de39aa96022d51bb1584d0d3dbefedb5e10462e",
+  "css/app.css": "fb359c198160881d9b015f7ad6315b1145d69f8e51713bb56b3e2d1555bd42fc",
+  "js/app.js": "2513a63b0465ec10daa3984a59ec2111cc2d167e2d16a90f67a4908d384cd3ed",
+  "data/strategy-profiles.json": "c6bc5ffe52cdc010254ad7b41d330c6aaf3d2767754247a53785fe29f0391475",
+  "data/strategy-trades.json": "7de10fdbe88987033eb44950a9906e1b3f9b6d30cd326faea790187eabf7cac5",
+  "data/strategies.json": "08702cd474613a831b10ffd39c272e96fb59b53aa1f8b8ca5b5d0d207ac4656a"
+ },
+ "preservation": {
+  "jsAppJs": "unchanged against D-33 2513a63b0465",
+  "dataFiles": "unchanged against D-33 hashes",
+  "navigationSelectionCloseCalculations": "existing owners preserved; native navigation regression and NQ cross-profile reset verified",
+  "fiveItemMoreBar": "four destinations plus More preserved with full labels"
+ },
+ "tdd": {
+  "red": "tests/phone-navigation-browser.js full-label order assertion failed against the D-33 'Library' label",
+  "green": "after index.html label + css/app.css wider-slot/shared-scale change"
+ },
+ "localEvidenceRoot": "%LOCALAPPDATA%/Temp/opencode/edgeos-full-label-27_3u5lw",
+ "browserGates": [
+  {
+   "group": "navigation-local/results.json",
+   "runner": "tests/phone-navigation-browser.js",
+   "transport": "native Chrome CDP input via Chrome/150.0.7871.24 headless",
+   "passed": 16,
+   "failed": 0,
+   "profiles": ["phone-280", "phone-320", "phone-390", "phone-landscape", "tablet-portrait", "desktop-site", "wide-desktop", "phone-reduced"],
+   "themes": ["light", "dark"]
+  },
+  {
+   "group": "modern-local/results.json",
+   "runner": "tests/layout-compatibility-check.mjs",
+   "browser": "Chrome/150.0.7871.24",
+   "passed": 18,
+   "failed": 0
+  },
+  {
+   "group": "chromium101-local/results.json",
+   "runner": "tests/layout-compatibility-check.mjs",
+   "browser": "HeadlessChrome/101.0.4950.0",
+   "passed": 18,
+   "failed": 0
+  },
+  {
+   "group": "nq-local/results.json",
+   "runner": "tests/nq-library-devtools.js",
+   "browsers": ["Chrome/150.0.7871.24", "Chromium 101"],
+   "passed": 4,
+   "failed": 0,
+   "themes": ["light", "dark"]
+  },
+  {
+   "group": "native-280-dark-library-keyboard-verified.json",
+   "passed": true,
+   "detail": "Native Tab+Enter opens the Library section at 280px dark; label is one unclipped line, font 10px, target 77.7x52px, trusted key events"
+  },
+  {
+   "group": "native-280-dark-more-keyboard-verified.json",
+   "passed": true,
+   "detail": "Native keyboard opens and closes the More menu; Escape closes; all events trusted; canvas x stays 0"
+  }
+ ],
+ "nonDeployingGates": {
+  "syntaxChecks": {"passed": true, "files": ["tests/phone-navigation-browser.js", "tests/nq-library-devtools.js"]},
+  "contextContinuity": {"passed": 7, "failed": 0},
+  "adaptiveInvariants": "PASS: 7 presentation profiles; one navigation owner; isolated review storage; unchanged overview calculations, formatters, monitor values, strategy aggregates and original curves",
+  "contextTrackedContract": "PASS",
+  "cloudCoverage": "PASS: 26 runtime assets and 120 archived records tracked; checksums/cache versions pass",
+  "strategyTradeProfileData": "PASS: 9,988 completed trades; 19 profile identities; six-field privacy allowlist",
+  "strategyDataReconcile": "PASS: daily activity counts and original metric formulas across all 19 strategies",
+  "publisherCases": {"passed": 35, "failed": 0}
+ },
+ "boundaries": [
+  "Screenshots and raw browser captures remain local; this record contains sanitized findings and hashes.",
+  "The standalone taste inspector CLI was not run for this bounded correction; the approved wider-slot/shared-scale design document is the layout authority.",
+  "Physical Tecno Camon 12 / Android 9 / Chrome 101.0.4951.61 acceptance remains pending.",
+  "No Myfxbook account access, connector implementation, Python engine run or CTX-02 execution is included."
+ ],
+ "signedBy": "OpenCode — EdgeOS implementation agent"
+}

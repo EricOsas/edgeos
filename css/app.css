@@ -715,7 +715,8 @@ input, select, textarea { max-width: 100%; }
   padding-bottom: calc(60px + env(safe-area-inset-bottom, 0px));
 }
 [data-navigation="phone"] .phone-nav {
-  display: grid; grid-template-columns: repeat(5, minmax(0, 1fr));
+  --phone-label-size: clamp(10px, 2.8vw, 12px);
+  display: grid; grid-template-columns: minmax(44px, 1fr) minmax(0, 1.6fr) repeat(3, minmax(44px, 1fr));
   position: absolute; z-index: 110; bottom: 0;
   left: env(safe-area-inset-left, 0px); right: env(safe-area-inset-right, 0px);
   min-height: 60px; padding: 4px 4px calc(4px + env(safe-area-inset-bottom, 0px));
@@ -723,11 +724,11 @@ input, select, textarea { max-width: 100%; }
 }
 .phone-nav :is(a, button) {
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
-  min-width: 0; min-height: 52px; padding: 4px 0; font: inherit; font-size: 10px;
+  min-width: 0; min-height: 52px; padding: 4px 0; font: inherit; font-size: var(--phone-label-size, 10px);
   text-decoration: none; border: 0; border-radius: 6px; background: transparent; color: var(--muted); cursor: pointer;
 }
 .phone-nav svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
-.phone-nav span { height: 22px; line-height: 11px; display: flex; align-items: center; text-align: center; }
+.phone-nav span { height: 22px; line-height: 1.1; display: flex; align-items: center; text-align: center; white-space: nowrap; }
 .phone-nav .active, .phone-nav [aria-expanded="true"] { color: var(--text); background: var(--raised); }
 .phone-nav .active svg, .phone-nav [aria-expanded="true"] svg { stroke: var(--accent); }
 .phone-nav :focus-visible { outline: 2px solid var(--accent-muted); outline-offset: -2px; }

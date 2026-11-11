@@ -20,14 +20,22 @@ async () => {
   await wait(() => $('#library-tabs')?.children.length, 'initial data');
   const phone = document.documentElement.dataset.navigation === 'phone';
   const link = $('.phone-link[data-section="strategy-library"]');
-  assert(link.textContent.trim() === 'Library', 'Phone label is Library');
+  assert(link.textContent.trim() === 'Strategy Library', 'Phone label is the full Strategy Library');
   assert(link.getAttribute('aria-label') === 'Strategy Library', 'Full accessible Library name');
   assert(document.querySelectorAll('#phone-nav .phone-link').length === 4 && $('#phone-more'), 'Four destinations plus More preserve the five-item bar');
   if (phone) {
-    const span = link.querySelector('span'), text = document.createRange();
-    text.selectNodeContents(span);
-    const lines = [...text.getClientRects()].filter(line => line.width > 0);
-    assert(lines.length === 1 && lines[0].left >= rect(span).left - 1 && lines[0].right <= rect(span).right + 1, 'Library is one unclipped line');
+    const controls = [...$('#phone-nav').children];
+    const sizes = controls.map(control => parseFloat(getComputedStyle(control).fontSize));
+    assert(sizes.every(size => size >= 10 && size <= 12 && Math.abs(size - sizes[0]) < .01), 'All five labels share the readable 10–12px scale');
+    for (const control of controls) {
+      const span = control.querySelector('span'), text = document.createRange();
+      text.selectNodeContents(span);
+      const lines = [...text.getClientRects()].filter(line => line.width > 0), bounds = rect(control);
+      assert(bounds.width >= 44 && bounds.height >= 44, 'Each phone destination retains a 44px tap target');
+      assert(lines.length === 1 && lines[0].left >= bounds.left - 1 && lines[0].right <= bounds.right + 1, control.textContent.trim() + ' is one unclipped line within its own target');
+    }
+    assert(rect(link).width > rect(controls[0]).width, 'The longer full label receives a wider slot');
+    assert($('#phone-nav').scrollWidth <= $('#phone-nav').clientWidth + 1, 'Phone labels do not overflow the bar');
   }
   const response = await fetch('data/strategy-profiles.json');
   assert(response.ok, 'Profiles load');

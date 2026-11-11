@@ -1,5 +1,13 @@
 # EdgeOS decisions
 
+## Full mobile name; Myfxbook approval; CTX separation — 2026-11-11
+
+[Latest direct feedback](research/evidence/USER-CORRECTIONS-2026-11-11.json) supersedes D-33's visible **Library** abbreviation only. The user selected the wider Library slot: full one-line **Strategy Library**, a shared 10–12px scale and five unchanged navigation targets of at least 44px. Keep the NQ/mechanism release and earlier approval evidence intact; publication is not personal acceptance.
+
+Myfxbook's first-slice design is approved. The user's five-minute EA Publisher is the primary supported path; MT5 native is optional when investor credentials exist. EdgeOS API linkage to an already-published account must not require broker passwords. Encrypted Myfxbook site credential custody remains settled; host/auth/cost and implementation approvals remain separate. Research/Python trades never replace account observations.
+
+CTX repository-code Tasks 1–9 are approved for another session only. Supply the prompt; do not run CTX as product-session work or delegate it in parallel. Task 10/global installation remains separately unauthorized. [Approved correction design](superpowers/specs/2026-11-11-phone-full-library-label-design.md).
+
 ## D-33 release and authorization boundaries — 2026-11-11
 
 Released only the approved UI-14/LIB-01 NQ content/readability slice, linked to UI-12, at `01M755E4GGRTEANSMKT4Z6J83D` from `111a6bb925257598363a5437535659323e731a62`. [Exact release evidence](research/evidence/NQ-LIBRARY-release-2026-11-11.json) establishes CI, fresh owner/public equality and live behavior while preserving D-32 trading data, controls and calculations. Publication is not acceptance: UI-14/LIB-01 remain open for user testing, and physical Tecno acceptance remains pending.
