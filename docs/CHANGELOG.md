@@ -6,6 +6,8 @@ Implemented [CTX-01 #38](https://github.com/EricOsas/edgeos/issues/38): tracked 
 
 Fresh-chat diagnosis isolated AgentRouter `content-blocked`: bare `Resume EdgeOS` fails even in an empty workspace, and bare `Continue EdgeOS` can fail with full project context. Each instruction layer and the plugin succeeds independently; the full redundant adaptation-plan injection plus plugin crosses the provider boundary. The project now injects only state/protocol, retrieves the canonical plan through `AGENTS.md`/Context-mode, and uses a provider-tested two-step no-tool bootstrap.
 
+Provider-safe bootstrap correction `39b510e` passed [exact-source Static checks run 42937909867](https://github.com/EricOsas/edgeos/actions/runs/42937909867). The remaining CTX-01 gate is user verification from a fresh chat.
+
 ## 2026-11-10 — authenticated evidence review and module scope
 
 Added the [dated adaptation plan](research/ROBOQUANT-EDGEOS-ADAPTATION-PLAN-2026-11-10.md), the complete [175-image sanitized ledger](research/evidence/ROBOQUANT-IMAGE-LEDGER-2026-11-10.md), and updated research, architecture, integration and tracker records. Reconciled the separate Guides and enlarged authenticated-tour collections, template identities, duplicate/blank/stale captures, privacy and unobserved workflows. One exact-source NQ detail is specified before Overview, read-only Accounts, thesis-first AI and the three Chart surfaces.
