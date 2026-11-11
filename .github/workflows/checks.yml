@@ -32,6 +32,7 @@ jobs:
           node --check tests/phone-navigation-browser.js
           node --check tests/strategy-detail-browser.js
           node --check tests/strategy-detail-devtools.js
+          node --check tests/nq-library-devtools.js
           node --check tests/layout-compatibility-check.mjs
           node --check docs/prototypes/mobile-adaptive-source.mjs
       - name: Check context continuity tooling

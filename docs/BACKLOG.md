@@ -1,5 +1,18 @@
 # EdgeOS issue index
 
+## Delivery preparation and latest priority — 2026-11-11
+
+- UI-14 #15 + bounded LIB-01 #27: local implementation/browser verification complete; exact-source CI and owner/public/live release gates next. [Report](research/NQ-LIBRARY-2026-11-11.md), [local proof](research/evidence/NQ-LIBRARY-2026-11-11.json).
+- CTX-02 #39: [12-task plan](superpowers/plans/2026-11-11-project-isolated-shared-continuity.md) ready for next authorization. [Fresh health boundary](research/evidence/CTX-02-plan-health-2026-11-11.json): native graph record retention passes; D5 timing fails.
+- [INT-02 #26](https://github.com/EricOsas/edgeos/issues/26): next-priority Myfxbook research/design with INF-01 #24 dependency. [Proposal](research/MYFXBOOK-FIRST-SLICE-2026-11-11.md) records official limits and the chosen encrypted credential custody; design review precedes implementation. Python/OHLCV generation remains planning ahead.
+
+## Approved active work — 2026-11-11
+
+- [UI-14 #15](https://github.com/EricOsas/edgeos/issues/15) + [LIB-01 #27](https://github.com/EricOsas/edgeos/issues/27): **In progress**, approved first NQ content/readability slice; UI-12 #13 links layout. Delivered runtime stays open for user verification.
+- [CTX-02 #39](https://github.com/EricOsas/edgeos/issues/39): **In progress — planning only**; written spec accepted, installation/code changes await next authorization.
+- [DISC-01 #22](https://github.com/EricOsas/edgeos/issues/22): four product decisions answered; later module designs retain dependencies.
+- [Approval record](research/evidence/REVIEW-APPROVALS-2026-11-11.json). Earlier pending-review/Backlog entries below are history for these bounded scopes.
+
 ## Active shared-continuity design — 2026-11-11
 
 - [CTX-02 #39](https://github.com/EricOsas/edgeos/issues/39) — P1 / Awaiting User Verification **of the written spec** / governance. [Project-isolated global design](superpowers/specs/2026-11-11-project-isolated-shared-continuity-design.md) and [sanitized health baseline](research/evidence/CTX-02-design-health-2026-11-11.json). High-level architecture approved; user written-spec review is required before implementation planning, health-code correction or installation. No drive-root scanning, cross-project memory, duplicate EdgeOS snapshot or configuration overwrite. CTX-01 stays closed; DISC-01 review and LIB-01 Backlog remain separate.

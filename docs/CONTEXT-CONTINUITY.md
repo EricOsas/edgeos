@@ -43,7 +43,13 @@ Index only:
 
 Raw account data, credentials, private screenshots/browser captures, proprietary source outside this repository, temporary archives and large ignored datasets are excluded.
 
-## CTX-02 shared-design review — 2026-11-11
+## Approved continuation — 2026-11-11
+
+Latest steering: [Myfxbook account/deployment linkage](research/ACCOUNT-FIRST-DIRECTION-2026-11-11.md) follows the NQ/Library release before further Library/Overview. Future in-site Python consumes uploaded OHLCV to generate research trades; actual account activity stays separate. CTX-02's plan is ready for its next authorization. [Fresh plan health](research/evidence/CTX-02-plan-health-2026-11-11.json) records current D5 timing failure and 310/535 complete native graph retention; do not repeat the earlier all-PASS baseline as current or interpret projection counts as native loss.
+
+All five questions were answered; [approval evidence](research/evidence/REVIEW-APPROVALS-2026-11-11.json) is authoritative. CTX-02's written spec is approved for planning, with installation/code changes awaiting the next authorization. The exact-source NQ exemplar and first UI-14/LIB-01 slice with UI-12 linkage are approved for implementation now. Module order is confirmed; standalone market workspace is deferred. Earlier pending-review text below is history and must not trigger repeated questions.
+
+## Earlier CTX-02 shared-design review — 2026-11-11
 
 The user approved a project-isolated global design **for a written spec before installation**. [CTX-02 spec](superpowers/specs/2026-11-11-project-isolated-shared-continuity-design.md) is the current tooling review gate. No shared plugin is installed and no health-report code is changed by this handoff. Do not treat high-level approval as written-spec acceptance. CTX-01 stays closed/user-verified; the separate DISC-01 product review remains pending.
 

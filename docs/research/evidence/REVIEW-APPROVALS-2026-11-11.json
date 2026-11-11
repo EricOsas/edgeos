@@ -1,0 +1,23 @@
+{
+  "date": "2026-11-11",
+  "baseline_head": "7fc641cb1c429c1cbb3814a69dc1bae14f6fd4e0",
+  "authority": "Five explicit user answers after written-spec and product review, followed by Continue.",
+  "decisions": [
+    {"question": "CTX-02 written spec", "answer": "Approve written spec (Recommended)", "effect": "Implementation planning authorized; global installation and health-code implementation require the next authorization."},
+    {"question": "NQ exemplar", "answer": "Approve exact revision (Recommended)", "effect": "Use inspected user-owned NT8 revision aaedab7ef29183d722e53377257de1443c38349a for mechanism text; preserve provider, older defaults and recorded result version boundaries."},
+    {"question": "First Library slice", "answer": "Approve first slice (Recommended)", "effect": "Implement UI-14 and bounded LIB-01 with UI-12 linkage: visible Library/full accessible name, remove duplicate header asset, source-bound mechanism sections and disclosure spacing; preserve D-32 controls and trading data."},
+    {"question": "Module sequence", "answer": "Confirm proposed order (Recommended)", "effect": "Library/data foundations, existing Home/Overview, optional read-only Accounts, thesis-first AI with all 17 safeguards."},
+    {"question": "Market charts", "answer": "Defer workspace (Recommended)", "effect": "No standalone market-chart issue now; wait for genuine data, saved-state evidence and resolved grid/order-flow gaps."}
+  ],
+  "source_reference": {
+    "revision": "aaedab7ef29183d722e53377257de1443c38349a",
+    "blob": "08be567c146760e924a52a52a11f8ae3a6619eeb",
+    "sha256": "2a9be5cadf668a77d37a6db01376c6caaa3441757dd931f37f8b1994e8b0a6f1",
+    "mechanism_authority": "docs/research/ROBOQUANT-EDGEOS-ADAPTATION-PLAN-2026-11-10.md",
+    "historical_result_to_source_mapping": "unverified",
+    "provider_byte_parity": "unverified",
+    "baseline_profile_check": "Committed NT8 profile already displays 0.8 ATR target and Fixed 1 contract; retain existing values. The research document's older-profile description is historical."
+  },
+  "acceptance_boundary": "Design approval authorizes this bounded implementation, not acceptance of its eventual delivery or the full five-tab Library.",
+  "release_boundary": "Only existing keen-mango-7h4k after exact-source CI, browser gates and fresh verified owner base. Physical Tecno acceptance stays separate."
+}

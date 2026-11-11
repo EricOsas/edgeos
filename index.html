@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/app.css?v=5e4dbfd7a741">
+<link rel="stylesheet" href="css/app.css?v=5fd9c9a2f914">
 </head>
 <body>
 <div class="shell">
@@ -62,7 +62,7 @@
 
   <nav class="phone-nav" id="phone-nav" aria-label="Primary navigation">
     <a class="phone-link" data-section="overview" aria-label="Overview"><svg viewBox="0 0 24 24"><path d="m3 11 9-8 9 8v10h-6v-7H9v7H3z"/></svg><span>Overview</span></a>
-    <a class="phone-link" data-section="strategy-library" aria-label="Strategy Library"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="15" rx="2"/><path d="M8 21h8"/></svg><span>Strategy Library</span></a>
+    <a class="phone-link" data-section="strategy-library" aria-label="Strategy Library"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="15" rx="2"/><path d="M8 21h8"/></svg><span>Library</span></a>
     <a class="phone-link" data-section="builder" aria-label="Strategy Builder preview"><svg viewBox="0 0 24 24"><path d="m12 3 2.5 6.5L21 12l-6.5 2.5L12 21l-2.5-6.5L3 12l6.5-2.5z"/></svg><span>Builder</span></a>
     <a class="phone-link" data-section="portfolio" aria-label="Portfolio"><svg viewBox="0 0 24 24"><path d="m12 3 10 5-10 5L2 8zM2 13l10 5 10-5M2 18l10 5 10-5"/></svg><span>Portfolio</span></a>
     <button id="phone-more" aria-label="More pages" aria-controls="sidebar" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg><span>More</span></button>
@@ -199,6 +199,7 @@
         <div class="card" id="strategy-profile">
           <div class="card-head"><h3>Strategy profile</h3></div>
           <p id="profile-summary" class="profile-summary">Loading strategy profile…</p>
+          <p id="profile-version-note" class="chart-caption profile-provenance" hidden></p>
           <div class="profile-facts">
             <div class="profile-subcard"><span class="profile-label">Base asset</span><strong id="profile-asset"></strong></div>
             <div class="profile-subcard"><span class="profile-label">Recorded period</span><strong id="profile-period"></strong><span class="profile-hint">First–last recorded event</span></div>
@@ -245,6 +246,6 @@
     </div>
   </div>
 </div>
-<script src="js/app.js?v=a5ac36eeca43"></script>
+<script src="js/app.js?v=2513a63b0465"></script>
 </body>
 </html>

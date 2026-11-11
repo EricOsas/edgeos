@@ -1,0 +1,98 @@
+/* Run with Chrome DevTools evaluate_script. Native keyboard/touch proof is separate. */
+async () => {
+  const $ = selector => document.querySelector(selector);
+  const assert = (condition, message) => { if (!condition) throw Error(message); };
+  const wait = async (test, label) => {
+    const deadline = performance.now() + 12000;
+    while (!test()) {
+      if (performance.now() > deadline) throw Error('Timed out: ' + label);
+      await new Promise(resolve => setTimeout(resolve, 50));
+    }
+    await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+  };
+  const rect = element => element.getBoundingClientRect();
+  const color = value => value.match(/[\d.]+/g).slice(0, 3).map(Number);
+  const luminance = rgb => rgb.map(value => value / 255).map(value => value <= .04045 ? value / 12.92 : ((value + .055) / 1.055) ** 2.4).reduce((sum, value, index) => sum + value * [.2126, .7152, .0722][index], 0);
+  const contrast = (foreground, background) => {
+    const a = luminance(color(foreground)), b = luminance(color(background));
+    return (Math.max(a, b) + .05) / (Math.min(a, b) + .05);
+  };
+  await wait(() => $('#library-tabs')?.children.length, 'initial data');
+  const phone = document.documentElement.dataset.navigation === 'phone';
+  const link = $('.phone-link[data-section="strategy-library"]');
+  assert(link.textContent.trim() === 'Library', 'Phone label is Library');
+  assert(link.getAttribute('aria-label') === 'Strategy Library', 'Full accessible Library name');
+  assert(document.querySelectorAll('#phone-nav .phone-link').length === 4 && $('#phone-more'), 'Four destinations plus More preserve the five-item bar');
+  if (phone) {
+    const span = link.querySelector('span'), text = document.createRange();
+    text.selectNodeContents(span);
+    const lines = [...text.getClientRects()].filter(line => line.width > 0);
+    assert(lines.length === 1 && lines[0].left >= rect(span).left - 1 && lines[0].right <= rect(span).right + 1, 'Library is one unclipped line');
+  }
+  const response = await fetch('data/strategy-profiles.json');
+  assert(response.ok, 'Profiles load');
+  const profiles = await response.json();
+  const open = async (platform, name) => {
+    $(phone ? '.phone-link[data-section="strategy-library"]' : '.rail-link[data-section="strategy-library"]').click();
+    $('#lib-filter').value = name + ' ' + platform;
+    $('#lib-filter').dispatchEvent(new Event('input', {bubbles: true}));
+    const row = $('#library-table tbody tr');
+    assert(row?.cells[0]?.textContent === name && row.cells[1].textContent === platform, 'Exact strategy/platform row');
+    row.click();
+    await wait(() => !$('#profile-summary').textContent.startsWith('Loading'), 'profile');
+    assert($('#detail').style.display === 'block' && $('#detail-title').textContent === name, 'Detail route');
+    assert(!$('#profile-details').open, 'Disclosure starts collapsed for each strategy');
+  };
+  await open('NT8', 'NQ Precision Bot');
+  const source = profiles['NT8::NQ Precision Bot'];
+  assert($('#detail-sub').textContent === 'NT8 · NQPrecisionBot · Source aaedab7', 'Header identifies the inspected source');
+  assert(!$('#detail-sub').textContent.includes($('#profile-asset').textContent) && $('#profile-asset').textContent === 'NQ DEC26', 'Instrument appears only in its metadata card');
+  assert(!$('#profile-version-note').hidden && $('#profile-version-note').textContent.includes('Historical results are not mapped to this revision'), 'Result/source boundary visible while collapsed');
+  assert($('#profile-summary').scrollHeight <= $('#profile-summary').clientHeight + 1, 'Summary sentence is not clipped');
+  assert($('#profile-parameter-label').textContent === 'Inspected source defaults', 'Defaults are labelled by their source');
+  const close = rect($('#detail-close')), header = rect($('#detail > .title-row'));
+  assert(Math.abs(close.right - header.right) <= 1 && Math.abs(close.top - header.top) <= 1, 'Close stays at top-right');
+  $('#profile-details').open = true;
+  await wait(() => $('#profile-details').open, 'expanded disclosure');
+  const summary = $('#profile-details summary');
+  const sections = [...document.querySelectorAll('.profile-mechanism')];
+  assert(sections.length === 8, 'Eight mechanism sections');
+  for (const [index, section] of sections.entries()) {
+    assert(section.querySelector('h4').textContent === source.sections[index].heading, 'Mechanism heading');
+    assert(section.querySelector('p').textContent === source.sections[index].text, 'Complete source-bound paragraph');
+  }
+  assert($('#profile-rules').hidden, 'Old generic rules do not duplicate source sections');
+  assert($('#profile-source-note').textContent.includes(source.source_reference.revision) && $('#profile-source-note').textContent.includes(source.source_reference.sha256), 'Full source reference is available');
+  const parameters = [...document.querySelectorAll('#profile-parameters dt')].map(term => ({name: term.textContent, value: term.nextElementSibling.textContent}));
+  assert(JSON.stringify(parameters) === JSON.stringify(source.parameters), 'Parameter names and values preserved');
+  const contentGap = rect(sections[0]).top - rect(summary).bottom;
+  const sectionGaps = sections.slice(1).map((section, index) => rect(section.querySelector('h4')).top - rect(sections[index].querySelector('p')).bottom);
+  assert(rect(summary).height >= 44, 'Disclosure target is at least 44px');
+  assert(contentGap >= 12 && contentGap <= 17, 'Expanded content has 12–16px clear space');
+  assert(sectionGaps.every(gap => gap >= 12 && gap <= 21), 'Mechanism paragraphs remain separated');
+  const background = getComputedStyle($('#strategy-profile')).backgroundColor;
+  const textContrast = contrast(getComputedStyle(sections[0].querySelector('p')).color, background);
+  const controlContrast = contrast(getComputedStyle(summary).color, background);
+  const noteContrast = Math.min(...['#profile-source-note', '#profile-version-note', '#profile-parameter-note'].map(selector => contrast(getComputedStyle($(selector)).color, background)));
+  assert(textContrast >= 4.5 && controlContrast >= 4.5 && noteContrast >= 4.5, 'Profile text, source notes and disclosure meet 4.5:1 contrast');
+  assert($('.canvas').scrollWidth <= $('.canvas').clientWidth + 1, 'No page horizontal overflow');
+  const measurements = {targetHeight: rect(summary).height, contentGap, minSectionGap: Math.min(...sectionGaps), textContrast, controlContrast, noteContrast};
+  for (const [platform, name] of [['MT5', 'NQ Precision Bot'], ['NT8', 'Sigma ORB']]) {
+    await open(platform, name);
+    assert($('#detail-sub').textContent === platform, 'Source subtitle does not leak to another profile');
+    assert($('#profile-version-note').hidden && !$('#profile-version-note').textContent, 'Source/result note resets');
+    assert(!document.querySelector('.profile-mechanism') && !$('#profile-rules').hidden, 'Generic profile is restored');
+    const profile = profiles[platform + '::' + name];
+    assert($('#profile-thesis').textContent === profile.thesis.split(/\n\n+/).join(''), 'Existing platform-specific thesis retained');
+    assert($('#profile-source-note').textContent === profile.source_note, 'Existing source attribution retained');
+    const rules = [...document.querySelectorAll('#profile-rules li')].map(rule => rule.textContent);
+    assert(JSON.stringify(rules) === JSON.stringify(profile.rules), 'Existing platform-specific rules retained');
+    if (name === 'Sigma ORB') assert(rules.some(rule => rule.includes('without a protective stop by default')), 'Sigma retains its intentional no-stop default');
+  }
+  await open('NT8', 'NQ Precision Bot');
+  $('#profile-details').open = true;
+  $('.canvas').scrollTop = 0;
+  await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+  assert(!(window.__devtoolsErrors || []).length, 'No uncaught page errors');
+  return {passed: true, viewport: {width: innerWidth, height: innerHeight}, theme: document.documentElement.dataset.theme, phone, sections: source.sections.length, preservedParameterCount: parameters.length, crossProfileReset: true, measurements, nativeInput: 'checked separately'};
+}

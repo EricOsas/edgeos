@@ -1,0 +1,77 @@
+{
+  "date": "2026-11-11",
+  "issues": ["UI-14 #15", "LIB-01 #27", "UI-12 #13"],
+  "stage": "local implementation and verification; release proof recorded separately",
+  "baselineCommit": "7fc641cb1c429c1cbb3814a69dc1bae14f6fd4e0",
+  "releaseBaseline": "01M718HTKYFFD59QP5NMVT03X8",
+  "source": {
+    "implementation": "NQPrecisionBot NT8",
+    "revision": "aaedab7ef29183d722e53377257de1443c38349a",
+    "blob": "08be567c146760e924a52a52a11f8ae3a6619eeb",
+    "sha256": "2a9be5cadf668a77d37a6db01376c6caaa3441757dd931f37f8b1994e8b0a6f1",
+    "historicalResultMapping": "unverified",
+    "providerParity": "unverified"
+  },
+  "runtimeFingerprints": {
+    "index.html": "0e1b81897d47aa98459551ace859162909a4a017c500f48df603ab85460c81a4",
+    "css/app.css": "5fd9c9a2f914a2fce0a755b5a1be9281f64398ff40fb6ac3f657b74749afc1f7",
+    "js/app.js": "2513a63b0465ec10daa3984a59ec2111cc2d167e2d16a90f67a4908d384cd3ed",
+    "data/strategy-profiles.json": "c6bc5ffe52cdc010254ad7b41d330c6aaf3d2767754247a53785fe29f0391475"
+  },
+  "preservation": {
+    "unchangedParameterArrays": 19,
+    "unchangedOtherProfiles": 18,
+    "unchangedSourceDataChartAndTokenFiles": 22,
+    "completedTrades": 9988,
+    "navigationSelectionCloseAndCalculations": "existing owners preserved; browser/data regression verified",
+    "sigma": "existing no-stop rules explicitly asserted"
+  },
+  "localEvidenceRoot": "%LOCALAPPDATA%/Temp/opencode/nq-library-2026-11-11",
+  "browserGates": [
+    {"group": "after-*.json", "passed": 12, "failed": 0},
+    {"group": "native-*.json", "passed": 4, "failed": 0},
+    {"group": "text-spacing-*.json", "passed": 4, "failed": 0},
+    {"group": "fixture-*.json", "passed": 5, "failed": 0},
+    {"group": "detail-regression-*.json", "passed": 6, "failed": 0},
+    {"group": "phone-regression/results.json", "passed": 16, "failed": 0, "sha256": "8440556e47937be9097cb5dc3150faeae4d9a85916cb41275172ab18c796a4e2"},
+    {"group": "modern-compat/results.json", "passed": 18, "failed": 0, "sha256": "04714d80c9b8349223e21844f35edfe9047a8499f6bd3396129f3a9d185aa619"},
+    {"group": "chromium101-compat/results.json", "passed": 18, "failed": 0, "sha256": "44516b01080604661d83f6a7fe649de17ff43f417c9af46cd1ef6b5a91deeb2c"},
+    {"group": "chromium101-nq/results.json", "passed": 6, "failed": 0, "sha256": "efb97f4a6ef6d4943804c1f95ce3542f766f95ec52b3ebda31598b3454c3b318"}
+  ],
+  "focusedEvidenceDigest": {
+    "algorithm": "SHA-256 of sorted root-level JSON filename:sha256 lines, each LF-terminated",
+    "sha256": "f089a43355ae8d04dcdfcfcc25d99955ad13f1fa9d4b0c03aa41579505ae9081"
+  },
+  "screenshotSetDigest": {
+    "algorithm": "SHA-256 of sorted before-*.png and after-*.png filename:sha256 lines, each LF-terminated",
+    "fileCount": 18,
+    "sha256": "d1cd6e208bc884bdc12c7290065bb4f3431ba103ee342ac6098f6b9cf53acfaa"
+  },
+  "nonDeployingGates": {
+    "workflowSyntaxCommands": {"passed": 20, "failed": 0},
+    "contextContinuity": {"passed": 7, "failed": 0},
+    "trackedContextContract": "PASS",
+    "adaptiveInvariants": "PASS",
+    "strategyTradeProfileData": "PASS",
+    "publisherCases": {"passed": 35, "failed": 0},
+    "cloudCoverage": "PASS: 26 runtime assets and 120 archived records",
+    "pythonAst": "PASS: 2 tracked files; no execution",
+    "whitespace": "PASS",
+    "baselineRegression": "The current test rejects immutable baseline content with 'NQ mechanism must identify the inspected source, not the historical result'; actual source_reference is undefined. Current candidate passes."
+  },
+  "measurements": {
+    "disclosureHeightPx": 44,
+    "disclosureContentGapPx": 12,
+    "minimumSectionGapPx": 16,
+    "dark": {"textContrast": 15.344043236466156, "controlContrast": 5.068221074917183, "noteContrast": 7.21537797967833},
+    "light": {"textContrast": 14.746904810927587, "controlContrast": 4.685145496175067, "noteContrast": 5.343652554778542},
+    "textSpacing": {"lineHeight": 1.5, "letterSpacingEm": 0.12, "wordSpacingEm": 0.16, "paragraphMarginEm": 2, "noClipping": true}
+  },
+  "boundaries": [
+    "Screenshots and raw browser captures remain local; this record contains sanitized findings and hashes.",
+    "The standalone taste inspector CLI was not run; no inspector 0 FAIL claim is made.",
+    "Physical Tecno Camon 12 / Android 9 / Chrome 101.0.4951.61 acceptance remains pending.",
+    "No Myfxbook account access, connector implementation, Python engine run or CTX-02 installation is included."
+  ],
+  "signedBy": "OpenCode — EdgeOS implementation agent"
+}

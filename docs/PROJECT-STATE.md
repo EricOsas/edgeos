@@ -2,30 +2,30 @@
 
 Checkpoint date: 2026-11-11
 
-Current authority: `docs/research/ROBOQUANT-EDGEOS-ADAPTATION-PLAN-2026-11-10.md`
+Current authority: `docs/research/ACCOUNT-FIRST-DIRECTION-2026-11-11.md`; the approved NQ/Library slice retains its exact-source authority in `docs/research/ROBOQUANT-EDGEOS-ADAPTATION-PLAN-2026-11-10.md`.
 
-Current tooling review authority: `docs/superpowers/specs/2026-11-11-project-isolated-shared-continuity-design.md` (written-spec review pending; implementation/installation not started).
+Current tooling review authority: `docs/superpowers/plans/2026-11-11-project-isolated-shared-continuity.md` (12-task plan complete; repository code and later global installation await separate authorizations).
 
-Current recorded release: D-32, version `01M718HTKYFFD59QP5NMVT03X8`, source `7fc80d4b360b3faf4c612ec0151edad01c5669e4`; fresh public assets/root matched, owner GET is region-blocked, and physical Tecno acceptance is pending.
+Current recorded release: D-32, version `01M718HTKYFFD59QP5NMVT03X8`, source `7fc80d4b360b3faf4c612ec0151edad01c5669e4`; fresh owner GET now succeeds and confirms this version. Physical Tecno acceptance is pending.
 
-Active issue: [CTX-02 #39](https://github.com/EricOsas/edgeos/issues/39) — project-isolated shared continuity design (`status:awaiting-user-verification` of the written spec). CTX-01 #38 is closed/user-verified; [acceptance record](research/evidence/CTX-01-user-verification-2026-11-11.json). DISC-01 #22 remains open for the separate product review.
+Active issue: [UI-14 #15](https://github.com/EricOsas/edgeos/issues/15) + bounded [LIB-01 #27](https://github.com/EricOsas/edgeos/issues/27), linked to UI-12 #13: local implementation and browser verification complete. [INT-02 #26](https://github.com/EricOsas/edgeos/issues/26) is next-priority Myfxbook design, with INF-01 #24 dependency. CTX-02 #39's plan is complete; CTX-01 #38 stays closed/user-verified. All five earlier review answers remain settled.
 
-Current gate: CTX-02 written-spec user review. High-level shared-design approval does not authorize an implementation plan, global installation or health-report code changes before this review. Library/runtime implementation still requires its separate design approval.
+Current gate: commit/push the verified NQ/Library candidate, pass exact-source CI, reconcile the fresh owner base, publish and verify live bytes/behavior for user testing. CTX-02 is plan-only. Myfxbook's first-slice design awaits review; the user chose encrypted credential custody for automatic reconnection.
 
-Next authorized action: Finish the CTX-02 written-spec handoff and continue DISC-01 review immediately. The authorized parallel read-only subagent became inaccessible across Azure resources; per recovery protocol it was not retried, and the main session recovered the four product decisions and first NQ/Library slice from canonical sources. CTX-02 implementation planning/installation still requires written-spec approval. Library/runtime implementation still requires its separate product design approval.
+Next authorized action: complete the NQ/Library release and hand off CTX-02's plan plus the [Myfxbook proposal](research/MYFXBOOK-FIRST-SLICE-2026-11-11.md). Myfxbook account/deployment work now precedes further Library/Overview. Future in-site Python/OHLCV generation remains research-pipeline planning. No repeated answered questions or wait-for-installation dependency.
 
-Last verified checkpoint: CTX-02's written design is pushed at `3bca964f623eee463ab37e13174c16b801a94e0a`; exact-source [Static checks 42983443536](https://github.com/EricOsas/edgeos/actions/runs/42983443536) passed and issue #39 is `status:awaiting-user-verification`. Fresh baseline checks pass every Context-mode doctor row and verify Graphify 0.9.105 native query/path/impact retain all 309 nodes / 535 complete edge records with zero missing/unexpected records. [Design-stage health evidence](research/evidence/CTX-02-design-health-2026-11-11.json). Earlier CTX-01 delivery/test and D-32 research history remain preserved in their issues/evidence; this baseline is not proof of a shared installation or extraction/update round-trip.
+Last verified checkpoint: local NQ profile 12/12, native keyboard 4/4, spacing 4/4, fixtures 5/5, detail 6/6, navigation 16/16, modern/Chromium 101 compatibility 18/18 each and Chromium 101 NQ 6/6; [sanitized proof](research/evidence/NQ-LIBRARY-2026-11-11.json). Fresh syntax/non-deploying/data/publisher/cloud gates pass; CTX-02 plan structural audit is 16/16. [Plan-stage health](research/evidence/CTX-02-plan-health-2026-11-11.json): all 310 nodes / 535 full records survive three native loaders; D5 timing failed at 59ms then 54ms against 40ms. Earlier all-PASS 309/535 evidence remains dated history.
 
-Explicitly unauthorized: CTX-02 implementation/global installation before written-spec review, drive-root indexing/configuration, runtime UI work before its separate design approval, trading/account actions, paid engine jobs, source export, new site creation, force-push, and publication for documentation/tooling-only changes.
+Explicitly unauthorized: CTX-02 code implementation/global installation under plan-only approval, drive-root indexing/configuration, runtime work beyond this bounded slice, trading/account actions, paid engine jobs, source export, new site creation, force-push, and publication for documentation/tooling-only changes.
 
 ## Immediate schedule
 
 1. CTX-01 fresh-chat verification completed by the user on 2026-11-11.
-2. Review CTX-02's written spec; no installation or implementation plan yet.
-3. Present DISC-01's four decisions and first NQ/Library approval packet from the main-session recovery; do not wait for global installation.
-4. Only after product approval: UI-14 + LIB-01 with UI-12 layout linkage.
-5. Build DATA-01/RPT-01/UI-21 foundations and then the full five-tab Library.
-6. Proceed to Overview, read-only Accounts, thesis-first AI, then optional separately approved Charts.
+2. CTX-02 plan complete; next code authorization precedes implementation, with a separate global-installation gate.
+3. Exact NQ exemplar and first slice approvals are implemented locally; standalone market workspace remains deferred.
+4. Release UI-14 + bounded LIB-01 with UI-12 linkage for user testing.
+5. Review/plan Myfxbook account/deployment linkage under INT-02/INF-01; encrypted credential custody is chosen.
+6. Plan ENG-01/DATA-02/RPT-01's future Python/OHLCV research producer, then resume later Library/Overview/AI scopes.
 
 ## Pending verification and known limits
 
@@ -35,8 +35,8 @@ Explicitly unauthorized: CTX-02 implementation/global installation before writte
 - Shared global continuity has not been installed. V2 effective-config merging and per-session root ownership must be verified before installation acceptance.
 - Previously exposed AgentRouter key rotation remains pending before further provider probes; protected-file storage alone did not invalidate it. No credential/provider probe belongs to this design batch.
 - D-32 physical Tecno Camon 12 / Android 9 / Chrome 101 acceptance remains pending; automated Chromium 101 is separate.
-- Fresh here.now owner access is region-blocked. Saved owner proof and fresh public asset/source reconciliation remain the recorded boundary.
-- LIB-01, AI-01, UI-21 and BUILD-01 remain Backlog; CTX-01 closure is recorded separately in the canonical GitHub issue.
+- Fresh here.now owner access now succeeds; each release must still reconcile its live version/manifest before updating.
+- LIB-01's first slice is approved and active; full Library foundations, AI-01, UI-21 and BUILD-01 retain separate scopes. CTX-01 closure is recorded in its canonical issue.
 
 ## Resume instruction
 

@@ -1,0 +1,42 @@
+{
+  "date": "2026-11-11",
+  "issue": "CTX-02 #39",
+  "stage": "implementation plan delivered; code and global installation not authorized",
+  "plan": "docs/superpowers/plans/2026-11-11-project-isolated-shared-continuity.md",
+  "planTasks": 12,
+  "acceptanceIds": "V01-V13",
+  "planStructuralAudit": {"passed": 16, "failed": 0, "scope": "12 task headings, complete V01-V13 mapping, code gate, install gate and worktree-isolation requirement; not execution of the future acceptance suite"},
+  "contextMode": {
+    "version": "2.1.7 (5539b63)",
+    "latestResult": "D5 FAIL; all other reported rows PASS",
+    "observations": [
+      {"report": "~/.context-mode/reports/doctor-2026-11-11T10-24-03-186Z.md", "hookOverheadMs": 59, "limitMs": 40},
+      {"report": "~/.context-mode/reports/doctor-2026-11-11T10-48-21-268Z.md", "hookOverheadMs": 54, "limitMs": 40}
+    ],
+    "historicalDecodeError": "2026-11-06T00:40:52.976Z; predates both runs, not a new failure",
+    "suggestedFix": "doctor suggests ctx_upgrade; D1 reports latest npm version",
+    "action": "No upgrade/configuration change or upstream issue creation. Preserve timing failure for authorized CTX-02 investigation."
+  },
+  "graphify": {
+    "version": "0.9.105",
+    "scope": "existing code-only project graph refreshed by the existing script; zero external-model tokens",
+    "path": "graphify-out/graph.json",
+    "sha256": "cfb584c91f2b7bfd70e51fbdf959eacfbe5dabe129fbf5d224b9830fe221b88e",
+    "nodes": 310,
+    "edgeRecords": 535,
+    "comparison": "Complete node and edge record multisets. Drop only NetworkX-generated edge keys and restore the library's _src/_tgt direction carriers before comparing; no original record attribute is discarded.",
+    "loaders": [
+      {"function": "graphify.serve._load_graph", "graphType": "MultiDiGraph", "missingNodes": 0, "unexpectedNodes": 0, "missingEdges": 0, "unexpectedEdges": 0},
+      {"function": "graphify.paths.load_node_link_graph", "graphType": "MultiGraph", "missingNodes": 0, "unexpectedNodes": 0, "missingEdges": 0, "unexpectedEdges": 0},
+      {"function": "graphify.affected.load_graph", "graphType": "MultiDiGraph", "missingNodes": 0, "unexpectedNodes": 0, "missingEdges": 0, "unexpectedEdges": 0}
+    ],
+    "selfLoops": 2,
+    "distinctDirectedSameEndpointExtras": 47,
+    "exactDuplicateExtras": 0,
+    "interpretation": "Reviewed recursion and parallel records are retained information, not observed native loss. Existing health-report wording remains misleading and unmodified.",
+    "nativeOwnershipQuery": "renderStrategyProfile: 16 nodes / 46 relationships; renderDetail calls the profile owner and escaped rendering remains linked to esc().",
+    "notCertified": ["hash-bound current-source coverage", "extraction/update round trips", "installed cross-project/worktree isolation"]
+  },
+  "nextGate": "User authorization for CTX-02 repository code implementation (Tasks 1-9); separate later authorization for global installation (Task 10).",
+  "signedBy": "OpenCode — EdgeOS implementation agent"
+}

@@ -1,5 +1,15 @@
 # EdgeOS changelog and evidence history
 
+## 2026-11-11 — NQ/Library local verification; CTX-02 plan; account-first steering
+
+Implemented the approved Library label, source-labelled NT8 NQ mechanism sections, header deduplication and disclosure spacing/contrast. [Report](research/NQ-LIBRARY-2026-11-11.md) and [local proof](research/evidence/NQ-LIBRARY-2026-11-11.json) record browser/native/fixture/compatibility verification and exact unchanged trading data/parameters. Release and user acceptance remain separate gates.
+
+Completed CTX-02's 12-task implementation plan with V01–V13 and distinct repository-code/global-installation authorizations. [Fresh plan health](research/evidence/CTX-02-plan-health-2026-11-11.json) records 310/535 native full-record retention and current D5 timing failures; no upgrade or implementation. Fresh here.now owner access succeeded after the earlier regional failure. The [new direct user request](research/ACCOUNT-FIRST-DIRECTION-2026-11-11.md) moves Myfxbook account/deployment linkage ahead of further Library/Overview; future in-site Python/OHLCV trade generation is planned separately.
+
+## 2026-11-11 — written spec and first NQ/Library slice approved
+
+Recorded all five answers in [approval evidence](research/evidence/REVIEW-APPROVALS-2026-11-11.json). CTX-02 proceeds to planning only. UI-14 + bounded LIB-01 with UI-12 linkage proceeds to exact-source NQ content/readability implementation; D-32 controls/data stay the baseline. Module order is confirmed and standalone market workspace deferred. Earlier review gates below are superseded for these scopes. Current NT8 profile already records 0.8 ATR target and one fixed contract; no parameter-value correction is needed.
+
 ## 2026-11-11 — CTX-02 shared continuity written design, awaiting review
 
 Recorded the user's project-isolated global choice and high-level architecture approval in [CTX-02 #39](https://github.com/EricOsas/edgeos/issues/39), the [written spec](superpowers/specs/2026-11-11-project-isolated-shared-continuity-design.md), checkpoint and indexes. The current gate is written-spec user review, not installation or implementation planning. CTX-01 stays closed/user-verified and the separate product review remains pending.

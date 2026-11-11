@@ -63,8 +63,22 @@ assert.equal(summarize([{date:'2026-11-01',net_pnl:10,source_events:1,closed_row
 console.log('PASS: daily activity counts and original metric formulas reconcile across all 19 strategies; zero-day, first-loss and short-period cases pass.');
 const profiles = JSON.parse(read('data/strategy-profiles.json'));
 assert.deepEqual(Object.keys(profiles).sort(), strategies.map(s => s.platform + '::' + s.name).sort());
+assert.deepEqual(profiles['NT8::NQ Precision Bot'].source_reference, {
+  implementation: 'NQPrecisionBot',
+  revision: 'aaedab7ef29183d722e53377257de1443c38349a',
+  sha256: '2a9be5cadf668a77d37a6db01376c6caaa3441757dd931f37f8b1994e8b0a6f1'
+}, 'NQ mechanism must identify the inspected source, not the historical result');
 for (const [key, profile] of Object.entries(profiles)) {
-  assert.deepEqual(Object.keys(profile).sort(), ['parameter_basis','parameter_note','parameters','rules','source_note','summary','thesis','variant']);
+  const fields = ['parameter_basis','parameter_note','parameters','rules','source_note','summary','thesis','variant'];
+  if (key === 'NT8::NQ Precision Bot') {
+    fields.push('source_reference', 'sections');
+    assert.deepEqual(profile.sections.map(section => section.heading), ['Thesis / market premise','Setup / session','Signal / trigger','Entry conditions','Filters / confirmation','Exit logic','Risk / position sizing','Invalidation / limits']);
+    for (const section of profile.sections) {
+      assert.deepEqual(Object.keys(section).sort(), ['heading','text']);
+      assert(typeof section.text === 'string' && section.text.trim(), key + ' mechanism text');
+    }
+  }
+  assert.deepEqual(Object.keys(profile).sort(), fields.sort());
   for (const field of ['summary','thesis','source_note','parameter_note','variant']) assert(typeof profile[field] === 'string' && profile[field].trim(), key + ' ' + field);
   assert(['recorded_test_inputs','implementation_defaults','unavailable'].includes(profile.parameter_basis), key + ' parameter provenance');
   assert(Array.isArray(profile.rules) && profile.rules.length && profile.rules.every(text => typeof text === 'string' && text.trim()));
@@ -77,4 +91,4 @@ for (const [key, profile] of Object.entries(profiles)) {
   if (profile.parameter_basis === 'implementation_defaults') assert(/not|unverified|unavailable/i.test(profile.parameter_note), key + ' historical attribution boundary');
   assert(!/[A-Z]:[\\/]|account[ _-]?(?:id|number)\s*[:=]|Magic(?:Number|C1)?\s*[:=]/i.test(JSON.stringify(profile)), key + ' public profile privacy');
 }
-console.log('PASS: all 19 profile identities, read-only parameter provenance, public field allowlist and unavailable-record semantics.');
+console.log('PASS: all 19 profile identities, exact NQ mechanism source, read-only parameter provenance, public field allowlist and unavailable-record semantics.');

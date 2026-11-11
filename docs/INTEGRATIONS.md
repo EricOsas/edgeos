@@ -1,5 +1,15 @@
 # EdgeOS integrations and capability register
 
+## Latest integration checkpoint — 2026-11-11
+
+[Myfxbook read-only account/deployment linkage](research/ACCOUNT-FIRST-DIRECTION-2026-11-11.md) is the next integration priority; [official-API research and first-slice proposal](research/MYFXBOOK-FIRST-SLICE-2026-11-11.md) are complete, with no authentication or connector implementation. The user chose encrypted credential custody for unattended reconnection. INT-02 #26 owns the work with INF-01 #24's private-service dependency; last-50 history and absent stable transaction IDs limit execution reconciliation. The Python/OHLCV research-trade pipeline is planning ahead.
+
+Authenticated here.now owner GET returned 200 at `2026-11-11T10:30:39.598911+00:00`, confirming D-32 `01M718HTKYFFD59QP5NMVT03X8`; the former region block is resolved for that request. Release still requires fresh manifest reconciliation. [CTX-02 plan-stage health](research/evidence/CTX-02-plan-health-2026-11-11.json) supersedes the earlier all-PASS baseline for current timing: D5 failed at 59ms then 54ms (40ms limit); other rows pass. Three native Graphify loaders retain all 310 nodes / 535 records. No tooling upgrade, health-code implementation or global installation occurred.
+
+## Current authorization — 2026-11-11
+
+CTX-02's written spec is approved for planning; installation/reporting-code changes require next authorization. UI-14/LIB-01 uses existing runtime/release tooling. [Review decisions](research/evidence/REVIEW-APPROVALS-2026-11-11.json) supersede earlier pending-review text. Provider-key rotation and fresh here.now owner-access limits remain unresolved; no new integration or credential probe is implied.
+
 ## Shared-continuity proposal — 2026-11-11; written review only
 
 [CTX-02 #39 / spec](superpowers/specs/2026-11-11-project-isolated-shared-continuity-design.md) proposes a shared V2 plugin, not a new Context-mode installation, provider/MCP migration or global Git hook. The existing global legacy `plugin` entry and project-local `plugins` ownership must remain effective; compatibility is a tested gate, not an assumption. Global configuration is unchanged. CTX-01 fresh-chat acceptance is complete; older pending-acceptance paragraphs below remain history.

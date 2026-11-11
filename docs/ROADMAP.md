@@ -1,5 +1,13 @@
 # EdgeOS roadmap
 
+## Latest sequence — 2026-11-11
+
+Finish and release the approved [NQ/Library slice](research/NQ-LIBRARY-2026-11-11.md) for user testing. **Myfxbook account/deployment linkage comes next**, ahead of further Library/Overview work, per the [latest direct request](research/ACCOUNT-FIRST-DIRECTION-2026-11-11.md). The in-site Python/OHLCV research-trade pipeline is future planning. CTX-02's separate plan is ready for its next code-implementation authorization; global installation needs a later explicit authorization. Earlier module-order entries remain dated history.
+
+## Approved next slice — 2026-11-11
+
+[Review decisions](research/evidence/REVIEW-APPROVALS-2026-11-11.json) approve UI-14 + the first LIB-01 NQ content/readability slice with UI-12 linkage for implementation and CTX-02 for separate planning. After verified delivery/user review, continue Library/data foundations, existing Overview, optional read-only Accounts and thesis-first AI with all 17 safeguards. Standalone market workspace is deferred. Earlier written-review/Library-Backlog wording below predates these approvals; global installation remains a later gate.
+
 ## Shared-continuity written-spec gate — 2026-11-11
 
 [CTX-02 #39](https://github.com/EricOsas/edgeos/issues/39) is awaiting user review of the [written shared design](superpowers/specs/2026-11-11-project-isolated-shared-continuity-design.md). High-level project-isolated global approval is recorded; installation, implementation planning and reporting-code correction have not started. [Fresh health proof](research/evidence/CTX-02-design-health-2026-11-11.json) verifies native edge retention and passing Context-mode doctor rows, not an installed shared setup. CTX-01 remains closed/user-verified. The user's latest direction authorizes parallel read-only preparation of DISC-01's decisions and first NQ/Library approval packet immediately; no wait for global installation, Library/runtime approval or publication is implied. Earlier next-gate wording below is preserved checkpoint history.

@@ -1,5 +1,15 @@
 # EdgeOS architecture: actual state and proposed foundation
 
+## Current slice and next data producer — 2026-11-11
+
+The NQ/Library candidate extends the existing profile renderer with validated, escaped optional `source_reference` and `sections`; only inspected NT8 NQ supplies them. Identity guards and pre-fetch resets prevent stale cross-profile content. Native disclosure, chart owners and trading data remain intact. [Local implementation proof](research/evidence/NQ-LIBRARY-2026-11-11.json).
+
+The [latest direction](research/ACCOUNT-FIRST-DIRECTION-2026-11-11.md) prioritizes read-only Myfxbook account/deployment mapping. Future research trades originate from in-site Python using versioned uploaded OHLCV, source and parameters; account executions remain a separate observed ledger. Existing broker exports currently fit/validate the interfaces. Private account storage/authentication and later compute are separate designs, not public static JSON additions.
+
+## Approved bounded evolution — 2026-11-11
+
+[Review approvals](research/evidence/REVIEW-APPROVALS-2026-11-11.json) authorize the existing vanilla profile/detail owners to add source-bound NQ mechanism text, header deduplication and disclosure spacing. NT8 remains separate from MT5 recorded inputs and unmapped historical results. Full identity/query/backend foundations retain separate scopes. CTX-02's architecture is accepted for planning only; no shared plugin is installed. The earlier written-review requirement below has been satisfied.
+
 ## Proposed shared continuity — 2026-11-11; not installed
 
 [CTX-02 design](superpowers/specs/2026-11-11-project-isolated-shared-continuity-design.md) separates session/root resolution, bounded snapshots, project opt-in, native Context-mode storage, hash-bound Graphify verification and reversible installation. The user approved the high-level design for written-spec review, not implementation. The shared package will be explicitly registered outside auto-discovery folders; per-session actual worktree ownership and effective configuration must be tested. CTX-01's local owner remains in place and EdgeOS must emit exactly one snapshot.

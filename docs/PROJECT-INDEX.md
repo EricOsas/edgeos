@@ -1,5 +1,19 @@
 # EdgeOS project index
 
+## Latest delivery and account-first direction — 2026-11-11
+
+- [NQ/Library implementation and visual review](research/NQ-LIBRARY-2026-11-11.md), [sanitized local verification](research/evidence/NQ-LIBRARY-2026-11-11.json).
+- [Account-first user direction and future Python/OHLCV producer](research/ACCOUNT-FIRST-DIRECTION-2026-11-11.md).
+- [Myfxbook official-API findings and first-slice proposal](research/MYFXBOOK-FIRST-SLICE-2026-11-11.md): INT-02/INF-01 ownership, last-50 history boundary and chosen encrypted credential custody.
+- [CTX-02 completed implementation plan](superpowers/plans/2026-11-11-project-isolated-shared-continuity.md), [plan-stage graph retention and D5 timing evidence](research/evidence/CTX-02-plan-health-2026-11-11.json).
+
+## Approved continuation — 2026-11-11
+
+- [Five review approvals](research/evidence/REVIEW-APPROVALS-2026-11-11.json): CTX-02 spec accepted for planning; NQ exemplar/first slice/module order approved; market workspace deferred.
+- [NQ/Library plan](superpowers/plans/2026-11-11-nq-library-content-readability.md): UI-14/LIB-01, linked UI-12, existing owners and verification/release gates.
+- [Shared-continuity plan](superpowers/plans/2026-11-11-project-isolated-shared-continuity.md): CTX-02 planning only; future installation authorization remains explicit.
+- Earlier written-review-pending/Library-Backlog entries are history for the approved scopes.
+
 ## Active shared-continuity proposal — 2026-11-11
 
 - [CTX-02 #39](https://github.com/EricOsas/edgeos/issues/39): project-isolated global design; high-level approval recorded, written-spec review pending before implementation planning or installation.

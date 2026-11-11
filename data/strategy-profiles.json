@@ -116,7 +116,7 @@
     "parameter_note": "These current defaults are not attributable to, and are unverified for, the displayed historical result."
   },
   "NT8::NQ Precision Bot": {
-    "summary": "Eastern-session opening-range strategy using completed ETH minute ATR and relative-volume filters with a print-driven trigger.",
+    "summary": "A filtered Eastern-session opening-range breakout with a print-time trigger, ATR-based protection and an optional time close.",
     "thesis": "The implementation tests whether a filtered break after the opening-range snapshot identifies a short-lived directional move.",
     "rules": [
       "Build the 09:30-09:45 opening range from completed ETH minute data.",
@@ -138,9 +138,24 @@
       { "name": "Sizing", "value": "Fixed 1 contract" }
     ],
     "parameter_basis": "implementation_defaults",
-    "variant": "Current NQPrecisionBot NT8 implementation defaults",
-    "source_note": "Author description and defaults from the current NT8 implementation; the historical Analyzer export contains trades but no settings block.",
-    "parameter_note": "These current defaults are not attributable to, and are unverified for, the displayed historical result."
+    "variant": "Inspected NT8 source aaedab7",
+    "source_note": "Mechanism and defaults describe this inspected user-owned NT8 revision. The historical Analyzer export contains trades but no settings block; provider byte parity is unverified.",
+    "parameter_note": "These inspected source defaults are not attributable to, and are unverified for, the displayed historical result. Fixed sizing does not enforce the $500 cash budget; that budget applies only in cash-sizing mode.",
+    "source_reference": {
+      "implementation": "NQPrecisionBot",
+      "revision": "aaedab7ef29183d722e53377257de1443c38349a",
+      "sha256": "2a9be5cadf668a77d37a6db01376c6caaa3441757dd931f37f8b1994e8b0a6f1"
+    },
+    "sections": [
+      {"heading": "Thesis / market premise", "text": "Tests directional movement beyond a completed opening range, conditional on volume and volatility filters. A durable opening-session effect is a hypothesis, not a demonstrated edge."},
+      {"heading": "Setup / session", "text": "Builds the default 09:30–09:45 Eastern-time range from completed ETH minutes: minute starts at or after RangeStart and before RangeEnd. Signal data is minute-based; execution is driven by price prints. Feed, contract roll and warm-up coverage remain run-specific."},
+      {"heading": "Signal / trigger", "text": "At the configured trigger, a fresh print strictly above the range high selects long; strictly below the low selects short. A print inside or exactly on the boundary gives no entry. The configured-time trigger has a five-second grace window; minute OHLC cannot prove that print or fill sequence."},
+      {"heading": "Entry conditions", "text": "Requires a ready range, an eligible same-day completed-minute snapshot, positive ATR and enough history. Trading must be enabled, the position flat, the session unused, and entry/close, startup and recovery states ready."},
+      {"heading": "Filters / confirmation", "text": "The ATR regime is short ATR divided by long ATR, using Wilder-style true-range updates. Relative volume compares the last completed minute with a rolling mean that includes it; the volume queue resets each day. Enabled bands can reject entry. Confirmation uses snapshots ending at or before evaluation, never the unfinished minute."},
+      {"heading": "Exit logic", "text": "Plans tick-rounded ATR stop and target distances from the decision price, with native protection per entry execution and an optional holding deadline. Timer and print paths enforce that deadline. Recorded fills, brackets and exit reasons are required for historical stop/target analysis; current ATR cannot reconstruct them."},
+      {"heading": "Risk / position sizing", "text": "Supports fixed native contracts or a floored cash-budget quantity based on stop distance × native point value plus reserved costs. A quantity below one skips entry. Cash mode checks actual-fill risk; fixed sizing does not mean the cash budget was enforced."},
+      {"heading": "Invalidation / limits", "text": "An invalid range, failed filters, missed trigger, insufficient budget or disabled, suspended, pending, closing or unresolved recovery state can block entry. Normally one session decision/entry is allowed. Source safeguards are not broker/VPS acceptance, and the historical results are not mapped to this source revision."}
+    ]
   },
   "NT8::Opening-Shock Continuation": {
     "summary": "Time-locked opening-shock continuation model with a fixed morning signal and bounded holding window.",

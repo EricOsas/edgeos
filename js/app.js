@@ -1161,7 +1161,7 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
     const s = STATE.detail;
     if (!s) { setSection("strategy-library"); return; }
     $("#detail-title").textContent = esc(s.name);
-    $("#detail-sub").textContent = s.platform + " · " + (s.instrument || "—");
+    $("#detail-sub").textContent = s.platform;
     $("#detail-equity-title").textContent = s.name + " · " + s.platform + " equity";
     renderStrategyProfile(s);
 
@@ -1254,6 +1254,10 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
   let strategyProfilesPromise;
   async function renderStrategyProfile(strategy) {
     $("#profile-summary").textContent = "Loading strategy profile…";
+    $("#detail-sub").textContent = strategy.platform;
+    $("#profile-version-note").textContent = "";
+    $("#profile-version-note").hidden = true;
+    $("#profile-rules").hidden = false;
     $("#profile-asset").textContent = strategy.instrument || "Not recorded";
     $("#profile-period").textContent = strategy.first_date + " to " + strategy.last_date;
     $("#profile-variant").textContent = strategy.platform;
@@ -1262,7 +1266,7 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
     $("#profile-details").open = false;
     for (const id of ["profile-thesis", "profile-rules", "profile-source-note", "profile-parameter-note", "profile-parameters"]) $("#" + id).textContent = "";
     try {
-      if (!strategyProfilesPromise) strategyProfilesPromise = fetch("data/strategy-profiles.json?v=4da543828e57").then(response => {
+      if (!strategyProfilesPromise) strategyProfilesPromise = fetch("data/strategy-profiles.json?v=c6bc5ffe52cd").then(response => {
         if (!response.ok) throw new Error("Profiles unavailable");
         return response.json();
       }).catch(error => { strategyProfilesPromise = null; throw error; });
@@ -1270,12 +1274,25 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
       if (STATE.detail !== strategy) return;
       const profile = data[strategy.platform + "::" + strategy.name];
       if (!profile || typeof profile.summary !== "string" || typeof profile.thesis !== "string" || !Array.isArray(profile.rules) || !profile.rules.every(text => typeof text === "string") || !Array.isArray(profile.parameters) || !profile.parameters.every(item => item && typeof item.name === "string" && typeof item.value === "string")) throw new Error("Invalid profile");
+      const reference = profile.source_reference;
+      const hasMechanism = reference !== undefined || profile.sections !== undefined;
+      if (hasMechanism && (!reference || typeof reference.implementation !== "string" || !reference.implementation.trim() || !/^[a-f0-9]{40}$/.test(reference.revision) || !/^[a-f0-9]{64}$/.test(reference.sha256) || !Array.isArray(profile.sections) || !profile.sections.length || !profile.sections.every(section => section && typeof section.heading === "string" && section.heading.trim() && typeof section.text === "string" && section.text.trim()))) throw new Error("Invalid mechanism source");
+      const paragraphs = text => text.split(/\n\n+/).map(part => "<p>" + esc(part) + "</p>").join("");
       $("#profile-summary").textContent = profile.summary;
-      $("#profile-thesis").innerHTML = profile.thesis.split(/\n\n+/).map(text => "<p>" + esc(text) + "</p>").join("");
+      $("#profile-thesis").innerHTML = hasMechanism
+        ? profile.sections.map(section => "<section class='profile-mechanism'><h4>" + esc(section.heading) + "</h4>" + paragraphs(section.text) + "</section>").join("")
+        : paragraphs(profile.thesis);
       $("#profile-rules").innerHTML = profile.rules.map(text => "<li>" + esc(text) + "</li>").join("");
+      $("#profile-rules").hidden = hasMechanism;
       $("#profile-source-note").textContent = profile.source_note || "";
+      if (hasMechanism) {
+        $("#detail-sub").textContent = strategy.platform + " · " + reference.implementation + " · Source " + reference.revision.slice(0, 7);
+        $("#profile-version-note").textContent = "Mechanism: inspected source " + reference.revision.slice(0, 7) + ". Historical results are not mapped to this revision.";
+        $("#profile-version-note").hidden = false;
+        $("#profile-source-note").textContent = "Source revision " + reference.revision + ". SHA-256 " + reference.sha256 + ". " + (profile.source_note || "");
+      }
       $("#profile-variant").textContent = profile.variant || strategy.platform;
-      $("#profile-parameter-label").textContent = profile.parameter_basis === "implementation_defaults" ? "Implementation defaults" : "Recorded test inputs";
+      $("#profile-parameter-label").textContent = profile.parameter_basis === "implementation_defaults" ? hasMechanism ? "Inspected source defaults" : "Implementation defaults" : "Recorded test inputs";
       $("#profile-parameter-summary").textContent = profile.parameters.length ? profile.parameters.length + " values · read-only" : "Not captured in the available record";
       $("#profile-parameter-note").textContent = profile.parameter_note || "";
       $("#profile-parameters").innerHTML = profile.parameters.map(item => "<dt>" + esc(item.name) + "</dt><dd>" + esc(item.value) + "</dd>").join("");

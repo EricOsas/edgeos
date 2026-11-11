@@ -46,7 +46,8 @@ async (page,{baseUrl='http://127.0.0.1:8770/',outputDir,onlyProfiles}={})=>{
       if(p.phone){
         assert(!await tab.locator('.rail').isVisible()&&initial.canvasX===0,'no collapsed rail or leftover page gutter');
         assert(await tab.locator('.rail').evaluate(e=>e.inert),'hidden menu is not keyboard reachable');
-        assert(await tab.locator('#phone-nav').evaluate(e=>[...e.children].map(x=>x.textContent.trim()).join('|'))==='Overview|Strategy Library|Builder|Portfolio|More','bottom bar order');
+        assert(await tab.locator('#phone-nav').evaluate(e=>[...e.children].map(x=>x.textContent.trim()).join('|'))==='Overview|Library|Builder|Portfolio|More','bottom bar order');
+        assert(await tab.locator('.phone-link[data-section="strategy-library"]').getAttribute('aria-label')==='Strategy Library','full accessible Library name');
         await tab.mouse.move(2,100);await tab.waitForTimeout(650);assert(!(await state()).expanded,'hidden edge/hover cannot open menu');
       }
       await fit('Overview');

@@ -1,6 +1,14 @@
 # EdgeOS project instructions
 
-## Current tooling review gate — 2026-11-11
+## Latest priority and delivery checkpoint — 2026-11-11
+
+Finish the approved NQ/Library release, then prioritize **Myfxbook account/deployment linkage before further Library/Overview work**. [Account-first directive](docs/research/ACCOUNT-FIRST-DIRECTION-2026-11-11.md) supersedes the earlier module order. In-site Python-generated research trades from uploaded OHLCV are planning-ahead work; keep them separate from observed account executions. CTX-02's implementation plan is complete, with code and global-installation gates still separate. [Plan-stage health](docs/research/evidence/CTX-02-plan-health-2026-11-11.json) preserves D5 timing failures (59ms, then 54ms against 40ms) and verifies all 310 nodes / 535 records through three native loaders with zero loss; the two loops and 47 parallel extras remain informational. Fresh authenticated here.now owner GET succeeded on 2026-11-11; the earlier region block is historical, and each release still needs a freshly reconciled base.
+
+## Latest approved work — 2026-11-11
+
+All five review questions are answered; [approval record](docs/research/evidence/REVIEW-APPROVALS-2026-11-11.json) supersedes the pending-review wording below. CTX-02's written spec is approved for implementation planning only; installation and health-code implementation need the next authorization. UI-14 + the first LIB-01 slice, linked to UI-12, is approved for implementation: visible **Library** with accessible **Strategy Library**, deduplicated header asset, exact-source NQ mechanism sections and disclosure spacing. Preserve D-32 navigation, selection, Close, calculations and data. Library/data foundations precede existing Overview, read-only Accounts and thesis-first AI; standalone market workspace is deferred. Continue product work immediately without repeating answered questions or waiting for global installation.
+
+## Earlier tooling review gate — 2026-11-11; superseded above
 
 [CTX-02 #39](https://github.com/EricOsas/edgeos/issues/39) owns the [project-isolated shared continuity spec](docs/superpowers/specs/2026-11-11-project-isolated-shared-continuity-design.md). The user approved the high-level shared design for a written spec before installation; written-spec review is the current gate. No global installation, implementation plan or health-report code correction starts before that review. No `C:\` root configuration/scan, cross-project memory, duplicated EdgeOS snapshot or copied credentials/permissions. CTX-01 #38 stays closed/user-verified; DISC-01 product review remains pending and LIB-01 stays Backlog.
 

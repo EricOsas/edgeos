@@ -1,5 +1,17 @@
 # EdgeOS decisions
 
+## Account/deployment first; Python research producer later — 2026-11-11
+
+The user's [latest directive](research/ACCOUNT-FIRST-DIRECTION-2026-11-11.md) supersedes the earlier module order below: finish the approved NQ/Library release, then design Myfxbook read-only linkage and explicit deployment mapping before more Library/Overview implementation. Broker exports currently fit the display/engine; future uploaded OHLCV and in-site Python should generate versioned research trades for new strategy/code/parameter runs. Preserve research versus actual-execution separation and disclose data/fill limits. No connector authentication or implementation is implied by this planning direction.
+
+For Myfxbook reconnection, the user selected **Store encrypted credentials** rather than session-only retention. The [first-slice proposal](research/MYFXBOOK-FIRST-SLICE-2026-11-11.md) places credentials and sessions in the private backend and preserves documented history/identity limits. This answers credential custody only; full design/implementation and hosting remain subsequent gates.
+
+## Approved written spec and product decisions — 2026-11-11
+
+The user selected **Approve written spec**, **Approve exact revision**, **Approve first slice**, **Confirm proposed order** and **Defer workspace**, then requested continuation. [Exact answers and boundaries](research/evidence/REVIEW-APPROVALS-2026-11-11.json). CTX-02 moves to implementation planning only. UI-14 + bounded LIB-01 with UI-12 linkage moves to runtime implementation: one-line Library/full accessible Strategy Library, deduplicated header asset, mechanism-first sections grounded in NT8 source `aaedab7ef29183d722e53377257de1443c38349a`, and readable native disclosure spacing. D-32 controls/data remain the baseline. Existing NT8 profile values already use 0.8 ATR and one fixed contract; historical-result mapping and provider parity stay unverified.
+
+Confirmed order: Library/data foundations → existing Home/Overview → optional read-only Accounts → thesis-first AI with all 17 safeguards. Standalone market workspace is deferred; create no new chart issue. These decisions clear current review questions, not eventual runtime acceptance or full Library implementation. Earlier pending-review paragraphs are preserved history.
+
 ## CTX-02 shared-design decision — 2026-11-11
 
 The user clarified `C:\` as **Project-isolated global setup**, then selected **Approve shared design (Recommended)** for a written spec before installation. One shared read-only plugin supplies automatic Git metadata only inside safe actual project/worktree roots; non-Git/narrative/index/graph use requires explicit contained opt-in. Preserve existing configuration and CTX-01 local ownership, prevent duplicate EdgeOS snapshots, and never copy EdgeOS permissions, private data or history into another project. [Written spec](superpowers/specs/2026-11-11-project-isolated-shared-continuity-design.md), [CTX-02 #39](https://github.com/EricOsas/edgeos/issues/39).
