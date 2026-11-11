@@ -29,14 +29,17 @@ for (const phrase of [
 ]) {
   assert.ok(continuity.includes(phrase), `missing protocol phrase: ${phrase}`);
 }
+assert.match(continuity, /Continue EdgeOS/);
+assert.doesNotMatch(continuity, /should need to say only: \*\*Resume EdgeOS/);
+assert.doesNotMatch(continuity, /^> Resume EdgeOS/m);
 
 const config = JSON.parse(read("opencode.json"));
 assert.equal(config.$schema, "https://opencode.ai/config.json");
 assert.deepEqual(config.instructions, [
   "docs/PROJECT-STATE.md",
   "docs/CONTEXT-CONTINUITY.md",
-  "docs/research/ROBOQUANT-EDGEOS-ADAPTATION-PLAN-2026-11-10.md",
 ]);
+assert.match(state, /ROBOQUANT-EDGEOS-ADAPTATION-PLAN-2026-11-10\.md/);
 assert.deepEqual(config.plugins, [
   {
     package: "./plugins/edgeos-continuity",

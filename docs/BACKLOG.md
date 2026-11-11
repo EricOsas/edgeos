@@ -2,7 +2,7 @@
 
 ## Active context continuity — 2026-11-11
 
-- [CTX-01 #38](https://github.com/EricOsas/edgeos/issues/38) — P1 / Awaiting User Verification / governance. Current authority, changed-file state, cross-session Context-mode retrieval and local structural Graphify memory are implemented. Automated checks and unchanged runtime/data hashes pass; the remaining gate is a new-chat `Resume EdgeOS` user test. It precedes the pending DISC-01 product review but does not authorize LIB-01 runtime work.
+- [CTX-01 #38](https://github.com/EricOsas/edgeos/issues/38) — P1 / Awaiting User Verification / governance. Current authority, changed-file state, cross-session Context-mode retrieval and local structural Graphify memory are implemented. Automated checks and unchanged runtime/data hashes pass; the remaining gate is a new-chat `Continue EdgeOS` user test. The earlier exact phrase `Resume EdgeOS` is provider-blocked and retired. It precedes the pending DISC-01 product review but does not authorize LIB-01 runtime work.
 
 ## Dated research scope — 2026-11-10
 
