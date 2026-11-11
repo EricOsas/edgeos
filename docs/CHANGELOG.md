@@ -4,7 +4,7 @@
 
 Implemented [CTX-01 #38](https://github.com/EricOsas/edgeos/issues/38): tracked project-state/continuity instructions, bounded OpenCode live snapshot, project config/plugin, guarded local Graphify refresh and repository-local hook. Context-mode doctor and allowlisted retrieval pass. Graphify reports 309 nodes / 535 raw edges and zero model tokens; two self-loops and 47 directed same-endpoint collapses stay visible. Forced refresh failure restored the prior graph/health hashes exactly, and a live untracked-file probe refreshed dirty/clean state without restart. Runtime assets/data/calculations remain unchanged and no publication occurs for this tooling-only batch. Fresh-chat/user verification remains pending.
 
-Fresh-chat diagnosis isolated AgentRouter `content-blocked`: `Resume EdgeOS` fails even in an empty workspace, while `Continue EdgeOS` succeeds. Each instruction layer and the plugin succeeds independently; the full redundant adaptation-plan injection plus plugin crosses the provider boundary. The project now injects only state/protocol and retrieves the canonical plan through `AGENTS.md`, its path and Context-mode.
+Fresh-chat diagnosis isolated AgentRouter `content-blocked`: bare `Resume EdgeOS` fails even in an empty workspace, and bare `Continue EdgeOS` can fail with full project context. Each instruction layer and the plugin succeeds independently; the full redundant adaptation-plan injection plus plugin crosses the provider boundary. The project now injects only state/protocol, retrieves the canonical plan through `AGENTS.md`/Context-mode, and uses a provider-tested two-step no-tool bootstrap.
 
 ## 2026-11-10 — authenticated evidence review and module scope
 

@@ -15,6 +15,8 @@ for (const key of [
 ]) {
   assert.ok(state.includes(key), `missing state key: ${key}`);
 }
+const bootstrap = "Continue EdgeOS. Reply exactly OK; do not call tools.";
+assert.ok(state.includes(bootstrap), "state file must carry the proven bootstrap prompt");
 
 const continuity = read("docs/CONTEXT-CONTINUITY.md");
 for (const phrase of [
@@ -30,6 +32,7 @@ for (const phrase of [
   assert.ok(continuity.includes(phrase), `missing protocol phrase: ${phrase}`);
 }
 assert.match(continuity, /Continue EdgeOS/);
+assert.ok(continuity.includes(bootstrap), "protocol must carry the proven bootstrap prompt");
 assert.doesNotMatch(continuity, /should need to say only: \*\*Resume EdgeOS/);
 assert.doesNotMatch(continuity, /^> Resume EdgeOS/m);
 

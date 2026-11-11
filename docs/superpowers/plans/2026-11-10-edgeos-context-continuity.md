@@ -8,7 +8,7 @@
 
 **Tech Stack:** OpenCode V2 project config and server plugin API, Node.js 24 ESM and `node:test`, PowerShell 5.1+, Git hooks, Context-mode 2.1.7, Graphify 0.9.105, GitHub CLI.
 
-**Execution status (2026-11-11):** Tasks 1–6 are implemented and locally verified. Fresh-session diagnosis retired the provider-blocked phrase `Resume EdgeOS`; the user acceptance prompt is `Continue EdgeOS`. Remaining delivery gates are the correction commit/push, exact-source CI and user fresh-chat verification.
+**Execution status (2026-11-11):** Tasks 1–6 are implemented and locally verified. Fresh-session diagnosis retired bare `Resume EdgeOS` and bare `Continue EdgeOS`; the user acceptance flow is the provider-tested two-step no-tool bootstrap in `docs/CONTEXT-CONTINUITY.md`. Remaining delivery gates are the correction commit/push, exact-source CI and user fresh-chat verification.
 
 ---
 
@@ -612,7 +612,7 @@ Require exact-source CI success before issue updates.
 
 Post commit, CI, graph/context counts, privacy proof, unchanged runtime hashes and the exact fresh-chat prompt to issue #38 using `gh issue comment --body-file`. Replace `status:in-progress` with `status:awaiting-user-verification`.
 
-Do not publish here.now: this batch changes no public runtime asset. Ask the user to open a new EdgeOS chat and say `Continue EdgeOS`; that live test is the acceptance gate. The exact phrase `Resume EdgeOS` is retired because AgentRouter false-positive blocks it.
+Do not publish here.now: this batch changes no public runtime asset. Ask the user to use the provider-tested two-step bootstrap in `docs/CONTEXT-CONTINUITY.md`; that live test is the acceptance gate. Bare `Resume EdgeOS` and bare `Continue EdgeOS` are retired because AgentRouter false-positive blocks them in the tested contexts.
 
 ## Final acceptance checklist
 
