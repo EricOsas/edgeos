@@ -1,5 +1,12 @@
 # EdgeOS issue index
 
+## D-33 handoff and next reviews — 2026-11-11
+
+- [UI-14 #15](https://github.com/EricOsas/edgeos/issues/15) + bounded [LIB-01 #27](https://github.com/EricOsas/edgeos/issues/27), linked UI-12 #13: **Published / Awaiting User Verification**, D-33 `01M755E4GGRTEANSMKT4Z6J83D`. [Release proof](research/evidence/NQ-LIBRARY-release-2026-11-11.json): exact-source CI, 26/26 owner assets, 25/25 public non-HTML assets, narrowly normalized complete HTML and live 68/68. Broader Library foundations remain outside this delivered slice.
+- [CTX-02 #39](https://github.com/EricOsas/edgeos/issues/39): **Awaiting user verification — completed plan / next code authorization**; no repository-code or global installation. D5 timing remains failed; all 310 nodes / 535 complete native records are retained.
+- [INT-02 #26](https://github.com/EricOsas/edgeos/issues/26): **P1 / In progress — design review**, next product priority with INF-01 #24 dependency. [Proposal](research/MYFXBOOK-FIRST-SLICE-2026-11-11.md) retains the chosen encrypted custody and limits; full design/private-service/implementation gates remain separate.
+- Earlier preparation and in-progress entries below preserve history, not current statuses for these bounded deliveries. Runtime issues cannot close before explicit user acceptance.
+
 ## Delivery preparation and latest priority — 2026-11-11
 
 - UI-14 #15 + bounded LIB-01 #27: local implementation/browser verification complete; exact-source CI and owner/public/live release gates next. [Report](research/NQ-LIBRARY-2026-11-11.md), [local proof](research/evidence/NQ-LIBRARY-2026-11-11.json).

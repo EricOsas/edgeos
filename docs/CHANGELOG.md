@@ -1,5 +1,13 @@
 # EdgeOS changelog and evidence history
 
+## 2026-11-11 — D-33 NQ/Library published, awaiting user verification
+
+Published the approved 26-asset package from `111a6bb925257598363a5437535659323e731a62` to the existing site at `01M755E4GGRTEANSMKT4Z6J83D`, after [exact-source Static checks](https://github.com/EricOsas/edgeos/actions/runs/43010965018) and fresh D-32 base reconciliation. [Sanitized release proof](research/evidence/NQ-LIBRARY-release-2026-11-11.json) verifies all 26 owner assets, 25 public non-HTML assets and complete root/index HTML after removing only their recorded unique nine-tag host metadata blocks. Twenty-two assets, all 19 parameter arrays and the other 18 profiles are unchanged.
+
+Live NQ 12/12, native disclosure/More keyboard 4/4, modern and actual Chromium 101 compatibility 18/18 each, and native navigation 16/16 pass; 16 primary/focus screenshots were reviewed. UI-14 #15 + bounded LIB-01 #27 stay open for the user's live test, with UI-12 linkage. Physical Tecno acceptance and source/historical-result mapping remain unverified. The three background gates were recovered from completed results, not duplicated.
+
+Hand off CTX-02's completed 12-task plan for separate repository-code authorization and Myfxbook's first-slice proposal for design/private-service review. Fresh complete-record Graphify checks retain all 310 nodes / 535 records; its two loops and 47 parallel extras are information. Recorded D5 timing failures remain unresolved. No tooling installation/code correction, Myfxbook account connection or republish belongs to this documentation handoff. Earlier preparation and release wording remain dated history.
+
 ## 2026-11-11 — NQ/Library local verification; CTX-02 plan; account-first steering
 
 Implemented the approved Library label, source-labelled NT8 NQ mechanism sections, header deduplication and disclosure spacing/contrast. [Report](research/NQ-LIBRARY-2026-11-11.md) and [local proof](research/evidence/NQ-LIBRARY-2026-11-11.json) record browser/native/fixture/compatibility verification and exact unchanged trading data/parameters. Release and user acceptance remain separate gates.

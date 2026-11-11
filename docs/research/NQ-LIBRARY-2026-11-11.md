@@ -1,5 +1,9 @@
 # NQ / Library content and readability — 2026-11-11
 
+## Outcome
+
+**D-33 is Published / Awaiting User Verification** at [the existing production URL](https://keen-mango-7h4k.here.now/), version `01M755E4GGRTEANSMKT4Z6J83D`, source `111a6bb925257598363a5437535659323e731a62`. [Exact-source CI](https://github.com/EricOsas/edgeos/actions/runs/43010965018) and [sanitized release proof](evidence/NQ-LIBRARY-release-2026-11-11.json) pass. D-32 was freshly reconciled before the in-place release; no second site was created. UI-14/LIB-01 stay open for the user's live test.
+
 ## Scope and source
 
 UI-14 #15 + the first LIB-01 #27 slice, linked to UI-12 #13. The [five approvals](evidence/REVIEW-APPROVALS-2026-11-11.json) authorize the [implementation plan](../superpowers/plans/2026-11-11-nq-library-content-readability.md). D-32 is the release baseline.
@@ -30,10 +34,22 @@ See [sanitized local proof](evidence/NQ-LIBRARY-2026-11-11.json). Focused browse
 
 All 19 parameter arrays and the other 18 complete profiles are unchanged. Strategy aggregates, completed trades, chart PNGs and design tokens are byte-identical to the baseline. Async identity guards, profile-state reset and escaped rendering are preserved. The independent review found no Critical/Important product defect; its two test findings were corrected by updating the legacy Library expectation and explicitly checking Sigma's existing no-stop rules.
 
-Browser emulation does not establish physical Tecno acceptance. Historical-result/source mapping and provider parity remain unverified. Source commit, exact-source CI and live owner/public/browser proof are recorded by the separate release evidence after publication. Runtime issues remain open for user verification.
+Live verification: NQ 12/12, native disclosure/More keyboard 4/4, modern and actual Chromium 101 compatibility 18/18 each, and native navigation 16/16: **68/68**. All 26 owner assets are byte-exact; 25 non-HTML public assets are exact, and root/index equal the complete committed HTML after removing only their recorded unique nine-tag host insertions. Sixteen primary/focus captures were reviewed; native Enter/Space preserve the visible 2px focus outline, and phone More/Escape restores focus. Narrow/landscape/reduced-motion views keep accepted navigation and scrollable content; no broader restyle was introduced.
+
+## Files
+
+The release changes only `index.html`, `css/app.css`, `js/app.js` and `data/strategy-profiles.json`; 22 assets remain byte-identical. Tests and sanitized governance/evidence are private repository files, excluded from the runtime package. Raw screenshots, accessibility captures and account JSON remain local.
+
+## Blocker / uncertainty
+
+Browser emulation does not establish physical Tecno acceptance. Historical-result/source mapping and provider parity remain unverified. The standalone taste inspector CLI was not run; native measurements/screenshots are the scoped visual proof. CTX-02's recorded D5 timing failures remain unresolved; no health-code/global installation occurred. Documentation-only evidence updates do not republish the verified site.
 
 ## Next product priority
 
 [Myfxbook account/deployment linkage](ACCOUNT-FIRST-DIRECTION-2026-11-11.md) now precedes further Library/Overview work. Python-generated research trades from uploaded OHLCV are planned ahead separately from actual account execution data.
+
+## Next gate
+
+User live test of D-33, separate CTX-02 repository-code authorization and review of the [Myfxbook first-slice proposal](MYFXBOOK-FIRST-SLICE-2026-11-11.md). Encrypted credential custody is already settled; connector/private-service implementation and global continuity installation remain separate authorizations.
 
 **OpenCode — EdgeOS implementation agent**

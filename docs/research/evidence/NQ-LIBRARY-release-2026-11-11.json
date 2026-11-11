@@ -1,0 +1,216 @@
+{
+  "date": "2026-11-11",
+  "release": "D-33",
+  "status": "published / awaiting-user-verification",
+  "issues": ["UI-14 #15", "LIB-01 #27"],
+  "layoutLink": "UI-12 #13",
+  "siteUrl": "https://keen-mango-7h4k.here.now/",
+  "slug": "keen-mango-7h4k",
+  "sourceCommit": "111a6bb925257598363a5437535659323e731a62",
+  "ci": {
+    "url": "https://github.com/EricOsas/edgeos/actions/runs/43010965018",
+    "headSha": "111a6bb925257598363a5437535659323e731a62",
+    "status": "completed",
+    "conclusion": "success"
+  },
+  "base": {
+    "release": "D-32",
+    "versionId": "01M718HTKYFFD59QP5NMVT03X8",
+    "sourceCommit": "7fc80d4b360b3faf4c612ec0151edad01c5669e4",
+    "freshOwnerManifestReconciled": 26
+  },
+  "published": {
+    "versionId": "01M755E4GGRTEANSMKT4Z6J83D",
+    "createdAt": "2026-11-11T11:21:16.401Z",
+    "assetCount": 26,
+    "unchangedAssets": 22,
+    "changedPaths": ["css/app.css", "data/strategy-profiles.json", "index.html", "js/app.js"],
+    "packageFromCommittedBlobs": true,
+    "additionalSiteCreated": false
+  },
+  "finalVerification": {
+    "verifiedAt": "2026-11-11T11:47:54.429144+00:00",
+    "ownerVersionStableBeforeAndAfter": true,
+    "ownerManifestExact": 26,
+    "ownerBytesExact": 26,
+    "publicNonHtmlBytesExact": 25,
+    "contentTypesVerified": true,
+    "sourceCiReconfirmed": true,
+    "localArtifact": "final-reverification.json",
+    "localArtifactSha256": "fa40228b1db4229f152890e13f40dc9ee57a7dea89c447dc7293561a5b542565"
+  },
+  "manifest": [
+    {"path":"charts/MT5/flash-orb.png","size":252623,"hash":"b97364954d0a1cff7b5d2f675e7c878198defadbbaf4298d660f70c6c388e056","contentType":"image/png"},
+    {"path":"charts/MT5/gold-orb-rbe.png","size":213692,"hash":"4d0e81eff5af7b2294621fc15952f8e5518903b2d948379de171c07b36844fd4","contentType":"image/png"},
+    {"path":"charts/MT5/noise-band-momentum.png","size":227901,"hash":"646f2f3826f80dba7c109f8ae772785259ee3f087678454d8ef68410b7e1e7fb","contentType":"image/png"},
+    {"path":"charts/MT5/nq-precision-bot.png","size":223000,"hash":"471a5ccdbab3e930fa7e7966f0de8e7174a7a51d81efcc11b481fc2124ce637d","contentType":"image/png"},
+    {"path":"charts/MT5/open-drive.png","size":237760,"hash":"38d08949dc2503b9825b7c4b2c499b2ff999d9127a0125131ae19f798571e4e1","contentType":"image/png"},
+    {"path":"charts/MT5/opening-shock-continuation.png","size":211710,"hash":"7518f200afd79baa6d346cca604c41385477e72cdf50d81d23de8611e4275bc0","contentType":"image/png"},
+    {"path":"charts/MT5/overnight-bias-orb.png","size":225226,"hash":"c8fab33b58c3802abf1bbe81f3852abef95c59e5ec2f832a2d5ed6aa5e2114a5","contentType":"image/png"},
+    {"path":"charts/MT5/sigma-orb.png","size":248471,"hash":"b853d5a523345a1ad0ba317dfb929e569704c42ae3977a1480815bc197ae4c97","contentType":"image/png"},
+    {"path":"charts/MT5/tokyo-coil.png","size":217161,"hash":"3ad38e154b864fa7df81e883bc98ea60618c990f7466156f19ab91e35dfa55ef","contentType":"image/png"},
+    {"path":"charts/MT5/vault-break.png","size":228490,"hash":"a60b12684b2e4c51ec38de6c92c41f7f3e2681013c9d9b4d758aadbfb0d630c0","contentType":"image/png"},
+    {"path":"charts/NT8/flash-orb.png","size":266378,"hash":"d31e057e95cd707a2bb29d997816c0e37bd72cdc270ce00265ebb6dd6742753d","contentType":"image/png"},
+    {"path":"charts/NT8/gold-orb-rbe.png","size":213380,"hash":"3847cf99dcecabbaa8ee1e6dada4236c93dccf86267c24ab2d983c7f1a1ab3bc","contentType":"image/png"},
+    {"path":"charts/NT8/nq-precision-bot.png","size":173809,"hash":"783820a8c075b9e54ac770163008baae6bb82cf1e2ee23de349481c10a921b12","contentType":"image/png"},
+    {"path":"charts/NT8/open-drive.png","size":238488,"hash":"cbe7637c3a26c8501727d46c91d301584009a475909e8865a5fd745ec4e0f09d","contentType":"image/png"},
+    {"path":"charts/NT8/opening-shock-continuation.png","size":200051,"hash":"cd4bd42a688a8bff487649b93c3c0a7a87cfb6c20654bcce8728c2b74e9a1ea0","contentType":"image/png"},
+    {"path":"charts/NT8/overnight-bias-orb.png","size":221303,"hash":"646a403177fd5b993fcba70c9389e957527a910a8f04973958d9f6860f6add60","contentType":"image/png"},
+    {"path":"charts/NT8/sigma-orb.png","size":220347,"hash":"2a7d201e04d1aa9dff9f9ad9c46f08d27691a0a9361f4de2265ee3aab9c74da1","contentType":"image/png"},
+    {"path":"charts/NT8/vault-break.png","size":236710,"hash":"233a0613a22f36d92e328c9940349443e843cd678075277541797dd2d9f64484","contentType":"image/png"},
+    {"path":"charts/NT8/vwap-pullback.png","size":238079,"hash":"5163a24f1323dcfd979504425919b3e35fe01ba3a6b7035b377b745eb4d9af1f","contentType":"image/png"},
+    {"path":"css/app.css","size":35546,"hash":"5fd9c9a2f914a2fce0a755b5a1be9281f64398ff40fb6ac3f657b74749afc1f7","contentType":"text/css; charset=utf-8"},
+    {"path":"css/design-tokens.css","size":7842,"hash":"f130dd061327a2bf902fb519429e93cd152bc3c47ccb83ea42ef65df04ce19b2","contentType":"text/css; charset=utf-8"},
+    {"path":"data/strategies.json","size":2673663,"hash":"08702cd474613a831b10ffd39c272e96fb59b53aa1f8b8ca5b5d0d207ac4656a","contentType":"application/json; charset=utf-8"},
+    {"path":"data/strategy-profiles.json","size":31979,"hash":"c6bc5ffe52cdc010254ad7b41d330c6aaf3d2767754247a53785fe29f0391475","contentType":"application/json; charset=utf-8"},
+    {"path":"data/strategy-trades.json","size":3937184,"hash":"7de10fdbe88987033eb44950a9906e1b3f9b6d30cd326faea790187eabf7cac5","contentType":"application/json; charset=utf-8"},
+    {"path":"index.html","size":16580,"hash":"0e1b81897d47aa98459551ace859162909a4a017c500f48df603ab85460c81a4","contentType":"text/html; charset=utf-8"},
+    {"path":"js/app.js","size":69963,"hash":"2513a63b0465ec10daa3984a59ec2111cc2d167e2d16a90f67a4908d384cd3ed","contentType":"text/javascript; charset=utf-8"}
+  ],
+  "publicHtml": [
+    {
+      "url": "https://keen-mango-7h4k.here.now/",
+      "rawSha256": "81253c98e77d8364b04cb78e3441bea6bf862edfdff60b277f5d04cd6068ca26",
+      "normalizedSha256": "0e1b81897d47aa98459551ace859162909a4a017c500f48df603ab85460c81a4",
+      "matchesCommittedHtml": true,
+      "occurrences": 1,
+      "exactRemovedHostMetadata": [
+        "<meta property=\"og:title\" content=\"EdgeOS Overview\" />",
+        "<meta property=\"og:description\" content=\"A private trading research and operating system for monitoring portfolio equity and strategy performance.\" />",
+        "<meta property=\"og:url\" content=\"https://keen-mango-7h4k.here.now/\" />",
+        "<meta property=\"og:type\" content=\"website\" />",
+        "<meta property=\"og:image\" content=\"https://here.now/og/keen-mango-7h4k.jpg\" />",
+        "<meta property=\"og:image:width\" content=\"1280\" />",
+        "<meta property=\"og:image:height\" content=\"720\" />",
+        "<meta name=\"twitter:image\" content=\"https://here.now/og/keen-mango-7h4k.jpg\" />",
+        "<meta name=\"twitter:card\" content=\"summary_large_image\" />"
+      ]
+    },
+    {
+      "url": "https://keen-mango-7h4k.here.now/index.html",
+      "rawSha256": "473926a5f6baa54a7b60ba3e2aff6739c96c4e8531680caf6acd259dc95d53e9",
+      "normalizedSha256": "0e1b81897d47aa98459551ace859162909a4a017c500f48df603ab85460c81a4",
+      "matchesCommittedHtml": true,
+      "occurrences": 1,
+      "exactRemovedHostMetadata": [
+        "<meta property=\"og:title\" content=\"EdgeOS Overview\" />",
+        "<meta property=\"og:description\" content=\"A private trading research and operating system for monitoring portfolio equity and strategy performance.\" />",
+        "<meta property=\"og:url\" content=\"https://keen-mango-7h4k.here.now/index.html\" />",
+        "<meta property=\"og:type\" content=\"website\" />",
+        "<meta property=\"og:image\" content=\"https://here.now/og/keen-mango-7h4k.jpg\" />",
+        "<meta property=\"og:image:width\" content=\"1280\" />",
+        "<meta property=\"og:image:height\" content=\"720\" />",
+        "<meta name=\"twitter:image\" content=\"https://here.now/og/keen-mango-7h4k.jpg\" />",
+        "<meta name=\"twitter:card\" content=\"summary_large_image\" />"
+      ]
+    }
+  ],
+  "liveBrowser": {
+    "passed": 68,
+    "failed": 0,
+    "primaryNq": {
+      "runner": "tests/nq-library-devtools.js",
+      "transport": "primary Chrome DevTools page 1; DOM measurements and separate native input",
+      "passed": 12,
+      "failed": 0,
+      "cases": [
+        {"profile":"phone","width":390,"height":844,"theme":"light","passed":true},
+        {"profile":"phone","width":390,"height":844,"theme":"dark","passed":true},
+        {"profile":"tablet","width":768,"height":1024,"theme":"light","passed":true},
+        {"profile":"tablet","width":768,"height":1024,"theme":"dark","passed":true},
+        {"profile":"desktop","width":1440,"height":1000,"theme":"light","passed":true},
+        {"profile":"desktop","width":1440,"height":1000,"theme":"dark","passed":true},
+        {"profile":"narrow-phone","width":320,"height":800,"theme":"light","passed":true},
+        {"profile":"narrow-phone","width":320,"height":800,"theme":"dark","passed":true},
+        {"profile":"phone-landscape","width":800,"height":360,"theme":"light","passed":true},
+        {"profile":"phone-landscape","width":800,"height":360,"theme":"dark","passed":true},
+        {"profile":"reduced-phone","width":390,"height":844,"theme":"light","reducedMotion":true,"passed":true},
+        {"profile":"reduced-phone","width":390,"height":844,"theme":"dark","reducedMotion":true,"passed":true}
+      ],
+      "eachCase": {"sections":8,"preservedParameterCount":12,"crossProfileReset":true,"passed":true}
+    },
+    "nativeKeyboard": {
+      "transport": "Chrome DevTools press_key; not synthetic keyboard dispatch",
+      "passed": 4,
+      "failed": 0,
+      "cases": ["desktop-light", "desktop-dark", "phone-light", "phone-dark"],
+      "eachCase": {"enterOpensDisclosure":true,"spaceClosesDisclosure":true,"focusRetained":true,"readMoreLessLabelVerified":true,"visibleFocusOutline":"2px solid"},
+      "phoneCases": {"moreEnterOpensVisibleOverlay":true,"escapeClosesOverlay":true,"focusRestoredToMore":true}
+    },
+    "modernCompatibility": {"runner":"tests/layout-compatibility-check.mjs","browser":"Chrome/150.0.7871.24","passed":18,"failed":0,"nativeSecondActivationRestoresPortfolio":true},
+    "chromium101Compatibility": {"runner":"tests/layout-compatibility-check.mjs","browser":"HeadlessChrome/101.0.4950.0","passed":18,"failed":0,"nativeSecondActivationRestoresPortfolio":true,"containerQueriesSupported":false,"dynamicViewportSupported":false},
+    "nativeNavigation": {"runner":"tests/phone-navigation-browser.js","transport":"native Chrome CDP input","passed":16,"failed":0,"profiles":["phone-280","phone-320","phone-390","phone-landscape","tablet-portrait","desktop-site","wide-desktop","phone-reduced"],"themes":["light","dark"]},
+    "screenshotReview": {"primaryCaptures":12,"nativeFocusCaptures":4,"reviewed":16,"scope":"phone, tablet, desktop, narrow phone, landscape and reduced motion in both themes; visible native disclosure focus"}
+  },
+  "preservation": {
+    "localProof": "docs/research/evidence/NQ-LIBRARY-2026-11-11.json",
+    "parameterArraysUnchanged": 19,
+    "otherCompleteProfilesUnchanged": 18,
+    "dataChartTokenFilesByteIdenticalToBase": 22,
+    "calculationsOrEnginesChanged": false,
+    "observedAccountDataOrCredentialsPublished": false,
+    "d32NavigationSelectionCloseAndPeriodBehaviorPreserved": true
+  },
+  "continuityHealth": {
+    "planEvidence": "docs/research/evidence/CTX-02-plan-health-2026-11-11.json",
+    "graphVerifiedAt": "2026-11-11T11:46:43.976140+00:00",
+    "graphSha256": "cfb584c91f2b7bfd70e51fbdf959eacfbe5dabe129fbf5d224b9830fe221b88e",
+    "nodes": 310,
+    "completeEdgeRecords": 535,
+    "nativeLoaders": ["graphify.serve._load_graph", "graphify.paths.load_node_link_graph", "graphify.affected.load_graph"],
+    "eachLoaderMissingOrUnexpectedNodesAndFullRecords": 0,
+    "selfLoops": 2,
+    "distinctSameEndpointExtras": 47,
+    "exactDuplicateExtras": 0,
+    "graphBytesUnchanged": true,
+    "contextModeLatestRecordedTiming": "D5 FAIL: 59ms, then 54ms against 40ms; other rows PASS",
+    "healthCodeOrGlobalInstallationPerformed": false
+  },
+  "localArtifacts": {
+    "directory": "%LOCALAPPDATA%/Temp/opencode/nq-library-release-wphjiwh3/",
+    "rawImagesAccessibilityAndAccountJsonCommitted": false,
+    "backgroundGatesRecoveredFromCompletedSavedResults": true,
+    "runningGatesDuplicated": false
+  },
+  "handoffVerification": {
+    "nonDeployingChecksPassed": 28,
+    "nonDeployingChecksFailed": 0,
+    "syntaxCommands": 20,
+    "continuityTestsPassed": 7,
+    "publisherCasesPassed": 35,
+    "cloudCoverage": "26 runtime assets and 120 archived records tracked; checksums/cache versions pass",
+    "pythonAstFiles": 2,
+    "engineExecutionOrPublication": false,
+    "independentEvidenceReview": {
+      "sessionID": "ses_e358b02a9ffe6r2wSNwVj0tW90",
+      "scope": "32 read-only reconciliation checks across the 11-file release/governance handoff; 247 relative links and six source references resolve",
+      "passed": 32,
+      "failed": 0,
+      "criticalFindings": 0,
+      "importantFindings": 0,
+      "minorFindings": 0,
+      "filesChangedByReviewer": false
+    }
+  },
+  "canonicalIssueHandoff": [
+    {"issue":15,"state":"OPEN","status":"status:awaiting-user-verification","commentUrl":"https://github.com/EricOsas/edgeos/issues/15#issuecomment-6795181167"},
+    {"issue":27,"state":"OPEN","status":"status:awaiting-user-verification","commentUrl":"https://github.com/EricOsas/edgeos/issues/27#issuecomment-6795181146"},
+    {"issue":13,"state":"OPEN","status":"status:awaiting-user-verification","commentUrl":"https://github.com/EricOsas/edgeos/issues/13#issuecomment-6795179980","scope":"layout linkage only; existing status preserved"},
+    {"issue":39,"state":"OPEN","status":"status:awaiting-user-verification","commentUrl":"https://github.com/EricOsas/edgeos/issues/39#issuecomment-6795179956","scope":"plan review / next repository-code authorization; not installation"},
+    {"issue":26,"state":"OPEN","status":"status:in-progress","commentUrl":"https://github.com/EricOsas/edgeos/issues/26#issuecomment-6795181277","scope":"P1 Myfxbook design review; encrypted custody settled"}
+  ],
+  "probeCorrections": [
+    "The initial HTML verification used locale-dependent decoding and expected five host tags. Explicit UTF-8 and the actual unique nine-tag insertion prove the complete committed bytes; no runtime correction was needed.",
+    "The live heading is Overview, not the probe's expected Portfolio Overview. A fresh read resolved the wait timeout without runtime changes.",
+    "A generic Graphify interpreter sidecar was absent. The existing CLI and verified uv tool interpreter recovered the native query/loaders; the intact graph and configuration were unchanged."
+  ],
+  "knownLimits": [
+    "Automated Chromium 101 and phone emulation do not establish physical Tecno acceptance.",
+    "Historical results are not mapped to the inspected NQ revision; provider showcase/default/parity claims remain separate.",
+    "The standalone taste inspector CLI was not run; no inspector 0 FAIL result is claimed.",
+    "CTX-02 repository code, reporting correction and global installation remain unauthorized/unimplemented; recorded D5 timing failure is unresolved.",
+    "Myfxbook design/private-service review remains a separate gate; no authenticated account probe, connector, host or paid service was created."
+  ],
+  "nextGate": "User live test of D-33; separate CTX-02 repository-code authorization and Myfxbook first-slice design review. No republish for the documentation handoff.",
+  "signedBy": "OpenCode — EdgeOS implementation agent"
+}

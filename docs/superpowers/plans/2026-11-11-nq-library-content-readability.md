@@ -2,7 +2,7 @@
 
 ## Execution checkpoint — 2026-11-11
 
-This table is the current execution record; the detailed checkboxes below preserve the originally authored plan. [Implementation/visual report](../../research/NQ-LIBRARY-2026-11-11.md) and [sanitized verification](../../research/evidence/NQ-LIBRARY-2026-11-11.json) contain the evidence.
+This table is the current execution record; the detailed checkboxes below preserve the originally authored plan. [Implementation/visual report](../../research/NQ-LIBRARY-2026-11-11.md), [sanitized local verification](../../research/evidence/NQ-LIBRARY-2026-11-11.json) and [D-33 release proof](../../research/evidence/NQ-LIBRARY-release-2026-11-11.json) contain the evidence.
 
 | Planned work | Current result |
 | --- | --- |
@@ -11,7 +11,7 @@ This table is the current execution record; the detailed checkboxes below preser
 | Task 3: existing renderer/disclosure/navigation owners | Complete. Validated/escaped optional content and pre-fetch state reset; async identity guard retained. |
 | Task 4: browser, data and visual gates | Complete. Focused 12/12, native 4/4, text-spacing 4/4, fixtures 5/5, detail 6/6, navigation 16/16, compatibility 18/18 in each browser, Chromium 101 NQ 6/6. Non-deploying suite passes, including the publisher's current 35 cases. |
 | Task 5: review and local evidence | Complete. Independent product review found no Critical/Important defect; both test findings corrected. Before/after screenshot review and fresh final native Chrome proof pass. |
-| Task 5: commit/CI/release/live/user gate | In progress. Fresh owner access succeeds; exact manifest reconciliation, commit/CI, publication and live proof must finish before delivery. |
+| Task 5: commit/CI/release/live/user gate | Delivery complete; user verification pending. Source `111a6bb`, exact-source CI success, D-32 base reconciliation, D-33 publication, 26 owner assets and live 68/68 verified. UI-14/LIB-01 remain open for the user's live test. |
 
 The old owner-region blocker below is conditional history: a fresh owner GET now succeeds. CTX-02 remains plan-only; [Myfxbook](../../research/MYFXBOOK-FIRST-SLICE-2026-11-11.md) is the next product-design priority, with encrypted credential custody chosen by the user.
 

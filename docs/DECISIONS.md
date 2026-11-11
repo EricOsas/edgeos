@@ -1,5 +1,11 @@
 # EdgeOS decisions
 
+## D-33 release and authorization boundaries — 2026-11-11
+
+Released only the approved UI-14/LIB-01 NQ content/readability slice, linked to UI-12, at `01M755E4GGRTEANSMKT4Z6J83D` from `111a6bb925257598363a5437535659323e731a62`. [Exact release evidence](research/evidence/NQ-LIBRARY-release-2026-11-11.json) establishes CI, fresh owner/public equality and live behavior while preserving D-32 trading data, controls and calculations. Publication is not acceptance: UI-14/LIB-01 remain open for user testing, and physical Tecno acceptance remains pending.
+
+The completed CTX-02 plan does not authorize its repository-code implementation or later global installation. Myfxbook remains the next product-design review; encrypted credential custody is settled, but full connector design, private service and implementation are not yet authorized. Documentation-only release evidence is committed/pushed without republishing unchanged D-33 assets. Earlier pending-release and older module-order entries remain dated history.
+
 ## Account/deployment first; Python research producer later — 2026-11-11
 
 The user's [latest directive](research/ACCOUNT-FIRST-DIRECTION-2026-11-11.md) supersedes the earlier module order below: finish the approved NQ/Library release, then design Myfxbook read-only linkage and explicit deployment mapping before more Library/Overview implementation. Broker exports currently fit the display/engine; future uploaded OHLCV and in-site Python should generate versioned research trades for new strategy/code/parameter runs. Preserve research versus actual-execution separation and disclose data/fill limits. No connector authentication or implementation is implied by this planning direction.

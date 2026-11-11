@@ -1,5 +1,9 @@
 # EdgeOS roadmap
 
+## D-33 delivered; separate next gates — 2026-11-11
+
+The approved NQ/Library first slice is **Published / Awaiting User Verification**; [release proof](research/evidence/NQ-LIBRARY-release-2026-11-11.json) links exact-source CI, reconciled D-32 base, 26 owner assets and live 68/68 scenarios. UI-14/LIB-01 stay open for the user's live test. Myfxbook's [first-slice design](research/MYFXBOOK-FIRST-SLICE-2026-11-11.md) is the next product review, ahead of further Library/Overview; encrypted custody is settled, full design and private-service implementation are not approved. CTX-02's completed plan awaits repository-code authorization, then a separate later global-installation authorization. Future Python/OHLCV research generation remains planning. Earlier preparation/module-order text is dated history.
+
 ## Latest sequence — 2026-11-11
 
 Finish and release the approved [NQ/Library slice](research/NQ-LIBRARY-2026-11-11.md) for user testing. **Myfxbook account/deployment linkage comes next**, ahead of further Library/Overview work, per the [latest direct request](research/ACCOUNT-FIRST-DIRECTION-2026-11-11.md). The in-site Python/OHLCV research-trade pipeline is future planning. CTX-02's separate plan is ready for its next code-implementation authorization; global installation needs a later explicit authorization. Earlier module-order entries remain dated history.

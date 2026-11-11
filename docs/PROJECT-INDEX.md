@@ -3,6 +3,7 @@
 ## Latest delivery and account-first direction — 2026-11-11
 
 - [NQ/Library implementation and visual review](research/NQ-LIBRARY-2026-11-11.md), [sanitized local verification](research/evidence/NQ-LIBRARY-2026-11-11.json).
+- [D-33 exact-source release and sanitized live proof](research/evidence/NQ-LIBRARY-release-2026-11-11.json): 26 owner assets, complete narrowly normalized public HTML, live 68/68; user verification remains pending.
 - [Account-first user direction and future Python/OHLCV producer](research/ACCOUNT-FIRST-DIRECTION-2026-11-11.md).
 - [Myfxbook official-API findings and first-slice proposal](research/MYFXBOOK-FIRST-SLICE-2026-11-11.md): INT-02/INF-01 ownership, last-50 history boundary and chosen encrypted credential custody.
 - [CTX-02 completed implementation plan](superpowers/plans/2026-11-11-project-isolated-shared-continuity.md), [plan-stage graph retention and D5 timing evidence](research/evidence/CTX-02-plan-health-2026-11-11.json).
