@@ -1,0 +1,28 @@
+{
+  "issue": "CTX-01",
+  "issue_url": "https://github.com/EricOsas/edgeos/issues/38",
+  "date": "2026-11-11",
+  "result": "user-verified",
+  "verification_source": "explicit user confirmation in the project conversation",
+  "user_statement": "They did, but do I have to be so strict with my wording, when starting a new session?",
+  "confirmed_criterion": "Both fresh-chat bootstrap messages succeeded and recovered the expected Authority, HEAD, Files, Graphify, Gate and Next fields.",
+  "verification_boundary": "User-reported acceptance; the fresh-chat responses were not independently captured in this handoff. This does not verify physical-device runtime acceptance or fresh here.now owner access.",
+  "verified_delivery_head": "2bf8972cce3dc2c767cbf5d3b67c947270a4ff71",
+  "recorded_delivery_ci": "https://github.com/EricOsas/edgeos/actions/runs/42938217320",
+  "startup_semantics": {
+    "continuity_requires_trigger_phrase": false,
+    "source": "plugins/edgeos-continuity/index.ts context hook",
+    "bootstrap_role": "known-working AgentRouter fallback, not a mandatory sequence",
+    "first_fallback_prompt": "Continue EdgeOS. Reply exactly OK; do not call tools.",
+    "second_fallback_prompt": "Using only the already injected edgeos-live-state, summarize Authority, HEAD, Files, Graphify, Gate, and Next. Do not call tools.",
+    "arbitrary_wording_provider_acceptance": "not systematically tested",
+    "acceptance_requires_literal_phrase": false
+  },
+  "scope": "Documentation and tracker handoff only; no runtime assets, trading data, calculations, account actions or publication.",
+  "retained_limits": [
+    "Graphify: two self-loops and 47 directed same-endpoint collapses.",
+    "Physical Tecno / Android 9 / Chrome 101 acceptance remains pending.",
+    "Fresh here.now owner GET remains region-blocked in the recorded evidence."
+  ],
+  "next_gate": "DISC-01 user review; Library/runtime implementation requires separate design approval."
+}

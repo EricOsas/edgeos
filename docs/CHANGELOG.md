@@ -1,5 +1,9 @@
 # EdgeOS changelog and evidence history
 
+## 2026-11-11 — CTX-01 fresh-chat user verification accepted
+
+The user confirmed both bootstrap messages succeeded and recovered the expected six fields. [CTX-01 #38](https://github.com/EricOsas/edgeos/issues/38) is user verified; [sanitized acceptance record](research/evidence/CTX-01-user-verification-2026-11-11.json). Clarified that project continuity loads automatically and does not require exact opening or acceptance wording; the two-step bootstrap remains a tested AgentRouter fallback, while arbitrary wording is not systematically provider-tested. The current gate returns to DISC-01 review. This documentation-only handoff changes no runtime assets or trading data and performs no publication. Earlier pending-verification entries below are preserved delivery history, superseded by this user confirmation.
+
 ## 2026-11-11 — persistent project context awaiting user verification
 
 Implemented [CTX-01 #38](https://github.com/EricOsas/edgeos/issues/38): tracked project-state/continuity instructions, bounded OpenCode live snapshot, project config/plugin, guarded local Graphify refresh and repository-local hook. Context-mode doctor and allowlisted retrieval pass. Graphify reports 309 nodes / 535 raw edges and zero model tokens; two self-loops and 47 directed same-endpoint collapses stay visible. Forced refresh failure restored the prior graph/health hashes exactly, and a live untracked-file probe refreshed dirty/clean state without restart. Runtime assets/data/calculations remain unchanged and no publication occurs for this tooling-only batch. Fresh-chat/user verification remains pending.

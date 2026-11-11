@@ -1,8 +1,8 @@
 # EdgeOS roadmap
 
-## Context continuity gate — 2026-11-11
+## Context continuity user verified — 2026-11-11
 
-[CTX-01 #38](https://github.com/EricOsas/edgeos/issues/38) is implemented and awaiting fresh-chat user verification. The hybrid layer loads project state/protocol, injects a bounded read-only OpenCode snapshot, retains Context-mode cross-session retrieval and maintains a local ignored zero-model Graphify graph. After acceptance, return to DISC-01's D-32 review decisions. No runtime publication belongs to this tooling-only batch.
+[CTX-01 #38](https://github.com/EricOsas/edgeos/issues/38) is user verified: both fresh-chat bootstrap messages succeeded and recovered the expected six fields. The hybrid layer loads project state/protocol and a bounded read-only snapshot automatically; no trigger phrase is required. The exact bootstrap remains a tested AgentRouter fallback. [Acceptance evidence](research/evidence/CTX-01-user-verification-2026-11-11.json). The current gate is DISC-01's D-32 review decisions. No runtime publication belongs to this documentation/tooling handoff.
 
 ## Research review gate — 2026-11-10
 

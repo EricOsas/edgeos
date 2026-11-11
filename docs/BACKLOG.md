@@ -1,8 +1,8 @@
 # EdgeOS issue index
 
-## Active context continuity — 2026-11-11
+## User-verified context continuity — 2026-11-11
 
-- [CTX-01 #38](https://github.com/EricOsas/edgeos/issues/38) — P1 / Awaiting User Verification / governance. Current authority, changed-file state, cross-session Context-mode retrieval and local structural Graphify memory are implemented. Automated checks and unchanged runtime/data hashes pass; the remaining gate is the provider-tested two-step fresh-chat bootstrap in `docs/CONTEXT-CONTINUITY.md`. Bare `Resume EdgeOS` and `Continue EdgeOS` are retired because of provider false positives. It precedes the pending DISC-01 product review but does not authorize LIB-01 runtime work.
+- [CTX-01 #38](https://github.com/EricOsas/edgeos/issues/38) — P1 / Closed — User Verified / governance. The user confirmed both fresh-chat bootstrap messages succeeded and recovered the expected six fields; [acceptance evidence](research/evidence/CTX-01-user-verification-2026-11-11.json). Continuity loads automatically without a trigger phrase; the exact two-step wording remains a tested AgentRouter fallback, not a mandatory startup sequence. DISC-01 review is next; LIB-01 runtime work is not authorized.
 
 ## Dated research scope — 2026-11-10
 

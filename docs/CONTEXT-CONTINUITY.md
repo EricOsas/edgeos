@@ -8,7 +8,7 @@
 4. Read fresh Git status and relevant GitHub Issues before status claims.
 5. Query an existing Graphify graph first for structural ownership questions; refresh it when marked stale.
 
-Use this provider-tested two-step bootstrap in a new project chat:
+Continuity loads automatically in this project: instructions and the live snapshot do not depend on the opening message matching a trigger phrase. AgentRouter can still block individual requests. This provider-tested two-step bootstrap is a known-working fallback, not a mandatory command sequence:
 
 1. `Continue EdgeOS. Reply exactly OK; do not call tools.`
 2. After `OK`: `Using only the already injected edgeos-live-state, summarize Authority, HEAD, Files, Graphify, Gate, and Next. Do not call tools.`
@@ -19,13 +19,17 @@ When a session or child item reports that it was created under a different Azure
 
 AgentRouter rejects the exact bare phrase `Resume EdgeOS` with `content-blocked`, including in an empty workspace, and can also reject bare `Continue EdgeOS` with the full project context. The first two-step prompt above succeeds on the real EdgeOS location/default model. Each instruction layer and the plugin succeeds independently; removing redundant full-plan injection keeps the fresh payload below the provider boundary. The adaptation plan remains canonical and Context-mode-indexed.
 
-Before CTX-01 acceptance, use this bootstrap prompt in a new project chat:
+For that fallback, use this first prompt in a new project chat:
 
 > Continue EdgeOS. Reply exactly OK; do not call tools.
 
 After `OK`, send:
 
 > Using only the already injected edgeos-live-state, summarize Authority, HEAD, Files, Graphify, Gate, and Next. Do not call tools.
+
+## User verification — 2026-11-11
+
+The user confirmed both messages succeeded and recovered the expected six fields; [CTX-01 acceptance evidence](research/evidence/CTX-01-user-verification-2026-11-11.json). The next gate is DISC-01 review, not runtime implementation. Clear natural-language confirmation of the acceptance criteria is sufficient; do not require the literal phrase `CTX-01 accepted`. Other opening wording has not been systematically provider-tested, so keep the known-working fallback available without presenting it as a continuity requirement.
 
 ## Safe Context-mode allowlist
 

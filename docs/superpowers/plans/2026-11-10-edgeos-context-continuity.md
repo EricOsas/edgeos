@@ -8,7 +8,7 @@
 
 **Tech Stack:** OpenCode V2 project config and server plugin API, Node.js 24 ESM and `node:test`, PowerShell 5.1+, Git hooks, Context-mode 2.1.7, Graphify 0.9.105, GitHub CLI.
 
-**Execution status (2026-11-11):** Tasks 1–6 and the provider-safe bootstrap correction are implemented, pushed and exact-source CI verified. Fresh-session diagnosis retired bare `Resume EdgeOS` and bare `Continue EdgeOS`; the user acceptance flow is the provider-tested two-step no-tool bootstrap in `docs/CONTEXT-CONTINUITY.md`. The only remaining gate is user fresh-chat verification.
+**Execution status (2026-11-11):** Tasks 1–6 and the provider-safe bootstrap correction are implemented, pushed and exact-source CI verified. The user confirmed both fresh-chat messages succeeded and recovered the expected six fields; [acceptance evidence](../../research/evidence/CTX-01-user-verification-2026-11-11.json). CTX-01 is user verified. Continuity does not require a trigger phrase; exact bootstrap wording remains a tested provider fallback. The next gate is DISC-01 review, not UI implementation. The original implementation and delivery steps below remain historical plan instructions.
 
 ---
 
