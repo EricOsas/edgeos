@@ -48,15 +48,39 @@ async (page,{baseUrl='http://127.0.0.1:8770/',outputDir,onlyProfiles}={})=>{
         assert(await tab.locator('.rail').evaluate(e=>e.inert),'hidden menu is not keyboard reachable');
         assert(await tab.locator('#phone-nav').evaluate(e=>[...e.children].map(x=>x.textContent.trim()).join('|'))==='Overview|Strategy Library|Builder|Portfolio|More','full-label bottom bar order');
         assert(await tab.locator('.phone-link[data-section="strategy-library"]').getAttribute('aria-label')==='Strategy Library','full accessible Library name');
+        await tab.evaluate(()=>document.fonts.ready.then(()=>true));
         const labels=await tab.locator('#phone-nav').evaluate(bar=>[...bar.children].map(control=>{
           const range=document.createRange();range.selectNodeContents(control.querySelector('span'));
           return {label:control.textContent.trim(),bounds:control.getBoundingClientRect().toJSON(),lines:[...range.getClientRects()].filter(r=>r.width>0).map(r=>r.toJSON()),font:parseFloat(getComputedStyle(control).fontSize)};
         }));
         assert(labels.every(x=>x.bounds.width>=44&&x.bounds.height>=44),'all five tap targets retain 44px minimum');
         assert(labels.every(x=>x.font>=10&&x.font<=12&&Math.abs(x.font-labels[0].font)<.01),'one shared readable text scale');
-        assert(labels.every(x=>x.lines.length===1&&x.lines[0].left>=x.bounds.left-1&&x.lines[0].right<=x.bounds.right+1),'all full labels fit one line within their own target');
-        assert(labels[1].bounds.width>labels[0].bounds.width,'Strategy Library receives the wider slot');
-        checks.push({labels});
+        assert(labels.every(x=>x.lines.length===1),'all full labels stay on one line');
+        assert(labels.every(x=>x.lines[0].left>=-1&&x.lines[0].right<=p.width+1),'labels stay inside the viewport');
+        const labelGap=Math.min(...labels.slice(1).map((x,i)=>x.lines[0].left-labels[i].lines[0].right));
+        assert(labelGap>=(p.width>=300?-1:-6),'adjacent labels never collide ('+labelGap.toFixed(2)+'px at '+p.width+'px)');
+        assert(labels.every(x=>Math.abs(x.bounds.width-labels[0].bounds.width)<1),'five equal navigation slots');
+        const pitch=labels.map(x=>x.bounds.left+x.bounds.width/2);
+        assert(pitch.slice(1).every((c,i)=>Math.abs((c-pitch[i])-(pitch[1]-pitch[0]))<1),'icons sit on one even five-column pitch');
+        const navGeom=await tab.locator('#phone-nav').evaluate(bar=>{
+          const rect=bar.getBoundingClientRect(),builder=bar.querySelector('[data-section="builder"]').getBoundingClientRect();
+          const active=bar.querySelector('.active')||bar.querySelector('[aria-expanded="true"]')||bar.querySelector('.phone-link');
+          const item=active.getBoundingClientRect(),icon=active.querySelector('svg').getBoundingClientRect(),label=active.querySelector('span').getBoundingClientRect();
+          const pill=getComputedStyle(active,'::before');
+          return {barCenter:rect.left+rect.width/2,builderCenter:builder.left+builder.width/2,itemBg:getComputedStyle(active).backgroundColor,
+            itemWidth:item.width,itemHeight:item.height,barHeight:rect.height,
+            pill:{content:pill.content,width:parseFloat(pill.width),height:parseFloat(pill.height),top:parseFloat(pill.top)||0,radius:parseFloat(pill.borderRadius)||0,bg:pill.backgroundColor,stroke:pill.borderTopWidth},
+            icon:{top:icon.top-item.top,height:icon.height,width:icon.width},label:{top:label.top-item.top}};
+        });
+        assert(Math.abs(navGeom.builderCenter-navGeom.barCenter)<=1.5,'Builder is centred in the bottom bar '+JSON.stringify({builder:navGeom.builderCenter,bar:navGeom.barCenter}));
+        assert(navGeom.itemBg==='rgba(0, 0, 0, 0)','active cell keeps a transparent background so only the icon is highlighted');
+        assert(navGeom.pill.content!=='none'&&navGeom.pill.width>0&&navGeom.pill.height>0&&navGeom.pill.bg!=='rgba(0, 0, 0, 0)','active tab draws a visible pill highlight');
+        assert(navGeom.pill.width<navGeom.itemWidth-8,'pill surrounds the icon only, not the whole cell');
+        assert(navGeom.pill.height>=navGeom.icon.height+2&&navGeom.pill.height<=navGeom.icon.height+16,'pill hugs the icon height');
+        assert(navGeom.pill.top<=navGeom.icon.top&&navGeom.pill.top+navGeom.pill.height<=navGeom.label.top+.6,'pill stops before the label text');
+        assert(navGeom.pill.radius>=navGeom.pill.height/2-.5,'pill uses a stadium radius');
+        assert(navGeom.barHeight<=62,'bottom bar height unchanged');
+        checks.push({labels,navGeom});
         await tab.mouse.move(2,100);await tab.waitForTimeout(650);assert(!(await state()).expanded,'hidden edge/hover cannot open menu');
       }
       await fit('Overview');

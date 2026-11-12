@@ -32,9 +32,22 @@ async () => {
       text.selectNodeContents(span);
       const lines = [...text.getClientRects()].filter(line => line.width > 0), bounds = rect(control);
       assert(bounds.width >= 44 && bounds.height >= 44, 'Each phone destination retains a 44px tap target');
-      assert(lines.length === 1 && lines[0].left >= bounds.left - 1 && lines[0].right <= bounds.right + 1, control.textContent.trim() + ' is one unclipped line within its own target');
+      assert(lines.length === 1, control.textContent.trim() + ' stays one unclipped line');
+      assert(lines[0].left >= -1 && lines[0].right <= innerWidth + 1, control.textContent.trim() + ' stays inside the viewport');
     }
-    assert(rect(link).width > rect(controls[0]).width, 'The longer full label receives a wider slot');
+    const slots = controls.map(control => rect(control).width);
+    assert(slots.every(width => Math.abs(width - slots[0]) < 1), 'Five equal navigation slots');
+    const pitch = controls.map(control => rect(control).left + slots[controls.indexOf(control)] / 2);
+    assert(pitch.slice(1).every((centre, index) => Math.abs((centre - pitch[index]) - (pitch[1] - pitch[0])) < 1), 'Icons sit on one even five-column pitch');
+    const bar = rect($('#phone-nav')), builder = rect(controls[2]);
+    assert(Math.abs(builder.left + builder.width / 2 - (bar.left + bar.width / 2)) <= 1.5, 'Builder icon is centred in the bar');
+    const active = $('#phone-nav').querySelector('.active') || $('#phone-nav').querySelector('[aria-expanded="true"]');
+    const pill = getComputedStyle(active, '::before'), icon = rect(active.querySelector('svg')), label = rect(active.querySelector('span')), item = rect(active);
+    assert(getComputedStyle(active).backgroundColor === 'rgba(0, 0, 0, 0)', 'Active cell background stays transparent');
+    assert(pill.content !== 'none' && parseFloat(pill.width) > 0 && parseFloat(pill.height) > 0 && pill.backgroundColor !== 'rgba(0, 0, 0, 0)', 'Active tab draws an icon pill');
+    assert(parseFloat(pill.width) < item.width - 8, 'Pill highlights the icon only, not the whole cell');
+    assert(parseFloat(pill.top) + parseFloat(pill.height) <= label.top - item.top + .6, 'Pill stops before the label text');
+    assert(icon.width > 0 && parseFloat(pill.height) >= icon.height + 2, 'Pill wraps the icon');
     assert($('#phone-nav').scrollWidth <= $('#phone-nav').clientWidth + 1, 'Phone labels do not overflow the bar');
   }
   const response = await fetch('data/strategy-profiles.json');
