@@ -548,13 +548,53 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
     const hypothesis = $("#ai-hypothesis").value.trim();
     aiLog("Waiting for thesis gate. Hypothesis: " + (hypothesis || "(empty)"));
   }
-  $("#ai-run-btn").addEventListener("click", () => {
+  /* ponytail: endpoint is a meta tag, empty on the public site; the key never reaches the browser. */
+  const AI_ENDPOINT = (document.querySelector('meta[name="edgeos-ai-endpoint"]')?.content || "").replace(/\/$/, "");
+  function aiStatus(text, ok) {
+    const pill = $("#ai-status");
+    pill.textContent = text;
+    pill.className = "pill " + (ok ? "pos" : "neu");
+  }
+  async function aiConnect() {
+    if (!AI_ENDPOINT) { aiStatus("Not connected", false); aiLog("AI service not connected: no proxy endpoint is configured for this site."); return; }
+    try {
+      const response = await fetch(AI_ENDPOINT + "/api/ai/models", { cache: "no-store" });
+      if (!response.ok) throw new Error("HTTP " + response.status);
+      const { models } = await response.json();
+      if (!models.length) throw new Error("no allowlisted models available");
+      const select = $("#ai-model");
+      select.innerHTML = models.map(m => "<option value='" + esc(m.id) + "'>" + esc(m.id) + "</option>").join("");
+      select.value = "claude-sonnet-5-5";
+      select.disabled = false;
+      $("#ai-run-btn").disabled = false;
+      aiStatus("Connected", true);
+    } catch (error) {
+      aiStatus("Not connected", false);
+      aiLog("AI service not connected: " + error.message + ".");
+    }
+  }
+  $("#ai-run-btn").addEventListener("click", async () => {
     const hypothesis = $("#ai-hypothesis").value.trim();
     const regime = $("#ai-regime").value.trim();
     if (!hypothesis || !regime) { aiLog("Thesis gate rejected: hypothesis and regime are both required."); return; }
-    aiLog("Thesis gate accepted: " + hypothesis + " / " + regime);
-    aiLog("No engine run is wired yet. Generation stays a separate authorized batch (ENG-01).");
+    const button = $("#ai-run-btn");
+    button.disabled = true;
+    aiLog("Evaluating with " + $("#ai-model").value + "…");
+    try {
+      const response = await fetch(AI_ENDPOINT + "/api/ai/thesis", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ model: $("#ai-model").value, hypothesis, regime })
+      });
+      const body = await response.json();
+      if (!response.ok) throw new Error(body.message || "HTTP " + response.status);
+      aiLog(body.text + (body.truncated ? "\n[reply truncated by the model's output budget]" : ""));
+    } catch (error) {
+      aiLog("AI evaluation failed: " + error.message + ".");
+    } finally {
+      button.disabled = false;
+    }
   });
+  aiConnect();
   $("#nq-ingest-btn").addEventListener("click", () => {
     aiLog("NQ source is local only: the site cannot read C:\\ paths and no data has been ingested.");
     aiLog("Next authorized step: unzip NQ_1m_merged into CSV, then import under DATA-02.");

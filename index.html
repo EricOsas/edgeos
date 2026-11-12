@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="description" content="EdgeOS — private trading research and operating system">
+<meta name="edgeos-ai-endpoint" content="">
 <title>EdgeOS — Overview</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -131,12 +132,13 @@
       <div class="title-row"><div><h1>Strategy Builder &amp; AI Thesis Workbench</h1><span class="title-sub">AI-assisted strategy validation and NQ OHLC integration</span></div></div>
       <div class="grid" style="margin-bottom:16px;">
         <div class="card">
-          <div class="card-head"><h3>Thesis Gate</h3><span class="pill neu">Active</span></div>
+          <div class="card-head"><h3>Thesis Gate</h3><span class="pill neu" id="ai-status">Checking AI…</span></div>
           <p class="small">Define strategy hypothesis, market regime assumption, and risk budget before generation.</p>
           <div style="margin-top:10px;display:flex;flex-direction:column;gap:8px;">
             <label class="small">Hypothesis: <input type="text" id="ai-hypothesis" value="NQ Overnight Bias ORB" style="width:100%;padding:6px;margin-top:2px;background:var(--surface);border:1px solid var(--border);border-radius:4px;color:var(--text);font:inherit;"></label>
             <label class="small">Regime: <input type="text" id="ai-regime" value="High volatility opening range" style="width:100%;padding:6px;margin-top:2px;background:var(--surface);border:1px solid var(--border);border-radius:4px;color:var(--text);font:inherit;"></label>
-            <button class="btn" id="ai-run-btn" style="margin-top:4px;">Evaluate Thesis</button>
+            <label class="small">Model: <select id="ai-model" disabled style="width:100%;padding:6px;margin-top:2px;background:var(--surface);border:1px solid var(--border);border-radius:4px;color:var(--text);font:inherit;"><option>Not connected</option></select></label>
+            <button class="btn" id="ai-run-btn" style="margin-top:4px;" disabled>Evaluate Thesis</button>
           </div>
         </div>
         <div class="card">
@@ -294,6 +296,6 @@
     </div>
   </div>
 </div>
-<script src="js/app.js?v=3459b8ae0bc4"></script>
+<script src="js/app.js?v=38889f69c698"></script>
 </body>
 </html>
