@@ -11,7 +11,7 @@ const OUT = path.join(ROOT, 'data', 'accounts.json');
 const EMAIL = process.env.MYFXBOOK_EMAIL;
 const PASSWORD = process.env.MYFXBOOK_PASSWORD;
 const SOURCE_METHOD = process.env.MYFXBOOK_SOURCE_METHOD || 'ea-publisher';
-const ACCOUNT_LIMIT = 5;
+const ACCOUNT_LIMIT = 10;
 
 function daysAgo(n) {
   const d = new Date(Date.now() - n * 86400000);
@@ -39,7 +39,10 @@ async function run() {
 
   try {
     const list = await provider.accounts(session);
-    const provider_accounts = Array.isArray(list.accounts) ? list.accounts.slice(0, ACCOUNT_LIMIT) : [];
+    const stamp = account => Date.parse(account.lastUpdateDate) || 0;
+    const provider_accounts = Array.isArray(list.accounts)
+      ? [...list.accounts].sort((a, b) => stamp(b) - stamp(a)).slice(0, ACCOUNT_LIMIT)
+      : [];
     const accounts = [];
     for (const account of provider_accounts) {
       const [trades, orders, history, daily] = await Promise.all([
