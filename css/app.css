@@ -36,7 +36,7 @@
   --shadow: 0 8px 24px rgba(0,0,0,.15);
 }
 
-* { box-sizing: border-box; margin: 0; padding: 0; }
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
 html, body { height: 100%; }
 body {
   background: var(--ground);
