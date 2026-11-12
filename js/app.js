@@ -469,7 +469,97 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
     else if (id === "settings") {
       $$("#theme-options button").forEach((b) => setButtonSelected(b, b.getAttribute("data-theme-val") === currentThemeChoice));
     }
+    else if (id === "accounts") {
+      renderAccounts();
+    }
+    else if (id === "builder") {
+      renderBuilder();
+    }
   }
+  /* accounts — read-only Myfxbook snapshot written by services/myfxbook/sync.mjs */
+  const ACC_LABELS = { connected: "Connected", disconnected: "Disconnected", "auth-required": "Sign-in required", "sync-error": "Sync error" };
+  function accRow(row) {
+    const pnl = row.profit == null ? "—" : fmtUsd(row.profit);
+    return "<tr><td>" + esc(row.symbol || "—") + "</td><td>" + esc(row.action || "—") +
+      "</td><td class='num'>" + (row.volume == null ? "—" : money(row.volume).toFixed(2)) +
+      "</td><td class='num'>" + (row.price == null ? "—" : money(row.price).toFixed(2)) +
+      "</td><td class='num " + (row.profit == null ? "" : clsSign(row.profit)) + "'>" + pnl +
+      "</td><td>" + esc(row.timeText || "—") + "</td></tr>";
+  }
+  function accTable(tbodySel, rows, emptyText) {
+    const tbody = $(tbodySel);
+    tbody.innerHTML = rows.length ? rows.map(accRow).join("")
+      : "<tr><td colspan='6' class='small muted' style='text-align:center;padding:16px;'>" + emptyText + "</td></tr>";
+  }
+  /* ponytail: one account view at a time; add an account switcher when a second account is linked. */
+  async function renderAccounts() {
+    const state = $("#acc-state");
+    let snapshot;
+    try {
+      const response = await fetch("data/accounts.json?t=" + Date.now(), { cache: "no-store" });
+      if (!response.ok) throw new Error("HTTP " + response.status);
+      snapshot = await response.json();
+    } catch (error) {
+      state.textContent = "Snapshot unavailable";
+      $("#acc-message").textContent = "Could not read the account snapshot: " + error.message;
+      return;
+    }
+    state.textContent = ACC_LABELS[snapshot.state] || "Unknown";
+    $("#acc-method").textContent = snapshot.sourceMethod === "ea-publisher" ? "EA Publisher (5-minute expected)" : (snapshot.sourceMethod || "—");
+    $("#acc-generated").textContent = snapshot.generatedAtUtc || "—";
+    const gapNote = $("#acc-gap-note");
+    const account = (snapshot.accounts || [])[0];
+    if (!account) {
+      $("#acc-message").textContent = snapshot.message || "No account observations yet.";
+      for (const sel of ["#acc-name", "#acc-balance", "#acc-equity", "#acc-currency", "#acc-provider-update", "#acc-fetch-utc"]) $(sel).textContent = "—";
+      $("#acc-attribution").textContent = "Unattributed";
+      $("#acc-open-count").textContent = "0";
+      $("#acc-history-count").textContent = "0";
+      gapNote.hidden = true;
+      accTable("#acc-open-table tbody", [], "No open positions in the last snapshot");
+      accTable("#acc-history-table tbody", [], "No provider history in the last snapshot");
+      return;
+    }
+    $("#acc-message").textContent = snapshot.accounts.length > 1
+      ? "Showing 1 of " + snapshot.accounts.length + " linked accounts." : "Read-only snapshot. Refresh fetches provider data; it cannot force an EA publication.";
+    $("#acc-name").textContent = account.maskedBrokerId + (account.demo ? " (demo)" : "");
+    $("#acc-balance").textContent = account.balance == null ? "—" : fmtUsd(account.balance, false);
+    $("#acc-equity").textContent = account.equity == null ? "—" : fmtUsd(account.equity, false);
+    $("#acc-currency").textContent = account.currency || "—";
+    $("#acc-provider-update").textContent = account.providerLastUpdateText || "—";
+    $("#acc-fetch-utc").textContent = account.fetchedAtUtc || "—";
+    $("#acc-attribution").textContent = account.attribution || "Unattributed";
+    const open = [...(account.openTrades || []), ...(account.openOrders || [])];
+    $("#acc-open-count").textContent = String(open.length);
+    $("#acc-history-count").textContent = String((account.recentHistory || []).length);
+    gapNote.hidden = !account.possibleGap;
+    accTable("#acc-open-table tbody", open, "No open positions in the last snapshot");
+    accTable("#acc-history-table tbody", account.recentHistory || [], "No provider history in the last snapshot");
+  }
+  $("#acc-refresh").addEventListener("click", renderAccounts);
+
+  /* builder — thesis gate and NQ OHLC data source; no engine run is triggered from the page. */
+  function aiLog(line) {
+    const box = $("#ai-log");
+    box.textContent = box.textContent + "\n> " + line;
+    box.scrollTop = box.scrollHeight;
+  }
+  function renderBuilder() {
+    const hypothesis = $("#ai-hypothesis").value.trim();
+    aiLog("Waiting for thesis gate. Hypothesis: " + (hypothesis || "(empty)"));
+  }
+  $("#ai-run-btn").addEventListener("click", () => {
+    const hypothesis = $("#ai-hypothesis").value.trim();
+    const regime = $("#ai-regime").value.trim();
+    if (!hypothesis || !regime) { aiLog("Thesis gate rejected: hypothesis and regime are both required."); return; }
+    aiLog("Thesis gate accepted: " + hypothesis + " / " + regime);
+    aiLog("No engine run is wired yet. Generation stays a separate authorized batch (ENG-01).");
+  });
+  $("#nq-ingest-btn").addEventListener("click", () => {
+    aiLog("NQ source is local only: the site cannot read C:\\ paths and no data has been ingested.");
+    aiLog("Next authorized step: unzip NQ_1m_merged into CSV, then import under DATA-02.");
+  });
+
   $$(".rail-link, .brand-home, .phone-link").forEach((a) => {
     a.href = "#" + a.dataset.section;
     a.addEventListener("click", (e) => {

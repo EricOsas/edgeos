@@ -1,0 +1,8 @@
+{
+  "schema": "edgeos-accounts/1",
+  "generatedAtUtc": "2026-11-12T00:00:00.000Z",
+  "state": "disconnected",
+  "sourceMethod": "ea-publisher",
+  "message": "No Myfxbook sync has run yet. Add MYFXBOOK_EMAIL and MYFXBOOK_PASSWORD repository secrets, or run `node services/myfxbook/sync.mjs` locally with those variables set.",
+  "accounts": []
+}

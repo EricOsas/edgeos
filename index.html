@@ -128,8 +128,28 @@
     </div>
 
     <div id="builder" class="section" style="display:none">
-      <div class="title-row"><h1>Strategy Builder</h1></div>
-      <div class="card builder-preview"><div class="card-head"><h3>Builder preview</h3><span class="pill neu">Coming soon</span></div><p>The AI-assisted strategy builder is planned. Strategy generation, validation and execution are not available on this page yet.</p></div>
+      <div class="title-row"><div><h1>Strategy Builder &amp; AI Thesis Workbench</h1><span class="title-sub">AI-assisted strategy validation and NQ OHLC integration</span></div></div>
+      <div class="grid" style="margin-bottom:16px;">
+        <div class="card">
+          <div class="card-head"><h3>Thesis Gate</h3><span class="pill neu">Active</span></div>
+          <p class="small">Define strategy hypothesis, market regime assumption, and risk budget before generation.</p>
+          <div style="margin-top:10px;display:flex;flex-direction:column;gap:8px;">
+            <label class="small">Hypothesis: <input type="text" id="ai-hypothesis" value="NQ Overnight Bias ORB" style="width:100%;padding:6px;margin-top:2px;background:var(--surface);border:1px solid var(--border);border-radius:4px;color:var(--text);font:inherit;"></label>
+            <label class="small">Regime: <input type="text" id="ai-regime" value="High volatility opening range" style="width:100%;padding:6px;margin-top:2px;background:var(--surface);border:1px solid var(--border);border-radius:4px;color:var(--text);font:inherit;"></label>
+            <button class="btn" id="ai-run-btn" style="margin-top:4px;">Evaluate Thesis</button>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-head"><h3>NQ OHLC Data Source (DATA-02)</h3></div>
+          <p class="small">Local NQ CME OHLC path: <br><code>C:\Users\Administrator\Documents\Strategies\Testing\CME Data\OHLC\NQ</code></p>
+          <p class="small" style="margin-top:8px;">Status: Available for local CSV/JSON backtest import and strategy runner validation.</p>
+          <button class="btn ghost" id="nq-ingest-btn" style="margin-top:10px;">Check NQ Data Source</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h3>AI Prompt &amp; Validation Log</h3></div>
+        <pre id="ai-log" class="small" style="background:var(--surface);padding:10px;border-radius:6px;overflow:auto;max-height:160px;color:var(--muted);">> EdgeOS AI Workbench initialized. No engine run is wired yet; the thesis gate records a hypothesis only.</pre>
+      </div>
     </div>
     <div id="portfolio" class="section" style="display:none">
       <div class="title-row"><div><h1>Portfolio</h1><span class="title-sub">Portfolio-level analytics and allocation</span></div></div>
@@ -147,8 +167,36 @@
     </div>
 
     <div id="accounts" class="section" style="display:none">
-      <div class="title-row"><div><h1>Accounts</h1><span class="title-sub">Live account connections and monitoring</span></div></div>
-      <div class="card"><p class="small">Account management coming in Milestone C.</p></div>
+      <div class="title-row"><div><h1>Accounts</h1><span class="title-sub">Myfxbook EA Publisher linkage — read-only observations</span></div>
+        <div class="title-actions"><button class="btn ghost" id="acc-refresh">Reload snapshot</button></div>
+      </div>
+      <div class="grid" style="margin-bottom:16px;">
+        <div class="card">
+          <div class="card-head"><h3>Connection</h3><span class="pill neu" id="acc-state">Disconnected</span></div>
+          <p class="small" id="acc-message">Loading snapshot…</p>
+          <p class="small">Method: <span id="acc-method">—</span> · Snapshot: <span id="acc-generated">—</span></p>
+          <p class="small small muted-label">Credentials stay in encrypted repository secrets and are never shown, returned or committed. EdgeOS never accepts a broker master or investor password.</p>
+        </div>
+        <div class="card">
+          <div class="card-head"><h3>Account summary</h3></div>
+          <p class="small">Account: <strong id="acc-name">—</strong></p>
+          <p class="small">Balance: <strong id="acc-balance">—</strong> · Equity: <strong id="acc-equity">—</strong> · <span id="acc-currency">—</span></p>
+          <p class="small">Provider update (broker-local): <span id="acc-provider-update">—</span></p>
+          <p class="small">EdgeOS fetch (UTC): <span id="acc-fetch-utc">—</span></p>
+          <p class="small">Attribution: <span id="acc-attribution">Unattributed</span></p>
+        </div>
+      </div>
+      <div class="grid">
+        <div class="card">
+          <div class="card-head"><h3>Open trades and orders</h3><span class="pill neu" id="acc-open-count">0</span></div>
+          <div class="tablewrap"><table id="acc-open-table"><thead><tr><th>Instrument</th><th>Side</th><th class="num">Volume</th><th class="num">Price</th><th class="num">Profit</th><th>Time (broker-local)</th></tr></thead><tbody><tr><td colspan="6" class="small muted" style="text-align:center;padding:16px;">No open positions in the last snapshot</td></tr></tbody></table></div>
+        </div>
+        <div class="card">
+          <div class="card-head"><h3>Recent history — last 50 provider transactions</h3><span class="pill neu" id="acc-history-count">0</span></div>
+          <div class="tablewrap"><table id="acc-history-table"><thead><tr><th>Instrument</th><th>Side</th><th class="num">Volume</th><th class="num">Price</th><th class="num">Net P&amp;L</th><th>Time (broker-local)</th></tr></thead><tbody><tr><td colspan="6" class="small muted" style="text-align:center;padding:16px;">No provider history in the last snapshot</td></tr></tbody></table></div>
+          <p class="small small muted-label" id="acc-gap-note" hidden>Provider history is capped at 50 transactions; coverage beyond that window is unproven.</p>
+        </div>
+      </div>
     </div>
 
     <div id="settings" class="section" style="display:none">
@@ -246,6 +294,6 @@
     </div>
   </div>
 </div>
-<script src="js/app.js?v=2513a63b0465"></script>
+<script src="js/app.js?v=3459b8ae0bc4"></script>
 </body>
 </html>

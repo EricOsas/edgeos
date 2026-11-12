@@ -1,0 +1,38 @@
+name: Myfxbook sync
+
+# Free unattended sync. Credentials are repository secrets (encrypted at rest),
+# never written to logs or to the committed snapshot.
+on:
+  schedule:
+    - cron: '*/30 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: myfxbook-sync
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Sync Myfxbook account view
+        env:
+          MYFXBOOK_EMAIL: ${{ secrets.MYFXBOOK_EMAIL }}
+          MYFXBOOK_PASSWORD: ${{ secrets.MYFXBOOK_PASSWORD }}
+          MYFXBOOK_SOURCE_METHOD: ea-publisher
+        run: node services/myfxbook/sync.mjs
+      - name: Commit changed snapshot
+        run: |
+          git config user.name "edgeos-sync"
+          git config user.email "sync@users.noreply.github.com"
+          git add data/accounts.json
+          git diff --staged --quiet && echo "no change" || git commit -m "chore(accounts): refresh Myfxbook account view"
+          git push

@@ -68,12 +68,14 @@ async (page,{baseUrl='http://127.0.0.1:8770/',outputDir,onlyProfiles}={})=>{
           const item=active.getBoundingClientRect(),icon=active.querySelector('svg').getBoundingClientRect(),label=active.querySelector('span').getBoundingClientRect();
           const pill=getComputedStyle(active,'::before');
           return {barCenter:rect.left+rect.width/2,builderCenter:builder.left+builder.width/2,itemBg:getComputedStyle(active).backgroundColor,
+            tapHighlight:getComputedStyle(active).webkitTapHighlightColor,
             itemWidth:item.width,itemHeight:item.height,barHeight:rect.height,
             pill:{content:pill.content,width:parseFloat(pill.width),height:parseFloat(pill.height),top:parseFloat(pill.top)||0,radius:parseFloat(pill.borderRadius)||0,bg:pill.backgroundColor,stroke:pill.borderTopWidth},
             icon:{top:icon.top-item.top,height:icon.height,width:icon.width},label:{top:label.top-item.top}};
         });
         assert(Math.abs(navGeom.builderCenter-navGeom.barCenter)<=1.5,'Builder is centred in the bottom bar '+JSON.stringify({builder:navGeom.builderCenter,bar:navGeom.barCenter}));
         assert(navGeom.itemBg==='rgba(0, 0, 0, 0)','active cell keeps a transparent background so only the icon is highlighted');
+        assert(navGeom.tapHighlight==='rgba(0, 0, 0, 0)','native touch highlight is transparent so it cannot cover the full nav cell');
         assert(navGeom.pill.content!=='none'&&navGeom.pill.width>0&&navGeom.pill.height>0&&navGeom.pill.bg!=='rgba(0, 0, 0, 0)','active tab draws a visible pill highlight');
         assert(navGeom.pill.width<navGeom.itemWidth-8,'pill surrounds the icon only, not the whole cell');
         assert(navGeom.pill.height>=navGeom.icon.height+2&&navGeom.pill.height<=navGeom.icon.height+16,'pill hugs the icon height');
@@ -114,7 +116,7 @@ async (page,{baseUrl='http://127.0.0.1:8770/',outputDir,onlyProfiles}={})=>{
         await tap(more);await settle();await touch('touchStart',p.width-10,100);await touch('touchEnd');await settle();assert(!(await state()).expanded,'outside dismisses');
         await tap(more);await settle();await tab.keyboard.press('Escape');await settle();assert(!(await state()).expanded,'Escape dismisses');
         if(p.height>500){await tap(more);await settle();const emptyY=await tab.locator('.rail .divider').evaluate(e=>e.getBoundingClientRect().bottom+20);await touch('touchStart',30,emptyY);await touch('touchEnd');await settle();assert(!(await state()).expanded,'empty menu space dismisses');}
-        await tap(tab.locator('.phone-link[data-section="builder"]'));assert(await tab.locator('#builder').isVisible(),'builder preview route');assert(await tab.locator('#builder').textContent().then(t=>t.includes('Coming soon')),'builder is honestly labelled');
+        await tap(tab.locator('.phone-link[data-section="builder"]'));assert(await tab.locator('#builder').isVisible(),'builder preview route');assert(await tab.locator('#builder').textContent().then(t=>t.includes('No engine run')),'builder is honestly labelled');
         await tap(tab.locator('.phone-link[data-section="overview"]'));await settle();
         if(p.name==='phone-390'){
           const builder=tab.locator('.phone-link[data-section="builder"]');await builder.focus();await tab.keyboard.press('Enter');
