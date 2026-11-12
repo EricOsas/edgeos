@@ -1,8 +1,2512 @@
 {
   "schema": "edgeos-accounts/1",
-  "generatedAtUtc": "2026-11-12T00:00:00.000Z",
-  "state": "disconnected",
+  "generatedAtUtc": "2026-11-12T23:14:23.194Z",
+  "state": "connected",
   "sourceMethod": "ea-publisher",
-  "message": "No Myfxbook sync has run yet. Add MYFXBOOK_EMAIL and MYFXBOOK_PASSWORD repository secrets, or run `node services/myfxbook/sync.mjs` locally with those variables set.",
-  "accounts": []
+  "message": null,
+  "accounts": [
+    {
+      "id": "12291147",
+      "platform": null,
+      "currency": "USD",
+      "maskedBrokerId": "••••5115",
+      "sourceMethod": "ea-publisher",
+      "sourceMethodProvenance": "owner-reported",
+      "expectedPublisherMinutes": 5,
+      "balance": 10519.06,
+      "equity": 10519.06,
+      "profit": 519.06,
+      "demo": true,
+      "providerLastUpdateText": "11/12/2026 19:42",
+      "brokerTimezone": {
+        "status": "unresolved",
+        "zone": null,
+        "provenance": null
+      },
+      "fetchedAtUtc": "2026-11-12T23:14:23.194Z",
+      "lastSuccessfulSyncUtc": "2026-11-12T23:14:23.194Z",
+      "historyCoverage": "last-50-provider-transactions",
+      "possibleGap": false,
+      "attribution": "Unattributed",
+      "openTrades": [],
+      "openOrders": [],
+      "recentHistory": [
+        {
+          "symbol": "XAUUSD",
+          "action": "Sell",
+          "volume": null,
+          "price": null,
+          "profit": 178.8,
+          "timeText": "11/10/2026 11:00",
+          "kind": "history"
+        },
+        {
+          "symbol": "US100.",
+          "action": "Buy",
+          "volume": null,
+          "price": null,
+          "profit": 6.27,
+          "timeText": "11/10/2026 16:35",
+          "kind": "history"
+        },
+        {
+          "symbol": "USDJPY",
+          "action": "Sell",
+          "volume": null,
+          "price": null,
+          "profit": 25.35,
+          "timeText": "11/09/2026 09:00",
+          "kind": "history"
+        },
+        {
+          "symbol": "US100.",
+          "action": "Buy",
+          "volume": null,
+          "price": null,
+          "profit": 107.34,
+          "timeText": "11/09/2026 16:35",
+          "kind": "history"
+        },
+        {
+          "symbol": "XAUUSD",
+          "action": "Sell",
+          "volume": null,
+          "price": null,
+          "profit": -49.32,
+          "timeText": "11/09/2026 09:24",
+          "kind": "history"
+        },
+        {
+          "symbol": "US100.",
+          "action": "Sell",
+          "volume": null,
+          "price": null,
+          "profit": -15.2,
+          "timeText": "11/06/2026 16:35",
+          "kind": "history"
+        },
+        {
+          "symbol": "XAUUSD",
+          "action": "Sell",
+          "volume": null,
+          "price": null,
+          "profit": -48.6,
+          "timeText": "11/06/2026 06:05",
+          "kind": "history"
+        },
+        {
+          "symbol": "USDJPY",
+          "action": "Buy",
+          "volume": null,
+          "price": null,
+          "profit": -51.32,
+          "timeText": "11/06/2026 08:44",
+          "kind": "history"
+        },
+        {
+          "symbol": "XAUUSD",
+          "action": "Sell",
+          "volume": null,
+          "price": null,
+          "profit": -49.94,
+          "timeText": "11/05/2026 17:53",
+          "kind": "history"
+        },
+        {
+          "symbol": "US100.",
+          "action": "Sell",
+          "volume": null,
+          "price": null,
+          "profit": 219.29,
+          "timeText": "11/05/2026 16:35",
+          "kind": "history"
+        },
+        {
+          "symbol": "USDJPY",
+          "action": "Sell",
+          "volume": null,
+          "price": null,
+          "profit": -50.76,
+          "timeText": "11/05/2026 06:00",
+          "kind": "history"
+        },
+        {
+          "symbol": "XAUUSD",
+          "action": "Buy",
+          "volume": null,
+          "price": null,
+          "profit": 206.58,
+          "timeText": "11/04/2026 07:31",
+          "kind": "history"
+        },
+        {
+          "symbol": "XAUUSD",
+          "action": "Buy",
+          "volume": null,
+          "price": null,
+          "profit": 207.06,
+          "timeText": "11/04/2026 07:30",
+          "kind": "history"
+        },
+        {
+          "symbol": "US100.",
+          "action": "Sell",
+          "volume": null,
+          "price": null,
+          "profit": -14.49,
+          "timeText": "11/04/2026 16:35",
+          "kind": "history"
+        },
+        {
+          "symbol": "US100.",
+          "action": "Buy",
+          "volume": null,
+          "price": null,
+          "profit": 0.54,
+          "timeText": "11/03/2026 16:35",
+          "kind": "history"
+        },
+        {
+          "symbol": "XAUUSD",
+          "action": "Buy",
+          "volume": null,
+          "price": null,
+          "profit": -48,
+          "timeText": "11/03/2026 15:30",
+          "kind": "history"
+        },
+        {
+          "symbol": "XAUUSD",
+          "action": "Sell",
+          "volume": null,
+          "price": null,
+          "profit": -47.19,
+          "timeText": "11/03/2026 06:05",
+          "kind": "history"
+        },
+        {
+          "symbol": "USDJPY",
+          "action": "Sell",
+          "volume": null,
+          "price": null,
+          "profit": -57.35,
+          "timeText": "11/03/2026 06:01",
+          "kind": "history"
+        },
+        {
+          "symbol": "",
+          "action": "Deposit",
+          "volume": null,
+          "price": null,
+          "profit": 10000,
+          "timeText": "11/02/2026 19:35",
+          "kind": "history"
+        }
+      ],
+      "dailyObservations": [
+        {
+          "symbol": null,
+          "action": null,
+          "volume": null,
+          "price": null,
+          "profit": null,
+          "timeText": null,
+          "kind": "daily"
+        },
+        {
+          "symbol": null,
+          "action": null,
+          "volume": null,
+          "price": null,
+          "profit": null,
+          "timeText": null,
+          "kind": "daily"
+        },
+        {
+          "symbol": null,
+          "action": null,
+          "volume": null,
+          "price": null,
+          "profit": null,
+          "timeText": null,
+          "kind": "daily"
+        },
+        {
+          "symbol": null,
+          "action": null,
+          "volume": null,
+          "price": null,
+          "profit": null,
+          "timeText": null,
+          "kind": "daily"
+        },
+        {
+          "symbol": null,
+          "action": null,
+          "volume": null,
+          "price": null,
+          "profit": null,
+          "timeText": null,
+          "kind": "daily"
+        },
+        {
+          "symbol": null,
+          "action": null,
+          "volume": null,
+          "price": null,
+          "profit": null,
+          "timeText": null,
+          "kind": "daily"
+        },
+        {
+          "symbol": null,
+          "action": null,
+          "volume": null,
+          "price": null,
+          "profit": null,
+          "timeText": null,
+          "kind": "daily"
+        }
+      ]
+    },
+    {
+      "id": "12275849",
+      "platform": null,
+      "currency": "USD",
+      "maskedBrokerId": "••••0013",
+      "sourceMethod": "ea-publisher",
+      "sourceMethodProvenance": "owner-reported",
+      "expectedPublisherMinutes": 5,
+      "balance": 18385.29,
+      "equity": 18385.19,
+      "profit": -2176.34,
+      "demo": true,
+      "providerLastUpdateText": "11/02/2026 18:23",
+      "brokerTimezone": {
+        "status": "unresolved",
+        "zone": null,
+        "provenance": null
+      },
+      "fetchedAtUtc": "2026-11-12T23:14:23.194Z",
+      "lastSuccessfulSyncUtc": "2026-11-12T23:14:23.194Z",
+      "historyCoverage": "last-50-provider-transactions",
+      "possibleGap": false,
+      "attribution": "Unattributed",
+      "openTrades": [
+        {
+          "symbol": "USTEC",
+          "action": "Sell",
+          "volume": null,
+          "price": null,
+          "profit": -16.6,
+          "timeText": "11/02/2026 20:00",
+          "kind": "trade"
+        }
+      ],
+      "openOrders": [
+        {
+          "symbol": "XAUUSD",
+          "action": "Sell Stop",
+          "volume": null,
+          "price": null,
+          "profit": null,
+          "timeText": "11/02/2026 16:00",
+          "kind": "order"
+        },
+        {
+          "symbol": "XAUUSD",
+          "action": "Buy Stop",
+          "volume": null,
+          "price": null,
+          "profit": null,
+          "timeText": "11/02/2026 16:15",
+          "kind": "order"
+        }
+      ],
+      "recentHistory": [
+        {
+          "symbol": "USTEC",
+          "action": "Sell",
+          "volume": null,
+          "price": null,
+          "profit": -25.56,
+          "timeText": "11/02/2026 16:35",
+          "kind": "history"
+        },
+        {
+          "symbol": "XAUUSD",
+          "action": "Buy",
+          "volume": null,
+          "price": null,
+          "profit": 106.96,
+          "timeText": "11/02/2026 15:37",
+          "kind": "history"
+        },
+        {
+          "symbol": "XAUUSD",
+          "action": "Sell",
+          "volume": null,
+          "price": null,
+          "profit": -94.76,
+          "timeText": "11/02/2026 10:19",
+          "kind": "history"
+        },
+        {
+          "symbol": "XAUUSD",
+          "action": "Buy",
+          "volume": null,
+          "price": null,
+          "profit": -94,
+          "timeText": "11/02/2026 07:36",
+          "kind": "history"
+        },
+        {
+          "symbol": "USDJPY",
+          "action": "Buy",
+          "volume": null,
+          "price": null,
+          "profit": -100.63,
+          "timeText": "11/02/2026 06:35",
+          "kind": "history"
+        },
+        {
+          "symbol": "USTEC",
+          "action": "Sell",
+          "volume": null,
+          "price": null,
+          "profit": 136.74,
+          "timeText": "10/30/2026 18:45",
+          "kind": "history"
+        },
+        {
+          "symbol": "USTEC",
+          "action": "Buy",
+          "volume": null,
+          "price": null,
+          "profit": 8.71,
+          "timeText": "10/30/2026 16:59",
+          "kind": "history"
+        },
+        {
+          "symbol": "USTEC",
+          "action": "Sell",
+          "volume": null,
+          "price": null,
+          "profit": -188.16,
+          "timeText": "10/30/2026 16:35",
+          "kind": "history"
+        },
+        {
+          "symbol": "XAUUSD",
+          "action": "Sell",
+          "volume": null,
+          "price": null,
+          "profit": 25.48,
+          "timeText": "10/30/2026 10:33",
+          "kind": "history"
+        },
+        {
+          "symbol": "XAUUSD",
+          "action": "Sell",
+          "volume": null,
+          "price": null,
+          "profit": 25.48,
+          "timeText": "10/30/2026 10:03",
+          "kind": "history"
+        },
+        {
+          "symbol": "XAUUSD",
+          "action": "Sell",
+          "volume": null,
+          "price": null,
+          "profit": 24.96,
+          "timeText": "10/30/2026 09:47",
+          "kind": "history"
+        },
+        {
+          "symbol": "XAUUSD",
+          "action": "Sell",
+          "volume": null,
+          "price": null,
+          "profit": 4.8,
+          "timeText": "10/30/2026 06:46",
+          "kind": "history"
+        },
+        {
+          "symbol": "XAUUSD",
+          "action": "Sell",
+          "volume": null,
+          "price": null,
+          "profit": 4.4,
+          "timeText": "10/30/2026 06:16",
+          "kind": "history"
+        },
+        {
+          "symbol": "XAUUSD",
+          "action": "Sell",
+          "volume": null,
+          "price": null,
+          "profit": 4.52,
+          "timeText": "10/30/2026 07:01",
+          "kind": "history"
+        },
+        {
+          "symbol": "XAUUSD",
+          "action": "Sell",
+          "volume": null,
+          "price": null,
+          "profit": 4.52,
+          "timeText": "10/30/2026 06:11",
+          "kind": "history"
+        },
+        {
+          "symbol": "XAUUSD",
+          "action": "Sell",
+          "volume": null,
+          "price": null,
+          "profit": 2,
+          "timeText": "10/29/2026 19:07",
+          "kind": "history"
+        },
+        {
+          "symbol": "XAUUSD",
+          "action": "Sell",
+          "volume": null,
+          "price": null,
+          "profit": 4.88,
+          "timeText": "10/29/2026 17:12",
+          "kind": "history"
+        },
+        {
+          "symbol": "USTEC",
+          "action": "Sell",
+          "volume": null,
+          "price": null,
+          "profit": -127.8,
+          "timeText": "10/29/2026 16:36",
+          "kind": "history"
+        },
+        {
+          "symbol": "XAUUSD",
+          "action": "Sell",
+          "volume": null,
+          "price": null,
+          "profit": 0.32,
+          "timeText": "10/29/2026 07:13",
+          "kind": "history"
+        },
+        {
+          "symbol": "XAUUSD",
+          "action": "Sell",
+          "volume": null,
+          "price": null,
+          "profit": 4.08,
+          "timeText": "10/29/2026 08:52",
+          "kind": "history"
+        },
+        {
+          "symbol": "XAUUSD",
+          "action": "Buy",
+          "volume": null,
+          "price": null,
+          "profit": 13.44,
+          "timeText": "10/28/2026 22:57",
+          "kind": "history"
+        },
+        {
+          "symbol": "XAUUSD",
+          "action": "Buy",
+          "volume": null,
+          "price": null,
+          "profit": 16.2,
+          "timeText": "10/28/2026 21:43",
+          "kind": "history"
+        },
+        {
+          "symbol": "XAUUSD",
+          "action": "Sell",
+          "volume": null,
+          "price": null,
+          "profit": -167.48,
+          "timeText": "10/28/2026 21:10",
+          "kind": "history"
+        },
+        {
+          "symbol": "XAUUSD",
+          "action": "Sell",
+          "volume": null,
+          "price": null,
+          "profit": -170.04,
+          "timeText": "10/28/2026 21:15",
+          "kind": "history"
+        },
+        {
+          "symbol": "XAUUSD",
+          "action": "Sell",
+          "volume": null,
+          "price": null,
+          "profit": -168.56,
+          "timeText": "10/28/2026 21:32",
+          "kind": "history"
+        },
+        {
+          "symbol": "XAUUSD",
+          "action": "Buy",
+          "volume": null,
+          "price": null,
+          "profit": 3.84,
+          "timeText": "10/28/2026 21:36",
+          "kind": "history"
+        },
+        {
+          "symbol": "XAUUSD",
+          "action": "Sell",
+          "volume": null,
+          "price": null,
+          "profit": -9.56,
+          "timeText": "10/28/2026 06:31",
+          "kind": "history"
+        },
+        {
+          "symbol": "USTEC",
+          "action": "Sell",
+          "volume": null,
+          "price": null,
+          "profit": 13.86,
+          "timeText": "10/28/2026 16:59",
+          "kind": "history"
+        },
+        {
+          "symbol": "USTEC",
+          "action": "Buy",
+          "volume": null,
+          "price": null,
+          "profit": -54.96,
+          "timeText": "10/28/2026 16:35",
+          "kind": "history"
+        },
+        {
+          "symbol": "USTEC",
+          "action": "Buy",
+          "volume": null,
+          "price": null,
+          "profit": 65.64,
+          "timeText": "10/27/2026 18:00",
+          "kind": "history"
+        },
+        {
+          "symbol": "USDJPY",
+          "action": "Buy",
+          "volume": null,
+          "price": null,
+          "profit": 24.52,
+          "timeText": "10/27/2026 09:14",
+          "kind": "history"
+        },
+        {
+          "symbol": "USTEC",
+          "action": "Buy",
+          "volume": null,
+          "price": null,
+          "profit": -0.8,
+          "timeText": "10/27/2026 18:00",
+          "kind": "history"
+        },
+        {
+          "symbol": "XAUUSD",
+          "action": "Buy",
+          "volume": null,
+          "price": null,
+          "profit": 6.52,
+          "timeText": "10/27/2026 17:03",
+          "kind": "history"
+        },
+        {
+          "symbol": "XAUUSD",
+          "action": "Buy",
+          "volume": null,
+          "price": null,
+          "profit": 5.52,
+          "timeText": "10/27/2026 16:37",
+          "kind": "history"
+        },
+        {
+          "symbol": "XAUUSD",
+          "action": "Sell",
+          "volume": null,
+          "price": null,
+          "profit": -169.04,
+          "timeText": "10/27/2026 11:45",
+          "kind": "history"
+        },
+        {
+          "symbol": "XAUUSD",
+          "action": "Sell",
+          "volume": null,
+          "price": null,
+          "profit": -169.52,
+          "timeText": "10/27/2026 11:42",
+          "kind": "history"
+        },
+        {
+          "symbol": "USTEC",
+          "action": "Buy",
+          "volume": null,
+          "price": null,
+          "profit": -76.05,
+          "timeText": "10/27/2026 16:35",
+          "kind": "history"
+        },
+        {
+          "symbol": "XAUUSD",
+          "action": "Buy",
+          "volume": null,
+          "price": null,
+          "profit": 3.64,
+          "timeText": "10/27/2026 15:32",
+          "kind": "history"
+        },
+        {
+          "symbol": "XAUUSD",
+          "action": "Buy",
+          "volume": null,
+          "price": null,
+          "profit": 3.56,
+          "timeText": "10/27/2026 16:00",
+          "kind": "history"
+        },
+        {
+          "symbol": "XAUUSD",
+          "action": "Buy",
+          "volume": null,
+          "price": null,
+          "profit": 3.56,
+          "timeText": "10/27/2026 15:30",
+          "kind": "history"
+        }
+      ],
+      "dailyObservations": [
+        {
+          "symbol": null,
+          "action": null,
+          "volume": null,
+          "price": null,
+          "profit": null,
+          "timeText": null,
+          "kind": "daily"
+        },
+        {
+          "symbol": null,
+          "action": null,
+          "volume": null,
+          "price": null,
+          "profit": null,
+          "timeText": null,
+          "kind": "daily"
+        },
+        {
+          "symbol": null,
+          "action": null,
+          "volume": null,
+          "price": null,
+          "profit": null,
+          "timeText": null,
+          "kind": "daily"
+        },
+        {
+          "symbol": null,
+          "action": null,
+          "volume": null,
+          "price": null,
+          "profit": null,
+          "timeText": null,
+          "kind": "daily"
+        },
+        {
+          "symbol": null,
+          "action": null,
+          "volume": null,
+          "price": null,
+          "profit": null,
+          "timeText": null,
+          "kind": "daily"
+        },
+        {
+          "symbol": null,
+          "action": null,
+          "volume": null,
+          "price": null,
+          "profit": null,
+          "timeText": null,
+          "kind": "daily"
+        },
+        {
+          "symbol": null,
+          "action": null,
+          "volume": null,
+          "price": null,
+          "profit": null,
+          "timeText": null,
+          "kind": "daily"
+        },
+        {
+          "symbol": null,
+          "action": null,
+          "volume": null,
+          "price": null,
+          "profit": null,
+          "timeText": null,
+          "kind": "daily"
+        }
+      ]
+    },
+    {
+      "id": "12265110",
+      "platform": null,
+      "currency": "USD",
+      "maskedBrokerId": "••••2822",
+      "sourceMethod": "ea-publisher",
+      "sourceMethodProvenance": "owner-reported",
+      "expectedPublisherMinutes": 5,
+      "balance": 5035.08,
+      "equity": 5035.08,
+      "profit": 35.08,
+      "demo": false,
+      "providerLastUpdateText": "10/22/2026 06:34",
+      "brokerTimezone": {
+        "status": "unresolved",
+        "zone": null,
+        "provenance": null
+      },
+      "fetchedAtUtc": "2026-11-12T23:14:23.194Z",
+      "lastSuccessfulSyncUtc": "2026-11-12T23:14:23.194Z",
+      "historyCoverage": "last-50-provider-transactions",
+      "possibleGap": false,
+      "attribution": "Unattributed",
+      "openTrades": [],
+      "openOrders": [],
+      "recentHistory": [
+        {
+          "symbol": "XAUUSD",
+          "action": "Sell",
+          "volume": null,
+          "price": null,
+          "profit": -11.93,
+          "timeText": "10/21/2026 22:02",
+          "kind": "history"
+        },
+        {
+          "symbol": "XAUUSD",
+          "action": "Buy",
+          "volume": null,
+          "price": null,
+          "profit": -19.25,
+          "timeText": "10/21/2026 23:44",
+          "kind": "history"
+        },
+        {
+          "symbol": "XAUUSD",
+          "action": "Buy",
+          "volume": null,
+          "price": null,
+          "profit": -19.15,
+          "timeText": "10/21/2026 21:04",
+          "kind": "history"
+        },
+        {
+          "symbol": "NAS100",
+          "action": "Buy",
+          "volume": null,
+          "price": null,
+          "profit": -14.58,
+          "timeText": "10/21/2026 20:00",
+          "kind": "history"
+        },
+        {
+          "symbol": "NAS100",
+          "action": "Buy",
+          "volume": null,
+          "price": null,
+          "profit": 34.11,
+          "timeText": "10/21/2026 19:00",
+          "kind": "history"
+        },
+        {
+          "symbol": "USDJPY",
+          "action": "Sell",
+          "volume": null,
+          "price": null,
+          "profit": 5.45,
+          "timeText": "10/21/2026 06:34",
+          "kind": "history"
+        },
+        {
+          "symbol": "XAUUSD",
+          "action": "Buy",
+          "volume": null,
+          "price": null,
+          "profit": 7.8,
+          "timeText": "10/21/2026 06:31",
+          "kind": "history"
+        },
+        {
+          "symbol": "XAUUSD",
+          "action": "Sell",
+          "volume": null,
+          "price": null,
+          "profit": 1,
+          "timeText": "10/21/2026 02:17",
+          "kind": "history"
+        },
+        {
+          "symbol": "XAUUSD",
+          "action": "Sell",
+          "volume": null,
+          "price": null,
+          "profit": 0.88,
+          "timeText": "10/21/2026 04:00",
+          "kind": "history"
+        },
+        {
+          "symbol": "XAUUSD",
+          "action": "Sell",
+          "volume": null,
+          "price": null,
+          "profit": 0.98,
+          "timeText": "10/21/2026 02:44",
+          "kind": "history"
+        },
+        {
+          "symbol": "USDJPY",
+          "action": "Sell",
+          "volume": null,
+          "price": null,
+          "profit": 22.59,
+          "timeText": "10/20/2026 06:07",
+          "kind": "history"
+        },
+        {
+          "symbol": "NAS100",
+          "action": "Buy",
+          "volume": null,
+          "price": null,
+          "profit": -54.34,
+          "timeText": "10/20/2026 18:00",
+          "kind": "history"
+        },
+        {
+          "symbol": "XAUUSD",
+          "action": "Buy",
+          "volume": null,
+          "price": null,
+          "profit": 1.82,
+          "timeText": "10/20/2026 17:23",
+          "kind": "history"
+        },
+        {
+          "symbol": "XAUUSD",
+          "action": "Sell",
+          "volume": null,
+          "price": null,
+          "profit": -25.09,
+          "timeText": "10/20/2026 12:05",
+          "kind": "history"
+        },
+        {
+          "symbol": "NAS100",
+          "action": "Buy",
+          "volume": null,
+          "price": null,
+          "profit": -49.14,
+          "timeText": "10/19/2026 18:30",
+          "kind": "history"
+        },
+        {
+          "symbol": "USDJPY",
+          "action": "Buy",
+          "volume": null,
+          "price": null,
+          "profit": 29.99,
+          "timeText": "10/19/2026 06:02",
+          "kind": "history"
+        },
+        {
+          "symbol": "XAUUSD",
+          "action": "Sell",
+          "volume": null,
+          "price": null,
+          "profit": 23.56,
+          "timeText": "10/19/2026 13:20",
+          "kind": "history"
+        },
+        {
+          "symbol": "XAUUSD",
+          "action": "Buy",
+          "volume": null,
+          "price": null,
+          "profit": -25.38,
+          "timeText": "10/19/2026 07:57",
+          "kind": "history"
+        },
+        {
+          "symbol": "XAUUSD",
+          "action": "Buy",
+          "volume": null,
+          "price": null,
+          "profit": -9.02,
+          "timeText": "10/16/2026 06:49",
+          "kind": "history"
+        },
+        {
+          "symbol": "USDJPY",
+          "action": "Sell",
+          "volume": null,
+          "price": null,
+          "profit": -10.02,
+          "timeText": "10/16/2026 06:49",
+          "kind": "history"
+        },
+        {
+          "symbol": "XAUUSD",
+          "action": "Buy",
+          "volume": null,
+          "price": null,
+          "profit": -12.09,
+          "timeText": "10/15/2026 16:15",
+          "kind": "history"
+        },
+        {
+          "symbol": "NAS100",
+          "action": "Sell",
+          "volume": null,
+          "price": null,
+          "profit": 89.25,
+          "timeText": "10/14/2026 17:15",
+          "kind": "history"
+        },
+        {
+          "symbol": "XAUUSD",
+          "action": "Sell",
+          "volume": null,
+          "price": null,
+          "profit": 58.76,
+          "timeText": "10/14/2026 10:17",
+          "kind": "history"
+        },
+        {
+          "symbol": "USDJPY",
+          "action": "Sell",
+          "volume": null,
+          "price": null,
+          "profit": -21.29,
+          "timeText": "10/14/2026 06:09",
+          "kind": "history"
+        },
+        {
+          "symbol": "XAUUSD",
+          "action": "Buy",
+          "volume": null,
+          "price": null,
+          "profit": -25.02,
+          "timeText": "10/14/2026 06:14",
+          "kind": "history"
+        },
+        {
+          "symbol": "XAUUSD",
+          "action": "Buy",
+          "volume": null,
+          "price": null,
+          "profit": -21.88,
+          "timeText": "10/13/2026 06:09",
+          "kind": "history"
+        },
+        {
+          "symbol": "NAS100",
+          "action": "Sell",
+          "volume": null,
+          "price": null,
+          "profit": 3.98,
+          "timeText": "10/12/2026 17:15",
+          "kind": "history"
+        },
+        {
+          "symbol": "USDJPY",
+          "action": "Buy",
+          "volume": null,
+          "price": null,
+          "profit": 54.45,
+          "timeText": "10/12/2026 07:17",
+          "kind": "history"
+        },
+        {
+          "symbol": "XAUUSD",
+          "action": "Sell",
+          "volume": null,
+          "price": null,
+          "profit": 18.64,
+          "timeText": "10/12/2026 08:13",
+          "kind": "history"
+        },
+        {
+          "symbol": "",
+          "action": "Deposit",
+          "volume": null,
+          "price": null,
+          "profit": 5000,
+          "timeText": "10/09/2026 11:18",
+          "kind": "history"
+        }
+      ],
+      "dailyObservations": [
+        {
+          "symbol": null,
+          "action": null,
+          "volume": null,
+          "price": null,
+          "profit": null,
+          "timeText": null,
+          "kind": "daily"
+        },
+        {
+          "symbol": null,
+          "action": null,
+          "volume": null,
+          "price": null,
+          "profit": null,
+          "timeText": null,
+          "kind": "daily"
+        },
+        {
+          "symbol": null,
+          "action": null,
+          "volume": null,
+          "price": null,
+          "profit": null,
+          "timeText": null,
+          "kind": "daily"
+        },
+        {
+          "symbol": null,
+          "action": null,
+          "volume": null,
+          "price": null,
+          "profit": null,
+          "timeText": null,
+          "kind": "daily"
+        },
+        {
+          "symbol": null,
+          "action": null,
+          "volume": null,
+          "price": null,
+          "profit": null,
+          "timeText": null,
+          "kind": "daily"
+        },
+        {
+          "symbol": null,
+          "action": null,
+          "volume": null,
+          "price": null,
+          "profit": null,
+          "timeText": null,
+          "kind": "daily"
+        },
+        {
+          "symbol": null,
+          "action": null,
+          "volume": null,
+          "price": null,
+          "profit": null,
+          "timeText": null,
+          "kind": "daily"
+        },
+        {
+          "symbol": null,
+          "action": null,
+          "volume": null,
+          "price": null,
+          "profit": null,
+          "timeText": null,
+          "kind": "daily"
+        }
+      ]
+    },
+    {
+      "id": "11610801",
+      "platform": null,
+      "currency": "USD",
+      "maskedBrokerId": "••••3823",
+      "sourceMethod": "ea-publisher",
+      "sourceMethodProvenance": "owner-reported",
+      "expectedPublisherMinutes": 5,
+      "balance": 4870.28,
+      "equity": 4870.28,
+      "profit": -129.72,
+      "demo": false,
+      "providerLastUpdateText": "08/15/2025 05:18",
+      "brokerTimezone": {
+        "status": "unresolved",
+        "zone": null,
+        "provenance": null
+      },
+      "fetchedAtUtc": "2026-11-12T23:14:23.194Z",
+      "lastSuccessfulSyncUtc": "2026-11-12T23:14:23.194Z",
+      "historyCoverage": "last-50-provider-transactions",
+      "possibleGap": false,
+      "attribution": "Unattributed",
+      "openTrades": [],
+      "openOrders": [],
+      "recentHistory": [
+        {
+          "symbol": "GBPUSD",
+          "action": "Buy",
+          "volume": null,
+          "price": null,
+          "profit": -0.72,
+          "timeText": "08/14/2025 17:10",
+          "kind": "history"
+        },
+        {
+          "symbol": "GBPUSD",
+          "action": "Buy",
+          "volume": null,
+          "price": null,
+          "profit": -0.76,
+          "timeText": "08/14/2025 17:10",
+          "kind": "history"
+        },
+        {
+          "symbol": "EURUSD",
+          "action": "Buy",
+          "volume": null,
+          "price": null,
+          "profit": -44.66,
+          "timeText": "08/14/2025 09:14",
+          "kind": "history"
+        },
+        {
+          "symbol": "EURUSD",
+          "action": "Sell",
+          "volume": null,
+          "price": null,
+          "profit": -13.34,
+          "timeText": "08/14/2025 09:02",
+          "kind": "history"
+        },
+        {
+          "symbol": "EURUSD",
+          "action": "Sell",
+          "volume": null,
+          "price": null,
+          "profit": -13.34,
+          "timeText": "08/14/2025 09:02",
+          "kind": "history"
+        },
+        {
+          "symbol": "BTCUSD",
+          "action": "Buy",
+          "volume": null,
+          "price": null,
+          "profit": -11.98,
+          "timeText": "08/13/2025 15:20",
+          "kind": "history"
+        },
+        {
+          "symbol": "BTCUSD",
+          "action": "Buy",
+          "volume": null,
+          "price": null,
+          "profit": -11.98,
+          "timeText": "08/13/2025 15:20",
+          "kind": "history"
+        },
+        {
+          "symbol": "EURUSD",
+          "action": "Sell",
+          "volume": null,
+          "price": null,
+          "profit": -17,
+          "timeText": "08/13/2025 09:16",
+          "kind": "history"
+        },
+        {
+          "symbol": "EURUSD",
+          "action": "Sell",
+          "volume": null,
+          "price": null,
+          "profit": -16.8,
+          "timeText": "08/13/2025 09:16",
+          "kind": "history"
+        },
+        {
+          "symbol": "GBPUSD",
+          "action": "Sell",
+          "volume": null,
+          "price": null,
+          "profit": 1.05,
+          "timeText": "08/12/2025 16:49",
+          "kind": "history"
+        },
+        {
+          "symbol": "GBPUSD",
+          "action": "Sell",
+          "volume": null,
+          "price": null,
+          "profit": 0.84,
+          "timeText": "08/12/2025 16:49",
+          "kind": "history"
+        },
+        {
+          "symbol": "EURUSD",
+          "action": "Sell",
+          "volume": null,
+          "price": null,
+          "profit": -25.6,
+          "timeText": "08/12/2025 17:14",
+          "kind": "history"
+        },
+        {
+          "symbol": "EURUSD",
+          "action": "Sell",
+          "volume": null,
+          "price": null,
+          "profit": 30.62,
+          "timeText": "08/11/2025 11:52",
+          "kind": "history"
+        },
+        {
+          "symbol": "ETHUSD",
+          "action": "Sell",
+          "volume": null,
+          "price": null,
+          "profit": -2.9,
+          "timeText": "08/10/2025 00:28",
+          "kind": "history"
+        },
+        {
+          "symbol": "ETHUSD",
+          "action": "Sell",
+          "volume": null,
+          "price": null,
+          "profit": -3.22,
+          "timeText": "08/10/2025 00:28",
+          "kind": "history"
+        },
+        {
+          "symbol": "ETHUSD",
+          "action": "Sell",
+          "volume": null,
+          "price": null,
+          "profit": -0.41,
+          "timeText": "08/10/2025 00:27",
+          "kind": "history"
+        },
+        {
+          "symbol": "ETHUSD",
+          "action": "Sell",
+          "volume": null,
+          "price": null,
+          "profit": -0.42,
+          "timeText": "08/10/2025 00:27",
+          "kind": "history"
+        },
+        {
+          "symbol": "ETHUSD",
+          "action": "Sell",
+          "volume": null,
+          "price": null,
+          "profit": 0.4,
+          "timeText": "08/10/2025 00:21",
+          "kind": "history"
+        },
+        {
+          "symbol": "ETHUSD",
+          "action": "Sell",
+          "volume": null,
+          "price": null,
+          "profit": 0.5,
+          "timeText": "08/10/2025 00:21",
+          "kind": "history"
+        },
+        {
+          "symbol": "",
+          "action": "Deposit",
+          "volume": null,
+          "price": null,
+          "profit": 5000,
+          "timeText": "07/09/2025 15:47",
+          "kind": "history"
+        }
+      ],
+      "dailyObservations": []
+    },
+    {
+      "id": "11594106",
+      "platform": null,
+      "currency": "USD",
+      "maskedBrokerId": "••••1507",
+      "sourceMethod": "ea-publisher",
+      "sourceMethodProvenance": "owner-reported",
+      "expectedPublisherMinutes": 5,
+      "balance": 4535.05,
+      "equity": 4535.05,
+      "profit": -464.95,
+      "demo": false,
+      "providerLastUpdateText": "08/07/2025 23:59",
+      "brokerTimezone": {
+        "status": "unresolved",
+        "zone": null,
+        "provenance": null
+      },
+      "fetchedAtUtc": "2026-11-12T23:14:23.194Z",
+      "lastSuccessfulSyncUtc": "2026-11-12T23:14:23.194Z",
+      "historyCoverage": "last-50-provider-transactions",
+      "possibleGap": false,
+      "attribution": "Unattributed",
+      "openTrades": [],
+      "openOrders": [],
+      "recentHistory": [
+        {
+          "symbol": "EURUSD",
+          "action": "Buy",
+          "volume": null,
+          "price": null,
+          "profit": -11.8,
+          "timeText": "08/07/2025 13:47",
+          "kind": "history"
+        },
+        {
+          "symbol": "EURUSD",
+          "action": "Buy",
+          "volume": null,
+          "price": null,
+          "profit": -12.39,
+          "timeText": "08/07/2025 13:47",
+          "kind": "history"
+        },
+        {
+          "symbol": "EURUSD",
+          "action": "Buy",
+          "volume": null,
+          "price": null,
+          "profit": 2.35,
+          "timeText": "08/07/2025 13:31",
+          "kind": "history"
+        },
+        {
+          "symbol": "EURUSD",
+          "action": "Buy",
+          "volume": null,
+          "price": null,
+          "profit": 1.88,
+          "timeText": "08/07/2025 13:31",
+          "kind": "history"
+        },
+        {
+          "symbol": "GBPUSD",
+          "action": "Sell",
+          "volume": null,
+          "price": null,
+          "profit": -12.54,
+          "timeText": "08/07/2025 10:30",
+          "kind": "history"
+        },
+        {
+          "symbol": "GBPUSD",
+          "action": "Sell",
+          "volume": null,
+          "price": null,
+          "profit": -13.2,
+          "timeText": "08/07/2025 10:30",
+          "kind": "history"
+        },
+        {
+          "symbol": "GBPUSD",
+          "action": "Sell",
+          "volume": null,
+          "price": null,
+          "profit": -13.78,
+          "timeText": "08/06/2025 17:53",
+          "kind": "history"
+        },
+        {
+          "symbol": "GBPUSD",
+          "action": "Sell",
+          "volume": null,
+          "price": null,
+          "profit": -14.31,
+          "timeText": "08/06/2025 17:53",
+          "kind": "history"
+        },
+        {
+          "symbol": "GBPUSD",
+          "action": "Sell",
+          "volume": null,
+          "price": null,
+          "profit": -11.85,
+          "timeText": "08/06/2025 16:51",
+          "kind": "history"
+        },
+        {
+          "symbol": "GBPUSD",
+          "action": "Sell",
+          "volume": null,
+          "price": null,
+          "profit": -11.85,
+          "timeText": "08/06/2025 16:51",
+          "kind": "history"
+        },
+        {
+          "symbol": "USDCAD",
+          "action": "Buy",
+          "volume": null,
+          "price": null,
+          "profit": -11.91,
+          "timeText": "08/05/2025 19:49",
+          "kind": "history"
+        },
+        {
+          "symbol": "USDCAD",
+          "action": "Buy",
+          "volume": null,
+          "price": null,
+          "profit": -11.91,
+          "timeText": "08/05/2025 19:49",
+          "kind": "history"
+        },
+        {
+          "symbol": "USDCAD",
+          "action": "Buy",
+          "volume": null,
+          "price": null,
+          "profit": -17.8,
+          "timeText": "08/05/2025 17:29",
+          "kind": "history"
+        },
+        {
+          "symbol": "USDCAD",
+          "action": "Buy",
+          "volume": null,
+          "price": null,
+          "profit": -18.79,
+          "timeText": "08/05/2025 17:29",
+          "kind": "history"
+        },
+        {
+          "symbol": "USDCAD",
+          "action": "Buy",
+          "volume": null,
+          "price": null,
+          "profit": 1,
+          "timeText": "08/05/2025 18:29",
+          "kind": "history"
+        },
+        {
+          "symbol": "USDCAD",
+          "action": "Buy",
+          "volume": null,
+          "price": null,
+          "profit": 0.96,
+          "timeText": "08/05/2025 18:29",
+          "kind": "history"
+        },
+        {
+          "symbol": "USDCAD",
+          "action": "Buy",
+          "volume": null,
+          "price": null,
+          "profit": -0.15,
+          "timeText": "08/05/2025 18:27",
+          "kind": "history"
+        },
+        {
+          "symbol": "USDCAD",
+          "action": "Buy",
+          "volume": null,
+          "price": null,
+          "profit": -0.15,
+          "timeText": "08/05/2025 18:27",
+          "kind": "history"
+        },
+        {
+          "symbol": "USDCAD",
+          "action": "Buy",
+          "volume": null,
+          "price": null,
+          "profit": -0.6,
+          "timeText": "08/05/2025 17:22",
+          "kind": "history"
+        },
+        {
+          "symbol": "USDCAD",
+          "action": "Buy",
+          "volume": null,
+          "price": null,
+          "profit": -0.5,
+          "timeText": "08/05/2025 17:22",
+          "kind": "history"
+        },
+        {
+          "symbol": "USDCAD",
+          "action": "Buy",
+          "volume": null,
+          "price": null,
+          "profit": -23.88,
+          "timeText": "08/05/2025 15:46",
+          "kind": "history"
+        },
+        {
+          "symbol": "USDCAD",
+          "action": "Buy",
+          "volume": null,
+          "price": null,
+          "profit": -23.78,
+          "timeText": "08/05/2025 15:46",
+          "kind": "history"
+        },
+        {
+          "symbol": "EURUSD",
+          "action": "Sell",
+          "volume": null,
+          "price": null,
+          "profit": 59.73,
+          "timeText": "08/05/2025 10:42",
+          "kind": "history"
+        },
+        {
+          "symbol": "EURUSD",
+          "action": "Sell",
+          "volume": null,
+          "price": null,
+          "profit": 33.6,
+          "timeText": "08/05/2025 10:42",
+          "kind": "history"
+        },
+        {
+          "symbol": "XAUUSD",
+          "action": "Buy",
+          "volume": null,
+          "price": null,
+          "profit": -5.45,
+          "timeText": "08/04/2025 17:40",
+          "kind": "history"
+        },
+        {
+          "symbol": "NAS100",
+          "action": "Buy",
+          "volume": null,
+          "price": null,
+          "profit": 9.44,
+          "timeText": "08/01/2025 17:43",
+          "kind": "history"
+        },
+        {
+          "symbol": "NAS100",
+          "action": "Buy",
+          "volume": null,
+          "price": null,
+          "profit": 1.11,
+          "timeText": "08/01/2025 17:16",
+          "kind": "history"
+        },
+        {
+          "symbol": "NAS100",
+          "action": "Buy",
+          "volume": null,
+          "price": null,
+          "profit": 2.29,
+          "timeText": "08/01/2025 17:16",
+          "kind": "history"
+        },
+        {
+          "symbol": "NAS100",
+          "action": "Buy",
+          "volume": null,
+          "price": null,
+          "profit": 1.29,
+          "timeText": "08/01/2025 17:16",
+          "kind": "history"
+        },
+        {
+          "symbol": "NAS100",
+          "action": "Buy",
+          "volume": null,
+          "price": null,
+          "profit": 2.69,
+          "timeText": "08/01/2025 17:16",
+          "kind": "history"
+        },
+        {
+          "symbol": "NAS100",
+          "action": "Buy",
+          "volume": null,
+          "price": null,
+          "profit": 3.41,
+          "timeText": "08/01/2025 17:15",
+          "kind": "history"
+        },
+        {
+          "symbol": "NAS100",
+          "action": "Buy",
+          "volume": null,
+          "price": null,
+          "profit": 6.79,
+          "timeText": "08/01/2025 17:15",
+          "kind": "history"
+        },
+        {
+          "symbol": "XAUUSD",
+          "action": "Sell",
+          "volume": null,
+          "price": null,
+          "profit": 1.92,
+          "timeText": "08/01/2025 17:08",
+          "kind": "history"
+        },
+        {
+          "symbol": "XAUUSD",
+          "action": "Sell",
+          "volume": null,
+          "price": null,
+          "profit": 2.88,
+          "timeText": "08/01/2025 17:08",
+          "kind": "history"
+        },
+        {
+          "symbol": "XAUUSD",
+          "action": "Sell",
+          "volume": null,
+          "price": null,
+          "profit": -2.04,
+          "timeText": "08/01/2025 17:07",
+          "kind": "history"
+        },
+        {
+          "symbol": "XAUUSD",
+          "action": "Sell",
+          "volume": null,
+          "price": null,
+          "profit": -3.22,
+          "timeText": "08/01/2025 17:07",
+          "kind": "history"
+        },
+        {
+          "symbol": "GBPUSD",
+          "action": "Sell",
+          "volume": null,
+          "price": null,
+          "profit": 10.92,
+          "timeText": "08/01/2025 17:06",
+          "kind": "history"
+        },
+        {
+          "symbol": "GBPUSD",
+          "action": "Buy",
+          "volume": null,
+          "price": null,
+          "profit": -0.4,
+          "timeText": "08/01/2025 13:50",
+          "kind": "history"
+        },
+        {
+          "symbol": "GBPUSD",
+          "action": "Buy",
+          "volume": null,
+          "price": null,
+          "profit": 0.98,
+          "timeText": "08/01/2025 13:49",
+          "kind": "history"
+        },
+        {
+          "symbol": "GBPUSD",
+          "action": "Buy",
+          "volume": null,
+          "price": null,
+          "profit": -0.57,
+          "timeText": "08/01/2025 13:51",
+          "kind": "history"
+        }
+      ],
+      "dailyObservations": []
+    },
+    {
+      "id": "11512670",
+      "platform": null,
+      "currency": "USD",
+      "maskedBrokerId": "••••9249",
+      "sourceMethod": "ea-publisher",
+      "sourceMethodProvenance": "owner-reported",
+      "expectedPublisherMinutes": 5,
+      "balance": 4500.42,
+      "equity": 4500.42,
+      "profit": -499.58,
+      "demo": false,
+      "providerLastUpdateText": "07/02/2025 06:36",
+      "brokerTimezone": {
+        "status": "unresolved",
+        "zone": null,
+        "provenance": null
+      },
+      "fetchedAtUtc": "2026-11-12T23:14:23.194Z",
+      "lastSuccessfulSyncUtc": "2026-11-12T23:14:23.194Z",
+      "historyCoverage": "last-50-provider-transactions",
+      "possibleGap": false,
+      "attribution": "Unattributed",
+      "openTrades": [],
+      "openOrders": [],
+      "recentHistory": [
+        {
+          "symbol": "GBPUSD",
+          "action": "Sell",
+          "volume": null,
+          "price": null,
+          "profit": -2.4,
+          "timeText": "06/25/2025 10:54",
+          "kind": "history"
+        },
+        {
+          "symbol": "GBPUSD",
+          "action": "Buy",
+          "volume": null,
+          "price": null,
+          "profit": -4.06,
+          "timeText": "06/25/2025 10:17",
+          "kind": "history"
+        },
+        {
+          "symbol": "GBPUSD",
+          "action": "Sell",
+          "volume": null,
+          "price": null,
+          "profit": 1.82,
+          "timeText": "06/25/2025 09:59",
+          "kind": "history"
+        },
+        {
+          "symbol": "GBPUSD",
+          "action": "Sell",
+          "volume": null,
+          "price": null,
+          "profit": 0.14,
+          "timeText": "06/25/2025 09:54",
+          "kind": "history"
+        },
+        {
+          "symbol": "GBPUSD",
+          "action": "Sell",
+          "volume": null,
+          "price": null,
+          "profit": 0,
+          "timeText": "06/25/2025 09:52",
+          "kind": "history"
+        },
+        {
+          "symbol": "USDJPY",
+          "action": "Buy",
+          "volume": null,
+          "price": null,
+          "profit": -6.18,
+          "timeText": "06/24/2025 10:41",
+          "kind": "history"
+        },
+        {
+          "symbol": "USDJPY",
+          "action": "Buy",
+          "volume": null,
+          "price": null,
+          "profit": -7.95,
+          "timeText": "06/24/2025 11:04",
+          "kind": "history"
+        },
+        {
+          "symbol": "USDJPY",
+          "action": "Buy",
+          "volume": null,
+          "price": null,
+          "profit": 0.08,
+          "timeText": "06/23/2025 16:39",
+          "kind": "history"
+        },
+        {
+          "symbol": "USDJPY",
+          "action": "Buy",
+          "volume": null,
+          "price": null,
+          "profit": 0,
+          "timeText": "06/23/2025 16:38",
+          "kind": "history"
+        },
+        {
+          "symbol": "EURUSD",
+          "action": "Buy",
+          "volume": null,
+          "price": null,
+          "profit": -25.2,
+          "timeText": "06/20/2025 16:25",
+          "kind": "history"
+        },
+        {
+          "symbol": "EURUSD",
+          "action": "Buy",
+          "volume": null,
+          "price": null,
+          "profit": -26,
+          "timeText": "06/20/2025 16:24",
+          "kind": "history"
+        },
+        {
+          "symbol": "EURUSD",
+          "action": "Buy",
+          "volume": null,
+          "price": null,
+          "profit": -6,
+          "timeText": "06/20/2025 16:04",
+          "kind": "history"
+        },
+        {
+          "symbol": "EURUSD",
+          "action": "Buy",
+          "volume": null,
+          "price": null,
+          "profit": -7.3,
+          "timeText": "06/20/2025 16:04",
+          "kind": "history"
+        },
+        {
+          "symbol": "GBPUSD",
+          "action": "Buy",
+          "volume": null,
+          "price": null,
+          "profit": 0.3,
+          "timeText": "06/20/2025 15:33",
+          "kind": "history"
+        },
+        {
+          "symbol": "GBPUSD",
+          "action": "Buy",
+          "volume": null,
+          "price": null,
+          "profit": 0.2,
+          "timeText": "06/20/2025 15:33",
+          "kind": "history"
+        },
+        {
+          "symbol": "GBPUSD",
+          "action": "Buy",
+          "volume": null,
+          "price": null,
+          "profit": -7.3,
+          "timeText": "06/20/2025 15:26",
+          "kind": "history"
+        },
+        {
+          "symbol": "GBPUSD",
+          "action": "Buy",
+          "volume": null,
+          "price": null,
+          "profit": -7.2,
+          "timeText": "06/20/2025 15:26",
+          "kind": "history"
+        },
+        {
+          "symbol": "GBPUSD",
+          "action": "Buy",
+          "volume": null,
+          "price": null,
+          "profit": -1.9,
+          "timeText": "06/20/2025 15:23",
+          "kind": "history"
+        },
+        {
+          "symbol": "GBPUSD",
+          "action": "Buy",
+          "volume": null,
+          "price": null,
+          "profit": -2.2,
+          "timeText": "06/20/2025 15:22",
+          "kind": "history"
+        },
+        {
+          "symbol": "GBPJPY",
+          "action": "Sell",
+          "volume": null,
+          "price": null,
+          "profit": -7.66,
+          "timeText": "06/20/2025 12:48",
+          "kind": "history"
+        },
+        {
+          "symbol": "GBPJPY",
+          "action": "Sell",
+          "volume": null,
+          "price": null,
+          "profit": -8.76,
+          "timeText": "06/20/2025 12:47",
+          "kind": "history"
+        },
+        {
+          "symbol": "GBPJPY",
+          "action": "Sell",
+          "volume": null,
+          "price": null,
+          "profit": -3.18,
+          "timeText": "06/20/2025 12:45",
+          "kind": "history"
+        },
+        {
+          "symbol": "GBPJPY",
+          "action": "Sell",
+          "volume": null,
+          "price": null,
+          "profit": -2.56,
+          "timeText": "06/20/2025 12:45",
+          "kind": "history"
+        },
+        {
+          "symbol": "GBPUSD",
+          "action": "Sell",
+          "volume": null,
+          "price": null,
+          "profit": -14.3,
+          "timeText": "06/20/2025 10:27",
+          "kind": "history"
+        },
+        {
+          "symbol": "XAUUSD",
+          "action": "Sell",
+          "volume": null,
+          "price": null,
+          "profit": -8.49,
+          "timeText": "06/19/2025 19:03",
+          "kind": "history"
+        },
+        {
+          "symbol": "XAUUSD",
+          "action": "Sell",
+          "volume": null,
+          "price": null,
+          "profit": -11.97,
+          "timeText": "06/19/2025 17:46",
+          "kind": "history"
+        },
+        {
+          "symbol": "XAUUSD",
+          "action": "Buy",
+          "volume": null,
+          "price": null,
+          "profit": -10.29,
+          "timeText": "06/19/2025 17:15",
+          "kind": "history"
+        },
+        {
+          "symbol": "XAUUSD",
+          "action": "Buy",
+          "volume": null,
+          "price": null,
+          "profit": -10.41,
+          "timeText": "06/19/2025 17:15",
+          "kind": "history"
+        },
+        {
+          "symbol": "XAUUSD",
+          "action": "Buy",
+          "volume": null,
+          "price": null,
+          "profit": -1.56,
+          "timeText": "06/19/2025 17:09",
+          "kind": "history"
+        },
+        {
+          "symbol": "XAUUSD",
+          "action": "Buy",
+          "volume": null,
+          "price": null,
+          "profit": -7.59,
+          "timeText": "06/19/2025 12:19",
+          "kind": "history"
+        },
+        {
+          "symbol": "GBPUSD",
+          "action": "Sell",
+          "volume": null,
+          "price": null,
+          "profit": -0.1,
+          "timeText": "06/18/2025 15:30",
+          "kind": "history"
+        },
+        {
+          "symbol": "EURUSD",
+          "action": "Sell",
+          "volume": null,
+          "price": null,
+          "profit": -5.2,
+          "timeText": "06/18/2025 14:54",
+          "kind": "history"
+        },
+        {
+          "symbol": "EURUSD",
+          "action": "Sell",
+          "volume": null,
+          "price": null,
+          "profit": -1.9,
+          "timeText": "06/18/2025 14:53",
+          "kind": "history"
+        },
+        {
+          "symbol": "XAUUSD",
+          "action": "Buy",
+          "volume": null,
+          "price": null,
+          "profit": -10.48,
+          "timeText": "06/17/2025 15:27",
+          "kind": "history"
+        },
+        {
+          "symbol": "XAUUSD",
+          "action": "Buy",
+          "volume": null,
+          "price": null,
+          "profit": -15.38,
+          "timeText": "06/17/2025 15:27",
+          "kind": "history"
+        },
+        {
+          "symbol": "XAUUSD",
+          "action": "Buy",
+          "volume": null,
+          "price": null,
+          "profit": -5.26,
+          "timeText": "06/17/2025 14:59",
+          "kind": "history"
+        },
+        {
+          "symbol": "XAUUSD",
+          "action": "Buy",
+          "volume": null,
+          "price": null,
+          "profit": -9.66,
+          "timeText": "06/17/2025 14:52",
+          "kind": "history"
+        },
+        {
+          "symbol": "EURUSD",
+          "action": "Sell",
+          "volume": null,
+          "price": null,
+          "profit": -9.2,
+          "timeText": "06/17/2025 11:01",
+          "kind": "history"
+        },
+        {
+          "symbol": "EURUSD",
+          "action": "Sell",
+          "volume": null,
+          "price": null,
+          "profit": -8.4,
+          "timeText": "06/17/2025 11:01",
+          "kind": "history"
+        },
+        {
+          "symbol": "GBPUSD",
+          "action": "Sell",
+          "volume": null,
+          "price": null,
+          "profit": 9.2,
+          "timeText": "06/17/2025 10:52",
+          "kind": "history"
+        }
+      ],
+      "dailyObservations": []
+    },
+    {
+      "id": "11512624",
+      "platform": null,
+      "currency": "USD",
+      "maskedBrokerId": "••••9246",
+      "sourceMethod": "ea-publisher",
+      "sourceMethodProvenance": "owner-reported",
+      "expectedPublisherMinutes": 5,
+      "balance": 4600.01,
+      "equity": 4600.01,
+      "profit": -399.99,
+      "demo": false,
+      "providerLastUpdateText": "06/09/2025 02:50",
+      "brokerTimezone": {
+        "status": "unresolved",
+        "zone": null,
+        "provenance": null
+      },
+      "fetchedAtUtc": "2026-11-12T23:14:23.194Z",
+      "lastSuccessfulSyncUtc": "2026-11-12T23:14:23.194Z",
+      "historyCoverage": "last-50-provider-transactions",
+      "possibleGap": false,
+      "attribution": "Unattributed",
+      "openTrades": [],
+      "openOrders": [],
+      "recentHistory": [
+        {
+          "symbol": "BTCUSD",
+          "action": "Buy",
+          "volume": null,
+          "price": null,
+          "profit": -1.57,
+          "timeText": "06/07/2025 17:16",
+          "kind": "history"
+        },
+        {
+          "symbol": "BTCUSD",
+          "action": "Buy",
+          "volume": null,
+          "price": null,
+          "profit": -3.14,
+          "timeText": "06/07/2025 17:16",
+          "kind": "history"
+        },
+        {
+          "symbol": "BTCUSD",
+          "action": "Buy",
+          "volume": null,
+          "price": null,
+          "profit": -7.86,
+          "timeText": "06/07/2025 17:16",
+          "kind": "history"
+        },
+        {
+          "symbol": "AUDUSD",
+          "action": "Sell",
+          "volume": null,
+          "price": null,
+          "profit": 6.3,
+          "timeText": "06/06/2025 17:27",
+          "kind": "history"
+        },
+        {
+          "symbol": "AUDUSD",
+          "action": "Sell",
+          "volume": null,
+          "price": null,
+          "profit": -10.8,
+          "timeText": "06/06/2025 18:38",
+          "kind": "history"
+        },
+        {
+          "symbol": "AUDUSD",
+          "action": "Sell",
+          "volume": null,
+          "price": null,
+          "profit": -8.7,
+          "timeText": "06/06/2025 17:24",
+          "kind": "history"
+        },
+        {
+          "symbol": "AUDUSD",
+          "action": "Sell",
+          "volume": null,
+          "price": null,
+          "profit": -4.8,
+          "timeText": "06/06/2025 16:54",
+          "kind": "history"
+        },
+        {
+          "symbol": "AUDUSD",
+          "action": "Sell",
+          "volume": null,
+          "price": null,
+          "profit": -13.8,
+          "timeText": "06/06/2025 16:33",
+          "kind": "history"
+        },
+        {
+          "symbol": "AUDUSD",
+          "action": "Sell",
+          "volume": null,
+          "price": null,
+          "profit": -5.4,
+          "timeText": "06/06/2025 16:12",
+          "kind": "history"
+        },
+        {
+          "symbol": "AUDUSD",
+          "action": "Sell",
+          "volume": null,
+          "price": null,
+          "profit": -14.4,
+          "timeText": "06/06/2025 16:11",
+          "kind": "history"
+        },
+        {
+          "symbol": "AUDUSD",
+          "action": "Sell",
+          "volume": null,
+          "price": null,
+          "profit": -20.1,
+          "timeText": "06/06/2025 16:10",
+          "kind": "history"
+        },
+        {
+          "symbol": "EURUSD",
+          "action": "Buy",
+          "volume": null,
+          "price": null,
+          "profit": -3.42,
+          "timeText": "06/06/2025 10:04",
+          "kind": "history"
+        },
+        {
+          "symbol": "NAS100",
+          "action": "Buy",
+          "volume": null,
+          "price": null,
+          "profit": -11.09,
+          "timeText": "06/05/2025 16:32",
+          "kind": "history"
+        },
+        {
+          "symbol": "NAS100",
+          "action": "Buy",
+          "volume": null,
+          "price": null,
+          "profit": 1.36,
+          "timeText": "06/05/2025 16:16",
+          "kind": "history"
+        },
+        {
+          "symbol": "GBPUSD",
+          "action": "Sell",
+          "volume": null,
+          "price": null,
+          "profit": -0.55,
+          "timeText": "06/05/2025 14:58",
+          "kind": "history"
+        },
+        {
+          "symbol": "USDJPY",
+          "action": "Buy",
+          "volume": null,
+          "price": null,
+          "profit": -5.73,
+          "timeText": "06/05/2025 10:37",
+          "kind": "history"
+        },
+        {
+          "symbol": "EURUSD",
+          "action": "Buy",
+          "volume": null,
+          "price": null,
+          "profit": 12.35,
+          "timeText": "06/05/2025 09:37",
+          "kind": "history"
+        },
+        {
+          "symbol": "USDJPY",
+          "action": "Sell",
+          "volume": null,
+          "price": null,
+          "profit": -11.94,
+          "timeText": "06/05/2025 10:34",
+          "kind": "history"
+        },
+        {
+          "symbol": "USDJPY",
+          "action": "Sell",
+          "volume": null,
+          "price": null,
+          "profit": -0.35,
+          "timeText": "06/05/2025 10:14",
+          "kind": "history"
+        },
+        {
+          "symbol": "GBPUSD",
+          "action": "Buy",
+          "volume": null,
+          "price": null,
+          "profit": 52.6,
+          "timeText": "06/05/2025 10:00",
+          "kind": "history"
+        },
+        {
+          "symbol": "USDJPY",
+          "action": "Buy",
+          "volume": null,
+          "price": null,
+          "profit": 22.43,
+          "timeText": "06/04/2025 19:06",
+          "kind": "history"
+        },
+        {
+          "symbol": "GBPUSD",
+          "action": "Buy",
+          "volume": null,
+          "price": null,
+          "profit": -1.4,
+          "timeText": "06/05/2025 09:41",
+          "kind": "history"
+        },
+        {
+          "symbol": "EURUSD",
+          "action": "Sell",
+          "volume": null,
+          "price": null,
+          "profit": 1.8,
+          "timeText": "06/05/2025 09:07",
+          "kind": "history"
+        },
+        {
+          "symbol": "GBPJPY",
+          "action": "Buy",
+          "volume": null,
+          "price": null,
+          "profit": 10.4,
+          "timeText": "05/30/2025 15:09",
+          "kind": "history"
+        },
+        {
+          "symbol": "USDJPY",
+          "action": "Sell",
+          "volume": null,
+          "price": null,
+          "profit": -116.66,
+          "timeText": "06/04/2025 14:17",
+          "kind": "history"
+        },
+        {
+          "symbol": "USDJPY",
+          "action": "Sell",
+          "volume": null,
+          "price": null,
+          "profit": -4.2,
+          "timeText": "06/04/2025 13:21",
+          "kind": "history"
+        },
+        {
+          "symbol": "USDJPY",
+          "action": "Sell",
+          "volume": null,
+          "price": null,
+          "profit": -1.19,
+          "timeText": "06/04/2025 13:12",
+          "kind": "history"
+        },
+        {
+          "symbol": "USDJPY",
+          "action": "Sell",
+          "volume": null,
+          "price": null,
+          "profit": -13.39,
+          "timeText": "06/04/2025 12:58",
+          "kind": "history"
+        },
+        {
+          "symbol": "USDJPY",
+          "action": "Sell",
+          "volume": null,
+          "price": null,
+          "profit": -4.2,
+          "timeText": "06/04/2025 12:57",
+          "kind": "history"
+        },
+        {
+          "symbol": "USDJPY",
+          "action": "Sell",
+          "volume": null,
+          "price": null,
+          "profit": -0.91,
+          "timeText": "06/04/2025 13:02",
+          "kind": "history"
+        },
+        {
+          "symbol": "EURUSD",
+          "action": "Buy",
+          "volume": null,
+          "price": null,
+          "profit": -5.61,
+          "timeText": "06/03/2025 18:05",
+          "kind": "history"
+        },
+        {
+          "symbol": "NAS100",
+          "action": "Buy",
+          "volume": null,
+          "price": null,
+          "profit": 49.27,
+          "timeText": "06/03/2025 13:08",
+          "kind": "history"
+        },
+        {
+          "symbol": "GBPJPY",
+          "action": "Buy",
+          "volume": null,
+          "price": null,
+          "profit": -13.48,
+          "timeText": "06/03/2025 07:14",
+          "kind": "history"
+        },
+        {
+          "symbol": "EURJPY",
+          "action": "Buy",
+          "volume": null,
+          "price": null,
+          "profit": -13.57,
+          "timeText": "06/02/2025 03:56",
+          "kind": "history"
+        },
+        {
+          "symbol": "GBPJPY",
+          "action": "Buy",
+          "volume": null,
+          "price": null,
+          "profit": -12.34,
+          "timeText": "06/02/2025 03:41",
+          "kind": "history"
+        },
+        {
+          "symbol": "XAUUSD",
+          "action": "Buy",
+          "volume": null,
+          "price": null,
+          "profit": -5.64,
+          "timeText": "05/30/2025 10:02",
+          "kind": "history"
+        },
+        {
+          "symbol": "USDJPY",
+          "action": "Buy",
+          "volume": null,
+          "price": null,
+          "profit": -12.6,
+          "timeText": "05/30/2025 03:17",
+          "kind": "history"
+        },
+        {
+          "symbol": "USDJPY",
+          "action": "Buy",
+          "volume": null,
+          "price": null,
+          "profit": -13.13,
+          "timeText": "05/29/2025 18:13",
+          "kind": "history"
+        },
+        {
+          "symbol": "USDJPY",
+          "action": "Buy",
+          "volume": null,
+          "price": null,
+          "profit": -12.72,
+          "timeText": "05/29/2025 17:46",
+          "kind": "history"
+        },
+        {
+          "symbol": "US30.X",
+          "action": "Buy",
+          "volume": null,
+          "price": null,
+          "profit": -14.43,
+          "timeText": "05/29/2025 17:05",
+          "kind": "history"
+        }
+      ],
+      "dailyObservations": []
+    }
+  ]
 }
