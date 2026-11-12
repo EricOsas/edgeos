@@ -12,7 +12,7 @@ const ENDPOINT = `${BASE}/api/v1/publish/${TARGET_SLUG}`;
 const SLUG = process.argv[2] || TARGET_SLUG;
 const API_KEY = process.env.HERENOW_API_KEY;
 const BASE_VERSION_ID = process.env.HERENOW_BASE_VERSION_ID;
-const CORE_FILES = ["index.html", "css/app.css", "css/design-tokens.css", "js/app.js", "data/strategies.json", "data/strategy-trades.json", "data/strategy-profiles.json"];
+const CORE_FILES = ["index.html", "css/app.css", "css/design-tokens.css", "js/app.js", "data/strategies.json", "data/strategy-trades.json", "data/strategy-profiles.json", "data/accounts.json"];
 
 if (SLUG !== TARGET_SLUG) {
   console.error(`error: target slug must be ${TARGET_SLUG}, got ${SLUG}`);

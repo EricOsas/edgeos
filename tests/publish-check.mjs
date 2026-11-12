@@ -17,6 +17,7 @@ const fixtureFiles = {
   'data/strategies.json': JSON.stringify({ strategies: [{ chart_png: 'charts/MT5/example.png' }] }),
   'data/strategy-trades.json': '{}',
   'data/strategy-profiles.json': '{}',
+  'data/accounts.json': '{}',
   'charts/MT5/example.png': Buffer.from([137, 80, 78, 71])
 };
 
