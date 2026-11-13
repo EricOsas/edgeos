@@ -296,13 +296,16 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
   });
   /* Browser keyboard shrink is independent of layout width and input capability. */
   function fitVisualViewport() {
-    if (!window.visualViewport || window.visualViewport.scale !== 1) {
+    const typing = /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName || "");
+    if (!typing || !window.visualViewport || window.visualViewport.scale !== 1) {
       document.documentElement.style.removeProperty("--usable-height");
       return;
     }
     document.documentElement.style.setProperty("--usable-height", window.visualViewport.height + "px");
   }
   window.visualViewport?.addEventListener("resize", fitVisualViewport);
+  document.addEventListener("focusin", fitVisualViewport);
+  document.addEventListener("focusout", () => setTimeout(fitVisualViewport, 0));
   fitVisualViewport();
 
   /* theme management (light | dark | system) */
@@ -577,7 +580,8 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
   $("#acc-back").addEventListener("click", closeAccount);
 
   /* builder — chat thesis review via the local AI proxy; no engine run and no invented results. */
-  const AI_ENDPOINT = (document.querySelector('meta[name="edgeos-ai-endpoint"]')?.content || "").replace(/\/$/, "");
+  const AI_META = document.querySelector('meta[name="edgeos-ai-endpoint"]')?.content || "";
+  const AI_ENDPOINT = AI_META === "same-origin" ? "" : AI_META.replace(/\/$/, "");
   function aiStatus(text, ok) {
     const pill = $("#ai-status");
     pill.textContent = text;
@@ -585,6 +589,7 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
   }
   function chatAdd(role, text) {
     const thread = $("#ai-thread");
+    $("#chat").classList.add("started");
     const row = document.createElement("div");
     row.className = "chat-msg " + role;
     const body = document.createElement("div");
@@ -600,7 +605,7 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
     $("#ai-run-btn").disabled = !enabled;
   }
   async function aiConnect() {
-    if (!AI_ENDPOINT) {
+    if (!AI_META) {
       aiStatus("Not connected", false);
       $("#ai-note").textContent = "AI service is not connected to this site.";
       return;
@@ -616,7 +621,7 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
       select.disabled = false;
       chatSetInput(true);
       aiStatus("Connected", true);
-      $("#ai-note").textContent = "Advisory review only. Enter sends nothing until you press Send.";
+
     } catch (error) {
       aiStatus("Not connected", false);
       $("#ai-note").textContent = "AI service not connected: " + error.message + ".";

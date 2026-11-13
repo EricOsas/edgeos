@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="description" content="EdgeOS — private trading research and operating system">
-<meta name="edgeos-ai-endpoint" content="">
+<meta name="edgeos-ai-endpoint" content="https://edgeos-ai.osamwonyi10.workers.dev">
 <title>EdgeOS — Overview</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/app.css?v=e460258d8b74">
+<link rel="stylesheet" href="css/app.css?v=31f5b243202c">
 </head>
 <body>
 <div class="shell">
@@ -129,19 +129,22 @@
     </div>
 
     <div id="builder" class="section chat-section" style="display:none">
-      <div class="title-row"><div><h1>Strategy Builder</h1><span class="title-sub">Thesis review with an AI assistant. Advisory text only; no engine run.</span></div>
-        <div class="title-actions"><span class="pill neu" id="ai-status">Checking AI…</span></div>
-      </div>
-      <div class="chat">
-        <div class="chat-thread" id="ai-thread" role="log" aria-live="polite">
-          <div class="chat-msg assistant"><div class="chat-body">Describe a strategy hypothesis and the regime you expect it to trade in. I will review the thesis, name the main risks and suggest what evidence would falsify it. I do not run backtests or invent results.</div></div>
+      <h1 class="sr-only">Strategy Builder</h1>
+      <div class="chat" id="chat">
+        <div class="chat-hero" id="chat-hero">
+          <span class="pill neu" id="ai-status">Checking AI…</span>
+          <p class="chat-greeting">What strategy are we testing?</p>
         </div>
+        <div class="chat-thread" id="ai-thread" role="log" aria-live="polite"></div>
         <form class="chat-composer" id="ai-form">
-          <div class="chat-controls">
-            <label class="small">Model <select id="ai-model" disabled><option>Not connected</option></select></label>
+          <textarea id="ai-input" rows="2" placeholder="Describe a strategy hypothesis and its regime…" aria-label="Strategy thesis" disabled></textarea>
+          <div class="chat-actions">
+            <span class="small muted" id="ai-note">Advisory review only. No backtests, no invented results.</span>
+            <span class="chat-send">
+              <select id="ai-model" aria-label="Model" disabled><option>Not connected</option></select>
+              <button class="chat-go" id="ai-run-btn" type="submit" aria-label="Send" disabled><svg viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
+            </span>
           </div>
-          <textarea id="ai-input" rows="3" placeholder="Describe the strategy thesis…" aria-label="Strategy thesis" disabled></textarea>
-          <div class="chat-actions"><span class="small muted" id="ai-note">The AI service runs separately from this site.</span><button class="btn" id="ai-run-btn" type="submit" disabled>Send</button></div>
         </form>
       </div>
     </div>
@@ -294,6 +297,6 @@
     </div>
   </div>
 </div>
-<script src="js/app.js?v=df051942323b"></script>
+<script src="js/app.js?v=eb5292d49d0e"></script>
 </body>
 </html>

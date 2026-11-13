@@ -1,0 +1,115 @@
+// Cloudflare Worker version of the Builder AI proxy. Same routes as services/ai/server.mjs,
+// but the Coarena key lives in the Worker secret store, not on this machine.
+// Deploy: Workers dashboard -> paste this file -> secret COARENA_API_KEY -> deploy.
+const BASE = 'https://coarena.ai/api/v1';
+const ALLOWED_MODELS = Object.freeze([
+  'claude-sonnet-5-5',
+  'claude-haiku-5-5',
+  'deepseek-v4-1-flash-1017',
+  'gemini-3-8-flash',
+  'glm-5-3-flash'
+]);
+const DEFAULT_MODEL = 'claude-sonnet-5-5';
+const MAX_MESSAGE_CHARS = 4000;
+const MAX_TOKENS = 2000;
+const ORIGINS = [
+  'https://keen-mango-7h4k.here.now',
+  'https://edgeos-ai.osamwonyi10.workers.dev',
+  'http://127.0.0.1:8771',
+  'http://localhost:8771'
+];
+const SYSTEM = 'You review a trading strategy thesis. Be concise. Name the main risks and what evidence would falsify it. Do not invent results or trades.';
+
+class AiError extends Error {
+  constructor(code, message, status = 502) {
+    super(message);
+    this.code = code;
+    this.status = status;
+  }
+}
+
+function send(payload, status, origin) {
+  const headers = { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' };
+  if (origin) {
+    headers['Access-Control-Allow-Origin'] = origin;
+    headers['Access-Control-Allow-Methods'] = 'GET, POST, OPTIONS';
+    headers['Access-Control-Allow-Headers'] = 'Content-Type';
+    headers.Vary = 'Origin';
+  }
+  return new Response(JSON.stringify(payload), { status, headers });
+}
+
+async function call(env, path, init = {}) {
+  const response = await fetch(BASE + path, {
+    ...init,
+    headers: { Authorization: `Bearer ${env.COARENA_API_KEY}`, 'Content-Type': 'application/json', ...(init.headers || {}) }
+  });
+  const body = await response.json().catch(() => ({}));
+  if (!response.ok) {
+    throw new AiError(body.error?.code || 'provider', body.error?.message || `Provider returned ${response.status}`, response.status === 404 ? 502 : response.status);
+  }
+  return body;
+}
+
+async function complete(env, { model, user, maxTokens }) {
+  if (!ALLOWED_MODELS.includes(model)) throw new AiError('model-not-allowed', 'Model is not on the allowlist', 400);
+  if (typeof user !== 'string' || !user.trim()) throw new AiError('invalid-input', 'Message is required', 400);
+  if (user.length > MAX_MESSAGE_CHARS) throw new AiError('invalid-input', 'Message is too long', 413);
+  const body = await call(env, '/chat/completions', {
+    method: 'POST',
+    body: JSON.stringify({
+      model,
+      messages: [{ role: 'system', content: SYSTEM }, { role: 'user', content: user }],
+      max_tokens: Math.min(maxTokens, MAX_TOKENS)
+    })
+  });
+  const choice = body.choices?.[0];
+  const text = choice?.message?.content;
+  if (typeof text !== 'string' || !text.trim()) {
+    throw new AiError('empty-reply', choice?.finish_reason === 'length'
+      ? 'AI reply used its output budget on reasoning before answering; try again or pick another model'
+      : 'AI provider returned no text', 502);
+  }
+  return { model, text, truncated: choice.finish_reason === 'length', usage: body.usage ?? null };
+}
+
+export default {
+  async fetch(request, env) {
+    const origin = request.headers.get('Origin');
+    const url = new URL(request.url);
+    if (origin && !ORIGINS.includes(origin)) {
+      return new Response(JSON.stringify({ error: 'origin', message: 'Origin not allowed' }), { status: 403, headers: { 'Content-Type': 'application/json' } });
+    }
+    try {
+      if (request.method === 'OPTIONS') {
+        return new Response(null, { status: 204, headers: { 'Access-Control-Allow-Origin': origin || '', 'Access-Control-Allow-Methods': 'GET, POST, OPTIONS', 'Access-Control-Allow-Headers': 'Content-Type', Vary: 'Origin' } });
+      }
+      if (request.method === 'GET' && url.pathname === '/api/ai/health') {
+        return send({ configured: Boolean(env.COARENA_API_KEY), models: ALLOWED_MODELS }, 200, origin);
+      }
+      if (request.method === 'GET' && url.pathname === '/api/ai/models') {
+        const body = await call(env, '/models');
+        const listed = new Set((body.data || []).map(model => model.id));
+        return send({ models: ALLOWED_MODELS.filter(id => listed.has(id)).map(id => ({ id })) }, 200, origin);
+      }
+      if (request.method === 'POST' && url.pathname === '/api/ai/thesis') {
+        const body = await request.json().catch(() => ({}));
+        const hypothesis = String(body.hypothesis || '').trim();
+        const regime = String(body.regime || '').trim();
+        if (!hypothesis || !regime) throw new AiError('invalid-input', 'Hypothesis and regime are both required', 400);
+        const result = await complete(env, {
+          model: typeof body.model === 'string' ? body.model : DEFAULT_MODEL,
+          user: `Hypothesis: ${hypothesis}\nRegime assumption: ${regime}`,
+          maxTokens: 1200
+        });
+        return send(result, 200, origin);
+      }
+      return send({ error: 'not-found', message: 'Unknown route' }, 404, origin);
+    } catch (error) {
+      if (error instanceof AiError) return send({ error: error.code, message: error.message }, error.status, origin);
+      return send({ error: 'internal', message: 'Unexpected AI service error' }, 500, origin);
+    }
+  }
+};
+// ponytail: origin check only guards browsers; non-browser callers can spend Coarena credit.
+// Add a Cloudflare WAF rate-limit rule on /api/ai/* once the endpoint is public.
