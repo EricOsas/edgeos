@@ -473,7 +473,7 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
       renderAccounts();
     }
     else if (id === "builder") {
-      renderBuilder();
+      $("#ai-input").focus();
     }
   }
   /* accounts — read-only Myfxbook snapshot written by services/myfxbook/sync.mjs */
@@ -491,37 +491,52 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
     tbody.innerHTML = rows.length ? rows.map(accRow).join("")
       : "<tr><td colspan='6' class='small muted' style='text-align:center;padding:16px;'>" + emptyText + "</td></tr>";
   }
-  /* ponytail: one account view at a time; add an account switcher when a second account is linked. */
-  async function renderAccounts() {
-    const state = $("#acc-state");
-    let snapshot;
-    try {
-      const response = await fetch("data/accounts.json?t=" + Date.now(), { cache: "no-store" });
-      if (!response.ok) throw new Error("HTTP " + response.status);
-      snapshot = await response.json();
-    } catch (error) {
-      state.textContent = "Snapshot unavailable";
-      $("#acc-message").textContent = "Could not read the account snapshot: " + error.message;
+  /* accounts — list of linked accounts; open one for its detail. Fresh snapshot on every open. */
+  let ACC_SNAPSHOT = null;
+  let ACC_SELECTED = null;
+  function accType(account) { return account.demo ? "Demo" : "Live"; }
+  function renderAccountList() {
+    const rows = ACC_SNAPSHOT.accounts || [];
+    $("#acc-list-count").textContent = String(rows.length);
+    const tbody = $("#acc-list-table tbody");
+    tbody.innerHTML = "";
+    if (!rows.length) {
+      tbody.innerHTML = "<tr><td colspan='6' class='small muted' style='text-align:center;padding:16px;'>No accounts in the last snapshot</td></tr>";
       return;
     }
-    state.textContent = ACC_LABELS[snapshot.state] || "Unknown";
-    $("#acc-method").textContent = snapshot.sourceMethod === "ea-publisher" ? "EA Publisher (5-minute expected)" : (snapshot.sourceMethod || "—");
-    $("#acc-generated").textContent = snapshot.generatedAtUtc || "—";
-    const gapNote = $("#acc-gap-note");
-    const account = (snapshot.accounts || [])[0];
-    if (!account) {
-      $("#acc-message").textContent = snapshot.message || "No account observations yet.";
-      for (const sel of ["#acc-name", "#acc-balance", "#acc-equity", "#acc-currency", "#acc-provider-update", "#acc-fetch-utc"]) $(sel).textContent = "—";
-      $("#acc-attribution").textContent = "Unattributed";
-      $("#acc-open-count").textContent = "0";
-      $("#acc-history-count").textContent = "0";
-      gapNote.hidden = true;
-      accTable("#acc-open-table tbody", [], "No open positions in the last snapshot");
-      accTable("#acc-history-table tbody", [], "No provider history in the last snapshot");
-      return;
-    }
-    $("#acc-message").textContent = snapshot.accounts.length > 1
-      ? "Showing 1 of " + snapshot.accounts.length + " linked accounts." : "Read-only snapshot. Refresh fetches provider data; it cannot force an EA publication.";
+    rows.forEach((account) => {
+      const tr = document.createElement("tr");
+      tr.className = "clickable";
+      tr.innerHTML =
+        "<td>" + esc(account.maskedBrokerId) + "</td>" +
+        "<td><span class='pill neu'>" + accType(account) + "</span></td>" +
+        "<td>" + esc(account.currency || "—") + "</td>" +
+        "<td class='num'>" + (account.balance == null ? "—" : fmtUsd(account.balance, false)) + "</td>" +
+        "<td class='num'>" + (account.equity == null ? "—" : fmtUsd(account.equity, false)) + "</td>" +
+        "<td>" + esc(account.providerLastUpdateText || "—") + "</td>";
+      tr.addEventListener("click", () => openAccount(account));
+      tbody.appendChild(tr);
+    });
+  }
+  function openAccount(account) {
+    ACC_SELECTED = account;
+    $("#acc-list-view").hidden = true;
+    $("#acc-detail-body").hidden = false;
+    $("#acc-back").hidden = false;
+    $("#acc-title").textContent = account.maskedBrokerId + (account.demo ? " (demo)" : "");
+    $("#acc-subtitle").textContent = "Read-only snapshot from the last Myfxbook sync";
+    renderAccountDetail(account);
+  }
+  function closeAccount() {
+    ACC_SELECTED = null;
+    $("#acc-list-view").hidden = false;
+    $("#acc-detail-body").hidden = true;
+    $("#acc-back").hidden = true;
+    $("#acc-title").textContent = "Accounts";
+    $("#acc-subtitle").textContent = "Myfxbook EA Publisher linkage — read-only observations";
+    renderAccountList();
+  }
+  function renderAccountDetail(account) {
     $("#acc-name").textContent = account.maskedBrokerId + (account.demo ? " (demo)" : "");
     $("#acc-balance").textContent = account.balance == null ? "—" : fmtUsd(account.balance, false);
     $("#acc-equity").textContent = account.equity == null ? "—" : fmtUsd(account.equity, false);
@@ -532,31 +547,64 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
     const open = [...(account.openTrades || []), ...(account.openOrders || [])];
     $("#acc-open-count").textContent = String(open.length);
     $("#acc-history-count").textContent = String((account.recentHistory || []).length);
-    gapNote.hidden = !account.possibleGap;
+    $("#acc-gap-note").hidden = !account.possibleGap;
     accTable("#acc-open-table tbody", open, "No open positions in the last snapshot");
     accTable("#acc-history-table tbody", account.recentHistory || [], "No provider history in the last snapshot");
   }
+  async function renderAccounts() {
+    const state = $("#acc-state");
+    try {
+      const response = await fetch("data/accounts.json?t=" + Date.now(), { cache: "no-store" });
+      if (!response.ok) throw new Error("HTTP " + response.status);
+      ACC_SNAPSHOT = await response.json();
+    } catch (error) {
+      state.textContent = "Snapshot unavailable";
+      $("#acc-message").textContent = "Could not read the account snapshot: " + error.message;
+      return;
+    }
+    state.textContent = ACC_LABELS[ACC_SNAPSHOT.state] || "Unknown";
+    $("#acc-method").textContent = ACC_SNAPSHOT.sourceMethod === "ea-publisher" ? "EA Publisher (5-minute expected)" : (ACC_SNAPSHOT.sourceMethod || "—");
+    $("#acc-generated").textContent = ACC_SNAPSHOT.generatedAtUtc || "—";
+    $("#acc-message").textContent = ACC_SNAPSHOT.message || "Read-only snapshot. Refresh fetches provider data; it cannot force an EA publication.";
+    if (ACC_SELECTED) {
+      const fresh = (ACC_SNAPSHOT.accounts || []).find((a) => a.id === ACC_SELECTED.id) || null;
+      if (fresh) openAccount(fresh); else closeAccount();
+    } else {
+      renderAccountList();
+    }
+  }
   $("#acc-refresh").addEventListener("click", renderAccounts);
+  $("#acc-back").addEventListener("click", closeAccount);
 
-  /* builder — thesis gate and NQ OHLC data source; no engine run is triggered from the page. */
-  function aiLog(line) {
-    const box = $("#ai-log");
-    box.textContent = box.textContent + "\n> " + line;
-    box.scrollTop = box.scrollHeight;
-  }
-  function renderBuilder() {
-    const hypothesis = $("#ai-hypothesis").value.trim();
-    aiLog("Waiting for thesis gate. Hypothesis: " + (hypothesis || "(empty)"));
-  }
-  /* ponytail: endpoint is a meta tag, empty on the public site; the key never reaches the browser. */
+  /* builder — chat thesis review via the local AI proxy; no engine run and no invented results. */
   const AI_ENDPOINT = (document.querySelector('meta[name="edgeos-ai-endpoint"]')?.content || "").replace(/\/$/, "");
   function aiStatus(text, ok) {
     const pill = $("#ai-status");
     pill.textContent = text;
     pill.className = "pill " + (ok ? "pos" : "neu");
   }
+  function chatAdd(role, text) {
+    const thread = $("#ai-thread");
+    const row = document.createElement("div");
+    row.className = "chat-msg " + role;
+    const body = document.createElement("div");
+    body.className = "chat-body";
+    body.textContent = text;
+    row.appendChild(body);
+    thread.appendChild(row);
+    thread.scrollTop = thread.scrollHeight;
+    return body;
+  }
+  function chatSetInput(enabled) {
+    $("#ai-input").disabled = !enabled;
+    $("#ai-run-btn").disabled = !enabled;
+  }
   async function aiConnect() {
-    if (!AI_ENDPOINT) { aiStatus("Not connected", false); aiLog("AI service not connected: no proxy endpoint is configured for this site."); return; }
+    if (!AI_ENDPOINT) {
+      aiStatus("Not connected", false);
+      $("#ai-note").textContent = "AI service is not connected to this site.";
+      return;
+    }
     try {
       const response = await fetch(AI_ENDPOINT + "/api/ai/models", { cache: "no-store" });
       if (!response.ok) throw new Error("HTTP " + response.status);
@@ -566,39 +614,38 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
       select.innerHTML = models.map(m => "<option value='" + esc(m.id) + "'>" + esc(m.id) + "</option>").join("");
       select.value = "claude-sonnet-5-5";
       select.disabled = false;
-      $("#ai-run-btn").disabled = false;
+      chatSetInput(true);
       aiStatus("Connected", true);
+      $("#ai-note").textContent = "Advisory review only. Enter sends nothing until you press Send.";
     } catch (error) {
       aiStatus("Not connected", false);
-      aiLog("AI service not connected: " + error.message + ".");
+      $("#ai-note").textContent = "AI service not connected: " + error.message + ".";
     }
   }
-  $("#ai-run-btn").addEventListener("click", async () => {
-    const hypothesis = $("#ai-hypothesis").value.trim();
-    const regime = $("#ai-regime").value.trim();
-    if (!hypothesis || !regime) { aiLog("Thesis gate rejected: hypothesis and regime are both required."); return; }
-    const button = $("#ai-run-btn");
-    button.disabled = true;
-    aiLog("Evaluating with " + $("#ai-model").value + "…");
+  $("#ai-form").addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const text = $("#ai-input").value.trim();
+    if (!text) return;
+    chatAdd("user", text);
+    $("#ai-input").value = "";
+    chatSetInput(false);
+    const pending = chatAdd("assistant", "Reviewing with " + $("#ai-model").value + "…");
     try {
       const response = await fetch(AI_ENDPOINT + "/api/ai/thesis", {
         method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ model: $("#ai-model").value, hypothesis, regime })
+        body: JSON.stringify({ model: $("#ai-model").value, hypothesis: text, regime: text })
       });
       const body = await response.json();
       if (!response.ok) throw new Error(body.message || "HTTP " + response.status);
-      aiLog(body.text + (body.truncated ? "\n[reply truncated by the model's output budget]" : ""));
+      pending.textContent = body.text + (body.truncated ? "\n\n[reply truncated by the model's output budget]" : "");
     } catch (error) {
-      aiLog("AI evaluation failed: " + error.message + ".");
+      pending.textContent = "AI evaluation failed: " + error.message + ".";
     } finally {
-      button.disabled = false;
+      chatSetInput(true);
+      $("#ai-input").focus();
     }
   });
   aiConnect();
-  $("#nq-ingest-btn").addEventListener("click", () => {
-    aiLog("NQ source is local only: the site cannot read C:\\ paths and no data has been ingested.");
-    aiLog("Next authorized step: unzip NQ_1m_merged into CSV, then import under DATA-02.");
-  });
 
   $$(".rail-link, .brand-home, .phone-link").forEach((a) => {
     a.href = "#" + a.dataset.section;

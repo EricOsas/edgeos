@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/app.css?v=4740ba818117">
+<link rel="stylesheet" href="css/app.css?v=e460258d8b74">
 </head>
 <body>
 <div class="shell">
@@ -128,29 +128,21 @@
       </table></div>
     </div>
 
-    <div id="builder" class="section" style="display:none">
-      <div class="title-row"><div><h1>Strategy Builder &amp; AI Thesis Workbench</h1><span class="title-sub">AI-assisted strategy validation and NQ OHLC integration</span></div></div>
-      <div class="grid" style="margin-bottom:16px;">
-        <div class="card">
-          <div class="card-head"><h3>Thesis Gate</h3><span class="pill neu" id="ai-status">Checking AI…</span></div>
-          <p class="small">Define strategy hypothesis, market regime assumption, and risk budget before generation.</p>
-          <div style="margin-top:10px;display:flex;flex-direction:column;gap:8px;">
-            <label class="small">Hypothesis: <input type="text" id="ai-hypothesis" value="NQ Overnight Bias ORB" style="width:100%;padding:6px;margin-top:2px;background:var(--surface);border:1px solid var(--border);border-radius:4px;color:var(--text);font:inherit;"></label>
-            <label class="small">Regime: <input type="text" id="ai-regime" value="High volatility opening range" style="width:100%;padding:6px;margin-top:2px;background:var(--surface);border:1px solid var(--border);border-radius:4px;color:var(--text);font:inherit;"></label>
-            <label class="small">Model: <select id="ai-model" disabled style="width:100%;padding:6px;margin-top:2px;background:var(--surface);border:1px solid var(--border);border-radius:4px;color:var(--text);font:inherit;"><option>Not connected</option></select></label>
-            <button class="btn" id="ai-run-btn" style="margin-top:4px;" disabled>Evaluate Thesis</button>
-          </div>
-        </div>
-        <div class="card">
-          <div class="card-head"><h3>NQ OHLC Data Source (DATA-02)</h3></div>
-          <p class="small">Local NQ CME OHLC path: <br><code>C:\Users\Administrator\Documents\Strategies\Testing\CME Data\OHLC\NQ</code></p>
-          <p class="small" style="margin-top:8px;">Status: Available for local CSV/JSON backtest import and strategy runner validation.</p>
-          <button class="btn ghost" id="nq-ingest-btn" style="margin-top:10px;">Check NQ Data Source</button>
-        </div>
+    <div id="builder" class="section chat-section" style="display:none">
+      <div class="title-row"><div><h1>Strategy Builder</h1><span class="title-sub">Thesis review with an AI assistant. Advisory text only; no engine run.</span></div>
+        <div class="title-actions"><span class="pill neu" id="ai-status">Checking AI…</span></div>
       </div>
-      <div class="card">
-        <div class="card-head"><h3>AI Prompt &amp; Validation Log</h3></div>
-        <pre id="ai-log" class="small" style="background:var(--surface);padding:10px;border-radius:6px;overflow:auto;max-height:160px;color:var(--muted);">> EdgeOS AI Workbench initialized. No engine run is wired yet; the thesis gate records a hypothesis only.</pre>
+      <div class="chat">
+        <div class="chat-thread" id="ai-thread" role="log" aria-live="polite">
+          <div class="chat-msg assistant"><div class="chat-body">Describe a strategy hypothesis and the regime you expect it to trade in. I will review the thesis, name the main risks and suggest what evidence would falsify it. I do not run backtests or invent results.</div></div>
+        </div>
+        <form class="chat-composer" id="ai-form">
+          <div class="chat-controls">
+            <label class="small">Model <select id="ai-model" disabled><option>Not connected</option></select></label>
+          </div>
+          <textarea id="ai-input" rows="3" placeholder="Describe the strategy thesis…" aria-label="Strategy thesis" disabled></textarea>
+          <div class="chat-actions"><span class="small muted" id="ai-note">The AI service runs separately from this site.</span><button class="btn" id="ai-run-btn" type="submit" disabled>Send</button></div>
+        </form>
       </div>
     </div>
     <div id="portfolio" class="section" style="display:none">
@@ -169,9 +161,14 @@
     </div>
 
     <div id="accounts" class="section" style="display:none">
-      <div class="title-row"><div><h1>Accounts</h1><span class="title-sub">Myfxbook EA Publisher linkage — read-only observations</span></div>
-        <div class="title-actions"><button class="btn ghost" id="acc-refresh">Reload snapshot</button></div>
+      <div class="title-row"><div><h1 id="acc-title">Accounts</h1><span class="title-sub" id="acc-subtitle">Myfxbook EA Publisher linkage — read-only observations</span></div>
+        <div class="title-actions"><button class="btn ghost" id="acc-back" hidden>Back to accounts</button><button class="btn ghost" id="acc-refresh">Reload snapshot</button></div>
       </div>
+      <div class="card" id="acc-list-view" style="margin-bottom:16px;">
+        <div class="card-head"><h3>Linked accounts</h3><span class="pill neu" id="acc-list-count">0</span></div>
+        <div class="tablewrap"><table id="acc-list-table"><thead><tr><th>Account</th><th>Type</th><th>Currency</th><th class="num">Balance</th><th class="num">Equity</th><th>Last provider update</th></tr></thead><tbody><tr><td colspan="6" class="small muted" style="text-align:center;padding:16px;">Loading snapshot…</td></tr></tbody></table></div>
+      </div>
+      <div id="acc-detail-body" hidden>
       <div class="grid" style="margin-bottom:16px;">
         <div class="card">
           <div class="card-head"><h3>Connection</h3><span class="pill neu" id="acc-state">Disconnected</span></div>
@@ -198,6 +195,7 @@
           <div class="tablewrap"><table id="acc-history-table"><thead><tr><th>Instrument</th><th>Side</th><th class="num">Volume</th><th class="num">Price</th><th class="num">Net P&amp;L</th><th>Time (broker-local)</th></tr></thead><tbody><tr><td colspan="6" class="small muted" style="text-align:center;padding:16px;">No provider history in the last snapshot</td></tr></tbody></table></div>
           <p class="small small muted-label" id="acc-gap-note" hidden>Provider history is capped at 50 transactions; coverage beyond that window is unproven.</p>
         </div>
+      </div>
       </div>
     </div>
 
@@ -296,6 +294,6 @@
     </div>
   </div>
 </div>
-<script src="js/app.js?v=38889f69c698"></script>
+<script src="js/app.js?v=df051942323b"></script>
 </body>
 </html>

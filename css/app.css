@@ -1,13 +1,13 @@
 /* EdgeOS — data-terminal style (dark), per app-screens.md */
 :root {
-  --ground: #171719;
-  --surface: #131217;
-  --raised: #212023;
-  --border: #2a292e;
-  --rule: #232227;
-  --control: #3a3a3e;
+  --ground: #0e0f12;
+  --surface: #1a1b20;
+  --raised: #24262d;
+  --border: transparent;
+  --rule: #23252b;
+  --control: #3a3d46;
   --text: #e8e9eb;
-  --muted: #7a7c82;
+  --muted: #8a8d96;
   --accent: #3b82f6;
   --accent-muted: #2563eb;
   --positive: #3a9b76;
@@ -55,26 +55,26 @@ td.num, th.num { text-align: right; }
 :root {
   --rail-width: 55px;
   --rail-expanded-width: 220px;
-  --ground: #171719;
-  --surface: #131217;
-  --raised: #212023;
-  --border: #2a292e;
-  --rule: #232227;
-  --control: #3a3a3e;
+  --ground: #0e0f12;
+  --surface: #1a1b20;
+  --raised: #24262d;
+  --border: transparent;
+  --rule: #23252b;
+  --control: #3a3d46;
   --text: #e8e9eb;
-  --muted: #7a7c82;
+  --muted: #8a8d96;
   --accent: #3b82f6;
   --positive: #3a9b76;
   --negative: #d14d5c;
   --warning: #c49038;
 }
 [data-theme="light"] {
-  --ground: #ffffff;
-  --surface: #f1f4f8;
-  --raised: #e7ebf1;
-  --border: #d8dee8;
-  --rule: #e2e7ef;
-  --control: #c2cbd8;
+  --ground: #eef1f5;
+  --surface: #ffffff;
+  --raised: #f4f6f9;
+  --border: transparent;
+  --rule: #e6eaf0;
+  --control: #c9d1dc;
   --text: #172033;
   --muted: #596579;
   --secondary: #334155;
@@ -108,7 +108,7 @@ td.num, th.num { text-align: right; }
 /* icon rail */
 .rail {
   grid-column: 1;
-  border-right: 1px solid var(--border);
+  border-right: none;
   display: flex;
   flex-direction: column;
   padding: 24px 0;
@@ -720,7 +720,7 @@ input, select, textarea { max-width: 100%; }
   position: absolute; z-index: 110; bottom: 0;
   left: env(safe-area-inset-left, 0px); right: env(safe-area-inset-right, 0px);
   min-height: 60px; padding: 4px 4px calc(4px + env(safe-area-inset-bottom, 0px));
-  background: var(--surface); border-top: 1px solid var(--border);
+  background: var(--surface); border-top: none;
 }
 .phone-nav :is(a, button) {
   position: relative;
@@ -791,3 +791,21 @@ input, select, textarea { max-width: 100%; }
   .shell, .rail, .rail-link span { transition: none !important; }
   * { animation: none !important; }
 }
+
+/* ── builder chat (ChatGPT/Claude-style thread + composer) ── */
+.chat-section { display: flex; flex-direction: column; gap: 12px; }
+.chat { display: flex; flex-direction: column; gap: 12px; max-width: 760px; width: 100%; margin: 0 auto; min-height: calc(100dvh - 200px); }
+.chat-thread { flex: 1; display: flex; flex-direction: column; gap: 14px; overflow-y: auto; padding: 8px 4px 16px; }
+.chat-msg { display: flex; }
+.chat-msg.user { justify-content: flex-end; }
+.chat-msg.assistant { justify-content: flex-start; }
+.chat-body { max-width: 85%; padding: 10px 14px; border-radius: 14px; background: var(--raised); color: var(--text); white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.55; }
+.chat-msg.user .chat-body { background: var(--accent-muted); color: #ffffff; border-bottom-right-radius: 4px; }
+.chat-msg.assistant .chat-body { background: var(--surface); border-bottom-left-radius: 4px; }
+.chat-composer { display: flex; flex-direction: column; gap: 8px; background: var(--surface); border-radius: 14px; padding: 10px 12px; }
+.chat-composer textarea { width: 100%; resize: vertical; min-height: 72px; background: transparent; color: var(--text); font: inherit; padding: 4px 2px; }
+.chat-composer textarea:disabled { opacity: 0.6; }
+.chat-controls { display: flex; align-items: center; gap: 10px; }
+.chat-controls select { background: var(--raised); color: var(--text); border-radius: 999px; padding: 4px 10px; font: inherit; }
+.chat-actions { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+@media (max-width: 700px) { .chat-body { max-width: 94%; } .chat { min-height: calc(100dvh - 180px); } }
