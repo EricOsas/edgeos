@@ -627,7 +627,7 @@ tr.clickable td:first-child { font-weight: 500; color: var(--text); }
 .profile-label, .profile-hint { display: block; color: var(--muted); font-size: 10px; line-height: 1.5; }
 .profile-subcard strong { display: block; font-size: 12px; font-weight: 500; margin: 5px 0; overflow-wrap: anywhere; }
 .profile-details { margin-top: 12px; font-size: 13px; line-height: 1.6; }
-.profile-details summary { box-sizing: border-box; min-height: 44px; padding: 10px 0; line-height: 24px; cursor: pointer; color: var(--accent-muted); width: fit-content; }
+.profile-details summary { box-sizing: border-box; min-height: 44px; padding: 10px 12px; line-height: 24px; cursor: pointer; color: var(--accent-muted); background: var(--raised); border-radius: 6px; width: 100%; display: flex; align-items: center; justify-content: space-between; }
 .profile-details[open] summary { margin-bottom: 12px; }
 .profile-mechanism + .profile-mechanism { margin-top: 16px; }
 .profile-details h4 { margin: 0 0 8px; font-size: 13px; font-weight: 600; }
@@ -740,7 +740,7 @@ input, select, textarea { max-width: 100%; }
 [data-navigation="phone"] .rail {
   --rail-width: var(--phone-panel-width); --rail-expanded-width: var(--phone-panel-width);
   position: absolute !important; left: env(safe-area-inset-left, 0px); top: env(safe-area-inset-top, 0px);
-  bottom: calc(60px + env(safe-area-inset-bottom, 0px)); height: auto;
+  bottom: 0; height: 100%;
   transform: translateX(-105%); visibility: hidden; box-shadow: none;
   transition: transform 350ms cubic-bezier(0.16, 1, 0.3, 1), visibility 0s linear 350ms;
 }
@@ -818,3 +818,10 @@ input, select, textarea { max-width: 100%; }
 .chat-go:disabled { background: var(--raised); color: var(--muted); cursor: default; }
 .chat-go svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 @media (max-width: 700px) { .chat-greeting { font-size: 24px; } .chat-body { max-width: 94%; } }
+
+#chat { display:flex; flex-direction:column; justify-content:space-between; height:100%; min-height:0; }
+#chat .chat-hero { margin: auto 0; }
+@media(min-width:768px) { #chat .chat-composer { width:75%; margin:0 auto; } }
+
+.profile-details[open] summary { border-bottom-left-radius: 0; border-bottom-right-radius: 0; border-bottom: 1px solid var(--rule); }
+.profile-details[open] .profile-variant { background: var(--surface); border: 1px solid var(--rule); border-top: none; border-bottom-left-radius: 6px; border-bottom-right-radius: 6px; padding: 16px; }
