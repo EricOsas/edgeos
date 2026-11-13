@@ -93,7 +93,7 @@ td.num, th.num { text-align: right; }
   height: 100vh;
   height: 100svh;
   height: 100dvh;
-  height: var(--usable-height, 100dvh);
+  height: 100dvh;
   padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px);
   min-width: 0;
   scrollbar-gutter: stable;
@@ -716,10 +716,10 @@ input, select, textarea { max-width: 100%; }
 [data-navigation="phone"] .phone-nav {
   --phone-label-size: clamp(10px, 2.8vw, 12px);
   display: grid; grid-template-columns: repeat(5, minmax(44px, 1fr));
-  position: absolute; z-index: 110; bottom: 0;
+  position: fixed; z-index: 110; bottom: 0;
   left: env(safe-area-inset-left, 0px); right: env(safe-area-inset-right, 0px);
   min-height: 60px; padding: 4px 4px calc(4px + env(safe-area-inset-bottom, 0px));
-  background: var(--surface); border-top: none;
+  background: var(--surface); border-top: 1px solid var(--rule);
 }
 .phone-nav :is(a, button) {
   position: relative;
