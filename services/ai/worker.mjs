@@ -39,10 +39,16 @@ function send(payload, status, origin) {
   return new Response(JSON.stringify(payload), { status, headers });
 }
 
+function getApiKey(env) {
+  const raw = String(env.COARENA_API_KEY || '').trim();
+  const match = raw.match(/coa_[a-f0-9]+/i);
+  return match ? match[0] : raw;
+}
 async function call(env, path, init = {}) {
+  const key = getApiKey(env);
   const response = await fetch(BASE + path, {
     ...init,
-    headers: { Authorization: `Bearer ${env.COARENA_API_KEY}`, 'Content-Type': 'application/json', ...(init.headers || {}) }
+    headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json', ...(init.headers || {}) }
   });
   const body = await response.json().catch(() => ({}));
   if (!response.ok) {
@@ -85,7 +91,7 @@ export default {
         return new Response(null, { status: 204, headers: { 'Access-Control-Allow-Origin': origin || '', 'Access-Control-Allow-Methods': 'GET, POST, OPTIONS', 'Access-Control-Allow-Headers': 'Content-Type', Vary: 'Origin' } });
       }
       if (request.method === 'GET' && url.pathname === '/api/ai/health') {
-        return send({ configured: Boolean(env.COARENA_API_KEY), models: ALLOWED_MODELS }, 200, origin);
+        return send({ configured: Boolean(getApiKey(env)), models: ALLOWED_MODELS }, 200, origin);
       }
       if (request.method === 'GET' && url.pathname === '/api/ai/models') {
         const body = await call(env, '/models');

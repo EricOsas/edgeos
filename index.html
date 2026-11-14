@@ -74,7 +74,6 @@
       <div class="title-row">
         <div>
           <h1>Overview</h1>
-          <span class="title-sub" id="overview-selection-name" aria-live="polite" hidden></span>
         </div>
       </div>
 
@@ -131,10 +130,18 @@
     <div id="builder" class="section chat-section" style="display:none">
       <h1 class="sr-only">Strategy Builder</h1>
       <div class="chat" id="chat">
+        <div class="chat-head" id="chat-head" hidden>
+          <span class="chat-title" id="chat-title">Strategy Review</span>
+          <div class="chat-head-actions">
+            <button class="btn ghost btn-sm" id="chat-new-btn">New chat</button>
+            <button class="btn ghost btn-sm" id="chat-clear-btn">Clear history</button>
+          </div>
+        </div>
         <div class="chat-hero" id="chat-hero">
           <span class="pill neu" id="ai-status">Checking AI…</span>
           <p class="chat-greeting">What strategy are we testing today?</p>
         </div>
+        <div class="chat-gap"></div>
         <div class="chat-thread" id="ai-thread" role="log" aria-live="polite"></div>
         <form class="chat-composer" id="ai-form">
           <textarea id="ai-input" rows="2" placeholder="Describe a strategy hypothesis and its regime…" aria-label="Strategy thesis" disabled></textarea>
@@ -258,12 +265,18 @@
           </div>
           <details id="profile-details" class="profile-details">
             <summary><span class="when-closed">Read more</span><span class="when-open">Read less</span></summary>
-            <div id="profile-thesis"></div>
-            <ul id="profile-rules"></ul>
-            <p class="chart-caption" id="profile-source-note"></p>
-            <h4>Parameters</h4>
-            <p class="chart-caption" id="profile-parameter-note"></p>
-            <dl id="profile-parameters"></dl>
+            <div class="profile-detail-body">
+              <div id="profile-thesis"></div>
+              <ul id="profile-rules"></ul>
+              <p class="chart-caption" id="profile-source-note"></p>
+              <details id="profile-parameter-details" class="profile-parameter-details">
+                <summary>Parameters</summary>
+                <div class="profile-parameter-body">
+                  <p class="chart-caption" id="profile-parameter-note"></p>
+                  <dl id="profile-parameters"></dl>
+                </div>
+              </details>
+            </div>
           </details>
         </div>
         <div class="card" id="detail-performance">
@@ -272,12 +285,16 @@
             <button id="detail-trades-tab" data-detail-tab="trades" role="tab" aria-controls="detail-trades" aria-selected="false" tabindex="-1">Trades</button>
           </div></div>
           <div id="detail-equity" role="tabpanel" aria-labelledby="detail-equity-tab">
-            <div class="card-head"><div class="equity-heading"><h3 id="detail-equity-title">Strategy equity</h3><p id="detail-equity-note"></p></div></div>
-            <div class="chart-wrap"><canvas id="detail-canvas" aria-label="Strategy cumulative daily net P&amp;L chart"></canvas></div>
-            <div id="detail-time-range" class="time-range" role="group" aria-label="Strategy equity time range" style="margin-top:10px;"></div>
-            <div class="profile-subcard detail-metrics-panel">
-              <div class="card-head"><h3>Metrics</h3></div>
-              <table style="width:100%;border-collapse:collapse;font-size:13px;"><tbody id="detail-metrics"></tbody></table>
+            <div class="detail-equity-layout">
+              <div class="detail-equity-main">
+                <div class="card-head"><div class="equity-heading"><h3 id="detail-equity-title">Strategy equity</h3><p id="detail-equity-note"></p></div></div>
+                <div class="chart-wrap"><canvas id="detail-canvas" aria-label="Strategy cumulative daily net P&amp;L chart"></canvas></div>
+                <div id="detail-time-range" class="time-range" role="group" aria-label="Strategy equity time range" style="margin-top:10px;"></div>
+              </div>
+              <div class="profile-subcard detail-metrics-panel">
+                <div class="card-head"><h3>Metrics</h3></div>
+                <table style="width:100%;border-collapse:collapse;font-size:13px;"><tbody id="detail-metrics"></tbody></table>
+              </div>
             </div>
           </div>
           <div id="detail-trades" role="tabpanel" aria-labelledby="detail-trades-tab" hidden>

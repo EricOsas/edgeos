@@ -163,11 +163,13 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
     railWidth = PHONE ? 0 : 55;
     expandedWidth = PHONE ? Math.min(280, Math.floor(innerWidth * .75)) : 220;
     document.documentElement.dataset.navigation = PHONE ? "phone" : "sidebar";
+    document.documentElement.dataset.presentation = PHONE ? "mobile" : "desktop";
     shellEl.style.setProperty("--phone-panel-width", expandedWidth + "px");
     const isPinned = !MOBILE && !!STATE.pin;
     const isExpanded = isPinned || isHovered;
     STATE.expanded = isExpanded;
     shellEl.classList.toggle("mobile-shift", MOBILE && !PHONE && widerMobile.matches && isExpanded);
+    shellEl.classList.toggle("rail-open", PHONE && isExpanded);
     PHONE_NAV.hidden = !PHONE;
     RAIL.inert = PHONE && !isExpanded;
     RAIL.setAttribute("aria-hidden", String(PHONE && !isExpanded));
@@ -457,6 +459,17 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
   }
 
   function setSection(id) {
+    window.scrollTo(0, 0);
+    document.documentElement.scrollTop = 0;
+    document.body.scrollTop = 0;
+    if (CANVAS) CANVAS.scrollTop = 0;
+    $$(".section").forEach((s) => (s.scrollTop = 0));
+
+    if (id !== "overview") {
+      STATE.overviewStrategy = null;
+      STATE.timeRange = "all";
+    }
+
     if (id === "detail") {
       $$(".rail-link").forEach((a) => a.classList.toggle("active", a.dataset.section === "strategy-library"));
     } else {
@@ -498,8 +511,8 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
       renderAccounts();
     }
     else if (id === "builder") {
-      randomizeGreeting();
-
+      loadChatHistory();
+      if (!$("#chat").classList.contains("started")) randomizeGreeting();
       $("#ai-input").focus();
     }
   }
@@ -553,6 +566,8 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
     $("#acc-title").textContent = account.maskedBrokerId + (account.demo ? " (demo)" : "");
     $("#acc-subtitle").textContent = "Read-only snapshot from the last Myfxbook sync";
     renderAccountDetail(account);
+    window.scrollTo(0, 0);
+    if (CANVAS) CANVAS.scrollTop = 0;
   }
   function closeAccount() {
     ACC_SELECTED = null;
@@ -562,6 +577,8 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
     $("#acc-title").textContent = "Accounts";
     $("#acc-subtitle").textContent = "Myfxbook EA Publisher linkage — read-only observations";
     renderAccountList();
+    window.scrollTo(0, 0);
+    if (CANVAS) CANVAS.scrollTop = 0;
   }
   function renderAccountDetail(account) {
     $("#acc-name").textContent = account.maskedBrokerId + (account.demo ? " (demo)" : "");
@@ -579,17 +596,21 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
     accTable("#acc-history-table tbody", account.recentHistory || [], "No provider history in the last snapshot");
   }
   async function renderAccounts() {
+    const btn = $("#acc-refresh");
+    if (btn) btn.disabled = true;
     const state = $("#acc-state");
     try {
       const response = await fetch("data/accounts.json?t=" + Date.now(), { cache: "no-store" });
       if (!response.ok) throw new Error("HTTP " + response.status);
       ACC_SNAPSHOT = await response.json();
     } catch (error) {
-      state.textContent = "Snapshot unavailable";
+      if (state) state.textContent = "Snapshot unavailable";
       $("#acc-message").textContent = "Could not read the account snapshot: " + error.message;
+      if (btn) btn.disabled = false;
       return;
     }
-    state.textContent = ACC_LABELS[ACC_SNAPSHOT.state] || "Unknown";
+    if (btn) btn.disabled = false;
+    if (state) state.textContent = ACC_LABELS[ACC_SNAPSHOT.state] || "Unknown";
     $("#acc-method").textContent = ACC_SNAPSHOT.sourceMethod === "ea-publisher" ? "EA Publisher (5-minute expected)" : (ACC_SNAPSHOT.sourceMethod || "—");
     $("#acc-generated").textContent = ACC_SNAPSHOT.generatedAtUtc || "—";
     $("#acc-message").textContent = ACC_SNAPSHOT.message || "Read-only snapshot. Refresh fetches provider data; it cannot force an EA publication.";
@@ -606,14 +627,85 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
   /* builder — chat thesis review via the local AI proxy; no engine run and no invented results. */
   const AI_META = document.querySelector('meta[name="edgeos-ai-endpoint"]')?.content || "";
   const AI_ENDPOINT = AI_META === "same-origin" ? "" : AI_META.replace(/\/$/, "");
+  let chatHistory = [];
+
+  function saveChatHistory() {
+    try {
+      localStorage.setItem("edgeos:builder:chat:history", JSON.stringify(chatHistory));
+      const title = $("#chat-title")?.textContent || "Strategy Review";
+      localStorage.setItem("edgeos:builder:chat:title", title);
+    } catch {}
+  }
+  function loadChatHistory() {
+    try {
+      const saved = localStorage.getItem("edgeos:builder:chat:history");
+      const title = localStorage.getItem("edgeos:builder:chat:title");
+      if (saved) {
+        chatHistory = JSON.parse(saved);
+        if (Array.isArray(chatHistory) && chatHistory.length) {
+          const thread = $("#ai-thread");
+          thread.innerHTML = "";
+          chatHistory.forEach((msg) => {
+            const row = document.createElement("div");
+            row.className = "chat-msg " + msg.role;
+            const body = document.createElement("div");
+            body.className = "chat-body";
+            body.textContent = msg.text;
+            row.appendChild(body);
+            thread.appendChild(row);
+          });
+          $("#chat").classList.add("started");
+          const head = $("#chat-head");
+          if (head) head.hidden = false;
+          if (title && $("#chat-title")) $("#chat-title").textContent = title;
+          thread.scrollTop = thread.scrollHeight;
+          return;
+        }
+      }
+    } catch {}
+  }
+  function generateChatTitle(userText) {
+    const clean = userText.replace(/[^\w\s]/g, "").trim();
+    const words = clean.split(/\s+/).slice(0, 4).join(" ");
+    if (!words) return "Strategy Review";
+    return words.charAt(0).toUpperCase() + words.slice(1);
+  }
+  function startNewChat() {
+    chatHistory = [];
+    localStorage.removeItem("edgeos:builder:chat:history");
+    localStorage.removeItem("edgeos:builder:chat:title");
+    const thread = $("#ai-thread");
+    if (thread) thread.innerHTML = "";
+    $("#chat").classList.remove("started");
+    const head = $("#chat-head");
+    if (head) head.hidden = true;
+    if ($("#chat-title")) $("#chat-title").textContent = "Strategy Review";
+    randomizeGreeting();
+    $("#ai-input").value = "";
+    $("#ai-input").focus();
+  }
+  $("#chat-new-btn")?.addEventListener("click", startNewChat);
+  $("#chat-clear-btn")?.addEventListener("click", startNewChat);
+
   function aiStatus(text, ok) {
     const pill = $("#ai-status");
-    pill.textContent = text;
-    pill.className = "pill " + (ok ? "pos" : "neu");
+    if (pill) {
+      pill.textContent = text;
+      pill.className = "pill " + (ok ? "pos" : "neu");
+    }
   }
   function chatAdd(role, text) {
     const thread = $("#ai-thread");
+    const isFirst = !chatHistory.length;
+    chatHistory.push({ role, text });
+    if (isFirst && role === "user") {
+      const newTitle = generateChatTitle(text);
+      if ($("#chat-title")) $("#chat-title").textContent = newTitle;
+    }
     $("#chat").classList.add("started");
+    const head = $("#chat-head");
+    if (head) head.hidden = false;
+    saveChatHistory();
     const row = document.createElement("div");
     row.className = "chat-msg " + role;
     const body = document.createElement("div");
@@ -666,9 +758,13 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
       });
       const body = await response.json();
       if (!response.ok) throw new Error(body.message || "HTTP " + response.status);
-      pending.textContent = body.text + (body.truncated ? "\n\n[reply truncated by the model's output budget]" : "");
+      const replyText = body.text + (body.truncated ? "\n\n[reply truncated by the model's output budget]" : "");
+      pending.textContent = replyText;
+      if (chatHistory.length) { chatHistory[chatHistory.length - 1].text = replyText; saveChatHistory(); }
     } catch (error) {
-      pending.textContent = "AI evaluation failed: " + error.message + ".";
+      const errText = "AI evaluation failed: " + error.message + ".";
+      pending.textContent = errText;
+      if (chatHistory.length) { chatHistory[chatHistory.length - 1].text = errText; saveChatHistory(); }
     } finally {
       chatSetInput(true);
       $("#ai-input").focus();
