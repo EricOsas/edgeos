@@ -26,7 +26,7 @@ for (const record of manifest.records) {
 const html = readFileSync(path.join(root, 'index.html'), 'utf8');
 for (const file of ['css/app.css', 'js/app.js']) {
   const version = html.match(new RegExp(file.replace(/\./g, '\\.') + '\\?v=([a-f0-9]{12})'))?.[1];
-  const hash = createHash('sha256').update(readFileSync(path.join(root, file))).digest('hex');
+  const hash = createHash('sha256').update(readFileSync(path.join(root, file), 'utf8').replace(/\r\n/g, '\n')).digest('hex');
   assert.equal(version, hash.slice(0, 12), `Stale cache version: ${file}`);
 }
 console.log(`Cloud coverage: ${assets.length} runtime assets and ${manifest.records.length} archived records tracked; checksums/cache versions pass.`);

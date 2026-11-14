@@ -1,5 +1,11 @@
 # EdgeOS changelog and evidence history
 
+## 2026-11-14 — approved UI regression correction, local proof
+
+Fixed Overview's removed-label writes, Parameters reset on parent collapse, direct summary styles and plus/minus indicators, desktop equity stretch, Read more type and nested surface contrast. Preserved Builder work and original trading data/calculations. [Proof](research/evidence/PROFILE-REGRESSION-2026-11-14.json) records 10/10 viewport/theme cases, native disclosure keyboard/focus and passing safety/data gates. Fixed inherited static-test marker order, CRLF comparisons, stale fixture storage count and committed-source cache hashes.
+
+Owner API returned `403 region_blocked` with saved credentials. No publication attempted; current owner base unverified. Exact-source CI and publication remain next gates; user acceptance and Accounts auto-refresh unresolved. No CTX work or structural Graphify health claim.
+
 ## 2026-11-11 — D-33 NQ/Library published, awaiting user verification
 
 Published the approved 26-asset package from `111a6bb925257598363a5437535659323e731a62` to the existing site at `01M755E4GGRTEANSMKT4Z6J83D`, after [exact-source Static checks](https://github.com/EricOsas/edgeos/actions/runs/43010965018) and fresh D-32 base reconciliation. [Sanitized release proof](research/evidence/NQ-LIBRARY-release-2026-11-11.json) verifies all 26 owner assets, 25 public non-HTML assets and complete root/index HTML after removing only their recorded unique nine-tag host metadata blocks. Twenty-two assets, all 19 parameter arrays and the other 18 profiles are unchanged.

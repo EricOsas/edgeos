@@ -1,5 +1,11 @@
 # EdgeOS project state
 
+## 2026-11-14 — approved UI regression correction
+
+Current batch supersedes the dated gates below. Five corrections after `ca67dec` are locally verified: Overview null-label crash, nested Parameters reset/indicators/gap, desktop chart stretch, Read more typography, nested surfaces. Builder changes preserved. [Proof](research/evidence/PROFILE-REGRESSION-2026-11-14.json): 10/10 browser viewport/theme cases, native disclosure keyboard/focus, syntax/adaptive/data/publisher/cloud gates pass. Inherited static-check defects corrected without changing formulas or datasets.
+
+Publication blocked: saved owner credential exists, authenticated GET returns `403 region_blocked`; current base unverified. No publication attempted. Last recorded production `01M7AMWSMDAYVRGB0A33591Q77` remains historical until fresh owner read. Next: exact-source CI, restore owner API access, reconcile base, publish existing slug, verify live bytes/behavior, user test. UI issues remain open; Accounts auto-refresh and physical Tecno acceptance unresolved. Graphify stale; no structural health claim or CTX work.
+
 Checkpoint date: 2026-11-11
 
 Current authority: [latest user corrections/approvals](research/evidence/USER-CORRECTIONS-2026-11-11.json), then `docs/research/ACCOUNT-FIRST-DIRECTION-2026-11-11.md`. The NQ/content slice retains its exact-source authority in `docs/research/ROBOQUANT-EDGEOS-ADAPTATION-PLAN-2026-11-10.md`; only the shortened mobile label is superseded.

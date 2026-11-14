@@ -1,0 +1,41 @@
+{
+  "date": "2026-11-14",
+  "scope": "Approved five UI corrections after ca67dec; preserve Builder history work",
+  "status": "Locally verified; publication blocked",
+  "issues": [27, 13, 15],
+  "browser": {
+    "tool": "Chrome DevTools",
+    "url": "http://127.0.0.1:8771/",
+    "test": "tests/profile-regression-devtools.js",
+    "viewports": ["1440x900", "390x844 mobile touch", "899x900", "900x900", "1440x1000"],
+    "themes": ["dark", "light"],
+    "passed": 10,
+    "total": 10,
+    "reducedMotion": true,
+    "nativeKeyboard": "Enter opens parent; Space opens Parameters; Enter closes parent and resets Parameters; visible solid focus outline",
+    "visualReview": "Desktop light/dark screenshots reviewed locally; raw captures not committed"
+  },
+  "redGreen": ["Overview renders KPIs and strategies", "Parent collapse resets Parameters", "Closed Parameters has no phantom bottom gap"],
+  "checks": {
+    "syntax": "pass",
+    "adaptiveInvariants": "pass",
+    "strategyData": "pass; 9988 completed trades; original aggregate/chart bytes unchanged",
+    "publisherSafety": "35 cases pass",
+    "cloudCoverage": "26 assets, 120 archive records pass"
+  },
+  "inheritedGateCorrections": [
+    "ca67dec Static checks failed on unordered test end marker; search end after start",
+    "Normalize CRLF checkout in textual invariant comparisons",
+    "Remove stale hardcoded storage-reference count; retain exact detector guard and namespace rewrite",
+    "Cache versions bind committed LF source; normalize Windows checkout in cache verification"
+  ],
+  "publication": {
+    "ownerGetStatus": 403,
+    "code": "region_blocked",
+    "savedCredentialPresent": true,
+    "currentOwnerVersion": null,
+    "attemptedPublish": false,
+    "historicalRecordedBase": "01M7AMWSMDAYVRGB0A33591Q77"
+  },
+  "limits": ["Physical Tecno acceptance pending", "Accounts auto-refresh outside this batch", "Graphify stale; no new structural validity claim", "No live publication or user acceptance claimed"]
+}

@@ -622,12 +622,14 @@ tr.clickable td:first-child { font-weight: 500; color: var(--text); }
 .profile-summary { font-size: 13px; line-height: 1.6; }
 .profile-provenance { margin: 12px 0 0; overflow-wrap: anywhere; }
 .profile-facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: 16px; }
-.profile-subcard { min-width: 0; background: var(--raised); border-radius: 6px; padding: 12px; }
+#strategy-profile, .detail-metrics-panel { --raised: #252830; }
+:root[data-theme="light"] #strategy-profile, :root[data-theme="light"] .detail-metrics-panel { --raised: #dce2eb; }
+.profile-subcard { min-width: 0; background: var(--raised); border: 1px solid var(--rule); border-radius: 6px; padding: 12px; }
 .profile-label, .profile-hint { display: block; color: var(--muted); font-size: 10px; line-height: 1.5; }
 .profile-subcard strong { display: block; font-size: 12px; font-weight: 500; margin: 5px 0; overflow-wrap: anywhere; }
-.profile-details { margin-top: 12px; font-size: 13px; line-height: 1.6; }
-.profile-details summary { box-sizing: border-box; min-height: 40px; padding: 8px 16px; line-height: 24px; cursor: pointer; color: var(--accent-muted); background: var(--raised); border-radius: 6px; width: 100%; display: flex; align-items: center; justify-content: center; gap: 8px; font-weight: 600; text-align: center; user-select: none; -webkit-user-select: none; }
-.profile-details[open] summary { margin-bottom: 12px; }
+.profile-details { margin-top: 12px; font-size: 12px; line-height: 1.6; }
+.profile-details > summary { box-sizing: border-box; min-height: 40px; padding: 8px 16px; line-height: 24px; cursor: pointer; color: var(--accent-muted); background: var(--raised); border-radius: 6px; width: 100%; display: flex; align-items: center; justify-content: center; gap: 8px; font-weight: 600; text-align: center; user-select: none; -webkit-user-select: none; }
+.profile-details[open] > summary { margin-bottom: 12px; }
 .profile-detail-body { margin-top: 12px; }
 @media (min-width: 800px) {
   .profile-detail-body #profile-thesis { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; margin-bottom: 16px; }
@@ -642,16 +644,20 @@ tr.clickable td:first-child { font-weight: 500; color: var(--text); }
 .profile-details .when-open, .profile-details[open] .when-closed { display: none; }
 .profile-details[open] .when-open { display: inline; }
 .profile-parameter-details { margin-top: 16px; border: 1px solid var(--rule); border-radius: 6px; }
-.profile-parameter-details summary { background: var(--raised); padding: 8px 14px; border-radius: 6px; font-size: 12px; font-weight: 600; color: var(--text); justify-content: space-between; user-select: none; -webkit-user-select: none; }
-.profile-parameter-details[open] summary { border-bottom: 1px solid var(--rule); border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
+.profile-parameter-details > summary { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 44px; box-sizing: border-box; background: var(--raised); padding: 8px 14px; border-radius: 6px; font-size: 12px; font-weight: 600; color: var(--text); cursor: pointer; user-select: none; -webkit-user-select: none; }
+.profile-parameter-details > summary::after { content: "+"; }
+.profile-parameter-details[open] > summary::after { content: "−"; }
+.profile-parameter-details[open] > summary { border-bottom: 1px solid var(--rule); border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
 .profile-parameter-body { padding: 14px; background: var(--surface); }
 #profile-parameters { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px 16px; }
 #profile-parameters :is(dt, dd) { margin: 0; overflow-wrap: anywhere; }
 #profile-parameters dd { font-family: "IBM Plex Mono", monospace; }
 .detail-equity-layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; }
 @media (min-width: 900px) {
-  .detail-equity-layout { grid-template-columns: minmax(0, 1.4fr) minmax(260px, 320px); align-items: start; }
+  .detail-equity-layout { grid-template-columns: minmax(0, 1.4fr) minmax(260px, 320px); align-items: stretch; }
   .detail-metrics-panel { margin-top: 0; }
+  .detail-equity-main { display: flex; flex-direction: column; min-width: 0; }
+  #detail-grid .detail-equity-main .chart-wrap { flex: 1; height: auto; min-height: 260px; }
 }
 :where(.canvas.compact) .profile-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 :where(.canvas.compact) .profile-variant { grid-column: 1 / -1; }

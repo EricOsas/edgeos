@@ -920,8 +920,6 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
   }
   function updateOverviewSelection() {
     const strategy = STATE.overviewStrategy;
-    $("#overview-selection-name").textContent = strategy ? strategy.name + " · " + strategy.platform : "";
-    $("#overview-selection-name").hidden = !strategy;
     $("#overview-equity-title").textContent = strategy ? strategy.name + " · " + strategy.platform + " equity" : "Portfolio equity";
     updateRangeLabel();
   }
@@ -1740,6 +1738,10 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
         if (STATE.detailTab === "trades") renderStrategyTrades();
       }
     });
+  });
+
+  $("#profile-details").addEventListener("toggle", () => {
+    if (!$("#profile-details").open) $("#profile-parameter-details").open = false;
   });
 
   load();
