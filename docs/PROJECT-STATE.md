@@ -1,5 +1,18 @@
 # EdgeOS project state
 
+## 2026-11-15 (reconciliation & ledger) — P0 governance audit complete
+
+Completed comprehensive progress audit, user feedback reconstruction, and tracking reconciliation. Created [Master User Report and Fix Ledger](USER-REPORT-AND-FIX-LEDGER.md) mapping all 68 user messages from session history, 70 evidence files, 39 GitHub issues, and commit log (`d0f29ef` on `main`).
+
+- **HEAD**: `d0f29ef091a0c3854d050594f7b16e26f957c8a9` on `main`.
+- **Publishing Status**: **PAUSED** per explicit user instruction until VPN readiness is confirmed (`OBS-2026-11-15-012`). Production site `https://keen-mango-7h4k.here.now/` serves pre-batch build `js/app.js?v=feb8a38bd813`.
+- **Local Fixes Verified (`d0f29ef`)**: Single time-range selector (`selectRange`), rail hover icon alignment at x=19, parameters summary 1px height jump fix, mobile backdrop tap shield, `openPrice` alias & field-name logging.
+- **Active Unresolved Reports**: 15 open items catalogued in `USER-REPORT-AND-FIX-LEDGER.md` (light-mode parameters border, accounts layout restructure, human-readable UTC timestamp, AI key expiration, chat history persistence, Claude-style chat layout).
+- **Design Spec Gate**: Accounts section restructure and Claude-style Builder chat layout paused pending design specifications and user approval.
+- **Next Gate**: Present design specs for Accounts sub-page layout & Claude-style AI Builder; update Coarena API key on Cloudflare Worker secret store.
+
+Checkpoint date: 2026-11-15
+
 ## 2026-11-15 (later) — follow-up corrections after the user phone test
 
 The current batch supersedes the checkpoint below while keeping its evidence as history. Five defects are fixed and locally verified: one shared time-range selection (`selectRange`) so tapping another range stops leaving `All` active; identical `padding: 9px; margin: 0 10px` on the base and collapsed rail link so icons stay at x=19 when the hover-open animation starts; a reserved transparent 1px bottom border on the Parameters summary so opening it no longer moves content up; the phone backdrop closing on `click` rather than `pointerdown`, since hiding it during pointerdown let the tap's synthesized click reach the content revealed underneath; and an `openPrice` provider alias plus values-free field-name logging in `services/myfxbook/sync.mjs`. [Proof](research/evidence/UI-ACC-ANALYTICS-2026-11-15.json). Browser cases: one active range for every tap, rail icon x=19 collapsed and expanded, Parameters top/height/label constant, phone 390x844 Android emulation with the backdrop on top at 300x400, canvas inert, closing on click, zero library row activations.

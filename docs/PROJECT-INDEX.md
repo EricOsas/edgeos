@@ -1,5 +1,11 @@
 # EdgeOS project index
 
+## Master Audit & Traceability Ledger — 2026-11-15
+- [Master User Report and Fix Ledger](USER-REPORT-AND-FIX-LEDGER.md): Complete traceability matrix mapping every user report, defect, verification state, publication state, and acceptance status.
+- [UI Corrections & Sub-Account Analytics Design Spec](superpowers/specs/2026-11-14-ui-account-analytics-design.md).
+- [UI Corrections & Sub-Account Analytics Implementation Plan](superpowers/plans/2026-11-14-ui-account-analytics-plan.md).
+- [UI & Account Analytics Verification Evidence](research/evidence/UI-ACC-ANALYTICS-2026-11-15.json).
+
 ## Latest delivery and account-first direction — 2026-11-11
 
 - [NQ/Library implementation and visual review](research/NQ-LIBRARY-2026-11-11.md), [sanitized local verification](research/evidence/NQ-LIBRARY-2026-11-11.json).

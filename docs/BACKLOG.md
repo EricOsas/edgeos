@@ -1,5 +1,17 @@
 # EdgeOS issue index
 
+## Governance Reconciliation & User Report Index — 2026-11-15
+All user reports, defects, and fix states are catalogued with stable IDs (`OBS-2026-11-15-XXX`) in the [Master User Report and Fix Ledger](USER-REPORT-AND-FIX-LEDGER.md).
+
+### Issue Status Summary
+- [#1 GOV-01](https://github.com/EricOsas/edgeos/issues/1): **Awaiting User Verification**. Governance consolidation & master ledger complete (`docs/USER-REPORT-AND-FIX-LEDGER.md`).
+- [#13 UI-12](https://github.com/EricOsas/edgeos/issues/13), [#15 UI-14](https://github.com/EricOsas/edgeos/issues/15), [#27 LIB-01](https://github.com/EricOsas/edgeos/issues/27): **In Progress / Locally Verified / Publishing Paused**. D-34 (`389febe`) is published; follow-up fix batch `d0f29ef` (range selector, rail hover padding, summary border, backdrop click capture) verified locally, publishing paused per user instruction.
+- [#26 INT-02](https://github.com/EricOsas/edgeos/issues/26): **In Progress / Design Gate**. Myfxbook sync active; accounts sub-page redesign paused for design spec approval. `data/accounts.json` provider snapshot lacks `magic`/`comment` fields.
+- [#30 AI-01](https://github.com/EricOsas/edgeos/issues/30): **Backlog / Key Blocked**. Cloudflare Worker proxy active; thesis queries blocked by invalid/expired `COARENA_API_KEY`. Claude-style layout redesign paused for design spec approval.
+- [#35 DEP-01](https://github.com/EricOsas/edgeos/issues/35): **Closed / Active Policy**. Production deployment rules enforced; publishing paused until VPN setup confirmed.
+- [#38 CTX-01](https://github.com/EricOsas/edgeos/issues/38): **Closed / User Verified**. Continuity layer verified.
+- [#39 CTX-02](https://github.com/EricOsas/edgeos/issues/39): **Awaiting User Verification**. Planning complete; code implementation approved for a separate session only.
+
 ## UI corrections and sub-account analytics — 2026-11-15
 
 - [UI-14 #15](https://github.com/EricOsas/edgeos/issues/15), [UI-12 #13](https://github.com/EricOsas/edgeos/issues/13), bounded [LIB-01 #27](https://github.com/EricOsas/edgeos/issues/27), [INT-02 #26](https://github.com/EricOsas/edgeos/issues/26): **Locally verified / publication blocked**. Read more card, range reset, Accounts detail reset, no-cache meta plus `sw.js` refresh, phone backdrop tap shield, and read-only magic/comment strategy curves with explicit exclusions. [Proof](research/evidence/UI-ACC-ANALYTICS-2026-11-15.json). No publish: no owner credential in session, last authenticated GET `403 region_blocked`.

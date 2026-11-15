@@ -1,5 +1,16 @@
 # EdgeOS project instructions
 
+## Governance audit and workflow restoration — 2026-11-15
+
+[Master User Report and Fix Ledger](docs/USER-REPORT-AND-FIX-LEDGER.md) records every user report, defect, agent-discovered regression, decision, verification state, publication state, and acceptance status across EdgeOS history. GitHub Issues remain canonical (`EricOsas/edgeos`). OpenCode is the current implementation agent.
+
+**Core Rules**:
+1. Read the complete governance set (`AGENTS.md`, `docs/PROJECT-STATE.md`, `docs/CONTEXT-CONTINUITY.md`, `docs/ROADMAP.md`, `docs/BACKLOG.md`, `docs/DECISIONS.md`, `docs/CHANGELOG.md`, `docs/ARCHITECTURE.md`, `docs/INTEGRATIONS.md`, `docs/PROJECT-INDEX.md`, `docs/DEPLOYMENT.md`, `docs/USER-REPORT-AND-FIX-LEDGER.md`) before every task.
+2. **Publishing Paused**: Do not publish to Here.now until the user explicitly confirms VPN readiness (`OBS-2026-11-15-012`).
+3. **Design Approval Gate**: Complex UI restructures (Accounts page redesign, Claude-style chat layout) require a written design spec and user approval before implementation.
+4. **Never Force-Push**: Do not force-push, rebase, or rewrite shared Git history.
+5. **Traceability**: Record every user report and implementation result in GitHub issues and project records before handing off. Stop after the bounded batch for user review.
+
 ## Latest user corrections and separate-session boundary — 2026-11-11
 
 [Direct feedback and sizing approval](docs/research/evidence/USER-CORRECTIONS-2026-11-11.json) supersede the shortened D-33 mobile label: restore visible **Strategy Library** with a wider Library slot, one shared 10–12px text scale and preserved five-item/More behavior. [Approved bounded design](docs/superpowers/specs/2026-11-11-phone-full-library-label-design.md). UI-14's correction is in progress; D-33 remains the recorded live release until fresh publication/evidence, and its NQ/content evidence stays historical authority. User/physical-device acceptance is not implied.

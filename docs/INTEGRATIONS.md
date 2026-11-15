@@ -1,5 +1,16 @@
 # EdgeOS integrations and capability register
 
+## Current Integration Status — 2026-11-15
+Reconciled against current codebase (`d0f29ef` on `main`) and [Master User Report and Fix Ledger](USER-REPORT-AND-FIX-LEDGER.md):
+
+| Integration | Type | Status | Secrets / Auth | Storage / Host | Notes |
+|---|---|---|---|---|---|
+| **Myfxbook API v1** | Read-only Sync | **Active** (Actions Sync) | `MYFXBOOK_EMAIL`, `MYFXBOOK_PASSWORD` (GitHub Secrets) | `data/accounts.json` | Scheduled cron `*/30 * * * *`; EA Publisher primary path. Provider snapshot currently lacks `magic`/`comment` fields. |
+| **Cloudflare Worker AI Proxy** | API Proxy | **Active** (Key Expired) | `COARENA_API_KEY` (Worker Secret) | `edgeos-ai.osamwonyi10.workers.dev` | Proxies Builder queries to `coarena.ai/api/v1`. Endpoint key currently returns 401 `invalid_api_key`. |
+| **Here.now Static Hosting** | Release Target | **Paused** (User Command) | `HERENOW_API_KEY`, `HERENOW_BASE_VERSION_ID` | `keen-mango-7h4k.here.now` | Target slug `keen-mango-7h4k`. Publishing paused per `OBS-2026-11-15-012`. |
+| **GitHub Actions** | CI & Automation | **Active** | `GITHUB_TOKEN` | GitHub-hosted runners | Runs `checks.yml` on push/PR and `myfxbook-sync.yml` on schedule. |
+| **Context Continuity** | Local Tooling | **Active** | None (Local only) | `opencode.db`, `graphify-out/` | `edgeos.context-continuity` OpenCode V2 plugin; Context-mode 2.1.7, Graphify 0.9.105. |
+
 ## Latest integration checkpoint — 2026-11-11
 
 [Myfxbook read-only account/deployment linkage](research/ACCOUNT-FIRST-DIRECTION-2026-11-11.md) is the next integration priority; [official-API research and first-slice proposal](research/MYFXBOOK-FIRST-SLICE-2026-11-11.md) are complete, with no authentication or connector implementation. The user chose encrypted credential custody for unattended reconnection. INT-02 #26 owns the work with INF-01 #24's private-service dependency; last-50 history and absent stable transaction IDs limit execution reconciliation. The Python/OHLCV research-trade pipeline is planning ahead.

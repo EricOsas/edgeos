@@ -1,5 +1,8 @@
 # EdgeOS changelog and evidence history
 
+## 2026-11-15 — Governance audit, user-report reconstruction & tracking reconciliation
+Full progress audit and tracking reconciliation completed (`d0f29ef` on `main`). Created `docs/USER-REPORT-AND-FIX-LEDGER.md` mapping all 68 user messages from session history, 70 local evidence files, 39 GitHub issues, and commit history. Synchronized `AGENTS.md`, `PROJECT-STATE.md`, `CONTEXT-CONTINUITY.md`, `ROADMAP.md`, `BACKLOG.md`, `DECISIONS.md`, `ARCHITECTURE.md`, `INTEGRATIONS.md`, `DEPLOYMENT.md`, and `PROJECT-INDEX.md`. Pushed documentation-only reconciliation commit to `main`. Publishing to Here.now remains paused per user command.
+
 ## 2026-11-15 — follow-up corrections after user test
 Five user-reported defects fixed locally. Time ranges now share one selection helper, so tapping another range no longer leaves `All` highlighted; the collapsed and expanded rail link share `padding: 9px; margin: 0 10px` so icons stay at x=19 with no rightward hop; the Parameters summary reserves a transparent 1px bottom border so opening it no longer shifts content up; the phone backdrop now closes on `click` instead of `pointerdown`, because hiding it during pointerdown let the tap's synthesized click reach the content underneath; and `openPrice` was added to the provider price aliases with values-free field-name logging in the sync so the next refresh shows which Myfxbook keys exist. [Proof](research/evidence/UI-ACC-ANALYTICS-2026-11-15.json) records the browser cases and the new test assertions. Account curves still cannot render: `data/accounts.json` has zero magic/comment attribution. Publication remains blocked, so production still serves the pre-batch build and the account redesign has never been live.
 

@@ -1,5 +1,14 @@
 # EdgeOS decisions
 
+## Governance Reconciliation & User Directives — 2026-11-15
+[Master User Report and Fix Ledger](USER-REPORT-AND-FIX-LEDGER.md) records all historical user decisions, approvals, and choices.
+
+1. **Pause Publishing to Here.now**: User explicitly commanded to stop publishing to Here.now until VPN setup is confirmed (`OBS-2026-11-15-012`). All local builds remain unreleased on `main`.
+2. **Design Spec Approval Gate for Accounts & AI Chat**: Complex UI restructures (Accounts page layout, sub-account cards, Claude-style Builder chat layout) must be presented as written design specs and approved by the user before code implementation.
+3. **Public Account Snapshot Data Permitted**: User confirmed no issue with account data being present in the public asset package (`data/accounts.json`) (`OBS-2026-11-12-003`). Password protection can be added in the future if requested.
+4. **Approval of Local Fix Batch (`d0f29ef`)**: User explicitly verified and accepted mobile backdrop tap shield, SW auto-update/refresh, single time-range selector (`selectRange`), and parameters summary height jump fix (`OBS-2026-11-15-016`–`019`).
+5. **AI Service Key Expiration**: Confirmed AI thesis evaluation failure is caused by an expired Coarena API key on the Cloudflare Worker secret store (`COARENA_API_KEY`). Requires operator renewal (`OBS-2026-11-15-008`).
+
 ## Full mobile name; Myfxbook approval; CTX separation — 2026-11-11
 
 [Latest direct feedback](research/evidence/USER-CORRECTIONS-2026-11-11.json) supersedes D-33's visible **Library** abbreviation only. The user selected the wider Library slot: full one-line **Strategy Library**, a shared 10–12px scale and five unchanged navigation targets of at least 44px. Keep the NQ/mechanism release and earlier approval evidence intact; publication is not personal acceptance.

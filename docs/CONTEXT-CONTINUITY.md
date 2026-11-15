@@ -1,5 +1,16 @@
 # EdgeOS context continuity protocol
 
+## Governance Audit & Ledger Restoration — 2026-11-15
+
+[Master User Report and Fix Ledger](USER-REPORT-AND-FIX-LEDGER.md) is the primary audit ledger for user observations, defects, verification states, and acceptance status.
+
+### Recovery Protocol for New Sessions
+1. Read `AGENTS.md`, `docs/PROJECT-STATE.md`, `docs/CONTEXT-CONTINUITY.md`, and `docs/USER-REPORT-AND-FIX-LEDGER.md`.
+2. Run `ctx_resume` and project-scoped `ctx_search` for active issue numbers or report IDs.
+3. Read `git status --short --branch` and `git log --oneline -10`.
+4. Inspect canonical GitHub Issues via `gh issue view <id>` before making status claims.
+5. Respect active policies: **Publishing is paused** until the user explicitly confirms VPN readiness; complex UI redesigns require prior design spec approval.
+
 ## Latest correction and approval — 2026-11-11
 
 [User feedback](research/evidence/USER-CORRECTIONS-2026-11-11.json) restores full visible **Strategy Library** through the approved wider-slot/shared 10–12px scale, preserving five-item/More navigation. The bounded correction is in progress; D-33 release proof remains historical and is not physical/user acceptance. Myfxbook's first-slice design is approved with the primary five-minute EA Publisher path, optional investor-password-dependent MT5 native path and no EdgeOS broker-password custody. Bounded planning/private-service/code gates follow; no authenticated account connection or hosting is authorized.

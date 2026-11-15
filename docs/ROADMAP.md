@@ -1,5 +1,16 @@
 # EdgeOS roadmap
 
+## Governance Reconciliation & Current Gates — 2026-11-15
+
+Progress and tracking reconciled in [Master User Report and Fix Ledger](USER-REPORT-AND-FIX-LEDGER.md). Publishing to Here.now is **paused** until user VPN readiness is communicated.
+
+### Active Sequence
+1. **P0 Governance & Tracking Restoration** (Completed): Reconcile project docs, backlog, decisions, architecture, deployment, and GitHub issues with local `d0f29ef` commit state.
+2. **P1 Accounts & Sub-Page Design Specification** (Next): Present design spec for Accounts connection card placement, per-account/per-strategy analytics cards, summary header spec styling, side-by-side desktop layout, and formatted UTC timestamp (`YYYY-MM-DD HH:MM UTC`).
+3. **P1 AI Builder Claude-Style Layout Specification** (Next): Present design spec for Claude-style chat layout, centered greeting, pinned mobile composer, disclaimer placement, API model title, and chat thread history/deletion.
+4. **P1 AI Worker Service Key Renewal**: Operator update of expired `COARENA_API_KEY` on Cloudflare Worker secret store (`edgeos-ai.osamwonyi10.workers.dev`).
+5. **P1 Local Batch Release & Live Test**: Upon user VPN confirmation, publish `d0f29ef` local batch to `keen-mango-7h4k.here.now/` and verify live bytes/behavior.
+
 ## D-33 delivered; separate next gates — 2026-11-11
 
 The approved NQ/Library first slice is **Published / Awaiting User Verification**; [release proof](research/evidence/NQ-LIBRARY-release-2026-11-11.json) links exact-source CI, reconciled D-32 base, 26 owner assets and live 68/68 scenarios. UI-14/LIB-01 stay open for the user's live test. Myfxbook's [first-slice design](research/MYFXBOOK-FIRST-SLICE-2026-11-11.md) is the next product review, ahead of further Library/Overview; encrypted custody is settled, full design and private-service implementation are not approved. CTX-02's completed plan awaits repository-code authorization, then a separate later global-installation authorization. Future Python/OHLCV research generation remains planning. Earlier preparation/module-order text is dated history.
