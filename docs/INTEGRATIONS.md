@@ -1,6 +1,8 @@
 # EdgeOS integrations and capability register
 
 ## Current Integration Status — 2026-11-15
+
+D-35 release `01M7G3DDV41THVAKF110TYNZSN` is live at `https://keen-mango-7h4k.here.now/`; VPN readiness was explicitly confirmed. Owner manifest and exact-source CI pass; user browser verification remains pending. See [release proof](research/evidence/UI-ACC-ANALYTICS-2026-11-15.json).
 Reconciled against current codebase (`d0f29ef` on `main`) and [Master User Report and Fix Ledger](USER-REPORT-AND-FIX-LEDGER.md):
 
 | Integration | Type | Status | Secrets / Auth | Storage / Host | Notes |

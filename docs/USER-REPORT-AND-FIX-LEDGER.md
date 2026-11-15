@@ -36,15 +36,15 @@ This ledger was constructed by inspecting:
 9. **Builder Chat History Persistence & Deletion** (`OBS-2026-11-15-009`): Chat threads disappear on page leave/reload; needs history view, reload persistence, and delete per-history option. *(Area: AI/UI | Issue: #30)*
 10. **Claude-Style Chat Composer Layout & Responsiveness** (`OBS-2026-11-15-010`): Builder greeting centered in middle, composer pinned clean at bottom, "Advisory review only" disclaimer small below text box, smooth send animation moving box to bottom, API-generated chat title at top. Disclaimer only visible after first message sent. *(Area: AI/UI | Issue: #30)*
 11. **Mobile Builder Connection Indicator Parity** (`OBS-2026-11-15-011`): Mobile Builder shows "Not connected" while Desktop shows "Connected" (though endpoint key is invalid). *(Area: AI/UI | Issue: #30)*
-12. **Pause Publishing to Here.now** (`OBS-2026-11-15-012`): User instructed to stop publishing to Here.now until VPN setup is confirmed. *(Area: Deployment | Issue: #1/#35)*
+12. **Pause Publishing to Here.now** (`OBS-2026-11-15-012`): User instructed to stop publishing until VPN setup confirmed; user later confirmed VPN is on, lifting pause for D-35 publication. *(Area: Deployment | Issue: #1/#35)*
 13. **Creative Rework of Strategy Library Cards** (`OBS-2026-11-13-005`): Strategy cards need creative polish and structured content presentation. *(Area: UI | Issue: #27)*
 14. **Mobile-Desktop Requested Scale Parity** (`OBS-2026-11-14-002`): Desktop-requested mode on mobile viewports shouldn't artificially enlarge text scales or jump to full mobile layout. *(Area: UI | Issue: #14)*
 15. **Overview Metric & Equity Curve Side-by-Side on Desktop** (`OBS-2026-11-14-004`): Metrics and equity curve on Overview should sit side-by-side on wide desktop viewports. *(Area: UI | Issue: #13)*
 
 ---
 
-### B. Locally Verified / Publication-Blocked Fixes (`d0f29ef` & `bd69446`)
-*Tested locally with DevTools/Playwright assertions and passed static CI check `43693217913`. Publication paused per user instruction.*
+### B. D-35 Published Fixes (`51fb275`)
+*The reviewed runtime batch was published after user confirmed VPN readiness. Here.now returned version `01M7G3DDV41THVAKF110TYNZSN`; owner manifest matched all 29 submitted assets (23 unchanged), exact-source CI passed (`43737243737`, `43737371369`), and live browser loaded core sections without console errors. Awaiting user verification.*
 
 - **Single Active Range Selector** (`d0f29ef`): `selectRange` helper ensures only one range button (`1m`, `3m`, `6m`, `1y`, `all`) is active at any time across Overview and Detail views.
 - **Rail Link Hover Parity** (`d0f29ef`): Identical `padding: 9px; margin: 0 10px` on base `.rail-link` and collapsed state prevents x=19 icon shift during hover expansion.
@@ -131,7 +131,7 @@ This ledger was constructed by inspecting:
 | **OBS-2026-11-15-009** | 2026-11-15 | AI chat thread persistence, history view, and thread deletion | AI/UI | #30 | Open | Spec needed | localStorage / DB history spec | Local | Unresolved | Design spec for chat history |
 | **OBS-2026-11-15-010** | 2026-11-15 | Claude-style chat layout, greeting, pinned composer, disclaimer placement | AI/UI | #30 | Open | Spec needed | Chat layout & animation spec | Local | Unresolved | Design spec for Claude layout |
 | **OBS-2026-11-15-011** | 2026-11-15 | Mobile Builder shows "Not connected", Desktop shows "Connected" | AI/UI | #30 | Approved | Open | Parity check in `aiStatus()` | Local | Unresolved | Align mobile/desktop status |
-| **OBS-2026-11-15-012** | 2026-11-15 | Stop publishing to Here.now until VPN setup is confirmed | Deployment | #1/#35 | User command | Active policy | Paused `publish-here-now.mjs` | Local | **Active Policy** | Wait for user VPN confirmation |
+| **OBS-2026-11-15-012** | 2026-11-15 | Stop publishing to Here.now until VPN setup is confirmed | Deployment | #1/#35 | User command; VPN later confirmed | Pause lifted for D-35 only | Release `01M7G3DDV41THVAKF110TYNZSN` | Published | Awaiting user verification | Future releases still require standard gates |
 
 ---
 
@@ -143,14 +143,14 @@ This ledger was constructed by inspecting:
 4. **2026-11-11**: CTX-02 repository-code tasks approved for a **separate session only** (`OBS-2026-11-11-003`).
 5. **2026-11-12**: Public site account data permitted by user; password protection deferred (`OBS-2026-11-12-003`).
 6. **2026-11-13**: Cloudflare Worker host for AI proxy approved to avoid PC hosting (`OBS-2026-11-13-001`).
-7. **2026-11-15**: **Pause publishing to Here.now** until user confirms VPN readiness (`OBS-2026-11-15-012`).
+7. **2026-11-15**: Publishing pause lifted for D-35 after user confirmed VPN readiness; release awaits user verification (`OBS-2026-11-15-012`).
 8. **2026-11-15**: Accounts page restructure and Claude-style chat redesign paused pending design specs (`OBS-2026-11-15-002`, `OBS-2026-11-15-010`).
 
 ---
 
 ## 5. Active Blockers & Dependencies
 
-1. **Here.now Publication Paused**: Publishing disabled by user instruction until VPN setup is communicated. Additionally, local host returns `403 region_blocked` on API calls. Production URL `https://keen-mango-7h4k.here.now/` serves pre-batch build `js/app.js?v=feb8a38bd813`.
+1. **Here.now Publication**: VPN readiness confirmed by user; D-35 version `01M7G3DDV41THVAKF110TYNZSN` published and exact-owner manifest verified. Awaiting user's live test; see `docs/research/evidence/UI-ACC-ANALYTICS-2026-11-15.json`.
 2. **Myfxbook Snapshot Attribution Data**: `data/accounts.json` contains 19 history rows and 1 open trade across 7 accounts, but 0 rows contain `magic` or `comment` fields. Per-strategy equity curves correctly display an explicit "Attribution unavailable" notice.
 3. **Coarena API Key Expired**: Cloudflare Worker `edgeos-ai.osamwonyi10.workers.dev` returns HTTP 401 `invalid_api_key`. Requires user/operator to update `COARENA_API_KEY` on Cloudflare Worker secret store.
-4. **Physical Device Verification**: Physical Tecno Camon 12 / Android 9 / Chrome 101 verification remains pending for live releases D-30 through D-34.
+4. **Physical Device Verification**: Physical Tecno Camon 12 / Android 9 / Chrome 101 verification remains pending for live releases D-30 through D-35.

@@ -1,6 +1,9 @@
 # EdgeOS deployment and rollback policy
 
 ## Current Release & Deployment Status — 2026-11-15
+- **Latest Release**: D-35 version `01M7G3DDV41THVAKF110TYNZSN`, source `51fb2751abae34513265360be3b48c41d0ba8632`; 29 assets verified against owner manifest. User confirmed VPN readiness; publishing pause lifted for this release. Full proof: [`UI-ACC-ANALYTICS-2026-11-15.json`](research/evidence/UI-ACC-ANALYTICS-2026-11-15.json).
+- **Exact-source CI**: [Static checks](https://github.com/EricOsas/edgeos/actions/runs/43737243737), [Myfxbook sync](https://github.com/EricOsas/edgeos/actions/runs/43737371369) passed.
+- **User Gate**: Awaiting user's live verification; physical Tecno Camon 12 / Android 9 / Chrome 101 remains pending.
 - **Canonical Production Site**: `https://keen-mango-7h4k.here.now/` (Slug: `keen-mango-7h4k`). **Never create a second site or change slug.**
 - **Publishing Status**: **PAUSED BY USER COMMAND** (`OBS-2026-11-15-012`). Do not publish to Here.now until the user confirms VPN setup.
 - **Current Live Build**: Serving older build `js/app.js?v=feb8a38bd813` (D-34 candidate `01M75DXVYWC8RH9YXKC9TNSBCQ` / `389febe`).

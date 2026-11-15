@@ -1,5 +1,8 @@
 # EdgeOS changelog and evidence history
 
+## 2026-11-15 — D-35 release
+VPN readiness confirmed by user. Published approved `51fb2751abae34513265360be3b48c41d0ba8632` to the existing Here.now slug from fresh base `01M7AMWSMDAYVRGB0A33591Q77`, resulting version `01M7G3DDV41THVAKF110TYNZSN`. Owner manifest exact for 29 assets (23 unchanged); exact-source CI Static checks and Myfxbook sync passed. Live browser checked main sections and no console errors. Awaiting user live verification. Evidence: `docs/research/evidence/UI-ACC-ANALYTICS-2026-11-15.json`.
+
 ## 2026-11-15 — Governance audit, user-report reconstruction & tracking reconciliation
 Full progress audit and tracking reconciliation completed (`d0f29ef` on `main`). Created `docs/USER-REPORT-AND-FIX-LEDGER.md` mapping all 68 user messages from session history, 70 local evidence files, 39 GitHub issues, and commit history. Synchronized `AGENTS.md`, `PROJECT-STATE.md`, `CONTEXT-CONTINUITY.md`, `ROADMAP.md`, `BACKLOG.md`, `DECISIONS.md`, `ARCHITECTURE.md`, `INTEGRATIONS.md`, `DEPLOYMENT.md`, and `PROJECT-INDEX.md`. Pushed documentation-only reconciliation commit to `main`. Publishing to Here.now remains paused per user command.
 

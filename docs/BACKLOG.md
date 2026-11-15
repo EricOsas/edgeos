@@ -1,6 +1,8 @@
 # EdgeOS issue index
 
 ## Governance Reconciliation & User Report Index — 2026-11-15
+
+- **Latest runtime candidate**: D-35 published at `01M7G3DDV41THVAKF110TYNZSN`; owner manifest, live browser and exact-source CI verified. Awaiting user live verification. See [sanitized release evidence](research/evidence/UI-ACC-ANALYTICS-2026-11-15.json).
 All user reports, defects, and fix states are catalogued with stable IDs (`OBS-2026-11-15-XXX`) in the [Master User Report and Fix Ledger](USER-REPORT-AND-FIX-LEDGER.md).
 
 ### Issue Status Summary

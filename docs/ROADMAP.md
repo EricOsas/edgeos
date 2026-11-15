@@ -2,8 +2,16 @@
 
 ## Governance Reconciliation & Current Gates — 2026-11-15
 
-Progress and tracking reconciled in [Master User Report and Fix Ledger](USER-REPORT-AND-FIX-LEDGER.md). Publishing to Here.now is **paused** until user VPN readiness is communicated.
+Progress and tracking reconciled in [Master User Report and Fix Ledger](USER-REPORT-AND-FIX-LEDGER.md). VPN readiness was confirmed and D-35 was published to the existing Here.now site; user verification is next.
 
+### Active Sequence
+1. **P0 Governance & Tracking Restoration** (Completed): Reconcile project docs, backlog, decisions, architecture, deployment, and GitHub issues with local `d0f29ef` commit state.
+2. **D-35 User Verification**: Test published UI corrections and account chart behavior on production; report any failures. Physical Tecno Android 9 acceptance still pending.
+3. **P1 Accounts & Sub-Page Design Specification** (Next): Present design spec for Accounts connection card placement, per-account/per-strategy analytics cards, summary header spec styling, side-by-side desktop layout, and formatted UTC timestamp (`YYYY-MM-DD HH:MM UTC`).
+4. **P1 AI Builder Claude-Style Layout Specification** (Next): Present design spec for Claude-style chat layout, centered greeting, pinned mobile composer, disclaimer placement, API model title, and chat thread history/deletion.
+5. **P1 AI Worker Service Key Renewal**: Operator update of expired `COARENA_API_KEY` on Cloudflare Worker secret store (`edgeos-ai.osamwonyi10.workers.dev`).
+
+## Governance Reconciliation & Current Gates — 2026-11-15
 ### Active Sequence
 1. **P0 Governance & Tracking Restoration** (Completed): Reconcile project docs, backlog, decisions, architecture, deployment, and GitHub issues with local `d0f29ef` commit state.
 2. **P1 Accounts & Sub-Page Design Specification** (Next): Present design spec for Accounts connection card placement, per-account/per-strategy analytics cards, summary header spec styling, side-by-side desktop layout, and formatted UTC timestamp (`YYYY-MM-DD HH:MM UTC`).

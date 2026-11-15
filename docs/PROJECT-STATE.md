@@ -1,5 +1,11 @@
 # EdgeOS project state
 
+## 2026-11-15 (release) — VPN confirmed; D-35 published / awaiting user verification
+
+User confirmed VPN is on. After fresh owner GET verified base `01M7AMWSMDAYVRGB0A33591Q77`, published source `51fb2751abae34513265360be3b48c41d0ba8632` to existing site `https://keen-mango-7h4k.here.now/` as version `01M7G3DDV41THVAKF110TYNZSN`. Exact-owner manifest verified all 29 assets (23 unchanged); exact-source CI passed ([Static checks](https://github.com/EricOsas/edgeos/actions/runs/43737243737), [Myfxbook sync](https://github.com/EricOsas/edgeos/actions/runs/43737371369)). Live browser loaded Overview, Library, Builder and Accounts with no console errors; no-cache and service-worker registration present. [Release evidence](research/evidence/UI-ACC-ANALYTICS-2026-11-15.json). Awaiting user live verification; physical Tecno acceptance remains pending. No code/data files changed in this release batch.
+
+VPN confirmation supersedes publishing-paused state. Future publishing follows normal base/version and release gates.
+
 ## 2026-11-15 (reconciliation & ledger) — P0 governance audit complete
 
 Completed comprehensive progress audit, user feedback reconstruction, and tracking reconciliation. Created [Master User Report and Fix Ledger](USER-REPORT-AND-FIX-LEDGER.md) mapping all 68 user messages from session history, 70 evidence files, 39 GitHub issues, and commit log (`d0f29ef` on `main`).

@@ -1,6 +1,8 @@
 # EdgeOS decisions
 
 ## Governance Reconciliation & User Directives — 2026-11-15
+
+6. **VPN Readiness Confirmed**: User confirmed VPN is on, lifting the specific publication pause for the reviewed D-35 batch. Publication still requires fresh owner base/version reconciliation and standard CI/release safeguards.
 [Master User Report and Fix Ledger](USER-REPORT-AND-FIX-LEDGER.md) records all historical user decisions, approvals, and choices.
 
 1. **Pause Publishing to Here.now**: User explicitly commanded to stop publishing to Here.now until VPN setup is confirmed (`OBS-2026-11-15-012`). All local builds remain unreleased on `main`.

@@ -9,7 +9,23 @@
     26,
     27
   ],
-  "status": "Locally verified; publication blocked (here.now returns 403 region_blocked from this host)",
+  "status": "Published to existing Here.now site; live manifest matches; awaiting user verification",
+  "release": {
+    "sourceCommit": "51fb2751abae34513265360be3b48c41d0ba8632",
+    "baseVersionId": "01M7AMWSMDAYVRGB0A33591Q77",
+    "versionId": "01M7G3DDV41THVAKF110TYNZSN",
+    "siteUrl": "https://keen-mango-7h4k.here.now/",
+    "assetCount": 29,
+    "unchangedFiles": 23,
+    "ci": [
+      "https://github.com/EricOsas/edgeos/actions/runs/43737243737",
+      "https://github.com/EricOsas/edgeos/actions/runs/43737371369"
+    ],
+    "liveOwnerManifest": "Exact path, size, contentType and SHA-256 match for all 29 submitted assets",
+    "liveBrowser": "HTTP 200; accessibility snapshot includes Overview, Strategy Library, Strategy Builder, Accounts; no browser console errors; no-cache meta and sw.js registration present",
+    "userVpnReadinessConfirmed": true
+  },
+  "previousPublicationAttempt": "Earlier 403 region_blocked; superseded after user confirmed VPN is on and fresh owner GET returned HTTP 200",
   "delivered": [
     "Strategy Read more detail body is one inset card: padding 16px 18px, --raised surface, 1px rule border, 8px radius, 13px/1.6 text, disc bullets, separated provenance note",
     "Section navigation resets the shared time range to All, updates every .time-btn[data-range] and persists edgeos:timeRange",
