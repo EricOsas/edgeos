@@ -1,7 +1,7 @@
 # EdgeOS architecture: actual state and proposed foundation
 
 ## Actual Architecture State — 2026-11-15
-Reconciled against current codebase (`d0f29ef` on `main`) and [Master User Report and Fix Ledger](USER-REPORT-AND-FIX-LEDGER.md):
+Reconciled against current codebase (HEAD `6db4e3f` on `main`) and [Master User Report and Fix Ledger](USER-REPORT-AND-FIX-LEDGER.md):
 
 - **Frontend Core**: Vanilla HTML5, CSS custom properties (`css/app.css`, `css/design-tokens.css`), ES6 JavaScript (`js/app.js`, `js/attribution.js`), PWA Service Worker (`sw.js`). No build framework.
 - **Account Ingestion & Integration**:
@@ -9,13 +9,13 @@ Reconciled against current codebase (`d0f29ef` on `main`) and [Master User Repor
   - `services/myfxbook/contracts.mjs`: Account normalization, field aliasing, and validation rules (`magic`, `comment` extraction).
   - `services/myfxbook/sync.mjs`: Sync runner extracting account snapshot data and provider field logs.
   - `.github/workflows/myfxbook-sync.yml`: GitHub Actions scheduled workflow (cron `*/30 * * * *`) running unattended sync with repository secrets (`MYFXBOOK_EMAIL`, `MYFXBOOK_PASSWORD`).
-  - `data/accounts.json`: Allowlisted public account snapshot.
+  - `data/accounts.json`: Allowlisted public account snapshot. Current snapshot contains 229 history rows with numeric `price` and comment strings, but `magic` and `volume` remain null.
 - **AI Research Workbench Proxy**:
   - `services/ai/worker.mjs`: Cloudflare Worker proxy (`edgeos-ai.osamwonyi10.workers.dev`) connecting Builder thesis queries to Coarena API (`https://coarena.ai/api/v1`). Secret `COARENA_API_KEY` stored on Worker.
   - `services/ai/server.mjs`: Local development Node.js HTTP proxy (`127.0.0.1:8790`).
   - `services/ai/coarena.mjs`: Coarena API client module.
 - **Deployment & Release**:
-  - `publish-here-now.mjs`: Deployment script releasing 10 CORE_FILES plus chart assets to `keen-mango-7h4k.here.now`. *(Currently PAUSED by user instruction)*.
+  - `publish-here-now.mjs`: Deployment script releasing 10 CORE_FILES plus chart assets to `keen-mango-7h4k.here.now`. D-35 published; awaiting user live verification.
   - `.github/workflows/checks.yml`: GitHub Actions static checks runner (`node --check`).
 
 ## Current slice and next data producer — 2026-11-11

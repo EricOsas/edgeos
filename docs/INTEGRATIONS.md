@@ -7,9 +7,9 @@ Reconciled against current codebase (`d0f29ef` on `main`) and [Master User Repor
 
 | Integration | Type | Status | Secrets / Auth | Storage / Host | Notes |
 |---|---|---|---|---|---|
-| **Myfxbook API v1** | Read-only Sync | **Active** (Actions Sync) | `MYFXBOOK_EMAIL`, `MYFXBOOK_PASSWORD` (GitHub Secrets) | `data/accounts.json` | Scheduled cron `*/30 * * * *`; EA Publisher primary path. Provider snapshot currently lacks `magic`/`comment` fields. |
-| **Cloudflare Worker AI Proxy** | API Proxy | **Active** (Key Expired) | `COARENA_API_KEY` (Worker Secret) | `edgeos-ai.osamwonyi10.workers.dev` | Proxies Builder queries to `coarena.ai/api/v1`. Endpoint key currently returns 401 `invalid_api_key`. |
-| **Here.now Static Hosting** | Release Target | **Paused** (User Command) | `HERENOW_API_KEY`, `HERENOW_BASE_VERSION_ID` | `keen-mango-7h4k.here.now` | Target slug `keen-mango-7h4k`. Publishing paused per `OBS-2026-11-15-012`. |
+| **Myfxbook API v1** | Read-only Sync | **Active** (Actions Sync) | `MYFXBOOK_EMAIL`, `MYFXBOOK_PASSWORD` (GitHub Secrets) | `data/accounts.json` | Scheduled cron `*/30 * * * *`; EA Publisher primary path. Provider snapshot contains `price` numbers and comments, but `magic` and `volume` are null. |
+| **Cloudflare Worker AI Proxy** | API Proxy | **Active** (Key Valid; allowlist fix pending redeploy) | `COARENA_API_KEY` (Worker Secret) | `edgeos-ai.osamwonyi10.workers.dev` | Proxies Builder queries to `coarena.ai/api/v1`. Key is valid (`configured:true`); free tier returns `402 payment_required` for the paid models still in the deployed allowlist. Source now lists only `gpt-6-luna`, `deepseek-v4-1-flash-1017`, `gemini-3-8-flash`. |
+| **Here.now Static Hosting** | Release Target | **Active** (D-35 Live) | `HERENOW_API_KEY`, `HERENOW_BASE_VERSION_ID` | `keen-mango-7h4k.here.now` | Target slug `keen-mango-7h4k`. D-35 published after VPN confirmation; awaiting user verification. |
 | **GitHub Actions** | CI & Automation | **Active** | `GITHUB_TOKEN` | GitHub-hosted runners | Runs `checks.yml` on push/PR and `myfxbook-sync.yml` on schedule. |
 | **Context Continuity** | Local Tooling | **Active** | None (Local only) | `opencode.db`, `graphify-out/` | `edgeos.context-continuity` OpenCode V2 plugin; Context-mode 2.1.7, Graphify 0.9.105. |
 

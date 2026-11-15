@@ -1,13 +1,19 @@
 # EdgeOS changelog and evidence history
 
+## 2026-11-15 — second-pass governance reconciliation
+
+Corrected the parent-session coverage count to 71/71 accessible user messages while retaining inaccessible-session limits; classified Myfxbook snapshot field changes and timestamp-only refresh; clarified Task 0 candidate/approval boundary and D-35-only VPN authorization. Reconciled current-state documents and dated issue comments without rewriting existing issue history. No runtime, account data, or deployment changes. Verification and commit state remain pending.
+
 ## 2026-11-15 — D-35 release
 VPN readiness confirmed by user. Published approved `51fb2751abae34513265360be3b48c41d0ba8632` to the existing Here.now slug from fresh base `01M7AMWSMDAYVRGB0A33591Q77`, resulting version `01M7G3DDV41THVAKF110TYNZSN`. Owner manifest exact for 29 assets (23 unchanged); exact-source CI Static checks and Myfxbook sync passed. Live browser checked main sections and no console errors. Awaiting user live verification. Evidence: `docs/research/evidence/UI-ACC-ANALYTICS-2026-11-15.json`.
 
-## 2026-11-15 — Governance audit, user-report reconstruction & tracking reconciliation
-Full progress audit and tracking reconciliation completed (`d0f29ef` on `main`). Created `docs/USER-REPORT-AND-FIX-LEDGER.md` mapping all 68 user messages from session history, 70 local evidence files, 39 GitHub issues, and commit history. Synchronized `AGENTS.md`, `PROJECT-STATE.md`, `CONTEXT-CONTINUITY.md`, `ROADMAP.md`, `BACKLOG.md`, `DECISIONS.md`, `ARCHITECTURE.md`, `INTEGRATIONS.md`, `DEPLOYMENT.md`, and `PROJECT-INDEX.md`. Pushed documentation-only reconciliation commit to `main`. Publishing to Here.now remains paused per user command.
+## 2026-11-15 — Governance audit, user-report reconstruction & tracking reconciliation (historical)
 
-## 2026-11-15 — follow-up corrections after user test
-Five user-reported defects fixed locally. Time ranges now share one selection helper, so tapping another range no longer leaves `All` highlighted; the collapsed and expanded rail link share `padding: 9px; margin: 0 10px` so icons stay at x=19 with no rightward hop; the Parameters summary reserves a transparent 1px bottom border so opening it no longer shifts content up; the phone backdrop now closes on `click` instead of `pointerdown`, because hiding it during pointerdown let the tap's synthesized click reach the content underneath; and `openPrice` was added to the provider price aliases with values-free field-name logging in the sync so the next refresh shows which Myfxbook keys exist. [Proof](research/evidence/UI-ACC-ANALYTICS-2026-11-15.json) records the browser cases and the new test assertions. Account curves still cannot render: `data/accounts.json` has zero magic/comment attribution. Publication remains blocked, so production still serves the pre-batch build and the account redesign has never been live.
+The initial ledger audit recorded 68 messages available at that point and the then-current `d0f29ef` state. The second-pass correction is recorded above; inaccessible history remains a stated limit.
+
+## 2026-11-15 — follow-up corrections after user test (pre-D-35 checkpoint)
+
+Five user-reported defects were fixed locally. Ranges share one selection helper; rail padding aligns icons; Parameters summary reserves a transparent 1px border; phone backdrop closes on `click`; provider price aliases include `openPrice` with values-free field logging. [Proof](research/evidence/UI-ACC-ANALYTICS-2026-11-15.json). This pre-release record is superseded for production status by D-35 above. Later account snapshot contains comments but no non-null `magic`; curves do not infer strategy ownership.
 
 ## 2026-11-15 — UI corrections and sub-account strategy analytics, local proof
 

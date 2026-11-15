@@ -1,5 +1,34 @@
 # EdgeOS project state
 
+## 2026-11-15 (three gates cleared) — D-35 mobile verified, Coarena key renewed, Myfxbook Task 0 approved
+
+Current repository base fetched from `origin/main`: HEAD `6db4e3f11438dd2e5414bd66cdad6e1bce9857cd`.
+
+**Cleared Gates Summary:**
+1. **D-35 Mobile Verification:** User explicitly confirmed mobile verification of live D-35 release `01M7G3DDV41THVAKF110TYNZSN` at `https://keen-mango-7h4k.here.now/`. Physical Tecno Camon 12 / Android 9 device acceptance remains separate unless specifically verified on that physical hardware.
+2. **Coarena Key Renewal & Secret-Safe Smoke Test:** User renewed the Coarena API key and it is now saved in the Cloudflare Worker secret store. Verified live: `GET /api/ai/health` → 200 `configured:true`; `GET /api/ai/models` → 200; `POST /api/ai/thesis` → **402 `payment_required`**, not 401. The key works; the remaining defect is the model allowlist — `claude-sonnet-5-5`, `claude-haiku-5-5` and `glm-5-3-flash` are paid models. Free-tier confirmed by live probe: `gpt-6-luna`, `deepseek-v4-1-flash-1017`, `gemini-3-8-flash` all return 200. Source corrected (`services/ai/coarena.mjs`, `services/ai/worker.mjs`, `js/app.js` default, `tests/ai-coarena.test.mjs`); the Worker must be redeployed for the fix to reach production.
+3. **Myfxbook Task 0 Approved & Tasks 1–8 Implementation Plan:** User approved Task 0, clearing the gate to prepare Tasks 1–8 implementation plan (`docs/superpowers/plans/2026-11-15-myfxbook-tasks-1-to-8-plan.md`).
+
+**Explicit Architectural Boundary (Recorded Authority):**
+- **Confirmed & Approved:** Encrypted Myfxbook site credential/session storage in private backend storage for unattended reconnection. Primary compatibility path is the 5-minute EA Publisher; MT5 native connector is optional where investor credentials exist. EdgeOS never requests, retains, or accepts broker master/investor passwords. Read-only account sync.
+- **Candidate Options (NOT final decisions):** GitHub App OAuth (vs alternative owner auth), EU Node 24 runtime, SQLite database (vs alternative storage), hosting provider/platform, egress IP stability policy, region, cost limits, backups, and retention schedule. These candidates remain open to be locked in during Task 1 / INF-01 implementation planning before any hosting spend or live service deployment.
+
+**Canonical tracker reconciliation:** GitHub Issues updated. #13, #15, #27, #35 carry D-35 mobile verification confirmation; #26 (INT-02) and #24 (INF-01) reflect Task 0 approved to prepare Tasks 1–8; #30 carries the corrected Coarena state (key valid in the Worker; free-tier `402 payment_required` for paid models; allowlist corrected in source, Worker redeploy pending).
+
+## 2026-11-15 (second-pass governance reconciliation) — Myfxbook Task 0 pending (SUPERSEDED by the section above)
+
+Current repository base fetched from `origin/main`: HEAD `6db4e3f11438dd2e5414bd66cdad6e1bce9857cd` (`Merge remote Myfxbook refresh after D-35 evidence`), clean before this documentation batch. Local governance edits below remain uncommitted pending review. History: `fe6ba67` governance docs; `bb416de` account snapshot refresh; `51fb275` merge of that refresh; `a2ed9db` timestamp-only account refresh; `ed8fd72` D-35 publication record; `6db4e3f` merge of that record and refresh. Historical `d0f29ef` remains the local UI/provider correction commit, not repository HEAD.
+
+**Snapshot diff classification:** no runtime source-code, strategy-logic, or deployment change in the governance reconciliation. The `bb416de` snapshot added `price`, `magic`, and `comment` fields across existing 229 history rows: `price` changed null→number; `magic` absent→null; `comment` absent→string. Account count and history row counts stayed the same. Latest `a2ed9db` changed only `generatedAtUtc`, `fetchedAtUtc`, and `lastSuccessfulSyncUtc`. Current data still has zero non-null magic and zero non-null volume; `price` semantics remain unresolved. No account data was edited as part of this governance batch.
+
+**Source coverage:** prior audit inspected 68/68 messages, then this second pass inspected all 71 user messages in parent session `ses_e3967c0e9ffe13mgJpbTK1qSce`. This is not all EdgeOS history: inaccessible subagent/session material remains missing. GitHub, commits and evidence corroborate, but do not prove every conversation was recovered. Myfxbook architecture information comes from user's separate ChatGPT project conversation, not an OpenCode transcript search.
+
+**Myfxbook gate:** EA Publisher remains primary; optional MT5 native only with existing investor credentials; site credentials/session only in encrypted custody; never retain broker passwords. No paid update product, broker changes, order execution, Python engine run, second site, or credentials in chat. GitHub App OAuth/pinned numeric user ID/private repository/Actions are candidates; Actions API/storage/egress limits and EU Node.js service are evaluation topics, not approved choices. Complete outstanding decisions and obtain explicit Task 0 approval before discussing implementation Tasks 1–8. INF-01 #24 owns private auth/storage/jobs; INT-02 #26 owns provider scope/current sync architecture.
+
+**Next order (superseded above):** at the time of this pass D-35 awaited live verification, Myfxbook Task 0 approval was outstanding and the Worker key was believed expired. All three later cleared; the section above records the current state. VPN confirmation applies to D-35 publication only; further publication requires normal fresh-base and release gates.
+
+**Canonical tracker reconciliation:** GitHub Issues remain authority. #13, #15, #27, and #26 carry D-35 publication comments; #13/#15/#27 have `status:awaiting-user-verification`, #26 remains `status:in-progress`, #24 and #30 remain `status:backlog`. D-35 user acceptance is distinct from local correction acceptance. #22 retains completed research/design approval history; #39 remains separate-session scope.
+
 ## 2026-11-15 (release) — VPN confirmed; D-35 published / awaiting user verification
 
 User confirmed VPN is on. After fresh owner GET verified base `01M7AMWSMDAYVRGB0A33591Q77`, published source `51fb2751abae34513265360be3b48c41d0ba8632` to existing site `https://keen-mango-7h4k.here.now/` as version `01M7G3DDV41THVAKF110TYNZSN`. Exact-owner manifest verified all 29 assets (23 unchanged); exact-source CI passed ([Static checks](https://github.com/EricOsas/edgeos/actions/runs/43737243737), [Myfxbook sync](https://github.com/EricOsas/edgeos/actions/runs/43737371369)). Live browser loaded Overview, Library, Builder and Accounts with no console errors; no-cache and service-worker registration present. [Release evidence](research/evidence/UI-ACC-ANALYTICS-2026-11-15.json). Awaiting user live verification; physical Tecno acceptance remains pending. No code/data files changed in this release batch.

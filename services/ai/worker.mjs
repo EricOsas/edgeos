@@ -3,13 +3,11 @@
 // Deploy: Workers dashboard -> paste this file -> secret COARENA_API_KEY -> deploy.
 const BASE = 'https://coarena.ai/api/v1';
 const ALLOWED_MODELS = Object.freeze([
-  'claude-sonnet-5-5',
-  'claude-haiku-5-5',
+  'gpt-6-luna',
   'deepseek-v4-1-flash-1017',
-  'gemini-3-8-flash',
-  'glm-5-3-flash'
+  'gemini-3-8-flash'
 ]);
-const DEFAULT_MODEL = 'claude-sonnet-5-5';
+const DEFAULT_MODEL = 'gpt-6-luna';
 const MAX_MESSAGE_CHARS = 4000;
 const MAX_TOKENS = 2000;
 const ORIGINS = [

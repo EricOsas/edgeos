@@ -2,22 +2,16 @@
 
 ## Governance Reconciliation & Current Gates — 2026-11-15
 
-Progress and tracking reconciled in [Master User Report and Fix Ledger](USER-REPORT-AND-FIX-LEDGER.md). VPN readiness was confirmed and D-35 was published to the existing Here.now site; user verification is next.
+Progress and tracking reconciled in [Master User Report and Fix Ledger](USER-REPORT-AND-FIX-LEDGER.md). D-35 was published after VPN confirmation; the user confirmed mobile verification, with physical Tecno Android 9 acceptance still pending. Latest repository state is documented in `docs/PROJECT-STATE.md`. Existing EA Publisher→Myfxbook→EdgeOS scheduled sync remains active; this is separate from the connector/private-service implementation that still awaits concrete hosting/auth/cost decisions.
 
 ### Active Sequence
-1. **P0 Governance & Tracking Restoration** (Completed): Reconcile project docs, backlog, decisions, architecture, deployment, and GitHub issues with local `d0f29ef` commit state.
-2. **D-35 User Verification**: Test published UI corrections and account chart behavior on production; report any failures. Physical Tecno Android 9 acceptance still pending.
-3. **P1 Accounts & Sub-Page Design Specification** (Next): Present design spec for Accounts connection card placement, per-account/per-strategy analytics cards, summary header spec styling, side-by-side desktop layout, and formatted UTC timestamp (`YYYY-MM-DD HH:MM UTC`).
-4. **P1 AI Builder Claude-Style Layout Specification** (Next): Present design spec for Claude-style chat layout, centered greeting, pinned mobile composer, disclaimer placement, API model title, and chat thread history/deletion.
-5. **P1 AI Worker Service Key Renewal**: Operator update of expired `COARENA_API_KEY` on Cloudflare Worker secret store (`edgeos-ai.osamwonyi10.workers.dev`).
+1. **D-35 User Verification**: User mobile verification confirmed; physical Tecno Android 9 acceptance remains pending.
+2. **Myfxbook Tasks 1–8 implementation planning**: Task 0 is approved. Confirmed boundary is encrypted Myfxbook site credential/session storage, EA Publisher primary, optional MT5 native path only where investor credentials exist, no EdgeOS broker-password custody and read-only sync. GitHub App OAuth/pinned user ID, Actions, private-repository architecture, EU Node 24 runtime, SQLite, hosting provider, egress policy, region, cost limits, backups and retention stay candidates and must be locked in during Task 1 / INF-01 planning before any hosting spend.
+3. **Current snapshot corrections within approved design planning**: Resolve `price` provider semantics and represent null `magic`/`volume` accurately; do not infer attribution. INF-01 #24 owns private auth/storage/jobs; INT-02 #26 owns Myfxbook scope/current sync design. No authenticated connection or hosting is authorized.
+4. **Accounts / Builder design specs**: Present separate written specs and obtain approval before implementation.
+5. **Coarena free-tier allowlist**: `COARENA_API_KEY` is valid in the Worker. The deployed allowlist still defaults to the paid `claude-sonnet-5-5` and returns `402 payment_required`; source now lists only `gpt-6-luna`, `deepseek-v4-1-flash-1017` and `gemini-3-8-flash` and needs a Worker redeploy. No key belongs in chat or repository.
 
-## Governance Reconciliation & Current Gates — 2026-11-15
-### Active Sequence
-1. **P0 Governance & Tracking Restoration** (Completed): Reconcile project docs, backlog, decisions, architecture, deployment, and GitHub issues with local `d0f29ef` commit state.
-2. **P1 Accounts & Sub-Page Design Specification** (Next): Present design spec for Accounts connection card placement, per-account/per-strategy analytics cards, summary header spec styling, side-by-side desktop layout, and formatted UTC timestamp (`YYYY-MM-DD HH:MM UTC`).
-3. **P1 AI Builder Claude-Style Layout Specification** (Next): Present design spec for Claude-style chat layout, centered greeting, pinned mobile composer, disclaimer placement, API model title, and chat thread history/deletion.
-4. **P1 AI Worker Service Key Renewal**: Operator update of expired `COARENA_API_KEY` on Cloudflare Worker secret store (`edgeos-ai.osamwonyi10.workers.dev`).
-5. **P1 Local Batch Release & Live Test**: Upon user VPN confirmation, publish `d0f29ef` local batch to `keen-mango-7h4k.here.now/` and verify live bytes/behavior.
+VPN readiness authorizes D-35 release only; later releases need normal fresh-base and release gates.
 
 ## D-33 delivered; separate next gates — 2026-11-11
 

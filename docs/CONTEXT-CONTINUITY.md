@@ -1,5 +1,9 @@
 # EdgeOS context continuity protocol
 
+## Current Gate — 2026-11-15
+
+D-35 `01M7G3DDV41THVAKF110TYNZSN` is published and awaits user live verification; physical Tecno acceptance remains pending. Myfxbook Task 0 is approved, so Tasks 1–8 planning may proceed while private-service/authentication/hosting/cost choices remain unresolved candidates. Existing EA Publisher sync remains active; no new authenticated connector, hosting or spend is authorized. Current snapshot has numeric `price` values, comment strings, zero non-null `magic`/`volume`; `price` semantics remain unknown. The `COARENA_API_KEY` secret is valid; Coarena free tier rejects the paid models still on the allowlist with `402 payment_required`, corrected in source and pending Worker redeploy. See [PROJECT-STATE](PROJECT-STATE.md) and [Master Ledger](USER-REPORT-AND-FIX-LEDGER.md).
+
 ## Governance Audit & Ledger Restoration — 2026-11-15
 
 [Master User Report and Fix Ledger](USER-REPORT-AND-FIX-LEDGER.md) is the primary audit ledger for user observations, defects, verification states, and acceptance status.
@@ -9,9 +13,9 @@
 2. Run `ctx_resume` and project-scoped `ctx_search` for active issue numbers or report IDs.
 3. Read `git status --short --branch` and `git log --oneline -10`.
 4. Inspect canonical GitHub Issues via `gh issue view <id>` before making status claims.
-5. Respect active policies: **Publishing is paused** until the user explicitly confirms VPN readiness; complex UI redesigns require prior design spec approval.
+5. Respect active policies: VPN readiness was confirmed for D-35 publication only; unrelated releases require fresh base and standard release gates. Complex UI redesigns require prior design spec approval.
 
-## Latest correction and approval — 2026-11-11
+## Latest correction and approval — 2026-11-11 (historical context)
 
 [User feedback](research/evidence/USER-CORRECTIONS-2026-11-11.json) restores full visible **Strategy Library** through the approved wider-slot/shared 10–12px scale, preserving five-item/More navigation. The bounded correction is in progress; D-33 release proof remains historical and is not physical/user acceptance. Myfxbook's first-slice design is approved with the primary five-minute EA Publisher path, optional investor-password-dependent MT5 native path and no EdgeOS broker-password custody. Bounded planning/private-service/code gates follow; no authenticated account connection or hosting is authorized.
 

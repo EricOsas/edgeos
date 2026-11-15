@@ -860,7 +860,7 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
       if (!models.length) throw new Error("no allowlisted models available");
       const select = $("#ai-model");
       select.innerHTML = models.map(m => "<option value='" + esc(m.id) + "'>" + esc(m.id) + "</option>").join("");
-      select.value = "claude-sonnet-5-5";
+      select.value = "gpt-6-luna";
       select.disabled = false;
       chatSetInput(true);
       aiStatus("Connected", true);

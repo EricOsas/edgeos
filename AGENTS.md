@@ -1,17 +1,22 @@
 # EdgeOS project instructions
 
-## Governance audit and workflow restoration — 2026-11-15
+## Governance audit and second-pass reconciliation — 2026-11-15
 
-[Master User Report and Fix Ledger](docs/USER-REPORT-AND-FIX-LEDGER.md) records every user report, defect, agent-discovered regression, decision, verification state, publication state, and acceptance status across EdgeOS history. GitHub Issues remain canonical (`EricOsas/edgeos`). OpenCode is the current implementation agent.
+[Master User Report and Fix Ledger](docs/USER-REPORT-AND-FIX-LEDGER.md) records traceable reports, decisions, verification and acceptance states across accessible EdgeOS history; inaccessible session/subagent material remains a declared coverage limit. GitHub Issues remain canonical (`EricOsas/edgeos`). OpenCode is current implementation agent.
 
 **Core Rules**:
-1. Read the complete governance set (`AGENTS.md`, `docs/PROJECT-STATE.md`, `docs/CONTEXT-CONTINUITY.md`, `docs/ROADMAP.md`, `docs/BACKLOG.md`, `docs/DECISIONS.md`, `docs/CHANGELOG.md`, `docs/ARCHITECTURE.md`, `docs/INTEGRATIONS.md`, `docs/PROJECT-INDEX.md`, `docs/DEPLOYMENT.md`, `docs/USER-REPORT-AND-FIX-LEDGER.md`) before every task.
-2. **Publishing Paused**: Do not publish to Here.now until the user explicitly confirms VPN readiness (`OBS-2026-11-15-012`).
-3. **Design Approval Gate**: Complex UI restructures (Accounts page redesign, Claude-style chat layout) require a written design spec and user approval before implementation.
-4. **Never Force-Push**: Do not force-push, rebase, or rewrite shared Git history.
-5. **Traceability**: Record every user report and implementation result in GitHub issues and project records before handing off. Stop after the bounded batch for user review.
+1. Read complete governance set (`AGENTS.md`, `docs/PROJECT-STATE.md`, `docs/CONTEXT-CONTINUITY.md`, `docs/ROADMAP.md`, `docs/BACKLOG.md`, `docs/DECISIONS.md`, `docs/CHANGELOG.md`, `docs/ARCHITECTURE.md`, `docs/INTEGRATIONS.md`, `docs/PROJECT-INDEX.md`, `docs/DEPLOYMENT.md`, `docs/USER-REPORT-AND-FIX-LEDGER.md`) before each task.
+2. **Publishing**: User confirmed VPN readiness on 2026-11-15; D-35 was published to existing site. This does not authorize unrelated releases; use standard explicit scope, fresh base, CI, exact-byte and live verification gates. Never create second site.
+3. **Design Approval Gate**: Accounts and Claude-style Builder restructures require written design specs and explicit user approval before implementation.
+4. **Myfxbook Task 0 approved**: Encrypted Myfxbook site credential/session storage, EA Publisher primary, optional MT5 native path only with existing investor credentials, no EdgeOS broker-password custody and read-only sync are settled. GitHub App OAuth, EU Node 24, SQLite, hosting provider, egress policy, region, cost limits, backups and retention remain candidates, so Tasks 1–8 planning may proceed but no hosting spend or new authenticated connector is authorized.
+5. **Never Force-Push**: Do not force-push, rebase, or rewrite shared Git history.
+6. **Traceability**: Record each user report and implementation result in issues/project records; stop after bounded batch for user review.
 
-## Latest user corrections and separate-session boundary — 2026-11-11
+## Current account and release gates — 2026-11-15
+
+D-35 `01M7G3DDV41THVAKF110TYNZSN` is published / Awaiting User Verification; physical Tecno acceptance remains pending. VPN confirmation applies to D-35 only. Existing Myfxbook EA Publisher sync remains active; unresolved snapshot facts: 229 history rows, numeric `price` with unknown semantics, comments present, zero non-null `magic` and `volume`. Myfxbook Task 0 is approved; Tasks 1–8 planning may proceed while private-service/hosting/auth/cost choices stay unresolved candidates. `COARENA_API_KEY` is now valid in the Worker; the remaining AI blocker is the paid-model allowlist on a free-tier account (`402 payment_required`), corrected in source and awaiting Worker redeploy. See [PROJECT-STATE](docs/PROJECT-STATE.md).
+
+## Approved product decisions and separate-session boundary — 2026-11-11 (historical context; current gates above take precedence)
 
 [Direct feedback and sizing approval](docs/research/evidence/USER-CORRECTIONS-2026-11-11.json) supersede the shortened D-33 mobile label: restore visible **Strategy Library** with a wider Library slot, one shared 10–12px text scale and preserved five-item/More behavior. [Approved bounded design](docs/superpowers/specs/2026-11-11-phone-full-library-label-design.md). UI-14's correction is in progress; D-33 remains the recorded live release until fresh publication/evidence, and its NQ/content evidence stays historical authority. User/physical-device acceptance is not implied.
 

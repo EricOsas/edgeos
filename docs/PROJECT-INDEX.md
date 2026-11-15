@@ -1,7 +1,9 @@
 # EdgeOS project index
 
 ## Master Audit & Traceability Ledger — 2026-11-15
-- [Master User Report and Fix Ledger](USER-REPORT-AND-FIX-LEDGER.md): Complete traceability matrix mapping every user report, defect, verification state, publication state, and acceptance status.
+- [Master User Report and Fix Ledger](USER-REPORT-AND-FIX-LEDGER.md): Traceability matrix for accessible history; inaccessible sessions remain an explicit coverage limit.
+- **Current gate**: User confirmed mobile verification of D-35. Myfxbook Task 0 is approved so Tasks 1–8 planning may proceed; hosting/auth/storage/egress/cost/retention selections and the Accounts/Builder design specs remain open. Existing EA Publisher sync is separate and active.
+- **Current snapshot**: 229 history rows; `price` present with unknown semantics, comments present, `magic` and `volume` null.
 - [UI Corrections & Sub-Account Analytics Design Spec](superpowers/specs/2026-11-14-ui-account-analytics-design.md).
 - [UI Corrections & Sub-Account Analytics Implementation Plan](superpowers/plans/2026-11-14-ui-account-analytics-plan.md).
 - [UI & Account Analytics Verification Evidence](research/evidence/UI-ACC-ANALYTICS-2026-11-15.json).

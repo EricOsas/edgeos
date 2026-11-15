@@ -2,41 +2,45 @@
 
 **Date**: 2026-11-15  
 **Maintainer**: OpenCode — EdgeOS implementation agent  
-**Scope**: Complete traceability ledger mapping every user report, defect, agent-discovered regression, decision, verification state, publication state, and user acceptance status across EdgeOS history.  
+**Scope**: Traceability ledger for user reports, defects, decisions, implementation, verification, publication, and acceptance across accessible EdgeOS history.
 **Canonical Tracker**: GitHub Issues (`EricOsas/edgeos`). This document is a cross-referenced audit ledger.
 
 ---
 
 ## 1. Audit Coverage Statement
 
-This ledger was constructed by inspecting:
-1. **OpenCode Local Database**: `opencode.db` SQLite session store (`ses_e3967c0e9ffe13mgJpbTK1qSce`, 68 user messages spanning 2026-11-10 through 2026-11-15).
-2. **Git Repository History**: Commit logs, branch refs, diffs, and worktrees (`main` at `d0f29ef091a0c3854d050594f7b16e26f957c8a9`).
-3. **GitHub Issue Tracker**: All 39 repository issues (#1–#39), comments, labels, and CI run records (`gh run list`).
-4. **Local Evidence & Specifications**: 70 JSON evidence files in `docs/research/evidence/`, specs in `docs/superpowers/specs/`, plans in `docs/superpowers/plans/`, and project governance records.
+This ledger's history recovery inspected these sources:
+1. **OpenCode Local Database**: SQLite parent session `ses_e3967c0e9ffe13mgJpbTK1qSce`, including 71 user-message records present at this audit. Exactly 68 records were inspected in the prior recovery; this second pass inspected all 71 records, including the later direct user feedback and this reconciliation request.
+2. **Repository history**: fetched `origin/main`, refs, worktrees, and exact diffs for `fe6ba67`, `bb416de`, `51fb275`, `a2ed9db`, `ed8fd72`, `6db4e3f`, and historical UI commit `d0f29ef`.
+3. **GitHub**: issues #1–#39, relevant bodies, labels, comments and workflow runs. Issues remain canonical execution tracker.
+4. **Local evidence and specifications**: 70 JSON files in `docs/research/evidence/`, `docs/superpowers/specs/`, `docs/superpowers/plans/`, plus governance records.
+5. **Related child sessions**: locally accessible child-session metadata and source prompts were checked. Some child outputs and other subagent/session materials remain inaccessible; the user's separate ChatGPT project conversation was not available to OpenCode and is identified separately below.
 
 ### Coverage & Gap Disclosures
-- **Full Transcript Coverage**: 100% of user messages from session `ses_e3967c0e9ffe13mgJpbTK1qSce` were recovered and analyzed.
-- **Inaccessible Subagent Items**: Subagent items created under different Azure OpenAI resource instances were inaccessible during earlier sessions; historical context was recovered via `opencode.db` and git evidence files.
-- **Credentials & Privacy**: All raw credentials, Myfxbook session tokens, API keys, and sensitive paths are sanitized.
+- **Exact parent-session coverage**: 100% of the 71 user-message records in `ses_e3967c0e9ffe13mgJpbTK1qSce` were inspected, spanning 2026-11-10 through 2026-11-15. This is not 100% of all EdgeOS user history.
+- **Other inaccessible material**: inaccessible subagent outputs and sessions not present in the local SQLite store remain a coverage limitation. GitHub issues/comments, repository commits and evidence corroborate parts of history but do not prove every conversation was recovered.
+- **Separate ChatGPT project conversation**: Myfxbook architecture directions in this audit were supplied directly by the user from a separate ChatGPT project conversation; OpenCode did not search or recover that conversation transcript.
+- **Privacy**: raw credentials, Myfxbook session tokens, API keys and sensitive paths are excluded.
 
 ---
 
 ## 2. Summary Status Categorization
 
+The 15 November observations use source-backed IDs `OBS-2026-11-15-001` through `OBS-2026-11-15-024`. IDs 013–024 were assigned during this second-pass audit from distinct reports/acceptances in parent-session messages #65 and #70; no prior unsupported 016–019 cross-reference is retained. Session message numbering is local audit provenance, not a public identifier.
+
 ### A. Unresolved User Reports & Feature Requests (Active Backlog)
-1. **Light-mode Parameters Header Border Contrast** (`OBS-2026-11-15-001`): Header/label borders in parameters details card are hardly visible in light mode compared to dark mode. *(Area: UI | Issue: #13/#15)*
-2. **Accounts Page Connection Card Layout** (`OBS-2026-11-15-002`): Connection card should be at the bottom, beneath trade logs, with per-account/per-strategy designation cards. *(Area: Accounts | Issue: #26)*
-3. **Account Summary Header Styling** (`OBS-2026-11-15-003`): Account summary at the top styled like Strategy Library strategy specs card. *(Area: Accounts | Issue: #26)*
-4. **Human-Readable Provider Refresh Timestamp** (`OBS-2026-11-15-004`): Raw ISO string `"2026-11-15T02:22:19.422Z"` in account header should be formatted as `YYYY-MM-DD HH:MM UTC` with label "Last provider update". *(Area: Accounts | Issue: #26)*
-5. **Desktop Equity Curve & Metrics Side-by-Side Layout** (`OBS-2026-11-15-005`): Full desktop account equity card should sit side-by-side with metrics/open trades/recent history. *(Area: Accounts | Issue: #26)*
-6. **Missing Account Data Fields** (`OBS-2026-11-15-006`): Myfxbook provider snapshot (`data/accounts.json`) lacks volume, price, magic number, and commentary fields even after tapping "Reload snapshot". *(Area: Data/Accounts | Issue: #26/#24)*
-7. **Hierarchical Back Gesture Navigation** (`OBS-2026-11-15-007`): Desktop/mobile 'back' gesture in sub-pages should step up one hierarchical level (e.g. Account detail -> Accounts list -> previous section) instead of jumping directly to the previously visited main section. *(Area: UI | Issue: #15)*
-8. **AI Worker Key Expiration** (`OBS-2026-11-15-008`): Builder AI queries fail with `"AI evaluation failed: That API key is not valid. Create a key at https://coarena.ai/account/api/keys"`. Requires Coarena key renewal on Cloudflare Worker secrets. *(Area: AI | Issue: #30)*
-9. **Builder Chat History Persistence & Deletion** (`OBS-2026-11-15-009`): Chat threads disappear on page leave/reload; needs history view, reload persistence, and delete per-history option. *(Area: AI/UI | Issue: #30)*
-10. **Claude-Style Chat Composer Layout & Responsiveness** (`OBS-2026-11-15-010`): Builder greeting centered in middle, composer pinned clean at bottom, "Advisory review only" disclaimer small below text box, smooth send animation moving box to bottom, API-generated chat title at top. Disclaimer only visible after first message sent. *(Area: AI/UI | Issue: #30)*
-11. **Mobile Builder Connection Indicator Parity** (`OBS-2026-11-15-011`): Mobile Builder shows "Not connected" while Desktop shows "Connected" (though endpoint key is invalid). *(Area: AI/UI | Issue: #30)*
-12. **Pause Publishing to Here.now** (`OBS-2026-11-15-012`): User instructed to stop publishing until VPN setup confirmed; user later confirmed VPN is on, lifting pause for D-35 publication. *(Area: Deployment | Issue: #1/#35)*
+1. **Light-mode Parameters Header Border Contrast** (`OBS-2026-11-15-001`): Header/label borders in parameters details card are hardly visible in light mode compared with dark mode. *(UI | #13/#15)*
+2. **Accounts Connection Card Placement and Analytics** (`OBS-2026-11-15-002`): Put connection card below trade logs; include per-account and per-strategy analytics cards. *(Accounts | #26)*
+3. **Account Summary Styling** (`OBS-2026-11-15-003`): Style top account summary like Strategy Library strategy specs. *(Accounts | #26)*
+4. **Readable Provider Timestamp** (`OBS-2026-11-15-004`): Replace raw ISO display with “Last provider update” and `YYYY-MM-DD HH:MM UTC`. *(Accounts | #26)*
+5. **Desktop Account Analytics Layout** (`OBS-2026-11-15-005`, `OBS-2026-11-15-021`): Place account equity card beside metrics/open trades/recent history on desktop; improve curve presentation to match Overview/strategy curves. *(Accounts | #26)*
+6. **Provider Field Semantics** (`OBS-2026-11-15-006`, `OBS-2026-11-15-020`): Initial report said volume/price/magic/comment were missing. Later refresh added `price`, `magic`, and `comment` fields, but `magic` and `volume` remain null and meaning of `price` remains unclear. *(Data/Accounts | #24/#26)*
+7. **Hierarchical Back Gesture Navigation** (`OBS-2026-11-15-007`): Back should move Account detail → Accounts list → previous main section, not skip directly to previous section. *(UI | #15)*
+8. **AI Worker Key Expiration** (`OBS-2026-11-15-008`): Builder AI calls fail with Coarena invalid-key response; operator must renew Worker secret. *(AI | #30)*
+9. **Builder Chat History Persistence & Deletion** (`OBS-2026-11-15-009`): Threads should persist across section changes/reloads and support per-thread deletion. *(AI/UI | #30)*
+10. **Claude-Style Builder Layout** (`OBS-2026-11-15-010`): Centered greeting, pinned responsive composer, small advisory disclaimer, send transition and API-generated title; design approval required. *(AI/UI | #30)*
+11. **Mobile Builder Connection Indicator Parity** (`OBS-2026-11-15-011`): Mobile reports disconnected while desktop reports connected despite Worker key failure. *(AI/UI | #30)*
+12. **Pause Publishing to Here.now** (`OBS-2026-11-15-012`): User paused publication until VPN confirmed; VPN was later confirmed and D-35 published. This confirmation authorizes no unrelated release. *(Deployment | #1/#35)*
 13. **Creative Rework of Strategy Library Cards** (`OBS-2026-11-13-005`): Strategy cards need creative polish and structured content presentation. *(Area: UI | Issue: #27)*
 14. **Mobile-Desktop Requested Scale Parity** (`OBS-2026-11-14-002`): Desktop-requested mode on mobile viewports shouldn't artificially enlarge text scales or jump to full mobile layout. *(Area: UI | Issue: #14)*
 15. **Overview Metric & Equity Curve Side-by-Side on Desktop** (`OBS-2026-11-14-004`): Metrics and equity curve on Overview should sit side-by-side on wide desktop viewports. *(Area: UI | Issue: #13)*
@@ -127,11 +131,24 @@ This ledger was constructed by inspecting:
 | **OBS-2026-11-15-005** | 2026-11-15 | Full desktop equity curve card side-by-side with metrics | Accounts | #26 | Open | Spec needed | Accounts grid layout spec | Local | Unresolved | Desktop grid layout spec |
 | **OBS-2026-11-15-006** | 2026-11-15 | Missing volume, price, magic/comment fields in Myfxbook snapshot | Accounts | #26/#24 | Open | `d0f29ef` logging | Added `openPrice` alias & field log | Local | Unresolved | Inspect Myfxbook API payload |
 | **OBS-2026-11-15-007** | 2026-11-15 | Hierarchical back gesture (sub-page -> parent section -> previous) | UI | #15 | Open | Spec needed | Navigation stack helper | Local | Unresolved | History state pushState spec |
-| **OBS-2026-11-15-008** | 2026-11-15 | AI chat failure: invalid Coarena API key on Worker | AI | #30 | Approved | Key renewal needed | Cloudflare Worker secret update | Deployed Worker | Unresolved | Update secret `COARENA_API_KEY` |
+| **OBS-2026-11-15-008** | 2026-11-15 | AI chat failure: invalid Coarena API key on Worker | AI | #30 | Approved | Key renewed + Worker secret set | Free-tier allowlist corrected in source | Deployed Worker | Partially resolved | Redeploy Worker so the free-tier allowlist goes live |
 | **OBS-2026-11-15-009** | 2026-11-15 | AI chat thread persistence, history view, and thread deletion | AI/UI | #30 | Open | Spec needed | localStorage / DB history spec | Local | Unresolved | Design spec for chat history |
 | **OBS-2026-11-15-010** | 2026-11-15 | Claude-style chat layout, greeting, pinned composer, disclaimer placement | AI/UI | #30 | Open | Spec needed | Chat layout & animation spec | Local | Unresolved | Design spec for Claude layout |
 | **OBS-2026-11-15-011** | 2026-11-15 | Mobile Builder shows "Not connected", Desktop shows "Connected" | AI/UI | #30 | Approved | Open | Parity check in `aiStatus()` | Local | Unresolved | Align mobile/desktop status |
-| **OBS-2026-11-15-012** | 2026-11-15 | Stop publishing to Here.now until VPN setup is confirmed | Deployment | #1/#35 | User command; VPN later confirmed | Pause lifted for D-35 only | Release `01M7G3DDV41THVAKF110TYNZSN` | Published | Awaiting user verification | Future releases still require standard gates |
+| **OBS-2026-11-15-012** | 2026-11-15 | Stop publishing to Here.now until VPN setup is confirmed | Deployment | #1/#35 | User command; VPN later confirmed | Pause lifted for D-35 release | Release `01M7G3DDV41THVAKF110TYNZSN` | Published | Awaiting user verification | Future releases require standard release gates |
+| **OBS-2026-11-15-013** | 2026-11-15 | User verified Strategy Detail “Read More” formatting | UI | #13 | Accepted | `bd69446` | Session #70 explicit user verification | D-35 published | User verified | None for this criterion |
+| **OBS-2026-11-15-014** | 2026-11-15 | User verified time-range reset on section navigation | UI | #13/#15 | Accepted | `bd69446`, `d0f29ef` | Session #70 explicit user verification | D-35 published | User verified | None for this criterion |
+| **OBS-2026-11-15-015** | 2026-11-15 | User verified account detail resets to account list on section exit | Accounts | #26 | Accepted | `bd69446` | Session #70 explicit user verification | D-35 published | User verified | None for this criterion |
+| **OBS-2026-11-15-016** | 2026-11-15 | User explicitly accepted mobile sidebar backdrop tap shield | UI | #15/#19 | Accepted | `d0f29ef` | Session #65; acceptance exact text: “The Backdrop closes well now, accepted.” | D-35 published | User accepted | None for this criterion |
+| **OBS-2026-11-15-017** | 2026-11-15 | User verified no-cache / service-worker auto-update behavior | UI | #13/#15 | Accepted | `bd69446` | Session #65; acceptance exact text: “The auto-update/refresh works well now too, verified.” | D-35 published | User verified | None for this criterion |
+| **OBS-2026-11-15-018** | 2026-11-15 | User verified single active time-range selector | UI | #13 | Accepted | `d0f29ef` | Session #65 and #70; explicit `selectRange` verification | D-35 published | User verified | None for this criterion |
+| **OBS-2026-11-15-019** | 2026-11-15 | User verified Parameters summary height stability | UI | #13 | Accepted | `d0f29ef` | Session #65; explicit Parameters fix verification | D-35 published | User verified | Light-mode border-contrast defect remains OBS-2026-11-001 |
+| **OBS-2026-11-15-020** | 2026-11-15 | User says Myfxbook history “Price” field is vague; asks what it represents | Accounts/data | #26/#24 | Open | Provider semantics required | Session #70; `bb416de` snapshot diff adds numeric `price` for all 229 history rows | Current snapshot field present; value meaning not confirmed | Unresolved | Trace exact provider field/semantics; do not infer |
+| **OBS-2026-11-15-021** | 2026-11-15 | User confirms provider comments/magic/price now appear; asks for cleaner account curve display and arrangement like Overview/strategy curves | Accounts | #26 | Partial confirmation + new request | Design spec required | Session #70; `bb416de` adds `comment` strings and `magic:null` for all 229 rows; current snapshot has 154 non-empty comments and 0 non-null magic | D-35 curve published; visual refinement not implemented | Unresolved | Include in Accounts spec; retain explicit attribution limits |
+| **OBS-2026-11-15-022** | 2026-11-15 | User reports CTX-02 Tasks 1–10 installed and verified | Tooling | #39 | User report; separate from product Myfxbook work | Current user message #70 | User reports installation and 64/64 plus 61/61 checks | Reported installed; not independently reverified here | Await fresh-chat user verification | CTX work remains separate from EdgeOS product implementation |
+| **OBS-2026-11-15-023** | 2026-11-15 | User reaffirms verification of five recent local corrections: range selection, rail hover alignment, Parameters height, backdrop shield, provider price alias/logging | UI/accounts | #13/#15/#26 | User verified | `d0f29ef` | Session #70 enumerated explicit verified items | D-35 published | User verified | Distinguish local/user verification from separate live-release acceptance |
+| **OBS-2026-11-15-024** | 2026-11-15 | User reaffirms verification of Read More formatting, range reset, account-detail reset, cache/SW behavior and account curve implementation | UI/accounts | #13/#15/#26 | User verified implementation; requests curve refinement separately | `bd69446` | Session #70 enumerated explicit verified items | D-35 published | User verified implementation; no acceptance of requested refinement | Preserve chart calculations/data; handle curve visual refinement only in approved spec |
+
 
 ---
 
@@ -148,9 +165,22 @@ This ledger was constructed by inspecting:
 
 ---
 
-## 5. Active Blockers & Dependencies
+## 5. Myfxbook Architecture — Task 0 Approved Boundary Plus Open Candidates
 
-1. **Here.now Publication**: VPN readiness confirmed by user; D-35 version `01M7G3DDV41THVAKF110TYNZSN` published and exact-owner manifest verified. Awaiting user's live test; see `docs/research/evidence/UI-ACC-ANALYTICS-2026-11-15.json`.
-2. **Myfxbook Snapshot Attribution Data**: `data/accounts.json` contains 19 history rows and 1 open trade across 7 accounts, but 0 rows contain `magic` or `comment` fields. Per-strategy equity curves correctly display an explicit "Attribution unavailable" notice.
-3. **Coarena API Key Expired**: Cloudflare Worker `edgeos-ai.osamwonyi10.workers.dev` returns HTTP 401 `invalid_api_key`. Requires user/operator to update `COARENA_API_KEY` on Cloudflare Worker secret store.
-4. **Physical Device Verification**: Physical Tecno Camon 12 / Android 9 / Chrome 101 verification remains pending for live releases D-30 through D-35.
+Source: the user supplied this direction from a separate ChatGPT project conversation. OpenCode did not search that conversation. Task 0 is now approved: the settled items below are decisions; the items still marked candidate are not. Tasks 1–8 planning may proceed, but no hosting spend, new authenticated connector or live provider probe is authorized until the candidates are chosen.
+
+- **Existing implementation**: EA Publisher remains primary. Current read-only Myfxbook API v1 client and scheduled GitHub Actions sync already exist; they use GitHub secrets and write allowlisted `data/accounts.json`. Existing automation is not evidence that a complete private-service architecture was approved or completed.
+- **Permitted credential boundary**: optional MT5 native path only if investor credentials already exist. EdgeOS must never request or retain broker master/investor passwords. Encrypted custody covers Myfxbook site email/password/session only.
+- **Hard constraints**: no paid Myfxbook update product, broker-connection changes, order placement/modification/closure, Python research-engine runs, second website, or passwords/tokens in chat. Live read-only provider probing only through the approved interface after required approval gates.
+- **GitHub candidates**: GitHub App OAuth for owner identity; after direct authentication, pin immutable numeric GitHub user ID; existing private repository as source of truth; GitHub Actions for CI, deployment automation, backups, and scheduled/batch jobs.
+- **Limits to evaluate**: Actions alone may not provide continuously available private API, durable database, stable egress IP, or IP-bound Myfxbook session. GitHub Pages is not a general server-side runtime.
+- **Optional hosting candidate**: small EU-hosted Node.js service with persistent storage and stable outbound IP remains under evaluation; no provider, purchase, service, or spend is approved. Existing here.now frontend remains the only site.
+- **Status**: Task 0 approved, so Tasks 1–8 planning is unblocked. The candidates above (GitHub App OAuth vs alternative owner auth, EU Node 24 runtime, SQLite vs alternative storage, hosting provider/platform, egress IP stability, region, cost limits, backups, retention) must be locked in during Task 1 / INF-01 planning before any hosting purchase or deployment. INF-01 #24 owns private authentication/storage/jobs; INT-02 #26 owns monitoring scope/history limits and current architecture evaluation.
+
+## 6. Active Blockers & Dependencies
+
+1. **D-35 verification**: VPN readiness was confirmed, then D-35 `01M7G3DDV41THVAKF110TYNZSN` was published and owner manifest verified. User confirmed mobile verification of the live release; physical Tecno Camon 12 / Android 9 acceptance remains pending. See `docs/research/evidence/UI-ACC-ANALYTICS-2026-11-15.json`.
+2. **Myfxbook field semantics and attribution**: `data/accounts.json` has 229 history rows; current snapshot has numeric `price` in all rows, comments in all rows (154 non-empty), `magic:null` in all rows, and `volume:null` in all rows. `price` provider meaning remains unconfirmed; strategy attribution remains unavailable without usable `magic` or provider-comment mapping.
+3. **Coarena paid-model allowlist**: The renewed `COARENA_API_KEY` is valid in the Worker (`configured:true`). Builder calls still fail with `402 payment_required` because the deployed allowlist defaults to `claude-sonnet-5-5`. Source now lists only the three free-tier models and needs a Worker redeploy. No credential was read, printed or changed in this session.
+4. **Physical device verification**: Physical Tecno Camon 12 / Android 9 / Chrome 101 acceptance remains pending for D-35.
+5. **Myfxbook architecture**: Task 0 is approved. Confirmed: encrypted Myfxbook site credential/session storage, EA Publisher primary, optional MT5 native path only with existing investor credentials, no broker password custody, read-only sync. GitHub App OAuth, EU Node 24, SQLite, hosting provider, egress policy, region, cost limits, backups and retention remain candidates to lock in during Task 1 / INF-01 planning.

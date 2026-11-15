@@ -2,14 +2,15 @@
 
 ## Governance Reconciliation & User Directives — 2026-11-15
 
-6. **VPN Readiness Confirmed**: User confirmed VPN is on, lifting the specific publication pause for the reviewed D-35 batch. Publication still requires fresh owner base/version reconciliation and standard CI/release safeguards.
-[Master User Report and Fix Ledger](USER-REPORT-AND-FIX-LEDGER.md) records all historical user decisions, approvals, and choices.
+[Master User Report and Fix Ledger](USER-REPORT-AND-FIX-LEDGER.md) records traceable observations and acceptance across accessible history; inaccessible sessions remain a coverage limit.
 
-1. **Pause Publishing to Here.now**: User explicitly commanded to stop publishing to Here.now until VPN setup is confirmed (`OBS-2026-11-15-012`). All local builds remain unreleased on `main`.
-2. **Design Spec Approval Gate for Accounts & AI Chat**: Complex UI restructures (Accounts page layout, sub-account cards, Claude-style Builder chat layout) must be presented as written design specs and approved by the user before code implementation.
-3. **Public Account Snapshot Data Permitted**: User confirmed no issue with account data being present in the public asset package (`data/accounts.json`) (`OBS-2026-11-12-003`). Password protection can be added in the future if requested.
-4. **Approval of Local Fix Batch (`d0f29ef`)**: User explicitly verified and accepted mobile backdrop tap shield, SW auto-update/refresh, single time-range selector (`selectRange`), and parameters summary height jump fix (`OBS-2026-11-15-016`–`019`).
-5. **AI Service Key Expiration**: Confirmed AI thesis evaluation failure is caused by an expired Coarena API key on the Cloudflare Worker secret store (`COARENA_API_KEY`). Requires operator renewal (`OBS-2026-11-15-008`).
+1. **VPN Readiness Confirmed**: User confirmed VPN is on; D-35 was published to existing site. This does not authorize unrelated releases. Fresh base, exact-source CI, manifest and live verification remain required.
+2. **Accounts and Builder Design Gate**: Accounts and Claude-style Builder restructures require written design specs and explicit user approval before implementation.
+3. **Public Account Snapshot Data Permitted**: User permits account data in public `data/accounts.json` (`OBS-2026-11-12-003`). Password protection can be added later if requested.
+4. **Verified UI Corrections**: User verified/accepted the backdrop shield, SW refresh, single range selector and Parameters height stability; provider price alias/logging also verified (`OBS-2026-11-15-016`–`019`, `023`). D-35 still awaits separate live verification.
+5. **Coarena Key Renewed; Free-Tier Allowlist**: The rotated `COARENA_API_KEY` is saved in the Worker secret store and `configured:true`. Free accounts reject paid models with `402 payment_required`, so the allowlist is now `gpt-6-luna`, `deepseek-v4-1-flash-1017`, `gemini-3-8-flash` (all live-verified 200). Source corrected; Worker redeploy pending (`OBS-2026-11-15-008`).
+6. **Myfxbook Task 0 Gate Cleared**: User approved Task 0, so Tasks 1–8 planning may proceed. Confirmed boundary: encrypted Myfxbook site credential/session storage in private backend storage; EA Publisher primary path; MT5 native connector optional only where existing investor credentials exist; EdgeOS never requests, retains or accepts broker master/investor passwords; read-only sync. GitHub App OAuth, EU Node 24, SQLite, hosting provider, egress policy, region, cost limits, backups and retention remain candidates, not decisions. Existing scheduled read-only EA Publisher sync remains active; no new connector authentication, hosting or spend is authorized.
+7. **D-35 User Gate**: User confirmed mobile verification of the live D-35 release; physical Tecno Camon 12 / Android 9 acceptance remains pending.
 
 ## Full mobile name; Myfxbook approval; CTX separation — 2026-11-11
 

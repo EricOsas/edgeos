@@ -2,22 +2,25 @@
 
 ## Governance Reconciliation & User Report Index — 2026-11-15
 
-- **Latest runtime candidate**: D-35 published at `01M7G3DDV41THVAKF110TYNZSN`; owner manifest, live browser and exact-source CI verified. Awaiting user live verification. See [sanitized release evidence](research/evidence/UI-ACC-ANALYTICS-2026-11-15.json).
-All user reports, defects, and fix states are catalogued with stable IDs (`OBS-2026-11-15-XXX`) in the [Master User Report and Fix Ledger](USER-REPORT-AND-FIX-LEDGER.md).
+- **Latest runtime candidate**: D-35 published at `01M7G3DDV41THVAKF110TYNZSN` (`51fb275`); owner manifest, live browser and exact-source CI verified. Awaiting user live verification. See [sanitized release evidence](research/evidence/UI-ACC-ANALYTICS-2026-11-15.json).
+- **Current repository state**: HEAD `6db4e3f11438dd2e5414bd66cdad6e1bce9857cd` on `main`. `d0f29ef` is the historical local UI commit.
+- **Master ledger**: catalogued in [Master User Report and Fix Ledger](USER-REPORT-AND-FIX-LEDGER.md).
 
 ### Issue Status Summary
 - [#1 GOV-01](https://github.com/EricOsas/edgeos/issues/1): **Awaiting User Verification**. Governance consolidation & master ledger complete (`docs/USER-REPORT-AND-FIX-LEDGER.md`).
-- [#13 UI-12](https://github.com/EricOsas/edgeos/issues/13), [#15 UI-14](https://github.com/EricOsas/edgeos/issues/15), [#27 LIB-01](https://github.com/EricOsas/edgeos/issues/27): **In Progress / Locally Verified / Publishing Paused**. D-34 (`389febe`) is published; follow-up fix batch `d0f29ef` (range selector, rail hover padding, summary border, backdrop click capture) verified locally, publishing paused per user instruction.
-- [#26 INT-02](https://github.com/EricOsas/edgeos/issues/26): **In Progress / Design Gate**. Myfxbook sync active; accounts sub-page redesign paused for design spec approval. `data/accounts.json` provider snapshot lacks `magic`/`comment` fields.
-- [#30 AI-01](https://github.com/EricOsas/edgeos/issues/30): **Backlog / Key Blocked**. Cloudflare Worker proxy active; thesis queries blocked by invalid/expired `COARENA_API_KEY`. Claude-style layout redesign paused for design spec approval.
-- [#35 DEP-01](https://github.com/EricOsas/edgeos/issues/35): **Closed / Active Policy**. Production deployment rules enforced; publishing paused until VPN setup confirmed.
+- [#13 UI-12](https://github.com/EricOsas/edgeos/issues/13), [#15 UI-14](https://github.com/EricOsas/edgeos/issues/15), [#27 LIB-01](https://github.com/EricOsas/edgeos/issues/27): **Published / Awaiting User Verification**. D-35 (`51fb275`) is published; includes single range selector, rail padding, summary border, backdrop shield, and Read More formatting.
+- [#26 INT-02](https://github.com/EricOsas/edgeos/issues/26): **In Progress / Task 0 Approved**. Myfxbook API sync active; current snapshot has numeric `price` and comment strings but zero non-null `magic` or `volume`. Tasks 1–8 planning proceeds; concrete hosting/auth/cost selections and the Accounts design spec remain open.
+- [#30 AI-01](https://github.com/EricOsas/edgeos/issues/30): **Backlog / Allowlist Fix Pending Redeploy**. Worker key is valid; free tier rejects the deployed paid-model allowlist with `402 payment_required`. Source corrected to the three free-tier models; Worker redeploy and the written Claude-style design spec remain.
+- [#35 DEP-01](https://github.com/EricOsas/edgeos/issues/35): **Closed / Active Policy**. D-35 published after VPN confirmation; future releases require standard gates.
 - [#38 CTX-01](https://github.com/EricOsas/edgeos/issues/38): **Closed / User Verified**. Continuity layer verified.
-- [#39 CTX-02](https://github.com/EricOsas/edgeos/issues/39): **Awaiting User Verification**. Planning complete; code implementation approved for a separate session only.
+- [#39 CTX-02](https://github.com/EricOsas/edgeos/issues/39): **Awaiting User Verification**. Planning complete; repository code approved for separate session only.
 
-## UI corrections and sub-account analytics — 2026-11-15
+## UI corrections and sub-account analytics — 2026-11-15 (historical pre-release checkpoint)
 
-- [UI-14 #15](https://github.com/EricOsas/edgeos/issues/15), [UI-12 #13](https://github.com/EricOsas/edgeos/issues/13), bounded [LIB-01 #27](https://github.com/EricOsas/edgeos/issues/27), [INT-02 #26](https://github.com/EricOsas/edgeos/issues/26): **Locally verified / publication blocked**. Read more card, range reset, Accounts detail reset, no-cache meta plus `sw.js` refresh, phone backdrop tap shield, and read-only magic/comment strategy curves with explicit exclusions. [Proof](research/evidence/UI-ACC-ANALYTICS-2026-11-15.json). No publish: no owner credential in session, last authenticated GET `403 region_blocked`.
-- Provider-attributed curves depend on `data/accounts.json` gaining `magic`/`comment` values; the current snapshot has none, so no curves are drawn or inferred.
+The following entry records the pre-D-35 gate, not current release state. D-35 was subsequently published after VPN confirmation; it awaits user live verification. The current status is above.
+
+- [UI-14 #15](https://github.com/EricOsas/edgeos/issues/15), [UI-12 #13](https://github.com/EricOsas/edgeos/issues/13), bounded [LIB-01 #27](https://github.com/EricOsas/edgeos/issues/27), [INT-02 #26](https://github.com/EricOsas/edgeos/issues/26): local verification completed for Read More card, range reset, Accounts detail reset, no-cache meta plus `sw.js` refresh, phone backdrop tap shield, and read-only magic/comment strategy curves with explicit exclusions. [Proof](research/evidence/UI-ACC-ANALYTICS-2026-11-15.json).
+- At that checkpoint `data/accounts.json` lacked non-null `magic`/`comment` attribution; current refreshed snapshot contains comments but still has zero non-null `magic`, so no strategy ownership is inferred.
 
 ## D-33 handoff and next reviews — 2026-11-11
 
