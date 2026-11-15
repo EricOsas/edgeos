@@ -98,6 +98,10 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
     button.classList.toggle("active", selected);
     button.setAttribute("aria-pressed", String(selected));
   }
+  /* One range selection across Overview and Strategy detail; navigation resets it to All. */
+  function resetRangeButtons() {
+    $$(".time-btn[data-range]").forEach((b) => setButtonSelected(b, b.dataset.range === "all"));
+  }
   document.addEventListener("keydown", (e) => {
     if (!["ArrowLeft", "ArrowRight"].includes(e.key) || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
     const group = e.target.closest(".time-range, .tabs");
@@ -168,6 +172,7 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
     const isPinned = !MOBILE && !!STATE.pin;
     const isExpanded = isPinned || isHovered;
     STATE.expanded = isExpanded;
+    $("#sidebar-backdrop").hidden = !(PHONE && isExpanded);
     shellEl.classList.toggle("mobile-shift", MOBILE && !PHONE && widerMobile.matches && isExpanded);
     shellEl.classList.toggle("rail-open", PHONE && isExpanded);
     PHONE_NAV.hidden = !PHONE;
@@ -214,6 +219,13 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
     if (e.pointerType === "touch") RAIL.classList.add("rail-touch");
     if (!RAIL.contains(e.target) && !MORE_BTN.contains(e.target)) { dragAwaitingReentry = false; isHovered = false; updateSidebar(); }
   }, { passive: true });
+  /* Phone only: the backdrop owns the first tap, so nothing under the open panel is activated. */
+  $("#sidebar-backdrop").addEventListener("pointerdown", (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    cancelHover(); dragAwaitingReentry = false; isHovered = false; updateSidebar();
+  }, { passive: false });
+  $("#sidebar-backdrop").addEventListener("click", (e) => { e.preventDefault(); e.stopPropagation(); }, true);
   function isEmptyRailSpace(target) { return !target.closest("a, button, input, select, textarea, .rail-edge"); }
   RAIL.addEventListener("click", (e) => {
     if (e.pointerType === "touch" || e.sourceCapabilities?.firesTouchEvents) return;
@@ -465,9 +477,12 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
     if (CANVAS) CANVAS.scrollTop = 0;
     $$(".section").forEach((s) => (s.scrollTop = 0));
 
-    if (id !== "overview") {
-      STATE.overviewStrategy = null;
+    if (STATE.active !== id) {
+      if (id !== "overview") STATE.overviewStrategy = null;
       STATE.timeRange = "all";
+      localStorage.setItem("edgeos:timeRange", "all");
+      resetRangeButtons();
+      if (STATE.active === "accounts" && id !== "accounts" && ACC_SELECTED) closeAccount();
     }
 
     if (id === "detail") {
@@ -494,7 +509,7 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
 
     if (id === "overview") {
       renderOverview();
-      $$("#overview .time-btn[data-range]").forEach((b) => setButtonSelected(b, b.dataset.range === STATE.timeRange));
+      $$(".time-btn[data-range]").forEach((b) => setButtonSelected(b, b.dataset.range === STATE.timeRange));
     }
     else if (id === "detail") {
       renderDetail();
@@ -518,9 +533,13 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
   }
   /* accounts — read-only Myfxbook snapshot written by services/myfxbook/sync.mjs */
   const ACC_LABELS = { connected: "Connected", disconnected: "Disconnected", "auth-required": "Sign-in required", "sync-error": "Sync error" };
-  function accRow(row) {
+  /* Provider-supplied identity only: magic ID, else comment. Never inferred from the symbol. */
+  const { strategyKey: accStrategyKey, realizedCurves } = window.EdgeOSAttribution;
+  function accRow(row, withStrategy) {
     const pnl = row.profit == null ? "—" : fmtUsd(row.profit);
-    return "<tr><td>" + esc(row.symbol || "—") + "</td><td>" + esc(row.action || "—") +
+    return "<tr><td>" + esc(row.symbol || "—") + "</td>" +
+      (withStrategy ? "<td>" + esc(accStrategyKey(row) || "—") + "</td>" : "") +
+      "<td>" + esc(row.action || "—") +
       "</td><td class='num'>" + (row.volume == null ? "—" : money(row.volume).toFixed(2)) +
       "</td><td class='num'>" + (row.price == null ? "—" : money(row.price).toFixed(2)) +
       "</td><td class='num " + (row.profit == null ? "" : clsSign(row.profit)) + "'>" + pnl +
@@ -528,8 +547,112 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
   }
   function accTable(tbodySel, rows, emptyText) {
     const tbody = $(tbodySel);
-    tbody.innerHTML = rows.length ? rows.map(accRow).join("")
-      : "<tr><td colspan='6' class='small muted' style='text-align:center;padding:16px;'>" + emptyText + "</td></tr>";
+    const withStrategy = tbodySel === "#acc-history-table tbody";
+    const columns = withStrategy ? 7 : 6;
+    tbody.innerHTML = rows.length ? rows.map((row) => accRow(row, withStrategy)).join("")
+      : "<tr><td colspan='" + columns + "' class='small muted' style='text-align:center;padding:16px;'>" + emptyText + "</td></tr>";
+  }
+  const ACC_SERIES_COLORS = ["#3b82f6", "#c49038", "#3a9b76", "#a06bd4", "#5cb8d1"];
+  function accChartLabel(ms) {
+    const d = new Date(ms);
+    return Number.isFinite(d.getTime()) ? d.toLocaleDateString(undefined, { month: "short", day: "numeric" }) : "—";
+  }
+  /* Two-line chart: realized cumulative P&L per identified strategy, plus the sum of those groups. */
+  function drawAccChart(canvas, curves) {
+    if (!canvas || !canvas.parentElement.clientWidth) return;
+    const ctx = canvas.getContext("2d");
+    const dpr = window.devicePixelRatio || 1;
+    const w = canvas.parentElement.clientWidth;
+    const h = canvas.parentElement.clientHeight || 260;
+    canvas.width = w * dpr;
+    canvas.height = h * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, w, h);
+    const isLight = document.documentElement.getAttribute("data-theme") === "light";
+    const ink = isLight ? "#6b6b70" : "#8a8d96";
+    if (!curves.combined.length) {
+      canvas._equityLayout = null;
+      ctx.clearRect(0, 0, w, h);
+      ctx.fillStyle = ink;
+      ctx.font = "12px IBM Plex Mono, monospace";
+      ctx.textAlign = "center";
+      ctx.fillText("No provider-identified realized trades", w / 2, h / 2);
+      return;
+    }
+    const times = curves.combined.map((p) => p.t);
+    const values = [
+      ...curves.combined.map((p) => p.v),
+      ...curves.series.flatMap((series) => series.points.map((p) => p.v))
+    ];
+    const t0 = times[0];
+    const t1 = times[times.length - 1];
+    const minV = Math.min(0, ...values);
+    const maxV = Math.max(0, ...values);
+    const span = maxV - minV || 1;
+    const left = 8;
+    const right = 8;
+    const top = 10;
+    const bottom = 24;
+    const plotW = Math.max(10, w - left - right);
+    const plotH = Math.max(10, h - top - bottom);
+    const x = (t) => left + (t1 === t0 ? plotW : ((t - t0) / (t1 - t0)) * plotW);
+    const y = (v) => top + (1 - (v - minV) / span) * plotH;
+    ctx.strokeStyle = isLight ? "rgba(0,0,0,0.22)" : "rgba(255,255,255,0.2)";
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(left, Math.round(y(0)) + 0.5);
+    ctx.lineTo(left + plotW, Math.round(y(0)) + 0.5);
+    ctx.stroke();
+    curves.series.forEach((series) => {
+      ctx.strokeStyle = series.color;
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(left, y(0));
+      series.points.forEach((p) => ctx.lineTo(x(p.t), y(p.v)));
+      ctx.stroke();
+    });
+    ctx.strokeStyle = isLight ? "#1f2226" : "#e8e9eb";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    curves.combined.forEach((p, i) => (i ? ctx.lineTo(x(p.t), y(p.v)) : ctx.moveTo(x(p.t), y(p.v))));
+    ctx.stroke();
+    ctx.fillStyle = ink;
+    ctx.font = "10px IBM Plex Mono, monospace";
+    ctx.textAlign = "left";
+    ctx.fillText(fmtUsd(maxV, false), left, top + 4);
+    ctx.fillText(fmtUsd(minV, false), left, h - 12);
+    ctx.textAlign = "right";
+    ctx.fillText(accChartLabel(t1), left + plotW, h - 12);
+    if (t1 !== t0) {
+      ctx.textAlign = "left";
+      ctx.fillText(accChartLabel(t0), left, h - 12);
+    }
+  }
+  function renderAccountAnalytics(account) {
+    const curves = realizedCurves(account.recentHistory);
+    curves.series.forEach((series, i) => { series.color = ACC_SERIES_COLORS[i % ACC_SERIES_COLORS.length]; });
+    const legend = $("#acc-legend");
+    legend.innerHTML = "";
+    curves.series.forEach((series) => {
+      const item = document.createElement("span");
+      item.className = "acc-legend-item";
+      item.setAttribute("aria-label", series.key + ": " + series.trades + " trades, " + fmtUsd(series.net));
+      item.innerHTML = "<i aria-hidden='true' style='background:" + series.color + "'></i>" +
+        "<span aria-hidden='true'>" + esc(series.key) + "</span>" +
+        "<span class='acc-legend-meta' aria-hidden='true'>" + series.trades + " trades · " + fmtUsd(series.net) + "</span>";
+      legend.appendChild(item);
+    });
+    $("#acc-strategy-count").textContent = curves.series.length + " identified";
+    const note = $("#acc-curve-note");
+    note.textContent = curves.series.length
+      ? "Cumulative realized P&L per provider comment/magic ID. The heavier line sums those groups." +
+        (curves.skipped ? " " + curves.skipped + " row(s) lack attribution, profit or a readable time and are excluded." : "")
+      : "Strategy attribution fields unavailable in this snapshot. No strategy curves inferred from symbols.";
+    note.hidden = false;
+    const canvas = $("#acc-equity-canvas");
+    canvas._accCurves = curves;
+    drawAccChart(canvas, curves);
+    attachChartObserver(canvas, () => drawAccChart(canvas, canvas._accCurves));
   }
   /* accounts — list of linked accounts; open one for its detail. Fresh snapshot on every open. */
   let ACC_SNAPSHOT = null;
@@ -594,6 +717,7 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
     $("#acc-gap-note").hidden = !account.possibleGap;
     accTable("#acc-open-table tbody", open, "No open positions in the last snapshot");
     accTable("#acc-history-table tbody", account.recentHistory || [], "No provider history in the last snapshot");
+    renderAccountAnalytics(account);
   }
   async function renderAccounts() {
     const btn = $("#acc-refresh");
@@ -1726,7 +1850,8 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
   $$(".time-btn[data-range]").forEach((btn) => {
     setButtonSelected(btn, btn.dataset.range === STATE.timeRange);
     btn.addEventListener("click", () => {
-      $$(".time-btn[data-range]").forEach((b) => setButtonSelected(b, b.dataset.range === btn.dataset.range));
+      resetRangeButtons();
+      setButtonSelected(btn, true);
       STATE.timeRange = btn.dataset.range;
       localStorage.setItem("edgeos:timeRange", STATE.timeRange);
       updateRangeLabel();

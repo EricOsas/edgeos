@@ -64,6 +64,8 @@ function normalizeRows(rows, kind) {
     volume: finite(row.sVolumes ?? row.sSize ?? row.volume),
     price: finite(row.sOpenPrice ?? row.sPrice ?? row.price),
     profit: finite(row.profit),
+    magic: finite(row.magic ?? row.magicNumber ?? row.magicId),
+    comment: typeof (row.comment ?? row.commentary) === 'string' ? (row.comment ?? row.commentary).trim() : null,
     timeText: typeof row.openTime === 'string' ? row.openTime : (typeof row.time === 'string' ? row.time : null),
     kind
   }));

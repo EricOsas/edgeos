@@ -5,13 +5,28 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="description" content="EdgeOS — private trading research and operating system">
 <meta name="edgeos-ai-endpoint" content="https://edgeos-ai.osamwonyi10.workers.dev">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
 <title>EdgeOS — Overview</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/app.css?v=80a017d938d2">
+<link rel="stylesheet" href="css/app.css?v=51e5b88bb817">
+<script>
+  if ('serviceWorker' in navigator) {
+    const hadController = !!navigator.serviceWorker.controller;
+    navigator.serviceWorker.addEventListener('controllerchange', () => {
+      if (hadController) location.reload();
+    });
+    navigator.serviceWorker.register('/sw.js', { updateViaCache: 'none' })
+      .then(registration => registration.update())
+      .catch(() => {});
+  }
+</script>
 </head>
 <body>
+<div id="sidebar-backdrop" hidden></div>
 <div class="shell">
   <nav class="rail" id="sidebar" aria-label="Navigation">
     <div class="rail-edge" role="separator" tabindex="0" aria-label="Resize sidebar" aria-orientation="vertical" aria-valuemin="55" aria-valuemax="220" aria-valuenow="55"></div>
@@ -195,6 +210,12 @@
           <p class="small">Attribution: <span id="acc-attribution">Unattributed</span></p>
         </div>
       </div>
+      <div class="card acc-analytics-card">
+        <div class="card-head"><div><h3>Sub-account equity by strategy</h3><p class="small muted-label">Realized P&amp;L, grouped only by provider comment/magic ID; cumulative line sums identified groups.</p></div><span class="pill neu" id="acc-strategy-count">0 identified</span></div>
+        <div class="acc-legend" id="acc-legend" aria-label="Strategy curve key"></div>
+        <p class="small muted-label" id="acc-curve-note">Strategy attribution fields unavailable. No strategy curves inferred from symbols.</p>
+        <div class="chart-wrap acc-chart-wrap"><canvas id="acc-equity-canvas" role="img" aria-label="Realized cumulative profit by identified strategy"></canvas></div>
+      </div>
       <div class="grid">
         <div class="card">
           <div class="card-head"><h3>Open trades and orders</h3><span class="pill neu" id="acc-open-count">0</span></div>
@@ -202,7 +223,7 @@
         </div>
         <div class="card">
           <div class="card-head"><h3>Recent history — last 50 provider transactions</h3><span class="pill neu" id="acc-history-count">0</span></div>
-          <div class="tablewrap"><table id="acc-history-table"><thead><tr><th>Instrument</th><th>Side</th><th class="num">Volume</th><th class="num">Price</th><th class="num">Net P&amp;L</th><th>Time (broker-local)</th></tr></thead><tbody><tr><td colspan="6" class="small muted" style="text-align:center;padding:16px;">No provider history in the last snapshot</td></tr></tbody></table></div>
+          <div class="tablewrap"><table id="acc-history-table"><thead><tr><th>Instrument</th><th>Strategy ID / comment</th><th>Side</th><th class="num">Volume</th><th class="num">Price</th><th class="num">Net P&amp;L</th><th>Time (broker-local)</th></tr></thead><tbody><tr><td colspan="7" class="small muted" style="text-align:center;padding:16px;">No provider history in the last snapshot</td></tr></tbody></table></div>
           <p class="small small muted-label" id="acc-gap-note" hidden>Provider history is capped at 50 transactions; coverage beyond that window is unproven.</p>
         </div>
       </div>
@@ -314,6 +335,7 @@
     </div>
   </div>
 </div>
-<script src="js/app.js?v=a8fe73dd226a"></script>
+<script src="js/attribution.js?v=0dac0e0224bb"></script>
+<script src="js/app.js?v=effc2d8b1a8b"></script>
 </body>
 </html>

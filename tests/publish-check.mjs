@@ -18,6 +18,8 @@ const fixtureFiles = {
   'data/strategy-trades.json': '{}',
   'data/strategy-profiles.json': '{}',
   'data/accounts.json': '{}',
+  'js/attribution.js': 'globalThis.EdgeOSAttribution = {};',
+  'sw.js': "self.addEventListener('install', event => event.waitUntil(self.skipWaiting()));",
   'charts/MT5/example.png': Buffer.from([137, 80, 78, 71])
 };
 

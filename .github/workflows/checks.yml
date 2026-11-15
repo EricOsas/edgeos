@@ -20,6 +20,10 @@ jobs:
       - name: Check JavaScript syntax
         run: |
           node --check js/app.js
+          node --check sw.js
+          node --check services/myfxbook/contracts.mjs
+          node --check tests/myfxbook-attribution-check.mjs
+          node --check tests/ui-corrections-check.mjs
           node --check publish-here-now.mjs
           node --check tests/sidebar-check.js
           node --check tests/sidebar-interactions-check.js
@@ -48,6 +52,9 @@ jobs:
           pwsh -NoProfile -Command '$errors=@(); foreach($path in @("scripts/refresh-graph.ps1","scripts/install-context-hooks.ps1")){ $tokens=$null; $localErrors=$null; [System.Management.Automation.Language.Parser]::ParseFile($path,[ref]$tokens,[ref]$localErrors)|Out-Null; $errors+=@($localErrors) }; if($errors.Count){ $errors|ForEach-Object Message; exit 1 }'
       - name: Check adaptive source invariants and private fixture
         run: |
+          node tests/myfxbook.test.mjs
+          node tests/myfxbook-attribution-check.mjs
+          node tests/ui-corrections-check.mjs
           git fetch --no-tags --depth=1 origin c60362123d3544611608ade04051ad1bbbff3dc7
           node tests/mobile-adaptive-check.mjs
           node tests/strategy-data-check.mjs

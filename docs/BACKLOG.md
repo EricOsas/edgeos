@@ -1,5 +1,10 @@
 # EdgeOS issue index
 
+## UI corrections and sub-account analytics — 2026-11-15
+
+- [UI-14 #15](https://github.com/EricOsas/edgeos/issues/15), [UI-12 #13](https://github.com/EricOsas/edgeos/issues/13), bounded [LIB-01 #27](https://github.com/EricOsas/edgeos/issues/27), [INT-02 #26](https://github.com/EricOsas/edgeos/issues/26): **Locally verified / publication blocked**. Read more card, range reset, Accounts detail reset, no-cache meta plus `sw.js` refresh, phone backdrop tap shield, and read-only magic/comment strategy curves with explicit exclusions. [Proof](research/evidence/UI-ACC-ANALYTICS-2026-11-15.json). No publish: no owner credential in session, last authenticated GET `403 region_blocked`.
+- Provider-attributed curves depend on `data/accounts.json` gaining `magic`/`comment` values; the current snapshot has none, so no curves are drawn or inferred.
+
 ## D-33 handoff and next reviews — 2026-11-11
 
 - [UI-14 #15](https://github.com/EricOsas/edgeos/issues/15) + bounded [LIB-01 #27](https://github.com/EricOsas/edgeos/issues/27), linked UI-12 #13: **Published / Awaiting User Verification**, D-33 `01M755E4GGRTEANSMKT4Z6J83D`. [Release proof](research/evidence/NQ-LIBRARY-release-2026-11-11.json): exact-source CI, 26/26 owner assets, 25/25 public non-HTML assets, narrowly normalized complete HTML and live 68/68. Broader Library foundations remain outside this delivered slice.

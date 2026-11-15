@@ -1,5 +1,13 @@
 # EdgeOS project state
 
+## 2026-11-15 — UI corrections and sub-account strategy analytics
+
+Current batch supersedes the dated gates below while keeping their evidence as history. Seven approved corrections are locally verified: Read more detail card typography/inset, time-range reset to All on section change, Accounts detail reset when leaving Accounts, no-cache meta plus `sw.js` auto-update, phone sidebar backdrop tap shield, read-only realized-P&L curves per provider magic/comment with a sum line and explicit exclusion note, and `magic`/`comment` extraction in `services/myfxbook/contracts.mjs`. [Proof](research/evidence/UI-ACC-ANALYTICS-2026-11-15.json): browser cases on 1440x900 and 390x844 in both themes, backdrop hit-test and zero click-through, service-worker control after one normal reload, plus syntax, attribution, UI, Myfxbook, publisher, cloud-coverage and strategy-data gates. `data/accounts.json` carries the provider refresh from `dca0444` and still has no magic/comment attribution, so the account chart stays empty and says attribution is unavailable rather than inferring strategies from symbols.
+
+Publication blocked: no owner credential in this session and the last authenticated GET returned `403 region_blocked`; the production base stays unverified, so no publish was attempted. Last recorded production `01M7AMWSMDAYVRGB0A33591Q77` remains historical until a fresh owner read. Next: exact-source CI, restore owner API access, reconcile the base, publish to the existing slug, verify live bytes/behavior, then user test. Accounts auto-refresh, physical Tecno acceptance and Graphify refresh remain open.
+
+Checkpoint date: 2026-11-15
+
 ## 2026-11-14 — approved UI regression correction
 
 Current batch supersedes the dated gates below. Five corrections after `ca67dec` are locally verified: Overview null-label crash, nested Parameters reset/indicators/gap, desktop chart stretch, Read more typography, nested surfaces. Builder changes preserved. [Proof](research/evidence/PROFILE-REGRESSION-2026-11-14.json): 10/10 browser viewport/theme cases, native disclosure keyboard/focus, syntax/adaptive/data/publisher/cloud gates pass. Inherited static-check defects corrected without changing formulas or datasets.

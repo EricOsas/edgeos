@@ -1,5 +1,11 @@
 # EdgeOS changelog and evidence history
 
+## 2026-11-15 — UI corrections and sub-account strategy analytics, local proof
+
+Delivered the approved corrections: Read more detail body as one inset card, section changes resetting the shared time range to All, leaving Accounts returning to the account list, no-cache meta with a `sw.js` network-first auto-update path, a phone sidebar backdrop that owns the first outside tap, and read-only realized-P&L curves on account detail grouped only by provider magic/comment, with a sum line, legend key, exclusion note and a Strategy ID / comment history column. `services/myfxbook/contracts.mjs` now extracts `magic`/`magicNumber`/`magicId` and trimmed `comment`/`commentary`. [Proof](research/evidence/UI-ACC-ANALYTICS-2026-11-15.json) records 1440x900 and 390x844 cases in both themes, backdrop hit-test with zero click-through, service-worker control after one normal reload, three red-green corrections, and passing syntax/attribution/UI/Myfxbook/publisher/cloud/strategy-data gates.
+
+`data/accounts.json` is untouched: 19 history rows, no attribution, so the chart stays empty and says so rather than inferring strategies from symbols. No owner credential exists in this session and the last authenticated GET was `403 region_blocked`, so no publish was attempted and the recorded base stays historical. Physical Tecno acceptance, Accounts auto-refresh and Graphify refresh remain open.
+
 ## 2026-11-14 — approved UI regression correction, local proof
 
 Fixed Overview's removed-label writes, Parameters reset on parent collapse, direct summary styles and plus/minus indicators, desktop equity stretch, Read more type and nested surface contrast. Preserved Builder work and original trading data/calculations. [Proof](research/evidence/PROFILE-REGRESSION-2026-11-14.json) records 10/10 viewport/theme cases, native disclosure keyboard/focus and passing safety/data gates. Fixed inherited static-test marker order, CRLF comparisons, stale fixture storage count and committed-source cache hashes.

@@ -1,0 +1,81 @@
+{
+  "date": "2026-11-15",
+  "scope": "Approved UI corrections and read-only sub-account strategy analytics",
+  "plan": "docs/superpowers/plans/2026-11-14-ui-account-analytics-plan.md",
+  "design": "docs/superpowers/specs/2026-11-14-ui-account-analytics-design.md",
+  "issues": [13, 15, 26, 27],
+  "status": "Locally verified; publication blocked",
+  "delivered": [
+    "Strategy Read more detail body is one inset card: padding 16px 18px, --raised surface, 1px rule border, 8px radius, 13px/1.6 text, disc bullets, separated provenance note",
+    "Section navigation resets the shared time range to All, updates every .time-btn[data-range] and persists edgeos:timeRange",
+    "Leaving Accounts closes an open account detail and returns to the account list",
+    "index.html sends no-cache/no-store/Pragma/Expires meta; /sw.js registers with updateViaCache none, calls registration.update() and reloads only when a controller already existed",
+    "sw.js skips waiting, claims clients and answers same-origin GET with fetch(cache: no-store); no response caching",
+    "Phone #sidebar-backdrop owns the first outside tap: pointerdown closes the panel and click is swallowed at capture phase",
+    "Accounts detail renders a read-only realized-P&L chart per provider magic/comment plus a heavier sum line, legend key, identified count and explicit exclusion note; history table gains a Strategy ID / comment column",
+    "services/myfxbook/contracts.mjs normalizeRows extracts magic/magicNumber/magicId and trimmed comment/commentary",
+    "js/attribution.js holds the pure strategyKey/realizedCurves helpers shared by the page and Node tests; services/myfxbook contract test imports the same file"
+  ],
+  "dataIntegrity": {
+    "grouping": "provider magic ID first, else provider comment; never inferred from symbol",
+    "excludedRows": "rows without attribution, finite profit or a readable time are counted and named in the visible note",
+    "combinedSeries": "running sum of identified groups in trade-time order",
+    "realSnapshot": "provider refresh from dca0444: 19 history rows, 0 attributed, chart intentionally empty with the attribution-unavailable note"
+  },
+  "redGreen": [
+    "attribution/curve aggregation test failed with per-strategy running total starting at the prior combined value; corrected expectation and implementation verified together",
+    "legend text concatenated key and count ('Magic #1013 trades'); fixed to '3 trades' plus an aria-label, re-verified in browser",
+    "chart renderer read undefined times before the combined series; regression assertion added, failed, then fixed"
+  ],
+  "browser": {
+    "tool": "Chrome DevTools",
+    "sources": [
+      "http://127.0.0.1:8771/ (repository snapshot, real data/accounts.json)",
+      "temporary fixture copy on 127.0.0.1:8792 with provider-attributed rows; repository data not modified"
+    ],
+    "cases": [
+      "1440x900 dark: account detail renders 3 identified groups, combined series 8 points, 14531 painted canvas pixels, legend 3 items, no horizontal overflow",
+      "390x844 mobile touch light: chart 342px equals container width, 4670 painted pixels, 7 history columns, no horizontal overflow",
+      "1440x900 light: chart 1273x260, painted, legend correct",
+      "phone backdrop: covers 0,0-390x844, is the elementFromPoint hit target, pointerdown closes the panel, probe control underneath received 0 pointerdown/click events",
+      "navigation: range 1m -> Accounts resets every range button to All and localStorage edgeos:timeRange=all",
+      "Accounts detail reset: open detail -> Overview -> Accounts shows the list, not the previous detail",
+      "Read more card dark 1440x900: computed padding 16px 18px, background rgb(37,40,48), radius 8px, 13px/20.8px, disc bullets at 20px indent, provenance note separated by top border",
+      "Read more card 390x844: card width 342, padding 16px 18px, no horizontal overflow",
+      "service worker: first load registers scope http://127.0.0.1:8792/, next normal reload reports navigator.serviceWorker.controller true",
+      "console: no page errors while loading, navigating and opening account detail"
+    ],
+    "realDataUnchanged": "On the repository snapshot the account detail shows '0 identified' and 'Strategy attribution fields unavailable in this snapshot. No strategy curves inferred from symbols.'"
+  },
+  "checks": {
+    "node --check js/app.js, js/attribution.js, sw.js, services/myfxbook/contracts.mjs": "pass",
+    "tests/myfxbook-attribution-check.mjs": "pass",
+    "tests/ui-corrections-check.mjs": "pass",
+    "tests/myfxbook.test.mjs": "pass",
+    "tests/publish-check.mjs": "pass, all scenarios",
+    "tests/cloud-coverage-check.mjs": "pass, 27 runtime assets, 120 archived records, cache versions match css/app.css and js/app.js hashes",
+    "tests/strategy-data-check.mjs": "pass",
+    "git diff --check": "pass"
+  },
+  "releaseSurface": {
+    "newAssets": ["js/attribution.js", "sw.js"],
+    "publisherGuard": "publish-here-now.mjs CORE_FILES and directory allowlist cover js only; tests/publish-check.mjs fixtures include js/attribution.js and sw.js",
+    "runtimeAssets": 27
+  },
+  "publication": {
+    "attempted": false,
+    "ownerCredentialPresentInSession": false,
+    "priorOwnerGet": 403,
+    "priorOwnerGetCode": "region_blocked",
+    "currentOwnerVersion": null,
+    "historicalRecordedBase": "01M7AMWSMDAYVRGB0A33591Q77"
+  },
+  "limits": [
+    "No live publication, so no live byte or behavior claim",
+    "Physical Tecno Camon 12 / Android 9 / Chrome 101 acceptance still pending",
+    "Accounts auto-refresh remains outside this batch",
+    "Service-worker refresh proven locally, not against production CDN caching",
+    "Graphify remains stale; no structural health claim",
+    "Curves require provider magic/comment attribution; the current snapshot has none, so the chart intentionally stays empty"
+  ]
+}

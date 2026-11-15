@@ -630,7 +630,26 @@ tr.clickable td:first-child { font-weight: 500; color: var(--text); }
 .profile-details { margin-top: 12px; font-size: 12px; line-height: 1.6; }
 .profile-details > summary { box-sizing: border-box; min-height: 40px; padding: 8px 16px; line-height: 24px; cursor: pointer; color: var(--accent-muted); background: var(--raised); border-radius: 6px; width: 100%; display: flex; align-items: center; justify-content: center; gap: 8px; font-weight: 600; text-align: center; user-select: none; -webkit-user-select: none; }
 .profile-details[open] > summary { margin-bottom: 12px; }
-.profile-detail-body { margin-top: 12px; }
+/* One inset surface for the disclosure body; nested mechanism/parameter blocks use the card surface. */
+.profile-detail-body {
+  margin-top: 12px;
+  padding: 16px 18px;
+  background: var(--raised);
+  border: 1px solid var(--rule);
+  border-radius: 8px;
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--text);
+}
+.profile-detail-body #profile-thesis { margin-bottom: 0; }
+.profile-detail-body #profile-thesis:not(:empty) { margin-bottom: 14px; }
+.profile-detail-body #profile-rules { margin: 0; padding-left: 20px; list-style: disc; }
+.profile-detail-body #profile-rules li { padding-left: 2px; }
+.profile-detail-body :is(#profile-rules li, #profile-thesis p) { font-size: 13px; line-height: 1.6; }
+.profile-detail-body :is(#profile-rules li, #profile-thesis p, li)::marker { color: var(--muted); }
+.profile-detail-body .profile-mechanism { background: var(--surface); border: 1px solid var(--rule); border-radius: 6px; padding: 14px 16px; }
+.profile-detail-body .profile-mechanism + .profile-mechanism { margin-top: 12px; }
+.profile-detail-body .profile-mechanism p:last-child { margin-bottom: 0; }
 @media (min-width: 800px) {
   .profile-detail-body #profile-thesis { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; margin-bottom: 16px; }
   .profile-mechanism { background: var(--raised); border-radius: 8px; padding: 16px; margin-top: 0 !important; }
@@ -640,6 +659,15 @@ tr.clickable td:first-child { font-weight: 500; color: var(--text); }
 .profile-details p { margin: 0 0 12px; }
 .profile-details li + li { margin-top: 8px; }
 #profile-source-note { overflow-wrap: anywhere; }
+.profile-detail-body > #profile-source-note:not(:empty) {
+  margin: 14px 0 0;
+  padding-top: 10px;
+  border-top: 1px solid var(--rule);
+  font-size: 11px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+.profile-detail-body > .profile-parameter-details { margin-top: 14px; }
 .profile-details summary:focus-visible { outline: 2px solid var(--accent-muted); outline-offset: 3px; }
 .profile-details .when-open, .profile-details[open] .when-closed { display: none; }
 .profile-details[open] .when-open { display: inline; }
@@ -725,6 +753,17 @@ input, select, textarea { max-width: 100%; }
 .phone-nav, .range-short { display: none; }
 .builder-preview { margin-top: 16px; max-width: 620px; }
 .builder-preview p { color: var(--muted); line-height: 1.6; }
+#sidebar-backdrop { position: fixed; inset: 0; z-index: 99; background: rgb(0 0 0 / 28%); }
+#sidebar-backdrop[hidden] { display: none; }
+/* Account strategy curves: key above the chart, values in tabular figures. */
+.acc-analytics-card { margin-bottom: 16px; }
+.acc-chart-wrap { height: 260px; }
+.acc-legend { display: flex; flex-wrap: wrap; gap: 8px 18px; margin: 12px 0 4px; min-height: 0; }
+.acc-legend:empty { display: none; }
+.acc-legend-item { display: inline-flex; align-items: center; gap: 7px; font-size: 12px; color: var(--text); }
+.acc-legend-item i { width: 10px; height: 2px; border-radius: 1px; flex: none; }
+.acc-legend-meta { color: var(--muted); font-variant-numeric: tabular-nums; }
+#acc-curve-note { margin: 6px 0 10px; }
 [data-navigation="phone"] .shell {
   position: relative;
   grid-template-columns: 0 minmax(0, 1fr) !important;
