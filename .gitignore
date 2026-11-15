@@ -11,3 +11,4 @@ publish-out.txt
 data/strategies.json
 .DS_Store
 graphify-out/
+.playwright-mcp/

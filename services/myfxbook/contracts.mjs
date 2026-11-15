@@ -62,7 +62,7 @@ function normalizeRows(rows, kind) {
     symbol: typeof row.symbol === 'string' ? row.symbol : null,
     action: typeof row.action === 'string' ? row.action : null,
     volume: finite(row.sVolumes ?? row.sSize ?? row.volume),
-    price: finite(row.sOpenPrice ?? row.sPrice ?? row.price),
+    price: finite(row.openPrice ?? row.sOpenPrice ?? row.sPrice ?? row.price),
     profit: finite(row.profit),
     magic: finite(row.magic ?? row.magicNumber ?? row.magicId),
     comment: typeof (row.comment ?? row.commentary) === 'string' ? (row.comment ?? row.commentary).trim() : null,

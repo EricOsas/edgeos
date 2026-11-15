@@ -3,8 +3,13 @@
   "scope": "Approved UI corrections and read-only sub-account strategy analytics",
   "plan": "docs/superpowers/plans/2026-11-14-ui-account-analytics-plan.md",
   "design": "docs/superpowers/specs/2026-11-14-ui-account-analytics-design.md",
-  "issues": [13, 15, 26, 27],
-  "status": "Locally verified; publication blocked",
+  "issues": [
+    13,
+    15,
+    26,
+    27
+  ],
+  "status": "Locally verified; publication blocked (here.now returns 403 region_blocked from this host)",
   "delivered": [
     "Strategy Read more detail body is one inset card: padding 16px 18px, --raised surface, 1px rule border, 8px radius, 13px/1.6 text, disc bullets, separated provenance note",
     "Section navigation resets the shared time range to All, updates every .time-btn[data-range] and persists edgeos:timeRange",
@@ -58,7 +63,10 @@
     "git diff --check": "pass"
   },
   "releaseSurface": {
-    "newAssets": ["js/attribution.js", "sw.js"],
+    "newAssets": [
+      "js/attribution.js",
+      "sw.js"
+    ],
     "publisherGuard": "publish-here-now.mjs CORE_FILES and directory allowlist cover js only; tests/publish-check.mjs fixtures include js/attribution.js and sw.js",
     "runtimeAssets": 27
   },
@@ -77,5 +85,55 @@
     "Service-worker refresh proven locally, not against production CDN caching",
     "Graphify remains stale; no structural health claim",
     "Curves require provider magic/comment attribution; the current snapshot has none, so the chart intentionally stays empty"
-  ]
+  ],
+  "corrections2026_11_15b": {
+    "reportedByUser": [
+      "Another range button left All highlighted at the same time",
+      "Accounts redesign and per-account strategy curves showed nothing",
+      "Parameters summary shifted up by 1px on open",
+      "Sidebar icons shifted right when the hover-open animation started",
+      "Phone backdrop tap still reached the content under the open panel"
+    ],
+    "fixes": [
+      "js/app.js selectRange(range) sets one active range; the click handler no longer resets to All then adds the tapped button",
+      "css/app.css base .rail a uses padding:9px and margin:0 10px, matching the collapsed rule, so icon x stays 19 in both states",
+      "css/app.css .profile-parameter-details > summary reserves border-bottom:1px solid transparent so the 1px open border no longer shrinks the box",
+      "js/app.js backdrop closes on click, not pointerdown, and pointerdown only stops propagation: hiding the backdrop during pointerdown let the tap synthesized click land on the content revealed underneath"
+    ],
+    "referencedByFixesOnAccountCurves": "data/accounts.json still has zero magic/comment attribution; the curves stay unavailable rather than inferred from symbols. Production also still serves the pre-batch build.",
+    "browserEvidence": [
+      {
+        "case": "range selection 1440x900, 1m/1w/1q/1y/1d/all",
+        "result": "exactly one active range in Overview and in Strategy detail for every click"
+      },
+      {
+        "case": "rail icon x, collapsed vs expanded, transitions disabled",
+        "result": "every rail link icon x = 19 in both states, link x delta 0, link width 34 to 200"
+      },
+      {
+        "case": "Parameters summary open/closed x2 at 1440x900",
+        "result": "summary top 541.31, height 44 and label top constant; border-bottom 1px in both states"
+      },
+      {
+        "case": "phone 390x844 Android UA emulation, panel open",
+        "result": "backdrop 390x844 on top at 300x400, canvas inert true, backdrop still visible and inert after pointerdown, closed on click, zero library row clicks"
+      },
+      {
+        "case": "phone 390x844, panel closed",
+        "result": "rail inert and translated -294px, taps at x=100 reach canvas content"
+      },
+      {
+        "case": "desktop 1440x900",
+        "result": "backdrop hidden, rail and canvas not inert"
+      }
+    ],
+    "cacheVersions": {
+      "css/app.css": "0c2ed91b7714",
+      "js/app.js": "27be25c0f81f",
+      "js/attribution.js": "0dac0e0224bb"
+    },
+    "newAssertions": [
+      "tests/ui-corrections-check.mjs covers selectRange, the absent reset-then-select pair, rail padding/margin parity and the backdrop click ordering"
+    ]
+  }
 }

@@ -18,6 +18,16 @@ function daysAgo(n) {
   return d.toISOString().slice(0, 10);
 }
 
+// Field names only, never values: lets us see which provider keys exist without exposing account data.
+function fieldNames(rows) {
+  const names = new Set();
+  for (const row of Array.isArray(rows) ? rows : []) {
+    if (!row || typeof row !== 'object') continue;
+    for (const key of Object.keys(row)) names.add(key);
+  }
+  return [...names].sort().join(',');
+}
+
 async function run() {
   const nowUtc = new Date().toISOString();
   if (!EMAIL || !PASSWORD) {
@@ -44,6 +54,7 @@ async function run() {
       ? [...list.accounts].sort((a, b) => stamp(b) - stamp(a)).slice(0, ACCOUNT_LIMIT)
       : [];
     const accounts = [];
+    let loggedFields = false;
     for (const account of provider_accounts) {
       const [trades, orders, history, daily] = await Promise.all([
         provider.openTrades(session, account.id).then(r => r.openTrades ?? r.open_trades ?? [], () => []),
@@ -60,6 +71,13 @@ async function run() {
       view.lastSuccessfulSyncUtc = nowUtc;
       view.possibleGap = Array.isArray(history) && history.length >= 50;
       accounts.push(view);
+      if (!loggedFields) {
+        loggedFields = true;
+        console.log(`provider fields — history: ${fieldNames(history) || '(none)'}`);
+        console.log(`provider fields — open trades: ${fieldNames(trades) || '(none)'}`);
+        console.log(`provider fields — open orders: ${fieldNames(orders) || '(none)'}`);
+        console.log(`provider fields — daily: ${fieldNames(daily) || '(none)'}`);
+      }
     }
     fs.writeFileSync(OUT, JSON.stringify(buildSnapshot({
       state: accounts.length ? 'connected' : 'sync-error',

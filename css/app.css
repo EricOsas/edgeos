@@ -283,8 +283,8 @@ td.num, th.num { text-align: right; }
   display: flex;
   align-items: center;
   gap: 12px;
-  padding: 9px 12px;
-  margin: 0 8px;
+  padding: 9px;
+  margin: 0 10px;
   color: var(--muted);
   border-radius: var(--radius-card);
   text-decoration: none;
@@ -672,7 +672,7 @@ tr.clickable td:first-child { font-weight: 500; color: var(--text); }
 .profile-details .when-open, .profile-details[open] .when-closed { display: none; }
 .profile-details[open] .when-open { display: inline; }
 .profile-parameter-details { margin-top: 16px; border: 1px solid var(--rule); border-radius: 6px; }
-.profile-parameter-details > summary { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 44px; box-sizing: border-box; background: var(--raised); padding: 8px 14px; border-radius: 6px; font-size: 12px; font-weight: 600; color: var(--text); cursor: pointer; user-select: none; -webkit-user-select: none; }
+.profile-parameter-details > summary { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 44px; box-sizing: border-box; background: var(--raised); padding: 8px 14px; border-bottom: 1px solid transparent; border-radius: 6px; font-size: 12px; font-weight: 600; color: var(--text); cursor: pointer; user-select: none; -webkit-user-select: none; }
 .profile-parameter-details > summary::after { content: "+"; }
 .profile-parameter-details[open] > summary::after { content: "−"; }
 .profile-parameter-details[open] > summary { border-bottom: 1px solid var(--rule); border-bottom-left-radius: 0; border-bottom-right-radius: 0; }

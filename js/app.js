@@ -99,9 +99,10 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
     button.setAttribute("aria-pressed", String(selected));
   }
   /* One range selection across Overview and Strategy detail; navigation resets it to All. */
-  function resetRangeButtons() {
-    $$(".time-btn[data-range]").forEach((b) => setButtonSelected(b, b.dataset.range === "all"));
+  function selectRange(range) {
+    $$(".time-btn[data-range]").forEach((b) => setButtonSelected(b, b.dataset.range === range));
   }
+  function resetRangeButtons() { selectRange("all"); }
   document.addEventListener("keydown", (e) => {
     if (!["ArrowLeft", "ArrowRight"].includes(e.key) || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
     const group = e.target.closest(".time-range, .tabs");
@@ -219,13 +220,15 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
     if (e.pointerType === "touch") RAIL.classList.add("rail-touch");
     if (!RAIL.contains(e.target) && !MORE_BTN.contains(e.target)) { dragAwaitingReentry = false; isHovered = false; updateSidebar(); }
   }, { passive: true });
-  /* Phone only: the backdrop owns the first tap, so nothing under the open panel is activated. */
-  $("#sidebar-backdrop").addEventListener("pointerdown", (e) => {
+  /* Phone only: the backdrop owns the first tap, so nothing under the open panel is activated.
+     Close on click, not pointerdown: hiding the backdrop before the tap resolves lets the
+     synthesized click land on the content revealed underneath. */
+  $("#sidebar-backdrop").addEventListener("pointerdown", (e) => { e.stopPropagation(); }, { passive: true });
+  $("#sidebar-backdrop").addEventListener("click", (e) => {
     e.preventDefault();
     e.stopPropagation();
     cancelHover(); dragAwaitingReentry = false; isHovered = false; updateSidebar();
-  }, { passive: false });
-  $("#sidebar-backdrop").addEventListener("click", (e) => { e.preventDefault(); e.stopPropagation(); }, true);
+  }, true);
   function isEmptyRailSpace(target) { return !target.closest("a, button, input, select, textarea, .rail-edge"); }
   RAIL.addEventListener("click", (e) => {
     if (e.pointerType === "touch" || e.sourceCapabilities?.firesTouchEvents) return;
@@ -1850,8 +1853,7 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
   $$(".time-btn[data-range]").forEach((btn) => {
     setButtonSelected(btn, btn.dataset.range === STATE.timeRange);
     btn.addEventListener("click", () => {
-      resetRangeButtons();
-      setButtonSelected(btn, true);
+      selectRange(btn.dataset.range);
       STATE.timeRange = btn.dataset.range;
       localStorage.setItem("edgeos:timeRange", STATE.timeRange);
       updateRangeLabel();
