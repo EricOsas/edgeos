@@ -1,7 +1,7 @@
-# Myfxbook private-service decision packet — awaiting your concrete choices
+# Myfxbook private-service decision packet — Task 0 approved; service decisions open
 
-**Owner:** INF-01 #24. **Blocked until:** you fill/approve each decision area below.  
-**Not authorized yet:** service deployment, real secret storage, authenticated Myfxbook request, scheduled job, site proxy/config change, or any Myfxbook code implementation. This file is docs-only research; nothing here enters the public runtime.
+**Owner:** INF-01 #24. **Task 0 status:** approved on 2026-11-15 for bounded Tasks 1–8 planning.
+**Still not authorized:** selecting a host/auth/storage/cost option by inference; hosting purchase or service deployment; real secret storage; authenticated Myfxbook request; scheduled job; site proxy/config change; or implementation code without separate bounded authorization. This file is docs-only research; nothing here enters the public runtime.
 
 ## Decision areas (each must have an explicit approved value or be marked `blocked`)
 
@@ -49,6 +49,6 @@
 - No paid Myfxbook update product, no broker connection change, no order action, no Python research engine run, no new site.
 - The encrypted-credential and publisher-path decisions are settled and are not re-opened here.
 
-**Next gate:** complete each area above with your concrete choices, then approve Task 0. Only then does code authorization (Tasks 1–8) become discussable.
+**Next gate:** use Task 1 / INF-01 planning to evaluate each candidate area and record concrete choices with evidence. Task 0 is approved; Tasks 1–8 planning may proceed. Obtain separate approval before bounded implementation, and separate live-service approval after host/auth/storage/transport/retention/cost selections. No hosting spend or authenticated provider operation is implied.
 
 **OpenCode — EdgeOS implementation agent**

@@ -14,25 +14,22 @@
 
 - Approved design: [Myfxbook first slice](../../research/MYFXBOOK-FIRST-SLICE-2026-11-11.md), including [user publisher/password context](../../research/evidence/USER-CORRECTIONS-2026-11-11.json).
 - Owners: INT-02 #26; INF-01 #24 for service/auth/hosting/cost; DATA-01 #23 for import/observation contracts; INT-01 #25 for complete native executions and reconciliation.
-- The user selected encrypted **Myfxbook site** credentials for automatic reconnection. Do not ask again. Broker master/investor passwords are neither accepted nor retained.
-- Primary path: the user's existing five-minute EA Publisher. Optional path: an already-established MT5 native connection where investor credentials exist. An account already published through an EA has no investor-password prerequisite for EdgeOS API linkage.
+- User-approved decisions: encrypted **Myfxbook site** credentials/session for automatic reconnection; existing five-minute EA Publisher as primary; optional MT5 native path only where investor credentials already exist; no broker master/investor password custody; read-only account sync. Do not ask again.
 - Official API findings are documentation research, not authenticated verification. Preserve IP-bound sessions, last-50 completed history, missing documented stable completed-trade IDs/magic, and unresolved broker-local timezone.
-- **Plan/code gate:** No implementation is authorized by this document. Obtain explicit approval of the bounded code batch before Tasks 1–8. An offline fixture-only approval does not permit real credentials or provider requests.
-- **Private-service gate:** Task 0's concrete host/authentication/transport/storage/retention/cost packet must be approved before any service deployment, real secret storage, authenticated provider request, scheduled job or site proxy/configuration change.
-- **Runtime release gate:** Any later frontend runtime batch follows the existing commit/push/CI/browser/single-site protocol. Never publish private database files, account JSON, credentials or service configuration. No second site, paid Myfxbook update product, broker connection change, order action or Python research engine run belongs here.
+- **Task 0 status (2026-11-15): approved.** Tasks 1–8 planning and bounded offline code preparation may proceed under this plan. Approval does not resolve GitHub App OAuth vs other owner auth, EU Node 24, SQLite vs other storage, host/provider, egress policy, region, costs/cap, backups, retention or deletion schedule. Lock those during Task 1 / INF-01 design before spend, deployment, real credential storage, authenticated Myfxbook request, scheduled job, or site proxy/configuration change.
+- **Code/live-service gate:** This plan is not itself implementation authorization. Before implementation, obtain explicit approval of the bounded code batch; before any live-service or authenticated-provider action, obtain separate approval after the concrete service/auth/transport/storage/retention/cost packet is approved. An offline fixture-only approval does not permit real credentials or provider requests.
+- **Runtime release gate:** Any later frontend runtime batch follows existing commit/push/CI/browser/single-site protocol. Never publish private database files, account JSON, credentials or service configuration. No second site, paid Myfxbook update product, broker connection change, order action or Python research engine run belongs here.
 
-## Task 0 — Pin the private-service decision packet
+## Task 0 — Record approved boundary and unresolved choices
 
-**Files:** Create `docs/research/MYFXBOOK-PRIVATE-SERVICE-DECISION.md` only after researching the concrete candidate; update INF-01 #24. No runtime/service file is created at this gate.
+**Files:** `docs/research/MYFXBOOK-PRIVATE-SERVICE-DECISION.md`; INF-01 #24; this plan.
 
-- [ ] Record the candidate host, region, Node/runtime support, durable SQLite support and concurrency/backup model. If SQLite persistence is unsupported, present the exact storage alternative for approval; do not silently substitute a new dependency.
-- [ ] Record the owner sign-in provider and verified subject, callback/logout behavior, session lifetime, backend verification method, CSRF policy and owner/account authorization. Static-site visibility or an unverified visitor header is not authorization.
-- [ ] Record the exact frontend-to-service route, TLS termination, allowed origins, trusted proxies and access/error-log controls. Myfxbook puts secret parameters in upstream URLs; URL/query/body logging must be disabled/redacted at **every** proxy and service boundary.
-- [ ] Record egress behavior and the tested policy for IP-bound Myfxbook sessions. A changing egress IP is not solved by promising a provider refresh token that does not exist.
-- [ ] Record encryption-key custody outside the database; encrypted backup/access controls; explicit observation/credential/log retention; disconnect/delete behavior; scheduling cadence; recurring and usage-based costs and a spending cap. Unknown costs or retention remain an approval blocker, never a default purchase/indefinite-retention decision.
-- [ ] Present this packet with the bounded implementation request. Stop unless the user approves its concrete choices. Do not reopen the encrypted-credential or EA Publisher decisions.
+- [x] Record approval of encrypted Myfxbook site credential/session storage, EA Publisher primary, optional existing-investor-credential MT5 native path, no broker password custody and read-only sync.
+- [ ] Keep GitHub App OAuth, EU Node 24, SQLite, host/provider, egress IP stability, region, cost cap, backup/access controls and retention as explicit candidates; do not describe any as selected.
+- [ ] During Task 1 / INF-01 planning, compare concrete options with evidence and record exact user-approved values. No hosting purchase or deployment before that approval.
+- [ ] Keep code-batch approval distinct from live-service/authenticated-provider approval. Task 0 alone grants planning scope, not runtime/service execution.
 
-**Expected proof:** All six decision areas have evidence and an explicit approved value, or the packet says `blocked` and names the missing area. This planning batch does not claim that gate passed.
+**Expected proof:** The approved boundary is recorded; unresolved deployment/service decisions remain explicit. No host, auth provider, database, spend, service deployment or authenticated provider call is inferred from Task 0.
 
 ## File ownership for the later code batch
 
