@@ -101,8 +101,9 @@ export default {
         const hypothesis = String(body.hypothesis || '').trim();
         const regime = String(body.regime || '').trim();
         if (!hypothesis || !regime) throw new AiError('invalid-input', 'Hypothesis and regime are both required', 400);
+        const requested = typeof body.model === 'string' ? body.model.trim() : '';
         const result = await complete(env, {
-          model: typeof body.model === 'string' ? body.model : DEFAULT_MODEL,
+          model: requested || DEFAULT_MODEL,
           user: `Hypothesis: ${hypothesis}\nRegime assumption: ${regime}`,
           maxTokens: 1200
         });

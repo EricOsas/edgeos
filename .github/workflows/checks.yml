@@ -40,6 +40,13 @@ jobs:
           node --check tests/profile-regression-devtools.js
           node --check tests/layout-compatibility-check.mjs
           node --check docs/prototypes/mobile-adaptive-source.mjs
+      - name: Check AI proxy allowlist and defaults
+        run: |
+          node --check services/ai/coarena.mjs
+          node --check services/ai/worker.mjs
+          node --check tests/ai-coarena.test.mjs
+          node --check tests/ai-worker.test.mjs
+          node --test tests/ai-coarena.test.mjs tests/ai-worker.test.mjs
       - name: Check context continuity tooling
         run: |
           node --check plugins/edgeos-continuity/snapshot.mjs
