@@ -1,6 +1,6 @@
 {
   "schema": "edgeos-accounts/1",
-  "generatedAtUtc": "2026-11-17T19:40:00.159Z",
+  "generatedAtUtc": "2026-11-18T02:04:15.846Z",
   "state": "connected",
   "sourceMethod": "ea-publisher",
   "message": null,
@@ -13,202 +13,101 @@
       "sourceMethod": "ea-publisher",
       "sourceMethodProvenance": "owner-reported",
       "expectedPublisherMinutes": 5,
-      "balance": 1800.9,
-      "equity": 1700.86,
-      "profit": 0.9,
+      "balance": 4908.6,
+      "equity": 4908.6,
+      "profit": 3108.6,
       "demo": false,
-      "providerLastUpdateText": "11/17/2026 17:47",
+      "providerLastUpdateText": "11/18/2026 01:47",
       "brokerTimezone": {
         "status": "unresolved",
         "zone": null,
         "provenance": null
       },
-      "fetchedAtUtc": "2026-11-17T19:40:00.159Z",
-      "lastSuccessfulSyncUtc": "2026-11-17T19:40:00.159Z",
+      "fetchedAtUtc": "2026-11-18T02:04:15.846Z",
+      "lastSuccessfulSyncUtc": "2026-11-18T02:04:15.846Z",
       "historyCoverage": "last-50-provider-transactions",
       "possibleGap": false,
       "attribution": "Unattributed",
-      "openTrades": [
+      "openTrades": [],
+      "openOrders": [],
+      "recentHistory": [
+        {
+          "symbol": "XAUUSD",
+          "action": "Sell",
+          "volume": null,
+          "price": 3834.361,
+          "profit": 1144,
+          "magic": null,
+          "comment": "Gold X9 by You_FoundEric_XAUUSD[tp 3812.77600]",
+          "timeText": "11/18/2026 00:23",
+          "kind": "history"
+        },
+        {
+          "symbol": "XAUUSD",
+          "action": "Sell",
+          "volume": null,
+          "price": 3834.551,
+          "profit": 828.3,
+          "magic": null,
+          "comment": "Gold X9 by You_FoundEric_XAUUSD[tp 3817.98500]",
+          "timeText": "11/18/2026 00:23",
+          "kind": "history"
+        },
+        {
+          "symbol": "XAUUSD",
+          "action": "Sell",
+          "volume": null,
+          "price": 3839.74,
+          "profit": 64.7,
+          "magic": null,
+          "comment": "Gold X9 by You_FoundEric_XAUUSD[sl 3828.94500]",
+          "timeText": "11/18/2026 00:12",
+          "kind": "history"
+        },
+        {
+          "symbol": "XAUUSD",
+          "action": "Sell",
+          "volume": null,
+          "price": 3833.971,
+          "profit": 755.1,
+          "magic": null,
+          "comment": "Gold X9 by You_FoundEric_XAUUSD[tp 3820.48700]",
+          "timeText": "11/18/2026 00:23",
+          "kind": "history"
+        },
+        {
+          "symbol": "XAUUSD",
+          "action": "Sell",
+          "volume": null,
+          "price": 3834.551,
+          "profit": 508.8,
+          "magic": null,
+          "comment": "Gold X9 by You_FoundEric_XAUUSD[tp 3821.83100]",
+          "timeText": "11/18/2026 00:23",
+          "kind": "history"
+        },
         {
           "symbol": "USTECC",
           "action": "Sell",
           "volume": null,
           "price": 27213.89,
-          "profit": 18.76,
+          "profit": 11.2,
           "magic": null,
           "comment": "FVG_OD",
           "timeText": "11/17/2026 14:40",
-          "kind": "trade"
+          "kind": "history"
         },
         {
           "symbol": "XAUUSD",
           "action": "Buy",
           "volume": null,
           "price": 3883.594,
-          "profit": -118.8,
+          "profit": -204.4,
           "magic": null,
-          "comment": "Gold X9 by You_FoundEric_XAUUSD",
+          "comment": "Gold X9 by You_FoundEric_XAUUSD[tp 3849.53600]",
           "timeText": "11/17/2026 15:42",
-          "kind": "trade"
-        }
-      ],
-      "openOrders": [
-        {
-          "symbol": "XAUUSD",
-          "action": "Buy Stop",
-          "volume": null,
-          "price": 4691.687,
-          "profit": null,
-          "magic": null,
-          "comment": "Gold X9 by You_FoundEric_XAUUSD",
-          "timeText": "11/17/2026 14:33",
-          "kind": "order"
+          "kind": "history"
         },
-        {
-          "symbol": "XAUUSD",
-          "action": "Buy Stop",
-          "volume": null,
-          "price": 4145.364,
-          "profit": null,
-          "magic": null,
-          "comment": "Gold X9 by You_FoundEric_XAUUSD",
-          "timeText": "11/17/2026 14:33",
-          "kind": "order"
-        },
-        {
-          "symbol": "XAUUSD",
-          "action": "Buy Stop",
-          "volume": null,
-          "price": 4146.144,
-          "profit": null,
-          "magic": null,
-          "comment": "Gold X9 by You_FoundEric_XAUUSD",
-          "timeText": "11/17/2026 14:33",
-          "kind": "order"
-        },
-        {
-          "symbol": "XAUUSD",
-          "action": "Buy Stop",
-          "volume": null,
-          "price": 4147.684,
-          "profit": null,
-          "magic": null,
-          "comment": "Gold X9 by You_FoundEric_XAUUSD",
-          "timeText": "11/17/2026 14:33",
-          "kind": "order"
-        },
-        {
-          "symbol": "XAUUSD",
-          "action": "Sell Stop",
-          "volume": null,
-          "price": 3833.981,
-          "profit": null,
-          "magic": null,
-          "comment": "Gold X9 by You_FoundEric_XAUUSD",
-          "timeText": "11/17/2026 14:33",
-          "kind": "order"
-        },
-        {
-          "symbol": "XAUUSD",
-          "action": "Buy Stop",
-          "volume": null,
-          "price": 4146.334,
-          "profit": null,
-          "magic": null,
-          "comment": "Gold X9 by You_FoundEric_XAUUSD",
-          "timeText": "11/17/2026 14:33",
-          "kind": "order"
-        },
-        {
-          "symbol": "XAUUSD",
-          "action": "Sell Stop",
-          "volume": null,
-          "price": 3834.561,
-          "profit": null,
-          "magic": null,
-          "comment": "Gold X9 by You_FoundEric_XAUUSD",
-          "timeText": "11/17/2026 14:33",
-          "kind": "order"
-        },
-        {
-          "symbol": "XAUUSD",
-          "action": "Buy Stop",
-          "volume": null,
-          "price": 4146.524,
-          "profit": null,
-          "magic": null,
-          "comment": "Gold X9 by You_FoundEric_XAUUSD",
-          "timeText": "11/17/2026 14:33",
-          "kind": "order"
-        },
-        {
-          "symbol": "XAUUSD",
-          "action": "Sell Stop",
-          "volume": null,
-          "price": 3834.371,
-          "profit": null,
-          "magic": null,
-          "comment": "Gold X9 by You_FoundEric_XAUUSD",
-          "timeText": "11/17/2026 14:33",
-          "kind": "order"
-        },
-        {
-          "symbol": "XAUUSD",
-          "action": "Buy Stop",
-          "volume": null,
-          "price": 4146.334,
-          "profit": null,
-          "magic": null,
-          "comment": "Gold X9 by You_FoundEric_XAUUSD",
-          "timeText": "11/17/2026 14:33",
-          "kind": "order"
-        },
-        {
-          "symbol": "XAUUSD",
-          "action": "Sell Stop",
-          "volume": null,
-          "price": 3834.561,
-          "profit": null,
-          "magic": null,
-          "comment": "Gold X9 by You_FoundEric_XAUUSD",
-          "timeText": "11/17/2026 14:33",
-          "kind": "order"
-        },
-        {
-          "symbol": "XAUUSD",
-          "action": "Sell Stop",
-          "volume": null,
-          "price": 3835.331,
-          "profit": null,
-          "magic": null,
-          "comment": "Gold X9 by You_FoundEric_XAUUSD",
-          "timeText": "11/17/2026 14:33",
-          "kind": "order"
-        },
-        {
-          "symbol": "XAUUSD",
-          "action": "Sell Stop",
-          "volume": null,
-          "price": 3834.661,
-          "profit": null,
-          "magic": null,
-          "comment": "Gold X9 by You_FoundEric_XAUUSD",
-          "timeText": "11/17/2026 17:44",
-          "kind": "order"
-        },
-        {
-          "symbol": "XAUUSD",
-          "action": "Buy Stop",
-          "volume": null,
-          "price": 3898.217,
-          "profit": null,
-          "magic": null,
-          "comment": "Gold X9 by You_FoundEric_XAUUSD",
-          "timeText": "11/17/2026 17:44",
-          "kind": "order"
-        }
-      ],
-      "recentHistory": [
         {
           "symbol": "XAUUSD",
           "action": "Sell",
@@ -254,6 +153,17 @@
           "comment": null,
           "timeText": null,
           "kind": "daily"
+        },
+        {
+          "symbol": null,
+          "action": null,
+          "volume": null,
+          "price": null,
+          "profit": null,
+          "magic": null,
+          "comment": null,
+          "timeText": null,
+          "kind": "daily"
         }
       ]
     },
@@ -275,8 +185,8 @@
         "zone": null,
         "provenance": null
       },
-      "fetchedAtUtc": "2026-11-17T19:40:00.159Z",
-      "lastSuccessfulSyncUtc": "2026-11-17T19:40:00.159Z",
+      "fetchedAtUtc": "2026-11-18T02:04:15.846Z",
+      "lastSuccessfulSyncUtc": "2026-11-18T02:04:15.846Z",
       "historyCoverage": "last-50-provider-transactions",
       "possibleGap": false,
       "attribution": "Unattributed",
@@ -1032,8 +942,8 @@
         "zone": null,
         "provenance": null
       },
-      "fetchedAtUtc": "2026-11-17T19:40:00.159Z",
-      "lastSuccessfulSyncUtc": "2026-11-17T19:40:00.159Z",
+      "fetchedAtUtc": "2026-11-18T02:04:15.846Z",
+      "lastSuccessfulSyncUtc": "2026-11-18T02:04:15.846Z",
       "historyCoverage": "last-50-provider-transactions",
       "possibleGap": false,
       "attribution": "Unattributed",
@@ -1348,8 +1258,8 @@
         "zone": null,
         "provenance": null
       },
-      "fetchedAtUtc": "2026-11-17T19:40:00.159Z",
-      "lastSuccessfulSyncUtc": "2026-11-17T19:40:00.159Z",
+      "fetchedAtUtc": "2026-11-18T02:04:15.846Z",
+      "lastSuccessfulSyncUtc": "2026-11-18T02:04:15.846Z",
       "historyCoverage": "last-50-provider-transactions",
       "possibleGap": false,
       "attribution": "Unattributed",
@@ -1752,8 +1662,8 @@
         "zone": null,
         "provenance": null
       },
-      "fetchedAtUtc": "2026-11-17T19:40:00.159Z",
-      "lastSuccessfulSyncUtc": "2026-11-17T19:40:00.159Z",
+      "fetchedAtUtc": "2026-11-18T02:04:15.846Z",
+      "lastSuccessfulSyncUtc": "2026-11-18T02:04:15.846Z",
       "historyCoverage": "last-50-provider-transactions",
       "possibleGap": false,
       "attribution": "Unattributed",
@@ -2001,8 +1911,8 @@
         "zone": null,
         "provenance": null
       },
-      "fetchedAtUtc": "2026-11-17T19:40:00.159Z",
-      "lastSuccessfulSyncUtc": "2026-11-17T19:40:00.159Z",
+      "fetchedAtUtc": "2026-11-18T02:04:15.846Z",
+      "lastSuccessfulSyncUtc": "2026-11-18T02:04:15.846Z",
       "historyCoverage": "last-50-provider-transactions",
       "possibleGap": false,
       "attribution": "Unattributed",
@@ -2470,8 +2380,8 @@
         "zone": null,
         "provenance": null
       },
-      "fetchedAtUtc": "2026-11-17T19:40:00.159Z",
-      "lastSuccessfulSyncUtc": "2026-11-17T19:40:00.159Z",
+      "fetchedAtUtc": "2026-11-18T02:04:15.846Z",
+      "lastSuccessfulSyncUtc": "2026-11-18T02:04:15.846Z",
       "historyCoverage": "last-50-provider-transactions",
       "possibleGap": false,
       "attribution": "Unattributed",
@@ -2939,8 +2849,8 @@
         "zone": null,
         "provenance": null
       },
-      "fetchedAtUtc": "2026-11-17T19:40:00.159Z",
-      "lastSuccessfulSyncUtc": "2026-11-17T19:40:00.159Z",
+      "fetchedAtUtc": "2026-11-18T02:04:15.846Z",
+      "lastSuccessfulSyncUtc": "2026-11-18T02:04:15.846Z",
       "historyCoverage": "last-50-provider-transactions",
       "possibleGap": false,
       "attribution": "Unattributed",
