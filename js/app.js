@@ -669,7 +669,7 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
     tbody.innerHTML = "";
     if (!rows.length) {
       const empty = ACC_UNAVAILABLE
-        ? "No account connection. Account data is not published; an authenticated account connection is required."
+        ? "Account data unavailable. Snapshots are never served as public files; account monitoring requires the authenticated connection."
         : "No accounts in the last snapshot";
       tbody.innerHTML = "<tr><td colspan='6' class='small muted' style='text-align:center;padding:16px;'>" + empty + "</td></tr>";
       return;
@@ -744,10 +744,10 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
       $("#acc-detail-body").hidden = true;
       $("#acc-back").hidden = true;
       $("#acc-title").textContent = "Accounts";
-      if (state) state.textContent = "No account connection";
+      if (state) state.textContent = "Unavailable";
       $("#acc-method").textContent = "—";
       $("#acc-generated").textContent = "—";
-      $("#acc-message").textContent = "Account data unavailable. Account snapshots are never served as public files; connect Myfxbook through the authenticated integration to monitor accounts.";
+      $("#acc-message").textContent = "Account data is unavailable. Snapshots are never served as public files, and the authenticated Myfxbook connection is not enabled yet.";
       renderAccountList();
       if (btn) btn.disabled = false;
       return;

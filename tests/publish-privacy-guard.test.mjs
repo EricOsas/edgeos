@@ -35,10 +35,20 @@ assert.ok(!publisherSource.includes('"data/accounts.json"'), 'publisher source m
 assert.match(publisherSource, /const PRIVATE_PATTERNS =/, 'publisher must declare private-path deny patterns');
 assert.match(publisherSource, /Private data path must not be published/, 'publisher must fail closed on private paths');
 
-// 2. Worker asset funnel keeps an allowlist instead of a broad data allow.
+// 2. Worker asset funnel keeps a closed allowlist instead of a broad data allow.
 assert.ok(!/^!\/data\/\*\*$/m.test(assetsIgnore), '.assetsignore must not allow all of /data/**');
-const allowedData = [...assetsIgnore.matchAll(/^!\/data\/(.+)$/gm)].map(entry => `data/${entry[1]}`);
+const negations = [...assetsIgnore.matchAll(/^!(.+)$/gm)].map(entry => entry[1].trim());
+const approvedNegations = new Set([
+  '/index.html', '/css', '/css/**', '/js', '/js/**', '/data',
+  ...PUBLIC_DATA.map(file => `/${file}`)
+]);
+for (const rule of negations) {
+  assert.ok(approvedNegations.has(rule), `.assetsignore must not add an unapproved allow rule: !${rule}`);
+}
+const allowedData = negations.filter(rule => rule.startsWith('/data/')).map(rule => rule.slice(1));
 assert.deepEqual(allowedData.sort(), [...PUBLIC_DATA].sort(), 'Worker asset allowlist must name exactly the approved public data files');
+assert.ok(!negations.some(rule => /[*?[\]]/.test(rule) && rule.startsWith('/data')), '.assetsignore must not use wildcards under /data');
+assert.ok(!negations.some(rule => rule.startsWith('data/')), '.assetsignore rules must be anchored to the repository root');
 
 // 3. Behavioural proof: the publisher refuses private or unknown files before contacting the API.
 const fixture = (files) => {
