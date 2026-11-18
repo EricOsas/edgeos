@@ -1,5 +1,12 @@
 # EdgeOS issue index
 
+## Priority change — 2026-11-18
+- **#40 PRIV-01** (open, priority P0): source allowlist fix and negative tests on branch `fix/priv-01-account-publication`; live containment pending for the here.now site and the `edgeos-ai` Worker asset.
+- **#24 INF-01 / #26 INT-02**: Myfxbook architecture decision gate written and awaiting approval; Tasks 1–8 blocked.
+- **#13/#15/#27**: D-35 mobile acceptance confirmed by the user; physical Tecno Camon 12 / Android 9 remains pending; broader Library/UI scope stays open.
+- **#30**: Coarena source defaults to DeepSeek locally and is uncommitted; live Worker state not re-verified in this batch.
+- Builder follow-up (Markdown rendering, Enter-to-submit with Shift+Enter newline, strategy/platform context, thread persistence and clear/delete) stays a separate workstream, not started.
+
 ## Governance Reconciliation & User Report Index — 2026-11-15
 
 - **Latest runtime candidate**: D-35 published at `01M7G3DDV41THVAKF110TYNZSN` (`51fb275`); owner manifest, live browser and exact-source CI verified. Awaiting user live verification. See [sanitized release evidence](research/evidence/UI-ACC-ANALYTICS-2026-11-15.json).

@@ -1,0 +1,125 @@
+{
+  "date": "2026-11-18",
+  "issue": "https://github.com/EricOsas/edgeos/issues/40",
+  "scope": "PRIV-01 account publication boundary: source fix, negative tests and containment record",
+  "dataHandling": "No account payload, value or identifier was opened, parsed, printed, saved or committed. HTTP bodies were discarded unread.",
+  "states": {
+    "reported": true,
+    "triaged": true,
+    "sourceFixComplete": true,
+    "localTestsPass": true,
+    "ciVerified": false,
+    "merged": false,
+    "containmentApplied": false,
+    "published": false,
+    "liveVerified": false,
+    "cachePurged": false,
+    "userAccepted": false
+  },
+  "unauthenticatedChecks": [
+    {
+      "checkedAtUtc": "2026-11-18",
+      "url": "https://keen-mango-7h4k.here.now/data/accounts.json",
+      "status": 200,
+      "contentType": "application/json; charset=utf-8",
+      "cacheControl": "public, max-age=3600, stale-while-revalidate=86400",
+      "accessControlAllowOrigin": "*",
+      "authorizationSent": false,
+      "bodyRead": false
+    },
+    {
+      "checkedAtUtc": "2026-11-18",
+      "url": "https://keen-mango-7h4k.here.now/data/accounts.json?v=1",
+      "status": 200,
+      "bodyRead": false
+    },
+    {
+      "checkedAtUtc": "2026-11-18",
+      "url": "https://keen-mango-7h4k.here.now//data//accounts.json",
+      "status": 404,
+      "bodyRead": false
+    },
+    {
+      "checkedAtUtc": "2026-11-18",
+      "url": "https://keen-mango-7h4k.here.now/",
+      "status": 200,
+      "cacheControl": "no-cache",
+      "bodyRead": false
+    },
+    {
+      "checkedAtUtc": "2026-11-18",
+      "url": "https://edgeos-ai.osamwonyi10.workers.dev/data/accounts.json",
+      "status": 200,
+      "contentType": "application/json",
+      "cacheControl": "public, max-age=0, must-revalidate",
+      "authorizationSent": false,
+      "bodyRead": false
+    },
+    {
+      "checkedAtUtc": "2026-11-18",
+      "url": "https://edgeos-ai.osamwonyi10.workers.dev/",
+      "status": 200,
+      "bodyRead": false
+    }
+  ],
+  "affectedCategories": [
+    "balance",
+    "equity",
+    "profit",
+    "open trades",
+    "open orders",
+    "recent history",
+    "daily observations"
+  ],
+  "rootCause": [
+    "publish-here-now.mjs CORE_FILES included data/accounts.json",
+    ".assetsignore allowed /data and /data/** for Worker static assets",
+    "docs/DECISIONS.md 2026-11-12 record permitted public account snapshots"
+  ],
+  "sourceChanges": [
+    "publish-here-now.mjs",
+    ".assetsignore",
+    "js/app.js",
+    "index.html",
+    "tests/publish-check.mjs",
+    "tests/publish-privacy-guard.test.mjs",
+    ".github/workflows/checks.yml"
+  ],
+  "verification": {
+    "publisherSyntax": "pass",
+    "privacyGuard": "9 forbidden-path cases rejected; allowlist policy verified",
+    "publishScenarios": "36 pass including private-account-asset rejection",
+    "cloudCoverage": "pass",
+    "strategyData": "pass",
+    "uiCorrections": "pass",
+    "myfxbookAttribution": "pass",
+    "myfxbookUnit": "pass",
+    "gitDiffCheck": "pass"
+  },
+  "containmentBlockers": [
+    "here.now exposes site-level access control only; no per-path rule and no cache-purge endpoint",
+    "every here.now/api/v1 call from this host returns 403 region_blocked (country NG); no VPN or proxy active locally",
+    "Worker exposure requires an approved edgeos-ai deployment, which this task excludes"
+  ],
+  "limitations": [
+    "Previously cached or downloaded copies cannot be recalled",
+    "here.now analytics/log coverage unavailable (paid-account endpoints, region blocked)",
+    "Cloudflare Worker request logs not queried",
+    "Exact first exposure time unknown"
+  ],
+  "alternatePaths": {
+    "repositoryVisibility": "private",
+    "githubPages": "not configured",
+    "githubReleases": "none",
+    "workflowArtifacts": "test-only and private-repository sync; no publishing workflow",
+    "workerStaticAssets": "confirmed exposed; containment pending approved deployment"
+  },
+  "architecture": {
+    "decisionGate": "docs/research/MYFXBOOK-ARCHITECTURE-DECISION-GATE-2026-11-18.md",
+    "task0Approved": "2026-11-15",
+    "architectureApproval": "pending",
+    "codeAndLiveApproval": "pending",
+    "recommendedStack": "Cloudflare Workers Paid with D1, GitHub OAuth owner identity, AES-256-GCM credentials with a Worker-secret root key, login-per-sync Myfxbook sessions, approximately $5/month",
+    "approvedByUser": false
+  }
+}

@@ -1,5 +1,14 @@
 # EdgeOS project state
 
+## 2026-11-18 — PRIV-01 containment branch; public/private boundary made structural
+
+Branch `fix/priv-01-account-publication` (base `origin/main` `1cf2be0`) fixes the account-publication defect: `publish-here-now.mjs` now carries an explicit public allowlist with fail-closed private-path patterns, `.assetsignore` names the three approved data files instead of all of `data/**`, Accounts renders an honest "No account connection" state, and `tests/publish-privacy-guard.test.mjs` plus a new `publish-check` scenario block regressions. Details: [PRIV-01 containment](research/PRIV-01-CONTAINMENT-2026-11-18.md), [sanitized evidence](research/evidence/PRIV-01-containment-2026-11-18.json).
+
+Live exposure is **not yet contained**: `here.now` offers only site-level access control and no cache purge, every `here.now/api/v1` call from this host still returns `403 region_blocked`/NG with no VPN active, and the Cloudflare Worker static bundle independently serves `/data/accounts.json`. Containment therefore needs (1) merge, (2) a privacy-only here.now publish with VPN on, (3) a separately approved `edgeos-ai` deploy. Publication hold stays active until then.
+
+Data handling: no account payload, value or identifier was read, parsed, printed or committed at any point; HTTP bodies were discarded unread. The 2026-11-12 "public account snapshot" permission in `docs/DECISIONS.md` is superseded by this boundary. Myfxbook architecture moved to a formal [decision gate](research/MYFXBOOK-ARCHITECTURE-DECISION-GATE-2026-11-18.md) with recommendations explicitly unapproved; Tasks 1–8 stay blocked behind it. The local `main` worktree keeps six uncommitted DeepSeek runtime/test files untouched.
+
+
 ## 2026-11-15 (three gates cleared) — D-35 mobile verified, Coarena key renewed, Myfxbook Task 0 approved
 
 Current repository base fetched from `origin/main`: HEAD `6db4e3f11438dd2e5414bd66cdad6e1bce9857cd`.

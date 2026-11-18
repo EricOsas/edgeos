@@ -1,5 +1,13 @@
 # EdgeOS User Report and Fix Ledger
 
+## 2026-11-18 — PRIV-01 remediation batch
+- User direction: contain the public account-data exposure, prevent recurrence structurally, then document the Myfxbook Accounts–Portfolio architecture. Security first; no Myfxbook implementation before the boundary is resolved.
+- Delivered on branch `fix/priv-01-account-publication`: explicit publisher allowlist, private-path fail-closed patterns, Worker `.assetsignore` reduced to three named data files, honest Accounts unavailable state, nine new negative tests plus a publish scenario, CI wiring.
+- Confirmed both public origins (`keen-mango-7h4k.here.now` and `edgeos-ai.osamwonyi10.workers.dev`) return 200 unauthenticated for the account asset; no payload read.
+- Not delivered: live containment. here.now returns `403 region_blocked`/NG from this host with no VPN active, and the Worker deploy is out of scope. Both need explicit approval to proceed.
+- Superseded user record: the 2026-11-12 permission for public account snapshots no longer applies.
+- Outstanding for user decision: architecture gate recommendations (hosting ≈$5/month Workers Paid, GitHub OAuth, D1, key custody, retention) — none approved.
+
 **Date**: 2026-11-15  
 **Maintainer**: OpenCode — EdgeOS implementation agent  
 **Scope**: Traceability ledger for user reports, defects, decisions, implementation, verification, publication, and acceptance across accessible EdgeOS history.

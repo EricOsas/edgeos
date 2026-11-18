@@ -5,4 +5,6 @@
 !/js
 !/js/**
 !/data
-!/data/**
+!/data/strategies.json
+!/data/strategy-trades.json
+!/data/strategy-profiles.json

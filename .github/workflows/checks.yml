@@ -25,6 +25,7 @@ jobs:
           node --check tests/myfxbook-attribution-check.mjs
           node --check tests/ui-corrections-check.mjs
           node --check publish-here-now.mjs
+          node --check tests/publish-privacy-guard.test.mjs
           node --check tests/sidebar-check.js
           node --check tests/sidebar-interactions-check.js
           node --check tests/equity-touch-check.js
@@ -66,7 +67,9 @@ jobs:
           node tests/mobile-adaptive-check.mjs
           node tests/strategy-data-check.mjs
       - name: Exercise isolated publisher gates
-        run: node tests/publish-check.mjs
+        run: |
+          node tests/publish-check.mjs
+          node tests/publish-privacy-guard.test.mjs
       - name: Verify cloud record coverage
         run: node tests/cloud-coverage-check.mjs
       - name: Parse Python sources without execution

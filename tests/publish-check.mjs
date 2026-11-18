@@ -17,7 +17,6 @@ const fixtureFiles = {
   'data/strategies.json': JSON.stringify({ strategies: [{ chart_png: 'charts/MT5/example.png' }] }),
   'data/strategy-trades.json': '{}',
   'data/strategy-profiles.json': '{}',
-  'data/accounts.json': '{}',
   'js/attribution.js': 'globalThis.EdgeOSAttribution = {};',
   'sw.js': "self.addEventListener('install', event => event.waitUntil(self.skipWaiting()));",
   'charts/MT5/example.png': Buffer.from([137, 80, 78, 71])
@@ -89,6 +88,7 @@ if (process.env.EDGEOS_PUBLISH_CHECK) {
 } else {
   const cases = [
     ['unexpected-file', /Unexpected asset/],
+    ['private-account-asset', /Private data path/],
     ['missing-index', /Missing asset.*index\.html/],
     ['missing-css', /Missing asset.*css\/app\.css/],
     ['missing-trades', /Missing asset.*strategy-trades\.json/],
@@ -130,6 +130,7 @@ if (process.env.EDGEOS_PUBLISH_CHECK) {
         fs.writeFileSync(file, bytes);
       }
       if (scenario === 'unexpected-file') fs.writeFileSync(path.join(fixture, 'private.txt'), 'must stay private');
+      if (scenario === 'private-account-asset') fs.writeFileSync(path.join(fixture, 'data/accounts.json'), '{"accounts":[]}');
       if (scenario === 'missing-index') fs.unlinkSync(path.join(fixture, 'index.html'));
       if (scenario === 'missing-css') fs.unlinkSync(path.join(fixture, 'css/app.css'));
       if (scenario === 'missing-trades') fs.unlinkSync(path.join(fixture, 'data/strategy-trades.json'));
@@ -157,7 +158,7 @@ if (process.env.EDGEOS_PUBLISH_CHECK) {
         if (!['finalize-fails', 'wrong-final-version', 'live-mismatch', 'incomplete-final-manifest'].includes(scenario)) {
           assert(!calls.includes('/finalize'), `${scenario}: finalized unsafe release`);
         }
-        if (['unexpected-file','missing-index','missing-css','missing-trades','missing-profiles','missing-chart','unsafe-chart-path','missing-html-reference','symlink'].includes(scenario) ||
+        if (['unexpected-file','private-account-asset','missing-index','missing-css','missing-trades','missing-profiles','missing-chart','unsafe-chart-path','missing-html-reference','symlink'].includes(scenario) ||
           ['missing-base', 'missing-key', 'password-change', 'wrong-argument'].includes(scenario)) assert.equal(calls, '', `${scenario}: contacted API before local validation`);
         if (['stale-base', 'invalid-key'].includes(scenario)) assert(!calls.includes('PUT '), `${scenario}: updated after failed preflight`);
       } else {

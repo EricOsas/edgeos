@@ -12,7 +12,20 @@ const ENDPOINT = `${BASE}/api/v1/publish/${TARGET_SLUG}`;
 const SLUG = process.argv[2] || TARGET_SLUG;
 const API_KEY = process.env.HERENOW_API_KEY;
 const BASE_VERSION_ID = process.env.HERENOW_BASE_VERSION_ID;
-const CORE_FILES = ["index.html", "css/app.css", "css/design-tokens.css", "js/app.js", "data/strategies.json", "data/strategy-trades.json", "data/strategy-profiles.json", "data/accounts.json", "js/attribution.js", "sw.js"];
+// Public asset allowlist. Default deny: a file is public only if it is listed here.
+// Private account observations, exports, credentials and session data must never appear.
+const CORE_FILES = ["index.html", "css/app.css", "css/design-tokens.css", "js/app.js", "js/attribution.js", "sw.js",
+  "data/strategies.json", "data/strategy-trades.json", "data/strategy-profiles.json"];
+const PRIVATE_PATTERNS = [
+  /(^|\/)accounts?\.json$/i, /(^|\/)accounts?[-_.]/i, /(^|\/)private(\/|$)/i, /(^|\/)snapshots?(\/|$)/i,
+  /(^|\/)exports?(\/|$)/i, /(^|\/)observations?(\/|$)/i, /(^|\/)\.env(\.|$)/i,
+  /(^|\/)credentials?(\/|$|\.)/i, /(^|\/)secrets?(\/|$|\.)/i, /(^|\/)sessions?(\/|$|\.)/i,
+  /(^|\/)tokens?(\/|$|\.)/i, /\.(sqlite|db|pem|key|p12|pfx)$/i
+];
+function privatePath(file) {
+  return PRIVATE_PATTERNS.some(pattern => pattern.test(file));
+}
+for (const file of CORE_FILES) if (privatePath(file)) throw new Error(`Private data path must not be published: ${file}`);
 
 if (SLUG !== TARGET_SLUG) {
   console.error(`error: target slug must be ${TARGET_SLUG}, got ${SLUG}`);
@@ -40,6 +53,7 @@ function collectFiles(dir) {
     for (const entry of fs.readdirSync(d, { withFileTypes: true })) {
       const full = path.join(d, entry.name);
       const rel = path.relative(dir, full).split(path.sep).join("/");
+      if (privatePath(rel)) throw new Error(`Private data path must not be published: ${rel}`);
       if (entry.isSymbolicLink()) throw new Error(`Symbolic link is not an asset: ${rel}`);
       if (entry.isDirectory()) {
         if (!directories.has(rel)) throw new Error(`Unexpected asset directory: ${rel}`);
@@ -88,7 +102,7 @@ async function main() {
     }
     required.add(strategy.chart_png);
   }
-  for (const file of files) if (!required.has(file)) throw new Error(`Unexpected asset: ${file}`);
+  for (const file of files) if (privatePath(file) || !required.has(file)) throw new Error(`Unexpected asset: ${file}`);
   for (const file of required) if (!files.includes(file)) throw new Error(`Missing asset: ${file}`);
   for (const match of bytes.get("index.html").toString("utf8").matchAll(/<(?:link|script|img|source)\b[^>]*\b(?:href|src)=["']([^"']+)["']/gi)) {
     const url = new URL(match[1], SITE_URL);

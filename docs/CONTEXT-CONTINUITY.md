@@ -1,5 +1,14 @@
 # EdgeOS context continuity protocol
 
+## Current Gate — 2026-11-18: PRIV-01 containment pending; Myfxbook architecture gate
+
+Account observations are private. `publish-here-now.mjs` publishes only an explicit nine-file allowlist and `.assetsignore` names only the three approved data files; both fail closed on account, export, snapshot, credential, secret, session, token, database and key paths. [Containment record](research/PRIV-01-CONTAINMENT-2026-11-18.md) and [sanitized evidence](research/evidence/PRIV-01-containment-2026-11-18.json).
+
+Live containment is **not done**: the here.now asset and the `edgeos-ai` Worker asset both still return 200 unauthenticated. here.now needs a VPN-enabled privacy-only publish from the merged commit (no per-path access rule and no cache purge exist); the Worker needs a separately approved deploy. Never read, print or commit account payloads; HTTP checks discard bodies.
+
+Myfxbook Tasks 1–8 are blocked behind the [architecture decision gate](research/MYFXBOOK-ARCHITECTURE-DECISION-GATE-2026-11-18.md): Task 0 approved, architecture/infrastructure approval pending, code plus live-service approval pending. No hosting spend, deployment, credential storage or authenticated Myfxbook request is authorized.
+
+
 ## Current Gate — 2026-11-15
 
 D-35 `01M7G3DDV41THVAKF110TYNZSN` is published and awaits user live verification; physical Tecno acceptance remains pending. Myfxbook Task 0 is approved, so Tasks 1–8 planning may proceed while private-service/authentication/hosting/cost choices remain unresolved candidates. Existing EA Publisher sync remains active; no new authenticated connector, hosting or spend is authorized. Current snapshot has numeric `price` values, comment strings, zero non-null `magic`/`volume`; `price` semantics remain unknown. The `COARENA_API_KEY` secret is valid; Coarena free tier rejects the paid models still on the allowlist with `402 payment_required`, corrected in source and pending Worker redeploy. See [PROJECT-STATE](PROJECT-STATE.md) and [Master Ledger](USER-REPORT-AND-FIX-LEDGER.md).

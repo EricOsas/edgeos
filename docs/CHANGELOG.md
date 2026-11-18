@@ -1,5 +1,10 @@
 # EdgeOS changelog and evidence history
 
+## 2026-11-18 — PRIV-01 source fix, negative tests and Myfxbook architecture gate
+
+Removed `data/accounts.json` from the publisher allowlist, replaced the broad `!/data/**` Worker asset rule with three named JSON files, added fail-closed private-path patterns, an honest Accounts unavailable state, and nine forbidden-path regression cases in `tests/publish-privacy-guard.test.mjs` plus a `publish-check` scenario. Live containment is still outstanding: here.now returns `403 region_blocked` from this host with no VPN, and the Worker static bundle separately serves the asset pending an approved deploy. Confirmed both public origins by status/headers only; no account payload read. Added [architecture decision gate](research/MYFXBOOK-ARCHITECTURE-DECISION-GATE-2026-11-18.md) with 14 decision areas and explicitly unapproved recommendations, and inserted the gate before Task 1 in the Myfxbook plan. No deployment, publication, hosting spend or authenticated provider request.
+
+
 ## 2026-11-15 — second-pass governance reconciliation
 
 Corrected the parent-session coverage count to 71/71 accessible user messages while retaining inaccessible-session limits; classified Myfxbook snapshot field changes and timestamp-only refresh; clarified Task 0 candidate/approval boundary and D-35-only VPN authorization. Reconciled current-state documents and dated issue comments without rewriting existing issue history. No runtime, account data, or deployment changes. Verification and commit state remain pending.

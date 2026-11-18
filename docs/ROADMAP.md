@@ -1,5 +1,11 @@
 # EdgeOS roadmap
 
+## Sequence change — 2026-11-18
+1. **PRIV-01 containment (now):** merge the allowlist fix, publish one privacy-only release with VPN on, verify the account asset is not retrievable, then obtain separate approval for the `edgeos-ai` deploy that stops the Worker serving it.
+2. **Myfxbook architecture gate (next):** approve or amend host, auth, storage, key custody, retention, cadence and cost (≈$5/month recommendation). Tasks 1–8 do not start before this.
+3. **Then** bounded offline implementation and, later, an authorized live Myfxbook test.
+4. Accounts and Builder UI restructures still require written design specs and approval; Builder work (Markdown, Enter-to-submit, strategy/platform context, thread controls) remains a separate workstream with no claimed Python/MT5/NT8 execution capability.
+
 ## Governance Reconciliation & Current Gates — 2026-11-15
 
 Progress and tracking reconciled in [Master User Report and Fix Ledger](USER-REPORT-AND-FIX-LEDGER.md). D-35 was published after VPN confirmation; the user confirmed mobile verification, with physical Tecno Android 9 acceptance still pending. Latest repository state is documented in `docs/PROJECT-STATE.md`. Existing EA Publisher→Myfxbook→EdgeOS scheduled sync remains active; this is separate from the connector/private-service implementation that still awaits concrete hosting/auth/cost decisions.

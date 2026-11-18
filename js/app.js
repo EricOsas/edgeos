@@ -659,15 +659,19 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
   }
   /* accounts — list of linked accounts; open one for its detail. Fresh snapshot on every open. */
   let ACC_SNAPSHOT = null;
+  let ACC_UNAVAILABLE = false;
   let ACC_SELECTED = null;
   function accType(account) { return account.demo ? "Demo" : "Live"; }
   function renderAccountList() {
-    const rows = ACC_SNAPSHOT.accounts || [];
+    const rows = (ACC_SNAPSHOT && ACC_SNAPSHOT.accounts) || [];
     $("#acc-list-count").textContent = String(rows.length);
     const tbody = $("#acc-list-table tbody");
     tbody.innerHTML = "";
     if (!rows.length) {
-      tbody.innerHTML = "<tr><td colspan='6' class='small muted' style='text-align:center;padding:16px;'>No accounts in the last snapshot</td></tr>";
+      const empty = ACC_UNAVAILABLE
+        ? "No account connection. Account data is not published; an authenticated account connection is required."
+        : "No accounts in the last snapshot";
+      tbody.innerHTML = "<tr><td colspan='6' class='small muted' style='text-align:center;padding:16px;'>" + empty + "</td></tr>";
       return;
     }
     rows.forEach((account) => {
@@ -730,9 +734,21 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
       const response = await fetch("data/accounts.json?t=" + Date.now(), { cache: "no-store" });
       if (!response.ok) throw new Error("HTTP " + response.status);
       ACC_SNAPSHOT = await response.json();
+      ACC_UNAVAILABLE = false;
     } catch (error) {
-      if (state) state.textContent = "Snapshot unavailable";
-      $("#acc-message").textContent = "Could not read the account snapshot: " + error.message;
+      // Private account observations are never published as static assets (PRIV-01).
+      ACC_SNAPSHOT = { accounts: [] };
+      ACC_UNAVAILABLE = true;
+      ACC_SELECTED = null;
+      $("#acc-list-view").hidden = false;
+      $("#acc-detail-body").hidden = true;
+      $("#acc-back").hidden = true;
+      $("#acc-title").textContent = "Accounts";
+      if (state) state.textContent = "No account connection";
+      $("#acc-method").textContent = "—";
+      $("#acc-generated").textContent = "—";
+      $("#acc-message").textContent = "Account data unavailable. Account snapshots are never served as public files; connect Myfxbook through the authenticated integration to monitor accounts.";
+      renderAccountList();
       if (btn) btn.disabled = false;
       return;
     }
