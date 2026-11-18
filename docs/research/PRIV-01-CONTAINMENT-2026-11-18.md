@@ -49,6 +49,12 @@ The Myfxbook sync workflow still writes `data/accounts.json` in this private rep
 
 **The Worker exposure cannot be contained by configuration alone.** Removing the asset from the Worker bundle requires `.assetsignore` (already fixed on this branch) plus a Worker deployment. Deployment is explicitly excluded from this task, and the six uncommitted DeepSeek runtime files also mean a deploy from this checkout would publish unrelated, unreviewed AI changes. The exact containment is: merge this branch, deploy `edgeos-ai` from the merged commit only, then confirm the Worker path returns a non-200. That needs a separate explicit approval.
 
+## 4a. Deployment-trigger discovery (important)
+
+The repository is connected to a Cloudflare **Workers Builds** pipeline named `Workers Builds: edgeos-ai`. It built and failed on every push to this branch (builds `206b1547`, `da46e062`). If its production trigger targets `main`, then **merging this branch is itself a Worker deployment**, which would both contain the Worker exposure and ship whatever is on `main`.
+
+The local Cloudflare API token in `C:\Users\Administrator\Documents\Codex\cloudflare.txt` now fails `/user/tokens/verify` with `Invalid API Token`, so the trigger configuration and build log could not be read from here, and the dashboard requires an interactive login. Confirm before merge whether the pipeline deploys on `main`; if it does, treat the merge as the Worker containment release and verify the Worker path immediately afterwards, or disable the trigger first if the deployment must stay separate.
+
 ## 5. Cache and historical-exposure limits
 
 - No cache-purge API exists on here.now. After a replacement version is published, previously cached copies may persist until `max-age=3600` plus `stale-while-revalidate=86400` elapse, and any copy already downloaded cannot be recalled. This is a limitation, not a claim of continued exposure.
@@ -74,6 +80,8 @@ The Myfxbook sync workflow still writes `data/accounts.json` in this private rep
 - `node tests/publish-check.mjs`: 36 scenarios pass, including the new `private-account-asset` rejection.
 - `node tests/cloud-coverage-check.mjs`, `tests/strategy-data-check.mjs`, `tests/ui-corrections-check.mjs`, `tests/myfxbook-attribution-check.mjs`, `tests/myfxbook.test.mjs`: pass.
 - `git diff --check`: pass.
+- Independent read-only review of the full diff: verdict SAFE TO MERGE; two advisories addressed before merge — the Worker allowlist assertion now rejects any unapproved negation or wildcard rule, and the Accounts copy was neutralised to "Account data unavailable" so transient failures are not misreported as a missing connection.
+- CI on the branch: `check` (Static checks, including the new guard) pass.
 - No account payload was opened at any point.
 
 Local-only note: this Windows checkout stores CRLF for some tracked text, which makes raw-byte hash assertions fail locally until the working copy is normalized to LF. CI checks out LF and is authoritative; no content change was committed for those files.

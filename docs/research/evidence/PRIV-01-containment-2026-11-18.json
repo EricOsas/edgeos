@@ -94,7 +94,9 @@
     "uiCorrections": "pass",
     "myfxbookAttribution": "pass",
     "myfxbookUnit": "pass",
-    "gitDiffCheck": "pass"
+    "gitDiffCheck": "pass",
+    "independentReview": "SAFE TO MERGE; two advisories fixed (allowlist assertion hardened, Accounts copy neutralised)",
+    "ci": "Static checks pass on branch fix/priv-01-account-publication (workflow is non-deploying)"
   },
   "containmentBlockers": [
     "here.now exposes site-level access control only; no per-path rule and no cache-purge endpoint",
@@ -121,5 +123,11 @@
     "codeAndLiveApproval": "pending",
     "recommendedStack": "Cloudflare Workers Paid with D1, GitHub OAuth owner identity, AES-256-GCM credentials with a Worker-secret root key, login-per-sync Myfxbook sessions, approximately $5/month",
     "approvedByUser": false
-  }
+  },
+  "deploymentTriggerRisk": "Repository has a Cloudflare Workers Builds pipeline (Workers Builds: edgeos-ai) that builds on branch pushes and fails; whether main triggers a production deploy is unverified because the local Cloudflare token no longer verifies.",
+  "commits": [
+    "cf732287b8372b309e04e4cd3bae740b36bd72b4",
+    "e785a15a55e9c50747398843fc3e8ea9c0867b8b"
+  ],
+  "pullRequest": "https://github.com/EricOsas/edgeos/pull/41"
 }
