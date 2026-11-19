@@ -187,17 +187,17 @@
 
     <div id="accounts" class="section" style="display:none">
       <div class="title-row"><div><h1 id="acc-title">Accounts</h1><span class="title-sub" id="acc-subtitle">Myfxbook EA Publisher linkage — read-only observations</span></div>
-        <div class="title-actions"><button class="btn ghost" id="acc-back" hidden>Back to accounts</button><button class="btn ghost" id="acc-refresh">Reload snapshot</button></div>
+        <div class="title-actions"><button class="btn ghost" id="acc-back" hidden>Back to accounts</button></div>
       </div>
       <div class="card" id="acc-list-view" style="margin-bottom:16px;">
-        <div class="card-head"><h3>Linked accounts</h3><span class="pill neu" id="acc-list-count">0</span></div>
-        <div class="tablewrap"><table id="acc-list-table"><thead><tr><th>Account</th><th>Type</th><th>Currency</th><th class="num">Balance</th><th class="num">Equity</th><th>Last provider update</th></tr></thead><tbody><tr><td colspan="6" class="small muted" style="text-align:center;padding:16px;">Loading snapshot…</td></tr></tbody></table></div>
+        <div class="card-head"><h3>Linked accounts</h3><span class="pill neu" id="acc-list-count">—</span></div>
+        <div class="tablewrap"><table id="acc-list-table"><thead><tr><th>Account</th><th>Type</th><th>Currency</th><th class="num">Balance</th><th class="num">Equity</th><th>Last provider update</th></tr></thead><tbody><tr><td colspan="6" class="small muted" style="text-align:center;padding:16px;">Account data unavailable. Private authenticated account service is not available yet.</td></tr></tbody></table></div>
       </div>
       <div id="acc-detail-body" hidden>
       <div class="grid" style="margin-bottom:16px;">
         <div class="card">
-          <div class="card-head"><h3>Connection</h3><span class="pill neu" id="acc-state">Disconnected</span></div>
-          <p class="small" id="acc-message">Loading snapshot…</p>
+          <div class="card-head"><h3>Connection</h3><span class="pill neu" id="acc-state">Unavailable</span></div>
+          <p class="small" id="acc-message">Account monitoring is unavailable until a private authenticated account service exists.</p>
           <p class="small">Method: <span id="acc-method">—</span> · Snapshot: <span id="acc-generated">—</span></p>
           <p class="small small muted-label">Credentials stay in encrypted repository secrets and are never shown, returned or committed. EdgeOS never accepts a broker master or investor password.</p>
         </div>
@@ -336,6 +336,6 @@
   </div>
 </div>
 <script src="js/attribution.js?v=0dac0e0224bb"></script>
-<script src="js/app.js?v=a3996229d668"></script>
+<script src="js/app.js?v=65f49edc02e9"></script>
 </body>
 </html>

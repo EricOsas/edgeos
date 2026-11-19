@@ -1,5 +1,27 @@
 # EdgeOS architecture: actual state and proposed foundation
 
+## Privacy boundary and integration architecture — 2026-11-18
+Public and private data are physically separated. Public deployments carry only an explicit allowlist of application assets (HTML, CSS, JS, service worker, and the three strategy JSON files plus charts). Account observations, exports, snapshots, credentials, sessions, tokens, databases and keys are private: they live in the private repository and, later, in an authenticated backend only. The static site can never authorize a user, so private account data must not be served by it. See [PRIV-01 containment](research/PRIV-01-CONTAINMENT-2026-11-18.md).
+
+Proposed Accounts–Portfolio integration chain (design only, nothing implemented):
+
+```text
+EDGEOS → Accounts & Portfolio → Integrations → Myfxbook
+      → server-side authentication → multiple Myfxbook profiles
+      → account synchronization → canonical EdgeOS accounts
+      → portfolio mapping → read-only monitoring
+      → strategy/deployment links → private strategy source store
+      → strategy access & review → separate execution bridge → trading terminal
+```
+
+Three capability levels, kept distinct:
+
+- **Level 1 — monitoring (this plan):** Myfxbook read-only observations, portfolio mapping, freshness and connection state. No EA source required.
+- **Level 2 — strategy access (future):** private, versioned EA/strategy source in the backend, AI analysis only under user authorization. Source never enters public assets or unapproved third parties.
+- **Level 3 — live control (future, not designed):** authenticated execution bridge to the terminal with per-account permissions, versioned changes, human approval, deployment records and rollback. EdgeOS must not claim it can modify a running EA before that bridge exists.
+
+Canonical execution model stays `Canonical Strategy → Implementation → Version → Parameter Set/Configuration → Deployment → Account → Executions`; the research model stays `Canonical Strategy → Implementation → Version → Parameter Set → Research Run → Dataset → Generated Trades and Results`. The two ledgers are never merged. Decisions still pending: owner authentication, host/region, runtime, storage, key custody, egress, retention, cost cap, rollback. [Decision gate](research/MYFXBOOK-ARCHITECTURE-DECISION-GATE-2026-11-18.md).
+
 ## Actual Architecture State — 2026-11-15
 Reconciled against current codebase (HEAD `6db4e3f` on `main`) and [Master User Report and Fix Ledger](USER-REPORT-AND-FIX-LEDGER.md):
 
@@ -9,13 +31,13 @@ Reconciled against current codebase (HEAD `6db4e3f` on `main`) and [Master User 
   - `services/myfxbook/contracts.mjs`: Account normalization, field aliasing, and validation rules (`magic`, `comment` extraction).
   - `services/myfxbook/sync.mjs`: Sync runner extracting account snapshot data and provider field logs.
   - `.github/workflows/myfxbook-sync.yml`: GitHub Actions scheduled workflow (cron `*/30 * * * *`) running unattended sync with repository secrets (`MYFXBOOK_EMAIL`, `MYFXBOOK_PASSWORD`).
-  - `data/accounts.json`: Allowlisted public account snapshot. Current snapshot contains 229 history rows with numeric `price` and comment strings, but `magic` and `volume` remain null.
+  - `data/accounts.json`: **Private** repository snapshot produced by the sync workflow. It is never a public asset: since 2026-11-18 the publisher allowlist excludes it and Worker static assets name only the three approved data JSON files. Current snapshot contains 229 history rows with numeric `price` and comment strings, but `magic` and `volume` remain null.
 - **AI Research Workbench Proxy**:
   - `services/ai/worker.mjs`: Cloudflare Worker proxy (`edgeos-ai.osamwonyi10.workers.dev`) connecting Builder thesis queries to Coarena API (`https://coarena.ai/api/v1`). Secret `COARENA_API_KEY` stored on Worker.
   - `services/ai/server.mjs`: Local development Node.js HTTP proxy (`127.0.0.1:8790`).
   - `services/ai/coarena.mjs`: Coarena API client module.
 - **Deployment & Release**:
-  - `publish-here-now.mjs`: Deployment script releasing 10 CORE_FILES plus chart assets to `keen-mango-7h4k.here.now`. D-35 published; awaiting user live verification.
+  - `publish-here-now.mjs`: Deployment script releasing an explicit nine-file public allowlist plus chart assets to `keen-mango-7h4k.here.now`, with fail-closed private-path patterns (`PRIVATE_PATTERNS`) and a matching negative test suite. D-35 is the current live release; account publications are blocked pending PRIV-01 containment.
   - `.github/workflows/checks.yml`: GitHub Actions static checks runner (`node --check`).
 
 ## Current slice and next data producer — 2026-11-11

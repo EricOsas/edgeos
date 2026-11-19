@@ -1,0 +1,171 @@
+{
+  "date": "2026-11-18",
+  "issue": "https://github.com/EricOsas/edgeos/issues/40",
+  "scope": "PRIV-01 account publication boundary: source fix, negative tests and containment record",
+  "dataHandling": "No account payload, value or identifier was opened, parsed, printed, saved or committed. HTTP bodies were discarded unread.",
+  "states": {
+    "reported": true,
+    "triaged": true,
+    "sourceFixComplete": true,
+    "localTestsPass": true,
+    "ciVerified": false,
+    "merged": false,
+    "containmentApplied": false,
+    "published": false,
+    "liveVerified": false,
+    "cachePurged": false,
+    "userAccepted": false
+  },
+  "unauthenticatedChecks": [
+    {
+      "checkedAtUtc": "2026-11-18",
+      "url": "https://keen-mango-7h4k.here.now/data/accounts.json",
+      "status": 200,
+      "contentType": "application/json; charset=utf-8",
+      "cacheControl": "public, max-age=3600, stale-while-revalidate=86400",
+      "accessControlAllowOrigin": "*",
+      "authorizationSent": false,
+      "bodyRead": false
+    },
+    {
+      "checkedAtUtc": "2026-11-18",
+      "url": "https://keen-mango-7h4k.here.now/data/accounts.json?v=1",
+      "status": 200,
+      "bodyRead": false
+    },
+    {
+      "checkedAtUtc": "2026-11-18",
+      "url": "https://keen-mango-7h4k.here.now//data//accounts.json",
+      "status": 404,
+      "bodyRead": false
+    },
+    {
+      "checkedAtUtc": "2026-11-18",
+      "url": "https://keen-mango-7h4k.here.now/",
+      "status": 200,
+      "cacheControl": "no-cache",
+      "bodyRead": false
+    },
+    {
+      "checkedAtUtc": "2026-11-18",
+      "url": "https://edgeos-ai.osamwonyi10.workers.dev/data/accounts.json",
+      "status": 200,
+      "contentType": "application/json",
+      "cacheControl": "public, max-age=0, must-revalidate",
+      "authorizationSent": false,
+      "bodyRead": false
+    },
+    {
+      "checkedAtUtc": "2026-11-18",
+      "url": "https://edgeos-ai.osamwonyi10.workers.dev/",
+      "status": 200,
+      "bodyRead": false
+    }
+  ],
+  "affectedCategories": [
+    "balance",
+    "equity",
+    "profit",
+    "open trades",
+    "open orders",
+    "recent history",
+    "daily observations"
+  ],
+  "rootCause": [
+    "publish-here-now.mjs CORE_FILES included data/accounts.json",
+    ".assetsignore allowed /data and /data/** for Worker static assets",
+    "docs/DECISIONS.md 2026-11-12 record permitted public account snapshots"
+  ],
+  "sourceChanges": [
+    "publish-here-now.mjs",
+    ".assetsignore",
+    "js/app.js",
+    "index.html",
+    "tests/publish-check.mjs",
+    "tests/publish-privacy-guard.test.mjs",
+    ".github/workflows/checks.yml"
+  ],
+  "verification": {
+    "publisherSyntax": "pass",
+    "privacyGuard": "9 forbidden-path cases rejected; allowlist policy verified; Accounts source cannot fetch or consume the static snapshot; cache version matches shipped bytes",
+    "publishScenarios": "38 pass including private-account-asset, live-obsolete-account-asset and live-unknown-asset",
+    "liveManifestReconciliation": {
+      "observedAtUtc": "2026-11-19T08:05:00Z",
+      "endpoint": "GET https://here.now/api/v1/publish/keen-mango-7h4k",
+      "status": 200,
+      "currentVersionId": "01M7G3DDV41THVAKF110TYNZSN",
+      "currentVersionCreatedAt": "2026-11-15T17:17:39.863Z",
+      "liveAssetCount": 29,
+      "withdrawnAssetPresent": "data/accounts.json",
+      "newReleaseAssetCount": 28,
+      "finding": "The publisher rejected any live path outside the new allowlist, so the withdrawal publish could not run until the single withdrawn path was declared as an accepted baseline; unknown live extras still abort.",
+      "bodyRead": false
+    },
+    "cloudCoverage": "pass",
+    "strategyData": "pass",
+    "uiCorrections": "pass",
+    "myfxbookAttribution": "pass",
+    "myfxbookUnit": "pass",
+    "gitDiffCheck": "pass",
+    "wranglerAssetSemantics": {
+      "wranglerVersion": "4.164.0",
+      "method": "wrangler deploy --dry-run on a synthetic tree carrying the real .assetsignore; collected set parsed from Wrangler's own 'Ignoring asset:' log",
+      "collectedWithCorrectedRules": [
+        "css/app.css", "css/design-tokens.css", "data/strategies.json", "data/strategy-profiles.json",
+        "data/strategy-trades.json", "index.html", "js/app.js", "js/attribution.js", "sw.js"
+      ],
+      "negativeControlWithOldBroadRules": ["css/private.css", "js/credentials.json", "js/private-data.json"],
+      "decoyDataAccountFileExcluded": true,
+      "ciEnforcement": "checks.yml installs wrangler in RUNNER_TEMP and sets WRANGLER_BIN with REQUIRE_WRANGLER_PROOF=1, so the guard fails instead of skipping there"
+    },
+    "browserProof": {
+      "tool": "Playwright, 1440x900, local checkout over 127.0.0.1",
+      "accountsState": "count '—' and 'Account data unavailable. Private authenticated account service is not available yet.'",
+      "reloadControlRemoved": true,
+      "accountAssetRequests": 0,
+      "evidence": "docs/research/evidence/priv-01-accounts-unavailable-2026-11-19.png"
+    }
+  },
+  "containmentBlockers": [
+    "here.now exposes site-level access control only; no per-path rule and no cache-purge endpoint",
+    "here.now authenticated read now succeeds; the earlier 403 region_blocked (country NG) history reflected the network in use then",
+    "Worker exposure requires an approved edgeos-ai deployment; the merge of the reviewed commit is that deployment"
+  ],
+  "limitations": [
+    "Previously cached or downloaded copies cannot be recalled",
+    "here.now analytics/log coverage unavailable (paid-account endpoints, region blocked)",
+    "Cloudflare Worker request logs not queried",
+    "Exact first exposure time unknown"
+  ],
+  "alternatePaths": {
+    "repositoryVisibility": "private",
+    "githubPages": "not configured",
+    "githubReleases": "none",
+    "workflowArtifacts": "test-only and private-repository sync; no publishing workflow",
+    "workerStaticAssets": "confirmed exposed; containment pending approved deployment"
+  },
+  "architecture": {
+    "decisionGate": "docs/research/MYFXBOOK-ARCHITECTURE-DECISION-GATE-2026-11-18.md",
+    "task0Approved": "2026-11-15",
+    "architectureApproval": "pending",
+    "codeAndLiveApproval": "pending",
+    "recommendedStack": "Cloudflare Workers Paid with D1, GitHub OAuth owner identity, AES-256-GCM credentials with a Worker-secret root key, login-per-sync Myfxbook sessions, approximately $5/month",
+    "approvedByUser": false
+  },
+  "deploymentTriggerRisk": "Resolved: Cloudflare Workers Builds for edgeos-ai targets production branch main with deploy command 'npx wrangler deploy', root '/', include paths '*', automatic builds enabled; previews enabled with 'npx wrangler preview'. Merging a PR to main therefore performs the production Worker deploy. Assistant PR-branch preview builds (206b1547, da46e062, dc7b36b5) fail because wrangler preview requires a 'previews' block in wrangler.jsonc and do not touch production; a manual retry of 206b1547 is likewise preview-only.",
+  "productionUnchangedDuringRetry": {
+    "observedAtUtc": "2026-11-19T07:40:00Z",
+    "workerScriptTag": "228427225b604355ad734bde086ab9b5",
+    "workerScriptModifiedOn": "2026-11-18T10:29:47.015684Z",
+    "rootStatus": 200,
+    "accountPathStatus": 200,
+    "aiHealthConfigured": true,
+    "aiModels": ["gpt-6-luna", "deepseek-v4-1-flash-1017", "gemini-3-8-flash"],
+    "bodyRead": false
+  },
+  "commits": [
+    "cf732287b8372b309e04e4cd3bae740b36bd72b4",
+    "e785a15a55e9c50747398843fc3e8ea9c0867b8b"
+  ],
+  "pullRequest": "https://github.com/EricOsas/edgeos/pull/41"
+}

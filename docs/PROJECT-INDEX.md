@@ -1,5 +1,12 @@
 # EdgeOS project index
 
+## 2026-11-18 — priority: account privacy boundary, then Myfxbook architecture
+
+- [PRIV-01 #40](https://github.com/EricOsas/edgeos/issues/40): account observations are private. Source allowlist and negative tests fixed on branch `fix/priv-01-account-publication`; **live containment still pending** for both the here.now site and the `edgeos-ai` Worker asset.
+- [PRIV-01 containment record](research/PRIV-01-CONTAINMENT-2026-11-18.md) and [sanitized evidence](research/evidence/PRIV-01-containment-2026-11-18.json): unauthenticated 200 on both origins, no payload read, cache and log limitations stated.
+- [Myfxbook architecture decision gate](research/MYFXBOOK-ARCHITECTURE-DECISION-GATE-2026-11-18.md): 14 decision areas with candidates, costs and unapproved recommendations; Tasks 1–8 blocked until approved.
+
+
 ## Master Audit & Traceability Ledger — 2026-11-15
 - [Master User Report and Fix Ledger](USER-REPORT-AND-FIX-LEDGER.md): Traceability matrix for accessible history; inaccessible sessions remain an explicit coverage limit.
 - **Current gate**: User confirmed mobile verification of D-35. Myfxbook Task 0 is approved so Tasks 1–8 planning may proceed; hosting/auth/storage/egress/cost/retention selections and the Accounts/Builder design specs remain open. Existing EA Publisher sync is separate and active.

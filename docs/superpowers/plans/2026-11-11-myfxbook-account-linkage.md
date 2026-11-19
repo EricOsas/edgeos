@@ -6,7 +6,7 @@
 
 **Architecture:** Keep the existing static EdgeOS site and add a separately approved private connector. Broker/terminal publication into Myfxbook remains unchanged. The connector owns Myfxbook site credentials/session, immutable imports, owner/account authorization and bounded sync; the frontend receives only an allowlisted account view. Research JSON and account observations remain separate.
 
-**Tech Stack:** Existing vanilla HTML/CSS/JS frontend. Proposed private service: Node 24 built-in HTTP, crypto and SQLite APIs, with no frontend framework/build dependency. This is a plan-stage proposal, not a selected host, installed runtime or approved paid service. The authenticated transport adapter is selected only at Task 0.
+**Tech Stack:** Existing vanilla HTML/CSS/JS frontend. Proposed private service: Node 24 built-in HTTP, crypto and SQLite APIs, with no frontend framework/build dependency. This is a plan-stage proposal, not a selected host, installed runtime or approved paid service. The host, runtime, storage engine and transport adapter are selected only at the Private-Service Architecture Decision Gate below, which must be approved before Task 1 implementation.
 
 ---
 
@@ -77,6 +77,14 @@ const accountView = {
 
 `summary` preserves native-currency provider values and availability; it does not calculate FX/R/percentage without their required bases. Cash flows and other history row types remain provider transactions, not fabricated completed strategy trades. Internal row IDs and content hashes are observation provenance, not broker tickets.
 
+## Private-Service Architecture Decision Gate — required before Task 1 implementation
+**Status: pending. Tasks 1–8 must not begin until this gate is explicitly approved.** Architecture must not be decided by writing Task 1.
+- Decision record: [Myfxbook architecture decision gate 2026-11-18](../../research/MYFXBOOK-ARCHITECTURE-DECISION-GATE-2026-11-18.md).
+- Required areas: EdgeOS owner authentication; host/provider and region; backend runtime; database/storage; Myfxbook auth and API limits; credential encryption and key custody; owner authorization and sessions; TLS, proxy trust, CORS and logging; stable egress/IP policy; backups and recovery; retention/deletion/disconnect; sync cadence and rate limits; cost and spending cap; rollback and failure behaviour.
+- Each area already carries candidates, compatibility, security, operational risk, cost and a **recommendation explicitly labelled as not approved**. Official Myfxbook and Cloudflare pricing pages were read on 2026-11-18; the ≈$5/month Workers Paid figure and D1 inclusions are theirs, not a purchase.
+- Three approvals stay separate: (1) Task 0 boundary — approved 2026-11-15; (2) this architecture/infrastructure approval — pending; (3) bounded code plus live-service/authenticated-provider approval — pending.
+- The gate must record, at minimum: the selected host and region, the owner-auth mechanism, the storage engine, the encryption-key custody mechanism, the cost cap, the retention defaults, and the explicit statement that no paid Myfxbook product is purchased.
+- If the user declines a recommendation, the amended choice is written into this plan and the decision record before Task 1 starts. Remaining Tasks 1–8 keep their current order and dependencies after that.
 ## Task 1 — Lock request, source and time contracts with failing tests
 
 **Files:** `services/myfxbook/contracts.mjs`; `tests/myfxbook-contracts.test.mjs`; sanitized fixtures.

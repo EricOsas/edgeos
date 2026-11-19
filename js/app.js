@@ -534,8 +534,7 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
       $("#ai-input").focus();
     }
   }
-  /* accounts — read-only Myfxbook snapshot written by services/myfxbook/sync.mjs */
-  const ACC_LABELS = { connected: "Connected", disconnected: "Disconnected", "auth-required": "Sign-in required", "sync-error": "Sync error" };
+  /* Accounts remain unavailable until a private authenticated service exists. */
   /* Provider-supplied identity only: magic ID, else comment. Never inferred from the symbol. */
   const { strategyKey: accStrategyKey, realizedCurves } = window.EdgeOSAttribution;
   function accRow(row, withStrategy) {
@@ -657,32 +656,13 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
     drawAccChart(canvas, curves);
     attachChartObserver(canvas, () => drawAccChart(canvas, canvas._accCurves));
   }
-  /* accounts — list of linked accounts; open one for its detail. Fresh snapshot on every open. */
-  let ACC_SNAPSHOT = null;
+  /* Accounts become available only after a private authenticated service exists. */
   let ACC_SELECTED = null;
-  function accType(account) { return account.demo ? "Demo" : "Live"; }
   function renderAccountList() {
-    const rows = ACC_SNAPSHOT.accounts || [];
-    $("#acc-list-count").textContent = String(rows.length);
-    const tbody = $("#acc-list-table tbody");
-    tbody.innerHTML = "";
-    if (!rows.length) {
-      tbody.innerHTML = "<tr><td colspan='6' class='small muted' style='text-align:center;padding:16px;'>No accounts in the last snapshot</td></tr>";
-      return;
-    }
-    rows.forEach((account) => {
-      const tr = document.createElement("tr");
-      tr.className = "clickable";
-      tr.innerHTML =
-        "<td>" + esc(account.maskedBrokerId) + "</td>" +
-        "<td><span class='pill neu'>" + accType(account) + "</span></td>" +
-        "<td>" + esc(account.currency || "—") + "</td>" +
-        "<td class='num'>" + (account.balance == null ? "—" : fmtUsd(account.balance, false)) + "</td>" +
-        "<td class='num'>" + (account.equity == null ? "—" : fmtUsd(account.equity, false)) + "</td>" +
-        "<td>" + esc(account.providerLastUpdateText || "—") + "</td>";
-      tr.addEventListener("click", () => openAccount(account));
-      tbody.appendChild(tr);
-    });
+    $("#acc-list-count").textContent = "—";
+    $("#acc-list-table tbody").innerHTML = "<tr><td colspan='6' class='small muted' style='text-align:center;padding:16px;'>" +
+      "Account data unavailable. Private authenticated account service is not available yet." +
+      "</td></tr>";
   }
   function openAccount(account) {
     ACC_SELECTED = account;
@@ -722,33 +702,19 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
     accTable("#acc-history-table tbody", account.recentHistory || [], "No provider history in the last snapshot");
     renderAccountAnalytics(account);
   }
-  async function renderAccounts() {
-    const btn = $("#acc-refresh");
-    if (btn) btn.disabled = true;
-    const state = $("#acc-state");
-    try {
-      const response = await fetch("data/accounts.json?t=" + Date.now(), { cache: "no-store" });
-      if (!response.ok) throw new Error("HTTP " + response.status);
-      ACC_SNAPSHOT = await response.json();
-    } catch (error) {
-      if (state) state.textContent = "Snapshot unavailable";
-      $("#acc-message").textContent = "Could not read the account snapshot: " + error.message;
-      if (btn) btn.disabled = false;
-      return;
-    }
-    if (btn) btn.disabled = false;
-    if (state) state.textContent = ACC_LABELS[ACC_SNAPSHOT.state] || "Unknown";
-    $("#acc-method").textContent = ACC_SNAPSHOT.sourceMethod === "ea-publisher" ? "EA Publisher (5-minute expected)" : (ACC_SNAPSHOT.sourceMethod || "—");
-    $("#acc-generated").textContent = ACC_SNAPSHOT.generatedAtUtc || "—";
-    $("#acc-message").textContent = ACC_SNAPSHOT.message || "Read-only snapshot. Refresh fetches provider data; it cannot force an EA publication.";
-    if (ACC_SELECTED) {
-      const fresh = (ACC_SNAPSHOT.accounts || []).find((a) => a.id === ACC_SELECTED.id) || null;
-      if (fresh) openAccount(fresh); else closeAccount();
-    } else {
-      renderAccountList();
-    }
+  function renderAccounts() {
+    ACC_SELECTED = null;
+    $("#acc-list-view").hidden = false;
+    $("#acc-detail-body").hidden = true;
+    $("#acc-back").hidden = true;
+    $("#acc-title").textContent = "Accounts";
+    $("#acc-subtitle").textContent = "Myfxbook EA Publisher linkage — read-only observations";
+    $("#acc-state").textContent = "Unavailable";
+    $("#acc-method").textContent = "—";
+    $("#acc-generated").textContent = "—";
+    $("#acc-message").textContent = "Account monitoring is unavailable until a private authenticated account service exists.";
+    renderAccountList();
   }
-  $("#acc-refresh").addEventListener("click", renderAccounts);
   $("#acc-back").addEventListener("click", closeAccount);
 
   /* builder — chat thesis review via the local AI proxy; no engine run and no invented results. */

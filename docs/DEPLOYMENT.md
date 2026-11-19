@@ -1,5 +1,12 @@
 # EdgeOS deployment and rollback policy
 
+## 2026-11-18 — public allowlist rule and publication hold
+Public releases use an explicit allowlist. `publish-here-now.mjs` lists its public files in `CORE_FILES` and aborts on any private path (`PRIVATE_PATTERNS`: accounts, exports, snapshots, private, credentials, secrets, sessions, tokens, `.env`, sqlite/db/pem/key/p12/pfx). `.assetsignore` for the Worker names the three approved data JSON files instead of all of `data/**`. `tests/publish-privacy-guard.test.mjs` and the `private-account-asset` scenario in `tests/publish-check.mjs` fail the build if that regresses.
+
+Never add an account snapshot to `CORE_FILES` or reintroduce a `!/data/**` allow. Private account data belongs in the authenticated backend, not in static hosting.
+
+**Hold:** no here.now publication while the account asset is still publicly retrievable. Containment requires a VPN-enabled privacy-only publish from the merged commit, a fresh base version, the normal manifest checks and unauthenticated-negative verification. The `.assetsignore` fix alone does not change live Worker output; the `edgeos-ai` deployment needs separate approval.
+
 ## Current Release & Deployment Status — 2026-11-15
 - **Latest Release**: D-35 version `01M7G3DDV41THVAKF110TYNZSN`, source `51fb2751abae34513265360be3b48c41d0ba8632` (merged to HEAD `6db4e3f`); 29 assets verified against owner manifest. User confirmed VPN readiness; publishing pause lifted for this release. Full proof: [`UI-ACC-ANALYTICS-2026-11-15.json`](research/evidence/UI-ACC-ANALYTICS-2026-11-15.json).
 - **Exact-source CI**: [Static checks](https://github.com/EricOsas/edgeos/actions/runs/43737243737), [Myfxbook sync](https://github.com/EricOsas/edgeos/actions/runs/43737371369) passed.

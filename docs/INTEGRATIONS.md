@@ -1,5 +1,12 @@
 # EdgeOS integrations and capability register
 
+## Privacy boundary and Myfxbook architecture — 2026-11-18
+- Official Myfxbook API facts (read 2026-11-18): email/password `login.json` returning a session; **sessions are IP-bound with a 1-month TTL** and revoked by `logout.json`; `get-history` returns only the **last 50 transactions**; timestamps are broker-local with no offset supplied; no documented OAuth or API-key flow.
+- Consequence: each sync run mints and discards its own session, so a changing egress IP costs a login rather than a failure. Persistent session caching is an optimisation, not a requirement.
+- Monitoring is independent of EA source code. EA Publisher, MT4/MT5 direct and other Myfxbook monitoring methods differ only in freshness and completeness metadata.
+- Myfxbook monitoring is not complete native execution history: the 50-transaction window and absent stable transaction identifiers mean full reconciliation still needs native MT5 exports.
+- All host, auth, storage, key-custody, region, egress, retention and cost choices remain candidates: [architecture decision gate](research/MYFXBOOK-ARCHITECTURE-DECISION-GATE-2026-11-18.md). No new connector, hosting, credential or authenticated provider call is authorized.
+
 ## Current Integration Status — 2026-11-15
 
 D-35 release `01M7G3DDV41THVAKF110TYNZSN` is live at `https://keen-mango-7h4k.here.now/`; VPN readiness was explicitly confirmed. Owner manifest and exact-source CI pass; user browser verification remains pending. See [release proof](research/evidence/UI-ACC-ANALYTICS-2026-11-15.json).
@@ -7,7 +14,7 @@ Reconciled against current codebase (`d0f29ef` on `main`) and [Master User Repor
 
 | Integration | Type | Status | Secrets / Auth | Storage / Host | Notes |
 |---|---|---|---|---|---|
-| **Myfxbook API v1** | Read-only Sync | **Active** (Actions Sync) | `MYFXBOOK_EMAIL`, `MYFXBOOK_PASSWORD` (GitHub Secrets) | `data/accounts.json` | Scheduled cron `*/30 * * * *`; EA Publisher primary path. Provider snapshot contains `price` numbers and comments, but `magic` and `volume` are null. |
+| **Myfxbook API v1** | Read-only Sync | **Active** (Actions Sync) | `MYFXBOOK_EMAIL`, `MYFXBOOK_PASSWORD` (GitHub Secrets) | private `data/accounts.json` (never published) | Scheduled cron `*/30 * * * *`; EA Publisher primary path. Snapshot has `price` numbers and comments, but `magic` and `volume` are null. Since 2026-11-18 the asset is excluded from the publisher allowlist and Worker static assets; the Accounts UI shows "No account connection" until the authenticated service exists. |
 | **Cloudflare Worker AI Proxy** | API Proxy | **Active** (Key Valid; allowlist fix pending redeploy) | `COARENA_API_KEY` (Worker Secret) | `edgeos-ai.osamwonyi10.workers.dev` | Proxies Builder queries to `coarena.ai/api/v1`. Key is valid (`configured:true`); free tier returns `402 payment_required` for the paid models still in the deployed allowlist. Source now lists only `gpt-6-luna`, `deepseek-v4-1-flash-1017`, `gemini-3-8-flash`. |
 | **Here.now Static Hosting** | Release Target | **Active** (D-35 Live) | `HERENOW_API_KEY`, `HERENOW_BASE_VERSION_ID` | `keen-mango-7h4k.here.now` | Target slug `keen-mango-7h4k`. D-35 published after VPN confirmation; awaiting user verification. |
 | **GitHub Actions** | CI & Automation | **Active** | `GITHUB_TOKEN` | GitHub-hosted runners | Runs `checks.yml` on push/PR and `myfxbook-sync.yml` on schedule. |

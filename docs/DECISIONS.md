@@ -1,5 +1,15 @@
 # EdgeOS decisions
 
+## Privacy and integration decisions — 2026-11-18
+1. **Account observations are private (supersedes the 2026-11-12 public-snapshot permission).** The earlier record that the user permitted account data in public `data/accounts.json` is superseded by PRIV-01: no account snapshot, export, observation, credential, session or token may enter a public deployment. Public assets follow an explicit allowlist with default deny. CORS and hidden navigation are not access control.
+2. **Publication hold.** No here.now publication until the account boundary is resolved and verified live. The hold lifts only through the normal fresh-base, exact-source CI, manifest and unauthenticated-negative gates.
+3. **Worker containment is its own approval.** Fixing the `.assetsignore` rule does not authorize an `edgeos-ai` deployment; that deploy needs separate explicit approval because it also ships unrelated pending AI changes.
+4. **Accounts honesty.** With no authenticated account service, Accounts shows "No account connection". Stale snapshots, zeroed balances and inferred strategies are not acceptable substitutes.
+5. **Myfxbook architecture gate.** Architecture and infrastructure must be approved before Task 1 implementation. The [decision gate](research/MYFXBOOK-ARCHITECTURE-DECISION-GATE-2026-11-18.md) recommendations are explicitly not approved: Cloudflare Workers Paid with D1, GitHub OAuth owner identity, AES-256-GCM credential custody with a Worker-secret root key, login-per-sync sessions, ≈$5/month, 180-day observation retention.
+6. **Separate approvals stand.** Task 0 boundary approved; architecture/infrastructure pending; bounded code plus live-service and authenticated-provider pending. No paid Myfxbook product is purchased in any case.
+7. **Monitoring is independent of EA source.** Account monitoring must work without EA source in EdgeOS. Level 2 (private source store with authorized AI analysis) and Level 3 (live control through an execution bridge) remain separate future capabilities; EdgeOS must not claim it can modify a running EA until that bridge exists.
+
+
 ## Governance Reconciliation & User Directives — 2026-11-15
 
 [Master User Report and Fix Ledger](USER-REPORT-AND-FIX-LEDGER.md) records traceable observations and acceptance across accessible history; inaccessible sessions remain a coverage limit.
