@@ -8,13 +8,74 @@
     "triaged": true,
     "sourceFixComplete": true,
     "localTestsPass": true,
-    "ciVerified": false,
-    "merged": false,
-    "containmentApplied": false,
-    "published": false,
-    "liveVerified": false,
+    "independentReview": "SAFE TO MERGE (full diff and incremental review)",
+    "ciVerified": true,
+    "merged": true,
+    "containmentApplied": true,
+    "published": true,
+    "liveVerified": true,
+    "workerVerified": true,
     "cachePurged": false,
     "userAccepted": false
+  },
+  "containmentRelease": {
+    "pullRequest": "https://github.com/EricOsas/edgeos/pull/41",
+    "mergedAtUtc": "2026-11-19T08:09:23Z",
+    "mergeCommit": "58ef33d07f51466344950bd3cca51b46f1d34d23",
+    "sourceCommit": "870d752",
+    "ci": "Static checks pass at https://github.com/EricOsas/edgeos/actions/runs/44482905030 including the Wrangler asset-ignore proof",
+    "hereNow": {
+      "versionId": "01M7SDW75A9S0WEH8BBYK3AN6F",
+      "baseVersionId": "01M7G3DDV41THVAKF110TYNZSN",
+      "createdAtUtc": "2026-11-19T08:13:54.351Z",
+      "assetCount": 28,
+      "unchangedFiles": 23,
+      "withdrawnAsset": "data/accounts.json",
+      "releaseDirectory": "git archive of the merge commit; 28 files verified byte-identical to commit blobs; data/accounts.json absent",
+      "ownerManifestAccountsPathPresent": false
+    },
+    "worker": {
+      "deployment": "Cloudflare Workers Builds production deploy triggered by the merge to main",
+      "accountPathVariants": {
+        "/data/accounts.json": 404,
+        "/data/accounts.json?v=1": 404,
+        "/data/accounts.json?x=1": 404,
+        "/DATA/ACCOUNTS.JSON": 404,
+        "/data//accounts.json": 404,
+        "/data/accounts.json/": 404
+      },
+      "nonPublicPaths": { "/wrangler.jsonc": 404, "/.assetsignore": 404, "/publish-here-now.mjs": 404 },
+      "publicAssets": { "/": 200, "/js/app.js": 200, "/js/attribution.js": 200, "/css/app.css": 200, "/sw.js": 200,
+        "/data/strategies.json": 200, "/data/strategy-trades.json": 200, "/data/strategy-profiles.json": 200 },
+      "servedBytesMatchMergeCommit": ["index.html", "js/app.js", "js/attribution.js", "css/app.css", "css/design-tokens.css", "sw.js"],
+      "aiRoutes": { "/api/ai/health": "200 configured:true", "/api/ai/models": ["gpt-6-luna", "deepseek-v4-1-flash-1017", "gemini-3-8-flash"] }
+    },
+    "hereNowLiveChecks": {
+      "accountPathVariants": {
+        "/data/accounts.json": 404, "/data/accounts.json?v=2": 404, "/data/accounts.json?x=1": 404,
+        "/data//accounts.json": 404, "/DATA/ACCOUNTS.JSON": 404, "/data/accounts.json/": 404
+      },
+      "publicAssets": { "/": 200, "/index.html": 200, "/js/app.js": 200, "/sw.js": 200, "/data/strategies.json": 200,
+        "/data/strategy-trades.json": 200, "/data/strategy-profiles.json": 200 },
+      "jsAppBytesMatchMergeCommit": true,
+      "swJsBytesMatchMergeCommit": true,
+      "htmlDiff": "live /index.html equals the committed file after removing only the five recorded host metadata tags",
+      "cacheHeaders": { "html": "no-cache", "assets": "public, max-age=3600, stale-while-revalidate=86400" },
+      "browserProof": {
+        "tool": "Playwright Chromium, 1440x900, both origins",
+        "status": 200,
+        "accountAssetRequests": 0,
+        "consoleErrors": 0,
+        "accountsState": "'—' count with 'Account data unavailable. Private authenticated account service is not available yet.'",
+        "reloadControlPresent": false,
+        "evidence": [
+          "docs/research/evidence/priv-01-live-accounts-here-now-2026-11-19.png",
+          "docs/research/evidence/priv-01-live-accounts-worker-2026-11-19.png"
+        ]
+      }
+    },
+    "bodyRead": false,
+    "accountPayloadRead": false
   },
   "unauthenticatedChecks": [
     {
@@ -132,17 +193,19 @@
     "Worker exposure requires an approved edgeos-ai deployment; the merge of the reviewed commit is that deployment"
   ],
   "limitations": [
-    "Previously cached or downloaded copies cannot be recalled",
-    "here.now analytics/log coverage unavailable (paid-account endpoints, region blocked)",
-    "Cloudflare Worker request logs not queried",
-    "Exact first exposure time unknown"
+    "Previously cached or downloaded copies cannot be recalled; here.now has no cache-purge endpoint and asset responses declare max-age=3600 plus stale-while-revalidate=86400",
+    "here.now analytics/log coverage unavailable (paid-account endpoints); historical readership unknown",
+    "Cloudflare Worker request logs were not queried",
+    "Exact first exposure time unknown",
+    "The deployed Worker version tag was not read back (saved Cloudflare token fails /user/tokens/verify); deploy success is inferred from live 404 behaviour plus six served assets byte-identical to the merge commit",
+    "No AI thesis request was sent, so paid-model behaviour was not re-exercised"
   ],
   "alternatePaths": {
     "repositoryVisibility": "private",
     "githubPages": "not configured",
     "githubReleases": "none",
     "workflowArtifacts": "test-only and private-repository sync; no publishing workflow",
-    "workerStaticAssets": "confirmed exposed; containment pending approved deployment"
+    "workerStaticAssets": "contained 2026-11-19: /data/accounts.json returns 404 on every probed variant"
   },
   "architecture": {
     "decisionGate": "docs/research/MYFXBOOK-ARCHITECTURE-DECISION-GATE-2026-11-18.md",
@@ -165,7 +228,10 @@
   },
   "commits": [
     "cf732287b8372b309e04e4cd3bae740b36bd72b4",
-    "e785a15a55e9c50747398843fc3e8ea9c0867b8b"
+    "e785a15a55e9c50747398843fc3e8ea9c0867b8b",
+    "40641cb5ed3c8bca1b6108819b9bdb337665e28e",
+    "17b1e60176c801626a7fb22508ed6e34d5b0e97f",
+    "870d752"
   ],
   "pullRequest": "https://github.com/EricOsas/edgeos/pull/41"
 }

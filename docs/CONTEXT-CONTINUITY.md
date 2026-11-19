@@ -1,5 +1,13 @@
 # EdgeOS context continuity protocol
 
+## Current Gate — 2026-11-19: PRIV-01 containment live; Myfxbook architecture gate
+
+Account observations are private and containment is now live on both origins. Source `870d752` merged as `58ef33d` (PR #41); here.now version `01M7SDW75A9S0WEH8BBYK3AN6F` carries 28 assets with `data/accounts.json` withdrawn, and the merge-triggered Worker deploy returns 404 on every probed account path. Accounts shows an honest unavailable state at both origins. [Containment record](research/PRIV-01-CONTAINMENT-2026-11-18.md) and [sanitized evidence](research/evidence/PRIV-01-containment-2026-11-18.json).
+
+Residual: no here.now cache purge exists, so a copy cached before the release may persist until `max-age=3600` plus `stale-while-revalidate=86400` elapse, and downloaded copies cannot be recalled. PRIV-01 #40 stays open for user acceptance. Never read, print or commit account payloads; HTTP checks discard bodies.
+
+Myfxbook Tasks 1–8 are blocked behind the [architecture decision gate](research/MYFXBOOK-ARCHITECTURE-DECISION-GATE-2026-11-18.md): Task 0 approved, architecture/infrastructure approval pending, code plus live-service approval pending. No hosting spend, deployment, credential storage or authenticated Myfxbook request is authorized.
+
 ## Current Gate — 2026-11-18: PRIV-01 containment pending; Myfxbook architecture gate
 
 Account observations are private. `publish-here-now.mjs` publishes only an explicit nine-file allowlist and `.assetsignore` names only the three approved data files; both fail closed on account, export, snapshot, credential, secret, session, token, database and key paths. [Containment record](research/PRIV-01-CONTAINMENT-2026-11-18.md) and [sanitized evidence](research/evidence/PRIV-01-containment-2026-11-18.json).

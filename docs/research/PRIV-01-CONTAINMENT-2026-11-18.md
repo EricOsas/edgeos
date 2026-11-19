@@ -44,7 +44,7 @@ No account values, identifiers or raw payloads were read, printed, parsed, saved
 
 The Myfxbook sync workflow still writes `data/accounts.json` in this private repository. That is intended: the snapshot remains private source data for the future authenticated service, and is simply never published.
 
-## 4. Containment that is still outstanding
+## 4. Containment approach and platform limits
 
 **here.now route-level restriction is not available.** The platform exposes site-level password protection, TTL, SPA routing and metadata through `PATCH /api/v1/publish/{slug}/metadata`, and whole-site deletion; there is no per-path access rule and no cache-purge endpoint. Suppressing one path therefore means publishing a replacement version of the site that omits the file, which the new allowlist now guarantees.
 
@@ -81,15 +81,15 @@ The previously saved Cloudflare token still fails `/user/tokens/verify` with `In
 | GitHub Releases | None. |
 | Workflow artifacts | `checks.yml` is test-only; `myfxbook-sync.yml` commits to the private repository. Neither publishes assets. |
 | Deployment workflows | No workflow deploys the site or the Worker. The Worker deploys through Cloudflare Workers Builds on `main` (section 4a), not through GitHub Actions. |
-| Cloudflare Worker static assets | **Confirmed exposed** — see section 1; containment requires the merged-commit deploy. |
-| Alternate here.now path variants | Doubled-slash variant returns 404; query-string variant returns the same public asset. |
+| Cloudflare Worker static assets | **Contained 2026-11-19** — every probed account path returns 404 (section 9). |
+| Alternate here.now path variants | Query-string, case-variant, doubled-slash and trailing-slash account paths all return 404 after the containment release (section 9). |
 
 ## 7. Verification performed on this branch
 
 - `node --check publish-here-now.mjs`, `node --check js/app.js`, `node --check tests/publish-privacy-guard.test.mjs`: pass.
 - `node tests/publish-privacy-guard.test.mjs`: 9 forbidden-path cases rejected, allowlist policy verified, and the Wrangler asset-manifest proof collected exactly the 9 intended assets with `WRANGLER_BIN` set.
 - Wrangler semantics, observed not assumed: with the old broad rules the same synthetic tree **also** collected `css/private.css`, `js/credentials.json` and `js/private-data.json`; with the corrected rules those three are excluded and the collected set equals the 9 referenced assets. Fixing this also removed a pre-existing silent omission: `sw.js` was never served by the Worker under the old rules, although `index.html` registers it.
-- `node tests/publish-check.mjs`: 36 scenarios pass, including the `private-account-asset` rejection.
+- `node tests/publish-check.mjs`: 38 scenarios pass, including the `private-account-asset`, `live-obsolete-account-asset` and `live-unknown-asset` cases.
 - `node tests/cloud-coverage-check.mjs`, `tests/strategy-data-check.mjs`, `tests/ui-corrections-check.mjs`, `tests/myfxbook-attribution-check.mjs`, `tests/myfxbook.test.mjs`: pass.
 - Observed browser proof on the local checkout (Playwright, 1440x900): opening Accounts shows count `—` and "Account data unavailable. Private authenticated account service is not available yet.", the `Reload snapshot` control is gone, and **zero** network requests reference `accounts.json`. Evidence image: [priv-01-accounts-unavailable-2026-11-19.png](evidence/priv-01-accounts-unavailable-2026-11-19.png).
 - `git diff --check`: pass.
@@ -101,11 +101,31 @@ Local-only note: this Windows checkout stores CRLF for some tracked text, which 
 
 ## 8. Required approvals and sequence
 
-1. **Merge this branch** to `main` after CI (non-deploying checks) passes and a read-only review of the privacy diff completes. In this repository that merge is also the Worker containment deploy.
-2. **Here.now containment** (separate, needs VPN): publish the privacy-only release from the merged commit with a freshly verified base version; confirm `/data/accounts.json` and its query variant stop returning 200, that the root still loads, and record the cache window.
-3. **Worker verification after merge**: confirm the Worker account path no longer returns 200 and that `/`, the three public data files and `/api/ai/*` still behave.
-4. Account views stay in the honest unavailable state until the authenticated private service exists.
+1. **Merge this branch** to `main` after CI (non-deploying checks) passes and a read-only review of the privacy diff completes. In this repository that merge is also the Worker containment deploy. **Done 2026-11-19** (`58ef33d`).
+2. **Here.now containment**: publish the privacy-only release from the merged commit with a freshly verified base version; confirm `/data/accounts.json` and its query variant stop returning 200, that the root still loads, and record the cache window. **Done** — version `01M7SDW75A9S0WEH8BBYK3AN6F`.
+3. **Worker verification after merge**: confirm the Worker account path no longer returns 200 and that `/`, the three public data files and `/api/ai/*` still behave. **Done** — section 9.
+4. Account views stay in the honest unavailable state until the authenticated private service exists. Unchanged.
 
-Nothing in steps 2–3 is authorized by this branch alone.
+## 9. Containment result — 2026-11-19
+
+Released source `870d752`, merged as `58ef33d07f51466344950bd3cca51b46f1d34d23` (PR #41). Static checks passed on the branch, including the Wrangler asset proof.
+
+**here.now** — version `01M7SDW75A9S0WEH8BBYK3AN6F`, created `2026-11-19T08:13:54.351Z`, base `01M7G3DDV41THVAKF110TYNZSN`, 28 assets, 23 unchanged. The release directory was built from the merge commit and every file was verified byte-identical to its commit blob before publishing; `data/accounts.json` was absent from it.
+
+| Check (unauthenticated, bodies discarded) | Result |
+| --- | --- |
+| `/data/accounts.json`, `?v=2`, `?x=1`, `//data//accounts.json`, `/DATA/ACCOUNTS.JSON`, trailing slash | 404 |
+| `/`, `/index.html` | 200, `no-cache` |
+| `/js/app.js`, `/sw.js` | 200, bytes equal to the merge commit |
+| `/data/strategies.json`, `/data/strategy-trades.json`, `/data/strategy-profiles.json` | 200, asset cache headers |
+| Owner manifest | 28 entries, no `accounts` path |
+
+Live `/index.html` equals the committed file after removing only the five recorded host metadata tags, matching the historical release convention.
+
+**Cloudflare Worker `edgeos-ai`** — the merge triggered the production deploy. Account paths return 404 for `?v=1`, `?x=1`, `/DATA/ACCOUNTS.JSON`, `//data//accounts.json` and the trailing-slash form; `/wrangler.jsonc`, `/.assetsignore` and `/publish-here-now.mjs` return 404; `/`, `js/app.js`, `js/attribution.js`, `css/app.css`, `css/design-tokens.css`, `sw.js` and the three public JSON assets return 200, with the six served text assets byte-identical to the merge commit; `/api/ai/health` reports `configured:true` for the three free-tier models.
+
+**Browser proof** (Playwright Chromium 1440x900, both origins): status 200, **zero** `accounts.json` requests, no console errors, count `—`, "Account data unavailable. Private authenticated account service is not available yet.", no `Reload snapshot` control. Images: [here.now](evidence/priv-01-live-accounts-here-now-2026-11-19.png), [Worker](evidence/priv-01-live-accounts-worker-2026-11-19.png).
+
+**Residual risk**: here.now has no cache purge, so a copy cached before this release may persist until `max-age=3600` plus `stale-while-revalidate=86400` elapse; anything already downloaded cannot be recalled, and historical readership remains unknown. The deployed Worker version tag was not read back because the saved Cloudflare token no longer verifies; deploy success is inferred from the live 404 behaviour and six byte-identical served assets. Issue #40 stays open for user acceptance.
 
 **OpenCode — EdgeOS implementation agent**

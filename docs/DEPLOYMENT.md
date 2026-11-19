@@ -1,5 +1,14 @@
 # EdgeOS deployment and rollback policy
 
+## 2026-11-19 — containment released on both origins
+PRIV-01 containment is live. Source `870d752` merged as `58ef33d07f51466344950bd3cca51b46f1d34d23` (PR #41).
+
+- **here.now**: version `01M7SDW75A9S0WEH8BBYK3AN6F` (base `01M7G3DDV41THVAKF110TYNZSN`), 28 assets, `data/accounts.json` withdrawn. Unauthenticated `/data/accounts.json` and its query, case, double-slash and trailing-slash variants return 404; root and the 28 allowlisted assets return 200.
+- **Worker `edgeos-ai`**: production deploy triggered by the merge; `/data/accounts.json` variants return 404, `/wrangler.jsonc`, `/.assetsignore` and the publisher source return 404, and the six served text assets are byte-identical to `origin/main`. `sw.js` is now served, matching `index.html`.
+- **Cache limit**: here.now has no purge API. A copy cached before the release may persist until `max-age=3600` plus `stale-while-revalidate=86400` elapse; anything already downloaded cannot be recalled.
+
+The publication hold in the section below is lifted for this privacy-only release. Future releases keep the same allowlist and negative checks.
+
 ## 2026-11-18 — public allowlist rule and publication hold
 Public releases use an explicit allowlist. `publish-here-now.mjs` lists its public files in `CORE_FILES` and aborts on any private path (`PRIVATE_PATTERNS`: accounts, exports, snapshots, private, credentials, secrets, sessions, tokens, `.env`, sqlite/db/pem/key/p12/pfx). `.assetsignore` for the Worker names the three approved data JSON files instead of all of `data/**`. `tests/publish-privacy-guard.test.mjs` and the `private-account-asset` scenario in `tests/publish-check.mjs` fail the build if that regresses.
 
@@ -15,7 +24,7 @@ Never add an account snapshot to `CORE_FILES` or reintroduce a `!/data/**` allow
 - **Publishing Policy**: VPN readiness confirmed for D-35. Unrelated releases remain paused and require standard explicit scope, fresh base reconciliation and release safeguards.
 - **Live Build**: Serving D-35 release `01M7G3DDV41THVAKF110TYNZSN` (`51fb275`).
 - **Local Fix Commit (`d0f29ef`)**: Historical UI commit merged into published D-35 source `51fb275`. Included single range selection, rail hover padding, summary border, backdrop click capture, anti-caching meta tags, Service Worker auto-refresh, and sub-account analytics. Passed static checks CI `43693217913`.
-- **Release Script Safeguards**: `publish-here-now.mjs` enforces exact 10 CORE_FILES plus declared chart PNGs, validates target slug, checks live base version before in-place PUT, and fails closed on missing credentials or manifest mismatch.
+- **Release Script Safeguards**: `publish-here-now.mjs` enforces the 9-file `CORE_FILES` allowlist plus declared chart PNGs, validates target slug, checks live base version before in-place PUT, tolerates only `data/accounts.json` as a withdrawn live baseline (`OBSOLETE_LIVE_FILES`) while the new manifest omits it, and fails closed on missing credentials or manifest mismatch.
 
 Current production, 2026-11-09: **D-31 Published / Awaiting User Verification** at `01M70M93BEK4A2C5C68ZRXKMSH`, source `aafedb06d11db085c73d93bc0156a87a4fc77aae`; [exact-source CI](https://github.com/EricOsas/edgeos/actions/runs/42660519526) and [release proof](research/evidence/RESPONSIVE-STRATEGY-DETAIL-release-2026-11-09.json). All 26 owner/public assets verified; 25 match byte-for-byte and full committed HTML matches after removing only five exact host metadata tags recorded for each URL. Direct Chrome DevTools passed 22 local and 22 live cases, plus live native keyboard and saved-period checks. The 18-case detailed local matrix, six native mouse/touch cases, data reconciliation and publisher gates passed. Original strategy aggregates and chart files remain unchanged. D-30 is the verified release base/history; its earlier current-release wording below is superseded. The next gate is user review, followed by outlining the logged-in RoboQuant read-only investigation.
 
