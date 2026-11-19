@@ -87,7 +87,7 @@
   ],
   "verification": {
     "publisherSyntax": "pass",
-    "privacyGuard": "9 forbidden-path cases rejected; allowlist policy verified",
+    "privacyGuard": "9 forbidden-path cases rejected; allowlist policy verified; Accounts source cannot fetch or consume the static snapshot; cache version matches shipped bytes",
     "publishScenarios": "36 pass including private-account-asset rejection",
     "cloudCoverage": "pass",
     "strategyData": "pass",
@@ -95,8 +95,24 @@
     "myfxbookAttribution": "pass",
     "myfxbookUnit": "pass",
     "gitDiffCheck": "pass",
-    "independentReview": "SAFE TO MERGE; two advisories fixed (allowlist assertion hardened, Accounts copy neutralised)",
-    "ci": "Static checks pass on branch fix/priv-01-account-publication (workflow is non-deploying)"
+    "wranglerAssetSemantics": {
+      "wranglerVersion": "4.164.0",
+      "method": "wrangler deploy --dry-run on a synthetic tree carrying the real .assetsignore; collected set parsed from Wrangler's own 'Ignoring asset:' log",
+      "collectedWithCorrectedRules": [
+        "css/app.css", "css/design-tokens.css", "data/strategies.json", "data/strategy-profiles.json",
+        "data/strategy-trades.json", "index.html", "js/app.js", "js/attribution.js", "sw.js"
+      ],
+      "negativeControlWithOldBroadRules": ["css/private.css", "js/credentials.json", "js/private-data.json"],
+      "decoyDataAccountFileExcluded": true,
+      "ciEnforcement": "checks.yml installs wrangler in RUNNER_TEMP and sets WRANGLER_BIN with REQUIRE_WRANGLER_PROOF=1, so the guard fails instead of skipping there"
+    },
+    "browserProof": {
+      "tool": "Playwright, 1440x900, local checkout over 127.0.0.1",
+      "accountsState": "count '—' and 'Account data unavailable. Private authenticated account service is not available yet.'",
+      "reloadControlRemoved": true,
+      "accountAssetRequests": 0,
+      "evidence": "docs/research/evidence/priv-01-accounts-unavailable-2026-11-19.png"
+    }
   },
   "containmentBlockers": [
     "here.now exposes site-level access control only; no per-path rule and no cache-purge endpoint",
@@ -124,7 +140,17 @@
     "recommendedStack": "Cloudflare Workers Paid with D1, GitHub OAuth owner identity, AES-256-GCM credentials with a Worker-secret root key, login-per-sync Myfxbook sessions, approximately $5/month",
     "approvedByUser": false
   },
-  "deploymentTriggerRisk": "Repository has a Cloudflare Workers Builds pipeline (Workers Builds: edgeos-ai) that builds on branch pushes and fails; whether main triggers a production deploy is unverified because the local Cloudflare token no longer verifies.",
+  "deploymentTriggerRisk": "Resolved: Cloudflare Workers Builds for edgeos-ai targets production branch main with deploy command 'npx wrangler deploy', root '/', include paths '*', automatic builds enabled; previews enabled with 'npx wrangler preview'. Merging a PR to main therefore performs the production Worker deploy. Assistant PR-branch preview builds (206b1547, da46e062, dc7b36b5) fail because wrangler preview requires a 'previews' block in wrangler.jsonc and do not touch production; a manual retry of 206b1547 is likewise preview-only.",
+  "productionUnchangedDuringRetry": {
+    "observedAtUtc": "2026-11-19T07:40:00Z",
+    "workerScriptTag": "228427225b604355ad734bde086ab9b5",
+    "workerScriptModifiedOn": "2026-11-18T10:29:47.015684Z",
+    "rootStatus": 200,
+    "accountPathStatus": 200,
+    "aiHealthConfigured": true,
+    "aiModels": ["gpt-6-luna", "deepseek-v4-1-flash-1017", "gemini-3-8-flash"],
+    "bodyRead": false
+  },
   "commits": [
     "cf732287b8372b309e04e4cd3bae740b36bd72b4",
     "e785a15a55e9c50747398843fc3e8ea9c0867b8b"

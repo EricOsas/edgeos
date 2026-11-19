@@ -70,6 +70,15 @@ jobs:
         run: |
           node tests/publish-check.mjs
           node tests/publish-privacy-guard.test.mjs
+      - name: Prove Wrangler asset ignore semantics
+        run: |
+          mkdir -p "$RUNNER_TEMP/wrangler-proof"
+          cd "$RUNNER_TEMP/wrangler-proof"
+          npm init -y > /dev/null
+          npm install --no-audit --no-fund --no-save wrangler@4.164.0
+          cd "$GITHUB_WORKSPACE"
+          WRANGLER_BIN="$RUNNER_TEMP/wrangler-proof/node_modules/wrangler/bin/wrangler.js" \
+            REQUIRE_WRANGLER_PROOF=1 node tests/publish-privacy-guard.test.mjs
       - name: Verify cloud record coverage
         run: node tests/cloud-coverage-check.mjs
       - name: Parse Python sources without execution

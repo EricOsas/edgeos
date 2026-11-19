@@ -3,6 +3,7 @@
 // Synthetic dummy fixtures only; it never reads data/accounts.json.
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -39,18 +40,33 @@ assert.match(publisherSource, /Private data path must not be published/, 'publis
 assert.ok(!/^!\/data\/\*\*$/m.test(assetsIgnore), '.assetsignore must not allow all of /data/**');
 const negations = [...assetsIgnore.matchAll(/^!(.+)$/gm)].map(entry => entry[1].trim());
 const approvedNegations = new Set([
-  '/index.html', '/css', '/css/**', '/js', '/js/**', '/data',
-  ...PUBLIC_DATA.map(file => `/${file}`)
+  '/index.html', '/css', '/css/app.css', '/css/design-tokens.css', '/js', '/js/app.js', '/js/attribution.js',
+  '/sw.js', '/data', ...PUBLIC_DATA.map(file => `/${file}`)
 ]);
 for (const rule of negations) {
   assert.ok(approvedNegations.has(rule), `.assetsignore must not add an unapproved allow rule: !${rule}`);
 }
 const allowedData = negations.filter(rule => rule.startsWith('/data/')).map(rule => rule.slice(1));
 assert.deepEqual(allowedData.sort(), [...PUBLIC_DATA].sort(), 'Worker asset allowlist must name exactly the approved public data files');
+assert.deepEqual(negations.slice().sort(), [...approvedNegations].sort(), 'Worker asset allowlist must name exactly the referenced public assets');
 assert.ok(!negations.some(rule => /[*?[\]]/.test(rule) && rule.startsWith('/data')), '.assetsignore must not use wildcards under /data');
+assert.ok(!negations.some(rule => /[*?\[\]]/.test(rule)), '.assetsignore must not use wildcard allow rules');
+assert.ok(!negations.some(rule => /^\/(?:css|js)\//.test(rule) && !approvedNegations.has(rule)), '.assetsignore must not allow files under /css or /js beyond the referenced ones');
+for (const file of ['js/credentials.json', 'js/accounts.json', 'js/private-data.json', 'css/private.css', 'js/unknown.js', 'css/unknown.css']) {
+  assert.ok(!negations.includes(`/${file}`), `.assetsignore must not allow unapproved path: !/${file}`);
+}
 assert.ok(!negations.some(rule => rule.startsWith('data/')), '.assetsignore rules must be anchored to the repository root');
 
-// 3. Behavioural proof: the publisher refuses private or unknown files before contacting the API.
+// 3. Synthetic runtime proof: Accounts never fetches or consumes the former static snapshot.
+const appSource = fs.readFileSync(path.join(root, 'js/app.js'), 'utf8');
+const htmlSource = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+assert.doesNotMatch(appSource, /data\/accounts\.json|ACC_SNAPSHOT/, 'Accounts must not fetch or consume static account data');
+assert.match(appSource, /Account monitoring is unavailable until a private authenticated account service exists\./, 'unavailable state must explain private-service dependency');
+const appVersion = htmlSource.match(/js\/app\.js\?v=([0-9a-f]+)/);
+assert.ok(appVersion, 'index.html must version js/app.js');
+assert.equal(appVersion[1], createHash('sha256').update(appSource.replace(/\r\n/g, '\n')).digest('hex').slice(0, 12), 'app cache version must match js/app.js bytes');
+
+// 4. Behavioural proof: the publisher refuses private or unknown files before contacting the API.
 const fixture = (files) => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'edgeos-privacy-guard-'));
   for (const [name, body] of Object.entries(files)) {
@@ -103,7 +119,7 @@ try {
     assert.equal(contacted, '', `${forbidden}: publisher contacted the API before local validation`);
   }
 
-  // 4. A clean allowlisted tree passes local validation; it only fails at the live API call.
+  // 5. A clean allowlisted tree passes local validation; it only fails at the live API call.
   const clean = fixture(publicFixture());
   tempDirs.push(clean);
   const blocked = run(clean);
@@ -113,6 +129,50 @@ try {
   console.log(`publish-privacy-guard: ${cases.length} forbidden-path cases rejected; allowlist policy verified`);
 } finally {
   for (const dir of tempDirs) {
+    assert.ok(path.resolve(dir).startsWith(path.resolve(os.tmpdir())), 'refusing to remove a path outside the temp directory');
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+}
+
+// 6. Real Cloudflare semantics: Wrangler's own .assetsignore matcher decides the uploaded asset set.
+// Wrangler is not a project dependency, so this proof runs when a binary is available and says so when it is not.
+const wranglerBin = process.env.WRANGLER_BIN || 'wrangler';
+const wranglerArgs = wranglerBin.endsWith('.js') ? [wranglerBin] : [];
+const wranglerRun = (args, options) => spawnSync(
+  wranglerBin.endsWith('.js') ? process.execPath : wranglerBin,
+  [...wranglerArgs, ...args],
+  { encoding: 'utf8', windowsHide: true, timeout: 120000, ...options }
+);
+const wranglerVersion = wranglerRun(['--version'], { env: { ...process.env, WRANGLER_SEND_METRICS: 'false' } });
+if (wranglerVersion.status !== 0) {
+  assert.notEqual(process.env.REQUIRE_WRANGLER_PROOF, '1',
+    `Wrangler semantics must be proven here, but ${wranglerBin} is unavailable; install Wrangler and set WRANGLER_BIN`);
+  console.log(`publish-privacy-guard: Wrangler asset-manifest proof SKIPPED (${wranglerBin} unavailable); set WRANGLER_BIN to the installed wrangler entry point to run it.`);
+} else {
+  const EXPECTED_PUBLIC = ['index.html', 'css/app.css', 'css/design-tokens.css', 'js/app.js', 'js/attribution.js', 'sw.js', ...PUBLIC_DATA];
+  const DECOYS = ['data/accounts.json', 'js/credentials.json', 'js/private-data.json', 'css/private.css', 'data/account-exports/2026-11.json'];
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'edgeos-wrangler-manifest-'));
+  try {
+    for (const file of [...EXPECTED_PUBLIC, ...DECOYS]) {
+      const target = path.join(dir, file);
+      fs.mkdirSync(path.dirname(target), { recursive: true });
+      fs.writeFileSync(target, '{"synthetic":"dummy"}');
+    }
+    fs.copyFileSync(path.join(root, '.assetsignore'), path.join(dir, '.assetsignore'));
+    fs.writeFileSync(path.join(dir, 'wrangler.toml'), 'name = "edgeos-assets-proof"\nmain = "worker.mjs"\ncompatibility_date = "2026-11-01"\n[assets]\ndirectory = "."\nrun_worker_first = ["/api/*"]\n');
+    fs.writeFileSync(path.join(dir, 'worker.mjs'), 'export default { fetch() { return new Response("ok"); } };\n');
+    const deploy = wranglerRun(['deploy', '--dry-run', '--outdir', path.join(dir, 'dist')], {
+      cwd: dir, env: { ...process.env, WRANGLER_SEND_METRICS: 'false', WRANGLER_LOG: 'debug' }, timeout: 180000
+    });
+    assert.equal(deploy.status, 0, `Wrangler dry run failed: ${deploy.stderr.trim()}`);
+    const ignored = new Set([...deploy.stdout.matchAll(/Ignoring asset: (.+)/g)].map(match => match[1].trim().replace(/\\/g, '/')));
+    const included = [...EXPECTED_PUBLIC, ...DECOYS].filter(file => !ignored.has(file)).sort();
+    assert.deepEqual(included, [...EXPECTED_PUBLIC].sort(), 'Wrangler must collect exactly the referenced public assets');
+    for (const decoy of DECOYS) {
+      assert.ok(ignored.has(decoy), `Wrangler must exclude private asset: ${decoy}`);
+    }
+    console.log(`publish-privacy-guard: Wrangler ${wranglerVersion.stdout.trim()} collected ${included.length} assets: ${included.join(', ')}`);
+  } finally {
     assert.ok(path.resolve(dir).startsWith(path.resolve(os.tmpdir())), 'refusing to remove a path outside the temp directory');
     fs.rmSync(dir, { recursive: true, force: true });
   }

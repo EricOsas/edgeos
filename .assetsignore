@@ -1,9 +1,12 @@
 *
 !/index.html
 !/css
-!/css/**
+!/css/app.css
+!/css/design-tokens.css
 !/js
-!/js/**
+!/js/app.js
+!/js/attribution.js
+!/sw.js
 !/data
 !/data/strategies.json
 !/data/strategy-trades.json

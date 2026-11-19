@@ -33,11 +33,13 @@ No account values, identifiers or raw payloads were read, printed, parsed, saved
 | `publish-here-now.mjs`: `CORE_FILES` reduced to the nine public runtime assets; `data/accounts.json` removed | The publisher cannot ship the account asset; its manifest must contain only approved files |
 | `publish-here-now.mjs`: added `PRIVATE_PATTERNS` and `privatePath()` fail-closed checks in `collectFiles`, in the allowlist self-check and in the final unexpected-asset check | Any account, export, snapshot, private, credential, secret, session, token, database or key path aborts the release before any API call |
 | `.assetsignore`: replaced `!/data/**` with explicit `!/data/strategies.json`, `!/data/strategy-trades.json`, `!/data/strategy-profiles.json` | Worker static assets default-deny everything else under `data/` |
-| `js/app.js`: Accounts fetch failure now renders "No account connection" with an explicit statement that snapshots are never public files | Honest unavailable state instead of a raw error or zeroed figures |
-| `index.html`: `js/app.js` cache version advanced to match the new bytes | Prevents a stale cached frontend |
-| `tests/publish-privacy-guard.test.mjs`: new | Proves nine forbidden-path cases are rejected locally, the allowlist is explicit, and `.assetsignore` no longer allows all of `data/` |
+| `.assetsignore`: replaced the broad `!/css/**` and `!/js/**` allowances with the exact referenced files (`css/app.css`, `css/design-tokens.css`, `js/app.js`, `js/attribution.js`) and added the missing `!/sw.js` | The Worker bundle can only carry assets the frontend actually requests. The `!/css`, `!/js`, `!/data` directory entries stay because Wrangler's ignore matcher (`ignore@5.3.1`) cannot re-include a file whose parent directory is excluded; the exact file entries then decide |
+| `js/app.js`: `renderAccounts()` no longer fetches `data/accounts.json`; the `ACC_SNAPSHOT`/`ACC_UNAVAILABLE` state, snapshot labels and the refresh handler are gone | The static account asset is not consumed even if some origin still serves it; Accounts renders an honest unavailable state with no zeroed or invented balances |
+| `index.html`: dead `Reload snapshot` control and the "Loading snapshot…" placeholders removed; the count shows `—`; `js/app.js` cache version advanced to match the new bytes | No control implies a snapshot exists |
+| `tests/publish-privacy-guard.test.mjs`: extended | Proves nine forbidden-path cases are rejected locally, the allowlist is explicit, `js/accounts.json`, `js/credentials.json`, `js/private-data.json` and `css/private.css` are rejected, no wildcard allow rule survives, `js/app.js` cannot reference the static account asset, and the cache version matches the shipped bytes |
+| `tests/publish-privacy-guard.test.mjs`: real Wrangler manifest proof | Runs Wrangler 4.164.0 `deploy --dry-run` on a synthetic tree carrying the real `.assetsignore`, and asserts the collected asset set from Wrangler's own `Ignoring asset:` log. Wrangler is not a project dependency, so CI installs it in `$RUNNER_TEMP` and passes `WRANGLER_BIN` with `REQUIRE_WRANGLER_PROOF=1`; the guard then fails rather than skipping silently |
 | `tests/publish-check.mjs`: fixture no longer contains `data/accounts.json`; new `private-account-asset` scenario | Locks the account asset out of every publish scenario |
-| `.github/workflows/checks.yml`: syntax check plus privacy guard in the publisher gate | CI blocks a regression on any push or PR; the workflow performs no deployment |
+| `.github/workflows/checks.yml`: syntax check, privacy guard, Wrangler semantics step | CI blocks a regression on any push or PR; the workflow performs no deployment |
 
 The Myfxbook sync workflow still writes `data/accounts.json` in this private repository. That is intended: the snapshot remains private source data for the future authenticated service, and is simply never published.
 
@@ -47,13 +49,17 @@ The Myfxbook sync workflow still writes `data/accounts.json` in this private rep
 
 **That publish is currently blocked:** every `here.now/api/v1` call from this host returns `403 region_blocked` with `country: NG`, including the authenticated site read. No VPN or proxy is running on this machine and no local proxy port is listening. Publishing, base-version reconciliation and post-release verification therefore require the user to enable the VPN, as was done for D-35.
 
-**The Worker exposure cannot be contained by configuration alone.** Removing the asset from the Worker bundle requires `.assetsignore` (already fixed on this branch) plus a Worker deployment. Deployment is explicitly excluded from this task, and the six uncommitted DeepSeek runtime files also mean a deploy from this checkout would publish unrelated, unreviewed AI changes. The exact containment is: merge this branch, deploy `edgeos-ai` from the merged commit only, then confirm the Worker path returns a non-200. That needs a separate explicit approval.
+**The Worker exposure cannot be contained by configuration alone.** Removing the asset from the Worker bundle requires `.assetsignore` (fixed on this branch) plus a Worker deployment. User authorized the bounded privacy remediation and both containment deployments, but deployment must use the reviewed merged commit only. The six uncommitted DeepSeek changes remain in the separate audit checkout and must not enter this branch or deploy. Confirm the Worker asset path returns a non-200 after deployment.
 
 ## 4a. Deployment-trigger discovery (important)
 
-The repository is connected to a Cloudflare **Workers Builds** pipeline named `Workers Builds: edgeos-ai`. It built and failed on every push to this branch (builds `206b1547`, `da46e062`). If its production trigger targets `main`, then **merging this branch is itself a Worker deployment**, which would both contain the Worker exposure and ship whatever is on `main`.
+The repository is connected to a Cloudflare **Workers Builds** pipeline named `Workers Builds: edgeos-ai`. Authenticated dashboard inspection confirmed repository `EricOsas/edgeos`, production branch `main`, production deploy command `npx wrangler deploy`, root `/`, automatic builds enabled, include paths `*`; previews enabled with preview deploy command `npx wrangler preview`, root `/`, include paths `*`. Therefore **merging this PR to `main` triggers a production Worker deploy**, not merely a source merge. This deploy is authorized only as the privacy containment release, after source/CI review; verify Worker account paths immediately after merge.
 
-The local Cloudflare API token in `C:\Users\Administrator\Documents\Codex\cloudflare.txt` now fails `/user/tokens/verify` with `Invalid API Token`, so the trigger configuration and build log could not be read from here, and the dashboard requires an interactive login. Confirm before merge whether the pipeline deploys on `main`; if it does, treat the merge as the Worker containment release and verify the Worker path immediately afterwards, or disable the trigger first if the deployment must stay separate.
+Three PR-branch builds (`206b1547`, `da46e062`, `dc7b36b5`) failed on the preview command, not production deployment: Wrangler reports `wrangler preview` requires a `previews` block in `wrangler.jsonc`. They did not change production.
+
+Production build configuration has no build command and uses `npx wrangler deploy`; repository bindings and runtime secret names/values were not extracted. The runtime `COARENA_API_KEY` remained masked in dashboard; no secret was read. Live read-only `/api/ai/health` and `/api/ai/models` returned configured and the three free-tier models; the Worker static `/js/app.js` reports the production default `gpt-6-luna`, matching current `main` frontend source. This supports intended free-tier behavior, but does not independently prove the deployed Worker source bytes or all AI route behavior. No AI thesis request was sent.
+
+The previously saved Cloudflare token still fails `/user/tokens/verify` with `Invalid API Token`; no token was used for dashboard access or deployment.
 
 ## 5. Cache and historical-exposure limits
 
@@ -69,28 +75,30 @@ The local Cloudflare API token in `C:\Users\Administrator\Documents\Codex\cloudf
 | GitHub Pages | Not configured (404 on the Pages API). |
 | GitHub Releases | None. |
 | Workflow artifacts | `checks.yml` is test-only; `myfxbook-sync.yml` commits to the private repository. Neither publishes assets. |
-| Deployment workflows | No workflow deploys the site or the Worker; both are manual. No accidental deployment trigger is introduced by this branch. |
-| Cloudflare Worker static assets | **Confirmed exposed** — see section 1; containment above. |
+| Deployment workflows | No workflow deploys the site or the Worker. The Worker deploys through Cloudflare Workers Builds on `main` (section 4a), not through GitHub Actions. |
+| Cloudflare Worker static assets | **Confirmed exposed** — see section 1; containment requires the merged-commit deploy. |
 | Alternate here.now path variants | Doubled-slash variant returns 404; query-string variant returns the same public asset. |
 
 ## 7. Verification performed on this branch
 
-- `node --check publish-here-now.mjs`, `node --check js/app.js`: pass.
-- `node tests/publish-privacy-guard.test.mjs`: 9 forbidden-path cases rejected, allowlist policy verified.
-- `node tests/publish-check.mjs`: 36 scenarios pass, including the new `private-account-asset` rejection.
+- `node --check publish-here-now.mjs`, `node --check js/app.js`, `node --check tests/publish-privacy-guard.test.mjs`: pass.
+- `node tests/publish-privacy-guard.test.mjs`: 9 forbidden-path cases rejected, allowlist policy verified, and the Wrangler asset-manifest proof collected exactly the 9 intended assets with `WRANGLER_BIN` set.
+- Wrangler semantics, observed not assumed: with the old broad rules the same synthetic tree **also** collected `css/private.css`, `js/credentials.json` and `js/private-data.json`; with the corrected rules those three are excluded and the collected set equals the 9 referenced assets. Fixing this also removed a pre-existing silent omission: `sw.js` was never served by the Worker under the old rules, although `index.html` registers it.
+- `node tests/publish-check.mjs`: 36 scenarios pass, including the `private-account-asset` rejection.
 - `node tests/cloud-coverage-check.mjs`, `tests/strategy-data-check.mjs`, `tests/ui-corrections-check.mjs`, `tests/myfxbook-attribution-check.mjs`, `tests/myfxbook.test.mjs`: pass.
+- Observed browser proof on the local checkout (Playwright, 1440x900): opening Accounts shows count `—` and "Account data unavailable. Private authenticated account service is not available yet.", the `Reload snapshot` control is gone, and **zero** network requests reference `accounts.json`. Evidence image: [priv-01-accounts-unavailable-2026-11-19.png](evidence/priv-01-accounts-unavailable-2026-11-19.png).
 - `git diff --check`: pass.
-- Independent read-only review of the full diff: verdict SAFE TO MERGE; two advisories addressed before merge — the Worker allowlist assertion now rejects any unapproved negation or wildcard rule, and the Accounts copy was neutralised to "Account data unavailable" so transient failures are not misreported as a missing connection.
-- CI on the branch: `check` (Static checks, including the new guard) pass.
-- No account payload was opened at any point.
+- No account payload was opened at any point. The Playwright run only observed rendered text and request URLs.
+
+Unresolved caveat: `css/design-tokens.css` is still published by `publish-here-now.mjs` although neither `index.html` nor `css/app.css` references it (no `@import`, no `url()`). It is deliberately kept in the Worker allowlist so this batch does not change the served asset set beyond removing private files; deleting it is a separate cleanup.
 
 Local-only note: this Windows checkout stores CRLF for some tracked text, which makes raw-byte hash assertions fail locally until the working copy is normalized to LF. CI checks out LF and is authoritative; no content change was committed for those files.
 
 ## 8. Required approvals and sequence
 
-1. **Merge this branch** after CI (non-deploying) passes and a read-only review of the privacy diff completes.
-2. **here.now containment**: user enables VPN; publish the privacy-only release from the merged commit with a freshly verified base version; confirm `/data/accounts.json` and its query variant stop returning 200, that the root still loads, and observe the cache window; record evidence.
-3. **Worker containment**: separate approval to deploy `edgeos-ai` from the merged commit and verify the Worker account path is no longer served.
+1. **Merge this branch** to `main` after CI (non-deploying checks) passes and a read-only review of the privacy diff completes. In this repository that merge is also the Worker containment deploy.
+2. **Here.now containment** (separate, needs VPN): publish the privacy-only release from the merged commit with a freshly verified base version; confirm `/data/accounts.json` and its query variant stop returning 200, that the root still loads, and record the cache window.
+3. **Worker verification after merge**: confirm the Worker account path no longer returns 200 and that `/`, the three public data files and `/api/ai/*` still behave.
 4. Account views stay in the honest unavailable state until the authenticated private service exists.
 
 Nothing in steps 2–3 is authorized by this branch alone.
