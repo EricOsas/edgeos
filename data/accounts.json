@@ -1,6 +1,6 @@
 {
   "schema": "edgeos-accounts/1",
-  "generatedAtUtc": "2026-11-18T18:59:11.581Z",
+  "generatedAtUtc": "2026-11-19T01:02:57.738Z",
   "state": "connected",
   "sourceMethod": "ea-publisher",
   "message": null,
@@ -17,14 +17,14 @@
       "equity": 1808.6,
       "profit": 3108.6,
       "demo": false,
-      "providerLastUpdateText": "11/18/2026 17:47",
+      "providerLastUpdateText": "11/18/2026 21:47",
       "brokerTimezone": {
         "status": "unresolved",
         "zone": null,
         "provenance": null
       },
-      "fetchedAtUtc": "2026-11-18T18:59:11.581Z",
-      "lastSuccessfulSyncUtc": "2026-11-18T18:59:11.581Z",
+      "fetchedAtUtc": "2026-11-19T01:02:57.738Z",
+      "lastSuccessfulSyncUtc": "2026-11-19T01:02:57.738Z",
       "historyCoverage": "last-50-provider-transactions",
       "possibleGap": false,
       "attribution": "Unattributed",
@@ -116,6 +116,28 @@
           "magic": null,
           "comment": "Gold X9 by You_FoundEric_XAUUSD",
           "timeText": "11/18/2026 17:16",
+          "kind": "order"
+        },
+        {
+          "symbol": "XAUUSD",
+          "action": "Buy Stop",
+          "volume": null,
+          "price": 3888.803,
+          "profit": null,
+          "magic": null,
+          "comment": "Gold X9 by You_FoundEric_XAUUSD",
+          "timeText": "11/18/2026 18:00",
+          "kind": "order"
+        },
+        {
+          "symbol": "XAUUSD",
+          "action": "Buy Stop",
+          "volume": null,
+          "price": 3787.558,
+          "profit": null,
+          "magic": null,
+          "comment": "Gold X9 by You_FoundEric_XAUUSD",
+          "timeText": "11/18/2026 19:15",
           "kind": "order"
         }
       ],
@@ -285,8 +307,8 @@
         "zone": null,
         "provenance": null
       },
-      "fetchedAtUtc": "2026-11-18T18:59:11.581Z",
-      "lastSuccessfulSyncUtc": "2026-11-18T18:59:11.581Z",
+      "fetchedAtUtc": "2026-11-19T01:02:57.738Z",
+      "lastSuccessfulSyncUtc": "2026-11-19T01:02:57.738Z",
       "historyCoverage": "last-50-provider-transactions",
       "possibleGap": false,
       "attribution": "Unattributed",
@@ -1042,8 +1064,8 @@
         "zone": null,
         "provenance": null
       },
-      "fetchedAtUtc": "2026-11-18T18:59:11.581Z",
-      "lastSuccessfulSyncUtc": "2026-11-18T18:59:11.581Z",
+      "fetchedAtUtc": "2026-11-19T01:02:57.738Z",
+      "lastSuccessfulSyncUtc": "2026-11-19T01:02:57.738Z",
       "historyCoverage": "last-50-provider-transactions",
       "possibleGap": false,
       "attribution": "Unattributed",
@@ -1358,8 +1380,8 @@
         "zone": null,
         "provenance": null
       },
-      "fetchedAtUtc": "2026-11-18T18:59:11.581Z",
-      "lastSuccessfulSyncUtc": "2026-11-18T18:59:11.581Z",
+      "fetchedAtUtc": "2026-11-19T01:02:57.738Z",
+      "lastSuccessfulSyncUtc": "2026-11-19T01:02:57.738Z",
       "historyCoverage": "last-50-provider-transactions",
       "possibleGap": false,
       "attribution": "Unattributed",
@@ -1730,17 +1752,6 @@
           "comment": null,
           "timeText": null,
           "kind": "daily"
-        },
-        {
-          "symbol": null,
-          "action": null,
-          "volume": null,
-          "price": null,
-          "profit": null,
-          "magic": null,
-          "comment": null,
-          "timeText": null,
-          "kind": "daily"
         }
       ]
     },
@@ -1762,8 +1773,8 @@
         "zone": null,
         "provenance": null
       },
-      "fetchedAtUtc": "2026-11-18T18:59:11.581Z",
-      "lastSuccessfulSyncUtc": "2026-11-18T18:59:11.581Z",
+      "fetchedAtUtc": "2026-11-19T01:02:57.738Z",
+      "lastSuccessfulSyncUtc": "2026-11-19T01:02:57.738Z",
       "historyCoverage": "last-50-provider-transactions",
       "possibleGap": false,
       "attribution": "Unattributed",
@@ -2011,8 +2022,8 @@
         "zone": null,
         "provenance": null
       },
-      "fetchedAtUtc": "2026-11-18T18:59:11.581Z",
-      "lastSuccessfulSyncUtc": "2026-11-18T18:59:11.581Z",
+      "fetchedAtUtc": "2026-11-19T01:02:57.738Z",
+      "lastSuccessfulSyncUtc": "2026-11-19T01:02:57.738Z",
       "historyCoverage": "last-50-provider-transactions",
       "possibleGap": false,
       "attribution": "Unattributed",
@@ -2480,8 +2491,8 @@
         "zone": null,
         "provenance": null
       },
-      "fetchedAtUtc": "2026-11-18T18:59:11.581Z",
-      "lastSuccessfulSyncUtc": "2026-11-18T18:59:11.581Z",
+      "fetchedAtUtc": "2026-11-19T01:02:57.738Z",
+      "lastSuccessfulSyncUtc": "2026-11-19T01:02:57.738Z",
       "historyCoverage": "last-50-provider-transactions",
       "possibleGap": false,
       "attribution": "Unattributed",
@@ -2949,8 +2960,8 @@
         "zone": null,
         "provenance": null
       },
-      "fetchedAtUtc": "2026-11-18T18:59:11.581Z",
-      "lastSuccessfulSyncUtc": "2026-11-18T18:59:11.581Z",
+      "fetchedAtUtc": "2026-11-19T01:02:57.738Z",
+      "lastSuccessfulSyncUtc": "2026-11-19T01:02:57.738Z",
       "historyCoverage": "last-50-provider-transactions",
       "possibleGap": false,
       "attribution": "Unattributed",
