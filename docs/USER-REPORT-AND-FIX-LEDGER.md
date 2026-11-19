@@ -1,5 +1,13 @@
 # EdgeOS User Report and Fix Ledger
 
+## 2026-11-19 — PRIV-01 containment delivered and verified
+- Source `870d752` merged as `58ef33d07f51466344950bd3cca51b46f1d34d23` (PR #41); docs/evidence follow-up `b929a825c64e0f42998913bdca75e4cf3c51e7a3` (PR #42).
+- here.now version `01M7SDW75A9S0WEH8BBYK3AN6F`, 28 assets, `data/accounts.json` withdrawn; every probed account path returns 404 unauthenticated.
+- The merge was the authorized `edgeos-ai` production deploy: account and source paths return 404, public assets and AI routes still work, six served text assets byte-identical to `origin/main`.
+- Publisher discovery: the live manifest still carried the withdrawn asset and the new allowlist rejected it as a baseline, so `OBSOLETE_LIVE_FILES` now names exactly that path; unknown live extras still abort. Publisher scenarios 38.
+- Browser proof on both origins: honest unavailable state, zero account-asset requests, no console errors.
+- Still open: user acceptance of #40; here.now cache history cannot be purged or recalled; deployed Worker version tag not read back (saved Cloudflare token invalid).
+
 ## 2026-11-18 — PRIV-01 remediation batch
 - User direction: contain the public account-data exposure, prevent recurrence structurally, then document the Myfxbook Accounts–Portfolio architecture. Security first; no Myfxbook implementation before the boundary is resolved.
 - Delivered on branch `fix/priv-01-account-publication`: explicit publisher allowlist, private-path fail-closed patterns, Worker `.assetsignore` reduced to three named data files, honest Accounts unavailable state, nine new negative tests plus a publish scenario, CI wiring.
