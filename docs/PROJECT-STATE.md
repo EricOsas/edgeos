@@ -1,5 +1,18 @@
 # EdgeOS project state
 
+## 2026-11-19 — PRIV-01 containment live on both origins
+
+Source `870d752` merged as `58ef33d07f51466344950bd3cca51b46f1d34d23` (PR #41) after independent review (`SAFE TO MERGE`) and passing static checks including a real Wrangler asset-ignore proof.
+
+- **here.now**: version `01M7SDW75A9S0WEH8BBYK3AN6F` (base `01M7G3DDV41THVAKF110TYNZSN`), 28 assets, `data/accounts.json` withdrawn. Every probed account path returns 404; root and the 28 allowlisted assets return 200; `js/app.js` and `sw.js` bytes equal the merge commit.
+- **Worker `edgeos-ai`**: the merge was the production deploy. Account paths return 404, source/config paths return 404, the six served text assets are byte-identical to `origin/main`, `sw.js` is now served, and `/api/ai/health` still reports the three free-tier models.
+- **Accounts UI**: honest unavailable state at both origins in a real browser, zero account-asset requests, no console errors.
+- **New source finding**: the live manifest still carried `data/accounts.json`, and the publisher rejected any live path outside the new allowlist, so the withdrawal release could not have run. `OBSOLETE_LIVE_FILES` now names exactly that withdrawn path as an accepted baseline; the new manifest omits it, the post-finalize completeness check fails if it survives, and unknown live extras still abort. Publisher scenarios are now 38.
+
+Residual risk: here.now has no cache purge, so a copy cached before this release may persist until `max-age=3600` plus `stale-while-revalidate=86400` elapse; anything already downloaded cannot be recalled. The deployed Worker version tag was not read back (saved Cloudflare token fails `/user/tokens/verify`); deploy success is inferred from live behaviour and byte-identical assets. PRIV-01 #40 stays open for user acceptance. Myfxbook Tasks 1–8 remain behind the architecture decision gate.
+
+See [PRIV-01 containment](research/PRIV-01-CONTAINMENT-2026-11-18.md) and [sanitized evidence](research/evidence/PRIV-01-containment-2026-11-18.json).
+
 ## 2026-11-18 — PRIV-01 containment branch; public/private boundary made structural
 
 Branch `fix/priv-01-account-publication` (base `origin/main` `1cf2be0`) fixes the account-publication defect: `publish-here-now.mjs` now carries an explicit public allowlist with fail-closed private-path patterns, `.assetsignore` names the three approved data files instead of all of `data/**`, Accounts renders an honest "No account connection" state, and `tests/publish-privacy-guard.test.mjs` plus a new `publish-check` scenario block regressions. Details: [PRIV-01 containment](research/PRIV-01-CONTAINMENT-2026-11-18.md), [sanitized evidence](research/evidence/PRIV-01-containment-2026-11-18.json).
