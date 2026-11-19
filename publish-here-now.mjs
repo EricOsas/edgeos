@@ -16,6 +16,9 @@ const BASE_VERSION_ID = process.env.HERENOW_BASE_VERSION_ID;
 // Private account observations, exports, credentials and session data must never appear.
 const CORE_FILES = ["index.html", "css/app.css", "css/design-tokens.css", "js/app.js", "js/attribution.js", "sw.js",
   "data/strategies.json", "data/strategy-trades.json", "data/strategy-profiles.json"];
+// Assets an earlier release shipped by mistake. They may still appear in the live manifest as the
+// baseline for this update, but are never part of a new release and must be gone after finalize.
+const OBSOLETE_LIVE_FILES = ["data/accounts.json"];
 const PRIVATE_PATTERNS = [
   /(^|\/)accounts?\.json$/i, /(^|\/)accounts?[-_.]/i, /(^|\/)private(\/|$)/i, /(^|\/)snapshots?(\/|$)/i,
   /(^|\/)exports?(\/|$)/i, /(^|\/)observations?(\/|$)/i, /(^|\/)\.env(\.|$)/i,
@@ -26,6 +29,9 @@ function privatePath(file) {
   return PRIVATE_PATTERNS.some(pattern => pattern.test(file));
 }
 for (const file of CORE_FILES) if (privatePath(file)) throw new Error(`Private data path must not be published: ${file}`);
+for (const file of OBSOLETE_LIVE_FILES) {
+  if (!privatePath(file) || CORE_FILES.includes(file)) throw new Error(`Obsolete live asset must be private and unpublished: ${file}`);
+}
 
 if (SLUG !== TARGET_SLUG) {
   console.error(`error: target slug must be ${TARGET_SLUG}, got ${SLUG}`);
@@ -78,10 +84,11 @@ function siteManifest(site, required, complete = true) {
   if (!Array.isArray(site.manifest)) throw new Error("Invalid server manifest");
   const files = new Map();
   for (const file of site.manifest) {
-    if (!required.has(file.path) || files.has(file.path) || !/^[a-f0-9]{64}$/.test(file.hash) ||
+    if (files.has(file.path) || !/^[a-f0-9]{64}$/.test(file.hash) ||
         !Number.isSafeInteger(file.size) || file.size < 0 || typeof file.contentType !== "string") {
       throw new Error("Invalid server manifest");
     }
+    if (!required.has(file.path) && !OBSOLETE_LIVE_FILES.includes(file.path)) throw new Error("Invalid server manifest");
     files.set(file.path, file);
   }
   if (complete && files.size !== required.size) throw new Error("Incomplete server manifest");

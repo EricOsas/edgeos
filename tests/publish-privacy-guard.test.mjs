@@ -32,7 +32,11 @@ for (const file of ['index.html', 'css/app.css', 'js/app.js', ...PUBLIC_DATA]) {
 for (const file of FORBIDDEN) {
   assert.ok(!coreFiles.includes(file), `allowlist must not include private asset: ${file}`);
 }
-assert.ok(!publisherSource.includes('"data/accounts.json"'), 'publisher source must not reference the account asset');
+const obsoleteMatch = publisherSource.match(/const OBSOLETE_LIVE_FILES = (\[[^;]*\]);/);
+assert.ok(obsoleteMatch, 'publisher must declare the withdrawn live assets explicitly');
+assert.deepEqual(JSON.parse(obsoleteMatch[1]), ['data/accounts.json'], 'the only tolerated obsolete live asset is the withdrawn account snapshot');
+assert.ok(!coreFiles.includes('data/accounts.json'), 'the withdrawn account asset must never be published again');
+assert.match(publisherSource, /Obsolete live asset must be private and unpublished/, 'publisher must reject an obsolete asset that is publishable');
 assert.match(publisherSource, /const PRIVATE_PATTERNS =/, 'publisher must declare private-path deny patterns');
 assert.match(publisherSource, /Private data path must not be published/, 'publisher must fail closed on private paths');
 

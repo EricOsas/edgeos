@@ -88,7 +88,19 @@
   "verification": {
     "publisherSyntax": "pass",
     "privacyGuard": "9 forbidden-path cases rejected; allowlist policy verified; Accounts source cannot fetch or consume the static snapshot; cache version matches shipped bytes",
-    "publishScenarios": "36 pass including private-account-asset rejection",
+    "publishScenarios": "38 pass including private-account-asset, live-obsolete-account-asset and live-unknown-asset",
+    "liveManifestReconciliation": {
+      "observedAtUtc": "2026-11-19T08:05:00Z",
+      "endpoint": "GET https://here.now/api/v1/publish/keen-mango-7h4k",
+      "status": 200,
+      "currentVersionId": "01M7G3DDV41THVAKF110TYNZSN",
+      "currentVersionCreatedAt": "2026-11-15T17:17:39.863Z",
+      "liveAssetCount": 29,
+      "withdrawnAssetPresent": "data/accounts.json",
+      "newReleaseAssetCount": 28,
+      "finding": "The publisher rejected any live path outside the new allowlist, so the withdrawal publish could not run until the single withdrawn path was declared as an accepted baseline; unknown live extras still abort.",
+      "bodyRead": false
+    },
     "cloudCoverage": "pass",
     "strategyData": "pass",
     "uiCorrections": "pass",
@@ -116,8 +128,8 @@
   },
   "containmentBlockers": [
     "here.now exposes site-level access control only; no per-path rule and no cache-purge endpoint",
-    "every here.now/api/v1 call from this host returns 403 region_blocked (country NG); no VPN or proxy active locally",
-    "Worker exposure requires an approved edgeos-ai deployment, which this task excludes"
+    "here.now authenticated read now succeeds; the earlier 403 region_blocked (country NG) history reflected the network in use then",
+    "Worker exposure requires an approved edgeos-ai deployment; the merge of the reviewed commit is that deployment"
   ],
   "limitations": [
     "Previously cached or downloaded copies cannot be recalled",

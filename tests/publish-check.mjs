@@ -37,6 +37,10 @@ if (process.env.EDGEOS_PUBLISH_CHECK) {
   if (scenario !== 'identical') base.find(file => file.path === 'index.html').hash = '0'.repeat(64);
   if (['add-trade-asset','missing-new-asset-upload'].includes(scenario)) base.splice(base.findIndex(file => file.path === 'data/strategy-trades.json'), 1);
   if (['add-profile-asset','missing-profile-upload'].includes(scenario)) base.splice(base.findIndex(file => file.path === 'data/strategy-profiles.json'), 1);
+  if (scenario === 'live-obsolete-account-asset') base.push({ path: 'data/accounts.json', size: 17,
+    hash: 'b'.repeat(64), contentType: 'application/json; charset=utf-8' });
+  if (scenario === 'live-unknown-asset') base.push({ path: 'data/notes.json', size: 9,
+    hash: 'b'.repeat(64), contentType: 'application/json; charset=utf-8' });
   const response = (body, status = 200) => ({ ok: status < 400, status, json: async () => body });
   globalThis.fetch = async (url, options) => {
     fs.appendFileSync(process.env.EDGEOS_PUBLISH_TRACE, `${options.method} ${url}\n`);
@@ -53,6 +57,9 @@ if (process.env.EDGEOS_PUBLISH_CHECK) {
       const body = JSON.parse(options.body);
       assert.equal(body.baseVersionId, 'verified-base');
       assert.equal(body.slug, 'keen-mango-7h4k');
+      if (scenario === 'live-obsolete-account-asset') {
+        assert.ok(!body.files.some(file => /accounts/.test(file.path)), 'withdrawn account asset must not be republished');
+      }
       if (scenario === 'stale-write') return response({ error: 'version_conflict' }, 409);
       submitted = body.files;
       let uploads = submitted.map(file => ({ path: file.path,
@@ -114,11 +121,12 @@ if (process.env.EDGEOS_PUBLISH_CHECK) {
     ['wrong-final-version', /Unexpected finalized version/],
     ['live-mismatch', /Live manifest mismatch/],
     ['incomplete-final-manifest', /Incomplete server manifest/],
+    ['live-unknown-asset', /Invalid server manifest/],
     ['missing-base', /HERENOW_BASE_VERSION_ID/],
     ['missing-key', /HERENOW_API_KEY/],
     ['password-change', /HERENOW_PASSWORD/],
     ['wrong-argument', /target slug/],
-    ['success'], ['unchanged-skip'], ['identical'], ['add-trade-asset'], ['add-profile-asset']
+    ['success'], ['unchanged-skip'], ['identical'], ['add-trade-asset'], ['add-profile-asset'], ['live-obsolete-account-asset']
   ];
   const temp = fs.mkdtempSync(path.join(os.tmpdir(), 'edgeos-publish-check-'));
   try {
