@@ -1,6 +1,6 @@
 {
   "schema": "edgeos-accounts/1",
-  "generatedAtUtc": "2026-11-19T18:29:08.727Z",
+  "generatedAtUtc": "2026-11-20T00:51:20.860Z",
   "state": "connected",
   "sourceMethod": "ea-publisher",
   "message": null,
@@ -17,14 +17,14 @@
       "equity": 1822.7,
       "profit": 3122.7,
       "demo": false,
-      "providerLastUpdateText": "11/19/2026 17:47",
+      "providerLastUpdateText": "11/19/2026 21:49",
       "brokerTimezone": {
         "status": "unresolved",
         "zone": null,
         "provenance": null
       },
-      "fetchedAtUtc": "2026-11-19T18:29:08.727Z",
-      "lastSuccessfulSyncUtc": "2026-11-19T18:29:08.727Z",
+      "fetchedAtUtc": "2026-11-20T00:51:20.860Z",
+      "lastSuccessfulSyncUtc": "2026-11-20T00:51:20.860Z",
       "historyCoverage": "last-50-provider-transactions",
       "possibleGap": false,
       "attribution": "Unattributed",
@@ -329,8 +329,8 @@
         "zone": null,
         "provenance": null
       },
-      "fetchedAtUtc": "2026-11-19T18:29:08.727Z",
-      "lastSuccessfulSyncUtc": "2026-11-19T18:29:08.727Z",
+      "fetchedAtUtc": "2026-11-20T00:51:20.860Z",
+      "lastSuccessfulSyncUtc": "2026-11-20T00:51:20.860Z",
       "historyCoverage": "last-50-provider-transactions",
       "possibleGap": false,
       "attribution": "Unattributed",
@@ -1086,8 +1086,8 @@
         "zone": null,
         "provenance": null
       },
-      "fetchedAtUtc": "2026-11-19T18:29:08.727Z",
-      "lastSuccessfulSyncUtc": "2026-11-19T18:29:08.727Z",
+      "fetchedAtUtc": "2026-11-20T00:51:20.860Z",
+      "lastSuccessfulSyncUtc": "2026-11-20T00:51:20.860Z",
       "historyCoverage": "last-50-provider-transactions",
       "possibleGap": false,
       "attribution": "Unattributed",
@@ -1402,8 +1402,8 @@
         "zone": null,
         "provenance": null
       },
-      "fetchedAtUtc": "2026-11-19T18:29:08.727Z",
-      "lastSuccessfulSyncUtc": "2026-11-19T18:29:08.727Z",
+      "fetchedAtUtc": "2026-11-20T00:51:20.860Z",
+      "lastSuccessfulSyncUtc": "2026-11-20T00:51:20.860Z",
       "historyCoverage": "last-50-provider-transactions",
       "possibleGap": false,
       "attribution": "Unattributed",
@@ -1763,17 +1763,6 @@
           "comment": null,
           "timeText": null,
           "kind": "daily"
-        },
-        {
-          "symbol": null,
-          "action": null,
-          "volume": null,
-          "price": null,
-          "profit": null,
-          "magic": null,
-          "comment": null,
-          "timeText": null,
-          "kind": "daily"
         }
       ]
     },
@@ -1795,8 +1784,8 @@
         "zone": null,
         "provenance": null
       },
-      "fetchedAtUtc": "2026-11-19T18:29:08.727Z",
-      "lastSuccessfulSyncUtc": "2026-11-19T18:29:08.727Z",
+      "fetchedAtUtc": "2026-11-20T00:51:20.860Z",
+      "lastSuccessfulSyncUtc": "2026-11-20T00:51:20.860Z",
       "historyCoverage": "last-50-provider-transactions",
       "possibleGap": false,
       "attribution": "Unattributed",
@@ -2044,8 +2033,8 @@
         "zone": null,
         "provenance": null
       },
-      "fetchedAtUtc": "2026-11-19T18:29:08.727Z",
-      "lastSuccessfulSyncUtc": "2026-11-19T18:29:08.727Z",
+      "fetchedAtUtc": "2026-11-20T00:51:20.860Z",
+      "lastSuccessfulSyncUtc": "2026-11-20T00:51:20.860Z",
       "historyCoverage": "last-50-provider-transactions",
       "possibleGap": false,
       "attribution": "Unattributed",
@@ -2513,8 +2502,8 @@
         "zone": null,
         "provenance": null
       },
-      "fetchedAtUtc": "2026-11-19T18:29:08.727Z",
-      "lastSuccessfulSyncUtc": "2026-11-19T18:29:08.727Z",
+      "fetchedAtUtc": "2026-11-20T00:51:20.860Z",
+      "lastSuccessfulSyncUtc": "2026-11-20T00:51:20.860Z",
       "historyCoverage": "last-50-provider-transactions",
       "possibleGap": false,
       "attribution": "Unattributed",
@@ -2982,8 +2971,8 @@
         "zone": null,
         "provenance": null
       },
-      "fetchedAtUtc": "2026-11-19T18:29:08.727Z",
-      "lastSuccessfulSyncUtc": "2026-11-19T18:29:08.727Z",
+      "fetchedAtUtc": "2026-11-20T00:51:20.860Z",
+      "lastSuccessfulSyncUtc": "2026-11-20T00:51:20.860Z",
       "historyCoverage": "last-50-provider-transactions",
       "possibleGap": false,
       "attribution": "Unattributed",
