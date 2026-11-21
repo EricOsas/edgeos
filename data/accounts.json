@@ -1,6 +1,6 @@
 {
   "schema": "edgeos-accounts/1",
-  "generatedAtUtc": "2026-11-20T23:14:44.652Z",
+  "generatedAtUtc": "2026-11-21T04:08:21.176Z",
   "state": "connected",
   "sourceMethod": "ea-publisher",
   "message": null,
@@ -23,8 +23,8 @@
         "zone": null,
         "provenance": null
       },
-      "fetchedAtUtc": "2026-11-20T23:14:44.652Z",
-      "lastSuccessfulSyncUtc": "2026-11-20T23:14:44.652Z",
+      "fetchedAtUtc": "2026-11-21T04:08:21.176Z",
+      "lastSuccessfulSyncUtc": "2026-11-21T04:08:21.176Z",
       "historyCoverage": "last-50-provider-transactions",
       "possibleGap": false,
       "attribution": "Unattributed",
@@ -351,8 +351,8 @@
         "zone": null,
         "provenance": null
       },
-      "fetchedAtUtc": "2026-11-20T23:14:44.652Z",
-      "lastSuccessfulSyncUtc": "2026-11-20T23:14:44.652Z",
+      "fetchedAtUtc": "2026-11-21T04:08:21.176Z",
+      "lastSuccessfulSyncUtc": "2026-11-21T04:08:21.176Z",
       "historyCoverage": "last-50-provider-transactions",
       "possibleGap": false,
       "attribution": "Unattributed",
@@ -1108,8 +1108,8 @@
         "zone": null,
         "provenance": null
       },
-      "fetchedAtUtc": "2026-11-20T23:14:44.652Z",
-      "lastSuccessfulSyncUtc": "2026-11-20T23:14:44.652Z",
+      "fetchedAtUtc": "2026-11-21T04:08:21.176Z",
+      "lastSuccessfulSyncUtc": "2026-11-21T04:08:21.176Z",
       "historyCoverage": "last-50-provider-transactions",
       "possibleGap": false,
       "attribution": "Unattributed",
@@ -1424,8 +1424,8 @@
         "zone": null,
         "provenance": null
       },
-      "fetchedAtUtc": "2026-11-20T23:14:44.652Z",
-      "lastSuccessfulSyncUtc": "2026-11-20T23:14:44.652Z",
+      "fetchedAtUtc": "2026-11-21T04:08:21.176Z",
+      "lastSuccessfulSyncUtc": "2026-11-21T04:08:21.176Z",
       "historyCoverage": "last-50-provider-transactions",
       "possibleGap": false,
       "attribution": "Unattributed",
@@ -1774,17 +1774,6 @@
           "comment": null,
           "timeText": null,
           "kind": "daily"
-        },
-        {
-          "symbol": null,
-          "action": null,
-          "volume": null,
-          "price": null,
-          "profit": null,
-          "magic": null,
-          "comment": null,
-          "timeText": null,
-          "kind": "daily"
         }
       ]
     },
@@ -1806,8 +1795,8 @@
         "zone": null,
         "provenance": null
       },
-      "fetchedAtUtc": "2026-11-20T23:14:44.652Z",
-      "lastSuccessfulSyncUtc": "2026-11-20T23:14:44.652Z",
+      "fetchedAtUtc": "2026-11-21T04:08:21.176Z",
+      "lastSuccessfulSyncUtc": "2026-11-21T04:08:21.176Z",
       "historyCoverage": "last-50-provider-transactions",
       "possibleGap": false,
       "attribution": "Unattributed",
@@ -2055,8 +2044,8 @@
         "zone": null,
         "provenance": null
       },
-      "fetchedAtUtc": "2026-11-20T23:14:44.652Z",
-      "lastSuccessfulSyncUtc": "2026-11-20T23:14:44.652Z",
+      "fetchedAtUtc": "2026-11-21T04:08:21.176Z",
+      "lastSuccessfulSyncUtc": "2026-11-21T04:08:21.176Z",
       "historyCoverage": "last-50-provider-transactions",
       "possibleGap": false,
       "attribution": "Unattributed",
@@ -2524,8 +2513,8 @@
         "zone": null,
         "provenance": null
       },
-      "fetchedAtUtc": "2026-11-20T23:14:44.652Z",
-      "lastSuccessfulSyncUtc": "2026-11-20T23:14:44.652Z",
+      "fetchedAtUtc": "2026-11-21T04:08:21.176Z",
+      "lastSuccessfulSyncUtc": "2026-11-21T04:08:21.176Z",
       "historyCoverage": "last-50-provider-transactions",
       "possibleGap": false,
       "attribution": "Unattributed",
@@ -2993,8 +2982,8 @@
         "zone": null,
         "provenance": null
       },
-      "fetchedAtUtc": "2026-11-20T23:14:44.652Z",
-      "lastSuccessfulSyncUtc": "2026-11-20T23:14:44.652Z",
+      "fetchedAtUtc": "2026-11-21T04:08:21.176Z",
+      "lastSuccessfulSyncUtc": "2026-11-21T04:08:21.176Z",
       "historyCoverage": "last-50-provider-transactions",
       "possibleGap": false,
       "attribution": "Unattributed",
