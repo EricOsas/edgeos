@@ -1,6 +1,17 @@
 import { token, digest, encrypt, decrypt, keyReady, equal } from './crypto.mjs';
 
-export class AuthError extends Error { constructor(code,status=401){super(code);this.code=code;this.status=status;} }
+export class AuthError extends Error { constructor(code,status=401,detail){super(code);this.code=code;this.status=status;if(detail)this.detail=detail;} }
+// A thrown fetch means the runtime never got an HTTP response, which the bare
+// 'oauth-provider-unavailable' code cannot distinguish from a slow timeout or a
+// blocked egress route. Classify the cause for the operator without ever echoing
+// the client secret or a raw provider payload.
+function diagnose(cause,env) {
+  const name=String(cause?.name||'Error').replace(/[^A-Za-z]/g,'').slice(0,24)||'Error';
+  let message=String(cause?.message??cause?.cause?.message??'').replace(/\s+/g,' ').trim();
+  const secret=env?.GITHUB_CLIENT_SECRET; if(secret)message=message.split(secret).join('[redacted]');
+  const detail=(name+': '+message).replace(/[^A-Za-z0-9 ._:\[\]-]/g,'').trim().slice(0,96);
+  return detail||name;
+}
 const STATE_COOKIE='__Host-edgeos_state';
 const SESSION_COOKIE='__Host-edgeos_session';
 const DURATION=10*60*1000;
@@ -39,8 +50,8 @@ export async function start(request,env,now=Date.now()) {
   for(const [k,v]of Object.entries({client_id:env.GITHUB_CLIENT_ID,redirect_uri:env.APP_ORIGIN+'/auth/callback',scope:'',state,code_challenge:await digest(verifier),code_challenge_method:'S256'}))url.searchParams.set(k,v);
   return redirect(url.toString(),STATE_COOKIE+'='+browser+'; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=600');
 }
-async function jsonCall(fetchImpl,url,init) {
-  let r;try {r=await fetchImpl(url,{...init,redirect:'error',signal:AbortSignal.timeout(20000)});}catch{throw new AuthError('oauth-provider-unavailable',503);}
+async function jsonCall(fetchImpl,url,init,env) {
+  let r;try {r=await fetchImpl(url,{...init,redirect:'error',signal:AbortSignal.timeout(20000)});}catch(cause){throw new AuthError('oauth-provider-unavailable',503,diagnose(cause,env));}
   if(!r.ok)throw new AuthError('oauth-provider-rejected',503);
   const reader=r.body?.getReader();if(!reader)throw new AuthError('oauth-invalid-response',503);
   let length=0;const chunks=[];
@@ -59,12 +70,12 @@ export async function callback(request,env,now=Date.now(),fetchImpl=globalThis.f
   const stored=await env.MYFXBOOK_DB.prepare('DELETE FROM oauth_states WHERE state_hash=? AND cookie_hash=? AND expires_at>? RETURNING verifier_envelope').bind(stateHash,await digest(browser),now).first();
   if(!stored)throw new AuthError('invalid-state',400);
   const {verifier}=await decrypt(env,'oauth:'+stateHash,JSON.parse(stored.verifier_envelope));
-  const access=await jsonCall(fetchImpl,'https://github.com/login/oauth/access_token',{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify({client_id:env.GITHUB_CLIENT_ID,client_secret:env.GITHUB_CLIENT_SECRET,code:codes[0],redirect_uri:env.APP_ORIGIN+'/auth/callback',code_verifier:verifier})});
+  const access=await jsonCall(fetchImpl,'https://github.com/login/oauth/access_token',{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify({client_id:env.GITHUB_CLIENT_ID,client_secret:env.GITHUB_CLIENT_SECRET,code:codes[0],redirect_uri:env.APP_ORIGIN+'/auth/callback',code_verifier:verifier})},env);
   let identity;
   if(typeof access.access_token!=='string'||!access.access_token)throw new AuthError('oauth-token-missing',503);
   try {
     if(access.scope!==''||access.token_type?.toLowerCase()!=='bearer')throw new AuthError('oauth-scope-rejected',403);
-    identity=await jsonCall(fetchImpl,'https://api.github.com/user',{headers:{Authorization:'Bearer '+access.access_token,Accept:'application/vnd.github+json','User-Agent':'EdgeOS-Myfxbook-Staging'}});
+    identity=await jsonCall(fetchImpl,'https://api.github.com/user',{headers:{Authorization:'Bearer '+access.access_token,Accept:'application/vnd.github+json','User-Agent':'EdgeOS-Myfxbook-Staging'}},env);
     if(String(identity.id)!==env.OWNER_GITHUB_ID)throw new AuthError('owner-required',403);
   } finally {
     let revoked;try{revoked=await fetchImpl('https://api.github.com/applications/'+env.GITHUB_CLIENT_ID+'/token',{method:'DELETE',redirect:'error',signal:AbortSignal.timeout(20000),headers:{Authorization:'Basic '+btoa(env.GITHUB_CLIENT_ID+':'+env.GITHUB_CLIENT_SECRET),Accept:'application/vnd.github+json','Content-Type':'application/json','User-Agent':'EdgeOS-Myfxbook-Staging'},body:JSON.stringify({access_token:access.access_token})});}catch{throw new AuthError('oauth-revocation-unconfirmed',503);}

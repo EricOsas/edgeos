@@ -76,7 +76,7 @@ async function handle(request,env,now) {
         const response=reply({signedOut:true});response.headers.set('Set-Cookie',auth.clearSessionCookie());return response;
       }
       return reply({error:'not-found'},404);
-    }catch(error){return reply({error:error instanceof auth.AuthError?error.code:'service-unavailable'},error instanceof auth.AuthError?error.status:503);}
+    }catch(error){const body={error:error instanceof auth.AuthError?error.code:'service-unavailable'};if(error instanceof auth.AuthError&&error.detail)body.detail=error.detail;return reply(body,error instanceof auth.AuthError?error.status:503);}
 }
 
 export default {

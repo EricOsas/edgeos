@@ -304,3 +304,23 @@ test('session rows never serialise the bearer cookie value', async () => {
     assert.equal(await r.auth.issueCsrf(session), await r.auth.csrfFor(raw), 'raw must still be readable for CSRF derivation');
   } finally { r.db.close(); }
 });
+
+test('a throwing provider fetch reports a sanitized cause instead of a bare code', async () => {
+  const {auth}=await modules(); const db=localD1(schema); const env=makeEnv(db);
+  try {
+    const first=await auth.start(new Request(base+'/auth/start'),env,1000);
+    const state=new URL(first.headers.get('Location')).searchParams.get('state');
+    const cookie=first.headers.get('Set-Cookie').split(';')[0];
+    const request=new Request(base+'/auth/callback?state='+state+'&code='+synthetic(),{headers:{Cookie:cookie}});
+    const boom=new TypeError('Network connection lost.');
+    await assert.rejects(()=>auth.callback(request,env,1100,async()=>{throw boom;}),(error)=>{
+      assert.equal(error.code,'oauth-provider-unavailable');
+      assert.equal(error.status,503);
+      assert.ok(typeof error.detail==='string'&&error.detail.length>0,'detail must explain the fetch failure');
+      assert.match(error.detail,/TypeError/i);
+      assert.ok(!error.detail.includes(env.GITHUB_CLIENT_SECRET),'detail must never contain the client secret');
+      assert.match(error.detail,/^[A-Za-z0-9 ._:\[\]-]+$/,'detail must stay printable');
+      return true;
+    });
+  } finally {db.close();}
+});
