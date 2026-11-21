@@ -408,5 +408,145 @@
     "notDetermined": "Whether that integration deploys production only from main, creates a preview version per branch, or is misconfigured. Cause of the build failure was not retrievable from this session (no Cloudflare access).",
     "requiredAction": "User inspects Workers & Pages -> edgeos-ai -> Settings -> Builds: confirm branch control and deploy command; disable automatic production deployment or restrict it to an approved workflow.",
     "productionTouchedByThisSession": false
+  },
+  "gate3StagingDeployment": {
+    "status": "staging deployed and verified; Gate 4 blocked",
+    "executedAt": "2026-11-21T16:23:10Z",
+    "commit": "e9b164e (config boundary fix); backend sources unchanged since 57c305d",
+    "authentication": {
+      "method": "wrangler login OAuth (interactive browser consent by owner)",
+      "email": "osamwonyi10@gmail.com",
+      "accountId": "5c6bfb5ef42bac73bff5e5523ea2945d",
+      "accountIdMatchesApproved": true,
+      "credentialStore": "AppData/Roaming/xdg.config/.wrangler/config/default.toml",
+      "note": "token values never read into output; token used in-process for read-only verification calls only"
+    },
+    "preflight": {
+      "d1ListCount": 1,
+      "d1Name": "edgeos-myfxbook-staging",
+      "d1Id": "e174c70c-79c6-47f8-bb07-3d583c672f5e",
+      "d1IdMatchesConfig": true,
+      "userTablesBefore": 0,
+      "sizeBeforeBytes": 12288,
+      "secretsPresentByName": [
+        "EDGEOS_ROOT_KEY_V1",
+        "GITHUB_CLIENT_SECRET"
+      ],
+      "secretValuesRead": false
+    },
+    "schemaApplication": {
+      "command": "wrangler d1 execute edgeos-myfxbook-staging --remote --file services/myfxbook/backend/schema.sql",
+      "remote": true,
+      "statements": 20,
+      "rowsWritten": 37,
+      "tables": [
+        "audit_events",
+        "credentials",
+        "oauth_identities",
+        "oauth_states",
+        "owners",
+        "profiles",
+        "rate_limits",
+        "sessions"
+      ],
+      "internalTables": [
+        "_cf_KV"
+      ],
+      "indexes": [
+        "audit_owner_time",
+        "oauth_state_expiry",
+        "rate_limit_expiry",
+        "session_expiry",
+        "session_owner_expiry"
+      ],
+      "triggers": [
+        "oauth_state_capacity",
+        "profile_capacity",
+        "profile_owner_capacity",
+        "profile_status_capacity",
+        "rate_limit_capacity",
+        "session_capacity"
+      ],
+      "quickCheck": "ok",
+      "sizeAfterBytes": 114688,
+      "sizeAfterMB": 0.11,
+      "freeTierDbLimitMB": 5000
+    },
+    "deployments": [
+      {
+        "version": "a789a9f8-8948-4bbb-a369-7341ce51d9a8",
+        "outcome": "superseded",
+        "finding": "Wrangler warned preview_urls was absent from config and re-enabled per-version Preview URLs, overriding the previously closed remote setting. That exposes the same D1 database and the same GITHUB_CLIENT_SECRET / EDGEOS_ROOT_KEY_V1 bindings on a second public hostname."
+      },
+      {
+        "version": "28fd2327-20ef-4051-b2f9-b24d04c5c238",
+        "createdOn": "2026-11-21T16:23:10.078146Z",
+        "outcome": "current",
+        "fix": "preview_urls:false added to wrangler.myfxbook-staging.jsonc with a failing-first assertion in tests/myfxbook-staging.test.mjs"
+      }
+    ],
+    "workerIntegrity": {
+      "module": "worker.js (bundled)",
+      "deployedBytes": 30787,
+      "deployedSha256": "8404286f55869c9f49bf6865f7eefd17e3e975d6ecdd53848852a871b0541b45",
+      "localDryRunBundleSha256": "8404286f55869c9f49bf6865f7eefd17e3e975d6ecdd53848852a871b0541b45",
+      "identical": true,
+      "method": "wrangler deploy --dry-run --outdir compared against /content/v2 multipart module part",
+      "note": "entry worker.mjs (6974B) is not comparable directly; the deployed artifact is the esbuild bundle of worker+auth+crypto+ui+usage"
+    },
+    "liveVerification": {
+      "baseUrl": "https://edgeos-myfxbook-staging.osamwonyi10.workers.dev",
+      "health": {
+        "status": 200,
+        "body": {
+          "environment": "staging",
+          "readOnly": true,
+          "configured": false
+        },
+        "note": "configured:false is expected until Gate 4 owner auth and Gate 5 provider auth; /health returns 503 when the MYFXBOOK_DB binding is absent, so 200 also proves the D1 binding resolved"
+      },
+      "root": {
+        "status": 200,
+        "contentType": "text/html; charset=utf-8",
+        "bytes": 2853,
+        "contains": [
+          "Owner authentication",
+          "Sign in with GitHub"
+        ]
+      },
+      "unauthenticatedRejections": {
+        "/api/session": 401,
+        "/api/profiles": 401,
+        "POST /api/profiles": 403,
+        "/api/orders/close": 401,
+        "/data/accounts.json": 401,
+        "/services/myfxbook/backend/schema.sql": 401
+      },
+      "previewHostname": "404 (preview URLs closed)"
+    },
+    "productionSafety": {
+      "accountWorkers": [
+        "edgeos-ai",
+        "edgeos-myfxbook-staging"
+      ],
+      "edgeosAiLatestDeployment": "2026-11-21T12:54:28.393754Z (pre-existing, before this deploy; not modified)",
+      "productionDeployPerformed": false,
+      "productionTrafficOrWrites": false,
+      "pullRequest": "#47 remains draft and unmerged"
+    },
+    "testsRunThisGate": {
+      "command": "node --test tests/myfxbook-staging.test.mjs tests/myfxbook-auth.test.mjs tests/myfxbook-entry.test.mjs",
+      "tests": 43,
+      "pass": 43,
+      "fail": 0
+    },
+    "notDone": [
+      "no owner GitHub OAuth performed (Gate 4)",
+      "no Myfxbook credentials entered and no provider call (Gate 5)",
+      "no Cron trigger created; sync behaviour unverified (Gate 7)",
+      "no Cloudflare Access application created",
+      "CPU/memory/subrequest limits not measured from real traffic (Gate 6)"
+    ],
+    "remainingGate4Prerequisite": "Deny-anonymous-abuse decision for /auth/start must be resolved. Code-level cap is 30 admissions per 600s globally; absence of a structural terminator leaves a narrow owner-lockout path. Recommended free fix: one self-hosted Cloudflare Access application on the whole staging hostname with an allow policy for the owner email. Requires Zero Trust enabled on the account (free tier). Path-scoped protection of /auth/start alone is permitted by Cloudflare docs but leaves the rest of the host public."
   }
 }
