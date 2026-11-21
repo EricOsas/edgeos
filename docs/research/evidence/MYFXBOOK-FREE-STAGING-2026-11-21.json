@@ -693,7 +693,7 @@
     }
   },
   "gate5ProviderIntegration": {
-    "status": "implemented, deployed and test-verified; live provider probe pending one owner click",
+    "status": "implemented; live reads verified against the real accounts; corrected presentation awaiting owner confirmation",
     "commit": "7059475",
     "deployedVersion": "02057a1b-b146-423f-a632-6c0c6cecbea6",
     "moduleIntegrity": {
@@ -834,6 +834,24 @@
           "detail": "the probe result rendered into a <pre>, so long provider strings ran off-screen and accounts were not grouped",
           "fix": "structured div with per-account cards, labelled rows, tabular numerals, wrapping and 'not reported' for absent values",
           "commit": "6f2d6d3"
+        },
+        {
+          "id": "unguarded-provider-throttle",
+          "detail": "burst probing returned provider-http-429 on every probe and then on the account list; Myfxbook throttles bursts and each probe needs a fresh IP-bound login",
+          "fix": "distinct provider-rate-limited code, one bounded login retry, 429 with a plain message and 60s hint, and a 30s UI countdown",
+          "commit": "0e7df3f"
+        },
+        {
+          "id": "duplicate-gain-call",
+          "detail": "get-gain returned exactly the account gain already present in get-my-accounts on both real accounts",
+          "fix": "removed from the deep read; a probe costs four provider calls",
+          "commit": "0e7df3f"
+        },
+        {
+          "id": "dormancy-framed-as-failure",
+          "detail": "dormant accounts were flagged as errors although the owner only uses two or three",
+          "fix": "accounts ordered by most recent update; dormancy stated plainly and unstyled as an error",
+          "commit": "0e7df3f"
         }
       ],
       "previousFailureRetained": {
@@ -842,7 +860,13 @@
         "fix": "relaxed to an opaque-token check",
         "commit": "b0459d7"
       },
-      "deployedVersion": "80986263-45c4-44b5-820f-405e3c8994a1"
+      "deployedVersion": "f9e0476b-7fcc-4668-be2a-e5fc2e9ce970",
+      "ownerObservations": {
+        "accountsTotal": 8,
+        "accountsInActiveUse": "two to three this year (owner statement 2026-11-21)",
+        "implication": "most accounts on this long-lived Myfxbook login are dormant by design, so age is context rather than a fault",
+        "dataNote": "an earlier live run returned 20 daily points and 13 history rows on an active account, confirming the anchored window returns data"
+      }
     },
     "notDone": [
       "no scheduled Cron sync (Gate 7)",
