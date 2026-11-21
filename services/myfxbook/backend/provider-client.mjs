@@ -80,15 +80,23 @@ function parseProviderDate(text) {
   const stamp = Date.UTC(Number(match[3]), Number(match[1]) - 1, Number(match[2]));
   return Number.isFinite(stamp) ? new Date(stamp) : null;
 }
-// Bounded window: never older than the account's first trade, never wider than a year,
-// so the payload stays inside the Worker response budget.
+// The window is anchored to the account's own last update, not to today: an account
+// that stopped updating months ago returns nothing for a window that starts after its
+// last data point. Bounded to a year and never before the first trade so the payload
+// stays inside the Worker response budget.
 export function defaultRange(account, now = Date.now()) {
-  const end = new Date(now);
+  const lastUpdate = parseProviderDate(account?.lastUpdateDate);
+  const end = lastUpdate && lastUpdate.getTime() <= now ? lastUpdate : new Date(now);
   const floor = end.getTime() - LOOKBACK_DAYS * 86400000;
   const first = parseProviderDate(account?.firstTradeDate);
   const start = first ? Math.max(first.getTime(), floor) : floor;
   return { start: dateOnly(new Date(start)), end: dateOnly(end) };
 }
+export const staleDays = (account, now = Date.now()) => {
+  const lastUpdate = parseProviderDate(account?.lastUpdateDate);
+  if (!lastUpdate) return null;
+  return Math.max(0, Math.floor((now - lastUpdate.getTime()) / 86400000));
+};
 
 const rowsOf = (value, keys) => {
   if (Array.isArray(value)) return value;
@@ -212,7 +220,7 @@ const maskAccount = (value) => {
 };
 
 // login -> discover -> representative detail/perf/trades/history -> logout, always.
-export async function probe(client, { email, password, accountLimit = 2 } = {}) {
+export async function probe(client, { email, password, accountId = null } = {}) {
   const started = Date.now();
   const steps = [];
   let session = '';
@@ -228,8 +236,9 @@ export async function probe(client, { email, password, accountLimit = 2 } = {}) 
     const accounts = await client.accounts(session);
     steps.push({ step: 'accounts', ok: true, ms: Date.now() - at, count: accounts.length });
 
-    const selected = accounts.slice(0, accountLimit);
-    const details = selected.map((account) => ({
+    // Every account's summary comes back from the single get-my-accounts call, so the
+    // list is always complete. Only the deep read is scoped to the selected account.
+    const details = accounts.map((account) => ({
       id: String(account.id ?? ''),
       name: String(account.name ?? '').slice(0, 80),
       accountIdMasked: maskAccount(account.accountId),
@@ -243,8 +252,12 @@ export async function probe(client, { email, password, accountLimit = 2 } = {}) 
       profitFactor: money(account.profitFactor),
       server: String(account.server?.name ?? '').slice(0, 60) || null,
       firstTradeDate: String(account.firstTradeDate ?? '').slice(0, 40),
-      lastUpdateDate: String(account.lastUpdateDate ?? '').slice(0, 40)
+      lastUpdateDate: String(account.lastUpdateDate ?? '').slice(0, 40),
+      staleDays: staleDays(account)
     }));
+
+    const selected = accountId ? accounts.filter((account) => String(account.id) === String(accountId)) : [];
+    if (accountId && !selected.length) throw new ProviderError('provider-account-invalid', 404, 'the selected account is not in this provider account list');
 
     const perAccount = [];
     for (const account of selected) {
@@ -266,6 +279,8 @@ export async function probe(client, { email, password, accountLimit = 2 } = {}) 
     }
 
     summary = {
+      mode: accountId ? 'account' : 'list',
+      selectedAccountId: accountId ? String(accountId) : null,
       accounts: { count: accounts.length, examined: details.length, details },
       accountsDetail: perAccount,
       historyCoverage: HISTORY_COVERAGE,

@@ -135,7 +135,7 @@ test('probe logs out in a guaranteed cleanup path even when a step fails', async
   const fake = fakeProvider({ failOn: 'get-open-trades.json' });
   const client = createClient({ fetchImpl: fake.fetchImpl });
   // a failing open-trades call is recorded as unavailable rather than aborting the probe
-  const summary = await probe(client, { email: EMAIL, password: PASSWORD });
+  const summary = await probe(client, { email: EMAIL, password: PASSWORD, accountId: '4141' });
   assert.equal(summary.steps[0].step, 'login');
   assert.equal(summary.steps.at(-1).step, 'logout');
   assert.equal(summary.steps.at(-1).ok, true);
@@ -143,7 +143,7 @@ test('probe logs out in a guaranteed cleanup path even when a step fails', async
 
   const fatal = fakeProvider({ failOn: 'get-my-accounts.json' });
   const fatalClient = createClient({ fetchImpl: fatal.fetchImpl });
-  await assert.rejects(() => probe(fatalClient, { email: EMAIL, password: PASSWORD }), (error) => {
+  await assert.rejects(() => probe(fatalClient, { email: EMAIL, password: PASSWORD, accountId: '4141' }), (error) => {
     assert.equal(error.code, 'provider-session-invalid');
     assert.equal(error.steps.at(-1).step, 'logout');
     assert.ok(fatal.calls.some((call) => call.endpoint === 'logout.json'), 'logout must still run');
@@ -153,7 +153,7 @@ test('probe logs out in a guaranteed cleanup path even when a step fails', async
 
 test('probe reports history as the last 50 transactions and never as a complete ledger', async () => {
   const fake = fakeProvider({ historyRows: 50 });
-  const summary = await probe(createClient({ fetchImpl: fake.fetchImpl }), { email: EMAIL, password: PASSWORD });
+  const summary = await probe(createClient({ fetchImpl: fake.fetchImpl }), { email: EMAIL, password: PASSWORD, accountId: '4141' });
   assert.equal(summary.historyCoverage, HISTORY_COVERAGE);
   assert.equal(summary.historyComplete, false);
   assert.match(summary.historyNote, /latest 50 transactions/);
@@ -169,12 +169,18 @@ test('probe reports history as the last 50 transactions and never as a complete 
   }
 });
 
-test('probe degrades honestly when an account has no data', async () => {
+test('an empty provider account list is reported as empty, and selecting from it is refused', async () => {
   const fake = fakeProvider({ accounts: [] });
   const summary = await probe(createClient({ fetchImpl: fake.fetchImpl }), { email: EMAIL, password: PASSWORD });
   assert.equal(summary.accounts.count, 0);
   assert.equal(summary.accounts.examined, 0);
   assert.deepEqual(summary.accountsDetail, []);
+
+  const selected = fakeProvider({ accounts: [] });
+  await assert.rejects(() => probe(createClient({ fetchImpl: selected.fetchImpl }), { email: EMAIL, password: PASSWORD, accountId: '4141' }), (error) => {
+    assert.equal(error.code, 'provider-account-invalid');
+    return true;
+  });
 });
 
 // ---------- route: security and owner isolation ----------
@@ -231,7 +237,7 @@ test('a session minted for another owner cannot reach owner A credentials or pro
     assert.equal(fake.calls.length, 0, 'no provider call may happen for another owner');
     assert.equal(b.db.raw.prepare('SELECT count(*) AS n FROM credentials').get().n, 0);
     // Owner A remains able to probe on their own session.
-    const ok = await worker.fetch(new Request(base + '/api/provider/probe', { method: 'POST', headers: a.headers }), { ...a.env, PROVIDER_FETCH: fake.fetchImpl });
+    const ok = await worker.fetch(new Request(base + '/api/provider/probe', { method: 'POST', headers: a.headers, body: JSON.stringify({ accountId: '4141' }) }), { ...a.env, PROVIDER_FETCH: fake.fetchImpl });
     assert.equal(ok.status, 200);
   } finally { a.db.close(); b.db.close(); }
 });
@@ -240,7 +246,7 @@ test('a successful probe returns sanitized detail, logs out, and audits counts o
   const { db, env, headers } = await fixture();
   const fake = fakeProvider();
   try {
-    const response = await worker.fetch(new Request(base + '/api/provider/probe', { method: 'POST', headers }), { ...env, PROVIDER_FETCH: fake.fetchImpl });
+    const response = await worker.fetch(new Request(base + '/api/provider/probe', { method: 'POST', headers, body: JSON.stringify({ accountId: '4141' }) }), { ...env, PROVIDER_FETCH: fake.fetchImpl });
     const body = await response.json();
     assert.equal(response.status, 200);
     assert.equal(body.probe.historyComplete, false);
@@ -268,7 +274,7 @@ test('a provider failure is reported with a code and leaves an audit trail', asy
   const { db, env, headers } = await fixture();
   const fake = fakeProvider({ failOn: 'get-my-accounts.json' });
   try {
-    const response = await worker.fetch(new Request(base + '/api/provider/probe', { method: 'POST', headers }), { ...env, PROVIDER_FETCH: fake.fetchImpl });
+    const response = await worker.fetch(new Request(base + '/api/provider/probe', { method: 'POST', headers, body: JSON.stringify({ accountId: '4141' }) }), { ...env, PROVIDER_FETCH: fake.fetchImpl });
     const body = await response.json();
     assert.equal(response.status, 502);
     assert.equal(body.error, 'provider-session-invalid');
@@ -282,11 +288,11 @@ test('repeated probes are rate limited', async () => {
   const fake = fakeProvider();
   try {
     const statuses = [];
-    for (let index = 0; index < 4; index += 1) {
-      statuses.push((await worker.fetch(new Request(base + '/api/provider/probe', { method: 'POST', headers }), { ...env, PROVIDER_FETCH: fake.fetchImpl })).status);
+    for (let index = 0; index < 7; index += 1) {
+      statuses.push((await worker.fetch(new Request(base + '/api/provider/accounts', { method: 'POST', headers }), { ...env, PROVIDER_FETCH: fake.fetchImpl })).status);
     }
-    assert.deepEqual(statuses.slice(0, 3), [200, 200, 200]);
-    assert.equal(statuses[3], 429);
+    assert.deepEqual(statuses.slice(0, 6), [200, 200, 200, 200, 200, 200]);
+    assert.equal(statuses[6], 429);
   } finally { db.close(); }
 });
 
@@ -353,4 +359,39 @@ test('the daily window is bounded to a year and never precedes the first trade',
   assert.deepEqual(old, { start: '2025-11-21', end: '2026-11-21' });
   const missing = defaultRange({}, now);
   assert.deepEqual(missing, { start: '2025-11-21', end: '2026-11-21' });
+});
+
+test('the account list costs one provider call and the deep read is scoped to the selection', async () => {
+  const fake = fakeProvider({ accounts: [
+    { id: 4141, name: 'First', accountId: '1013230', currency: 'USD', balance: 1, equity: 1, gain: 0, drawdown: 0, demo: false, lastUpdateDate: '11/21/2026 10:00' },
+    { id: 5151, name: 'Second', accountId: '2023231', currency: 'USD', balance: 2, equity: 2, gain: 0, drawdown: 0, demo: false, lastUpdateDate: '11/21/2026 10:00' }
+  ] });
+  const listed = await probe(createClient({ fetchImpl: fake.fetchImpl }), { email: EMAIL, password: PASSWORD });
+  assert.equal(listed.mode, 'list');
+  assert.equal(listed.accounts.count, 2);
+  assert.equal(listed.accounts.examined, 2, 'the list covers every account');
+  assert.deepEqual(listed.accountsDetail, [], 'listing must not pay for per-account reads');
+  assert.deepEqual(fake.calls.map((call) => call.endpoint), ['login.json', 'get-my-accounts.json', 'logout.json']);
+
+  const deepCalls = fakeProvider({ accounts: [
+    { id: 4141, name: 'First', accountId: '1013230', currency: 'USD', balance: 1, equity: 1, gain: 0, drawdown: 0, demo: false, lastUpdateDate: '11/21/2026 10:00' },
+    { id: 5151, name: 'Second', accountId: '2023231', currency: 'USD', balance: 2, equity: 2, gain: 0, drawdown: 0, demo: false, lastUpdateDate: '11/21/2026 10:00' }
+  ] });
+  const single = await probe(createClient({ fetchImpl: deepCalls.fetchImpl }), { email: EMAIL, password: PASSWORD, accountId: '5151' });
+  assert.equal(single.mode, 'account');
+  assert.equal(single.selectedAccountId, '5151');
+  assert.equal(single.accountsDetail.length, 1, 'only the selected account is read deeply');
+  assert.equal(single.accountsDetail[0].id, '5151');
+  const perAccountCalls = deepCalls.calls.filter((call) => call.endpoint.startsWith('get-') && call.endpoint !== 'get-my-accounts.json');
+  assert.ok(perAccountCalls.length >= 4);
+});
+
+test('an account id that is not in the provider list is refused', async () => {
+  const fake = fakeProvider();
+  await assert.rejects(() => probe(createClient({ fetchImpl: fake.fetchImpl }), { email: EMAIL, password: PASSWORD, accountId: '999999' }), (error) => {
+    assert.equal(error.code, 'provider-account-invalid');
+    assert.equal(error.status, 404);
+    assert.ok(fake.calls.some((call) => call.endpoint === 'logout.json'), 'logout still runs on a bad selection');
+    return true;
+  });
 });

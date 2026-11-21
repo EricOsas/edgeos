@@ -63,8 +63,10 @@ async function handle(request,env,now) {
         ]);}catch(error){if(error.message?.includes('initial-profile-limit'))throw new auth.AuthError('initial-profile-limit',429);throw error;}
         return reply({profile:{id,label:input.label,status:'pending'}},201);
       }
-      if(request.method==='POST'&&path==='/api/provider/probe') {
-        await auth.limit(env,'provider-probe:'+s.owner_id,now,3,60000);
+      // Listing every account costs one provider call; only the deep read is scoped to a
+      // selected account, so the owner never pays for eight accounts they did not choose.
+      if(request.method==='POST'&&(path==='/api/provider/accounts'||path==='/api/provider/probe')) {
+        await auth.limit(env,'provider:'+s.owner_id,now,6,60000);
         const profile=await env.MYFXBOOK_DB.prepare("SELECT id,label FROM profiles WHERE owner_id=? AND status<>'disconnected' ORDER BY created_at,id LIMIT 1").bind(s.owner_id).first();
         if(!profile)throw new auth.AuthError('credential-missing',409);
         const stored=await env.MYFXBOOK_DB.prepare('SELECT envelope FROM credentials WHERE owner_id=? AND profile_id=?').bind(s.owner_id,profile.id).first();
@@ -73,19 +75,24 @@ async function handle(request,env,now) {
         try{credentials=await decrypt(env,'credential:'+s.owner_id+':'+profile.id,JSON.parse(stored.envelope));}
         catch{throw new auth.AuthError('credential-unavailable',409);}
         if(!credentials||typeof credentials.email!=='string'||typeof credentials.password!=='string'||!credentials.email||!credentials.password)throw new auth.AuthError('credential-unavailable',409);
+        let accountId=null;
+        if(path==='/api/provider/probe') {
+          const body=await jsonBody(request).catch(()=>null);
+          if(body&&typeof body.accountId==='string'&&/^[A-Za-z0-9_-]{1,40}$/.test(body.accountId))accountId=body.accountId;
+        }
         // The provider session is created, used and revoked inside this one invocation:
         // Myfxbook sessions are IP-bound and cannot be reused across Worker requests.
         const client=createClient({fetchImpl:env.PROVIDER_FETCH||globalThis.fetch});
         let summary;
-        try{summary=await probe(client,{email:credentials.email,password:credentials.password});}
+        try{summary=await probe(client,{email:credentials.email,password:credentials.password,accountId});}
         catch(error){
           const code=error?.code||'provider-failure';
-          await audit(env,s.owner_id,'provider-probe-failed',JSON.stringify({profileId:profile.id,code}).slice(0,900),now).run();
+          await audit(env,s.owner_id,'provider-probe-failed',JSON.stringify({profileId:profile.id,mode:accountId?'account':'list',accountId,code}).slice(0,900),now).run();
           throw new auth.AuthError(code,error?.status||502,error?.detail);
         }
         finally{credentials.email='';credentials.password='';}
-        // Only counts, codes and flags are persisted; account names and figures stay in the response.
-        const safe={profileId:profile.id,accounts:summary.accounts.count,examined:summary.accounts.examined,historyCoverage:summary.historyCoverage,historyComplete:summary.historyComplete,steps:summary.steps.map(step=>step.step+':'+(step.ok?'ok':step.code||'failed')),providerCalls:summary.providerCalls,totalMs:summary.totalMs};
+        // Only counts, codes and flags are persisted; names and figures stay in the response.
+        const safe={profileId:profile.id,mode:summary.mode,accountId:summary.selectedAccountId,accounts:summary.accounts.count,examined:summary.accounts.examined,historyCoverage:summary.historyCoverage,historyComplete:summary.historyComplete,steps:summary.steps.map(step=>step.step+':'+(step.ok?'ok':step.code||'failed')),providerCalls:summary.providerCalls,totalMs:summary.totalMs};
         await audit(env,s.owner_id,'provider-probe',JSON.stringify(safe).slice(0,900),now).run();
         return reply({probe:safe,details:summary.accounts.details,accounts:summary.accountsDetail});
       }

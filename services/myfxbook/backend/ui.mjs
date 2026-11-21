@@ -1,5 +1,5 @@
 export function renderPage(authenticated) {
-  const content=authenticated ? `<section class="setting"><div><h2>Myfxbook identity</h2><p>Site credentials only. Never enter a broker password. Monitoring does not require EA source.</p></div><form id="connect" method="post" action="/api/profiles" autocomplete="off"><fieldset id="credential-fields" disabled><label for="label">Identity label</label><input id="label" name="label" maxlength="80" required><label for="email">Myfxbook site email</label><input id="email" name="email" type="email" autocomplete="off" maxlength="254" required><label for="password">Myfxbook site password</label><input id="password" name="password" type="password" autocomplete="off" maxlength="1024" required><p class="hint">Encrypted storage is not a verified connection. Provider testing follows after owner authentication is verified.</p><button id="save" type="submit" disabled>Store encrypted credentials</button></fieldset><p id="form-status" role="status" aria-live="polite">Credential entry is disabled while the owner session is checked.</p><noscript><p>JavaScript is required for secure credential entry. No credentials can be submitted without it.</p></noscript></form></section><section><h2>Linked identities</h2><div id="profiles"><p>Loading identity status…</p></div></section><section><h2>Provider connectivity</h2><p>Read-only probe: login, account discovery, representative account details, open trades and orders, daily performance and available history, then logout in a guaranteed cleanup path. The provider limits history to the latest 50 transactions, so it is never treated as a complete ledger.</p><button id="probe" type="button">Run provider probe</button><div id="probe-result" aria-live="polite"></div></section><button id="logout" type="button">Sign out</button><script src="/ui.js" defer></script>` : `<section><h2>Owner authentication</h2><p>Sign in as the authorized GitHub owner before entering Myfxbook credentials.</p><a class="button" href="/auth/start">Sign in with GitHub</a></section>`;
+  const content=authenticated ? `<section class="setting"><div><h2>Myfxbook identity</h2><p>Site credentials only. Never enter a broker password. Monitoring does not require EA source.</p></div><form id="connect" method="post" action="/api/profiles" autocomplete="off"><fieldset id="credential-fields" disabled><label for="label">Identity label</label><input id="label" name="label" maxlength="80" required><label for="email">Myfxbook site email</label><input id="email" name="email" type="email" autocomplete="off" maxlength="254" required><label for="password">Myfxbook site password</label><input id="password" name="password" type="password" autocomplete="off" maxlength="1024" required><p class="hint">Encrypted storage is not a verified connection. Provider testing follows after owner authentication is verified.</p><button id="save" type="submit" disabled>Store encrypted credentials</button></fieldset><p id="form-status" role="status" aria-live="polite">Credential entry is disabled while the owner session is checked.</p><noscript><p>JavaScript is required for secure credential entry. No credentials can be submitted without it.</p></noscript></form></section><section><h2>Linked identities</h2><div id="profiles"><p>Loading identity status…</p></div></section><section><h2>Provider connectivity</h2><p class="hint">Step 1 lists every account with one provider call. Step 2 probes only the account you select: details, open trades and orders, daily performance, gain and available history, then logout in a guaranteed cleanup path. History is the provider&rsquo;s latest 50 transactions and is never treated as a complete ledger.</p><button id="probe" type="button">Load accounts</button><div id="probe-result" aria-live="polite"></div></section><button id="logout" type="button">Sign out</button><script src="/ui.js" defer></script>` : `<section><h2>Owner authentication</h2><p>Sign in as the authorized GitHub owner before entering Myfxbook credentials.</p><a class="button" href="/auth/start">Sign in with GitHub</a></section>`;
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>EdgeOS — Myfxbook staging</title><style>
 :root{color-scheme:dark;--bg:#0b1016;--panel:#111923;--line:#3a4a5c;--text:#e7edf4;--muted:#cbd8e5;--accent:#50c6b1;--error:#e47b83}*{box-sizing:border-box}body{margin:0;min-height:100vh;background:var(--bg);color:var(--text);font:15px/1.62 ui-sans-serif,system-ui,-apple-system,Segoe UI,Arial}main{max-width:1040px;margin:auto;padding:24px}header{display:flex;align-items:baseline;justify-content:space-between;gap:16px;border-bottom:1px solid var(--line);padding-bottom:16px}.brand{font-weight:650;font-size:18px}h1{font-size:24px;line-height:1.3;margin:24px 0 8px}h2{font-size:17px;margin:0 0 8px}p{color:var(--muted);margin:8px 0 16px}.scope,.hint{font-size:13px}section{padding:24px 0;border-bottom:1px solid var(--line);margin-bottom:24px}.setting{display:grid;grid-template-columns:280px 1fr;gap:32px}fieldset{border:0;margin:0;padding:0;min-width:0}form{background:var(--panel);padding:20px;border:1px solid var(--line);border-radius:8px}label{display:block;font-size:14px;margin:0 0 8px}input{display:block;width:100%;min-height:44px;background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:6px;padding:10px 12px;margin-bottom:16px;font:inherit}button,.button{display:inline-flex;min-height:44px;align-items:center;justify-content:center;background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:6px;padding:8px 14px;font:inherit;text-decoration:none;cursor:pointer}button:hover,.button:hover{border-color:var(--accent)}button:disabled,input:disabled{cursor:not-allowed;color:var(--muted)}:focus-visible{outline:2px solid var(--accent);outline-offset:3px}.identity{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:16px 0;border-bottom:1px solid var(--line)}.identity p{margin:4px 0;font-size:13px}.identity strong{overflow-wrap:anywhere}.error{color:var(--error)}.probe-head,.probe-card{border:1px solid var(--line);border-radius:8px;padding:16px;margin:16px 0 0;background:var(--panel)}.probe-card h3{font-size:15px;margin:0 0 4px;overflow-wrap:anywhere}.probe-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:0 20px;margin:8px 0 0}.kv{display:flex;justify-content:space-between;align-items:baseline;gap:12px;border-bottom:1px solid var(--line);padding:6px 0;min-width:0}.kv .k{color:var(--muted);font-size:13px;white-space:nowrap}.kv .v{font-variant-numeric:tabular-nums;text-align:right;overflow-wrap:anywhere;min-width:0}#probe-result{overflow-wrap:anywhere}@media(max-width:700px){main{padding:16px}.setting{grid-template-columns:1fr;gap:12px}header{align-items:start}form{padding:16px}.identity{align-items:start;flex-direction:column}h1{font-size:22px}}@media(prefers-color-scheme:light){:root{color-scheme:light;--bg:#f5f7fa;--panel:#ffffff;--line:#64748b;--text:#0f172a;--muted:#334155;--accent:#126e61;--error:#a1253e}}
 </style></head><body><main><header><span class="brand">EdgeOS</span><span class="scope">Read-only · Myfxbook staging</span></header><h1>Integrations</h1><p>Dedicated Free staging. Automatic sync and account analytics are not enabled yet.</p>${content}</main></body></html>`;
@@ -46,33 +46,45 @@ function kv(label,value){
  const val=document.createElement('span');val.className='v';val.textContent=fmtValue(value);
  row.append(key,val);return row;
 }
-function renderProbe(result){
- const probe=result.probe||{},details=result.details||[],stats=result.accounts||[];
- probeResult.replaceChildren();
+function grid(rows){const box=document.createElement('div');box.className='probe-grid';for(const [label,value] of rows)box.append(kv(label,value));return box;}
+function renderProbeHeader(container,probe){
  const head=document.createElement('div');head.className='probe-head';
  head.append(kv('Accounts discovered',probe.accounts),kv('Accounts examined',probe.examined),kv('Provider calls',probe.providerCalls+' in '+probe.totalMs+' ms'),kv('History coverage',probe.historyCoverage));
  const note=document.createElement('p');note.className='hint';
  note.textContent='History is the latest 50 provider transactions and is not a complete execution ledger.';
- head.append(note);probeResult.append(head);
- details.forEach((account,index)=>{
+ head.append(note);container.append(head);
+}
+function renderAccounts(result){
+ const probe=result.probe||{},details=result.details||[];
+ probeResult.replaceChildren();
+ renderProbeHeader(probeResult,probe);
+ details.forEach((account)=>{
   const card=document.createElement('div');card.className='probe-card';
   const title=document.createElement('h3');title.textContent=(account.name||'Unnamed account')+(account.demo?' · demo':' · live');
   const meta=document.createElement('p');meta.className='hint';
   meta.textContent='Account '+account.accountIdMasked+' · '+(account.currency||'currency not reported')+' · updated '+fmtValue(account.lastUpdateDate);
-  const grid=document.createElement('div');grid.className='probe-grid';
-  grid.append(kv('Balance',account.balance),kv('Equity',account.equity),kv('Gain %',account.gain),kv('Drawdown %',account.drawdown),kv('Deposits',account.deposits),kv('Profit factor',account.profitFactor));
-  const stat=stats[index]||{};
-  grid.append(kv('Open trades',stat.openTrades),kv('Open orders',stat.openOrders),kv('History rows',stat.historyRows));
-  const daily=stat.dailyFirst?(stat.dailyPoints+' · '+stat.dailyFirst+' → '+stat.dailyLast):(stat.dailyPoints===undefined?'not reported':stat.dailyPoints);
-  grid.append(kv('Daily data points',daily),kv('Period gain',stat.periodGain));
-  card.append(title,meta,grid);
-  if(stat.unavailable&&stat.unavailable.length){const warn=document.createElement('p');warn.className='hint error';warn.textContent='Unavailable: '+stat.unavailable.join(', ');card.append(warn);}
+  card.append(title,meta,grid([['Balance',account.balance],['Equity',account.equity],['Gain %',account.gain],['Drawdown %',account.drawdown],['Deposits',account.deposits],['Profit factor',account.profitFactor]]));
+  if(typeof account.staleDays==='number'&&account.staleDays>7){
+   const stale=document.createElement('p');stale.className='hint error';
+   stale.textContent='No provider update for '+account.staleDays+' days; this account is not reporting fresh data.';
+   card.append(stale);
+  }
+  const stats=document.createElement('div');stats.className='probe-stats';card.append(stats);
+  const button=document.createElement('button');button.type='button';button.textContent='Probe this account';
+  button.onclick=async()=>{
+   button.disabled=true;stats.textContent='Reading this account…';
+   try{
+    const detail=await api('/api/provider/probe','POST',{accountId:account.id});
+    const row=(detail.accounts||[])[0]||{};
+    stats.replaceChildren(grid([['Open trades',row.openTrades],['Open orders',row.openOrders],['History rows',row.historyRows],['Daily data points',row.dailyFirst?row.dailyPoints+' · '+row.dailyFirst+' → '+row.dailyLast:row.dailyPoints],['Period gain',row.periodGain]]));
+    if(row.unavailable&&row.unavailable.length){const warn=document.createElement('p');warn.className='hint error';warn.textContent='Unavailable: '+row.unavailable.join(', ');stats.append(warn);}
+   }catch(error){stats.textContent='Probe failed: '+error.message;}
+   finally{button.disabled=false;}
+  };
+  card.append(button);
   probeResult.append(card);
  });
- const steps=document.createElement('p');steps.className='hint';
- steps.textContent='Steps: '+(probe.steps||[]).join(' · ');
- probeResult.append(steps);
 }
-if(probeButton)probeButton.onclick=async()=>{probeButton.disabled=true;probeResult.textContent='Contacting Myfxbook…';try{renderProbe(await api('/api/provider/probe','POST'));}catch(error){probeResult.textContent='Probe failed: '+error.message;}finally{probeButton.disabled=false;}};
+if(probeButton)probeButton.onclick=async()=>{probeButton.disabled=true;probeResult.textContent='Reading the account list…';try{renderAccounts(await api('/api/provider/accounts','POST'));}catch(error){probeResult.textContent='Probe failed: '+error.message;}finally{probeButton.disabled=false;}};
 (async()=>{try{const session=await api('/api/session');if(!/^[A-Za-z0-9_-]{43}$/.test(session.csrf)||!Number.isSafeInteger(session.expiresAt)||session.expiresAt<=Date.now())throw new Error('Invalid owner session');csrf=session.csrf;expiresAt=session.expiresAt;await load();if(!entryReady())throw new Error('Expired owner session');fields.disabled=false;save.disabled=false;message.textContent='';setTimeout(lock,expiresAt-Date.now());}catch(error){lock();}})();
 `;

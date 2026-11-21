@@ -173,11 +173,15 @@ test('the probe result renders as wrapped, structured rows rather than one unwra
   assert.match(html, /\.probe-grid\{display:grid;[^}]*grid-template-columns/);
   assert.match(html, /\.kv \.v\{[^}]*overflow-wrap:anywhere/);
   // The renderer builds labelled rows and one card per examined account.
-  assert.match(clientScript, /function renderProbe\(/);
+  assert.match(clientScript, /function renderAccounts\(/);
   assert.match(clientScript, /className='probe-card'/);
-  assert.match(clientScript, /kv\('Balance'/);
-  assert.match(clientScript, /kv\('Drawdown %'/);
+  assert.match(clientScript, /\['Balance',account\.balance\]/);
+  assert.match(clientScript, /\['Drawdown %',account\.drawdown\]/);
   assert.match(clientScript, /not reported/, 'missing values must read as not reported, not blank');
+  // Two-step flow: the account list is cheap, the deep read is scoped to a selection.
+  assert.ok(clientScript.includes("api('/api/provider/accounts','POST')"), 'the list step must call the accounts route');
+  assert.ok(clientScript.includes("api('/api/provider/probe','POST',{accountId:account.id})"), 'the probe step must send the selected account id');
+  assert.match(clientScript, /No provider update for '/, 'a stale account must say so');
   // Account identity stays masked in the DOM rendering path.
   assert.match(clientScript, /account\.accountIdMasked/);
   assert.ok(!/formatProbe/.test(clientScript), 'the old single-blob formatter must not survive');
