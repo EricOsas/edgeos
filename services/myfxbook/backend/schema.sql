@@ -9,10 +9,13 @@ CREATE INDEX IF NOT EXISTS session_owner_expiry ON sessions(owner_id,expires_at)
 CREATE INDEX IF NOT EXISTS session_expiry ON sessions(expires_at);
 CREATE TABLE IF NOT EXISTS profiles (owner_id TEXT NOT NULL REFERENCES owners(id), id TEXT NOT NULL, label TEXT NOT NULL CHECK(length(label) BETWEEN 1 AND 80), status TEXT NOT NULL CHECK(status IN ('pending','verified','failed','disconnected')), created_at INTEGER NOT NULL, probe_after INTEGER NOT NULL DEFAULT 0, PRIMARY KEY(owner_id,id));
 CREATE TRIGGER IF NOT EXISTS profile_capacity BEFORE INSERT ON profiles
-WHEN (SELECT count(*) FROM profiles WHERE owner_id=NEW.owner_id AND status<>'disconnected')>=8
+WHEN NEW.status<>'disconnected' AND (SELECT count(*) FROM profiles WHERE owner_id=NEW.owner_id AND status<>'disconnected')>=8
 BEGIN SELECT RAISE(ABORT,'initial-profile-limit'); END;
 CREATE TRIGGER IF NOT EXISTS profile_owner_capacity BEFORE UPDATE OF owner_id ON profiles
-WHEN NEW.owner_id<>OLD.owner_id AND (SELECT count(*) FROM profiles WHERE owner_id=NEW.owner_id AND status<>'disconnected')>=8
+WHEN NEW.owner_id<>OLD.owner_id AND NEW.status<>'disconnected' AND (SELECT count(*) FROM profiles WHERE owner_id=NEW.owner_id AND status<>'disconnected')>=8
+BEGIN SELECT RAISE(ABORT,'initial-profile-limit'); END;
+CREATE TRIGGER IF NOT EXISTS profile_status_capacity BEFORE UPDATE OF status ON profiles
+WHEN NEW.status<>'disconnected' AND OLD.status='disconnected' AND (SELECT count(*) FROM profiles WHERE owner_id=NEW.owner_id AND status<>'disconnected')>=8
 BEGIN SELECT RAISE(ABORT,'initial-profile-limit'); END;
 CREATE TABLE IF NOT EXISTS credentials (owner_id TEXT NOT NULL, profile_id TEXT NOT NULL, envelope TEXT NOT NULL, updated_at INTEGER NOT NULL, PRIMARY KEY(owner_id,profile_id), FOREIGN KEY(owner_id,profile_id) REFERENCES profiles(owner_id,id) ON DELETE CASCADE);
 CREATE TABLE IF NOT EXISTS audit_events (id TEXT PRIMARY KEY, owner_id TEXT NOT NULL REFERENCES owners(id), action TEXT NOT NULL, target TEXT, at INTEGER NOT NULL);

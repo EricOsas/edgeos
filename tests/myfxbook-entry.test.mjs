@@ -145,3 +145,20 @@ test('disconnected profiles release capacity instead of exhausting it forever', 
       'eight live profiles must still be the hard cap');
   } finally { db.close(); }
 });
+
+// Review r3 F3-a: a disconnected tombstone must not be revived past the live cap
+// once the verification flow starts writing status transitions.
+test('reviving a disconnected profile cannot exceed the live cap', async () => {
+  const db = localD1('services/myfxbook/backend/schema.sql');
+  const owner = '90114746';
+  try {
+    db.raw.prepare('INSERT INTO owners VALUES (?,?)').run(owner, Number(owner));
+    for (let i = 0; i < 8; i++) db.raw.prepare("INSERT INTO profiles(owner_id,id,label,status,created_at) VALUES (?,?,?,'pending',1)").run(owner, 'live-' + i, 'live ' + i);
+    db.raw.prepare("INSERT INTO profiles(owner_id,id,label,status,created_at) VALUES (?,?,?,'disconnected',1)").run(owner, 'tomb', 'tomb');
+    assert.throws(() => db.raw.prepare("UPDATE profiles SET status='pending' WHERE owner_id=? AND id='tomb'").run(owner), /initial-profile-limit/,
+      'reviving a tombstone must not push live profiles past the cap');
+    db.raw.prepare("UPDATE profiles SET status='disconnected' WHERE owner_id=? AND id='live-0'").run(owner);
+    db.raw.prepare("UPDATE profiles SET status='pending' WHERE owner_id=? AND id='tomb'").run(owner);
+    assert.equal(db.raw.prepare("SELECT count(*) AS n FROM profiles WHERE owner_id=? AND status<>'disconnected'").get(owner).n, 8);
+  } finally { db.close(); }
+});

@@ -85,7 +85,11 @@ export async function session(request,env,now=Date.now()) {
   if(request.headers.get('Origin')&&request.headers.get('Origin')!==env.APP_ORIGIN)throw new AuthError('origin-not-allowed',403);
   const value=cookie(request,SESSION_COOKIE);if(!value)throw new AuthError('not-authorized');
   const row=await env.MYFXBOOK_DB.prepare('SELECT token_hash,owner_id,expires_at,csrf_hash FROM sessions WHERE token_hash=? AND owner_id=? AND expires_at>?').bind(await digest(value),env.OWNER_GITHUB_ID,now).first();
-  if(!row)throw new AuthError('not-authorized');return {...row,raw:value};
+  if(!row)throw new AuthError('not-authorized');
+  // The cookie value is kept non-enumerable so no caller can accidentally serialise
+  // the bearer secret into a response body, while CSRF derivation can still use it.
+  const session={...row};Object.defineProperty(session,'raw',{value,enumerable:false});
+  return session;
 }
 // CSRF is derived from the session cookie, so it is stable for the whole session,
 // costs no write to re-read, and cannot be produced by anyone who does not already

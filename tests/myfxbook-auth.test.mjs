@@ -291,3 +291,16 @@ test('anonymous admissions from other clients cannot lock the owner out of sign-
     assert.equal((await auth.start(new Request(base + '/auth/start', { headers: { 'CF-Connecting-IP': '203.0.113.9' } }), env, 1000)).status, 302);
   } finally { db.close(); }
 });
+
+// Review r3 nit: the bearer session value must never be serialisable into a response.
+test('session rows never serialise the bearer cookie value', async () => {
+  const r = await authorize();
+  try {
+    const cookie = r.response.headers.get('Set-Cookie').split(';')[0];
+    const session = await r.auth.session(new Request(base + '/api/profiles', { headers: { Cookie: cookie } }), r.env, 1200);
+    const raw = cookie.split('=')[1];
+    assert.equal(Object.keys(session).includes('raw'), false, 'raw must not be enumerable');
+    assert.equal(JSON.stringify(session).includes(raw), false, 'serialising a session must not leak the cookie value');
+    assert.equal(await r.auth.issueCsrf(session), await r.auth.csrfFor(raw), 'raw must still be readable for CSRF derivation');
+  } finally { r.db.close(); }
+});
