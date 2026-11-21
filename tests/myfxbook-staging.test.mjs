@@ -14,7 +14,7 @@ test('dedicated staging config, no assets, schedules, provider secrets or produc
   const config = JSON.parse(fs.readFileSync(configPath, 'utf8'));
   assert.equal(config.name, 'edgeos-myfxbook-staging');
   assert.equal(config.main, workerPath);
-  assert.deepEqual(config.vars, { ENVIRONMENT: 'staging' });
+  assert.deepEqual(config.vars, { ENVIRONMENT: 'staging', APP_ORIGIN: 'https://edgeos-myfxbook-staging.osamwonyi10.workers.dev', OWNER_GITHUB_ID: '90114746', GITHUB_CLIENT_ID: 'Ov23lic1ug6nD0i8lZzD', ACTIVE_KEY_VERSION: 'v1' });
   assert.deepEqual(Object.keys(config).sort(), ['name', 'main', 'compatibility_date', 'vars', 'd1_databases'].sort());
   assert.equal(config.d1_databases.length, 1);
   assert.equal(config.d1_databases[0].binding, 'MYFXBOOK_DB');
@@ -51,8 +51,10 @@ test('all private, mutation, source and order paths are denied before body or da
   assert.equal(reads, 0);
 });
 
-test('staging boundary has no provider import, logging, outbound fetch or scheduled handler', () => {
+test('staging entry imports only its own auth/crypto/UI/usage and never production, logging or schedules', () => {
   assert.ok(fs.existsSync(workerPath), 'staging entry must exist');
   const source = fs.readFileSync(workerPath, 'utf8');
-  assert.doesNotMatch(source, /\bimport\b|\bconsole\.|\bfetch\s*\(|\bscheduled\b|workers\.dev|here\.now|https:\/\//);
+  const imports=[...source.matchAll(/from '([^']+)'/g)].map(m=>m[1]).sort();
+  assert.deepEqual(imports,['./auth.mjs','./crypto.mjs','./ui.mjs','./usage.mjs']);
+  assert.doesNotMatch(source, /\bconsole\.|\bscheduled\b|edgeos-ai\.osamwonyi10|keen-mango|data\/accounts\.json/);
 });

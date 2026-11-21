@@ -116,5 +116,57 @@
   },
   "finalCombinedLocalTest": {"tests": 19, "pass": 19, "fail": 0, "skipped": 0, "durationMs": 2497.488},
   "nextPrerequisite": "User stores GitHub OAuth client secret directly as GITHUB_CLIENT_SECRET on the dedicated staging Worker; no secrets in chat. Then implement owner OAuth and protected direct Myfxbook credential entry, followed by actual provider compatibility proof.",
+  "ownerAuthDraftReview": {
+    "recordedAtUtc": "2026-11-21T08:54:44Z",
+    "status": "HOLD",
+    "localCombinedTests": {"tests": 34, "pass": 34, "fail": 0, "skipped": 0, "durationMs": 4562.6736},
+    "independentTaskId": "node:delegated-task:command%3Amcp%3A8c9897c2-84f6-455a-a35a-32bf40b055ba%3Adelegate-task%3Amyfxbook-staging-owner-auth-security-r1-20261121",
+    "findings": [
+      {"priority": "P1", "file": "services/myfxbook/backend/ui.mjs", "issue": "Native form fallback uses GET and could expose credential query parameters if JS is unavailable", "evidence": "Source/standard-browser analysis, not live exposure", "remedyProposed": "Explicit same-origin POST fallback and submission disabled until authenticated JS/CSRF ready"},
+      {"priority": "P2", "file": "services/myfxbook/backend/auth.mjs", "issue": "Unbounded expired transient state and counter writes for rejected requests", "evidence": "Reviewer synthetic in-memory reproduction", "remedyProposed": "Bound admission and transient rows, indexed bounded expired-auth-only cleanup, avoid already-blocked counter writes"},
+      {"priority": "P2", "file": "services/myfxbook/backend/worker.mjs", "issue": "Profile count check is outside atomic insertion batch", "evidence": "Reviewer synthetic race reproduction returned nine profiles", "remedyProposed": "Enforce cap inside DB transaction/trigger and roll back full batch"},
+      {"priority": "P2", "file": "services/myfxbook/backend/usage.mjs", "issue": "Failed SQL with no metadata is reported as measured zero rows", "evidence": "Reviewer synthetic failure reproduction", "remedyProposed": "Mark attempted failed statement/batch row counters unknown"}
+    ],
+    "remediesImplemented": true,
+    "remediesEvidence": "ownerAuthRemediation (below)",
+    "draftCommitted": false,
+    "draftDeployed": false,
+    "authSchemaApplied": false,
+    "actualProviderCalls": 0,
+    "realMyfxbookCredentialsEntered": false,
+    "secretBindingsMetadataVerified": ["GITHUB_CLIENT_SECRET", "EDGEOS_ROOT_KEY_V1"],
+    "secretValuesReadOrReturned": false,
+    "rootKeyGeneratedDirectlyInCloudflare": true,
+    "restoredDashboardReadStatus": 200,
+    "stagingUserTablesAtReadback": 0,
+    "stagingModuleEtagAtReadback": "5b96b4cbece5a6f508fb73f4e41b88f46258878c4a30d68ed0ba88fe587e5252",
+    "productionApiMutations": 0,
+    "productionMetadataCurrentRead": {"etag": "02a90e1f95c9a8aff898ab624935984bf5aa0948f2740cc3c4a92119179c4a3c", "modified_on": "2026-11-21T07:46:40.711699Z", "note": "Differs from prior dated batch snapshot; no production write by this run; current bytes/cause not re-probed"},
+    "nextGate": "Remedies are implemented and locally verified (ownerAuthRemediation below); a fresh independent review round is still required before any staging deployment or credential entry. User security stop rule observed."
+  },
+  "ownerAuthRemediation": {
+    "recordedAtUtc": "2026-11-21T12:16:35Z",
+    "status": "LOCALLY_VERIFIED_INDEPENDENT_REVIEW_PENDING",
+    "signature": "DeepAI",
+    "targetedSuites": {"command": "node --test tests/myfxbook-auth.test.mjs tests/myfxbook-entry.test.mjs tests/myfxbook-staging.test.mjs", "tests": 38, "pass": 38, "fail": 0, "skipped": 0, "durationMs": 6590.8296},
+    "combinedWithProductionAiRegressions": {"command": "node --test tests/myfxbook-auth.test.mjs tests/myfxbook-entry.test.mjs tests/myfxbook-staging.test.mjs tests/ai-worker.test.mjs tests/ai-coarena.test.mjs", "tests": 52, "pass": 52, "fail": 0, "skipped": 0, "durationMs": 2252.6053},
+    "runtimeProviderSuite": {"command": "node tests/myfxbook.test.mjs", "tests": 11, "pass": 11, "fail": 0},
+    "findingsClosed": [
+      {"priority": "P1", "file": "services/myfxbook/backend/ui.mjs", "remedy": "Form is method=post action=/api/profiles; fieldset and save button start disabled and enable only after a valid CSRF session; a noscript block states credential entry requires JavaScript, so no credential can travel in a query string", "proofTests": ["credential form has a safe native POST fallback and initially disabled controls", "credential controls stay disabled until the submit handler and valid CSRF session are ready", "failed or malformed session initialization never enables credential entry", "native credential POST without JavaScript is denied without reading or echoing its body"]},
+      {"priority": "P2", "file": "services/myfxbook/backend/auth.mjs", "remedy": "Single global staging admission budget, guarded upsert that never writes an already-exhausted window, hard transient table caps enforced by schema triggers, and indexed cleanup of at most 16 expired rows per table per admitted start", "proofTests": ["OAuth starts have an indexed, bounded rate limit", "already denied OAuth starts do not write counters or state", "changing IP addresses cannot multiply global OAuth admission or allocate denied keys", "admitted OAuth start removes only a bounded indexed batch of expired transient rows", "transient auth tables reject admission past hard caps without dropping live rows", "concurrent limiter calls cannot increment an exhausted window"]},
+      {"priority": "P2", "file": "services/myfxbook/backend/schema.sql", "remedy": "Eight-profile cap moved into BEFORE INSERT/UPDATE OF owner_id triggers inside the profile+credential+audit batch, so a rejected insert rolls back the whole transaction", "proofTests": ["concurrent credential inserts cannot exceed eight profiles or leave partial records", "database profile cap is owner-scoped and rejects owner moves past capacity"]},
+      {"priority": "P2", "file": "services/myfxbook/backend/usage.mjs", "remedy": "Attempted statements and batches that throw mark row counters unknown (reported as unmeasured) instead of falling back to a measured zero; budget rejection happens before execution", "proofTests": ["failed attempted D1 statements keep row counters unknown even after later success", "failed D1 batch attempts invalidate unavailable row totals", "incomplete D1 batch results fail closed instead of reporting partial totals", "SQL execution failure returns unavailable headers, never false measured zero rows"]}
+    ],
+    "draftCommitted": true,
+    "draftDeployed": false,
+    "authSchemaApplied": false,
+    "actualProviderCalls": 0,
+    "realMyfxbookCredentialsEntered": false,
+    "productionResourcesChanged": false,
+    "productionFilesEdited": false,
+    "independentReviewRound2": "NOT PERFORMED — required before any staging deployment; this record is self-verification, not an independent review",
+    "livePlatformMetrics": "unmeasured — CPU and D1 row counters still require platform evidence during real invocations",
+    "nextGate": "Independent review of the remediated batch, then isolated staging deployment (schema + modules), then real owner OAuth authorization and provider compatibility proof"
+  },
   "signature": "DeepAI"
 }

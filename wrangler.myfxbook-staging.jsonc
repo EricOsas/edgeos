@@ -2,7 +2,13 @@
   "name": "edgeos-myfxbook-staging",
   "main": "services/myfxbook/backend/worker.mjs",
   "compatibility_date": "2026-11-01",
-  "vars": { "ENVIRONMENT": "staging" },
+  "vars": {
+    "ENVIRONMENT": "staging",
+    "APP_ORIGIN": "https://edgeos-myfxbook-staging.osamwonyi10.workers.dev",
+    "OWNER_GITHUB_ID": "90114746",
+    "GITHUB_CLIENT_ID": "Ov23lic1ug6nD0i8lZzD",
+    "ACTIVE_KEY_VERSION": "v1"
+  },
   "d1_databases": [
     {
       "binding": "MYFXBOOK_DB",

@@ -1,25 +1,93 @@
-// Dedicated staging boundary; account routes remain closed until owner authorization.
-function reply(body, status) {
-  return new Response(JSON.stringify(body), {
-    status,
-    headers: {
-      'Content-Type': 'application/json; charset=utf-8',
-      'Cache-Control': 'no-store',
-      'Content-Security-Policy': "default-src 'none'; frame-ancestors 'none'",
-      'X-Content-Type-Options': 'nosniff'
-    }
-  });
+import * as auth from './auth.mjs';
+import { encrypt } from './crypto.mjs';
+import { renderPage, clientScript } from './ui.mjs';
+import { track } from './usage.mjs';
+
+const HEADERS={
+  'Cache-Control':'no-store',
+  'Content-Security-Policy':"default-src 'none'; style-src 'unsafe-inline'; script-src 'self'; connect-src 'self'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'",
+  'Referrer-Policy':'no-referrer',
+  'X-Content-Type-Options':'nosniff',
+  'Permissions-Policy':'camera=(), microphone=(), geolocation=()'
+};
+function reply(body,status=200,type='application/json; charset=utf-8') {
+  return new Response(type.startsWith('application/json')?JSON.stringify(body):body,{status,headers:{...HEADERS,'Content-Type':type}});
+}
+async function jsonBody(request) {
+  if(!/^application\/json(?:;|$)/i.test(request.headers.get('Content-Type')||''))throw new auth.AuthError('json-required',415);
+  const reader=request.body?.getReader();if(!reader)throw new auth.AuthError('invalid-input',400);
+  let size=0;const chunks=[];
+  try {for(;;){const {done,value}=await reader.read();if(done)break;size+=value.byteLength;if(size>8192){await reader.cancel();throw new auth.AuthError('request-too-large',413);}chunks.push(value);}}
+  finally {reader.releaseLock();}
+  const bytes=new Uint8Array(size);let at=0;for(const chunk of chunks){bytes.set(chunk,at);at+=chunk.length;}
+  let value;try{value=JSON.parse(new TextDecoder().decode(bytes));}catch{throw new auth.AuthError('invalid-input',400);}
+  if(!value||typeof value!=='object'||Array.isArray(value))throw new auth.AuthError('invalid-input',400);return value;
+}
+function identityInput(body) {
+  if(typeof body.label!=='string'||!body.label.trim()||body.label.trim().length>80||typeof body.email!=='string'||body.email.length>254||!/^\S+@\S+\.\S+$/.test(body.email)||typeof body.password!=='string'||!body.password||body.password.length>1024)throw new auth.AuthError('invalid-credential-entry',400);
+  return {label:body.label.trim(),email:body.email.trim(),password:body.password};
+}
+const audit=(env,owner,action,target,now)=>env.MYFXBOOK_DB.prepare('INSERT INTO audit_events(id,owner_id,action,target,at) VALUES (?,?,?,?,?)').bind(crypto.randomUUID(),owner,action,target,now);
+
+async function handle(request,env,now) {
+    if(env.ENVIRONMENT!=='staging'||!env.MYFXBOOK_DB)return reply({error:'staging-not-configured'},503);
+    const url=new URL(request.url),path=url.pathname;
+    try {
+      if(request.headers.get('Origin')&&request.headers.get('Origin')!==env.APP_ORIGIN)throw new auth.AuthError('origin-not-allowed',403);
+      if(request.method==='GET'&&path==='/health')return reply({environment:'staging',readOnly:true,configured:false});
+      if(request.method==='GET'&&path==='/auth/start')return await auth.start(request,env,now);
+      if(request.method==='GET'&&path==='/auth/callback')return await auth.callback(request,env,now);
+      if(request.method==='GET'&&path==='/ui.js')return reply(clientScript,200,'application/javascript; charset=utf-8');
+      if(request.method==='GET'&&path==='/') {
+        let authenticated=false;try{await auth.session(request,env,now);authenticated=true;}catch(error){if(!(error instanceof auth.AuthError))throw error;}
+        return reply(renderPage(authenticated),200,'text/html; charset=utf-8');
+      }
+      if(!auth.ready(env))throw new auth.AuthError('not-authorized');
+      if(request.headers.get('Sec-Fetch-Site')==='cross-site')throw new auth.AuthError('origin-not-allowed',403);
+      const s=request.method==='GET'?await auth.session(request,env,now):await auth.authorizeMutation(request,env,now);
+      if(request.method==='GET'&&path==='/api/session')return reply({ownerId:s.owner_id,csrf:await auth.issueCsrf(s,env,now),expiresAt:s.expires_at});
+      if(request.method==='GET'&&path==='/api/profiles') {
+        const result=await env.MYFXBOOK_DB.prepare('SELECT id,label,status FROM profiles WHERE owner_id=? ORDER BY created_at,id').bind(s.owner_id).all();return reply({profiles:result.results});
+      }
+      if(request.method==='POST'&&path==='/api/profiles') {
+        await auth.limit(env,'credential-entry:'+s.owner_id,now,5,60000);
+        const input=identityInput(await jsonBody(request));
+        const id=crypto.randomUUID();const envelope=await encrypt(env,'credential:'+s.owner_id+':'+id,{email:input.email,password:input.password});input.password='';
+        try {await env.MYFXBOOK_DB.batch([
+          env.MYFXBOOK_DB.prepare("INSERT INTO profiles(owner_id,id,label,status,created_at) VALUES (?,?,?,'pending',?)").bind(s.owner_id,id,input.label,now),
+          env.MYFXBOOK_DB.prepare('INSERT INTO credentials(owner_id,profile_id,envelope,updated_at) VALUES (?,?,?,?)').bind(s.owner_id,id,JSON.stringify(envelope),now),
+          audit(env,s.owner_id,'credential-stored',id,now)
+        ]);}catch(error){if(error.message?.includes('initial-profile-limit'))throw new auth.AuthError('initial-profile-limit',429);throw error;}
+        return reply({profile:{id,label:input.label,status:'pending'}},201);
+      }
+      const disconnected=path.match(/^\/api\/profiles\/([a-f0-9-]{36})\/disconnect$/);
+      if(request.method==='POST'&&disconnected) {
+        const id=disconnected[1];const profile=await env.MYFXBOOK_DB.prepare('SELECT id FROM profiles WHERE owner_id=? AND id=?').bind(s.owner_id,id).first();
+        if(!profile)throw new auth.AuthError('profile-not-found',404);
+        await env.MYFXBOOK_DB.batch([
+          env.MYFXBOOK_DB.prepare('DELETE FROM credentials WHERE owner_id=? AND profile_id=?').bind(s.owner_id,id),
+          env.MYFXBOOK_DB.prepare("UPDATE profiles SET status='disconnected' WHERE owner_id=? AND id=?").bind(s.owner_id,id),
+          audit(env,s.owner_id,'credential-disconnected',id,now)
+        ]);
+        return reply({disconnected:true});
+      }
+      if(request.method==='POST'&&path==='/api/logout') {
+        await env.MYFXBOOK_DB.prepare('DELETE FROM sessions WHERE token_hash=? AND owner_id=?').bind(s.token_hash,s.owner_id).run();
+        const response=reply({signedOut:true});response.headers.set('Set-Cookie',auth.clearSessionCookie());return response;
+      }
+      return reply({error:'not-found'},404);
+    }catch(error){return reply({error:error instanceof auth.AuthError?error.code:'service-unavailable'},error instanceof auth.AuthError?error.status:503);}
 }
 
 export default {
-  fetch: async (request, env) => {
-    if (env.ENVIRONMENT !== 'staging' || !env.MYFXBOOK_DB) {
-      return reply({ error: 'staging-not-configured' }, 503);
-    }
-    const path = new URL(request.url).pathname;
-    if (request.method === 'GET' && path === '/health') {
-      return reply({ environment: 'staging', readOnly: true, configured: false }, 200);
-    }
-    return reply({ error: 'not-authorized' }, 401);
+  fetch: async (request,env) => {
+    if(!env.MYFXBOOK_DB)return handle(request,env,Date.now());
+    const usage=track(env.MYFXBOOK_DB);
+    const response=await handle(request,{...env,MYFXBOOK_DB:usage.db},Date.now());
+    const measured=usage.snapshot();
+    response.headers.set('X-EdgeOS-D1-Queries',String(measured.queries));
+    response.headers.set('X-EdgeOS-D1-Rows-Read',measured.rowsRead===null?'unmeasured':String(measured.rowsRead));
+    response.headers.set('X-EdgeOS-D1-Rows-Written',measured.rowsWritten===null?'unmeasured':String(measured.rowsWritten));
+    return response;
   }
 };
