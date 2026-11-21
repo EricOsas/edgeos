@@ -165,9 +165,9 @@ test('application session expiry, CSRF and exact-origin checks fail closed', asy
 
 test('OAuth starts have an indexed, bounded rate limit', async () => {
   const {auth}=await modules(); const db=localD1(schema); const env=makeEnv(db);
-  try {for(let i=0;i<5;i++)assert.equal((await auth.start(new Request(base+'/auth/start'),env,1000)).status,302);
+  try {for(let i=0;i<30;i++)assert.equal((await auth.start(new Request(base+'/auth/start'),env,1000)).status,302);
     await assert.rejects(()=>auth.start(new Request(base+'/auth/start'),env,1000),/rate-limit/);
-    assert.equal(db.raw.prepare('SELECT count(*) AS n FROM oauth_states').get().n,5);
+    assert.equal(db.raw.prepare('SELECT count(*) AS n FROM oauth_states').get().n,30);
   } finally {db.close();}
 });
 
@@ -175,21 +175,21 @@ test('OAuth starts have an indexed, bounded rate limit', async () => {
 test('already denied OAuth starts do not write counters or state',async()=>{
  const {auth}=await modules();const db=localD1(schema),env=makeEnv(db);
  try{
-  for(let i=0;i<5;i++)await auth.start(new Request(base+'/auth/start'),env,1000);
+  for(let i=0;i<30;i++)await auth.start(new Request(base+'/auth/start'),env,1000);
   const changes=db.raw.prepare('SELECT total_changes() AS n').get().n;
   await assert.rejects(()=>auth.start(new Request(base+'/auth/start'),env,1000),/rate-limit/);
   assert.equal(db.raw.prepare('SELECT total_changes() AS n').get().n,changes,'denied starts must be read-only');
-  assert.equal(db.raw.prepare('SELECT hits FROM rate_limits').get().hits,5);
+  assert.equal(db.raw.prepare('SELECT hits FROM rate_limits').get().hits,30);
  }finally{db.close();}
 });
 test('changing IP addresses cannot multiply global OAuth admission or allocate denied keys',async()=>{
  const {auth}=await modules();const db=localD1(schema),env=makeEnv(db);
  try{
   const request=i=>new Request(base+'/auth/start',{headers:{'CF-Connecting-IP':'192.0.2.'+i}});
-  for(let i=1;i<=5;i++)await auth.start(request(i),env,1000);
+  for(let i=1;i<=30;i++)await auth.start(request(i),env,1000);
   const changes=db.raw.prepare('SELECT total_changes() AS n').get().n;
-  for(let i=6;i<=30;i++)await assert.rejects(()=>auth.start(request(i),env,1000),/rate-limit/);
-  assert.equal(db.raw.prepare('SELECT count(*) AS n FROM oauth_states').get().n,5);
+  for(let i=31;i<=40;i++)await assert.rejects(()=>auth.start(request(i),env,1000),/rate-limit/);
+  assert.equal(db.raw.prepare('SELECT count(*) AS n FROM oauth_states').get().n,30);
   assert.equal(db.raw.prepare('SELECT count(*) AS n FROM rate_limits').get().n,1);
   assert.equal(db.raw.prepare('SELECT total_changes() AS n').get().n,changes);
  }finally{db.close();}
@@ -263,4 +263,31 @@ test('owner-scoped credential foreign key cannot attach to another owner profile
     db.raw.exec("INSERT INTO owners VALUES ('a',1); INSERT INTO owners VALUES ('b',2); INSERT INTO profiles(owner_id,id,label,status,created_at) VALUES ('a','profile','label','pending',1)");
     assert.throws(()=>db.raw.prepare('INSERT INTO credentials VALUES (?,?,?,?)').run('b','profile','encrypted-envelope',1),/FOREIGN KEY/);
   } finally {db.close();}
+});
+
+// Review r2 F2: reading the session must not mutate D1, and the CSRF token must be
+// stable for the life of the session so a second tab cannot invalidate a form.
+test('session CSRF is stable and issuing it never writes', async () => {
+  const r = await authorize();
+  try {
+    const cookie = r.response.headers.get('Set-Cookie').split(';')[0];
+    const request = new Request(base + '/api/profiles', { headers: { Cookie: cookie } });
+    const session = await r.auth.session(request, r.env, 1200);
+    const before = r.db.raw.prepare('SELECT total_changes() AS n').get().n;
+    const first = await r.auth.issueCsrf(session, r.env, 1200);
+    const second = await r.auth.issueCsrf(session, r.env, 1300);
+    assert.equal(first, second, 'CSRF must be stable for the session, not rotated per read');
+    assert.equal(r.db.raw.prepare('SELECT total_changes() AS n').get().n, before, 'issuing CSRF must not write');
+    const good = new Request(base + '/api/profiles', { method: 'POST', headers: { Cookie: cookie, Origin: base, 'X-CSRF-Token': first } });
+    assert.equal((await r.auth.authorizeMutation(good, r.env, 1400)).owner_id, '90114746');
+  } finally { r.db.close(); }
+});
+
+// Review r2 F1: five anonymous starts from other clients must not lock the owner out.
+test('anonymous admissions from other clients cannot lock the owner out of sign-in', async () => {
+  const { auth } = await modules(); const db = localD1(schema); const env = makeEnv(db);
+  try {
+    for (let i = 0; i < 5; i++) await auth.start(new Request(base + '/auth/start', { headers: { 'CF-Connecting-IP': '198.51.100.' + i } }), env, 1000);
+    assert.equal((await auth.start(new Request(base + '/auth/start', { headers: { 'CF-Connecting-IP': '203.0.113.9' } }), env, 1000)).status, 302);
+  } finally { db.close(); }
 });

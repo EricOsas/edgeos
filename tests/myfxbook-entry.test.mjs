@@ -3,16 +3,17 @@ import assert from 'node:assert/strict';
 import {randomBytes,randomUUID} from 'node:crypto';
 import {localD1} from './helpers/d1-local.mjs';
 import {digest,decrypt} from '../services/myfxbook/backend/crypto.mjs';
+import {csrfFor} from '../services/myfxbook/backend/auth.mjs';
 import worker from '../services/myfxbook/backend/worker.mjs';
 import {renderPage,clientScript} from '../services/myfxbook/backend/ui.mjs';
 import vm from 'node:vm';
 const base='https://edgeos-myfxbook-staging.osamwonyi10.workers.dev';
 const generated=()=>randomBytes(32).toString('base64url');
 async function fixture(owner='90114746') {
- const db=localD1('services/myfxbook/backend/schema.sql'); const session=generated(),csrf=generated();
+ const db=localD1('services/myfxbook/backend/schema.sql'); const session=generated(); const csrf=await csrfFor(session);
  const env={ENVIRONMENT:'staging',APP_ORIGIN:base,OWNER_GITHUB_ID:'90114746',GITHUB_CLIENT_ID:'Ov23lic1ug6nD0i8lZzD',GITHUB_CLIENT_SECRET:generated(),EDGEOS_ROOT_KEY_V1:generated(),ACTIVE_KEY_VERSION:'v1',MYFXBOOK_DB:db};
  db.raw.prepare('INSERT INTO owners VALUES (?,?)').run(owner,Number(owner));
- db.raw.prepare('INSERT INTO sessions VALUES (?,?,?,?,?)').run(await digest(session),owner,Date.now()+600000,await digest(csrf),Date.now());
+ db.raw.prepare('INSERT INTO sessions VALUES (?,?,?,?,?)').run(await digest(session),owner,Date.now()+600000,null,Date.now());
  const headers={Cookie:'__Host-edgeos_session='+session,Origin:base,'X-CSRF-Token':csrf,'Content-Type':'application/json'};
  return {db,env,headers};
 }
@@ -122,4 +123,25 @@ test('mutations require CSRF, JSON and a bounded body; no trading routes',async(
   }
   const denied=await worker.fetch(new Request(base+'/api/orders/close',{method:'POST',headers:r.headers}),r.env);assert.equal(denied.status,404);
  }finally{r.db.close();}
+});
+
+// Review r2 F3: disconnected rows are tombstones and must not consume the live cap.
+// Asserted at the database layer because the HTTP path also has a 5/min entry limit.
+test('disconnected profiles release capacity instead of exhausting it forever', async () => {
+  const db = localD1('services/myfxbook/backend/schema.sql');
+  const owner = '90114746';
+  try {
+    db.raw.prepare('INSERT INTO owners VALUES (?,?)').run(owner, Number(owner));
+    for (let i = 0; i < 8; i++) {
+      db.raw.prepare("INSERT INTO profiles(owner_id,id,label,status,created_at) VALUES (?,?,?,'disconnected',1)").run(owner, 'tombstone-' + i, 'identity ' + i);
+    }
+    assert.equal(db.raw.prepare("SELECT count(*) AS n FROM profiles WHERE owner_id=? AND status<>'disconnected'").get(owner).n, 0);
+    db.raw.prepare("INSERT INTO profiles(owner_id,id,label,status,created_at) VALUES (?,?,?,'pending',1)").run(owner, 'live-1', 'live identity');
+    assert.equal(db.raw.prepare("SELECT count(*) AS n FROM profiles WHERE owner_id=? AND status<>'disconnected'").get(owner).n, 1);
+    for (let i = 2; i <= 8; i++) {
+      db.raw.prepare("INSERT INTO profiles(owner_id,id,label,status,created_at) VALUES (?,?,?,'pending',1)").run(owner, 'live-' + i, 'live ' + i);
+    }
+    assert.throws(() => db.raw.prepare("INSERT INTO profiles(owner_id,id,label,status,created_at) VALUES (?,?,?,'pending',1)").run(owner, 'live-9', 'live 9'), /initial-profile-limit/,
+      'eight live profiles must still be the hard cap');
+  } finally { db.close(); }
 });

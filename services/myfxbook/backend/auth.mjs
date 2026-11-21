@@ -26,7 +26,7 @@ export async function limit(env,key,now,max=5,windowMs=DURATION) {
 export async function start(request,env,now=Date.now()) {
   configured(env);
   // Staging is single-owner: one global budget, not a writable row for every caller IP.
-  await limit(env,'oauth:start',now);
+  await limit(env,'oauth:start',now,30);
   await env.MYFXBOOK_DB.batch([
     env.MYFXBOOK_DB.prepare('DELETE FROM oauth_states WHERE state_hash IN (SELECT state_hash FROM oauth_states WHERE expires_at<=? ORDER BY expires_at LIMIT 16)').bind(now),
     env.MYFXBOOK_DB.prepare('DELETE FROM sessions WHERE token_hash IN (SELECT token_hash FROM sessions WHERE expires_at<=? ORDER BY expires_at LIMIT 16)').bind(now)
@@ -85,15 +85,16 @@ export async function session(request,env,now=Date.now()) {
   if(request.headers.get('Origin')&&request.headers.get('Origin')!==env.APP_ORIGIN)throw new AuthError('origin-not-allowed',403);
   const value=cookie(request,SESSION_COOKIE);if(!value)throw new AuthError('not-authorized');
   const row=await env.MYFXBOOK_DB.prepare('SELECT token_hash,owner_id,expires_at,csrf_hash FROM sessions WHERE token_hash=? AND owner_id=? AND expires_at>?').bind(await digest(value),env.OWNER_GITHUB_ID,now).first();
-  if(!row)throw new AuthError('not-authorized');return row;
+  if(!row)throw new AuthError('not-authorized');return {...row,raw:value};
 }
-export async function issueCsrf(s,env,now=Date.now()) {
-  const value=token();const result=await env.MYFXBOOK_DB.prepare('UPDATE sessions SET csrf_hash=? WHERE token_hash=? AND owner_id=? AND expires_at>?').bind(await digest(value),s.token_hash,env.OWNER_GITHUB_ID,now).run();
-  if(result.meta.changes!==1)throw new AuthError('not-authorized');return value;
-}
+// CSRF is derived from the session cookie, so it is stable for the whole session,
+// costs no write to re-read, and cannot be produced by anyone who does not already
+// hold the cookie. A second tab therefore cannot invalidate a form in the first.
+export async function csrfFor(value) { return digest('edgeos-csrf:'+value); }
+export async function issueCsrf(s) { return csrfFor(s.raw); }
 export async function authorizeMutation(request,env,now=Date.now()) {
   if(request.headers.get('Origin')!==env.APP_ORIGIN)throw new AuthError('origin-not-allowed',403);
   const s=await session(request,env,now);const csrf=request.headers.get('X-CSRF-Token');
-  if(!csrf||!s.csrf_hash||!equal(await digest(csrf),s.csrf_hash))throw new AuthError('csrf-required',403);
+  if(!csrf||!equal(csrf,await csrfFor(s.raw)))throw new AuthError('csrf-required',403);
   return s;
 }
