@@ -575,6 +575,14 @@
       "session/CSRF/owner-isolation browser assertions",
       "logout and expiry checks"
     ],
-    "next": "Owner signs in at the staging URL (Access), then GitHub OAuth; verification will read D1 (owners, oauth_identities, sessions, oauth_states, audit_events) plus the live page, and will not touch credential values."
+    "next": "Owner signs in at the staging URL (Access), then GitHub OAuth; verification will read D1 (owners, oauth_identities, sessions, oauth_states, audit_events) plus the live page, and will not touch credential values.",
+    "ownerSignInAttempt": {
+      "at": "2026-11-21",
+      "result": "denied after identity authentication",
+      "message": "That account does not have access.",
+      "urlEvidence": "redirect_url=/?__cf_access_message=unauthorized , auth_status NONE",
+      "interpretation": "Access evaluated the authenticated identity against the application policy and did not match it. Distinct from the anonymous 302 (which proves the edge gate is active). Causes, in likelihood order: (1) no Include rule attached to this exact application, (2) policy email differs from the signing-in Cloudflare account email osamwonyi10@gmail.com, (3) wrong selector (domain/group/login method) rather than exact email.",
+      "diagnosticNotAvailable": "wrangler OAuth token has no Zero Trust scope: GET /accounts/.../access/apps returns 401 Authentication error, so the policy cannot be read by this agent."
+    }
   }
 }
