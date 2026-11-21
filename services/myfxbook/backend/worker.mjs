@@ -1,5 +1,6 @@
 import * as auth from './auth.mjs';
-import { encrypt } from './crypto.mjs';
+import { encrypt, decrypt } from './crypto.mjs';
+import { createClient, probe } from './provider-client.mjs';
 import { renderPage, clientScript } from './ui.mjs';
 import { track } from './usage.mjs';
 
@@ -27,6 +28,8 @@ function identityInput(body) {
   if(typeof body.label!=='string'||!body.label.trim()||body.label.trim().length>80||typeof body.email!=='string'||body.email.length>254||!/^\S+@\S+\.\S+$/.test(body.email)||typeof body.password!=='string'||!body.password||body.password.length>1024)throw new auth.AuthError('invalid-credential-entry',400);
   return {label:body.label.trim(),email:body.email.trim(),password:body.password};
 }
+// Returns a prepared statement, not a promise, so it composes into batch() with the
+// mutation it audits. A standalone caller must call .run() itself.
 const audit=(env,owner,action,target,now)=>env.MYFXBOOK_DB.prepare('INSERT INTO audit_events(id,owner_id,action,target,at) VALUES (?,?,?,?,?)').bind(crypto.randomUUID(),owner,action,target,now);
 
 async function handle(request,env,now) {
@@ -59,6 +62,32 @@ async function handle(request,env,now) {
           audit(env,s.owner_id,'credential-stored',id,now)
         ]);}catch(error){if(error.message?.includes('initial-profile-limit'))throw new auth.AuthError('initial-profile-limit',429);throw error;}
         return reply({profile:{id,label:input.label,status:'pending'}},201);
+      }
+      if(request.method==='POST'&&path==='/api/provider/probe') {
+        await auth.limit(env,'provider-probe:'+s.owner_id,now,3,60000);
+        const profile=await env.MYFXBOOK_DB.prepare("SELECT id,label FROM profiles WHERE owner_id=? AND status<>'disconnected' ORDER BY created_at,id LIMIT 1").bind(s.owner_id).first();
+        if(!profile)throw new auth.AuthError('credential-missing',409);
+        const stored=await env.MYFXBOOK_DB.prepare('SELECT envelope FROM credentials WHERE owner_id=? AND profile_id=?').bind(s.owner_id,profile.id).first();
+        if(!stored)throw new auth.AuthError('credential-missing',409);
+        let credentials;
+        try{credentials=await decrypt(env,'credential:'+s.owner_id+':'+profile.id,JSON.parse(stored.envelope));}
+        catch{throw new auth.AuthError('credential-unavailable',409);}
+        if(!credentials||typeof credentials.email!=='string'||typeof credentials.password!=='string'||!credentials.email||!credentials.password)throw new auth.AuthError('credential-unavailable',409);
+        // The provider session is created, used and revoked inside this one invocation:
+        // Myfxbook sessions are IP-bound and cannot be reused across Worker requests.
+        const client=createClient({fetchImpl:env.PROVIDER_FETCH||globalThis.fetch});
+        let summary;
+        try{summary=await probe(client,{email:credentials.email,password:credentials.password});}
+        catch(error){
+          const code=error?.code||'provider-failure';
+          await audit(env,s.owner_id,'provider-probe-failed',JSON.stringify({profileId:profile.id,code}).slice(0,900),now).run();
+          throw new auth.AuthError(code,error?.status||502,error?.detail);
+        }
+        finally{credentials.email='';credentials.password='';}
+        // Only counts, codes and flags are persisted; account names and figures stay in the response.
+        const safe={profileId:profile.id,accounts:summary.accounts.count,examined:summary.accounts.examined,historyCoverage:summary.historyCoverage,historyComplete:summary.historyComplete,steps:summary.steps.map(step=>step.step+':'+(step.ok?'ok':step.code||'failed')),providerCalls:summary.providerCalls,totalMs:summary.totalMs};
+        await audit(env,s.owner_id,'provider-probe',JSON.stringify(safe).slice(0,900),now).run();
+        return reply({probe:safe,details:summary.accounts.details,accounts:summary.accountsDetail});
       }
       const disconnected=path.match(/^\/api\/profiles\/([a-f0-9-]{36})\/disconnect$/);
       if(request.method==='POST'&&disconnected) {

@@ -52,10 +52,14 @@ test('all private, mutation, source and order paths are denied before body or da
   assert.equal(reads, 0);
 });
 
-test('staging entry imports only its own auth/crypto/UI/usage and never production, logging or schedules', () => {
+test('staging entry imports only its own worker-local modules and never production, logging or schedules', () => {
   assert.ok(fs.existsSync(workerPath), 'staging entry must exist');
   const source = fs.readFileSync(workerPath, 'utf8');
   const imports=[...source.matchAll(/from '([^']+)'/g)].map(m=>m[1]).sort();
-  assert.deepEqual(imports,['./auth.mjs','./crypto.mjs','./ui.mjs','./usage.mjs']);
+  assert.deepEqual(imports,['./auth.mjs','./crypto.mjs','./provider-client.mjs','./ui.mjs','./usage.mjs']);
+  // The static-site snapshot helper and its sync script must never be pulled into the Worker.
+  for(const forbidden of ['../provider.mjs','../sync.mjs','../contracts.mjs']){
+    assert.ok(!imports.includes(forbidden), forbidden+' must not be imported by the staging entry');
+  }
   assert.doesNotMatch(source, /\bconsole\.|\bscheduled\b|edgeos-ai\.osamwonyi10|keen-mango|data\/accounts\.json/);
 });
