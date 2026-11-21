@@ -1,6 +1,16 @@
 # EdgeOS issue index
 
-## Priority change — 2026-11-18
+## 2026-11-21 — Free verified, dedicated closed staging deployed
+
+INF-01 #24 / INT-02 #26 remain the active pair. Actual Workers Free / D1 Free is verified; no subscriptions or paid plan changes. Dedicated staging Worker/D1 provisioned; staging boundary tests 5/5 and production AI tests 14/14; remote module hash and health/private-denial behavior verified. Not authenticated account monitoring or acceptance. [Evidence](research/evidence/MYFXBOOK-FREE-STAGING-2026-11-21.json). Owner OAuth app registration/secret setup and real same-invocation provider testing are next; no provider credentials entered yet. Preserve all other issue/acceptance/preview states.
+
+## 2026-11-20 — Free-only Myfxbook implementation approved, preflight blocked (historical Cloudflare login blocker resolved)
+
+Active bounded pair: **INF-01 #24 / INT-02 #26**. User approved dedicated Workers Free + D1 Free staging and delegated remaining secure choices; ZERO spend, no production deployment. Actual account plan/capacity is not verified: after user reported sign-in, shared browser still redirects to login with verification failure/Turnstile 600010 and dashboard IAM 403. No provisioning, provider-login/egress proof or full backend implementation yet. Fresh GitHub read initially showed #24 OPEN/backlog, #26 OPEN/in-progress. After recording the actual access blocker, both remain OPEN and now have only `status:blocked` as status label; no issue was closed. [Current state](PROJECT-STATE.md), [decisions](DECISIONS.md), [requirement register](requirements/REQUIREMENT-REGISTER.md) preserve the authority and exact coverage limits.
+
+Preview branch `24b56b4` remains preserved/disabled. #40/#44 user acceptance/closure remain intact; existing `61ea737` reconciliation is not merged by this task. New register covers the latest directive, not a verified migration of all historical requests. Future/UI work remains tracked and deferred until Myfxbook acceptance; no speculative issues or unrelated implementations.
+
+## Priority change — 2026-11-18 (historical; current authorization above supersedes)
 - **#40 PRIV-01** (open, priority P0): source allowlist fix and negative tests on branch `fix/priv-01-account-publication`; live containment pending for the here.now site and the `edgeos-ai` Worker asset.
 - **#24 INF-01 / #26 INT-02**: Myfxbook architecture decision gate written and awaiting approval; Tasks 1–8 blocked.
 - **#13/#15/#27**: D-35 mobile acceptance confirmed by the user; physical Tecno Camon 12 / Android 9 remains pending; broader Library/UI scope stays open.

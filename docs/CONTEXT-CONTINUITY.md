@@ -1,6 +1,16 @@
 # EdgeOS context continuity protocol
 
-## Current Gate — 2026-11-19: PRIV-01 containment live; Myfxbook architecture gate
+## Current gate — 2026-11-21: Free plan verified; staging boundary only, owner OAuth next
+
+Read [PROJECT-STATE](PROJECT-STATE.md) and [staging proof](research/evidence/MYFXBOOK-FREE-STAGING-2026-11-21.json). Actual selected Workers/D1 Free plan is verified; dedicated empty D1 and closed staging Worker are provisioned/deployed. Health/private-denial proof is not authenticated Myfxbook connectivity, monitoring, CPU/D1 row measurement, CI or acceptance. GitHub staging OAuth app registration is complete (4040723); actual OAuth flow, user authorization and client-secret installation are not. Next is direct staging Worker secret setup, thin owner-authenticated credential entry, then real same-invocation provider proof. Production Worker/site, disabled preview, untracked proposal and zero-spend ceiling remain unchanged. Do not restart architecture questions or unrelated work.
+
+## Current gate — 2026-11-20: Myfxbook Free-only; direct Cloudflare sign-in needed (historical blocker resolved above)
+
+Latest user instruction authorizes separate Myfxbook Workers Free + D1 Free staging implementation and delegates secure defaults, with ZERO spend and no production deployment. Read [PROJECT-STATE](PROJECT-STATE.md), [DECISIONS](DECISIONS.md) and the [requirement register](requirements/REQUIREMENT-REGISTER.md). Earlier Paid/VPS proposals are superseded, not silently approved. Sign reports **DeepAI**; only OpenCode uses OpenCode.
+
+Current branch `feat/myfxbook-free-backend` starts at fetched main `55562e7`; preview branch remains `24b56b4` and disabled. Original untracked proposal hash stays unchanged; never stage it with unrelated work. Actual account plan is unverified because Cloudflare browser is at Sign in and local auth is absent. No provisioning/connector test until the selected account's Workers/D1 Free status is verified. Production Worker/site remain untouched. No Portfolio-Research/engine/unrelated feature until Myfxbook works and is accepted; retain independent research architecture and all remaining roadmap/UI requirements.
+
+## Current Gate — 2026-11-19: PRIV-01 containment live; Myfxbook architecture gate (historical; current approval above supersedes)
 
 Account observations are private and containment is now live on both origins. Source `870d752` merged as `58ef33d` (PR #41); here.now version `01M7SDW75A9S0WEH8BBYK3AN6F` carries 28 assets with `data/accounts.json` withdrawn, and the merge-triggered Worker deploy returns 404 on every probed account path. Accounts shows an honest unavailable state at both origins. [Containment record](research/PRIV-01-CONTAINMENT-2026-11-18.md) and [sanitized evidence](research/evidence/PRIV-01-containment-2026-11-18.json).
 

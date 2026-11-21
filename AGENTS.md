@@ -1,5 +1,9 @@
 # EdgeOS project instructions
 
+## Current directive — 2026-11-20: DeepAI / Myfxbook Free-only
+
+Latest user authority: dedicated Myfxbook Workers Free + D1 Free staging implementation approved; remaining technical decisions delegated. **ZERO additional spend**, no Paid upgrade/overage/paid fallback; verify actual Workers/D1 Free plan before provisioning and stop if not Free. No production Worker/site changes or production deployment without final approval. Preserve preview branch disabled and untracked proposal bytes. Myfxbook is immediate priority; no research audit/engine/unrelated feature before it works and is accepted. Read [current state](docs/PROJECT-STATE.md), [decisions](docs/DECISIONS.md) and [requirement register](docs/requirements/REQUIREMENT-REGISTER.md). DeepAI signs **DeepAI**; only OpenCode signs OpenCode. Older agent/financial/approval wording below is dated history superseded for this scope.
+
 ## Governance audit and second-pass reconciliation — 2026-11-15
 
 [Master User Report and Fix Ledger](docs/USER-REPORT-AND-FIX-LEDGER.md) records traceable reports, decisions, verification and acceptance states across accessible EdgeOS history; inaccessible session/subagent material remains a declared coverage limit. GitHub Issues remain canonical (`EricOsas/edgeos`). OpenCode is current implementation agent.

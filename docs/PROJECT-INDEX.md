@@ -1,6 +1,14 @@
 # EdgeOS project index
 
-## 2026-11-18 — priority: account privacy boundary, then Myfxbook architecture
+## 2026-11-20 — current Myfxbook Free-only implementation and requirement preservation
+
+- [Requirement register](requirements/REQUIREMENT-REGISTER.md): latest user's full request mapped to parent issues, statuses, criteria and dependencies; historical migration coverage remains explicitly incomplete.
+- [Current state](PROJECT-STATE.md), [decisions](DECISIONS.md) and [roadmap](ROADMAP.md): Workers/D1 Free only, no spend/production changes, isolated branch, plan-sign-in prerequisite, then real staging feasibility proof under #24/#26.
+- Preview implementation/security findings remain on preserved `feat/cloudflare-preview-env` `24b56b4`, not mixed into Myfxbook; deployment remains disabled.
+- Original untracked Myfxbook Paid-era proposal is preserved exactly, not committed or rewritten; latest Free-only instruction supersedes its financial recommendations.
+- PRIV-01 #40 and UI-ACC #44 stay closed; historical evidence/reconciliation gaps remain declared. No fresh live-production or account-payload inspection claim.
+
+## 2026-11-18 — priority: account privacy boundary, then Myfxbook architecture (historical; current priority above)
 
 - [PRIV-01 #40](https://github.com/EricOsas/edgeos/issues/40): account observations are private. Source allowlist and negative tests fixed on branch `fix/priv-01-account-publication`; **live containment still pending** for both the here.now site and the `edgeos-ai` Worker asset.
 - [PRIV-01 containment record](research/PRIV-01-CONTAINMENT-2026-11-18.md) and [sanitized evidence](research/evidence/PRIV-01-containment-2026-11-18.json): unauthenticated 200 on both origins, no payload read, cache and log limitations stated.

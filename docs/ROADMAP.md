@@ -1,6 +1,27 @@
 # EdgeOS roadmap
 
-## Sequence change — 2026-11-18
+## 2026-11-20 — Myfxbook first, genuinely Free-only
+
+The latest user instruction approves isolated Myfxbook Workers Free + D1 Free implementation with delegated secure defaults and **ZERO additional spend**. Paid recommendations below are historical/rejected for this task. Actual account-plan verification precedes any provisioning; sign-in currently blocks that verification. Existing production Worker/site and disabled preview branch stay untouched. [Requirement register](requirements/REQUIREMENT-REGISTER.md) preserves the complete latest directive with coverage limits; older report/acceptance history remains in the master ledger.
+
+Current bounded issue pair: INF-01 #24 and INT-02 #26. Delivery order:
+1. Preserve Git/proposal; verify actual Workers/D1 Free and existing account-wide capacity.
+2. Isolated staging connectivity and free-tier CPU/D1/egress feasibility proof; no synthetic substitute for live Myfxbook read-only results.
+3. Owner GitHub OAuth, encrypted custody and normalized private backend.
+4. Multiple identity/profile/account connection and portfolio mapping.
+5. Bounded idempotent 30-minute/manual sync; atomic snapshots, daily coverage, backoff/staleness.
+6. Existing-language Integrations/Accounts/Portfolio journey and local browser proof.
+7. Security, quota, rotation, disconnect, recovery and reliability tests.
+8. User's direct staging account connection/live verification.
+9. Separate final production-deployment approval, deployment proof and user monitoring acceptance.
+
+Only afterward: **Portfolio-Research audit is the first research-track task**, before canonical strategy schema finalization. Then identity/platform implementations → code/parameter versions → private Library package/source/artifact storage and controlled GitHub sync → market-data validation/immutable revisions → Python backtesting/optimization/walk-forward/power/overfitting checks → research reporting and MT5/NT8 fill/trade/PnL parity → AI Workbench/Builder/Strategy Studio, Portfolio Lab/Prop Firm Simulator and account-anchored modeled scenarios → Economic Calendar/Overview intelligence/forward reporting.
+
+UI-10 #11 and UI-21 #21 remain owners of Monitor/Overview. Their **early existing-data** track (rebuild card, modes, hierarchical/multi-account/deployment selections, dynamic filters, compatible independent curves and matching-trade click-through) is distinct from **later Python-generated curves/advanced comparisons**. Account observations, research and hypothetical outcomes stay separate. Currency/R/% controls, Settings currency including NGN, ALL/1Y/1Q/M/W/D controls/tooltips, Library bookshop/gallery/details/variants, and all small UI/device reports remain explicitly registered; no proprietary source is automatically published to public Portfolio-Research.
+
+Myfxbook acceptance takes execution priority, but is not a technical dependency for the research engine. Existing UI acceptance, physical-device limits and historical proof remain intact. No audit/engine/unrelated implementation starts while Myfxbook is incomplete.
+
+## Sequence change — 2026-11-18 (historical; current priority/financial gates above supersede)
 1. **PRIV-01 containment (now):** merge the allowlist fix, publish one privacy-only release with VPN on, verify the account asset is not retrievable, then obtain separate approval for the `edgeos-ai` deploy that stops the Worker serving it.
 2. **Myfxbook architecture gate (next):** approve or amend host, auth, storage, key custody, retention, cadence and cost (≈$5/month recommendation). Tasks 1–8 do not start before this.
 3. **Then** bounded offline implementation and, later, an authorized live Myfxbook test.

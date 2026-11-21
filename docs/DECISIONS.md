@@ -1,6 +1,20 @@
 # EdgeOS decisions
 
-## Privacy and integration decisions — 2026-11-18
+## 2026-11-20 — Myfxbook Free-only implementation authorization
+
+Latest direct user instruction supersedes the Paid/VPS recommendations below, not Task 0 or historical acceptance. Dedicated Myfxbook **Workers Free + D1 Free** staging is approved; remaining technical choices are delegated to DeepAI. ZERO additional spending: no paid upgrade, database, VPS, domain, API/auth subscription, overage or paid fallback. Verify the selected account's actual Workers/D1 plan before provisioning; if not Free, stop without changing it. Production Worker `edgeos-ai` and the here.now site are untouched; production deployment still requires explicit approval.
+
+Repository owner numeric GitHub ID `90114746` is freshly verified from repository metadata; pin this owner for the dedicated backend. Secure defaults: GitHub OAuth with minimum identity scopes and pinned numeric owner ID; one-time state/callback validation; owner/account authorization on every private route; exact approved origins; no wildcard CORS. Cross-origin application authorization must be short-lived and in memory, not third-party cookies or browser-storage tokens. First-party backend OAuth sessions may be used during direct backend navigation; any opener/code exchange is single-use, origin/source/PKCE-bound. No credential/auth-token storage in localStorage, sessionStorage or IndexedDB.
+
+Encryption choice: Web Crypto AES-256-GCM with a versioned root Worker secret, a fresh random 96-bit IV for each operation and authenticated owner/profile/key-version context. Store encrypted envelopes only in D1; rotate by bounded decrypt/re-encrypt under a new key version, retaining old key until verified migration/recovery. Do not promise derived-key rewrapping. Root-key recovery is a separate private secret-management procedure, never Git/D1/public assets/logs. Provider secrets never enter plaintext test fixtures.
+
+Storage uses portable domain contracts and a D1 adapter with normalized owner/profile/account/portfolio/observation/sync/audit tables, owner-scoped unique keys and foreign keys. No retention purge is authorized to hide quota exhaustion. Preserve last-good observations, back off and show stale reason/last success on quota/provider failure. Initial cadence is 30 minutes plus throttled manual sync; limits and account-wide consumption must be measured before scheduling.
+
+First implementation gate is an authenticated staging connectivity/CPU/D1 feasibility probe (login, account list/details, daily gain/data, open trades/orders, recent history, logout), using one session within one invocation. Egress compatibility and actual available daily equity fields are unproven; last 50 transactions are never complete history. Alternative Turso Free/Actions-included/local runners are conditional on actual primary failure and fresh zero-cost verification, not paid or preemptive alternatives.
+
+Myfxbook is immediate product priority under #24/#26. Do not start Portfolio-Research audit or Python/unrelated features until monitoring works and is accepted; research architecture remains independent of Myfxbook. The preview branch stays preserved/disabled. [Requirement register](requirements/REQUIREMENT-REGISTER.md) records current coverage and gaps. Staging/live/CI/production/user acceptance are separate states.
+
+## Privacy and integration decisions — 2026-11-18 (historical; Paid recommendations superseded above)
 1. **Account observations are private (supersedes the 2026-11-12 public-snapshot permission).** The earlier record that the user permitted account data in public `data/accounts.json` is superseded by PRIV-01: no account snapshot, export, observation, credential, session or token may enter a public deployment. Public assets follow an explicit allowlist with default deny. CORS and hidden navigation are not access control.
 2. **Publication hold.** No here.now publication until the account boundary is resolved and verified live. The hold lifts only through the normal fresh-base, exact-source CI, manifest and unauthenticated-negative gates.
 3. **Worker containment is its own approval.** Fixing the `.assetsignore` rule does not authorize an `edgeos-ai` deployment; that deploy needs separate explicit approval because it also ships unrelated pending AI changes.

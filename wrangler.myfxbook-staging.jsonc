@@ -1,0 +1,13 @@
+{
+  "name": "edgeos-myfxbook-staging",
+  "main": "services/myfxbook/backend/worker.mjs",
+  "compatibility_date": "2026-11-01",
+  "vars": { "ENVIRONMENT": "staging" },
+  "d1_databases": [
+    {
+      "binding": "MYFXBOOK_DB",
+      "database_name": "edgeos-myfxbook-staging",
+      "database_id": "e174c70c-79c6-47f8-bb07-3d583c672f5e"
+    }
+  ]
+}

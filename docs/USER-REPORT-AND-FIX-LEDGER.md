@@ -1,6 +1,12 @@
 # EdgeOS User Report and Fix Ledger
 
-## 2026-11-19 — PRIV-01 containment delivered and verified
+## 2026-11-20 — latest Free-only Myfxbook directive registered
+
+User authorizes dedicated Myfxbook Workers Free + D1 Free staging implementation and delegates remaining secure technical choices, with ZERO spend/no paid fallback/no production deployment. Myfxbook is immediate priority; research remains architecturally independent but starts only after monitoring works and is accepted in the current execution schedule. DeepAI is the report signature.
+
+[Requirement register](requirements/REQUIREMENT-REGISTER.md) maps the latest directive to parent issues, status, criteria and dependencies. Earlier observations/acceptance below remain preserved; a complete historical migration is not yet verified. Branch/proposal preservation and official free limits are verified; actual account Free plan, resource capacity, provider connectivity/egress and runtime quotas are not. After user reported sign-in, shared dashboard still redirects to login with verification failure/Turnstile 600010/IAM 403. No account payload, credential or fabricated monitoring result introduced. Existing preview/privacy reconciliation work is preserved separately, not merged or reopened.
+
+## 2026-11-19 — PRIV-01 containment delivered and verified (historical acceptance wording superseded by user closure recorded in prior review)
 - Source `870d752` merged as `58ef33d07f51466344950bd3cca51b46f1d34d23` (PR #41); docs/evidence follow-up `b929a825c64e0f42998913bdca75e4cf3c51e7a3` (PR #42).
 - here.now version `01M7SDW75A9S0WEH8BBYK3AN6F`, 28 assets, `data/accounts.json` withdrawn; every probed account path returns 404 unauthenticated.
 - The merge was the authorized `edgeos-ai` production deploy: account and source paths return 404, public assets and AI routes still work, six served text assets byte-identical to `origin/main`.

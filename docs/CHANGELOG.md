@@ -1,5 +1,19 @@
 # EdgeOS changelog and evidence history
 
+## 2026-11-21 — actual Free verification and closed staging boundary
+
+Selected account Workers plans explicitly reports Free/$0/current; D1 Free allowance and empty subscriptions/inventory verified. Created separate empty `edgeos-myfxbook-staging` D1 and Worker, no assets/provider secrets/Cron. New `services/myfxbook/backend/worker.mjs`, `wrangler.myfxbook-staging.jsonc` and five staging tests: RED 0 pass/5 fail; GREEN 5 pass/0 fail/0 skipped. Syntax passes; production AI tests 14/14. Deployed module readback exact to local SHA-256; actual stage health 200/unconfigured/read-only, six protected/private/mutation paths 401. Production ETag/time/source/config and here.now untouched. [Proof](research/evidence/MYFXBOOK-FREE-STAGING-2026-11-21.json).
+
+No Myfxbook login, account data, SQL/schema writes, actual invocation CPU/row measurement, CI or user acceptance. OAuth app registration/secret setup and protected actual-provider feasibility test remain next. Preview/proposal preserved; zero spending. Latest main advanced only private snapshots; no merge/body read. No research/engine/unrelated implementation.
+
+## 2026-11-20 — Free-only Myfxbook preflight and requirement preservation
+
+Created `feat/myfxbook-free-backend` from fetched `origin/main` `55562e7`, preserving preview ref `24b56b4`. Original untracked proposal SHA-256 matched before/after branch handling; payload unchanged/unstaged. No private account JSON contents read.
+
+User authorized dedicated Workers Free/D1 Free staging, ZERO spending and delegated secure defaults; production deployment/site/Worker remain unauthorized. Official Workers limits/pricing and D1 limits/pricing/FAQ retrieved from Cloudflare docs confirm requested free quotas including 10ms Cron CPU and seven-day Time Travel. Actual account-plan verification is blocked: shared dashboard redirects to Sign in even after user reported completion; visible verification failure, Turnstile 600010, IAM 403. Standard local Wrangler auth files/Cloudflare environment credentials are absent. No provisioning or authenticated Myfxbook probe occurred; no actual CPU/D1 usage claims.
+
+Added a requirement register for the latest instruction, linked existing issue owners, preserved historical acceptance/coverage limits, and updated dated state/decision/priority checkpoints. Remaining historical register reconciliation and remote delivery are not claimed complete. No backend/schema/frontend implementation, paid fallback, audit/engine run, production change, deploy/publication or new feature. An authenticated Cloudflare session accessible to the plan check is the next prerequisite.
+
 ## 2026-11-18 — PRIV-01 source fix, negative tests and Myfxbook architecture gate
 
 Removed `data/accounts.json` from the publisher allowlist, replaced the broad `!/data/**` Worker asset rule with three named JSON files, added fail-closed private-path patterns, an honest Accounts unavailable state, and nine forbidden-path regression cases in `tests/publish-privacy-guard.test.mjs` plus a `publish-check` scenario. Live containment is still outstanding: here.now returns `403 region_blocked` from this host with no VPN, and the Worker static bundle separately serves the asset pending an approved deploy. Confirmed both public origins by status/headers only; no account payload read. Added [architecture decision gate](research/MYFXBOOK-ARCHITECTURE-DECISION-GATE-2026-11-18.md) with 14 decision areas and explicitly unapproved recommendations, and inserted the gate before Task 1 in the Myfxbook plan. No deployment, publication, hosting spend or authenticated provider request.
