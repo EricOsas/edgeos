@@ -307,3 +307,31 @@ test('an expired session is rejected', async () => {
     assert.equal((await worker.fetch(new Request(base + '/api/provider/probe', { method: 'POST', headers }), env)).status, 401);
   } finally { db.close(); }
 });
+
+test('a session containing dashes or underscores is accepted, and a bad body explains itself', async () => {
+  // The API documents no charset for sessions; a UUID-shaped session must work.
+  const dashed = createClient({ fetchImpl: async () => Response.json({ error: false, message: '', session: 'a1b2c3d4-5e6f-7890-abcd-ef1234567890' }) });
+  assert.equal(await dashed.login({ email: EMAIL, password: PASSWORD }), 'a1b2c3d4-5e6f-7890-abcd-ef1234567890');
+
+  // An HTML challenge or any non-JSON body must report what arrived, not just "invalid".
+  const html = createClient({ fetchImpl: async () => new Response('<!DOCTYPE html><html><head><title>Just a moment...</title></head></html>', { status: 403, headers: { 'Content-Type': 'text/html; charset=utf-8' } }) });
+  await assert.rejects(() => html.login({ email: EMAIL, password: PASSWORD }), (error) => {
+    assert.equal(error.code, 'provider-http-403');
+    return true;
+  });
+
+  const html200 = createClient({ fetchImpl: async () => new Response('<!DOCTYPE html><html><body>challenge</body></html>', { status: 200, headers: { 'Content-Type': 'text/html' } }) });
+  await assert.rejects(() => html200.login({ email: EMAIL, password: PASSWORD }), (error) => {
+    assert.equal(error.code, 'provider-invalid-response');
+    assert.match(error.detail, /non-json http 200 text\/html/);
+    assert.ok(!error.detail.includes(PASSWORD));
+    return true;
+  });
+
+  // A session of the wrong shape reports its type and length rather than a bare code.
+  const noSession = createClient({ fetchImpl: async () => Response.json({ error: false, message: '' }) });
+  await assert.rejects(() => noSession.login({ email: EMAIL, password: PASSWORD }), (error) => {
+    assert.match(error.detail, /unusable session \(undefined, length 0\)/);
+    return true;
+  });
+});

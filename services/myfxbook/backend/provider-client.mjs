@@ -55,7 +55,7 @@ function redact(value, secrets) {
 // Printable, bounded, and never able to carry a credential.
 function sanitize(value) {
   return String(value ?? '')
-    .replace(/[^A-Za-z0-9 ._:,[\]()-]/g, '')
+    .replace(/[^A-Za-z0-9 ._:,/[\]()-]/g, '')
     .replace(/\s+/g, ' ')
     .trim()
     .slice(0, 140);
@@ -130,7 +130,14 @@ export function createClient({ fetchImpl = globalThis.fetch, timeoutMs = 15000, 
     for (const chunk of chunks) { bytes.set(chunk, at); at += chunk.length; }
 
     let body;
-    try { body = JSON.parse(new TextDecoder().decode(bytes)); } catch { throw new ProviderError('provider-invalid-response', 502); }
+    try { body = JSON.parse(new TextDecoder().decode(bytes)); }
+    catch {
+      // Say what actually arrived: status, content type and a sanitized prefix. Without
+      // this an HTML challenge page is indistinguishable from a malformed provider body.
+      const prefix = sanitize(redact(new TextDecoder().decode(bytes.slice(0, 80)), secrets));
+      const type = sanitize(response.headers.get('content-type') ?? 'unknown');
+      throw new ProviderError('provider-invalid-response', 502, sanitize(`non-json http ${response.status} ${type} body ${prefix}`));
+    }
     if (!body || typeof body !== 'object' || Array.isArray(body)) throw new ProviderError('provider-invalid-response', 502);
     if (body.error === true || body.error === 'true') {
       throw new ProviderError(classifyMessage(body.message), 502, sanitize(redact(body.message, secrets)));
@@ -142,8 +149,11 @@ export function createClient({ fetchImpl = globalThis.fetch, timeoutMs = 15000, 
     stats,
     async login({ email, password }) {
       const body = await call('login.json', { email, password }, [email, password]);
-      if (typeof body.session !== 'string' || !/^[A-Za-z0-9]{8,128}$/.test(body.session)) {
-        throw new ProviderError('provider-invalid-response', 502, 'login returned no usable session');
+      // The documented example is alphanumeric, but the API publishes no charset for
+      // sessions, so only require a plausible opaque token rather than rejecting a
+      // session that merely contains a dash or underscore.
+      if (typeof body.session !== 'string' || !/^\S{8,256}$/.test(body.session)) {
+        throw new ProviderError('provider-invalid-response', 502, sanitize(`login returned an unusable session (${typeof body.session}, length ${String(body.session ?? '').length})`));
       }
       return body.session;
     },

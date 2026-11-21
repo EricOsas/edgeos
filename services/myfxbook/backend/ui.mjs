@@ -14,7 +14,7 @@ function lock(){csrf='';expiresAt=0;fields.disabled=true;save.disabled=true;form
 async function api(path,method='GET',body){
  const headers={};if(method!=='GET'){headers['X-CSRF-Token']=csrf;headers['Content-Type']='application/json';}
  const response=await fetch(path,{method,credentials:'same-origin',headers,body:body?JSON.stringify(body):undefined,cache:'no-store'});
- const result=await response.json();if(!response.ok){if(response.status===401||response.status===403)lock();throw new Error(result.message||result.error||'Request unavailable');}return result;
+ const result=await response.json();if(!response.ok){if(response.status===401||response.status===403)lock();throw new Error(result.detail?result.error+' ('+result.detail+')':(result.message||result.error||'Request unavailable'));}return result;
 }
 async function load(){
  const result=await api('/api/profiles');const list=document.getElementById('profiles');list.replaceChildren();
