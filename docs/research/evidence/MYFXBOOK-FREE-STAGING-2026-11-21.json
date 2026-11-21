@@ -778,10 +778,71 @@
       }
     },
     "liveProbe": {
-      "status": "pending owner action",
-      "why": "the probe requires the owner session cookie, which is HttpOnly and exists only in the owner's browser behind Cloudflare Access",
-      "trigger": "POST /api/provider/probe from the staging page 'Run provider probe' button",
-      "evidenceSourceOnCompletion": "audit_events rows with action provider-probe / provider-probe-failed, readable by SQL without any credential"
+      "status": "succeeded against the real provider account; two follow-up defects found and fixed",
+      "auditRecord": "audit_events action=provider-probe",
+      "observed": {
+        "accountsDiscovered": 8,
+        "accountsExamined": 2,
+        "providerCalls": 13,
+        "totalMs": 1457,
+        "steps": [
+          "login:ok",
+          "accounts:ok",
+          "logout:ok"
+        ],
+        "historyRowsPerAccount": 40,
+        "historyCoverage": "last-50-provider-transactions",
+        "historyComplete": false,
+        "sampleAccounts": [
+          {
+            "label": "Pearl's GFT Account",
+            "accountIdMasked": "***9246",
+            "currency": "USD",
+            "balance": 4600.01,
+            "equity": 4600.01,
+            "gain": -8,
+            "drawdown": 8.25
+          },
+          {
+            "label": "Pearl's GFT Account",
+            "accountIdMasked": "***9249",
+            "currency": "USD",
+            "balance": 4500.42,
+            "equity": 4500.42,
+            "gain": -10.01,
+            "drawdown": 10.22
+          }
+        ],
+        "openTrades": 0,
+        "openOrders": 0
+      },
+      "defectsFoundByTheLiveRun": [
+        {
+          "id": "missing-date-window",
+          "detail": "get-data-daily and get-gain both require start/end as yyyy-mm-dd; omitting them returns 'Required fields missing', surfaced as provider-request-invalid",
+          "fix": "bounded window: max(firstTradeDate, now-365d) to now",
+          "commit": "6f2d6d3"
+        },
+        {
+          "id": "wrong-gain-field",
+          "detail": "get-gain documents its result as 'value'; the client read 'gain' and would always have reported null",
+          "fix": "read value, coerce and null when absent",
+          "commit": "6f2d6d3"
+        },
+        {
+          "id": "unwrapped-output",
+          "detail": "the probe result rendered into a <pre>, so long provider strings ran off-screen and accounts were not grouped",
+          "fix": "structured div with per-account cards, labelled rows, tabular numerals, wrapping and 'not reported' for absent values",
+          "commit": "6f2d6d3"
+        }
+      ],
+      "previousFailureRetained": {
+        "code": "provider-invalid-response",
+        "rootCause": "session charset guard rejected a valid session containing dashes/underscores",
+        "fix": "relaxed to an opaque-token check",
+        "commit": "b0459d7"
+      },
+      "deployedVersion": "80986263-45c4-44b5-820f-405e3c8994a1"
     },
     "notDone": [
       "no scheduled Cron sync (Gate 7)",
