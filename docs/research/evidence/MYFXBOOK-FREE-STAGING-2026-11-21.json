@@ -391,5 +391,22 @@
       "no request has ever run against the deployed staging Worker"
     ],
     "nextGate": "Gate 3 — verify secret bindings, apply schema, deploy staging modules (requires Cloudflare access and explicit dashboard action)"
+  },
+  "ciAndProductionRisk": {
+    "recordedAtUtc": "2026-11-21T15:05:00Z",
+    "branch": "feat/myfxbook-free-backend",
+    "remoteHead": "6cab9f6da0aa8276c9f43ef8b3a6ffedcc8f7efb",
+    "draftPr": 47,
+    "githubActionsCheck": {
+      "job": "check",
+      "status": "pass",
+      "durationSeconds": 31,
+      "run": "https://github.com/EricOsas/edgeos/actions/runs/44914245747"
+    },
+    "finding": "A Cloudflare 'Workers Builds: edgeos-ai' check is attached to this PR and FAILED. Cloudflare Git integration is therefore wired to the production Worker on this repository, and it evaluates non-main branches.",
+    "risk": "If a future Workers Build succeeds on a branch whose branch-control maps to production, a merge or push could deploy edgeos-ai without the explicit production approval this project requires. A failed build deployed nothing.",
+    "notDetermined": "Whether that integration deploys production only from main, creates a preview version per branch, or is misconfigured. Cause of the build failure was not retrievable from this session (no Cloudflare access).",
+    "requiredAction": "User inspects Workers & Pages -> edgeos-ai -> Settings -> Builds: confirm branch control and deploy command; disable automatic production deployment or restrict it to an approved workflow.",
+    "productionTouchedByThisSession": false
   }
 }
