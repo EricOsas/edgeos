@@ -550,7 +550,7 @@
     "remainingGate4Prerequisite": "Deny-anonymous-abuse decision for /auth/start must be resolved. Code-level cap is 30 admissions per 600s globally; absence of a structural terminator leaves a narrow owner-lockout path. Recommended free fix: one self-hosted Cloudflare Access application on the whole staging hostname with an allow policy for the owner email. Requires Zero Trust enabled on the account (free tier). Path-scoped protection of /auth/start alone is permitted by Cloudflare docs but leaves the rest of the host public."
   },
   "gate4AccessBoundary": {
-    "status": "Access protection verified; owner GitHub OAuth not yet performed (human browser step required)",
+    "status": "COMPLETE - Access boundary verified, owner GitHub OAuth completed and verified from D1",
     "verifiedAt": "2026-11-21",
     "application": "self-hosted, staging hostname only, traffic scope = all traffic, policy = owner email only (user-configured; not created by this agent)",
     "anonymousProbe": {
@@ -610,6 +610,85 @@
       "versions": [
         "68052735 (instrumentation)",
         "54516781 (redirect fix)"
+      ]
+    },
+    "completion": {
+      "at": "2026-11-21",
+      "deployedVersion": "54516781-8c61-4445-8f68-11f7169f901f",
+      "verificationMethod": "D1 read-only queries against the dedicated staging database; no credential values read",
+      "observed": {
+        "owners": [
+          {
+            "id": "90114746",
+            "github_id": 90114746
+          }
+        ],
+        "oauth_identities": [
+          {
+            "owner_id": "90114746",
+            "provider": "github",
+            "subject": "90114746",
+            "login": "EricOsas"
+          }
+        ],
+        "session": {
+          "owner_id": "90114746",
+          "lifetime_minutes": 10,
+          "csrf_hash_is_null": true,
+          "token_hash_length": 43
+        },
+        "oauth_states_remaining": 0,
+        "profiles": 1,
+        "credentials": 1,
+        "credential_envelope": {
+          "bytes": 163,
+          "format": "JSON object (AES-256-GCM envelope)",
+          "plaintext_present": false
+        },
+        "audit_events": [
+          {
+            "action": "credential-stored",
+            "owner_id": "90114746",
+            "target": "profile 9a606114-9b47-4506-8f01-b29c8605a9b3"
+          }
+        ]
+      },
+      "acceptanceMapping": {
+        "owner login works": "session row for owner 90114746 created and page rendered",
+        "numeric ID restriction": "oauth_identities.subject is the numeric id 90114746, not the login name",
+        "one-time state validation": "oauth_states has 0 rows after the redirect, so the state was consumed exactly once",
+        "session creation and expiry": "token_hash is a 43-char digest (not the cookie value) with a 10-minute lifetime",
+        "CSRF derivation": "csrf_hash is NULL by design because CSRF is derived from the cookie, not stored",
+        "provider token handling": "login only completes if DELETE /applications/{client_id}/token returned 204, so the provider token was provably revoked before the app session was issued",
+        "owner isolation": "single-owner staging; identity pinned to the numeric owner id in every query path",
+        "no token exposure": "session cookie is HttpOnly/Secure and the stored value is a digest; the provider token is revoked and never persisted",
+        "encrypted credential storage": "163-byte JSON envelope, no plaintext column, credential-stored audit row"
+      },
+      "notExercised": [
+        "explicit sign-out and post-sign-out rejection",
+        "session expiry after 10 minutes (would need a 10-minute wait)",
+        "second-owner isolation (only one owner exists by design)"
+      ],
+      "accessApp": "self-hosted, all traffic, policy restricted to the owner; the first policy denied the owner because it selected only email while Cloudflare SSO was the only IdP; adding the Cloudflare account to the policy resolved it",
+      "defectsFoundAndFixed": [
+        {
+          "id": "redirect-mode",
+          "impact": "blocked every owner login",
+          "fix": "fetch redirect:'manual' plus explicit 3xx rejection",
+          "commit": "efc1eff"
+        },
+        {
+          "id": "global-scope-timer",
+          "impact": "deploy rejected",
+          "fix": "AbortSignal.timeout created per call",
+          "commit": "efc1eff"
+        },
+        {
+          "id": "opaque-error",
+          "impact": "failure undiagnosable",
+          "fix": "sanitized detail carried on AuthError",
+          "commit": "d6854ed"
+        }
       ]
     }
   }
