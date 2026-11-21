@@ -548,5 +548,33 @@
       "CPU/memory/subrequest limits not measured from real traffic (Gate 6)"
     ],
     "remainingGate4Prerequisite": "Deny-anonymous-abuse decision for /auth/start must be resolved. Code-level cap is 30 admissions per 600s globally; absence of a structural terminator leaves a narrow owner-lockout path. Recommended free fix: one self-hosted Cloudflare Access application on the whole staging hostname with an allow policy for the owner email. Requires Zero Trust enabled on the account (free tier). Path-scoped protection of /auth/start alone is permitted by Cloudflare docs but leaves the rest of the host public."
+  },
+  "gate4AccessBoundary": {
+    "status": "Access protection verified; owner GitHub OAuth not yet performed (human browser step required)",
+    "verifiedAt": "2026-11-21",
+    "application": "self-hosted, staging hostname only, traffic scope = all traffic, policy = owner email only (user-configured; not created by this agent)",
+    "anonymousProbe": {
+      "paths": [
+        "/health",
+        "/",
+        "/api/session",
+        "/auth/start"
+      ],
+      "result": "302 -> https://proud-rain-216d.cloudflareaccess.com/cdn-cgi/access/login/edgeos-myfxbook-staging.osamwonyi10.workers.dev",
+      "claims": {
+        "auth_status": "NONE",
+        "service_token_status": false,
+        "is_gateway": false
+      },
+      "interpretation": "termination happens at the Cloudflare edge before the Worker is invoked; this is the structural abuse terminator that Gate 2 F1 lacked, so the 30/600s code cap is now a secondary control"
+    },
+    "identityProvider": "Cloudflare SSO (dash.cloudflare.com/oauth2/auth, client 8307eb5d-e204-4708-954c-1798806828ff, scope user:read openid)",
+    "blocker": "Cloudflare SSO consent page is a SPA that the agent preview bridge cannot render (2x PreviewAutomationTimeoutError at 15000ms; click also timed out). The owner must complete Access sign-in in their own browser.",
+    "notDone": [
+      "owner GitHub OAuth (Gate 4 completion)",
+      "session/CSRF/owner-isolation browser assertions",
+      "logout and expiry checks"
+    ],
+    "next": "Owner signs in at the staging URL (Access), then GitHub OAuth; verification will read D1 (owners, oauth_identities, sessions, oauth_states, audit_events) plus the live page, and will not touch credential values."
   }
 }
