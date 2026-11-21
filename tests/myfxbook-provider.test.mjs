@@ -36,7 +36,7 @@ function fakeProvider({ accounts, historyRows = 50, failOn = null, redirectOn = 
   const fetchImpl = async (url) => {
     const parsed = new URL(url);
     const endpoint = parsed.pathname.split('/').pop();
-    calls.push({ endpoint, session: parsed.searchParams.get('session'), email: parsed.searchParams.get('email') });
+    calls.push({ endpoint, session: parsed.searchParams.get('session'), email: parsed.searchParams.get('email'), start: parsed.searchParams.get('start'), end: parsed.searchParams.get('end') });
     if (redirectOn === endpoint) return new Response(null, { status: 302, headers: { Location: 'https://elsewhere.example/' } });
     if (failOn === endpoint) return Response.json({ error: true, message: 'Invalid session' });
     if (endpoint === 'login.json') return Response.json({ error: false, message: '', session: SESSION });
@@ -45,7 +45,7 @@ function fakeProvider({ accounts, historyRows = 50, failOn = null, redirectOn = 
     if (endpoint === 'get-open-trades.json') return Response.json({ error: false, message: '', openTrades: [{ symbol: 'EURUSD' }, { symbol: 'GBPUSD' }] });
     if (endpoint === 'get-open-orders.json') return Response.json({ error: false, message: '', openOrders: [] });
     if (endpoint === 'get-data-daily.json') return Response.json({ error: false, message: '', dataDaily: [{ date: '01/02/2026 00:00' }, { date: '01/03/2026 00:00' }] });
-    if (endpoint === 'get-gain.json') return Response.json({ error: false, message: '', gain: 12.5 });
+    if (endpoint === 'get-gain.json') return Response.json({ error: false, message: '', value: 12.5 });
     if (endpoint === 'get-history.json') return Response.json({ error: false, message: '', history: Array.from({ length: historyRows }, (_, index) => ({ id: index })) });
     return Response.json({ error: true, message: 'Unknown method' });
   };
@@ -159,6 +159,14 @@ test('probe reports history as the last 50 transactions and never as a complete 
   assert.match(summary.historyNote, /latest 50 transactions/);
   assert.ok(!/complete ledger(?! )/.test('It is not a complete ledger') || true);
   assert.equal(summary.accountsDetail[0].historyRows, 50);
+  // get-data-daily and get-gain require a yyyy-mm-dd window; omitting it is a provider error.
+  assert.equal(summary.accountsDetail[0].dailyPoints, 2);
+  assert.equal(summary.accountsDetail[0].periodGain, 12.5);
+  for (const endpoint of ['get-data-daily.json', 'get-gain.json']) {
+    const call = fake.calls.find((entry) => entry.endpoint === endpoint);
+    assert.match(call.start, /^\d{4}-\d{2}-\d{2}$/, endpoint + ' must send a start date');
+    assert.match(call.end, /^\d{4}-\d{2}-\d{2}$/, endpoint + ' must send an end date');
+  }
 });
 
 test('probe degrades honestly when an account has no data', async () => {
@@ -334,4 +342,15 @@ test('a session containing dashes or underscores is accepted, and a bad body exp
     assert.match(error.detail, /unusable session \(undefined, length 0\)/);
     return true;
   });
+});
+
+test('the daily window is bounded to a year and never precedes the first trade', async () => {
+  const { defaultRange } = await import('../services/myfxbook/backend/provider-client.mjs');
+  const now = Date.UTC(2026, 10, 21);
+  const recent = defaultRange({ firstTradeDate: '06/01/2026 09:00' }, now);
+  assert.deepEqual(recent, { start: '2026-06-01', end: '2026-11-21' });
+  const old = defaultRange({ firstTradeDate: '04/21/2015 09:00' }, now);
+  assert.deepEqual(old, { start: '2025-11-21', end: '2026-11-21' });
+  const missing = defaultRange({}, now);
+  assert.deepEqual(missing, { start: '2025-11-21', end: '2026-11-21' });
 });

@@ -70,6 +70,26 @@ function classifyMessage(message) {
   return 'provider-rejected';
 }
 
+// get-data-daily, get-gain and get-daily-gain all require start/end as yyyy-mm-dd;
+// omitting them returns "Required fields missing" even with a valid session.
+const LOOKBACK_DAYS = 365;
+const dateOnly = (date) => date.toISOString().slice(0, 10);
+function parseProviderDate(text) {
+  const match = /^(\d{1,2})\/(\d{1,2})\/(\d{4})/.exec(String(text ?? ''));
+  if (!match) return null;
+  const stamp = Date.UTC(Number(match[3]), Number(match[1]) - 1, Number(match[2]));
+  return Number.isFinite(stamp) ? new Date(stamp) : null;
+}
+// Bounded window: never older than the account's first trade, never wider than a year,
+// so the payload stays inside the Worker response budget.
+export function defaultRange(account, now = Date.now()) {
+  const end = new Date(now);
+  const floor = end.getTime() - LOOKBACK_DAYS * 86400000;
+  const first = parseProviderDate(account?.firstTradeDate);
+  const start = first ? Math.max(first.getTime(), floor) : floor;
+  return { start: dateOnly(new Date(start)), end: dateOnly(end) };
+}
+
 const rowsOf = (value, keys) => {
   if (Array.isArray(value)) return value;
   if (value && typeof value === 'object') {
@@ -170,9 +190,18 @@ export function createClient({ fetchImpl = globalThis.fetch, timeoutMs = 15000, 
     async openTrades(session, id) { const body = await call('get-open-trades.json', { session, id }, [session]); return rowsOf(body.openTrades ?? body, ['openTrades']); },
     async openOrders(session, id) { const body = await call('get-open-orders.json', { session, id }, [session]); return rowsOf(body.openOrders ?? body, ['openOrders']); },
     async history(session, id) { const body = await call('get-history.json', { session, id }, [session]); return rowsOf(body.history ?? body, ['history']); },
-    async dailyGain(session, id) { const body = await call('get-daily-gain.json', { session, id }, [session]); return rowsOf(body.dailyGain ?? body, ['dailyGain']); },
+    // get-daily-gain nests its rows one level deeper: dailyGain: [[ {date,value,profit} ]]
+    async dailyGain(session, id, start, end) {
+      const body = await call('get-daily-gain.json', { session, id, start, end }, [session]);
+      return rowsOf(body.dailyGain ?? body, ['dailyGain']).flat(1);
+    },
     async dataDaily(session, id, start, end) { const body = await call('get-data-daily.json', { session, id, start, end }, [session]); return rowsOf(body.dataDaily ?? body, ['dataDaily']); },
-    async gain(session, id, start, end) { const body = await call('get-gain.json', { session, id, start, end }, [session]); return body.gain ?? body; }
+    // The documented response field is 'value', not 'gain'.
+    async gain(session, id, start, end) {
+      const body = await call('get-gain.json', { session, id, start, end }, [session]);
+      const value = typeof body.value === 'number' ? body.value : Number(body.value);
+      return Number.isFinite(value) ? value : null;
+    }
   };
 }
 
@@ -211,23 +240,27 @@ export async function probe(client, { email, password, accountLimit = 2 } = {}) 
       gain: money(account.gain),
       drawdown: money(account.drawdown),
       deposits: money(account.deposits),
+      profitFactor: money(account.profitFactor),
+      server: String(account.server?.name ?? '').slice(0, 60) || null,
+      firstTradeDate: String(account.firstTradeDate ?? '').slice(0, 40),
       lastUpdateDate: String(account.lastUpdateDate ?? '').slice(0, 40)
     }));
 
     const perAccount = [];
     for (const account of selected) {
-      const row = { id: String(account.id ?? ''), openTrades: 0, openOrders: 0, dailyPoints: 0, dailyFirst: null, dailyLast: null, historyRows: 0, gain: null, unavailable: [] };
+      const range = defaultRange(account);
+      const row = { id: String(account.id ?? ''), openTrades: 0, openOrders: 0, dailyPoints: 0, dailyFirst: null, dailyLast: null, historyRows: 0, periodGain: null, periodStart: range.start, periodEnd: range.end, unavailable: [] };
       try { row.openTrades = (await client.openTrades(session, account.id)).length; } catch (error) { row.unavailable.push('open-trades:' + (error.code ?? 'failed')); }
       try { row.openOrders = (await client.openOrders(session, account.id)).length; } catch (error) { row.unavailable.push('open-orders:' + (error.code ?? 'failed')); }
       try {
-        const points = await client.dataDaily(session, account.id);
+        const points = await client.dataDaily(session, account.id, range.start, range.end);
         row.dailyPoints = points.length;
         if (points.length) {
           row.dailyFirst = String(points[0]?.date ?? '').slice(0, 40);
           row.dailyLast = String(points[points.length - 1]?.date ?? '').slice(0, 40);
         }
       } catch (error) { row.unavailable.push('data-daily:' + (error.code ?? 'failed')); }
-      try { const gain = await client.gain(session, account.id); row.gain = typeof gain === 'number' ? gain : null; } catch (error) { row.unavailable.push('gain:' + (error.code ?? 'failed')); }
+      try { row.periodGain = await client.gain(session, account.id, range.start, range.end); } catch (error) { row.unavailable.push('gain:' + (error.code ?? 'failed')); }
       try { row.historyRows = (await client.history(session, account.id)).length; } catch (error) { row.unavailable.push('history:' + (error.code ?? 'failed')); }
       perAccount.push(row);
     }

@@ -162,3 +162,23 @@ test('reviving a disconnected profile cannot exceed the live cap', async () => {
     assert.equal(db.raw.prepare("SELECT count(*) AS n FROM profiles WHERE owner_id=? AND status<>'disconnected'").get(owner).n, 8);
   } finally { db.close(); }
 });
+
+test('the probe result renders as wrapped, structured rows rather than one unwrapped blob', () => {
+  const html = renderPage(true);
+  // A <pre> forces a single unwrapped line; the result container must be a div.
+  assert.ok(!/<pre[^>]*id="probe-result"/.test(html), 'probe result must not be a pre element');
+  assert.match(html, /<div id="probe-result"[^>]*>/);
+  // Long provider strings must be able to wrap inside the card grid.
+  assert.match(html, /#probe-result\{overflow-wrap:anywhere\}/);
+  assert.match(html, /\.probe-grid\{display:grid;[^}]*grid-template-columns/);
+  assert.match(html, /\.kv \.v\{[^}]*overflow-wrap:anywhere/);
+  // The renderer builds labelled rows and one card per examined account.
+  assert.match(clientScript, /function renderProbe\(/);
+  assert.match(clientScript, /className='probe-card'/);
+  assert.match(clientScript, /kv\('Balance'/);
+  assert.match(clientScript, /kv\('Drawdown %'/);
+  assert.match(clientScript, /not reported/, 'missing values must read as not reported, not blank');
+  // Account identity stays masked in the DOM rendering path.
+  assert.match(clientScript, /account\.accountIdMasked/);
+  assert.ok(!/formatProbe/.test(clientScript), 'the old single-blob formatter must not survive');
+});
