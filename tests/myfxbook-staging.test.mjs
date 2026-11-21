@@ -15,7 +15,8 @@ test('dedicated staging config, no assets, schedules, provider secrets or produc
   assert.equal(config.name, 'edgeos-myfxbook-staging');
   assert.equal(config.main, workerPath);
   assert.deepEqual(config.vars, { ENVIRONMENT: 'staging', APP_ORIGIN: 'https://edgeos-myfxbook-staging.osamwonyi10.workers.dev', OWNER_GITHUB_ID: '90114746', GITHUB_CLIENT_ID: 'Ov23lic1ug6nD0i8lZzD', ACTIVE_KEY_VERSION: 'v1' });
-  assert.deepEqual(Object.keys(config).sort(), ['name', 'main', 'compatibility_date', 'vars', 'd1_databases'].sort());
+  assert.deepEqual(Object.keys(config).sort(), ['name', 'main', 'compatibility_date', 'vars', 'd1_databases', 'preview_urls'].sort());
+  assert.equal(config.preview_urls, false, 'staging must not publish per-version preview URLs that share secrets and D1');
   assert.equal(config.d1_databases.length, 1);
   assert.equal(config.d1_databases[0].binding, 'MYFXBOOK_DB');
   assert.equal(config.d1_databases[0].database_name, 'edgeos-myfxbook-staging');

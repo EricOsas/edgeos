@@ -1,6 +1,7 @@
 {
   "name": "edgeos-myfxbook-staging",
   "main": "services/myfxbook/backend/worker.mjs",
+  "preview_urls": false,
   "compatibility_date": "2026-11-01",
   "vars": {
     "ENVIRONMENT": "staging",
