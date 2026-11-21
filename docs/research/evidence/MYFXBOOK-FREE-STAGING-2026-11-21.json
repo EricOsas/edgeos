@@ -17,7 +17,9 @@
     "paidUpgradeOrFallback": false
   },
   "inventoryBefore": {
-    "workers": ["edgeos-ai"],
+    "workers": [
+      "edgeos-ai"
+    ],
     "d1Databases": [],
     "productionCronSchedules": []
   },
@@ -36,7 +38,10 @@
     "workersDevEnabled": true,
     "previewUrlsEnabled": false,
     "cronSchedules": [],
-    "bindings": ["ENVIRONMENT=staging", "MYFXBOOK_DB=e174c70c-79c6-47f8-bb07-3d583c672f5e"],
+    "bindings": [
+      "ENVIRONMENT=staging",
+      "MYFXBOOK_DB=e174c70c-79c6-47f8-bb07-3d583c672f5e"
+    ],
     "secretsConfigured": false,
     "d1DatabaseName": "edgeos-myfxbook-staging",
     "d1DatabaseId": "e174c70c-79c6-47f8-bb07-3d583c672f5e",
@@ -48,12 +53,35 @@
     "d1VersionNote": "Cloudflare API engine-version label, not an EdgeOS production deployment; this is a newly created dedicated staging database"
   },
   "verification": {
-    "tddRed": {"tests": 5, "pass": 0, "fail": 5, "durationMs": 1084.2694},
-    "tddGreen": {"tests": 5, "pass": 5, "fail": 0, "skipped": 0, "durationMs": 831.1157},
-    "productionAiRegression": {"tests": 14, "pass": 14, "fail": 0, "durationMs": 607.8265},
+    "tddRed": {
+      "tests": 5,
+      "pass": 0,
+      "fail": 5,
+      "durationMs": 1084.2694
+    },
+    "tddGreen": {
+      "tests": 5,
+      "pass": 5,
+      "fail": 0,
+      "skipped": 0,
+      "durationMs": 831.1157
+    },
+    "productionAiRegression": {
+      "tests": 14,
+      "pass": 14,
+      "fail": 0,
+      "durationMs": 607.8265
+    },
     "changedJavaScriptSyntax": "pass",
     "stagingHttp": {
-      "GET /health": {"status": 200, "body": {"environment": "staging", "readOnly": true, "configured": false}},
+      "GET /health": {
+        "status": 200,
+        "body": {
+          "environment": "staging",
+          "readOnly": true,
+          "configured": false
+        }
+      },
       "GET /api/accounts": 401,
       "POST /api/connect": 401,
       "POST /api/sync": 401,
@@ -114,18 +142,54 @@
     "clientSecretInstalledOnWorker": false,
     "authorizationFlowImplemented": false
   },
-  "finalCombinedLocalTest": {"tests": 19, "pass": 19, "fail": 0, "skipped": 0, "durationMs": 2497.488},
-  "nextPrerequisite": "User stores GitHub OAuth client secret directly as GITHUB_CLIENT_SECRET on the dedicated staging Worker; no secrets in chat. Then implement owner OAuth and protected direct Myfxbook credential entry, followed by actual provider compatibility proof.",
+  "finalCombinedLocalTest": {
+    "tests": 19,
+    "pass": 19,
+    "fail": 0,
+    "skipped": 0,
+    "durationMs": 2497.488
+  },
+  "nextPrerequisite": "Gate 3: confirm GITHUB_CLIENT_SECRET and EDGEOS_ROOT_KEY_V1 bindings on edgeos-myfxbook-staging, apply schema.sql to the dedicated D1, deploy the modules, then run the real owner OAuth flow.",
   "ownerAuthDraftReview": {
     "recordedAtUtc": "2026-11-21T08:54:44Z",
     "status": "HOLD",
-    "localCombinedTests": {"tests": 34, "pass": 34, "fail": 0, "skipped": 0, "durationMs": 4562.6736},
+    "localCombinedTests": {
+      "tests": 34,
+      "pass": 34,
+      "fail": 0,
+      "skipped": 0,
+      "durationMs": 4562.6736
+    },
     "independentTaskId": "node:delegated-task:command%3Amcp%3A8c9897c2-84f6-455a-a35a-32bf40b055ba%3Adelegate-task%3Amyfxbook-staging-owner-auth-security-r1-20261121",
     "findings": [
-      {"priority": "P1", "file": "services/myfxbook/backend/ui.mjs", "issue": "Native form fallback uses GET and could expose credential query parameters if JS is unavailable", "evidence": "Source/standard-browser analysis, not live exposure", "remedyProposed": "Explicit same-origin POST fallback and submission disabled until authenticated JS/CSRF ready"},
-      {"priority": "P2", "file": "services/myfxbook/backend/auth.mjs", "issue": "Unbounded expired transient state and counter writes for rejected requests", "evidence": "Reviewer synthetic in-memory reproduction", "remedyProposed": "Bound admission and transient rows, indexed bounded expired-auth-only cleanup, avoid already-blocked counter writes"},
-      {"priority": "P2", "file": "services/myfxbook/backend/worker.mjs", "issue": "Profile count check is outside atomic insertion batch", "evidence": "Reviewer synthetic race reproduction returned nine profiles", "remedyProposed": "Enforce cap inside DB transaction/trigger and roll back full batch"},
-      {"priority": "P2", "file": "services/myfxbook/backend/usage.mjs", "issue": "Failed SQL with no metadata is reported as measured zero rows", "evidence": "Reviewer synthetic failure reproduction", "remedyProposed": "Mark attempted failed statement/batch row counters unknown"}
+      {
+        "priority": "P1",
+        "file": "services/myfxbook/backend/ui.mjs",
+        "issue": "Native form fallback uses GET and could expose credential query parameters if JS is unavailable",
+        "evidence": "Source/standard-browser analysis, not live exposure",
+        "remedyProposed": "Explicit same-origin POST fallback and submission disabled until authenticated JS/CSRF ready"
+      },
+      {
+        "priority": "P2",
+        "file": "services/myfxbook/backend/auth.mjs",
+        "issue": "Unbounded expired transient state and counter writes for rejected requests",
+        "evidence": "Reviewer synthetic in-memory reproduction",
+        "remedyProposed": "Bound admission and transient rows, indexed bounded expired-auth-only cleanup, avoid already-blocked counter writes"
+      },
+      {
+        "priority": "P2",
+        "file": "services/myfxbook/backend/worker.mjs",
+        "issue": "Profile count check is outside atomic insertion batch",
+        "evidence": "Reviewer synthetic race reproduction returned nine profiles",
+        "remedyProposed": "Enforce cap inside DB transaction/trigger and roll back full batch"
+      },
+      {
+        "priority": "P2",
+        "file": "services/myfxbook/backend/usage.mjs",
+        "issue": "Failed SQL with no metadata is reported as measured zero rows",
+        "evidence": "Reviewer synthetic failure reproduction",
+        "remedyProposed": "Mark attempted failed statement/batch row counters unknown"
+      }
     ],
     "remediesImplemented": true,
     "remediesEvidence": "ownerAuthRemediation (below)",
@@ -134,28 +198,94 @@
     "authSchemaApplied": false,
     "actualProviderCalls": 0,
     "realMyfxbookCredentialsEntered": false,
-    "secretBindingsMetadataVerified": ["GITHUB_CLIENT_SECRET", "EDGEOS_ROOT_KEY_V1"],
+    "secretBindingsMetadataVerified": [
+      "GITHUB_CLIENT_SECRET",
+      "EDGEOS_ROOT_KEY_V1"
+    ],
     "secretValuesReadOrReturned": false,
     "rootKeyGeneratedDirectlyInCloudflare": true,
     "restoredDashboardReadStatus": 200,
     "stagingUserTablesAtReadback": 0,
     "stagingModuleEtagAtReadback": "5b96b4cbece5a6f508fb73f4e41b88f46258878c4a30d68ed0ba88fe587e5252",
     "productionApiMutations": 0,
-    "productionMetadataCurrentRead": {"etag": "02a90e1f95c9a8aff898ab624935984bf5aa0948f2740cc3c4a92119179c4a3c", "modified_on": "2026-11-21T07:46:40.711699Z", "note": "Differs from prior dated batch snapshot; no production write by this run; current bytes/cause not re-probed"},
+    "productionMetadataCurrentRead": {
+      "etag": "02a90e1f95c9a8aff898ab624935984bf5aa0948f2740cc3c4a92119179c4a3c",
+      "modified_on": "2026-11-21T07:46:40.711699Z",
+      "note": "Differs from prior dated batch snapshot; no production write by this run; current bytes/cause not re-probed"
+    },
     "nextGate": "Remedies are implemented and locally verified (ownerAuthRemediation below); a fresh independent review round is still required before any staging deployment or credential entry. User security stop rule observed."
   },
   "ownerAuthRemediation": {
     "recordedAtUtc": "2026-11-21T12:16:35Z",
     "status": "LOCALLY_VERIFIED_INDEPENDENT_REVIEW_PENDING",
     "signature": "DeepAI",
-    "targetedSuites": {"command": "node --test tests/myfxbook-auth.test.mjs tests/myfxbook-entry.test.mjs tests/myfxbook-staging.test.mjs", "tests": 38, "pass": 38, "fail": 0, "skipped": 0, "durationMs": 6590.8296},
-    "combinedWithProductionAiRegressions": {"command": "node --test tests/myfxbook-auth.test.mjs tests/myfxbook-entry.test.mjs tests/myfxbook-staging.test.mjs tests/ai-worker.test.mjs tests/ai-coarena.test.mjs", "tests": 52, "pass": 52, "fail": 0, "skipped": 0, "durationMs": 2252.6053},
-    "runtimeProviderSuite": {"command": "node tests/myfxbook.test.mjs", "tests": 11, "pass": 11, "fail": 0},
+    "targetedSuites": {
+      "command": "node --test tests/myfxbook-auth.test.mjs tests/myfxbook-entry.test.mjs tests/myfxbook-staging.test.mjs",
+      "tests": 38,
+      "pass": 38,
+      "fail": 0,
+      "skipped": 0,
+      "durationMs": 6590.8296
+    },
+    "combinedWithProductionAiRegressions": {
+      "command": "node --test tests/myfxbook-auth.test.mjs tests/myfxbook-entry.test.mjs tests/myfxbook-staging.test.mjs tests/ai-worker.test.mjs tests/ai-coarena.test.mjs",
+      "tests": 52,
+      "pass": 52,
+      "fail": 0,
+      "skipped": 0,
+      "durationMs": 2252.6053
+    },
+    "runtimeProviderSuite": {
+      "command": "node tests/myfxbook.test.mjs",
+      "tests": 11,
+      "pass": 11,
+      "fail": 0
+    },
     "findingsClosed": [
-      {"priority": "P1", "file": "services/myfxbook/backend/ui.mjs", "remedy": "Form is method=post action=/api/profiles; fieldset and save button start disabled and enable only after a valid CSRF session; a noscript block states credential entry requires JavaScript, so no credential can travel in a query string", "proofTests": ["credential form has a safe native POST fallback and initially disabled controls", "credential controls stay disabled until the submit handler and valid CSRF session are ready", "failed or malformed session initialization never enables credential entry", "native credential POST without JavaScript is denied without reading or echoing its body"]},
-      {"priority": "P2", "file": "services/myfxbook/backend/auth.mjs", "remedy": "Single global staging admission budget, guarded upsert that never writes an already-exhausted window, hard transient table caps enforced by schema triggers, and indexed cleanup of at most 16 expired rows per table per admitted start", "proofTests": ["OAuth starts have an indexed, bounded rate limit", "already denied OAuth starts do not write counters or state", "changing IP addresses cannot multiply global OAuth admission or allocate denied keys", "admitted OAuth start removes only a bounded indexed batch of expired transient rows", "transient auth tables reject admission past hard caps without dropping live rows", "concurrent limiter calls cannot increment an exhausted window"]},
-      {"priority": "P2", "file": "services/myfxbook/backend/schema.sql", "remedy": "Eight-profile cap moved into BEFORE INSERT/UPDATE OF owner_id triggers inside the profile+credential+audit batch, so a rejected insert rolls back the whole transaction", "proofTests": ["concurrent credential inserts cannot exceed eight profiles or leave partial records", "database profile cap is owner-scoped and rejects owner moves past capacity"]},
-      {"priority": "P2", "file": "services/myfxbook/backend/usage.mjs", "remedy": "Attempted statements and batches that throw mark row counters unknown (reported as unmeasured) instead of falling back to a measured zero; budget rejection happens before execution", "proofTests": ["failed attempted D1 statements keep row counters unknown even after later success", "failed D1 batch attempts invalidate unavailable row totals", "incomplete D1 batch results fail closed instead of reporting partial totals", "SQL execution failure returns unavailable headers, never false measured zero rows"]}
+      {
+        "priority": "P1",
+        "file": "services/myfxbook/backend/ui.mjs",
+        "remedy": "Form is method=post action=/api/profiles; fieldset and save button start disabled and enable only after a valid CSRF session; a noscript block states credential entry requires JavaScript, so no credential can travel in a query string",
+        "proofTests": [
+          "credential form has a safe native POST fallback and initially disabled controls",
+          "credential controls stay disabled until the submit handler and valid CSRF session are ready",
+          "failed or malformed session initialization never enables credential entry",
+          "native credential POST without JavaScript is denied without reading or echoing its body"
+        ]
+      },
+      {
+        "priority": "P2",
+        "file": "services/myfxbook/backend/auth.mjs",
+        "remedy": "Single global staging admission budget, guarded upsert that never writes an already-exhausted window, hard transient table caps enforced by schema triggers, and indexed cleanup of at most 16 expired rows per table per admitted start",
+        "proofTests": [
+          "OAuth starts have an indexed, bounded rate limit",
+          "already denied OAuth starts do not write counters or state",
+          "changing IP addresses cannot multiply global OAuth admission or allocate denied keys",
+          "admitted OAuth start removes only a bounded indexed batch of expired transient rows",
+          "transient auth tables reject admission past hard caps without dropping live rows",
+          "concurrent limiter calls cannot increment an exhausted window"
+        ]
+      },
+      {
+        "priority": "P2",
+        "file": "services/myfxbook/backend/schema.sql",
+        "remedy": "Eight-profile cap moved into BEFORE INSERT/UPDATE OF owner_id triggers inside the profile+credential+audit batch, so a rejected insert rolls back the whole transaction",
+        "proofTests": [
+          "concurrent credential inserts cannot exceed eight profiles or leave partial records",
+          "database profile cap is owner-scoped and rejects owner moves past capacity"
+        ]
+      },
+      {
+        "priority": "P2",
+        "file": "services/myfxbook/backend/usage.mjs",
+        "remedy": "Attempted statements and batches that throw mark row counters unknown (reported as unmeasured) instead of falling back to a measured zero; budget rejection happens before execution",
+        "proofTests": [
+          "failed attempted D1 statements keep row counters unknown even after later success",
+          "failed D1 batch attempts invalidate unavailable row totals",
+          "incomplete D1 batch results fail closed instead of reporting partial totals",
+          "SQL execution failure returns unavailable headers, never false measured zero rows"
+        ]
+      }
     ],
     "draftCommitted": true,
     "draftDeployed": false,
@@ -168,5 +298,98 @@
     "livePlatformMetrics": "unmeasured — CPU and D1 row counters still require platform evidence during real invocations",
     "nextGate": "Independent review of the remediated batch, then isolated staging deployment (schema + modules), then real owner OAuth authorization and provider compatibility proof"
   },
-  "signature": "DeepAI"
+  "signature": "DeepAI",
+  "ownerAuthReviewRound2": {
+    "recordedAtUtc": "2026-11-21T14:40:00Z",
+    "gate": "Gate 1 — independent review round 2 (before staging deployment)",
+    "independenceLimitation": "Cross-vendor review was blocked by provider policy (paid model not nameable by the agent). Two review rounds ran as separate agent contexts on the same provider/model family with no history of authoring the code. This is context-independent, not vendor-independent; a different-vendor review remains available to the user.",
+    "reviewedCommit": "6d7b8e5",
+    "verdict": "DEPLOY-STAGING-SAFE",
+    "severitySummary": {
+      "critical": 0,
+      "high": 0,
+      "medium": 0,
+      "low": 3,
+      "info": 3
+    },
+    "priorFindingsReconfirmed": [
+      {
+        "id": "round1-P1",
+        "status": "CONFIRMED FIXED",
+        "detail": "native form is method=post with disabled fieldset/save and noscript refusal; no GET route accepts email/password; no-JS POST denied before body read"
+      },
+      {
+        "id": "round1-P2a",
+        "status": "CONFIRMED FIXED",
+        "detail": "exhausted window is read-only before write; guarded upsert; <=16 indexed expired rows swept per admitted start; hard caps 64/32/64"
+      },
+      {
+        "id": "round1-P2b",
+        "status": "CONFIRMED FIXED",
+        "detail": "cap enforced by BEFORE INSERT/UPDATE OF owner_id triggers inside the profile+credential+audit batch; loser aborts and rolls back"
+      },
+      {
+        "id": "round1-P2c",
+        "status": "CONFIRMED FIXED",
+        "detail": "failed statement/batch marks row counters unknown; invalid platform counters rejected, never summed"
+      }
+    ],
+    "findings": [
+      {
+        "id": "r2-F1",
+        "severity": "low",
+        "file": "auth.mjs",
+        "issue": "global OAuth admission key with max 5 allowed anonymous owner lockout for the full window",
+        "status": "mitigated; residual accepted",
+        "remediation": "cap raised to 30; per-IP buckets rejected to preserve the row-bounded property the IP-rotation test guards; Cloudflare Access or a rate-limiting rule in front of staging recorded as the structural fix (Gate 3 dashboard action)"
+      },
+      {
+        "id": "r2-F2",
+        "severity": "low",
+        "file": "auth.mjs/worker.mjs",
+        "issue": "GET /api/session wrote to D1 and rotated the CSRF digest, so a second tab invalidated a form",
+        "status": "FIXED",
+        "remediation": "CSRF derived from the session cookie (edgeos-csrf:<cookie>), stable, zero writes, constant-time compare"
+      },
+      {
+        "id": "r2-F3",
+        "severity": "low",
+        "file": "schema.sql",
+        "issue": "disconnected tombstones consumed the 8-profile cap permanently",
+        "status": "FIXED",
+        "remediation": "triggers count and gate only status<>'disconnected'"
+      }
+    ],
+    "reviewRound3": {
+      "reviewedCommit": "b92ce6b",
+      "verdict": "REMEDIATIONS-OK",
+      "newDefects": 0,
+      "notes": [
+        "reviving a tombstone bypassed the live cap (reproduced 9 live)",
+        "session row exposed the bearer cookie to serialisation",
+        "tombstone insert was wrongly rejected at 8 live profiles",
+        "OAuth lockout residual now needs 30 requests; window shortening optional",
+        "no tombstone cleanup; O(n) trigger scan, storage-only"
+      ]
+    },
+    "hardeningCommit": "57c305d",
+    "hardeningFixed": [
+      "non-enumerable session cookie value",
+      "BEFORE UPDATE OF status cap for disconnected->live revival",
+      "insert triggers exempt NEW.status='disconnected'"
+    ],
+    "tests": {
+      "command": "node --test tests/myfxbook-auth.test.mjs tests/myfxbook-entry.test.mjs tests/myfxbook-staging.test.mjs tests/ai-worker.test.mjs tests/ai-coarena.test.mjs tests/publish-privacy-guard.test.mjs",
+      "tests": 58,
+      "pass": 58,
+      "fail": 0,
+      "skipped": 0
+    },
+    "stillUnverified": [
+      "secret bindings GITHUB_CLIENT_SECRET / EDGEOS_ROOT_KEY_V1 exist on the staging Worker (no Cloudflare access from this session)",
+      "bound database_id is the dedicated Free staging D1",
+      "no request has ever run against the deployed staging Worker"
+    ],
+    "nextGate": "Gate 3 — verify secret bindings, apply schema, deploy staging modules (requires Cloudflare access and explicit dashboard action)"
+  }
 }
