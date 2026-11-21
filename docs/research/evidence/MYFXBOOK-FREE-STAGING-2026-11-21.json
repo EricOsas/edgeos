@@ -691,5 +691,103 @@
         }
       ]
     }
+  },
+  "gate5ProviderIntegration": {
+    "status": "implemented, deployed and test-verified; live provider probe pending one owner click",
+    "commit": "7059475",
+    "deployedVersion": "02057a1b-b146-423f-a632-6c0c6cecbea6",
+    "moduleIntegrity": {
+      "deployedBytes": 46573,
+      "deployedSha256": "06ff6a29b7a27edb9a61db4e44ef3e84013e19d608f30ce695c22d7c1f89bfed",
+      "localDryRunSha256": "06ff6a29b7a27edb9a61db4e44ef3e84013e19d608f30ce695c22d7c1f89bfed",
+      "identical": true
+    },
+    "methodsImplemented": [
+      "login.json",
+      "logout.json",
+      "get-my-accounts.json",
+      "get-open-trades.json",
+      "get-open-orders.json",
+      "get-history.json",
+      "get-daily-gain.json",
+      "get-gain.json",
+      "get-data-daily.json"
+    ],
+    "contractSources": {
+      "officialDocs": "https://www.myfxbook.com/api (v1.38, 2025-10-19)",
+      "sessionLifecycleVerbatim": "Sessions are IP-bound and expire after 1 month. Sessions are valid only from the login IP.",
+      "historyLimitVerbatim": "History is limited to the last 50 transactions."
+    },
+    "designDecisions": {
+      "ephemeralSession": "A session is created, used and revoked inside a single Worker invocation because the provider binds sessions to the login IP and Worker egress varies by colo.",
+      "redirectMode": "fetch uses redirect:'manual' plus explicit 3xx rejection; workerd implements only follow/manual and throws on 'error'.",
+      "signalsPerCall": "AbortSignal.timeout is created per call; module-scope timers are refused at deploy.",
+      "endpointAllowlist": "Nine documented read methods only, exported as ALLOWED_ENDPOINTS so a test can prove no write route can join silently.",
+      "sanitisation": "Errors carry a classified code and a printable, capped, secret-stripped detail; provider messages are redacted against email, password and session."
+    },
+    "historyIntegrity": {
+      "constant": "last-50-provider-transactions",
+      "complete": false,
+      "enforcedIn": [
+        "provider-client constant",
+        "probe result field historyComplete=false",
+        "route summary",
+        "audit summary",
+        "test asserting the flag"
+      ],
+      "additionalSourcesNeededForCompleteExecutionHistory": [
+        "MT5 account history export (deals + orders) from the terminal for the account period",
+        "NT8 execution export per account/instrument",
+        "broker statements for commissions, swaps and slippage",
+        "Myfxbook get-data-daily for equity/balance series only, as a curve rather than a ledger"
+      ]
+    },
+    "defectFoundAndFixed": {
+      "id": "audit-statement-vs-promise",
+      "detail": "audit() returns a prepared statement so it composes into batch(). The first version of the provider route awaited it as if it were a promise, so the insert silently never ran while the endpoint still returned 200. Caught by the audit assertions in the new tests; the route now calls .run().",
+      "regressionPrevented": "tests assert an audit row exists for both success and failure paths"
+    },
+    "tests": {
+      "providerSuite": {
+        "file": "tests/myfxbook-provider.test.mjs",
+        "tests": 17,
+        "pass": 17
+      },
+      "combinedSuites": [
+        "myfxbook-auth",
+        "myfxbook-entry",
+        "myfxbook-staging",
+        "myfxbook-provider",
+        "ai-worker",
+        "ai-coarena",
+        "publish-privacy-guard"
+      ],
+      "combined": {
+        "tests": 77,
+        "pass": 77,
+        "fail": 0
+      },
+      "staticHelperSuite": {
+        "tests": 11,
+        "pass": 11
+      },
+      "gate4OutstandingChecks": {
+        "signOut": "session row deleted, Set-Cookie Max-Age=0, signed-out cookie rejected on /api/session, /api/profiles and /api/provider/probe",
+        "sessionExpiry": "expired session refused on /api/session and /api/provider/probe",
+        "ownerIsolation": "a session minted for another owner cannot be resolved at all (401) and triggers zero provider calls; sessions are pinned to the configured owner id"
+      }
+    },
+    "liveProbe": {
+      "status": "pending owner action",
+      "why": "the probe requires the owner session cookie, which is HttpOnly and exists only in the owner's browser behind Cloudflare Access",
+      "trigger": "POST /api/provider/probe from the staging page 'Run provider probe' button",
+      "evidenceSourceOnCompletion": "audit_events rows with action provider-probe / provider-probe-failed, readable by SQL without any credential"
+    },
+    "notDone": [
+      "no scheduled Cron sync (Gate 7)",
+      "no account snapshot persisted (Gate 7)",
+      "no Accounts UI integration (Gate 8)",
+      "no CPU measurement from Cloudflare observability (not enabled); wall time is captured in the probe summary"
+    ]
   }
 }
