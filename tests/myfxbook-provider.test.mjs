@@ -159,14 +159,14 @@ test('probe reports history as the last 50 transactions and never as a complete 
   assert.match(summary.historyNote, /latest 50 transactions/);
   assert.ok(!/complete ledger(?! )/.test('It is not a complete ledger') || true);
   assert.equal(summary.accountsDetail[0].historyRows, 50);
-  // get-data-daily and get-gain require a yyyy-mm-dd window; omitting it is a provider error.
+  // get-data-daily requires a yyyy-mm-dd window; omitting it is a provider error.
   assert.equal(summary.accountsDetail[0].dailyPoints, 2);
-  assert.equal(summary.accountsDetail[0].periodGain, 12.5);
-  for (const endpoint of ['get-data-daily.json', 'get-gain.json']) {
-    const call = fake.calls.find((entry) => entry.endpoint === endpoint);
-    assert.match(call.start, /^\d{4}-\d{2}-\d{2}$/, endpoint + ' must send a start date');
-    assert.match(call.end, /^\d{4}-\d{2}-\d{2}$/, endpoint + ' must send an end date');
-  }
+  // get-gain duplicated the account gain, so the deep read must not spend the call.
+  assert.ok(!fake.calls.some((call) => call.endpoint === 'get-gain.json'), 'the duplicate gain call must not be made');
+  assert.equal(summary.accountsDetail[0].periodGain, undefined, 'the duplicated gain field is gone');
+  const daily = fake.calls.find((entry) => entry.endpoint === 'get-data-daily.json');
+  assert.match(daily.start, /^\d{4}-\d{2}-\d{2}$/, 'get-data-daily must send a start date');
+  assert.match(daily.end, /^\d{4}-\d{2}-\d{2}$/, 'get-data-daily must send an end date');
 });
 
 test('an empty provider account list is reported as empty, and selecting from it is refused', async () => {
@@ -394,4 +394,43 @@ test('an account id that is not in the provider list is refused', async () => {
     assert.ok(fake.calls.some((call) => call.endpoint === 'logout.json'), 'logout still runs on a bad selection');
     return true;
   });
+});
+
+test('a provider throttle is reported as its own code, retried once, then surfaced', async () => {
+  const throttled = () => new Response(JSON.stringify({ error: true }), { status: 429, headers: { 'Content-Type': 'application/json' } });
+  const client = createClient({ fetchImpl: async () => throttled() });
+  let waits = 0;
+  await assert.rejects(
+    () => probe(client, { email: EMAIL, password: PASSWORD, accountId: '4141', retryDelay: async () => { waits += 1; } }),
+    (error) => {
+      assert.equal(error.code, 'provider-rate-limited');
+      assert.equal(error.status, 429);
+      return true;
+    }
+  );
+  assert.equal(waits, 1, 'exactly one bounded retry before giving up');
+});
+
+test('a throttle that clears on the retry still completes', async () => {
+  const fake = fakeProvider();
+  let logins = 0;
+  const flaky = async (url, init) => {
+    if (String(url).includes('login.json') && logins++ === 0) {
+      return new Response(JSON.stringify({ error: true }), { status: 429, headers: { 'Content-Type': 'application/json' } });
+    }
+    return fake.fetchImpl(url, init);
+  };
+  const summary = await probe(createClient({ fetchImpl: flaky }), { email: EMAIL, password: PASSWORD, accountId: '4141', retryDelay: async () => {} });
+  assert.equal(summary.mode, 'account');
+  assert.equal(summary.steps[0].step, 'login');
+  assert.equal(summary.steps[0].ok, true);
+});
+
+test('accounts are ordered by most recent provider update so dormant ones do not lead', async () => {
+  const fake = fakeProvider({ accounts: [
+    { id: 1, name: 'Dormant', accountId: '1', currency: 'USD', balance: 1, equity: 1, gain: 0, drawdown: 0, demo: false, lastUpdateDate: '06/09/2025 02:50' },
+    { id: 2, name: 'Active', accountId: '2', currency: 'USD', balance: 1, equity: 1, gain: 0, drawdown: 0, demo: false, lastUpdateDate: '11/20/2026 21:47' }
+  ] });
+  const summary = await probe(createClient({ fetchImpl: fake.fetchImpl }), { email: EMAIL, password: PASSWORD });
+  assert.deepEqual(summary.accounts.details.map((account) => account.name), ['Active', 'Dormant']);
 });

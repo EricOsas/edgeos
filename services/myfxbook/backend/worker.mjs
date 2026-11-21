@@ -112,7 +112,14 @@ async function handle(request,env,now) {
         const response=reply({signedOut:true});response.headers.set('Set-Cookie',auth.clearSessionCookie());return response;
       }
       return reply({error:'not-found'},404);
-    }catch(error){const body={error:error instanceof auth.AuthError?error.code:'service-unavailable'};if(error instanceof auth.AuthError&&error.detail)body.detail=error.detail;return reply(body,error instanceof auth.AuthError?error.status:503);}
+    }catch(error){
+      const body={error:error instanceof auth.AuthError?error.code:'service-unavailable'};
+      if(error instanceof auth.AuthError&&error.detail)body.detail=error.detail;
+      // A provider throttle is temporary and self-clearing; say so in words the owner
+      // can act on instead of making them decode a status code.
+      if(body.error==='provider-rate-limited'){body.message='Myfxbook is throttling requests right now. Wait about a minute, then try again.';body.retryAfter=60;return reply(body,429);}
+      return reply(body,error instanceof auth.AuthError?error.status:503);
+    }
 }
 
 export default {

@@ -181,7 +181,9 @@ test('the probe result renders as wrapped, structured rows rather than one unwra
   // Two-step flow: the account list is cheap, the deep read is scoped to a selection.
   assert.ok(clientScript.includes("api('/api/provider/accounts','POST')"), 'the list step must call the accounts route');
   assert.ok(clientScript.includes("api('/api/provider/probe','POST',{accountId:account.id})"), 'the probe step must send the selected account id');
-  assert.match(clientScript, /No provider update for '/, 'a stale account must say so');
+  assert.match(clientScript, /Last provider update '/, 'a stale account must state its age plainly');
+  assert.match(clientScript, /dormant rather than failed/, 'dormancy must not be framed as a failure');
+  assert.ok(clientScript.includes('data-cooldown'), 'a provider throttle must pause probing behind a countdown');
   // Account identity stays masked in the DOM rendering path.
   assert.match(clientScript, /account\.accountIdMasked/);
   assert.ok(!/formatProbe/.test(clientScript), 'the old single-blob formatter must not survive');

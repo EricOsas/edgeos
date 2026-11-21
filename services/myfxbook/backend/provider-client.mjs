@@ -135,6 +135,7 @@ export function createClient({ fetchImpl = globalThis.fetch, timeoutMs = 15000, 
     if (response.type === 'opaqueredirect' || response.status === 0 || (response.status >= 300 && response.status < 400)) {
       throw new ProviderError('provider-redirect', 502);
     }
+    if (response.status === 429) throw new ProviderError('provider-rate-limited', 429, 'the provider refused the request as too frequent');
     if (!response.ok) throw new ProviderError(`provider-http-${response.status}`, 502);
 
     const reader = response.body?.getReader();
@@ -220,7 +221,19 @@ const maskAccount = (value) => {
 };
 
 // login -> discover -> representative detail/perf/trades/history -> logout, always.
-export async function probe(client, { email, password, accountId = null } = {}) {
+// Every invocation logs in fresh because sessions are IP-bound and never stored, so a
+// short bounded retry absorbs a momentary 429 instead of inventing a cached session.
+async function loginWithRetry(client, credentials, retryDelay) {
+  try {
+    return await client.login(credentials);
+  } catch (error) {
+    if (error?.code !== 'provider-rate-limited') throw error;
+    await retryDelay(1500);
+    return client.login(credentials);
+  }
+}
+
+export async function probe(client, { email, password, accountId = null, retryDelay = (ms) => new Promise((resolve) => setTimeout(resolve, ms)) } = {}) {
   const started = Date.now();
   const steps = [];
   let session = '';
@@ -229,7 +242,7 @@ export async function probe(client, { email, password, accountId = null } = {}) 
 
   try {
     let at = Date.now();
-    session = await client.login({ email, password });
+    session = await loginWithRetry(client, { email, password }, retryDelay);
     steps.push({ step: 'login', ok: true, ms: Date.now() - at });
 
     at = Date.now();
@@ -256,13 +269,18 @@ export async function probe(client, { email, password, accountId = null } = {}) 
       staleDays: staleDays(account)
     }));
 
+    // Most accounts on a long-lived login are dormant. Order by last update so the ones
+    // actually in use lead, and let the date state staleness without raising an alarm.
+    const recency = (entry) => parseProviderDate(entry.lastUpdateDate)?.getTime() ?? 0;
+    details.sort((left, right) => recency(right) - recency(left));
+
     const selected = accountId ? accounts.filter((account) => String(account.id) === String(accountId)) : [];
     if (accountId && !selected.length) throw new ProviderError('provider-account-invalid', 404, 'the selected account is not in this provider account list');
 
     const perAccount = [];
     for (const account of selected) {
       const range = defaultRange(account);
-      const row = { id: String(account.id ?? ''), openTrades: 0, openOrders: 0, dailyPoints: 0, dailyFirst: null, dailyLast: null, historyRows: 0, periodGain: null, periodStart: range.start, periodEnd: range.end, unavailable: [] };
+      const row = { id: String(account.id ?? ''), openTrades: 0, openOrders: 0, dailyPoints: 0, dailyFirst: null, dailyLast: null, historyRows: 0, periodStart: range.start, periodEnd: range.end, unavailable: [] };
       try { row.openTrades = (await client.openTrades(session, account.id)).length; } catch (error) { row.unavailable.push('open-trades:' + (error.code ?? 'failed')); }
       try { row.openOrders = (await client.openOrders(session, account.id)).length; } catch (error) { row.unavailable.push('open-orders:' + (error.code ?? 'failed')); }
       try {
@@ -273,7 +291,9 @@ export async function probe(client, { email, password, accountId = null } = {}) 
           row.dailyLast = String(points[points.length - 1]?.date ?? '').slice(0, 40);
         }
       } catch (error) { row.unavailable.push('data-daily:' + (error.code ?? 'failed')); }
-      try { row.periodGain = await client.gain(session, account.id, range.start, range.end); } catch (error) { row.unavailable.push('gain:' + (error.code ?? 'failed')); }
+      // get-gain duplicated the account gain already returned by get-my-accounts
+      // (-8 vs -8, 178.14 vs 178.14 on the real accounts), so the deep read is four
+      // provider calls instead of five. The method stays available for window queries.
       try { row.historyRows = (await client.history(session, account.id)).length; } catch (error) { row.unavailable.push('history:' + (error.code ?? 'failed')); }
       perAccount.push(row);
     }

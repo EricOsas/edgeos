@@ -14,7 +14,7 @@ function lock(){csrf='';expiresAt=0;fields.disabled=true;save.disabled=true;form
 async function api(path,method='GET',body){
  const headers={};if(method!=='GET'){headers['X-CSRF-Token']=csrf;headers['Content-Type']='application/json';}
  const response=await fetch(path,{method,credentials:'same-origin',headers,body:body?JSON.stringify(body):undefined,cache:'no-store'});
- const result=await response.json();if(!response.ok){if(response.status===401||response.status===403)lock();throw new Error(result.detail?result.error+' ('+result.detail+')':(result.message||result.error||'Request unavailable'));}return result;
+ const result=await response.json();if(!response.ok){if(response.status===401||response.status===403)lock();throw new Error(result.message||(result.detail?result.error+' ('+result.detail+')':(result.error||'Request unavailable')));}return result;
 }
 async function load(){
  const result=await api('/api/profiles');const list=document.getElementById('profiles');list.replaceChildren();
@@ -64,9 +64,9 @@ function renderAccounts(result){
   const meta=document.createElement('p');meta.className='hint';
   meta.textContent='Account '+account.accountIdMasked+' · '+(account.currency||'currency not reported')+' · updated '+fmtValue(account.lastUpdateDate);
   card.append(title,meta,grid([['Balance',account.balance],['Equity',account.equity],['Gain %',account.gain],['Drawdown %',account.drawdown],['Deposits',account.deposits],['Profit factor',account.profitFactor]]));
-  if(typeof account.staleDays==='number'&&account.staleDays>7){
-   const stale=document.createElement('p');stale.className='hint error';
-   stale.textContent='No provider update for '+account.staleDays+' days; this account is not reporting fresh data.';
+  if(typeof account.staleDays==='number'&&account.staleDays>30){
+   const stale=document.createElement('p');stale.className='hint';
+   stale.textContent='Last provider update '+account.staleDays+' days ago - dormant rather than failed; an inactive account keeps reporting its final state.';
    card.append(stale);
   }
   const stats=document.createElement('div');stats.className='probe-stats';card.append(stats);
@@ -76,15 +76,33 @@ function renderAccounts(result){
    try{
     const detail=await api('/api/provider/probe','POST',{accountId:account.id});
     const row=(detail.accounts||[])[0]||{};
-    stats.replaceChildren(grid([['Open trades',row.openTrades],['Open orders',row.openOrders],['History rows',row.historyRows],['Daily data points',row.dailyFirst?row.dailyPoints+' · '+row.dailyFirst+' → '+row.dailyLast:row.dailyPoints],['Period gain',row.periodGain]]));
+    stats.replaceChildren(grid([['Open trades',row.openTrades],['Open orders',row.openOrders],['History rows',row.historyRows],['Daily data points',row.dailyFirst?row.dailyPoints+' · '+row.dailyFirst+' → '+row.dailyLast:row.dailyPoints]]));
     if(row.unavailable&&row.unavailable.length){const warn=document.createElement('p');warn.className='hint error';warn.textContent='Unavailable: '+row.unavailable.join(', ');stats.append(warn);}
-   }catch(error){stats.textContent='Probe failed: '+error.message;}
+   }catch(error){
+    stats.textContent=error.message;
+    if(/too frequent|rate limit/i.test(error.message)){coolDown();return;}
+   }
    finally{button.disabled=false;}
   };
   card.append(button);
   probeResult.append(card);
  });
 }
-if(probeButton)probeButton.onclick=async()=>{probeButton.disabled=true;probeResult.textContent='Reading the account list…';try{renderAccounts(await api('/api/provider/accounts','POST'));}catch(error){probeResult.textContent='Probe failed: '+error.message;}finally{probeButton.disabled=false;}};
+// The provider throttles bursts and each probe needs a fresh login, so a rate limit
+// pauses probing behind a visible countdown instead of letting clicks rebound.
+let cooldownTimer=null;
+function coolDown(){
+ const buttons=()=>[probeButton,...probeResult.querySelectorAll('button')].filter(Boolean);
+ let remaining=30;
+ const tick=()=>{
+  const cooling=remaining>0;
+  buttons().forEach((button)=>{button.disabled=cooling;});
+  if(!cooling){clearInterval(cooldownTimer);cooldownTimer=null;return;}
+  probeResult.setAttribute('data-cooldown',remaining+'s');
+  remaining-=1;
+ };
+ tick();cooldownTimer=setInterval(tick,1000);
+}
+if(probeButton)probeButton.onclick=async()=>{probeButton.disabled=true;probeResult.textContent='Reading the account list…';try{renderAccounts(await api('/api/provider/accounts','POST'));}catch(error){probeResult.textContent=error.message;if(/too frequent|rate limit/i.test(error.message))coolDown();}finally{probeButton.disabled=false;}};
 (async()=>{try{const session=await api('/api/session');if(!/^[A-Za-z0-9_-]{43}$/.test(session.csrf)||!Number.isSafeInteger(session.expiresAt)||session.expiresAt<=Date.now())throw new Error('Invalid owner session');csrf=session.csrf;expiresAt=session.expiresAt;await load();if(!entryReady())throw new Error('Expired owner session');fields.disabled=false;save.disabled=false;message.textContent='';setTimeout(lock,expiresAt-Date.now());}catch(error){lock();}})();
 `;
