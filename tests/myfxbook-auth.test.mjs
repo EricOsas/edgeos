@@ -324,3 +324,40 @@ test('a throwing provider fetch reports a sanitized cause instead of a bare code
     });
   } finally {db.close();}
 });
+
+test('provider calls use a redirect mode the runtime supports, and a redirect is refused not followed', async () => {
+  const {auth}=await modules(); const db=localD1(schema); const env=makeEnv(db);
+  try {
+    const first=await auth.start(new Request(base+'/auth/start'),env,1000);
+    const state=new URL(first.headers.get('Location')).searchParams.get('state');
+    const cookie=first.headers.get('Set-Cookie').split(';')[0];
+    const seen=[];
+    const fetchImpl=async (target,init) => {
+      seen.push(init.redirect);
+      // workerd rejects anything except follow/manual before any request is made.
+      if(init.redirect!=='follow'&&init.redirect!=='manual')throw new TypeError('Invalid redirect value must be one of follow or manual');
+      const u=new URL(target);
+      if(u.pathname==='/login/oauth/access_token')return Response.json({access_token:synthetic(),scope:'',token_type:'bearer'});
+      if(u.pathname==='/user')return Response.json({id:90114746,login:'synthetic-owner'});
+      return new Response(null,{status:204});
+    };
+    const request=new Request(base+'/auth/callback?state='+state+'&code='+synthetic(),{headers:{Cookie:cookie}});
+    const response=await auth.callback(request,env,1100,fetchImpl);
+    assert.equal(response.status,302);
+    assert.deepEqual(seen,['manual','manual','manual'],'every provider call must use a supported redirect mode');
+  } finally {db.close();}
+
+  const other=await modules(); const db2=localD1(schema); const env2=makeEnv(db2);
+  try {
+    const first=await other.auth.start(new Request(base+'/auth/start'),env2,1000);
+    const state=new URL(first.headers.get('Location')).searchParams.get('state');
+    const cookie=first.headers.get('Set-Cookie').split(';')[0];
+    const redirecting=async()=>new Response(null,{status:302,headers:{Location:'https://evil.example/'}});
+    const request=new Request(base+'/auth/callback?state='+state+'&code='+synthetic(),{headers:{Cookie:cookie}});
+    await assert.rejects(()=>other.auth.callback(request,env2,1100,redirecting),(error)=>{
+      assert.equal(error.code,'oauth-provider-redirect');
+      assert.equal(db2.raw.prepare('SELECT count(*) AS n FROM sessions').get().n,0,'no session on a refused redirect');
+      return true;
+    });
+  } finally {db2.close();}
+});

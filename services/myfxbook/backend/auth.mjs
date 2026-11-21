@@ -50,8 +50,16 @@ export async function start(request,env,now=Date.now()) {
   for(const [k,v]of Object.entries({client_id:env.GITHUB_CLIENT_ID,redirect_uri:env.APP_ORIGIN+'/auth/callback',scope:'',state,code_challenge:await digest(verifier),code_challenge_method:'S256'}))url.searchParams.set(k,v);
   return redirect(url.toString(),STATE_COOKIE+'='+browser+'; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=600');
 }
+const PROVIDER_TIMEOUT_MS=20000;
+// workerd implements only 'follow' and 'manual'. Passing 'error' throws
+// "Invalid redirect value" before any request leaves the Worker, so the intent
+// (never silently follow a provider redirect) is kept by requesting 'manual'
+// and rejecting a redirect response explicitly below.
+// The signal must be created per call: workerd forbids timers in global scope.
+const providerInit=(init)=>({...init,redirect:'manual',signal:AbortSignal.timeout(PROVIDER_TIMEOUT_MS)});
 async function jsonCall(fetchImpl,url,init,env) {
-  let r;try {r=await fetchImpl(url,{...init,redirect:'error',signal:AbortSignal.timeout(20000)});}catch(cause){throw new AuthError('oauth-provider-unavailable',503,diagnose(cause,env));}
+  let r;try {r=await fetchImpl(url,providerInit(init));}catch(cause){throw new AuthError('oauth-provider-unavailable',503,diagnose(cause,env));}
+  if(r.type==='opaqueredirect'||r.status===0||(r.status>=300&&r.status<400))throw new AuthError('oauth-provider-redirect',503);
   if(!r.ok)throw new AuthError('oauth-provider-rejected',503);
   const reader=r.body?.getReader();if(!reader)throw new AuthError('oauth-invalid-response',503);
   let length=0;const chunks=[];
@@ -78,7 +86,7 @@ export async function callback(request,env,now=Date.now(),fetchImpl=globalThis.f
     identity=await jsonCall(fetchImpl,'https://api.github.com/user',{headers:{Authorization:'Bearer '+access.access_token,Accept:'application/vnd.github+json','User-Agent':'EdgeOS-Myfxbook-Staging'}},env);
     if(String(identity.id)!==env.OWNER_GITHUB_ID)throw new AuthError('owner-required',403);
   } finally {
-    let revoked;try{revoked=await fetchImpl('https://api.github.com/applications/'+env.GITHUB_CLIENT_ID+'/token',{method:'DELETE',redirect:'error',signal:AbortSignal.timeout(20000),headers:{Authorization:'Basic '+btoa(env.GITHUB_CLIENT_ID+':'+env.GITHUB_CLIENT_SECRET),Accept:'application/vnd.github+json','Content-Type':'application/json','User-Agent':'EdgeOS-Myfxbook-Staging'},body:JSON.stringify({access_token:access.access_token})});}catch{throw new AuthError('oauth-revocation-unconfirmed',503);}
+    let revoked;try{revoked=await fetchImpl('https://api.github.com/applications/'+env.GITHUB_CLIENT_ID+'/token',{method:'DELETE',...providerInit({}),headers:{Authorization:'Basic '+btoa(env.GITHUB_CLIENT_ID+':'+env.GITHUB_CLIENT_SECRET),Accept:'application/vnd.github+json','Content-Type':'application/json','User-Agent':'EdgeOS-Myfxbook-Staging'},body:JSON.stringify({access_token:access.access_token})});}catch{throw new AuthError('oauth-revocation-unconfirmed',503);}
     access.access_token='';if(revoked.status!==204)throw new AuthError('oauth-revocation-unconfirmed',503);
   }
   const applicationToken=token();

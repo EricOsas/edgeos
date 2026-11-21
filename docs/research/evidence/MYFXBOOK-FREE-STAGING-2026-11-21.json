@@ -583,6 +583,34 @@
       "urlEvidence": "redirect_url=/?__cf_access_message=unauthorized , auth_status NONE",
       "interpretation": "Access evaluated the authenticated identity against the application policy and did not match it. Distinct from the anonymous 302 (which proves the edge gate is active). Causes, in likelihood order: (1) no Include rule attached to this exact application, (2) policy email differs from the signing-in Cloudflare account email osamwonyi10@gmail.com, (3) wrong selector (domain/group/login method) rather than exact email.",
       "diagnosticNotAvailable": "wrangler OAuth token has no Zero Trust scope: GET /accounts/.../access/apps returns 401 Authentication error, so the policy cannot be read by this agent."
+    },
+    "oauthAttempts": [
+      {
+        "attempt": 1,
+        "result": "oauth-provider-unavailable (bare)",
+        "note": "no cause recorded; github.com/login/oauth/access_token returns 200 + JSON even for wrong credentials, so credential and callback-URL explanations were excluded"
+      },
+      {
+        "attempt": 2,
+        "result": "oauth-provider-unavailable",
+        "detail": "TypeError: Invalid redirect value must be one of follow or manual error wont be implemented since",
+        "rootCause": "workerd implements fetch redirect modes 'follow' and 'manual' only. Passing redirect:'error' throws before any request is dispatched, so the token exchange never happened. The option was introduced in the Gate 2 hardening and was never executed until the first real owner login.",
+        "classification": "defect in our code, not configuration of the OAuth app or the Access policy"
+      },
+      {
+        "attempt": 3,
+        "result": "pending owner retry",
+        "deployedVersion": "54516781-8c61-4445-8f68-11f7169f901f"
+      }
+    ],
+    "redirectFix": {
+      "change": "provider calls use redirect:'manual' and an explicit response check rejects any 3xx/opaque redirect as oauth-provider-redirect, preserving the original no-follow intent",
+      "secondDefectCaughtByDeploy": "hoisting AbortSignal.timeout to module scope is I/O in global scope, which workerd rejects at deploy time; the signal is now created per call",
+      "tests": "60/60 pass; new regression fails 25/26 before the change",
+      "versions": [
+        "68052735 (instrumentation)",
+        "54516781 (redirect fix)"
+      ]
     }
   }
 }
