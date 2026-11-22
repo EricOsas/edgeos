@@ -895,5 +895,96 @@
       "no CPU measurement from Cloudflare observability (not enabled); wall time is captured in the probe summary"
     ],
     "gate7Decision": "D-33 / MF-055..MF-057: primary accounts first, Show more reveals cached summaries, sync covers active accounts only, deep reads only on selection"
+  },
+  "gate6Feasibility": {
+    "method": "read-only inspection of the deployed staging Worker and D1, Cloudflare GraphQL analytics for the real staging script, and local CPU microbenchmarks of the actual backend modules",
+    "analyticsWindow": "2026-11-15..2026-11-22, 76 hourly buckets, script edgeos-myfxbook-staging",
+    "observedTraffic": {
+      "requests": 95,
+      "errors": 0,
+      "subrequests": 104
+    },
+    "observedCpuMs": {
+      "p50": 2.823,
+      "p99": 22.984,
+      "byEndpointClass": {
+        "staticAndHealth": [
+          0.24,
+          3.52
+        ],
+        "sessionGated401_403": [
+          0.47,
+          2.64
+        ],
+        "providerList": [
+          8.51,
+          10.4
+        ],
+        "providerDeepProbe": [
+          12.29,
+          22.98
+        ]
+      }
+    },
+    "localCpuMs": {
+      "probeList": "1.047",
+      "probeDeep": "1.253",
+      "aesGcmEncrypt": "0.393",
+      "aesGcmDecrypt": "0.350",
+      "sha256Digest": "0.077",
+      "jsonParseHistory50": "negligible",
+      "jsonParseDaily30": "negligible"
+    },
+    "d1Live": {
+      "owners": 1,
+      "sessions": 1,
+      "profiles": 1,
+      "credentials": 1,
+      "auditEvents": 19,
+      "rateLimits": 2,
+      "oauthStates": 0,
+      "identities": 1,
+      "sizeBytes": 122880,
+      "countQueryRowsRead": 26
+    },
+    "projection": {
+      "providerCallsPerSync3Accounts": 15,
+      "workerRequestsPerDay": 5,
+      "workerRequestsPerMonth": 150,
+      "d1ReadsPerSync": 13,
+      "d1ReadsPerMonth": 390,
+      "d1WritesPerSyncSteady": [
+        10,
+        25
+      ],
+      "d1WritesPerMonth": [
+        300,
+        750
+      ],
+      "oneTimeBackfillWrites": 1245,
+      "projectedDatabaseBytes": 262144,
+      "cronTriggersNeeded": 1
+    },
+    "freeLimits": {
+      "cpuMsPerInvocation": 10,
+      "requestsPerDay": 100000,
+      "d1ReadsPerDay": 5000000,
+      "d1WritesPerDay": 100000,
+      "d1StoragePerDbBytes": 524288000,
+      "cronTriggersPerAccount": 5
+    },
+    "verdict": "PASS WITH CONDITIONS",
+    "conditions": [
+      "per-invocation CPU must be measured against a real sync before Gate 7 closes; observed 12.3-23.0 ms on deep probes exceeds the documented 10 ms Free limit while 95/95 requests still succeeded, so leniency must not be relied on",
+      "batch reads into one D1 batch and writes into one batch to cut round trips",
+      "changed-only writes with a watermark; never rewrite unchanged rows",
+      "cap per-run backfill volume so a first sync cannot spike CPU or writes",
+      "fall back to one invocation per account (three logins per day stay far below the provider throttle) if measured CPU stays above 8 ms"
+    ],
+    "unavailable": [
+      "CPU attribution between our JavaScript and platform D1/crypto overhead is inferred from local benchmarks plus endpoint-class correlation, not isolated by a profiler",
+      "provider throttle thresholds were not measured",
+      "no sync exists yet, so per-sync figures are projections from schema and provider response sizes"
+    ]
   }
 }
