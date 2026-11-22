@@ -1,3 +1,15 @@
+## 2026-11-22 — Gate 7 Part A: sync engine built, three review rounds, migration pending
+
+User decisions recorded: **cadence is 360 minutes (4 runs/day)**, replacing the 30-minute baseline, and **Gate 7 is authorised**. Cron expression `0 */6 * * *`, never armed.
+
+**Built (commits `3a5b352`, `f92516a`, `b8560c1`, `c2f6741`):** `services/myfxbook/backend/sync.mjs` - one atomic D1 batch per account carrying summary, history, daily series, open positions, open orders, watermark, audit and run record; logout in a finally block; one bounded 429 login retry; deferral that never truncates and never deletes what it did not replace. `POST /api/sync` and `GET /api/sync/status` behind the owner session. Revised migration `services/myfxbook/backend/migrations/2026-11-22-sync-storage.sql` - **not applied to live D1**. 113 tests pass (24 sync, 7 migration, 82 existing).
+
+**Three review rounds, each finding real defects of mine:** a partially-deferred sweep still recording itself as swept; unmappable rows inserted as nulls and failing the account; cleanup statements running for collections that were deferred, which could erase stored positions; watermark computed from the response instead of committed rows; `last_success_at` advancing on deferred runs; a double-counted batch inflating an invocation to 42 statements; `finished_at` bound from wall clock against a logical `started_at`; a duplicated cached-summary loop I had already claimed to fix; and two tautological test assertions.
+
+**Architecture rulings from the review:** one complete deep sweep per invocation is approved; deep work has priority and routine top-ups only when the complete operation fits; the six-hour cadence stays a definition with no `scheduled` export and no retired guard; polling is limited to a persisted monitored set of three accounts with the rest visible as cached summaries.
+
+**Open, needs a decision:** with one request-scoped tracker, a manual `/api/sync` spends ~12-14 statements on auth and has ~26 left, which cannot cover a 31-statement deep sweep. Options put to the review: accept routine-only manual runs; give sync a path without session overhead; or chunk the daily backfill across runs with the cursor. **Not chosen.** Migration application also still pending.
+
 ## 2026-11-22 — Gate 6 ACCEPTED by independent review (parts 8-11)
 
 The admin reviewed four further rounds against commits, not summaries, and Gate 6 closed at **PASS WITH CONDITIONS**. New thread `6b02af21` (the old one hit its context limit; "New chat with summary" carries the context over, so this recurs and is expected).
