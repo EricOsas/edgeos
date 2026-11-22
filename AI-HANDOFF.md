@@ -1,3 +1,19 @@
+## 2026-11-22 (later still) — review found a cursor defect; fixed, 116 tests green
+
+Admin review of the chunking work returned **Fail - correction required** on one item, plus a conditional migration structure. Commit `31b30ab`.
+
+**The defect was real.** I wrote `cursor: useDeep ? nextCursor : ...`, so a deep sweep advanced `daily_cursor` even when the daily collection had been **deferred**. The window was then skipped rather than retried, and the existing tests only checked that the watermark froze, never that the cursor did.
+
+**Fixed:** the cursor moves only when that window's daily collection was not deferred; a deferred window keeps the stored cursor and the next invocation requests the same dates. An empty-but-valid window still advances, because the cursor tracks what has been read and stalling on a legitimately empty window would never reach the end of the lookback. A sweep is recorded only when the cursor reaches the end after a committed window with nothing deferred. Window telemetry now reports `committed` and the resulting cursor.
+
+**Regression test added and it fails against the old behaviour:** deferred window leaves the stored cursor unchanged and records no sweep; the retry asks for the identical `start` and `end`; the committed retry advances to `nextCursor`; the sweep appears only after every window commits.
+
+**Second review point:** the rollback is now documented as **destructive** rather than a schema reversal - it drops the only record of monitoring scope, cursors, watermarks and collected history, and the provider cannot replay it because `get-history` returns only the latest 50 transactions. A test pins that note and that no pre-existing table appears in a `DROP`.
+
+**Gate status from the review:** Part A accounting and selection validation pass; six-hour cadence approved and unarmed; 90-day cursor architecture approved in principle. Migration structure conditional, migration application, staging deployment and cron activation **not approved**; 30-invocation observation not started. 7.5-day observation unchanged.
+
+**Reporting channel is blocked again:** the preview browser is stuck in a Cloudflare challenge ("Verification successful. Waiting for chatgpt.com to respond") on both the conversation URL and the domain root, so reports cannot be posted from automation. The user pastes them instead.
+
 ## 2026-11-22 (later) — daily backfill chunked on the user's decision
 
 User chose chunking over accepting routine-only manual syncs. Commit `c4a329b`.
