@@ -125,11 +125,14 @@ CREATE TABLE IF NOT EXISTS monitored_accounts (
 
 -- The watermark lives here and commits inside the same batch as the data it certifies.
 -- observed_at is when the row was seen; last_success_at only moves on a complete sync.
+-- daily_cursor is where the next backfill window starts, or null once the lookback has
+-- been walked end to end. It is what lets a deep sweep fit inside one invocation budget.
 CREATE TABLE IF NOT EXISTS sync_state (
   owner_id TEXT NOT NULL,
   profile_id TEXT NOT NULL,
   provider_account_id TEXT NOT NULL,
   watermark_date TEXT,
+  daily_cursor TEXT,
   last_success_at INTEGER,
   last_run_id TEXT,
   last_outcome TEXT,

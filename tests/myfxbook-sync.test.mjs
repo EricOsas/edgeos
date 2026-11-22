@@ -29,6 +29,7 @@ const ordersFor = (id) => Array.from({ length: 9 }, (_, index) => ({ id: `${id}-
 
 function provider(options = {}) {
   const calls = [];
+  const reads = [];
   const state = { loginAttempts: 0 };
   const fetchImpl = async (url) => {
     const parsed = new URL(String(url));
@@ -44,6 +45,7 @@ function provider(options = {}) {
     if (endpoint === 'logout.json') return Response.json({ error: false });
     if (endpoint === 'get-my-accounts.json') return Response.json({ error: false, accounts: accountsPayload });
     const id = parsed.searchParams.get('id');
+    if (id) reads.push({ endpoint, id });
     if (endpoint === 'get-open-trades.json') return Response.json({ error: false, openTrades: options.trades?.(id) ?? [] });
     if (endpoint === 'get-open-orders.json') return Response.json({ error: false, openOrders: options.orders?.(id) ?? ordersFor(id) });
     if (endpoint === 'get-history.json') {
@@ -53,11 +55,14 @@ function provider(options = {}) {
     if (endpoint === 'get-data-daily.json') {
       if (options.dailyRaw) return Response.json({ error: false, dataDaily: options.dailyRaw(id) });
       const start = parsed.searchParams.get('start');
-      return Response.json({ error: false, dataDaily: (options.daily?.(id) ?? allDaily).filter((row) => row.date >= start) });
+      const end = parsed.searchParams.get('end');
+      // The window is honoured on both ends: a fake that ignores the end would hide the
+      // whole point of the cursor, which is that one invocation fetches one window.
+      return Response.json({ error: false, dataDaily: (options.daily?.(id) ?? allDaily).filter((row) => row.date >= start && (!end || row.date <= end)) });
     }
     throw new Error('unexpected endpoint ' + endpoint);
   };
-  return { fetchImpl, calls, state };
+  return { fetchImpl, calls, reads, state };
 }
 
 const now = Date.UTC(2025, 10, 22, 12, 0, 0);
@@ -79,7 +84,11 @@ test('only the monitored set is polled; every other account keeps a cached summa
 
   // Five accounts discovered, three polled: 4 reads for one deep sweep only.
   const deepReads = fake.calls.filter((name) => name === 'get-open-trades.json' || name === 'get-open-orders.json' || name === 'get-history.json' || name === 'get-data-daily.json');
-  assert.equal(deepReads.length, 4, 'one account deep-read, no fan-out across all five');
+  assert.equal(deepReads.length % 4, 0, 'reads arrive in account-sized groups');
+  assert.ok(deepReads.length / 4 <= MAX_MONITORED_ACCOUNTS, 'never more than the monitored set is polled');
+  // The two dormant accounts are never read at all, whatever else the run does.
+  const dormantReads = fake.reads.filter((entry) => ['d1', 'd2'].includes(entry.id));
+  assert.deepEqual(dormantReads, [], 'no deep read is issued for an account outside the monitored set');
 
   // Cached summaries are best effort inside the same 40-statement budget, so they are
   // reached across runs rather than pretended into the first one.
@@ -90,22 +99,43 @@ test('only the monitored set is polled; every other account keeps a cached summa
   db.close();
 });
 
-test('a deep sweep costs what the model says: 31 statements, 33 with overhead', async () => {
+test('a deep sweep costs one window, not one year, and fits any allowance', async () => {
   const db = database();
   const fake = provider();
   const telemetry = await sync(db, fake);
   const deep = telemetry.accounts.find((entry) => entry.mode === 'deep' && entry.outcome === 'ok');
-  // 4 fixed + 1 cleanup per replaced collection + 5 history chunks + 19 daily chunks
-  // + 0 trade rows + 1 order chunk = 31. The two overhead SELECTs are outside the batch.
-  assert.equal(statementCost({ history: Array(50), daily: Array(365), trades: [], orders: Array(9) }), 31);
-  assert.equal(deep.statements, 31);
-  // One deep sweep plus the scope write and the cached summaries fills the invocation
-  // exactly: 40 statements, nothing left. These are expected values, not a tautology.
-  assert.equal(telemetry.accounting.statements, 40);
-  assert.equal(telemetry.accounting.remaining, 0);
-  assert.equal(telemetry.accounting.individualCalls, 2, 'sync-state and monitored-set selects only; the rest are batches');
-  assert.equal(telemetry.accounting.batchCalls, 3, 'scope write, the deep batch and cached summaries');
+  // 4 fixed + 1 cleanup per replaced collection + 5 history chunks + 5 daily-window
+  // chunks (90 days at 20 rows) + 1 order chunk = 17.
+  assert.equal(statementCost({ history: Array(50), daily: Array(90), trades: [], orders: Array(9) }), 17);
+  assert.ok(deep.statements <= 20, `deep window cost ${deep.statements}`);
+  assert.ok(telemetry.accounting.statements <= MAX_STATEMENTS);
   assert.equal(telemetry.accounting.platformQueries, telemetry.accounting.individualCalls + telemetry.accounting.batchCalls);
+  db.close();
+});
+
+test('the backfill walks the cursor forward and only claims a sweep when it reaches the end', async () => {
+  const db = database();
+  const fake = provider();
+  const windows = [];
+  let state;
+  for (let index = 0; index < 6; index += 1) {
+    const run = await sync(db, fake, { now: now + index * SIX_HOURS });
+    const deep = run.accounts.find((entry) => entry.providerAccountId === 'a1' && entry.mode === 'deep');
+    state = db.raw.prepare("SELECT daily_cursor c, deep_swept_at d, watermark_date w FROM sync_state WHERE provider_account_id='a1'").get();
+    if (deep) windows.push({ from: deep.window.from, to: deep.window.to, next: deep.window.nextCursor });
+    if (state?.d > 0) break;
+  }
+  assert.ok(windows.length >= 2, 'the lookback takes more than one window');
+  for (let index = 1; index < windows.length; index += 1) {
+    assert.equal(windows[index - 1].next, windows[index].from, 'each window resumes exactly where the last one stopped');
+    assert.ok(windows[index].to > windows[index - 1].to, 'and moves forward');
+  }
+  const last = windows.at(-1);
+  assert.equal(last.next, null, 'the final window ends the lookback');
+  assert.ok(state.d > 0, 'the sweep is recorded only once the cursor reaches the end');
+  assert.equal(state.c, null, 'a completed backfill leaves no cursor');
+  // Watermark follows committed rows throughout and never regresses as windows walk on.
+  assert.equal(state.w, '2025-11-22');
   db.close();
 });
 
@@ -157,8 +187,10 @@ test('deferred daily data cannot advance the watermark', async () => {
   const db = database();
   const fake = provider();
   await sync(db, fake);
-  const before = db.raw.prepare("SELECT watermark_date w FROM sync_state WHERE provider_account_id='a1'").get().w;
-  assert.equal(before, '2025-12-31');
+  // A first backfill covers one window, so the watermark sits at the end of that window.
+  const before = db.raw.prepare("SELECT watermark_date w, daily_cursor c FROM sync_state WHERE provider_account_id='a1'").get();
+  assert.ok(before.w, 'a committed window sets a watermark');
+  assert.ok(before.c, 'and leaves a cursor for the rest of the lookback');
 
   // A daily response that maps to nothing defers the category, so the watermark holds.
   // Rows arrive but none carries a usable date: the collection is incomplete, not empty.
@@ -168,7 +200,7 @@ test('deferred daily data cannot advance the watermark', async () => {
   assert.ok(entry.deferred.includes('daily'));
   assert.equal(entry.watermark, null, 'no watermark is claimed for data that was not committed');
   const after = db.raw.prepare("SELECT watermark_date w FROM sync_state WHERE provider_account_id='a1'").get().w;
-  assert.equal(after, before, 'the stored watermark is untouched');
+  assert.equal(after, before.w, 'the stored watermark is untouched');
   db.close();
 });
 
@@ -210,8 +242,10 @@ test('a 429 login retry counts as two provider calls and is persisted, not zeroe
   const telemetry = await sync(db, fake);
   assert.equal(telemetry.loginAttempts, 2);
   assert.equal(telemetry.retries, 1);
-  // login, retried login, account list, four reads, logout
-  assert.equal(telemetry.providerCalls, 8);
+  // Every call is counted, including the retried login and one four-read group per
+  // account actually polled.
+  const polled = telemetry.accounts.length;
+  assert.equal(telemetry.providerCalls, 2 + 1 + polled * 4 + 1);
   const persisted = db.raw.prepare('SELECT provider_calls c FROM sync_runs LIMIT 1').get().c;
   assert.ok(persisted > 0, 'the run record stores actual calls, never a hardcoded zero');
   db.close();

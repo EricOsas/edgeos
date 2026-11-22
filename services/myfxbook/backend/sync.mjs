@@ -9,6 +9,9 @@ export const MAX_STATEMENTS = 40;
 export const MAX_MONITORED_ACCOUNTS = 3;
 export const DEEP_SWEEP_MS = 24 * 3600 * 1000;
 export const ROUTINE_DAILY_WINDOW_DAYS = 30;
+// A backfill walks the lookback in windows of this many days, one window per invocation,
+// so a deep sweep costs a handful of chunks instead of nineteen and fits any budget.
+export const DAILY_BACKFILL_WINDOW_DAYS = 90;
 
 // Bound parameters per row. One statement holds floor(100/columns) rows. run_id is bound
 // per row rather than once, so exposure tables hold 9 rows per statement, not 11.
@@ -162,7 +165,7 @@ const ORDERS_SQL = (rows) => `INSERT INTO open_order_book(owner_id,profile_id,pr
 export function composeAccountBatch(database, options) {
   const {
     ownerId, profileId, accountId, runId, snapshot, history = [], daily = [], trades = [], orders = [],
-    replaceTrades = true, replaceOrders = true, watermark = null, outcome, deferred = [],
+    replaceTrades = true, replaceOrders = true, watermark = null, cursor = null, outcome, deferred = [],
     complete = false, deep = false, providerCalls = 0, now = Date.now()
   } = options;
   const bind = (sql, params) => database.prepare(sql).bind(...params);
@@ -191,15 +194,20 @@ export function composeAccountBatch(database, options) {
   // Watermark commits with the rows it certifies and is null whenever daily was deferred,
   // so COALESCE leaves the previous value in place rather than advancing past missing data.
   batch.push(bind(
-    `INSERT INTO sync_state(owner_id,profile_id,provider_account_id,watermark_date,last_success_at,last_run_id,last_outcome,deep_swept_at,deferred,observed_at)
-     VALUES (?,?,?,?,CASE WHEN ? THEN unixepoch() ELSE NULL END,?,?,?,?,unixepoch())
+    `INSERT INTO sync_state(owner_id,profile_id,provider_account_id,watermark_date,daily_cursor,last_success_at,last_run_id,last_outcome,deep_swept_at,deferred,observed_at)
+     VALUES (?,?,?,?,?,CASE WHEN ? THEN unixepoch() ELSE NULL END,?,?,?,?,unixepoch())
      ON CONFLICT(owner_id,profile_id,provider_account_id) DO UPDATE SET
-       watermark_date=COALESCE(excluded.watermark_date,sync_state.watermark_date),
+       watermark_date=CASE
+         WHEN sync_state.watermark_date IS NULL THEN excluded.watermark_date
+         WHEN excluded.watermark_date IS NULL THEN sync_state.watermark_date
+         WHEN excluded.watermark_date > sync_state.watermark_date THEN excluded.watermark_date
+         ELSE sync_state.watermark_date END,
+       daily_cursor=excluded.daily_cursor,
        last_success_at=CASE WHEN excluded.last_success_at IS NOT NULL THEN excluded.last_success_at ELSE sync_state.last_success_at END,
        last_run_id=excluded.last_run_id,last_outcome=excluded.last_outcome,
        deep_swept_at=CASE WHEN excluded.deep_swept_at>0 THEN excluded.deep_swept_at ELSE sync_state.deep_swept_at END,
        deferred=excluded.deferred,observed_at=unixepoch()`,
-    [ownerId, profileId, accountId, watermark, complete ? 1 : 0, runId, outcome, deep ? Math.floor(now / 1000) : 0, deferred.join(',') || null]
+    [ownerId, profileId, accountId, watermark, cursor, complete ? 1 : 0, runId, outcome, deep ? Math.floor(now / 1000) : 0, deferred.join(',') || null]
   ));
   batch.push(bind('INSERT INTO audit_events(id,owner_id,action,target,at) VALUES (?,?,?,?,?)', [crypto.randomUUID(), ownerId, 'sync-account', JSON.stringify({ profileId, accountId, runId, outcome, deferred, statements: batch.length + 1 }).slice(0, 900), now]));
   batch.push(bind(
@@ -296,8 +304,9 @@ export async function runSync(database, {
     spend(1, 'sync-state');
     telemetry.accounting.individualCalls += 1;
     telemetry.accounting.otherStatements += 1;
-    const stored = await database.prepare('SELECT provider_account_id, deep_swept_at FROM sync_state WHERE owner_id=? AND profile_id=?').bind(ownerId, profileId).all();
+    const stored = await database.prepare('SELECT provider_account_id, deep_swept_at, daily_cursor FROM sync_state WHERE owner_id=? AND profile_id=?').bind(ownerId, profileId).all();
     const sweptMap = new Map((stored?.results ?? []).map((row) => [row.provider_account_id, Number(row.deep_swept_at ?? 0)]));
+    const cursorMap = new Map((stored?.results ?? []).map((row) => [row.provider_account_id, row.daily_cursor ?? null]));
 
     // Scope: only the selected monitoring set is polled. Everything else stays visible
     // through its cached summary, refreshed from the same account list, with no deep read.
@@ -348,19 +357,29 @@ export async function runSync(database, {
       const needsDeep = mode === 'deep' || !lastSweep || (now - lastSweep * 1000) >= DEEP_SWEEP_MS;
       // A deep sweep is ~31 statements, so it only starts with a fresh budget and only
       // one runs per invocation. Everything else is reached on a later invocation.
-      const useDeep = needsDeep && deepUsed < 1 && remaining >= 32;
+      // A deep sweep now costs a window rather than the whole lookback, so it needs far
+      // less headroom than before and no longer monopolises an invocation.
+      const useDeep = needsDeep && deepUsed < 2 && remaining >= 22;
       if (needsDeep && !useDeep) telemetry.deferred.push('deep:' + accountId);
       if (remaining < STATEMENT_BASE + 1) { telemetry.deferred.push('account:' + accountId); continue; }
       if (useDeep) deepUsed += 1;
 
       const range = defaultRange(account, now);
       const routineFrom = new Date(now - ROUTINE_DAILY_WINDOW_DAYS * 86400000).toISOString().slice(0, 10);
+      // The backfill walks forward from the stored cursor, one window per invocation, so
+      // progress is contiguous and resumable and no run has to fetch a whole year.
+      const cursorFrom = cursorMap.get(accountId) ?? range.start;
+      const windowEndDate = new Date(Date.parse(cursorFrom + 'T00:00:00Z') + (DAILY_BACKFILL_WINDOW_DAYS - 1) * 86400000);
+      const windowEnd = windowEndDate.toISOString().slice(0, 10) < range.end ? windowEndDate.toISOString().slice(0, 10) : range.end;
+      const nextCursor = windowEnd >= range.end ? null : new Date(Date.parse(windowEnd + 'T00:00:00Z') + 86400000).toISOString().slice(0, 10);
       const callsBefore = telemetry.providerCalls;
       try {
         const rawTrades = await call(() => client.openTrades(session, accountId));
         const rawOrders = await call(() => client.openOrders(session, accountId));
         const rawHistory = await call(() => client.history(session, accountId));
-        const rawDaily = await call(() => client.dataDaily(session, accountId, useDeep ? range.start : routineFrom, range.end));
+        const dailyFrom = useDeep ? cursorFrom : routineFrom;
+        const dailyTo = useDeep ? windowEnd : range.end;
+        const rawDaily = await call(() => client.dataDaily(session, accountId, dailyFrom, dailyTo));
 
         const history = rawHistory.map(mapHistory).filter((row) => row.tradeId);
         const daily = rawDaily.map(mapDaily).filter((row) => row.date);
@@ -407,6 +426,9 @@ export async function runSync(database, {
         const watermark = plan.deferred.includes('daily') || !plan.data.daily.length
           ? null
           : plan.data.daily.reduce((max, row) => (row.date > max ? row.date : max), '');
+        // A sweep is complete only when the cursor has walked the whole lookback: an
+        // account whose history is still filling must not look swept.
+        const sweptThrough = !useDeep || (nextCursor === null && !deferred.includes('daily'));
         const complete = deferred.length === 0;
         const outcome = complete ? 'ok' : 'deferred';
 
@@ -414,7 +436,8 @@ export async function runSync(database, {
           ownerId, profileId, accountId, runId, snapshot: snapshotOf(account, now),
           history: plan.data.history, daily: plan.data.daily, trades: plan.data.trades, orders: plan.data.orders,
           replaceTrades: tradesReplaced, replaceOrders: ordersReplaced,
-          watermark, outcome, deferred, complete, deep: useDeep && complete, now,
+          watermark, cursor: useDeep ? nextCursor : (cursorMap.get(accountId) ?? null), outcome, deferred, complete,
+          deep: useDeep && sweptThrough && complete, now,
           providerCalls: telemetry.providerCalls - callsBefore
         });
         spend(batch.length, 'account-batch');
@@ -425,6 +448,7 @@ export async function runSync(database, {
         telemetry.accounts.push({
           providerAccountId: accountId, mode: useDeep ? 'deep' : 'routine', outcome: outcome,
           statements: batch.length, deferred, watermark,
+          window: useDeep ? { from: dailyFrom, to: dailyTo, nextCursor } : null,
           counts: { history: history.length, newHistory: newHistory.length, daily: daily.length, trades: trades.length, orders: orders.length },
           replaced: { trades: tradesReplaced, orders: ordersReplaced },
           coverage: {
