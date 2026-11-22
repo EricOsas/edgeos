@@ -98,6 +98,7 @@ test('the migration creates nothing in a table that already exists', () => {
   db.exec(fs.readFileSync(MIGRATION, 'utf8'));
   assert.equal(db.prepare("SELECT count(*) n FROM sqlite_master WHERE type='table'").get().n, before, 're-running is a no-op');
   db.close();
+});
 
 test('the rollback is documented as destructive, not as a harmless reversal', () => {
   const sql = fs.readFileSync(MIGRATION, 'utf8');
@@ -106,8 +107,8 @@ test('the rollback is documented as destructive, not as a harmless reversal', ()
   // Every dropped object is one of the tables the sync owns; none may be an existing table.
   const dropped = [...sql.matchAll(/DROP TABLE IF EXISTS (\w+);/g)].map((match) => match[1]);
   assert.equal(dropped.length, 8);
+  assert.ok(sql.includes('These eight tables'), 'the warning names as many tables as are dropped');
   for (const table of dropped) {
     assert.ok(!/^(owners|profiles|credentials|sessions|audit_events|rate_limits|oauth_identities)$/.test(table), table + ' is not owned by this migration');
   }
-});
 });

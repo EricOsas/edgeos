@@ -13,7 +13,7 @@
 --   * profile-owned rows carry a composite foreign key to profiles(owner_id, id) with
 --     ON DELETE CASCADE, so no observation can outlive the profile that owns it.
 --
--- Rollback is DESTRUCTIVE, not a harmless schema reversal. These seven tables are the
+-- Rollback is DESTRUCTIVE, not a harmless schema reversal. These eight tables are the
 -- only record of everything the sync has collected: monitoring scope, per-account
 -- cursors, watermarks, snapshots, history, daily series, open exposure and run history.
 -- Dropping them after a sync has run destroys that data with no provider-side copy, and
