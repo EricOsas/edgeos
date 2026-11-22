@@ -1054,6 +1054,97 @@
     },
     "remediesStatus": "candidates for Gate 7, not implemented; batching may reduce CPU but is unmeasured; backfill caps must stay resumable; per-account splitting trades CPU against login throttle risk",
     "verdict": "PASS WITH CONDITIONS, unchanged in substance",
-    "openDecision": "sync cadence requires explicit user approval; 30-minute is the recorded architecture, daily was proposed and is not approved"
+    "openDecision": "sync cadence requires explicit user approval; 30-minute is the recorded architecture, daily was proposed and is not approved",
+    "part2": {
+      "addendumSection": "Part 2, sections 9-12 of GATE6-CORRECTION-2026-11-22.md",
+      "cpuWorkMap": {
+        "measured": "AES-GCM decrypt 0.35 ms local; light-path endpoints 0.24-3.52 ms production; provider JSON parse negligible by payload size (2.4 KB accounts, 13.5 KB history, 1.4 KB daily)",
+        "unknown": [
+          "D1 statement construction for a first sync (~40 prepared statements)",
+          "normalisation and masking",
+          "audit write",
+          "response serialisation",
+          "production attribution of the remaining milliseconds"
+        ],
+        "excludedByDefinition": "all provider fetch waits and all D1 waits - Cloudflare excludes them from CPU time"
+      },
+      "splitting": {
+        "singleInvocation": "15 calls, 1 login per sync; best provider economics, highest per-invocation CPU",
+        "perAccount": "18 calls, 3 logins per sync; CPU per invocation roughly a third; atomicity holds because each account owns its rows",
+        "perStage": "needs a durable intermediate store and creates a fetched-but-not-written state; not recommended",
+        "changeDetectionFirst": "3 calls when nothing changed, 15 when something did, still 1 login; strongest candidate because get-my-accounts already returns lastUpdateDate"
+      },
+      "cadenceMatrix": {
+        "30min": {
+          "runs": 48,
+          "logins": 48,
+          "calls": 720,
+          "reads": 624,
+          "writes": [
+            480,
+            1200
+          ],
+          "freshness": "<=30 min",
+          "monthlyInvocations": 1440
+        },
+        "1hour": {
+          "runs": 24,
+          "logins": 24,
+          "calls": 360,
+          "reads": 312,
+          "writes": [
+            240,
+            600
+          ],
+          "freshness": "<=1 h",
+          "monthlyInvocations": 720
+        },
+        "2hours": {
+          "runs": 12,
+          "logins": 12,
+          "calls": 180,
+          "reads": 156,
+          "writes": [
+            120,
+            300
+          ],
+          "freshness": "<=2 h",
+          "monthlyInvocations": 360
+        },
+        "6hours": {
+          "runs": 4,
+          "logins": 4,
+          "calls": 60,
+          "reads": 52,
+          "writes": [
+            40,
+            100
+          ],
+          "freshness": "<=6 h",
+          "monthlyInvocations": 120
+        },
+        "daily": {
+          "runs": 1,
+          "logins": 1,
+          "calls": 15,
+          "reads": 13,
+          "writes": [
+            10,
+            25
+          ],
+          "freshness": "<=24 h",
+          "monthlyInvocations": 30
+        }
+      },
+      "gate7EvidenceRequirements": {
+        "profile": "DevTools CPU profile of the sync path with production-like data: 3 accounts, 50 history rows, 365 daily points, 9 open orders",
+        "analytics": "live Cloudflare analytics for the staging Worker after a real scheduled run, at least 30 invocations before judging quantiles",
+        "outcomes": "exceededCpu count must be zero over the stated window",
+        "providerTelemetry": "calls, logins, 429 count and retry count per run",
+        "d1Usage": "reads, writes and size delta from execute meta per run",
+        "revisedCpuCriterion": "p50 comfortably below the limit with headroom; p99 excursions tolerable only while exceededCpu is zero and p50 is not trending up; any exceededCpu event or a p50 approaching the limit is blocking; rollover is never counted as headroom",
+        "scopeNote": "live analytics of the staging Worker, not production deployment verification, which belongs to Gate 10"
+      }
+    }
   }
 }
