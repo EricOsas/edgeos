@@ -1,3 +1,15 @@
+## 2026-11-22 — Gate 6 parts 2 and 3 (work map, atomicity, change detection, cadence)
+
+Three read-only rounds with the ChatGPT admin, each recorded in `docs/research/evidence/GATE6-CORRECTION-2026-11-22.md` and mirrored in `gate6Correction2026_11_22` in the evidence JSON. Commits `6eb1701` (part 2) and `7628712` (part 3).
+
+**Part 2.** CPU work map separating measured from unknown: AES-GCM decrypt 0.35 ms and light endpoints 0.24-3.52 ms are measured, provider JSON parse is negligible by payload size, while D1 statement construction, normalisation, audit write and serialisation remain unknown; all provider and D1 waits are excluded from CPU by definition. Splitting: per-account triples logins for a third of the CPU, per-stage needs a durable intermediate store and is rejected, and a change-detection pass cuts a quiet sync from 15 provider calls to 3 with one login. Cadence matrix at 30m/1h/2h/6h/daily. Revised CPU criterion: p50 headroom, zero exceededCpu over a stated window, flat trend, rollover never counted.
+
+**Part 3.** Every Gate 6 figure classified as measured, sampled, off-platform, inferred-weak, projected or unavailable. Atomicity audit found the existing code already holds one property - a single D1 batch per user-visible mutation with its audit row inside - and the sync must inherit it, with the watermark committed in the same batch as the data it certifies. Change detection is an optimisation over a guaranteed daily deep sweep only: minute granularity, broker-local timestamps and provider backfills can all hide changes. Cadence position: **30 minutes retained as the baseline**, nothing activated, daily withdrawn as a proposal. Data age = poll interval + unmeasured provider lag, so no cadence can be justified on freshness until lag is measured.
+
+**Not done.** No sync code, no cron, no deploy, no schema change, no provider experiment, no PR merge, no issue closed. Both untracked research drafts remain untracked. Branch `feat/myfxbook-free-backend`, 28 ahead / 2 behind origin/main, never rebased.
+
+**Next.** Awaiting the admin review of part 3. Gate 7 remains unapproved.
+
 ## 2026-11-22 — Gate 6 corrected (CPU semantics, cadence reconciled)
 
 **Corrected, not re-measured.** Two Gate 6 claims were withdrawn as unsupported. D1 round trips cannot explain measured CPU, because Cloudflare documents that waiting on database queries does not count toward CPU time; the remaining overhead is unlocated and left unknown rather than explained. The 10 ms Free limit was also treated as a hard per-request cutoff, which it is not.
