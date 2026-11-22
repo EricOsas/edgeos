@@ -1,3 +1,16 @@
+## 2026-11-22 (migration applied to staging D1)
+
+Admin review of `31b30ab` returned **PASS** with one wording correction, and the migration was **approved for staging D1 application** only. Wording fixed at `20a3508` (the rollback note said seven tables; eight are created and dropped) and pinned by a test that compares the stated count against the actual `DROP` list.
+
+**Applied, in the approved order, with a backup first.** No wrangler or token existed on this machine; the user supplied a Cloudflare token, wrangler 4.166.0 was run through `npx`, and nothing was installed into the repository.
+
+- Backup: `wrangler d1 export` produced an 11 KB dump of the eight pre-existing tables with 26 INSERT rows, kept at `C:/Users/ADMINI~1/AppData/Local/Temp/backup-edgeos-myfxbook-staging-20261122-1559.sql` and copied to `~/.deepai-code/userdata/backups/`. Outside the repository on purpose.
+- Migration applied: `changed_db true`, `num_tables 16`, `rows_written 26`, `size_after 200704`.
+- Verified after: the 16 tables are the 8 pre-existing ones untouched plus `account_snapshots`, `account_history`, `account_daily`, `open_positions`, `open_order_book`, `monitored_accounts`, `sync_state`, `sync_runs`. `sync_state` carries `daily_cursor`, and `sync_runs_owner_started` exists.
+- Pre-existing data intact: owners 1, profiles 1, credentials 1, sessions 1, rate_limits 2, audit_events 19. New tables hold 0 rows, as they should.
+
+**Still not approved and not done:** Worker deployment, cron activation, production changes, PR merge, issue closure. The 30-invocation observation has **not** started; it needs a deployed Worker running on the six-hour schedule, which is the next approval.
+
 ## 2026-11-22 (final) — Gate 7 PASS; migration approved; application blocked on credentials
 
 Admin review of `31b30ab`: **PASS**. Cursor defect fixed in the exact source; deferred daily data leaves `daily_cursor` unchanged, the next invocation requests the same window, committed windows advance, valid empty windows advance, cursor and watermark ride the same D1 batch, failed batches cannot persist cursor advancement, and the sweep needs the final window to commit. Rollback protection passed **with a wording correction**: the note said seven tables while eight are created and dropped. Corrected at `20a3508` and now pinned by a test that compares the stated count with the actual DROP list.
