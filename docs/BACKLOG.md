@@ -1,5 +1,11 @@
 # EdgeOS issue index
 
+## 2026-11-21 — Gate 5 closed; Gate 7 behaviour, research-data primacy and CHART-01 recorded
+
+INF-01 #24 / INT-02 #26 remain the active pair and the gate order is unchanged. Myfxbook Gate 5 closed on live owner evidence: eight account summaries in three provider calls and 713 ms, plus one full account read. Gate 7 behaviour agreed as D-33 / MF-055–MF-057: two or three most recently active accounts lead, the rest sit behind Show more revealing cached summaries from the same single `get-my-accounts` response, deep reads happen only on selection, routine sync covers active accounts only, and recency is not activity.
+
+Research decisions recorded as D-35–D-39 and FUT-050–FUT-062, none implemented: CME futures via NT8 is the primary research and validation dataset with NT8 named as the acquisition platform rather than the provider; MT5 parity stays broker-specific; Dukascopy is supplemental and never silently merged; combined multi-source display keeps every series identifiable; OHLC-first with no tick infrastructure. [DATA-03 #48](https://github.com/EricOsas/edgeos/issues/48) carries the full market-data requirement and [CHART-01 #49](https://github.com/EricOsas/edgeos/issues/49) the interactive strategy price chart bound to recorded backtest evidence. Both are deferred behind Myfxbook Gate 9 and authorize no implementation.
+
 ## 2026-11-21 — Free verified, dedicated closed staging deployed
 
 INF-01 #24 / INT-02 #26 remain the active pair. Actual Workers Free / D1 Free is verified; no subscriptions or paid plan changes. Dedicated staging Worker/D1 provisioned; staging boundary tests 5/5 and production AI tests 14/14; remote module hash and health/private-denial behavior verified. Not authenticated account monitoring or acceptance. [Evidence](research/evidence/MYFXBOOK-FREE-STAGING-2026-11-21.json). Owner OAuth app registration/secret setup and real same-invocation provider testing are next; no provider credentials entered yet. Preserve all other issue/acceptance/preview states.
