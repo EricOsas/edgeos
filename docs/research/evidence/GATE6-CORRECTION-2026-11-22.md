@@ -360,3 +360,103 @@ Offered for approval, deliberately separate from agreed requirements:
 | Rollover | Never counted as headroom | Borrowed and revocable; not a design input |
 
 No threshold here is agreed. They are proposals for the admin and the user to accept, amend or reject, and Gate 7 should not be judged against them until they are approved.
+
+---
+
+# Part 5 — Complete D1 budget, limiter, parser, coverage, statistics (2026-11-22)
+
+Fifth read-only round. Parts 1-4 preserved above; this part corrects three of my own claims that the code contradicts.
+
+## 25. Complete D1 budget: verified versus assumed
+
+**Verified (D1 limits page):** 50 queries per invocation on Free; one `db.batch()` call counts as one query regardless of statement count; 100 bound parameters per query; 100 columns per table and per result; 100 KB per statement; 50 MB per result; 2 MB per row.
+
+**Assumed, not verified:** every per-row column count, because the sync tables do not exist yet. The 19- and 57-statement figures in Part 4 rest on assumed schemas and must be presented with sensitivity, not as fact.
+
+Statements per account = 1 summary + ceil(50 / floor(100/c_history)) + ceil(365 / floor(100/c_daily)) + 1 watermark.
+
+| History cols | rows/stmt | history stmts | Daily cols | rows/stmt | daily stmts | Per account | Three accounts |
+|---|---|---|---|---|---|---|---|
+| 6 | 16 | 4 | 3 | 33 | 12 | 18 | 54 |
+| 8 | 12 | 5 | 3 | 33 | 12 | 19 | 57 |
+| 12 | 8 | 7 | 4 | 25 | 15 | 24 | 72 |
+
+Invocation overhead, omitted from Part 4:
+
+| Invocation type | Overhead statements |
+|---|---|
+| Scheduled (Cron) | profile select + credential select + audit insert = 3 |
+| Manual (session) | session select + limiter read + cleanup + upsert + profile + credential + audit = 7 |
+
+A first manual sync is therefore about 57 + 7 = 64 statements and a first scheduled sync about 57 + 3 = 60. Both exceed our own 40 guard and neither approaches the platform 50-query ceiling, because each batch counts once. The guard, not the platform, is what must change or be chunked.
+
+## 26. usage.track correction, and separate manual versus scheduled budgets
+
+`usage.track` counts statements, not queries: `run()`, `first()` and `all()` count 1 each, and `batch(statements)` counts `statements.length`. It sums `rows_read`/`rows_written` from `meta` and reports null rather than zero when the platform omits them, and `count()` throws `query-budget` before execution.
+
+Corrections to my earlier description: it is stricter than the platform by design and must never be cited as the platform limit; the auth paths bypass it by using `env.MYFXBOOK_DB` directly, so OAuth, session and rate-limit statements are invisible to it; and it counts statements but not rows, so one statement carrying 33 daily points looks identical to one carrying a single point. A row-bounded budget is a separate control that does not exist.
+
+| Budget | Manual invocation today | Scheduled sync planned |
+|---|---|---|
+| Overhead statements | 7 | 3 |
+| Provider calls | 7 (one account deep) | 15 (three accounts) |
+| Statements, routine | about 11 | about 15 |
+| Statements, first sync | about 64 | about 60 |
+
+## 27. Rate limiter reassessment
+
+The limiter reads `hits, until`, rejects when the window is live and `hits >= max`, deletes expired rows, then performs a conditional UPSERT that resets to 1 on an expired window and otherwise increments.
+
+Corrections to Part 4:
+
+- The UPSERT has no ceiling in its own WHERE clause, so it cannot enforce `max`. Enforcement rests entirely on the preceding SELECT.
+- That is a check-then-act race: concurrent requests can all read `hits < max` and all increment. The plausible over-permit is up to the number of concurrent requests, not one attempt.
+- The trailing `if (!result)` is not a meaningful guard, since a `run()` result object is truthy whether or not the increment stayed inside the budget.
+
+**Proposed shape, not implemented:** make the UPSERT self-enforcing - `DO UPDATE SET hits = rate_limits.hits + 1 WHERE rate_limits.hits < ?` - and reject when the statement reports zero rows written, or use `RETURNING hits` and compare. That converts a read-followed-by-a-hopeful-write into one atomic decision. It matters more at 48 runs per day than it does today, because a sync racing a manual refresh is precisely the case the limiter exists for.
+
+## 28. Timestamp parser: correction
+
+Read against the implementation rather than the intent: the regex is `^(\d{1,2})/(\d{1,2})/(\d{4})`, capturing month, day and year and stopping there; `Date.UTC(year, month-1, day)` then constructs UTC midnight from those three numbers.
+
+Therefore:
+
+1. **The time component is discarded entirely.** My Part 3 claim of "minute granularity" was wrong as a description of the system. The provider string carries minutes; the parser throws them away. Minute-level comparison would require retaining the raw string or extending the pattern.
+2. **The date is asserted as UTC while it is broker-local.** The parser does not know the offset; consumers must not call the result UTC.
+3. **Invalid dates normalise silently.** `02/31` becomes 3 March because `Date.UTC` rolls over instead of rejecting, so a provider defect would be stored as a valid but different date.
+4. **`staleDays` is day-granular and can be off by one day** against a UTC wall clock, from the local-date-as-UTC assumption plus the discarded time.
+
+Consequence: change detection must compare the raw string or a value that preserves time, and a "last updated at HH:MM" display is not derivable from the parsed value - which is why the UI shows the raw provider string, and that is the correct choice.
+
+## 29. Deep sweep and bounded refresh: correction, with an explicit upsert policy
+
+Part 4 defined bounded refresh as writing only new rows. That silently excludes corrections, so the definition was wrong about what it guarantees.
+
+| Term | Corrected definition | Guarantee |
+|---|---|---|
+| Change-detection pass | Login plus account list; decides whether to proceed | Writes nothing. Cannot see corrections at all |
+| Bounded refresh | Read an overlap window and upsert | Captures new rows, and corrections only inside the request window |
+| Deep sweep | Unconditional full read of every currently available provider window | Re-reads what the API still serves; cannot recover data it no longer serves |
+| Backfill | Historical retrieval, capped per run, resumable by cursor | Bounded by what the API returns, not by history |
+
+**Explicit upsert policy for the overlap window (proposed):** conflict on `(account, provider_trade_id)` and `(account, date)`; update mutable fields from the provider; never delete a row the provider stops returning; record a `revision` counter and `last_seen_at` so a changed row is distinguishable from an unchanged one. Rationale: a correction must be visible as a correction, and a row leaving a 50-transaction window must not read as a trade that never existed.
+
+**Coverage honesty, restated:** get-history is a rolling window of the latest 50 transactions and the daily series is bounded by the request window. Older corrections may never reappear, so complete historical backfill is not achievable from these endpoints under any schedule.
+
+## 30. Rename: reported last-update age
+
+Comparing `lastUpdateDate` with wall-clock time measures the age of the provider's own reported update timestamp. It is renamed here and in the evidence JSON as **reported last-update age**.
+
+It is not an upper bound on publication lag. Without an independently timestamped event there is no way to know when the provider should have published, so "the account did nothing" and "the publisher has not caught up" are indistinguishable from this number alone.
+
+**What measuring actual publication lag requires:** an event whose true time is known independently - a trade opened at a recorded instant, or a controlled edit performed by a person at a noted time - plus a recorded observation of when that event first appears in get-history or as a new lastUpdateDate. Sampling lastUpdateDate against wall clock at intervals can only bound the reported age of the last update; it cannot bound lag, because the underlying event time is unknown.
+
+## 31. Statistics: withdrawing the 30/300 rule
+
+The 30/300 rule understated the problem and is withdrawn as a criterion.
+
+- **Reservoir sampling:** Cloudflare computes analytics quantiles over a sampled reservoir of unspecified depth, so request count is not the number of observations behind a quantile. Invocation count alone cannot establish the reliability of an analytics p99.
+- **Order statistics:** an estimated p99 sits on the 0.99n-th order statistic and its uncertainty is driven by how many observations exceed it. At n = 300 about three observations exceed it, and the binomial interval on that tail count is wide - approximately, the true quantile could lie anywhere from about p97 to about p99.3. That is a p99-shaped guess, not a p99 claim.
+- **What would support one:** a raw per-invocation CPU series (Logpush or a Tail Worker exporting cpuTime) large enough to place the 99th percentile inside an order-statistic interval narrow enough to act on - realistically thousands of invocations, or a smaller n with an explicitly stated interval. Any estimate must be reported with its interval, never as a bare number.
+
+**Revised position:** 300 invocations is a preliminary investigation minimum, not a reliability guarantee. Analytics p50 may be cited descriptively; analytics p99 stays labelled indicative until a raw sample supports an interval. The candidate thresholds (p50 <= 5 ms, p95 <= 8 ms, zero exceededCpu) remain unapproved proposals.

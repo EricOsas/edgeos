@@ -1235,6 +1235,55 @@
         "rollover": "never counted"
       },
       "thresholdsStatus": "proposals only, not approved requirements"
+    },
+    "part5": {
+      "addendumSection": "Part 5, sections 25-31 of GATE6-CORRECTION-2026-11-22.md",
+      "d1Budget": {
+        "verified": "50 queries/invocation Free; batch counts as one query; 100 bound params; 100 columns; 100 KB statement; 50 MB result",
+        "assumed": "all per-row column counts, since the sync tables do not exist yet",
+        "sensitivity": "statements per account range 18 to 24 across 6-12 history columns and 3-4 daily columns, so 54 to 72 for three accounts",
+        "invocationOverhead": "3 statements scheduled, 7 manual (session, limiter x3, profile, credential, audit)",
+        "firstSyncTotals": "about 60 scheduled and 64 manual, both above our own 40 guard and far below the 50-query platform ceiling because batches count once"
+      },
+      "usageTrackCorrection": {
+        "counts": "statements not queries; one statement carrying 33 rows looks like one carrying a single row",
+        "stricterThanPlatform": true,
+        "bypassedBy": "auth paths call env.MYFXBOOK_DB directly",
+        "rowBoundedBudgetExists": false
+      },
+      "rateLimiterCorrection": {
+        "defect": "the conditional UPSERT carries no ceiling in its WHERE clause, so enforcement rests on the preceding SELECT - a check-then-act race",
+        "overPermitBound": "up to the number of concurrent requests, not one attempt",
+        "trailingGuard": "if(!result) is not meaningful because a run() result object is truthy regardless",
+        "proposedShape": "DO UPDATE SET hits=hits+1 WHERE rate_limits.hits < ? and reject on zero rows written, or RETURNING hits and compare",
+        "relevance": "a sync racing a manual refresh is the case the limiter exists for, and it runs 48 times a day"
+      },
+      "timestampParserCorrection": {
+        "regex": "^(\\d{1,2})/(\\d{1,2})/(\\d{4}) captures month, day, year and stops",
+        "construction": "Date.UTC(year, month-1, day) - UTC midnight from three numbers",
+        "withdrawnClaim": "Part 3 minute granularity was wrong: the parser discards the time component entirely",
+        "risks": [
+          "date asserted as UTC while broker-local",
+          "invalid dates normalise silently (02/31 becomes 3 March)",
+          "staleDays can be off by one day"
+        ],
+        "consequence": "change detection must compare the raw string; HH:MM display is not derivable from the parsed value, so the UI correctly shows the raw provider string"
+      },
+      "coverageCorrection": {
+        "boundedRefresh": "reads an overlap window and upserts; captures corrections only inside that window",
+        "deepSweep": "re-reads what the API still serves; cannot recover what it no longer serves",
+        "upsertPolicy": "conflict on (account, provider_trade_id) and (account, date); update mutable fields; never delete vanished rows; record revision and last_seen_at",
+        "limit": "complete historical backfill is not achievable from these endpoints under any schedule"
+      },
+      "lagRename": "reported last-update age, not an upper bound on publication lag",
+      "lagMeasurementRequirement": "an independently timestamped event plus a recorded observation of when it first appears in get-history or as a new lastUpdateDate; sampling lastUpdateDate against wall clock bounds only reported age",
+      "statisticsCorrection": {
+        "withdrawn": "the 30/300 rule as a criterion",
+        "reservoirSampling": "analytics quantiles are computed over a reservoir of unspecified depth, so request count is not observation count",
+        "orderStatistics": "at n=300 about three observations exceed the p99 estimate, giving an interval spanning roughly p97 to p99.3 - a p99-shaped guess",
+        "whatWouldSupport": "a raw per-invocation cpuTime series from Logpush or a Tail Worker, reported with its interval",
+        "position": "300 is a preliminary investigation minimum; analytics p50 descriptive only; analytics p99 indicative until a raw sample supports an interval"
+      }
     }
   }
 }
