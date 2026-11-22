@@ -598,3 +598,108 @@ So under $0 there is **no eligible continuous source of raw per-invocation CPU**
 | Cadence | 30 minutes, architectural baseline only, not activated |
 | Gate 7 | not started, not approved |
 | Deployment, schema, provider experiments, paid services | none |
+
+---
+
+# Part 7 — Audit placement, call taxonomy, chunking, bindings, logs (2026-11-22)
+
+Seventh read-only round. Part 6 is corrected where it contradicted Part 3.
+
+## 40. Audit placement: Part 6 contradicted section 14
+
+Section 14 requires that all rows for one account - summary, history, daily points, watermark **and audit** - travel in a single batch per account. Part 6 moved the audit into invocation overhead, silently changing the architecture it had already committed to. Section 14 stands; Part 6 is corrected.
+
+**Adopted planning figure:** 27 statements per account on a first sync (26 data + 1 audit), which is the conservative end of the range in section 43.
+
+| Measure | Manual, one account, first sync | Scheduled, three accounts, first sync | Scheduled, routine |
+|---|---|---|---|
+| Statements per account | 27 | 27 | 5 |
+| Overhead statements | 6 | 2 | 2 |
+| **Total SQL statements** | **33** | **83** | **17** |
+| `db.batch()` calls | 1 | 3 | 3 |
+| Individual D1 calls | 6 | 2 | 2 |
+| Total D1 API calls | 7 | 5 | 5 |
+| Platform queries consumed (of 50) | 7 | 5 | 5 |
+
+Overhead composition, stated exactly: manual = session lookup, three limiter statements, profile lookup, credential lookup (6); scheduled = profile lookup, credential lookup (2). The audit statement is **inside** the per-account batch and is not overhead.
+
+## 41. D1 call breakdown: five measurements, not one
+
+| Term | Meaning |
+|---|---|
+| SQL **statement** | One prepared SQL string. `batch()` counts all of its statements |
+| **SELECT** | A read statement |
+| **Write** | INSERT, UPDATE, UPSERT or DELETE |
+| **Individual D1 call** | One `prepare(...).first()/all()/run()` round trip |
+| `db.batch()` **call** | One round trip carrying many statements |
+| **Platform query** | What the 50-per-invocation quota counts: each individual call is 1, each batch call is 1 |
+
+Correcting my Part 6 phrasing: the manual overhead is **7 individual statements, of which 4 are SELECTs, 1 is a DELETE, 1 an UPSERT and 1 an INSERT** - not "7 SELECTs". The scheduled overhead is **2 SELECTs**, not "3 SELECTs". A statement is not a SELECT, a call is not a statement, and a platform query is not a statement either.
+
+## 42. Chunking recalculated against the existing 40-statement guard
+
+| Accounts per invocation | Statements (27 each + 2 overhead) | Fits 40? |
+|---|---|---|
+| 1 | 29 | **yes** |
+| 2 | 56 | no |
+| 3 | 83 | no |
+
+**The earlier "up to two accounts per invocation" recommendation is withdrawn.** Under the current guard a **first sync processes one account per invocation**; only the routine path fits three accounts (17).
+
+**Provider consequence, stated rather than glossed:** chunked backfill means one login per account per backfill run, so a three-account backfill costs 3 logins instead of 1, plus one `get-my-accounts` each. That is bounded because backfill happens once, but it does change the throttle exposure during that run. The 30-minute routine path is unaffected: it remains one login for three accounts at 17 statements.
+
+No guard change is approved, and none is proposed as approved; raising it would be a separate decision with its own evidence.
+
+## 43. Parameter bindings: the two shapes, resolved
+
+Part 6 gave `floor(100/(columns+2))` without showing the SQL, which was ambiguous. Both shapes are legitimate and give different answers:
+
+**Shape A - plain multi-row VALUES.** Every column is bound for every row, so shared fields repeat per row:
+
+```
+INSERT INTO daily(account_id, trade_date, value, profit)
+VALUES (?,?,?,?),(?,?,?,?),...
+-- 4 columns bound per row -> floor(100/4) = 25 rows per statement
+-- 365 daily points -> 15 statements
+```
+
+**Shape B - INSERT ... SELECT with the account bound once.** Shared bindings are bound once and row fields come from a VALUES list:
+
+```
+INSERT INTO daily(account_id, trade_date, value, profit)
+SELECT ?, v.d, v.val, v.p FROM (VALUES (?),(?) ...) AS v
+-- 2 shared bindings + 3 columns per row -> floor((100-2)/3) = 32 rows per statement
+-- 365 daily points -> 12 statements
+```
+
+| Record | Columns | Shape A rows/stmt | Shape A stmts | Shape B rows/stmt | Shape B stmts |
+|---|---|---|---|---|---|
+| History | 8 | 12 | 5 | 14 | 4 |
+| Daily | 4 | 25 | 15 | 32 | 12 |
+| Summary | 12 | 8 | 1 | - | 1 |
+
+Per-account first sync therefore spans **19 (Shape B) to 23 (Shape A)** on the data statements before the audit, and the 27 adopted above is the conservative planning figure carried from the earlier model. All column counts remain **assumptions**: the tables do not exist, and the binding shape has not been chosen.
+
+## 44. Withdrawal: a free raw CPU source does exist
+
+Part 6 claimed no eligible free source of raw per-invocation CPU exists. **Wrong.** Workers Logs is available on the Free plan, and invocation logs expose per-invocation `cpuTimeMs` and `wallTimeMs`, queryable through the dashboard and the SQL API (`$workers.cpuTimeMs`). Logpush and Tail Workers are the paid options; neither is needed to read CPU values already in Workers Logs. The claim is withdrawn.
+
+**However, the configuration fact matters, and it is verified from our own repository:** Workers Logs requires the `observability` setting **and a redeploy**. The docs state that the setting must be added to the Wrangler file and the Worker redeployed, and that newly created Workers get it enabled by default. `wrangler.myfxbook-staging.jsonc` contains **no `observability` block** - it has only `name`, `main`, `preview_urls`, `compatibility_date`, `vars` and `d1_databases`.
+
+Therefore, for this Worker: log capture is **not configured by us**, whether it is active depends on the platform default at creation, and **enabling it would require a config change plus a deployment**, which this task forbids. Verifying what currently exists would be a read-only dashboard check, which has not been done.
+
+**Corrected statistical position:** a free raw source exists in principle; retention measured in days means a 30-minute schedule yields on the order of 144 scheduled observations per retention window, which is enough for descriptive statistics and not enough for a precise p99 without a calculated interval. p99 for the planned sync is **unmeasured because the sync does not exist** - not because no free source is available.
+
+## 45. Status after Part 7
+
+| Item | State |
+|---|---|
+| Part 6 audit placement | **corrected** - section 14 stands, audit inside the per-account batch |
+| Budgets | 33 manual one-account first sync / 83 scheduled three-account first sync / 17 scheduled routine |
+| Call taxonomy | statements, SELECTs, writes, individual calls, batch calls and platform queries separated |
+| Chunking | one account per invocation for a first sync; two does not fit; three fits only for routine |
+| Bindings | both SQL shapes shown; 19 to 23 data statements per account depending on shape; 27 adopted as conservative |
+| Free CPU source | exists (Workers Logs); not configured on this Worker; enabling needs a deploy, not authorized |
+| p99 | unmeasured, not "unknown for lack of a free source" |
+| Cadence | 30 minutes, baseline only, not activated |
+| Gate 7 | not started, not approved |

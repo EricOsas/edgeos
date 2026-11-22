@@ -1349,6 +1349,64 @@
         "conclusion": "p50 descriptive from analytics; p99 unknown under $0, not merely indicative"
       },
       "status": "Gate 6 PASS WITH CONDITIONS pending this correction; Gate 7 not started; no implementation, deployment or activation"
+    },
+    "part7": {
+      "addendumSection": "Part 7, sections 40-45 of GATE6-CORRECTION-2026-11-22.md",
+      "auditPlacement": "Part 6 contradicted section 14 by moving audit into overhead; section 14 stands and audit travels inside the per-account batch",
+      "budgets": {
+        "perAccountFirstSync": 27,
+        "perAccountRoutine": 5,
+        "manualOneAccountFirstSync": {
+          "sql": 33,
+          "batches": 1,
+          "individualD1Calls": 6,
+          "totalApiCalls": 7,
+          "platformQueries": 7
+        },
+        "scheduledThreeAccountFirstSync": {
+          "sql": 83,
+          "batches": 3,
+          "individualD1Calls": 2,
+          "totalApiCalls": 5,
+          "platformQueries": 5
+        },
+        "scheduledRoutine": {
+          "sql": 17,
+          "batches": 3,
+          "individualD1Calls": 2,
+          "totalApiCalls": 5,
+          "platformQueries": 5
+        },
+        "overheadComposition": "manual: session lookup, three limiter statements, profile and credential lookups (6); scheduled: profile and credential lookups (2)"
+      },
+      "callTaxonomy": {
+        "statement": "one prepared SQL string, batch counts all of them",
+        "select": "a read statement",
+        "write": "insert, update, upsert or delete",
+        "individualCall": "one prepare().first/all/run round trip",
+        "batchCall": "one round trip carrying many statements",
+        "platformQuery": "the 50-per-invocation quota: each individual call is 1, each batch call is 1"
+      },
+      "terminologyCorrections": "manual overhead is 7 statements (4 SELECT, 1 DELETE, 1 UPSERT, 1 INSERT) not 7 SELECTs; scheduled overhead is 2 SELECTs not 3",
+      "chunking": {
+        "oneAccount": 29,
+        "twoAccounts": 56,
+        "threeAccounts": 83,
+        "fits40": [
+          1
+        ],
+        "earlierRecommendation": "withdrawn - two accounts does not fit",
+        "providerConsequence": "chunked backfill costs one login per account, so a three-account backfill is 3 logins instead of 1; the routine path is unaffected at one login for three accounts"
+      },
+      "bindingShapes": {
+        "shapeA": "multi-row VALUES, every column bound per row: daily 4 columns gives 25 rows per statement, 15 statements for 365 points",
+        "shapeB": "INSERT ... SELECT with account bound once: floor((100-2)/3) gives 32 rows per statement, 12 statements",
+        "perAccountDataStatements": "19 (shape B) to 23 (shape A); 27 adopted as the conservative planning figure",
+        "schemaStatus": "all column counts remain assumptions"
+      },
+      "freeCpuSourceCorrection": "withdrawn: Workers Logs is available on Free and exposes per-invocation cpuTimeMs and wallTimeMs; Logpush and Tail Workers are the paid options",
+      "loggingConfigFact": "Workers Logs requires the observability setting plus a redeploy; wrangler.myfxbook-staging.jsonc has no observability block, so capture is not configured by us and enabling it would require a deployment that this task forbids",
+      "statisticsPosition": "a free raw source exists in principle; retention in days yields on the order of 144 scheduled observations per window at 30-minute cadence, enough for descriptive statistics and not for a precise p99 without an interval; p99 is unmeasured because the sync does not exist"
     }
   }
 }
