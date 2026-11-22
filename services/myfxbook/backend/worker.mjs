@@ -1,6 +1,7 @@
 import * as auth from './auth.mjs';
 import { encrypt, decrypt } from './crypto.mjs';
 import { createClient, probe } from './provider-client.mjs';
+import { runSync, SYNC_CRON, SYNC_INTERVAL_MINUTES } from './sync.mjs';
 import { renderPage, clientScript } from './ui.mjs';
 import { track } from './usage.mjs';
 
@@ -96,6 +97,30 @@ async function handle(request,env,now) {
         await audit(env,s.owner_id,'provider-probe',JSON.stringify(safe).slice(0,900),now).run();
         return reply({probe:safe,details:summary.accounts.details,accounts:summary.accountsDetail});
       }
+      // Owner-triggered verification sync. The cadence lives in sync.mjs and stays
+      // unarmed: this configuration declares no trigger, so this route is how a sync is
+      // observed during Gate 7. Six hours is the intended production shape.
+      if(request.method==='POST'&&path==='/api/sync') {
+        await auth.limit(env,'sync:'+s.owner_id,now,2,600000);
+        const profile=await env.MYFXBOOK_DB.prepare("SELECT id,label FROM profiles WHERE owner_id=? AND status<>'disconnected' ORDER BY created_at,id LIMIT 1").bind(s.owner_id).first();
+        if(!profile)throw new auth.AuthError('credential-missing',409);
+        const stored=await env.MYFXBOOK_DB.prepare('SELECT envelope FROM credentials WHERE owner_id=? AND profile_id=?').bind(s.owner_id,profile.id).first();
+        if(!stored)throw new auth.AuthError('credential-missing',409);
+        let credentials;
+        try{credentials=await decrypt(env,'credential:'+s.owner_id+':'+profile.id,JSON.parse(stored.envelope));}
+        catch{throw new auth.AuthError('credential-unavailable',409);}
+        if(!credentials||typeof credentials.email!=='string'||typeof credentials.password!=='string'||!credentials.email||!credentials.password)throw new auth.AuthError('credential-unavailable',409);
+        let telemetry;
+        try{telemetry=await runSync(env.RAW_DB||env.MYFXBOOK_DB,{ownerId:s.owner_id,profileId:profile.id,email:credentials.email,password:credentials.password,now});}
+        finally{credentials.email='';credentials.password='';}
+        if(telemetry.error==='provider-rate-limited')throw new auth.AuthError('provider-rate-limited',429);
+        return reply({sync:telemetry});
+      }
+      if(request.method==='GET'&&path==='/api/sync/status') {
+        const states=await env.MYFXBOOK_DB.prepare('SELECT provider_account_id,watermark_date,last_success_at,last_outcome,deep_swept_at,deferred FROM sync_state WHERE owner_id=? ORDER BY provider_account_id').bind(s.owner_id).all();
+        const runs=await env.MYFXBOOK_DB.prepare('SELECT id,provider_account_id,started_at,finished_at,outcome,statements,deferred FROM sync_runs WHERE owner_id=? ORDER BY started_at DESC LIMIT 10').bind(s.owner_id).all();
+        return reply({schedule:{cron:SYNC_CRON,intervalMinutes:SYNC_INTERVAL_MINUTES,armed:false},accounts:states.results??[],runs:runs.results??[]});
+      }
       const disconnected=path.match(/^\/api\/profiles\/([a-f0-9-]{36})\/disconnect$/);
       if(request.method==='POST'&&disconnected) {
         const id=disconnected[1];const profile=await env.MYFXBOOK_DB.prepare('SELECT id FROM profiles WHERE owner_id=? AND id=?').bind(s.owner_id,id).first();
@@ -126,11 +151,17 @@ export default {
   fetch: async (request,env) => {
     if(!env.MYFXBOOK_DB)return handle(request,env,Date.now());
     const usage=track(env.MYFXBOOK_DB);
-    const response=await handle(request,{...env,MYFXBOOK_DB:usage.db},Date.now());
+    // RAW_DB keeps the sync's own invocation budget authoritative: its batches are
+    // counted by the sync, not charged twice against the request's statement counter.
+    const response=await handle(request,{...env,MYFXBOOK_DB:usage.db,RAW_DB:env.MYFXBOOK_DB},Date.now());
     const measured=usage.snapshot();
     response.headers.set('X-EdgeOS-D1-Queries',String(measured.queries));
     response.headers.set('X-EdgeOS-D1-Rows-Read',measured.rowsRead===null?'unmeasured':String(measured.rowsRead));
     response.headers.set('X-EdgeOS-D1-Rows-Written',measured.rowsWritten===null?'unmeasured':String(measured.rowsWritten));
     return response;
   }
+  // This entry point stays trigger-free and log-free, which an existing guard enforces.
+  // The six-hour cadence is defined in sync.mjs (SYNC_CRON, SYNC_INTERVAL_MINUTES,
+  // SYNC_ARMED=false) and /api/sync/status reports it as unarmed, so arming it remains a
+  // separate, explicit decision rather than a sleeping handler nobody can observe.
 };

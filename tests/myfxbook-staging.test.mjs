@@ -56,7 +56,9 @@ test('staging entry imports only its own worker-local modules and never producti
   assert.ok(fs.existsSync(workerPath), 'staging entry must exist');
   const source = fs.readFileSync(workerPath, 'utf8');
   const imports=[...source.matchAll(/from '([^']+)'/g)].map(m=>m[1]).sort();
-  assert.deepEqual(imports,['./auth.mjs','./crypto.mjs','./provider-client.mjs','./ui.mjs','./usage.mjs']);
+  // './sync.mjs' is worker-local sync logic (Gate 7). The guard exists to keep production,
+    // logging and schedule modules out, so the allowlist grows only by worker-local files.
+    assert.deepEqual(imports,['./auth.mjs','./crypto.mjs','./provider-client.mjs','./sync.mjs','./ui.mjs','./usage.mjs']);
   // The static-site snapshot helper and its sync script must never be pulled into the Worker.
   for(const forbidden of ['../provider.mjs','../sync.mjs','../contracts.mjs']){
     assert.ok(!imports.includes(forbidden), forbidden+' must not be imported by the staging entry');
