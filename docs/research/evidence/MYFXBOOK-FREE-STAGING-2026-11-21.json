@@ -1483,7 +1483,8 @@
           "platformQueries": 5,
           "fitsGuard": true
         },
-        "note": "scenario A is hypothetical only and must not be presented as the executable design"
+        "note": "scenario A is hypothetical only and must not be presented as the executable design",
+        "WITHDRAWN": "the 29 and 17 figures excluded record categories that are required"
       },
       "providerBudgets": {
         "perDeepInvocation": {
@@ -1501,7 +1502,8 @@
         "splitListEachTime": 21,
         "splitIdFromFirstList": 19,
         "withOneRetryPerInvocation": "at most 22 or 20",
-        "correction": "Part 2s 18 omitted the get-my-accounts pass; corrected to 19. Logout counted in every row and retries bounded to one login retry per invocation"
+        "correction": "Part 2s 18 omitted the get-my-accounts pass; corrected to 19. Logout counted in every row and retries bounded to one login retry per invocation",
+        "WITHDRAWN": "retry totals 22/20 were wrong (three invocations permit three extra logins), and the 19-call variant is not supported by probe(), which always calls accounts()"
       },
       "cpuObservabilityReconciliation": {
         "recordedDeploymentSetting": "staging.observabilityEnabled = false in the evidence JSON at line 37, recorded at the Gate 3 deployment",
@@ -1524,6 +1526,82 @@
           "p99 CPU unmeasured because the sync does not exist"
         ]
       }
+    },
+    "part9": {
+      "addendumSection": "Part 9, sections 52-55 of GATE6-CORRECTION-2026-11-22.md",
+      "retryScopeFromSource": {
+        "where": "loginWithRetry in provider-client.mjs wraps client.login only",
+        "condition": "provider-rate-limited (429) only",
+        "attempts": "exactly one additional attempt, 1500 ms apart",
+        "otherCalls": "call() has no retry wrapper; logout catches and reports instead of throwing",
+        "perInvocationMaxExtra": 1
+      },
+      "splitProviderCalls": {
+        "base": 21,
+        "withRetryInAllThreeInvocations": 24,
+        "logins": 6,
+        "logouts": 3,
+        "listPerInvocation": true,
+        "reason": "probe() calls client.accounts(session) unconditionally, even when accountId is given, to validate the id and rebuild summaries",
+        "withdrawn": "the 19-call variant needs a code change that also loses the unknown-id rejection"
+      },
+      "recordScope": {
+        "openTrades": "required in the first sync",
+        "openOrders": "required in the first sync",
+        "syncMetadata": "required in the first sync",
+        "backfillCursor": "required, backfill invocations only",
+        "deferred": "none",
+        "consequences": {
+          "openTrades": "an account would be recorded as holding nothing while it holds positions, and a later run would store them without a first-observation timestamp",
+          "openOrders": "pending exposure invisible and no distinction between none and never fetched",
+          "syncMetadata": "freshness and per-run failure state unestablished, which Gate 7 depends on",
+          "backfillCursor": "no progress guarantee across invocations, re-processing or skipping accounts"
+        }
+      },
+      "correctedBudgets": {
+        "firstSyncPerInvocation": {
+          "statementsPerAccount": 31,
+          "sql": 33,
+          "selects": 2,
+          "writes": 31,
+          "individualD1Calls": 2,
+          "batchCalls": 1,
+          "apiCalls": 3,
+          "platformQueries": 3,
+          "fitsGuard": true,
+          "headroom": 7
+        },
+        "firstSyncAggregateThreeInvocations": {
+          "sql": 99,
+          "selects": 6,
+          "writes": 93,
+          "individualD1Calls": 6,
+          "batchCalls": 3,
+          "apiCalls": 9,
+          "platformQueries": 9
+        },
+        "hypotheticalThreeInOneInvocation": {
+          "sql": 95,
+          "fitsGuard": false
+        },
+        "routineThreeAccounts": {
+          "statementsPerAccount": 8,
+          "sql": 26,
+          "selects": 2,
+          "writes": 24,
+          "individualD1Calls": 2,
+          "batchCalls": 3,
+          "apiCalls": 5,
+          "platformQueries": 5,
+          "fitsGuard": true,
+          "headroom": 14
+        }
+      },
+      "withdrawnThisRound": [
+        "retry totals 22/20",
+        "the 19-call split variant",
+        "the 29 and 17 minimal-scope budgets"
+      ]
     }
   }
 }

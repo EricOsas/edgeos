@@ -843,3 +843,75 @@ No Wrangler change and no redeploy was made. The correct summary is therefore: t
 | Cadence | 30 minutes, architectural baseline, not activated |
 | Gate 7 | NOT STARTED, NOT APPROVED |
 | Deployment, schema, provider experiments, cron, paid services | none |
+
+---
+
+# Part 9 — Retry arithmetic and record scope (2026-11-22)
+
+Ninth round, two findings, both confirmed against source rather than re-reasoned.
+
+## 52. Provider retries: scope derived from the implementation
+
+`provider-client.mjs` retries in exactly one place:
+
+```
+async function loginWithRetry(client, credentials, retryDelay) {
+  try { return await client.login(credentials); }
+  catch (error) {
+    if (error?.code !== 'provider-rate-limited') throw error;
+    await retryDelay(1500);
+    return client.login(credentials);
+  }
+}
+```
+
+So: **login only**, only on `provider-rate-limited`, exactly **one** additional attempt, 1500 ms apart. Every other call goes through `call()` with no retry wrapper. `logout` is not retried at all - it catches and reports instead of throwing, so a failed logout costs no extra call.
+
+Part 8's "at most 22 or 20" was wrong arithmetic: three invocations permit **three** additional login calls, not one.
+
+| Split scenario | Base calls | Max with retry | Logins | Logouts |
+|---|---|---|---|---|
+| List fetched in every invocation | 21 | **24** | 3 base + 3 retry = 6 | 3 |
+| List reused across invocations | 19 | **22** | 6 | 3 |
+
+**The list is fetched in every invocation.** `probe()` calls `client.accounts(session)` unconditionally, before any deep read, even when `accountId` is supplied - the list both validates the id and rebuilds the per-account summaries. Part 8's "19 calls if the id comes from the first list" is therefore **withdrawn as a current option**: it is not what the implementation does, and reaching 19 would need a code change that also loses the unknown-id rejection and the summary refresh. Split approach: **list each time, 21 calls, 24 with retries.**
+
+## 53. The four record categories: all required, none deferred silently
+
+| Category | Classification | Consequence if deferred |
+|---|---|---|
+| Open trades | **required in the first sync** | a first sync would record an account as holding nothing while it holds positions, and the later run that finally fetches them would store them without a first-observation timestamp |
+| Open orders | **required in the first sync** | pending exposure stays invisible, and "no open orders" becomes indistinguishable from "never fetched" |
+| Sync metadata | **required in the first sync** | freshness and per-run failure state could not be established, which Gate 7 depends on |
+| Backfill cursor | **required, backfill invocations only** | without it a split backfill has no progress guarantee and can re-process or skip accounts |
+
+None is deferred, so the executable budget must carry them. The cursor is scoped to backfill and does not appear in a routine run.
+
+## 54. Corrected executable budgets, complete scope
+
+Shape A, hypothetical columns, guard unchanged at 40.
+
+| Measure | First sync, one account per invocation | First sync, aggregate three invocations | Hypothetical three accounts in one invocation | Routine, three accounts |
+|---|---|---|---|---|
+| Statements per account | 31 | 31 | 31 | 8 |
+| SQL statements | **33** | **99** | **95** | **26** |
+| SELECT statements | 2 | 6 | 2 | 2 |
+| Write statements | 31 | 93 | 93 | 24 |
+| Individual D1 calls | 2 | 6 | 2 | 2 |
+| `db.batch()` calls | 1 | 3 | 3 | 3 |
+| Total D1 API calls | 3 | 9 | 5 | 5 |
+| Platform queries | 3 | 9 | 5 | 5 |
+| Fits the 40-statement guard | **yes**, 7 headroom | - | **no** | **yes**, 14 headroom |
+
+The part-8 figure of 29 was the **minimal** variant that silently excluded required records. Corrected: **33 per invocation**, 99 aggregate. Two accounts in one invocation would be 64 and does not fit, so one account per invocation stands. Routine is 26, not 17, for the same reason.
+
+## 55. Status
+
+| Status | State |
+|---|---|
+| Gate 6 | PASS WITH CONDITIONS, pending review of Part 9 |
+| Cadence | 30 minutes, architectural baseline, not activated |
+| Gate 7 | NOT STARTED, NOT APPROVED |
+| Deployment, schema, provider experiments, cron, paid services | none |
+
+**Withdrawn in this round:** the 22/20 retry totals, the 19-call split variant, and the 29/17 minimal-scope budgets. Part 8's text is preserved as written; these supersede it.
