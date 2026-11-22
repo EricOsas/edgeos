@@ -1,3 +1,15 @@
+## 2026-11-22 — Gate 6 ACCEPTED by independent review (parts 8-11)
+
+The admin reviewed four further rounds against commits, not summaries, and Gate 6 closed at **PASS WITH CONDITIONS**. New thread `6b02af21` (the old one hit its context limit; "New chat with summary" carries the context over, so this recurs and is expected).
+
+**What the rounds produced.** Part 8: my Shape B SQL was **invalid** - SQLite 3.53.1 rejects `(VALUES ...) AS v(cols)` - replaced with a CTE form, syntax-tested at 98 parameters inserting 16 rows against Shape A's 96 parameters for 12. Part 9: retry scope derived from source (`loginWithRetry` wraps login only, once, 1.5 s), the 19-call split variant withdrawn because `probe()` always calls `accounts()`, and all four record categories classified required. Part 10: open trade/order cardinality **measured once** (0 trades, 9 orders on `***9005`) and declared unbounded, with `ceil(n/capacity)` chunking and a defer-never-truncate overflow rule. Part 11: two arithmetic errors of mine corrected - the measured row counted a statement for an empty collection, and every larger row was overstated by two.
+
+**Final accepted budgets** (Shape A, hypothetical columns, guard 40): first sync 32 statements per invocation at measured size, 33 at 10/11, 37 at 30/33, 39 at 40/44, 41 at 50/55 (fails); routine three accounts 23, 26, 38, 44 (fails at 40/44). Aggregate first sync over three invocations 96 / 111 / 117. First-sync boundary `C <= 9`; routine boundary is `C_total <= 20` across all three accounts, not a per-account limit.
+
+**Evidence:** `GATE6-CORRECTION-2026-11-22.md` sections 1-66, JSON blocks `part2`-`part11`, Part 10's table marked withdrawn in place. Commits `cba2324`, `9f6a693`, `c55e173`, `8d8ba55`, `270098a`.
+
+**Blocked on the user, not on technical work:** cadence approval and Gate 7 authorization. 30 minutes remains a planning baseline, never activated. Nothing implemented, deployed, provisioned, paid, merged or closed; PR #47 still draft; DATA-03 #48 still waiting on Gate 9.
+
 ## 2026-11-22 — Gate 6 Part 7 delivered; admin thread out of context
 
 Part 7 (sections 40-45, commit `af4fbca`) answered the admin's four corrections: audit placement restored to section 14 with the audit row inside the per-account batch, budgets restated as 33 manual / 83 scheduled-first / 17 scheduled-routine, call taxonomy split into statement, SELECT, write, individual call, batch call and platform query, chunking corrected to one account per invocation on a first sync (two does not fit the 40 guard, and a chunked backfill costs three logins instead of one), both parameter-binding shapes shown, and Part 6's "no free raw CPU source" claim withdrawn because Workers Logs is free - with the verified caveat that this Worker has no `observability` block and enabling it needs a deployment that is not authorized.
