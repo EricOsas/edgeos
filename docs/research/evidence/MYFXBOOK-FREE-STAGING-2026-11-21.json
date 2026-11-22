@@ -1663,7 +1663,8 @@
           "sql": 44,
           "fitsGuard": false
         },
-        "overflowRule": "compute ceil(n/capacity) per collection before executing; if the total would exceed 40, defer whole categories to a later invocation and record the deferral in metadata; never truncate a collection or drop rows"
+        "overflowRule": "compute ceil(n/capacity) per collection before executing; if the total would exceed 40, defer whole categories to a later invocation and record the deferral in metadata; never truncate a collection or drop rows",
+        "WITHDRAWN": "measured row counted a statement for an empty collection and every larger row was overstated by two; corrected in part11"
       },
       "cursorScope": {
         "includedIn33": true,
@@ -1711,10 +1712,145 @@
           "watermark and cursor commit in that same batch",
           "statement counts computed per collection rather than assumed",
           "overflow defers categories instead of truncating",
-          "Gate 7 profiles a real invocation before any cadence is relied on"
+          "Gate 7 profiles a real invocation before any cadence is relied on",
+          "fixed for part11: the 33 and 26 measured figures are 32 and 23"
         ]
       },
       "addendumSection": "Part 10, sections 56-60 of GATE6-CORRECTION-2026-11-22.md"
+    },
+    "part11": {
+      "addendumSection": "Part 11, sections 61-65 of GATE6-CORRECTION-2026-11-22.md",
+      "statementInventory": {
+        "metadataPlacement": "one shared statement per account per invocation, not one per collection; it carries fetched counts so an empty collection differs from an unfetched one",
+        "firstSyncPerAccount": {
+          "summary": 1,
+          "history": 5,
+          "daily": 19,
+          "watermark": 1,
+          "cursor": 1,
+          "audit": 1,
+          "syncMetadata": 1,
+          "base": 29,
+          "collections": "ceil(T/10) + ceil(O/11)"
+        },
+        "routinePerAccount": {
+          "summary": 1,
+          "history": 1,
+          "daily": 1,
+          "watermark": 1,
+          "audit": 1,
+          "syncMetadata": 1,
+          "base": 6,
+          "collections": "ceil(T/10) + ceil(O/11)"
+        },
+        "perInvocationOverhead": 2,
+        "formulas": {
+          "firstSync": "29 + ceil(T/10) + ceil(O/11) + 2",
+          "routineThreeAccounts": "3 * (6 + ceil(T/10) + ceil(O/11)) + 2"
+        }
+      },
+      "errorsNamed": [
+        "Part 10 counted a statement for an empty open-trades collection in the measured row: 31 reported against a formula value of 30, contradicting section 57's own zero-row rule",
+        "Part 10 overstated every larger row by two by adding the measured case's collection statements instead of replacing them - double counting, not a missing statement"
+      ],
+      "corrected": {
+        "firstSyncMeasured_0_9": {
+          "published": [
+            31,
+            33
+          ],
+          "perAccount": 30,
+          "sql": 32,
+          "fitsGuard": true,
+          "spare": 8
+        },
+        "firstSync_10_11": {
+          "published": [
+            33,
+            35
+          ],
+          "perAccount": 31,
+          "sql": 33,
+          "fitsGuard": true,
+          "spare": 7
+        },
+        "firstSync_30_33": {
+          "published": [
+            37,
+            39
+          ],
+          "perAccount": 35,
+          "sql": 37,
+          "fitsGuard": true,
+          "spare": 3
+        },
+        "firstSync_40_44": {
+          "published": [
+            39,
+            41,
+            "does not fit"
+          ],
+          "perAccount": 37,
+          "sql": 39,
+          "fitsGuard": true,
+          "spare": 1,
+          "note": "the earlier does-not-fit claim was wrong"
+        },
+        "firstSync_50_55": {
+          "perAccount": 39,
+          "sql": 41,
+          "fitsGuard": false
+        },
+        "routineThreeAccountsMeasured_0_9": {
+          "published": [
+            8,
+            26
+          ],
+          "perAccount": 7,
+          "sql": 23,
+          "fitsGuard": true,
+          "spare": 17
+        },
+        "routine_10_11_each": {
+          "published": [
+            10,
+            32
+          ],
+          "perAccount": 8,
+          "sql": 26,
+          "fitsGuard": true,
+          "spare": 14
+        },
+        "routine_30_33_each": {
+          "published": [
+            14,
+            44,
+            "does not fit"
+          ],
+          "perAccount": 12,
+          "sql": 38,
+          "fitsGuard": true,
+          "spare": 2,
+          "note": "the earlier does-not-fit claim was wrong"
+        },
+        "routine_40_44_each": {
+          "perAccount": 14,
+          "sql": 44,
+          "fitsGuard": false
+        }
+      },
+      "aggregateFirstSyncThreeInvocations": {
+        "measured": 96,
+        "at_30_33": 111,
+        "at_40_44": 117,
+        "publishedMeasured": 99
+      },
+      "guardBoundaries": {
+        "firstSync": "fits while ceil(T/10) + ceil(O/11) <= 9, which is exactly 40 statements, and fails at 10; measured usage is 1, so the guard absorbs eight further chunks",
+        "routineThreeAccounts": "fits while collection statements per account <= 6, giving 38, and fails at 7, giving 41"
+      },
+      "verdict": "Gate 6 remains PASS WITH CONDITIONS; evidence classes and conditions unchanged; cadence 30 minutes as baseline only; Gate 7 not started and not approved",
+      "supersedes": "the Part 10 budget table, exactly as Part 10 superseded the minimal-scope figures in Part 9"
     }
   }
 }

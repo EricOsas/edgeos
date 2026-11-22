@@ -980,3 +980,55 @@ A first sync that is **not** a backfill is not a valid distinct operation. It wo
 **Unresolved:** provider maximum open trades and orders; provider sustained throttle; provider daily retention; current dashboard observability; p99 CPU under a real sync; whether Shape A or B ships; correction-history growth.
 
 **Verdict requested: Gate 6 PASS WITH CONDITIONS** - one D1 batch per user-visible mutation with audit inside it, watermark and cursor in that same batch, statement counts computed per collection rather than assumed, overflow defers categories instead of truncating, and Gate 7 profiling a real invocation before any cadence is relied on.
+
+---
+
+# Part 11 — Collection statement arithmetic reconciled (2026-11-22)
+
+Eleventh round. Two arithmetic errors in Part 10, both mine, and both now enumerated rather than patched.
+
+## 61. Full statement inventory, with metadata placed explicitly
+
+Sync metadata is **one statement per account per invocation**, not one per collection: it carries the run outcome and the fetched counts for every collection, which is what makes an empty collection distinguishable from an unfetched one.
+
+**First-sync (backfill) per account:** summary 1, history 5, daily 19, watermark 1, cursor 1, audit 1, sync metadata 1 = **29 base**, then `ceil(T/10)` open-trade statements and `ceil(O/11)` open-order statements.
+
+**Routine per account:** summary 1, history 1, daily 1, watermark 1, audit 1, sync metadata 1 = **6 base**, plus the same two collection terms. No cursor.
+
+**Per invocation:** the account's statements plus **2** overhead SELECTs (profile, credential).
+
+Formula: first sync `29 + ceil(T/10) + ceil(O/11) + 2`; routine three accounts `3 x (6 + ceil(T/10) + ceil(O/11)) + 2`.
+
+## 62. The two errors, named
+
+1. **Part 10's measured row counted a statement for an empty collection.** It reported 31 per account for 0 trades and 9 orders. The formula gives 29 + 0 + 1 = **30**. Section 57's own rule says a zero-row collection needs no insert, so the measured row contradicted the capacity rule published two sections earlier.
+2. **Every larger row was overstated by two.** Part 10 added the measured case's two collection statements on top of the recomputed ones instead of replacing them - double counting, not a missing statement. There is no additional statement to find, and none is invented to defend the old totals.
+
+## 63. Corrected budgets, every figure recalculated
+
+| Scenario | Part 10 published | Corrected per account | SQL per invocation | Fits 40 (spare) |
+|---|---|---|---|---|
+| First sync, measured 0 / 9 | 31, 33 | **30** | **32** | yes (8) |
+| First sync, 10 / 11 | 33, 35 | **31** | **33** | yes (7) |
+| First sync, 30 / 33 | 37, 39 | **35** | **37** | yes (3) |
+| First sync, 40 / 44 | 39, 41, "does not fit" | **37** | **39** | **yes (1)** - the earlier "no" was wrong |
+| First sync, 50 / 55 | not published | **39** | **41** | no |
+| Routine three accounts, measured 0 / 9 | 8, 26 | **7** | **23** | yes (17) |
+| Routine, 10 / 11 each | 10, 32 | **8** | **26** | yes (14) |
+| Routine, 30 / 33 each | 14, 44, "does not fit" | **12** | **38** | **yes (2)** - the earlier "no" was wrong |
+| Routine, 40 / 44 each | not published | **14** | **44** | no |
+
+Aggregate first-sync across three invocations: **96** statements at measured size (was 99), 111 at 30/33, 117 at 40/44.
+
+## 64. Guard boundaries, restated
+
+- **First sync:** fits while `ceil(T/10) + ceil(O/11) <= 9`, i.e. **exactly 40 statements at 9 collection statements**, and fails at 10. Since measured usage is 1, the guard absorbs **eight further chunks** beyond the observed case - not the three Part 10 claimed.
+- **Routine, three accounts:** fits while collection statements are `<= 6` per account (38 statements), and fails at 7 (41).
+
+The overflow rule is unchanged and still binds: categories are deferred to a later invocation when the computed total would exceed 40, never truncated.
+
+## 65. What this changes in the verdict
+
+Nothing in the evidence classes, and nothing in the Gate 6 conditions. The two "does not fit" claims were overstatements: a first sync holds the guard until 9 collection statements, and routine until 6 per account. Every earlier withdrawal stands, and these figures supersede Part 10's table exactly as Part 10 superseded the minimal-scope figures in Part 9.
+
+**Gate 6 remains PASS WITH CONDITIONS.** Cadence 30 minutes, baseline, not activated. Gate 7 not started, not approved.
