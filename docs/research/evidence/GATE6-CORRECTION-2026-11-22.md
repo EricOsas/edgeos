@@ -703,3 +703,143 @@ Therefore, for this Worker: log capture is **not configured by us**, whether it 
 | p99 | unmeasured, not "unknown for lack of a free source" |
 | Cadence | 30 minutes, baseline only, not activated |
 | Gate 7 | not started, not approved |
+
+---
+
+# Part 8 — Verified SQL, reconciled inventory, executable budgets (2026-11-22)
+
+Eighth round. Part 7's Shape B was **invalid SQL**; that is corrected and syntax-verified here rather than re-argued.
+
+## 46. SQL binding shapes, verified against SQLite
+
+Tested with `node:sqlite` (SQLite 3.53.1), the engine D1 is built on. Hypothetical columns, labelled as such - no schema is designed and none is invented:
+
+- **history (8)**: `owner_id, account_key, trade_id, open_time, close_time, symbol, side, profit`
+- **daily (5)**: `owner_id, account_key, trade_date, value, profit`
+- **summary (12)**, **watermark (4)**: shapes not designed; counts are assumptions.
+
+**Shape A - multi-row VALUES, every column bound per row.**
+
+```
+INSERT INTO history(owner_id,account_key,trade_id,open_time,close_time,symbol,side,profit)
+VALUES (?,?,?,?,?,?,?,?), (?,?,?,?,?,?,?,?), ...
+```
+8 placeholders per row, 100-parameter limit -> **12 rows per statement**; 96 parameters for a full statement. Verified: inserts 12 rows. 50 records -> **5 statements**. Daily, 5 columns -> 20 rows per statement -> 365 records -> **19 statements**.
+
+**Shape B - CTE with the shared keys bound once.** Part 7 showed `(VALUES ...) AS v(cols)`, which SQLite **rejects**: `near "(": syntax error`. The working form is a CTE with a column list:
+
+```
+WITH v(t,o,c,s,side,p) AS (VALUES (?,?,?,?,?,?),(?,?,?,?,?,?) ...)
+INSERT INTO history(owner_id,account_key,trade_id,open_time,close_time,symbol,side,profit)
+SELECT ?,?,t,o,c,s,side,p FROM v
+```
+2 shared bindings + 6 per row, so floor((100-2)/6) = **16 rows per statement**, 98 parameters total. Verified: inserts exactly 16 rows. 50 records -> **4 statements**. Daily, 3 per-row columns -> floor(98/3) = 32 rows -> **12 statements**.
+
+## 47. Statement inventory, reconciled - 27 is now justified, not inherited
+
+The earlier "19" to "23" range came from mixing Shape A history with Shape B daily. Reconstructed honestly:
+
+| Component | Shape A | Shape B |
+|---|---|---|
+| Account summary | 1 | 1 |
+| History (50) | 5 | 4 |
+| Daily (365) | 19 | 12 |
+| Watermark | 1 | 1 |
+| **Data subtotal** | **26** | **18** |
+| Audit | 1 | 1 |
+| **Counted total** | **27** | **19** |
+| Open trades (single statement) | +1 | +1 |
+| Open orders (single statement) | +1 | +1 |
+| Sync metadata | +1 | +1 |
+| Backfill cursor | +1 | +1 |
+| **With proposed records** | **31** | **23** |
+
+So the figures reconcile exactly: **27 = Shape A counted plus audit**, **19 = Shape B counted plus audit**, **23 = Shape B with the four proposed record categories**. The earlier "19 to 23" was Shape B with and without proposed extras, mislabelled as a range.
+
+**Provisional budget adopted: 27 statements per account**, labelled as Shape A with hypothetical columns. It is not a safety margin; it is the conservative binding shape. If Shape B is chosen the figure drops to 19, and neither is final until the schema exists.
+
+**Uncounted and unknown:** correction history on a first sync (expected zero, unbounded afterwards), and any statement whose requirement is not yet designed. These are listed, not estimated.
+
+| Class | Records |
+|---|---|
+| Counted | summary, history, daily, watermark, audit |
+| Proposed, counted above as +1 each | open trades, open orders, sync metadata, cursor |
+| Uncounted, unbounded | correction history after the first sync |
+| Unknown | anything the schema design adds |
+
+## 48. Executable invocation budgets: three scenarios, separated
+
+Guard unchanged at 40 statements. "Writes" counts non-SELECT statements, "individual D1 calls" counts `prepare().first()/all()/run()` round trips outside batches.
+
+| Measure | A: hypothetical three accounts, one invocation | B: actual split first sync, per invocation | B: aggregate over three invocations | C: routine three accounts |
+|---|---|---|---|---|
+| SQL statements | 83 | **29** | 87 | **17** |
+| SELECT statements | 2 | 2 | 6 | 2 |
+| Write statements | 81 | 27 | 81 | 15 |
+| Individual D1 calls | 2 | 2 | 6 | 2 |
+| `db.batch()` calls | 3 | 1 | 3 | 3 |
+| Total D1 API calls | 5 | 3 | **9** | 5 |
+| Platform queries per invocation | 5 | 3 | - | 5 |
+| Aggregate platform queries | 5 | - | **9** | 5 |
+| Fits the 40-statement guard | **no** | **yes** | - | **yes** |
+
+Scenario A is retained only as a hypothetical consolidated figure and **must not be presented as the executable design**. Scenario B is the executable first sync: three invocations, 29 statements each, 9 aggregate D1 API calls and 9 aggregate platform queries.
+
+## 49. Provider-call budgets, enumerated from the client
+
+`provider-client.mjs` exposes nine documented read methods; a sync uses seven per deep invocation and three for a list-only pass.
+
+| Operation | Calls |
+|---|---|
+| `login` | 1 |
+| `get-my-accounts` | 1 |
+| `get-open-trades` | 1 |
+| `get-open-orders` | 1 |
+| `get-history` | 1 |
+| `get-data-daily` | 1 |
+| `logout` | 1 |
+| **Per deep invocation** | **7** |
+| List-only pass (login, accounts, logout) | 3 |
+| Bounded login retry on 429 | at most +1 per invocation |
+
+| Scenario | Provider calls | Logins | Logouts |
+|---|---|---|---|
+| Consolidated three accounts, one invocation | **15** (1 + 1 + 12 + 1) | 1 | 1 |
+| Split per account, list each time | **21** (3 x 7) | 3 | 3 |
+| Split per account, id taken from the first list | **19** (7 + 6 + 6) | 3 | 3 |
+| Split with a 429 retry in every invocation | at most 22 / 20 | 6 | 3 |
+
+Part 2's "18 calls" for the split approach **omitted the `get-my-accounts` pass**; the corrected figure is 19. Logout is counted in every row, and retries are bounded to one per invocation because the only retried call is login.
+
+**Throttle implication, unchanged in substance:** a split first sync costs three logins instead of one, and routine polling at 30 minutes costs 48 logins a day regardless. Neither is claimed safe; the sustained threshold is unmeasured and only burst behaviour has been observed.
+
+## 50. CPU observability status, reconciled with recorded deployment evidence
+
+Part 7 said capture was "not configured by us" and that current availability had not been checked. The evidence record already holds the deployment fact, so the two are reconciled here:
+
+| Item | State |
+|---|---|
+| Recorded deployment setting | `staging.observabilityEnabled: **false**` in `MYFXBOOK-FREE-STAGING-2026-11-21.json` (line 37), recorded at the Gate 3 deployment |
+| Current dashboard setting | **not verified** - no dashboard session was used in this round |
+| Invocation logs currently available | **not available** on the recorded setting; nothing has been deployed since that snapshot to change it |
+| Retention | **unknown** - retention only matters once logging is on |
+| Raw `cpuTimeMs` retrievable without a config change | **no**, on the recorded setting |
+
+No Wrangler change and no redeploy was made. The correct summary is therefore: the recorded configuration disables observability, a later change has not been verified either way, and a fresh read-only dashboard check is the only way to settle it.
+
+## 51. Evidence classes after Part 8
+
+**Verified this round:** SQLite 3.53.1 rejects `(VALUES ...) AS v(cols)`; the CTE form inserts exactly 16 rows with 98 parameters; Shape A inserts 12 rows with 96 parameters; `observabilityEnabled: false` is recorded in the evidence JSON; the provider client makes seven calls per deep invocation.
+
+**Calculated projections:** every statement count, API-call count and provider-call figure above. They depend on hypothetical column counts and an undesigned schema.
+
+**Schema assumptions:** history 8 columns, daily 5, summary 12, watermark 4. None is designed.
+
+**Unresolved:** whether Shape A or B is implemented; correction-history growth; provider sustained throttle; provider daily retention; current dashboard observability state; p99 CPU, which remains unmeasured because no sync exists.
+
+| Status | State |
+|---|---|
+| Gate 6 | PASS WITH CONDITIONS, pending independent review of Part 8 |
+| Cadence | 30 minutes, architectural baseline, not activated |
+| Gate 7 | NOT STARTED, NOT APPROVED |
+| Deployment, schema, provider experiments, cron, paid services | none |

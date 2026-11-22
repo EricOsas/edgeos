@@ -1402,11 +1402,128 @@
         "shapeA": "multi-row VALUES, every column bound per row: daily 4 columns gives 25 rows per statement, 15 statements for 365 points",
         "shapeB": "INSERT ... SELECT with account bound once: floor((100-2)/3) gives 32 rows per statement, 12 statements",
         "perAccountDataStatements": "19 (shape B) to 23 (shape A); 27 adopted as the conservative planning figure",
-        "schemaStatus": "all column counts remain assumptions"
+        "schemaStatus": "all column counts remain assumptions",
+        "WITHDRAWN": "Shape B example was invalid SQL: (VALUES ...) AS v(cols) is rejected by SQLite 3.53.1; corrected in part8 with a CTE form"
       },
       "freeCpuSourceCorrection": "withdrawn: Workers Logs is available on Free and exposes per-invocation cpuTimeMs and wallTimeMs; Logpush and Tail Workers are the paid options",
       "loggingConfigFact": "Workers Logs requires the observability setting plus a redeploy; wrangler.myfxbook-staging.jsonc has no observability block, so capture is not configured by us and enabling it would require a deployment that this task forbids",
       "statisticsPosition": "a free raw source exists in principle; retention in days yields on the order of 144 scheduled observations per window at 30-minute cadence, enough for descriptive statistics and not for a precise p99 without an interval; p99 is unmeasured because the sync does not exist"
+    },
+    "part8": {
+      "addendumSection": "Part 8, sections 46-51 of GATE6-CORRECTION-2026-11-22.md",
+      "sqlVerification": {
+        "engine": "node:sqlite, SQLite 3.53.1",
+        "shapeA": "multi-row VALUES, 8 placeholders per row, 96 parameters, inserts 12 rows; history 50 records = 5 statements, daily 5 columns = 20 rows per statement so 365 records = 19 statements",
+        "shapeBRejectedForm": "(VALUES ...) AS v(cols) fails with near \"(\": syntax error",
+        "shapeBWorkingForm": "WITH v(t,o,c,s,side,p) AS (VALUES ...(6 placeholders)...) INSERT INTO history(...) SELECT ?,?,t,o,c,s,side,p FROM v; 98 parameters, inserts exactly 16 rows; history 50 records = 4 statements, daily 3 per-row columns = 32 rows per statement so 365 records = 12 statements",
+        "hypotheticalColumns": "history 8, daily 5, summary 12, watermark 4 - none designed"
+      },
+      "statementInventory": {
+        "shapeA": {
+          "summary": 1,
+          "history": 5,
+          "daily": 19,
+          "watermark": 1,
+          "dataSubtotal": 26,
+          "audit": 1,
+          "countedTotal": 27,
+          "withProposedRecords": 31
+        },
+        "shapeB": {
+          "summary": 1,
+          "history": 4,
+          "daily": 12,
+          "watermark": 1,
+          "dataSubtotal": 18,
+          "audit": 1,
+          "countedTotal": 19,
+          "withProposedRecords": 23
+        },
+        "reconciliation": "27 is Shape A counted plus audit; 19 is Shape B counted plus audit; 23 is Shape B with the four proposed record categories (open trades, open orders, sync metadata, cursor). The earlier 19-23 range was Shape B with and without those extras, mislabelled.",
+        "adopted": "27 per account, labelled Shape A with hypothetical columns, not a safety margin",
+        "uncounted": [
+          "correction history after the first sync",
+          "records not yet designed"
+        ]
+      },
+      "invocationBudgets": {
+        "A_hypotheticalThreeAccountsOneInvocation": {
+          "sql": 83,
+          "selects": 2,
+          "writes": 81,
+          "individualD1Calls": 2,
+          "batchCalls": 3,
+          "apiCalls": 5,
+          "platformQueries": 5,
+          "fitsGuard": false
+        },
+        "B_splitFirstSyncPerInvocation": {
+          "sql": 29,
+          "selects": 2,
+          "writes": 27,
+          "individualD1Calls": 2,
+          "batchCalls": 1,
+          "apiCalls": 3,
+          "platformQueries": 3,
+          "fitsGuard": true
+        },
+        "B_aggregateThreeInvocations": {
+          "sql": 87,
+          "individualD1Calls": 6,
+          "apiCalls": 9,
+          "platformQueries": 9
+        },
+        "C_routineThreeAccounts": {
+          "sql": 17,
+          "selects": 2,
+          "writes": 15,
+          "individualD1Calls": 2,
+          "batchCalls": 3,
+          "apiCalls": 5,
+          "platformQueries": 5,
+          "fitsGuard": true
+        },
+        "note": "scenario A is hypothetical only and must not be presented as the executable design"
+      },
+      "providerBudgets": {
+        "perDeepInvocation": {
+          "login": 1,
+          "getMyAccounts": 1,
+          "openTrades": 1,
+          "openOrders": 1,
+          "history": 1,
+          "dataDaily": 1,
+          "logout": 1,
+          "total": 7
+        },
+        "listOnlyPass": 3,
+        "consolidatedThreeAccounts": 15,
+        "splitListEachTime": 21,
+        "splitIdFromFirstList": 19,
+        "withOneRetryPerInvocation": "at most 22 or 20",
+        "correction": "Part 2s 18 omitted the get-my-accounts pass; corrected to 19. Logout counted in every row and retries bounded to one login retry per invocation"
+      },
+      "cpuObservabilityReconciliation": {
+        "recordedDeploymentSetting": "staging.observabilityEnabled = false in the evidence JSON at line 37, recorded at the Gate 3 deployment",
+        "currentDashboardSetting": "not verified - no dashboard session used",
+        "logsAvailable": "no on the recorded setting; nothing deployed since that snapshot to change it",
+        "retention": "unknown",
+        "rawCpuTimeMsRetrievable": "no, on the recorded setting",
+        "noChangeMade": "no Wrangler change and no redeploy"
+      },
+      "evidenceClasses": {
+        "verified": "SQLite rejects the paren-alias VALUES form and accepts the CTE form with 98 parameters inserting 16 rows; Shape A inserts 12 rows with 96 parameters; observabilityEnabled false is recorded; provider client makes seven calls per deep invocation",
+        "calculatedProjections": "all statement, API-call and provider-call figures, dependent on hypothetical columns",
+        "schemaAssumptions": "history 8, daily 5, summary 12, watermark 4",
+        "unresolved": [
+          "binding shape not chosen",
+          "correction-history growth",
+          "provider sustained throttle",
+          "provider daily retention",
+          "current dashboard observability state",
+          "p99 CPU unmeasured because the sync does not exist"
+        ]
+      }
     }
   }
 }
