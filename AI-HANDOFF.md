@@ -1,3 +1,13 @@
+## 2026-11-22 (final) — Gate 7 PASS; migration approved; application blocked on credentials
+
+Admin review of `31b30ab`: **PASS**. Cursor defect fixed in the exact source; deferred daily data leaves `daily_cursor` unchanged, the next invocation requests the same window, committed windows advance, valid empty windows advance, cursor and watermark ride the same D1 batch, failed batches cannot persist cursor advancement, and the sweep needs the final window to commit. Rollback protection passed **with a wording correction**: the note said seven tables while eight are created and dropped. Corrected at `20a3508` and now pinned by a test that compares the stated count with the actual DROP list.
+
+**Migration decision: APPROVED for staging D1 application.** Explicitly **not** approved: Worker deployment, cron activation, production changes, PR merge, issue closure. A database backup must be preserved first, and the rollback stays destructive once monitoring data exists.
+
+**Blocked on credentials, not on judgement.** No `wrangler` is installed, no `CLOUDFLARE_API_TOKEN` is present in the environment, and there is no wrangler OAuth state on this machine. Staging D1 `e174c70c-79c6-47f8-bb07-3d583c672f5e` therefore cannot be backed up or migrated from here. Needs either a Cloudflare API token or the two commands run by the user. Prepared order: export the database to disk, then apply `services/myfxbook/backend/migrations/2026-11-22-sync-storage.sql`, then verify the eight new tables and that the pre-existing ones are untouched.
+
+116 tests pass. Nothing deployed, armed, merged or closed; observation not started.
+
 ## 2026-11-22 (later still) — review found a cursor defect; fixed, 116 tests green
 
 Admin review of the chunking work returned **Fail - correction required** on one item, plus a conditional migration structure. Commit `31b30ab`.
