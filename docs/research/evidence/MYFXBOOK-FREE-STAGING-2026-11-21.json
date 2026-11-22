@@ -986,5 +986,74 @@
       "provider throttle thresholds were not measured",
       "no sync exists yet, so per-sync figures are projections from schema and provider response sizes"
     ]
+  },
+  "gate6Correction2026_11_22": {
+    "addendum": "docs/research/evidence/GATE6-CORRECTION-2026-11-22.md",
+    "preserves": "gate6Feasibility above is unaltered; this block corrects its CPU interpretation only",
+    "correctedClaims": [
+      "WITHDRAWN: D1 round trips were said to account for most measured CPU. Cloudflare documents that waiting on database queries does not count toward CPU time, so that explanation is impossible as stated; the overhead remains unlocated.",
+      "WITHDRAWN: the 10 ms limit was treated as a hard per-request cutoff. The runtime allows rollover CPU time for requests below the limit and terminates only when the limit is hit consistently."
+    ],
+    "rolloverExplanation": "Cloudflare metrics documentation: higher quantiles may exceed CPU time limits without generating invocation errors because of runtime rollover CPU time. The p99 of 22.984 ms is therefore a rollover observation, not an unexplained anomaly. Rollover is borrowed and revocable and is not planned against.",
+    "invocationOutcomes": {
+      "status": "success",
+      "requests": 95,
+      "errors": 0,
+      "exceededResources": 0
+    },
+    "measurementMethod": "Cloudflare GraphQL analytics, workersInvocationsAdaptive for script edgeos-myfxbook-staging, 2026-11-15..2026-11-22, hourly buckets, dimensions datetime and status",
+    "unavailable": [
+      "exact sample count per endpoint class: analytics exposes scriptName, status and datetime but not URL path",
+      "endpoint ranges are per-bucket quantiles that usually held one or two requests, correlated with this session request log - not a proper per-endpoint sample",
+      "reservoir sampling depth, so no confidence interval on any quantile",
+      "isolated CPU attribution between our JavaScript and runtime work - unknown, not estimated"
+    ],
+    "localBenchmarksStatus": "reference measurements of our own code outside workerd; they bound our code cost and do not prove production attribution",
+    "cadence": {
+      "approvedArchitecture": "30-minute Cron plus throttled manual refresh",
+      "firstReportModelled": "daily - a proposal, never approved",
+      "optionA_30min_perDay": {
+        "runs": 48,
+        "invocations": 48,
+        "providerCalls": 720,
+        "d1Reads": 624,
+        "d1Writes": [
+          480,
+          1200
+        ]
+      },
+      "optionA_30min_perMonth": {
+        "invocations": 1440,
+        "providerCalls": 21600,
+        "d1Reads": 18720,
+        "d1Writes": [
+          14400,
+          36000
+        ]
+      },
+      "optionB_daily_perDay": {
+        "runs": 1,
+        "invocations": 1,
+        "providerCalls": 15,
+        "d1Reads": 13,
+        "d1Writes": [
+          10,
+          25
+        ]
+      },
+      "optionB_daily_perMonth": {
+        "invocations": 30,
+        "providerCalls": 450,
+        "d1Reads": 390,
+        "d1Writes": [
+          300,
+          750
+        ]
+      },
+      "conclusion": "quota headroom is ample at both cadences; the discriminating constraints are per-invocation CPU, which cadence cannot change, and provider login frequency, whose sustained threshold is unknown"
+    },
+    "remediesStatus": "candidates for Gate 7, not implemented; batching may reduce CPU but is unmeasured; backfill caps must stay resumable; per-account splitting trades CPU against login throttle risk",
+    "verdict": "PASS WITH CONDITIONS, unchanged in substance",
+    "openDecision": "sync cadence requires explicit user approval; 30-minute is the recorded architecture, daily was proposed and is not approved"
   }
 }

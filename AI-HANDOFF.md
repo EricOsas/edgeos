@@ -1,3 +1,31 @@
+## 2026-11-22 — Gate 6 corrected (CPU semantics, cadence reconciled)
+
+**Corrected, not re-measured.** Two Gate 6 claims were withdrawn as unsupported. D1 round trips cannot explain measured CPU, because Cloudflare documents that waiting on database queries does not count toward CPU time; the remaining overhead is unlocated and left unknown rather than explained. The 10 ms Free limit was also treated as a hard per-request cutoff, which it is not.
+
+**Rollover.** Cloudflare documents that higher quantiles may exceed the CPU limit without invocation errors because the runtime allows rollover CPU time. That resolves the 10 ms versus 22.98 ms observation: it is a rollover reading, borrowed and revocable, not extra capacity and not plannable. No  event appears anywhere in the window — the only invocation status bucket is  across all 95 requests.
+
+**Measurement limits stated plainly.** Analytics exposes ,  and , not URL path, so per-endpoint sample counts are unavailable. The endpoint ranges in the first report were per-bucket quantiles that usually held one or two requests, correlated with this session's own log — weak attribution with no measured denominator. Reservoir depth is unknown, so no confidence interval is claimed. 76 hourly buckets are not 76 requests.
+
+**Cadence reconciled.** The recorded architecture is a 30-minute Cron plus throttled manual refresh; the first report modelled daily and implied it was the design. Both are now costed separately and neither is approved as a change. 30-minute: 48 runs, 720 provider calls, 624 D1 reads, 480–1,200 D1 writes per day. Daily: 1 run, 15 calls, 13 reads, 10–25 writes. D1 and Worker quota headroom is ample at both, so cadence is decided by freshness and by provider login frequency — 48 logins/day against an unmeasured sustained throttle — not by quota.
+
+**Recorded.** `docs/research/evidence/GATE6-CORRECTION-2026-11-22.md` plus a `gate6Correction2026_11_22` block in the evidence JSON; the original `gate6Feasibility` block is untouched. DATA-03 #48 section B now states that "primary automated source" refers only to supplemental CFD reference updates and does not override D-35. Verdict unchanged: PASS WITH CONDITIONS. D-35..D-39 and FUT-050..FUT-062 preserved.
+
+**Open for the user.** Sync cadence approval. Gate 7 must profile a real sync with DevTools and must not rely on rollover.
+
+## 2026-11-21 — Research decisions recorded; Gate 6 measured (PASS WITH CONDITIONS)
+
+**Recorded, nothing implemented.** D-35 CME futures via NT8 is the primary research and validation dataset, with NT8 named as the acquisition platform rather than the provider so every manifest records the real chain. D-36 MT5 parity stays broker-specific. D-37 Dukascopy is supplemental and never silently merged, with combined multi-source display preserving identity. D-38 an interactive price chart on every strategy detail page, generated from the strategy's own logic and bound to the recorded run. D-39 OHLC-first with no tick infrastructure. Register rows FUT-050–FUT-062 (119 total); DATA-03 #48 extended with sections F–I; CHART-01 #49 created and linked to LIB-01 #27 and UI-12 #13. Commits `161e7d2` (docs) and `3929f0f` (drafts returned to untracked again — `git add -A docs` swept them twice; use explicit paths).
+
+**Gate 6 measured.** Cloudflare GraphQL analytics for `edgeos-myfxbook-staging` over seven days: 95 requests, 0 errors, 104 subrequests; cpuTime p50 2.82 ms, p99 22.98 ms. By endpoint class: static/health 0.24–3.52 ms, session-gated 401/403 0.47–2.64 ms, provider list 8.51–10.40 ms, deep probe 12.29–22.98 ms. Local CPU of the real modules: list 1.05 ms, deep 1.25 ms, AES-GCM encrypt 0.39 ms, decrypt 0.35 ms, SHA-256 0.08 ms — so our JavaScript is ~1 ms and the remainder is platform D1/crypto overhead. Live D1: 1 owner, 1 profile, 1 credential, 19 audit rows, 122,880 B.
+
+**Projection.** 15 provider calls, ~13 D1 reads and 10–25 D1 writes per daily three-account sync; five Worker requests/day, 150/month against 100,000/day; cron 1 of 5 triggers; one-time backfill 1,245 writes; database under 0.5 MB after backfill against 500 MB/DB and 5 GB/account. CPU is the only binding constraint.
+
+**Verdict: PASS WITH CONDITIONS.** Conditions: measure a real sync before Gate 7 closes; batch reads and writes into one round trip each; changed-only writes via a watermark; cap per-run backfill; fall back to one invocation per account if CPU stays above 8 ms. Unresolved discrepancy to keep visible: deep probes measured 12.3–23.0 ms CPU against a documented 10 ms Free per-invocation limit while all 95 requests succeeded, so enforcement leniency is observed but must never be relied on.
+
+**Not run this session.** No sync exists, so per-sync figures are projections. No profiler isolation of our CPU versus platform overhead. Provider throttle thresholds unmeasured. No deploy, no production change, no PR merge, no issue closed.
+
+**Next.** Owner reviews Gate 6. Gate 7 (sync, freshness, recovery) starts only on explicit approval.
+
 ## 2026-11-21 — Gate 5 CLOSED; Gate 7 behaviour and DATA-03 recorded
 
 **Outcome.** Gate 5 is closed on live evidence the owner supplied: **Load accounts** returned all **8 account summaries in 3 provider calls / 713 ms** after the throttle cleared, and one selected account (`***9005`) read in full — 0 open trades, 9 open orders, 13 history rows, 5 daily points, gain 178.14. The earlier failures were a Myfxbook burst throttle, not a defect in the list path. Deployed `3de2b611` (`6fc1285`), which also relabels the list count as *Account summaries* because listing reads no per-account data. Suite 85/85.
