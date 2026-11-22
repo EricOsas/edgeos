@@ -915,3 +915,68 @@ The part-8 figure of 29 was the **minimal** variant that silently excluded requi
 | Deployment, schema, provider experiments, cron, paid services | none |
 
 **Withdrawn in this round:** the 22/20 retry totals, the 19-call split variant, and the 29/17 minimal-scope budgets. Part 8's text is preserved as written; these supersede it.
+
+---
+
+# Part 10 — Open trades, open orders and the final budget (2026-11-22)
+
+Tenth round, closing the cardinality assumption. Two facts are measured, the rest are bounded or declared unbounded.
+
+## 56. What the provider returns, and what has actually been seen
+
+`provider-client.mjs` returns arrays: `openTrades()` and `openOrders()` both `.map()` over a provider collection, and `probe()` reduces each to `.length`. Neither is capped in code.
+
+**Measured, once:** on account `***9005` at Gate 5, **0 open trades and 9 open orders**. The list-level summary recorded 0/0 because it only counts the selected account's deep read; the 9 comes from the deep probe row.
+
+**No reliable maximum exists.** One account was observed, and it is one of eight, on one day. The provider's documented ceiling is unknown and was not probed - probing is forbidden in this gate. Cardinality is therefore **unbounded**, and the budget must be written as a function of size rather than as a constant.
+
+## 57. Insertion strategy and capacity per statement
+
+One row per trade or order, hypothetical columns, Shape A bindings:
+
+| Collection | Hypothetical columns | Rows per statement at 100 parameters |
+|---|---|---|
+| Open trades | 10 (owner, account, position id, symbol, side, volume, entry, stop, target, profit) | floor(100/10) = 10 |
+| Open orders | 9 (owner, account, order id, symbol, action, volume, price, stop, target) | floor(100/9) = 11 |
+
+General rule for a k-column insert: **floor(100/k)** rows, so 6 columns gives 16, 8 gives 12, 9 gives 11, 10 gives 10, 12 gives 8. Statements for a collection of n rows: **ceil(n / capacity)**, and **zero when n = 0**.
+
+**Empty collections need no insert**, but they do need a record: the sync-metadata row carries the fetched counts and a timestamp, so "0 open trades at 14:07" is distinguishable from "never fetched". That is why metadata is required rather than optional.
+
+## 58. Budgets at measured, realistic and worst-case sizes
+
+Shape A, guard 40, per invocation. Base per account excludes collections: first sync 29 including cursor, routine 6.
+
+| Scenario | Collections | Statements per account | SQL per invocation | Fits 40 |
+|---|---|---|---|---|
+| First-sync backfill, **measured** (0 trades, 9 orders) | 0 + 1 | 31 | **33** | yes, 7 spare |
+| First-sync backfill, 10 trades, 11 orders | 1 + 1 | 33 | 35 | yes, 5 spare |
+| First-sync backfill, 30 trades, 33 orders | 3 + 3 | 37 | 39 | yes, **1 spare** |
+| First-sync backfill, 40 trades, 44 orders | 4 + 4 | 39 | 41 | **no** |
+| Routine, three accounts, measured | 0 + 1 each | 8 | **26** | yes, 14 spare |
+| Routine, three accounts, 10 trades and 11 orders each | 2 each | 10 | 32 | yes, 8 spare |
+| Routine, three accounts, 30 and 33 each | 6 each | 14 | 44 | **no** |
+
+So the 33 and 26 figures hold at the only size ever observed, and the guard absorbs roughly **three chunks beyond measured** per account in a first sync and **four** per account in routine before an invocation must split.
+
+**Overflow rule, since cardinality is unbounded:** the invocation computes `ceil(n/capacity)` for each collection before executing, and if the total would exceed 40 it defers whole categories to a subsequent invocation and records the deferral in metadata. It never truncates a collection and never drops rows to fit the guard.
+
+## 59. Cursor scope, stated plainly
+
+The 33-statement first-sync budget **includes** the backfill cursor. A first sync is itself the backfill: it fetches 50 history records and a 365-day daily series, and that is what the cursor makes resumable.
+
+A first sync that is **not** a backfill is not a valid distinct operation. It would mean an account with no history and no daily series, which the design rejects - partial history presented as complete is the failure mode this exercise exists to avoid. If such a shallow sync were ever authorised it would be 8 statements per account (6 base plus one each for trades and orders at measured size) and 10 per invocation, shown here only so the number cannot later be mistaken for a designed path.
+
+## 60. Final Gate 6 position
+
+**Verified:** Shape A binds 8 columns in 96 parameters and inserts 12 rows; the CTE form of Shape B takes 98 parameters and inserts 16; SQLite rejects the paren-alias VALUES form; `probe()` always calls `accounts()`; retry wraps login only, once, 1.5 s; `observabilityEnabled: false` is recorded; `usage.track` counts statements and wraps auth.
+
+**Measured:** 0 open trades and 9 open orders on `***9005`; 95 requests, 0 errors, cpuTime p50 2.823 ms and p99 22.984 ms over 76 hourly buckets; 122,880 B D1.
+
+**Calculated:** every statement, API-call and provider-call figure above, and all collection capacities.
+
+**Assumed:** column counts - history 8, daily 5, summary 12, watermark 4, trades 10, orders 9. No schema exists.
+
+**Unresolved:** provider maximum open trades and orders; provider sustained throttle; provider daily retention; current dashboard observability; p99 CPU under a real sync; whether Shape A or B ships; correction-history growth.
+
+**Verdict requested: Gate 6 PASS WITH CONDITIONS** - one D1 batch per user-visible mutation with audit inside it, watermark and cursor in that same batch, statement counts computed per collection rather than assumed, overflow defers categories instead of truncating, and Gate 7 profiling a real invocation before any cadence is relied on.

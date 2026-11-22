@@ -1602,6 +1602,119 @@
         "the 19-call split variant",
         "the 29 and 17 minimal-scope budgets"
       ]
+    },
+    "part10": {
+      "providerCollections": {
+        "shape": "openTrades() and openOrders() both map over provider arrays; neither is capped in code",
+        "measured": "account ***9005 at Gate 5 returned 0 open trades and 9 open orders; the list-level summary recorded 0/0 because it counts only the selected account deep read",
+        "maximum": "unbounded - one account observed on one day, provider ceiling unknown and not probed, probing forbidden in this gate"
+      },
+      "insertionCapacity": {
+        "rule": "one row per trade or order; floor(100/columns) rows per statement, ceil(n/capacity) statements, zero when n=0",
+        "openTrades": {
+          "hypotheticalColumns": 10,
+          "rowsPerStatement": 10
+        },
+        "openOrders": {
+          "hypotheticalColumns": 9,
+          "rowsPerStatement": 11
+        },
+        "reference": "6 columns gives 16 rows, 8 gives 12, 9 gives 11, 10 gives 10, 12 gives 8",
+        "emptyCollection": "no insert, but the sync-metadata row records the fetched count and timestamp so zero is distinguishable from never fetched"
+      },
+      "budgets": {
+        "firstSyncBackfillMeasured": {
+          "statementsPerAccount": 31,
+          "sql": 33,
+          "fitsGuard": true,
+          "spare": 7
+        },
+        "firstSyncBackfill10and11": {
+          "statementsPerAccount": 33,
+          "sql": 35,
+          "fitsGuard": true,
+          "spare": 5
+        },
+        "firstSyncBackfill30and33": {
+          "statementsPerAccount": 37,
+          "sql": 39,
+          "fitsGuard": true,
+          "spare": 1
+        },
+        "firstSyncBackfill40and44": {
+          "statementsPerAccount": 39,
+          "sql": 41,
+          "fitsGuard": false
+        },
+        "routineThreeAccountsMeasured": {
+          "statementsPerAccount": 8,
+          "sql": 26,
+          "fitsGuard": true,
+          "spare": 14
+        },
+        "routineThreeAccounts10and11Each": {
+          "statementsPerAccount": 10,
+          "sql": 32,
+          "fitsGuard": true,
+          "spare": 8
+        },
+        "routineThreeAccounts30and33Each": {
+          "statementsPerAccount": 14,
+          "sql": 44,
+          "fitsGuard": false
+        },
+        "overflowRule": "compute ceil(n/capacity) per collection before executing; if the total would exceed 40, defer whole categories to a later invocation and record the deferral in metadata; never truncate a collection or drop rows"
+      },
+      "cursorScope": {
+        "includedIn33": true,
+        "reason": "a first sync is the backfill - 50 history records and a 365-day daily series - and the cursor is what makes it resumable",
+        "nonBackfillFirstSync": "not a valid distinct operation; it would mean no history and no daily series, which the design rejects",
+        "hypotheticalShallowSync": {
+          "statementsPerAccount": 8,
+          "sql": 10,
+          "note": "shown only so the number cannot later be mistaken for a designed path"
+        }
+      },
+      "finalPosition": {
+        "verified": [
+          "Shape A 8 columns in 96 parameters inserting 12 rows",
+          "CTE Shape B 98 parameters inserting 16 rows",
+          "SQLite rejects the paren-alias VALUES form",
+          "probe always calls accounts",
+          "retry wraps login only once at 1.5 s",
+          "observabilityEnabled false recorded",
+          "usage.track counts statements and wraps auth"
+        ],
+        "measured": [
+          "0 open trades and 9 open orders on ***9005",
+          "95 requests, 0 errors, cpuTime p50 2.823 ms p99 22.984 ms over 76 buckets",
+          "122,880 B D1"
+        ],
+        "calculated": [
+          "all statement, API-call and provider-call figures",
+          "all collection capacities"
+        ],
+        "assumed": [
+          "column counts: history 8, daily 5, summary 12, watermark 4, trades 10, orders 9 - no schema exists"
+        ],
+        "unresolved": [
+          "provider maximum open trades and orders",
+          "provider sustained throttle",
+          "provider daily retention",
+          "current dashboard observability",
+          "p99 CPU under a real sync",
+          "Shape A or B",
+          "correction-history growth"
+        ],
+        "conditions": [
+          "one D1 batch per user-visible mutation with audit inside it",
+          "watermark and cursor commit in that same batch",
+          "statement counts computed per collection rather than assumed",
+          "overflow defers categories instead of truncating",
+          "Gate 7 profiles a real invocation before any cadence is relied on"
+        ]
+      },
+      "addendumSection": "Part 10, sections 56-60 of GATE6-CORRECTION-2026-11-22.md"
     }
   }
 }
