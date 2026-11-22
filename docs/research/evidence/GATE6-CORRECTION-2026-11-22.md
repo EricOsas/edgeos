@@ -945,6 +945,8 @@ General rule for a k-column insert: **floor(100/k)** rows, so 6 columns gives 16
 
 ## 58. Budgets at measured, realistic and worst-case sizes
 
+> **WITHDRAWN IN PLACE - corrected in section 63 (Part 11).** The table below overstated every larger row by two and counted a statement for an empty collection. It is preserved as published; the corrected figures are the Part 11 table.
+
 Shape A, guard 40, per invocation. Base per account excludes collections: first sync 29 including cursor, routine 6.
 
 | Scenario | Collections | Statements per account | SQL per invocation | Fits 40 |
@@ -1032,3 +1034,11 @@ The overflow rule is unchanged and still binds: categories are deferred to a lat
 Nothing in the evidence classes, and nothing in the Gate 6 conditions. The two "does not fit" claims were overstatements: a first sync holds the guard until 9 collection statements, and routine until 6 per account. Every earlier withdrawal stands, and these figures supersede Part 10's table exactly as Part 10 superseded the minimal-scope figures in Part 9.
 
 **Gate 6 remains PASS WITH CONDITIONS.** Cadence 30 minutes, baseline, not activated. Gate 7 not started, not approved.
+
+## 66. Two documentation corrections after review
+
+**Routine boundary stated generally.** "Six collection statements per account" was the equal-size case, not the rule. The general condition is that **total collection statements across all three accounts must not exceed 20**, since routine is `3 x 6 + C_total + 2 = 20 + C_total`, which is exactly 40 at `C_total = 20`. Seven chunks on one account alone is 27 statements and still fits; seven on each of three accounts is 41 and does not. The first-sync boundary needs no such correction because it processes one account per invocation, so its limit is already per invocation: `31 + C <= 40`, i.e. `C <= 9`.
+
+**Part 10 marked withdrawn where it sits.** Section 58 now carries an explicit withdrawal marker above its table, in addition to the JSON marker added in Part 11, so a reader who arrives at the Part 10 table sees the correction without needing to reach section 65.
+
+Neither changes any figure. Gate 6 stands accepted at PASS WITH CONDITIONS; Gate 7 not started, not approved.

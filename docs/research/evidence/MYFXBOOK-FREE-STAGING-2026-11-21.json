@@ -1847,10 +1847,12 @@
       },
       "guardBoundaries": {
         "firstSync": "fits while ceil(T/10) + ceil(O/11) <= 9, which is exactly 40 statements, and fails at 10; measured usage is 1, so the guard absorbs eight further chunks",
-        "routineThreeAccounts": "fits while collection statements per account <= 6, giving 38, and fails at 7, giving 41"
+        "routineThreeAccounts": "general condition: total collection statements across all three accounts must not exceed 20, since routine is 3x6 + C_total + 2 = 20 + C_total; the earlier per-account figure of 6 was the equal-size case only, and seven chunks on one account alone (27) still fits"
       },
       "verdict": "Gate 6 remains PASS WITH CONDITIONS; evidence classes and conditions unchanged; cadence 30 minutes as baseline only; Gate 7 not started and not approved",
-      "supersedes": "the Part 10 budget table, exactly as Part 10 superseded the minimal-scope figures in Part 9"
+      "supersedes": "the Part 10 budget table, exactly as Part 10 superseded the minimal-scope figures in Part 9",
+      "part10MarkedWithdrawnInPlace": true,
+      "postReviewAddendum": "section 66: routine boundary restated generally and the Part 10 table marked withdrawn in place"
     }
   }
 }
