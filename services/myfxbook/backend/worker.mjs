@@ -110,16 +110,15 @@ async function handle(request,env,now) {
         try{credentials=await decrypt(env,'credential:'+s.owner_id+':'+profile.id,JSON.parse(stored.envelope));}
         catch{throw new auth.AuthError('credential-unavailable',409);}
         if(!credentials||typeof credentials.email!=='string'||typeof credentials.password!=='string'||!credentials.email||!credentials.password)throw new auth.AuthError('credential-unavailable',409);
-        // The 40-statement ceiling belongs to the whole request, not to the sync alone:
-        // everything this request has already spent is measured before the sync starts,
-        // and only the remainder is handed over. The overhead the sync would otherwise
-        // charge is already inside that measurement.
-        const tracker=track(env.RAW_DB||env.MYFXBOOK_DB);
-        const spentBeforeSync=tracker.snapshot().queries;
+        // One tracker covers the whole request. env.MYFXBOOK_DB is already that tracker's
+        // adapter, so the authentication, rate-limit, profile and credential statements
+        // this request has executed are visible here, and the sync's statements join the
+        // same running total instead of a fresh allowance of their own.
+        const spentBeforeSync=env.usage?env.usage.snapshot().queries:0;
         let telemetry;
-        try{telemetry=await runSync(tracker.db,{ownerId:s.owner_id,profileId:profile.id,email:credentials.email,password:credentials.password,now,budget:Math.max(0,40-spentBeforeSync),overhead:0});}
+        try{telemetry=await runSync(env.MYFXBOOK_DB,{ownerId:s.owner_id,profileId:profile.id,email:credentials.email,password:credentials.password,now,budget:Math.max(0,40-spentBeforeSync),overhead:0});}
         finally{credentials.email='';credentials.password='';}
-        const measuredSync=tracker.snapshot();
+        const measuredSync=env.usage?env.usage.snapshot():{queries:null,rowsRead:null,rowsWritten:null};
         telemetry.requestAccounting={spentBeforeSync,statementsMeasuredByAdapter:measuredSync.queries,rowsRead:measuredSync.rowsRead,rowsWritten:measuredSync.rowsWritten};
         if(telemetry.error==='provider-rate-limited')throw new auth.AuthError('provider-rate-limited',429);
         return reply({sync:telemetry});
@@ -161,7 +160,7 @@ export default {
     const usage=track(env.MYFXBOOK_DB);
     // RAW_DB keeps the sync's own invocation budget authoritative: its batches are
     // counted by the sync, not charged twice against the request's statement counter.
-    const response=await handle(request,{...env,MYFXBOOK_DB:usage.db,RAW_DB:env.MYFXBOOK_DB},Date.now());
+    const response=await handle(request,{...env,MYFXBOOK_DB:usage.db,usage},Date.now());
     const measured=usage.snapshot();
     response.headers.set('X-EdgeOS-D1-Queries',String(measured.queries));
     response.headers.set('X-EdgeOS-D1-Rows-Read',measured.rowsRead===null?'unmeasured':String(measured.rowsRead));

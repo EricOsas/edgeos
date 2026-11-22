@@ -470,19 +470,6 @@ export async function runSync(database, {
 
     // Dormant accounts keep a fresh cached summary from the single account-list call, so
     // they stay visible without being polled and without spending a provider read.
-    for (const account of unwatched) {
-      if (remaining < 1) { telemetry.deferred.push('summary:' + account.id); continue; }
-      spend(1, 'cached-summary');
-      const accountId = String(account.id);
-      const cached = composeAccountBatch(database, {
-        ownerId, profileId, accountId, runId, snapshot: snapshotOf(account, now),
-        outcome: 'cached', deferred: ['not-monitored'], complete: false, now,
-        replaceTrades: false, replaceOrders: false, providerCalls: 0
-      }).slice(0, 1);
-      try { await database.batch(cached); telemetry.accounting.batchCalls += 1; telemetry.accounting.statementsInBatches += cached.length; }
-      catch { telemetry.deferred.push('summary:' + accountId); }
-    }
-
     // Persist the run-wide provider call total, including the shared login, account list
     // and the logout this invocation will still perform. Per-account rows carry the reads
     // attributable to that account; this is the authoritative cost of the invocation.

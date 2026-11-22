@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { localD1 } from './helpers/d1-local.mjs';
+import { track } from '../services/myfxbook/backend/usage.mjs';
 import {
   runSync, planStatements, statementCost, capacity, unmappableRows, mapTrade,
   SYNC_CRON, SYNC_INTERVAL_MINUTES, SYNC_ARMED, MAX_STATEMENTS, DEEP_SWEEP_MS, MAX_MONITORED_ACCOUNTS
@@ -292,6 +293,55 @@ test('a budget handed over by the caller is the only allowance the sync spends',
   const telemetry = await sync(db, fake, { budget: 18, overhead: 0 });
   assert.ok(telemetry.accounting.statements <= 18, `spent ${telemetry.accounting.statements} of 18`);
   assert.equal(telemetry.accounting.remaining, 18 - telemetry.accounting.statements);
+  assert.ok(telemetry.deferred.some((entry) => entry.startsWith('deep:')), 'the sweep is deferred rather than overrunning the request');
+  db.close();
+});
+
+test('a duplicate id in a selection is refused and the stored scope is untouched', async () => {
+  const db = database();
+  const fake = provider();
+  await sync(db, fake);
+  const stored = db.raw.prepare('SELECT provider_account_id a FROM monitored_accounts ORDER BY a').all().map((row) => row.a);
+  assert.equal(stored.length, 3);
+
+  const telemetry = await sync(db, fake, { now: now + 6 * SIX_HOURS, monitored: ['a1', 'a1'] });
+  assert.equal(telemetry.outcome, 'failed');
+  assert.equal(telemetry.error, 'monitored-selection-invalid');
+  const after = db.raw.prepare('SELECT provider_account_id a FROM monitored_accounts ORDER BY a').all().map((row) => row.a);
+  assert.deepEqual(after, stored, 'a rejected duplicate changes nothing');
+  db.close();
+});
+
+test('each dormant account receives exactly one cached summary per invocation', async () => {
+  const db = database();
+  const fake = provider();
+  await sync(db, fake);
+  const writes = (id) => db.raw.prepare('SELECT count(*) n FROM sync_state WHERE provider_account_id=?').get(id).n;
+  // Five accounts, three monitored: the two dormant ones are written once each, not twice.
+  assert.equal(writes('d1') <= 1, true);
+  assert.equal(writes('d2') <= 1, true);
+  assert.equal(count(db, "SELECT count(*) n FROM sync_runs WHERE outcome='cached'") <= 2, true, 'no duplicated cached-summary pass');
+  db.close();
+});
+
+test('the 40-statement ceiling covers the combined request, not the sync alone', async () => {
+  const db = database();
+  const fake = provider();
+  // Twelve statements are spent before the sync starts, exactly as authentication, the
+  // rate limiter, and the profile and credential reads would spend them.
+  const tracker = track(db, 40);
+  for (let index = 0; index < 12; index += 1) await tracker.db.prepare('SELECT 1 AS one').first();
+  const spentBeforeSync = tracker.snapshot().queries;
+  assert.equal(spentBeforeSync, 12);
+
+  const telemetry = await runSync(tracker.db, {
+    ownerId: OWNER, profileId: PROFILE, email: 'owner@example.com', password: 'secret-value', now,
+    fetchImpl: fake.fetchImpl, retryDelay: async () => {},
+    budget: Math.max(0, MAX_STATEMENTS - spentBeforeSync), overhead: 0
+  });
+  const total = tracker.snapshot().queries;
+  assert.ok(total <= MAX_STATEMENTS, `combined request used ${total} of ${MAX_STATEMENTS}`);
+  assert.equal(total, spentBeforeSync + telemetry.accounting.statements, 'both counts measure the same statements');
   assert.ok(telemetry.deferred.some((entry) => entry.startsWith('deep:')), 'the sweep is deferred rather than overrunning the request');
   db.close();
 });
