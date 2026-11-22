@@ -1249,14 +1249,16 @@
         "counts": "statements not queries; one statement carrying 33 rows looks like one carrying a single row",
         "stricterThanPlatform": true,
         "bypassedBy": "auth paths call env.MYFXBOOK_DB directly",
-        "rowBoundedBudgetExists": false
+        "rowBoundedBudgetExists": false,
+        "WITHDRAWN": "this claim was wrong: worker.mjs:128-129 wraps the database and passes usage.db to handle, so auth statements are tracked"
       },
       "rateLimiterCorrection": {
         "defect": "the conditional UPSERT carries no ceiling in its WHERE clause, so enforcement rests on the preceding SELECT - a check-then-act race",
         "overPermitBound": "up to the number of concurrent requests, not one attempt",
         "trailingGuard": "if(!result) is not meaningful because a run() result object is truthy regardless",
         "proposedShape": "DO UPDATE SET hits=hits+1 WHERE rate_limits.hits < ? and reject on zero rows written, or RETURNING hits and compare",
-        "relevance": "a sync racing a manual refresh is the case the limiter exists for, and it runs 48 times a day"
+        "relevance": "a sync racing a manual refresh is the case the limiter exists for, and it runs 48 times a day",
+        "WITHDRAWN": "this claim was wrong: the UPSERT carries WHERE rate_limits.until<=? OR rate_limits.hits<? RETURNING hits and uses .first(), so it is already an atomic ceiling"
       },
       "timestampParserCorrection": {
         "regex": "^(\\d{1,2})/(\\d{1,2})/(\\d{4}) captures month, day, year and stops",
@@ -1284,6 +1286,69 @@
         "whatWouldSupport": "a raw per-invocation cpuTime series from Logpush or a Tail Worker, reported with its interval",
         "position": "300 is a preliminary investigation minimum; analytics p50 descriptive only; analytics p99 indicative until a raw sample supports an interval"
       }
+    },
+    "part6": {
+      "addendumSection": "Part 6, sections 32-39 of GATE6-CORRECTION-2026-11-22.md",
+      "withdrawals": [
+        "usage.track does not bypass auth - verified at worker.mjs:128-129 where track(env.MYFXBOOK_DB) wraps the db handed to handle",
+        "the rate limiter is already atomic - the conditional UPSERT has WHERE ... RETURNING hits and .first(), so no row is updated past the ceiling",
+        "the proposed limiter fix is withdrawn as duplicate protection and a regression risk",
+        "the p97-p99.3 interval is withdrawn as an approximation published without estimator, confidence level or order-statistic derivation"
+      ],
+      "accurateTrackPosition": {
+        "counts": "run/first/all count 1 each; batch counts every statement inside",
+        "guard": "40 is an application-level statement budget, not the platform query limit",
+        "rows": "measured retrospectively from meta where supplied, never bounded before execution",
+        "misleadingHeader": "X-EdgeOS-D1-Queries measures statements, not platform query requests"
+      },
+      "reconciledBudgets": {
+        "parameterCapacity": "shared bindings consume capacity: rows per statement = floor(100/(columns+shared)), so daily points drop from 20 per statement to 19 statements for 365 rows with 2 shared bindings",
+        "manualOneAccountFirstSync": {
+          "sqlStatements": 33,
+          "batchCalls": 1,
+          "d1ApiCalls": 8,
+          "platformQueries": 8
+        },
+        "scheduledThreeAccountFirstSync": {
+          "sqlStatements": 81,
+          "batchCalls": 3,
+          "d1ApiCalls": 6,
+          "platformQueries": 6
+        },
+        "scheduledRoutine": {
+          "sqlStatements": 15,
+          "batchCalls": 3,
+          "d1ApiCalls": 6,
+          "platformQueries": 6
+        },
+        "conclusion": "platform quota is never the constraint at 6-8 of 50; our own 40-statement budget is exceeded by a scheduled first sync",
+        "notClaimed": "that any planned invocation stays under 50 platform queries until batch grouping and individual-query mix are enumerated in code"
+      },
+      "dataWriteInventoryIncomplete": [
+        "open trades",
+        "open orders",
+        "sync metadata",
+        "correction history",
+        "backfill cursors",
+        "audit events beyond one row"
+      ],
+      "coverageByEndpoint": {
+        "getHistory": "latest 50 transactions, so a complete transaction ledger is not recoverable",
+        "getDataDaily": "accepts explicit date windows; provider range and retention unknown; the 365-day bound is our LOOKBACK_DAYS application limit, not a provider limit"
+      },
+      "revisionSemantics": {
+        "revision": "increments only when provider-supplied mutable fields differ after normalisation",
+        "lastSeenAt": "updates on every observation regardless of change",
+        "auditGap": "a counter alone is insufficient; prior values must be preserved in a snapshot table or column",
+        "naturalKey": "account plus provider_trade_id is only sound if the provider supplies stable ids - unverified"
+      },
+      "statisticsPosition": {
+        "p97_p99_3": "withdrawn",
+        "methodRequired": "estimator (ceil(0.99n)-th order statistic), declared confidence level, and an exact binomial or Clopper-Pearson interval",
+        "paidObservabilityExcluded": "Logpush requires Workers Paid and Tail Workers are Paid/Enterprise, so neither is a free option",
+        "conclusion": "p50 descriptive from analytics; p99 unknown under $0, not merely indicative"
+      },
+      "status": "Gate 6 PASS WITH CONDITIONS pending this correction; Gate 7 not started; no implementation, deployment or activation"
     }
   }
 }

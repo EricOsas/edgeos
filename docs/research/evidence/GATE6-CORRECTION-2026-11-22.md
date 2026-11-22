@@ -460,3 +460,141 @@ The 30/300 rule understated the problem and is withdrawn as a criterion.
 - **What would support one:** a raw per-invocation CPU series (Logpush or a Tail Worker exporting cpuTime) large enough to place the 99th percentile inside an order-statistic interval narrow enough to act on - realistically thousands of invocations, or a smaller n with an explicitly stated interval. Any estimate must be reported with its interval, never as a bare number.
 
 **Revised position:** 300 invocations is a preliminary investigation minimum, not a reliability guarantee. Analytics p50 may be cited descriptively; analytics p99 stays labelled indicative until a raw sample supports an interval. The candidate thresholds (p50 <= 5 ms, p95 <= 8 ms, zero exceededCpu) remain unapproved proposals.
+
+---
+
+# Part 6 — Withdrawals, reconciled budgets, coverage, statistics (2026-11-22)
+
+Sixth read-only round. Two Part 5 claims are **withdrawn as factually wrong** after reading the source rather than inferring from it.
+
+## 32. Withdrawal: usage.track does cover authentication
+
+Part 5 section 26 claimed the auth paths bypass `usage.track`. **Wrong.** `worker.mjs:128-129`:
+
+```
+const usage = track(env.MYFXBOOK_DB);
+const response = await handle(request, { ...env, MYFXBOOK_DB: usage.db }, Date.now());
+```
+
+Every handler, including the auth functions, receives the wrapped database. Their statements are counted.
+
+Accurate position, replacing section 26:
+
+| Statement | Value |
+|---|---|
+| `run()`, `first()`, `all()` | 1 statement each |
+| `batch(statements)` | counts every statement inside the batch |
+| The 40 limit | an **application-level statement budget**, not Cloudflare's platform query limit |
+| Rows | measured retrospectively from `meta` where D1 supplies it, never bounded before execution |
+| `X-EdgeOS-D1-Queries` | **misleading name**: the counter measures statements, not platform query requests |
+
+The header should be renamed or read as a statement count; it is not a platform-quota gauge.
+
+## 33. Withdrawal: the rate limiter is already atomic
+
+Part 5 section 27 claimed the limiter can over-permit because the UPSERT carries no ceiling. **Wrong**, and the error came from reading a truncated line. The statement is:
+
+```
+INSERT INTO rate_limits(key,hits,until) VALUES (?,1,?)
+ON CONFLICT(key) DO UPDATE SET
+  hits = CASE WHEN rate_limits.until<=? THEN 1 ELSE rate_limits.hits+1 END,
+  until = CASE WHEN rate_limits.until<=? THEN excluded.until ELSE rate_limits.until END
+WHERE rate_limits.until<=? OR rate_limits.hits<?
+RETURNING hits
+```
+
+executed with `.first()`, and `if (!result) throw new AuthError('rate-limit', 429)`.
+
+So the UPSERT **is** the ceiling: when the live window has reached `max`, the WHERE clause matches nothing, no row is updated, `RETURNING hits` yields no row, `.first()` returns null, and the request is rejected. Concurrent requests cannot all increment past the ceiling through this statement. The preceding SELECT is an early-exit optimisation, not the protection.
+
+**The proposed limiter fix is withdrawn.** It would duplicate existing protection and risk a regression.
+
+## 34. Reconciled budgets: four different measurements
+
+Part 5 mixed scenarios and conflated statement count with platform quota. They are separate now.
+
+**Corrected parameter capacity.** Earlier figures assumed all 100 bound parameters were free for row data. Shared bindings consume them. With 2 shared bindings (owner, account) the usable capacity is floor(100 / (columns + 2)):
+
+| Record | Columns | Rows per statement | 50 rows | 365 rows |
+|---|---|---|---|---|
+| History | 8 | 10 | 5 statements | - |
+| Daily point | 3 | 20 | - | **19 statements** |
+| Account summary | 12 | 7 | 1 statement for all accounts | - |
+
+The daily figure moves from 12 to **19** statements once shared bindings are honest. All column counts remain **assumptions**, because the sync tables do not exist.
+
+**Scenarios, each measured four ways.** Manual means the current single-account deep read (7 provider calls). Scheduled means the planned three-account run (15 provider calls).
+
+| Measure | Manual, one account, first sync | Scheduled, three accounts, first sync | Scheduled, routine |
+|---|---|---|---|
+| SQL statements | 1 + 5 + 19 + 1 + 7 = **33** | 3 x 26 + 3 = **81** | 3 x 4 + 3 = **15** |
+| `db.batch()` calls | 1 | 3 | 3 |
+| D1 API calls | 7 selects + 1 batch = **8** | 3 selects + 3 batches = **6** | 3 + 3 = **6** |
+| Platform query quota used (of 50) | 8 | 6 | 6 |
+
+The distinction that matters: **individual `prepare()` calls each consume one platform query; a batch consumes one regardless of its statements.** So the platform quota is never the constraint — 6 to 8 of 50 — while our own 40-**statement** budget is exceeded by a scheduled first sync (81) and nearly reached by a manual first sync (33).
+
+**Not claimed:** that any planned invocation stays under 50 platform queries. That can only be asserted once the actual `batch()` grouping and individual-query mix is enumerated in code. Statement count and platform query count are different measurements and are never to be used interchangeably.
+
+## 35. Data-write inventory: explicitly incomplete
+
+The budget above covers only summary, history, daily points and a watermark. That is not the full set of records a sync must write, and the estimate must not be called complete.
+
+| Record category | Status in this budget |
+|---|---|
+| Account summary | counted |
+| Closed trades (history) | counted |
+| Daily points | counted |
+| Sync watermark | counted |
+| Open trades (0-14 observed) | **not counted** |
+| Open orders (0-9 observed) | **not counted** |
+| Sync metadata (run id, timing, provider call/429 counters) | **not counted** |
+| Correction history / prior-value snapshots | **not counted, unbounded by design** |
+| Cursors for resumable backfill | **not counted** |
+| Audit events per run | partially counted as one row |
+
+Until every category is enumerated with its own column count, no statement in any document may describe the D1 budget as complete.
+
+## 36. Coverage claims narrowed by endpoint
+
+Part 5 extended a transaction-history conclusion to daily data. That was too broad.
+
+- **`get-history`**: returns the latest 50 transactions. This does support the conclusion that a complete transaction ledger is not recoverable through it.
+- **`get-data-daily`**: accepts explicit `start`/`end` date windows. Whether older daily history is retrievable depends on the provider's actual range and retention, which is **unknown**. The 365-day bound in `LOOKBACK_DAYS` is **our application limit**, not a demonstrated provider limit.
+
+Correct phrasing: transaction coverage is a rolling 50-transaction window; daily coverage is bounded by whatever the provider will serve plus our 365-day application window, and the provider side of that is unmeasured.
+
+## 37. Revision and audit semantics
+
+Refined per review:
+
+- `revision` increments **only when provider-supplied mutable fields actually differ** after normalisation. An unchanged row observed again must not bump it.
+- `last_seen_at` updates on **every** observation, whether or not anything changed.
+- A revision counter alone is not an audit trail. If corrections must be auditable, the **prior values must be preserved** — a revision snapshot table or a JSON prior-value column — otherwise "revision 4" tells you something changed without telling you what.
+- `(account, provider_trade_id)` is only a sound unique key if the provider supplies **stable** transaction ids. That is **unverified**: the client has never asserted id stability across responses, and a fixture that included `id` is not evidence. Until a real response is checked, the key is a proposal, not a fact.
+
+## 38. Statistical claims: interval withdrawn, paid observability excluded
+
+**The p97-p99.3 range from Part 5 is withdrawn.** It was an illustrative approximation published without a stated estimator, confidence level or order-statistic calculation, and it should not have appeared as a number.
+
+The method, stated properly, would require all of: the estimator (the ceil(0.99n)-th order statistic of a raw per-invocation sample), a confidence level (for example 95%), and an exact binomial or Clopper-Pearson interval for the tail count at that level. Without those three declared together, no interval may be quoted.
+
+**A constraint that removes the option:** Workers Logpush requires Workers Paid, and Tail Workers are available on Paid and Enterprise tiers. Both are outside this project's $0 constraint and must not be proposed as free.
+
+So under $0 there is **no eligible continuous source of raw per-invocation CPU**. What remains available: analytics quantiles over an unknown reservoir, `wrangler tail` during development, and the dashboard profiler.
+
+**Revised statistical position:** p50 may be cited descriptively from analytics. **p99 is unknown**, not merely indicative, because neither the reservoir depth nor a raw sample is available to bound it. Any future p99 claim requires either a plan-compatible raw source or an explicitly stated interval with its derivation, and neither exists today.
+
+## 39. Status after Part 6
+
+| Item | State |
+|---|---|
+| Gate 6 verdict | PASS WITH CONDITIONS, pending this correction |
+| Part 5 sections 26 and 27 | **withdrawn** as factually wrong, replaced by 32 and 33 |
+| Proposed limiter fix | **withdrawn** - duplicates an existing atomic ceiling |
+| D1 budget | reconciled across four measurements; data-write inventory explicitly incomplete |
+| History coverage | narrowed per endpoint; provider daily retention unknown |
+| p99 | unknown under $0; interval withdrawn |
+| Cadence | 30 minutes, architectural baseline only, not activated |
+| Gate 7 | not started, not approved |
+| Deployment, schema, provider experiments, paid services | none |
