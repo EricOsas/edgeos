@@ -49,7 +49,7 @@ function kv(label,value){
 function grid(rows){const box=document.createElement('div');box.className='probe-grid';for(const [label,value] of rows)box.append(kv(label,value));return box;}
 function renderProbeHeader(container,probe){
  const head=document.createElement('div');head.className='probe-head';
- head.append(kv('Accounts discovered',probe.accounts),kv('Accounts examined',probe.examined),kv('Provider calls',probe.providerCalls+' in '+probe.totalMs+' ms'),kv('History coverage',probe.historyCoverage));
+ head.append(kv('Accounts discovered',probe.accounts),kv(probe.mode==='list'?'Account summaries':'Accounts examined',probe.examined),kv('Provider calls',probe.providerCalls+' in '+probe.totalMs+' ms'),kv('History coverage',probe.historyCoverage));
  const note=document.createElement('p');note.className='hint';
  note.textContent='History is the latest 50 provider transactions and is not a complete execution ledger.';
  head.append(note);container.append(head);
