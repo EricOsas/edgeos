@@ -1193,6 +1193,48 @@
         "judge on p50 headroom and zero exceededCpu, never on rollover"
       ],
       "cadenceLatencySeparation": "poll interval is ours, publication lag is the provider is; data age is the sum and the lag term is unmeasured, so no cadence can be justified on freshness until lag is measured"
+    },
+    "part4": {
+      "addendumSection": "Part 4, sections 18-24 of GATE6-CORRECTION-2026-11-22.md",
+      "d1AccountingCorrection": {
+        "platform": "50 queries per invocation on Free, but a db.batch() call counts as ONE query regardless of statements inside it; 100 bound parameters per query; 100 columns; 100 KB statement; 50 MB result",
+        "ours": "usage.mjs charges batch() as statements.length, so the 40-statement guard is stricter than the platform and is not the platform ceiling",
+        "rowsPerStatement": "floor(100/columns): history 12, daily 33, accounts 8"
+      },
+      "budgets": {
+        "firstSyncPerAccount": 19,
+        "firstSyncThreeAccounts": 57,
+        "firstSyncBatchCalls": 3,
+        "firstSyncExceedsOwnGuard": true,
+        "routinePerAccount": 4,
+        "routineThreeAccounts": 12,
+        "routineBatchCalls": 3,
+        "recommendation": "account-level chunking plus a resume cursor; keep the watermark inside the same batch as the data"
+      },
+      "transactionBoundaries": {
+        "oauthState": "single DELETE ... RETURNING enforces single use; no read-then-delete race",
+        "sessionCreation": "separate 3-statement batch after token revocation; a crash burns the state and mints no session - fail closed",
+        "rateLimit": "three statements without a transaction; can over-permit by one attempt, never under-permit",
+        "observation": "auth paths call env.MYFXBOOK_DB directly and bypass usage.track, so their statements never count against the 40 guard"
+      },
+      "timestamps": "M/D/YYYY HH:mm from a broker-local clock with no offset; parser output must not be described as UTC; comparisons valid only within one server; staleDays is therefore approximate",
+      "lagMeasurementProves": "an upper bound on observed lag for sampled accounts at sampled times, nothing about the true maximum or unsampled accounts, and it cannot separate no-activity from a stalled publisher",
+      "terminology": {
+        "changeDetectionPass": "login plus account list, writes nothing",
+        "boundedRefresh": "incremental read with overlap window, new rows only, resumable",
+        "deepSweep": "unconditional full read ignoring change detection",
+        "backfill": "historical retrieval, capped per run, resumable"
+      },
+      "coverageLimit": "get-history is a rolling 50-transaction window, not a ledger; daily series bounded by the request window; complete history is not obtainable from these endpoints",
+      "sampleRequirement": "p50 needs at least 30 invocations; p99 needs at least 300 because 30 samples put one observation in the tail; the current 95 requests over 76 buckets supports p50 only",
+      "cpuThresholdsProposed": {
+        "p50": "<= 5 ms",
+        "p95": "<= 8 ms",
+        "exceededCpu": "0 over >= 300 invocations",
+        "trend": "p50 flat or falling across three windows",
+        "rollover": "never counted"
+      },
+      "thresholdsStatus": "proposals only, not approved requirements"
     }
   }
 }

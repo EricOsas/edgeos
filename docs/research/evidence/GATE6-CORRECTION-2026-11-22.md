@@ -265,3 +265,98 @@ Polling frequency is our choice; publication latency belongs to the provider. Da
 Because the lag term is unmeasured, **no cadence can currently be justified by freshness**; halving the interval does not halve data age if the publisher lags by more than the interval. Measuring publication lag is a prerequisite for any cadence decision, and it is cheap: record the maximum `lastUpdateDate` at two known polling times and compare against wall clock.
 
 Interim position: 30 minutes stands as the recorded baseline. It is not endorsed as optimal, and it is not to be switched to daily without approval.
+
+---
+
+# Part 4 — D1 accounting, budgets, boundaries, thresholds (2026-11-22)
+
+Fourth read-only round. Cadence remains 30 minutes as the architectural baseline; nothing activated; Gate 7 not started.
+
+## 18. Corrected D1 accounting
+
+Verified against the D1 limits page. Three facts change how the earlier budgets should be read.
+
+| Fact | Value | Consequence |
+|---|---|---|
+| Queries per Worker invocation (Free) | **50** | The ceiling exists, but see the next row |
+| A `db.batch()` call | Counts as **one** query, regardless of statements inside it | A 57-statement sync sent as three batches costs **3** queries, not 57 |
+| Maximum bound parameters per query | **100** | This, not the query count, sets rows per statement |
+| Maximum columns per table / result | 100 | Bounds what one statement can return |
+| Maximum SQL statement length | 100 KB | Not a constraint at these row counts |
+| Maximum query result size | 50 MB | Not a constraint at these row counts |
+
+**Correction to my own design:** `usage.mjs` charges `batch()` as `statements.length`, so the custom 40-statement guard is **stricter than the platform** and is not the platform's 50-query limit. That is defensible as a work bound, but it must not be described as the platform ceiling. The adapter's counters remain honest: `rows_read`/`rows_written` are summed from `meta` and reported as null when absent, and `count()` throws `query-budget` **before** execution.
+
+**Rows per statement** = floor(100 / columns):
+
+- history, 8 columns → 12 rows per statement → 50 rows = 5 statements
+- daily point, 3 columns → 33 rows per statement → 365 points = 12 statements
+- account summary, 12 columns → 8 rows per statement → 3 accounts = 1 statement
+
+## 19. First-sync versus routine-sync budgets, per-account atomicity preserved
+
+| Case | Statements per account | Three accounts | Batch calls |
+|---|---|---|---|
+| First sync (50 history + 365 daily + summary + watermark) | 1 + 5 + 12 + 1 = **19** | **57** | 3 |
+| Routine sync (a few new rows) | 1 + 1 + 1 + 1 = **4** | **12** | 3 |
+
+Under the platform's accounting both fit comfortably. Under our own 40-statement guard, a first sync **does not fit** and will raise `query-budget`. Three options, none implemented:
+
+1. Keep the guard at 40 and chunk the first sync across runs with an explicit resume cursor.
+2. Raise the guard deliberately to ~60 with the rationale recorded, since the platform charges one query per batch.
+3. Chunk at the account level regardless, so each run commits at most two accounts and stays far from any ceiling.
+
+Recommendation: (3) plus (1) — account-level chunking preserves per-account atomicity, and a resume cursor makes an interrupted first sync recoverable rather than restarted. The watermark must continue to travel in the same batch as the data it certifies.
+
+## 20. Transaction boundaries: OAuth callback and rate limiting
+
+- **State consumption** is a single `DELETE ... WHERE state_hash=? AND cookie_hash=? AND expires_at>? RETURNING verifier_envelope`. Single-use is enforced by the delete itself, so there is no read-then-delete race.
+- **Session creation** is a separate 3-statement batch, issued *after* the GitHub token is revoked in `finally`. A crash between the two burns the state and mints no session: the user must sign in again. Fail-closed, and the correct trade-off.
+- **Rate limiting** is three statements — read, expired-row cleanup, upsert — with no transaction. A crash between read and write can over-permit by at most one attempt and can never under-permit. Acceptable.
+
+**Observation for Gate 7:** the auth paths call `env.MYFXBOOK_DB` directly, so they bypass `usage.track` and their statements never count against the 40 guard. The guard currently applies only to adapter-wrapped paths. That is an inconsistency to resolve before the sync depends on the guard for anything, not a defect that affects current behaviour.
+
+## 21. Timestamps, timezone, and what lag measurement can prove
+
+`parseProviderDate` reads `M/D/YYYY HH:mm` with no offset. Myfxbook timestamps are broker-local, so:
+
+- The parser must not be described as producing UTC. Store the raw string, and record that the parsed value carries an unverified offset assumption.
+- Comparing two stored values is safe only when both come from the same server; comparing across servers or across a DST change is not.
+- `staleDays` therefore inherits that uncertainty and should be presented as approximate, which it already is.
+
+**What a lag measurement can establish:** an upper bound on *observed* lag for the sampled accounts at the sampled times, under a known poll interval. It cannot establish the true maximum lag, it cannot distinguish "no trading activity" from "publisher stalled" without trade timestamps of their own, and it says nothing about accounts not sampled.
+
+## 22. Bounded-refresh terminology and coverage limits
+
+Four distinct operations, named once so later documents cannot blur them:
+
+| Term | Definition |
+|---|---|
+| **Change-detection pass** | One login + one account list; decides whether anything changed. Writes nothing. |
+| **Bounded refresh** | Incremental read with an overlap window, writing only new rows. Resumable. |
+| **Deep sweep** | Unconditional full read that ignores change detection. Guarantees backfill and correction capture. |
+| **Backfill** | Historical retrieval, capped per run and resumable via a cursor. |
+
+**Coverage honesty:** `get-history` returns only the latest 50 transactions, so history coverage is a **rolling window, not a ledger**. The daily series is bounded by the request window (up to 365 days). No sync design can produce complete history from these endpoints, and no document may imply otherwise. "Covered period" and "last known state" are the correct words; "complete history" is not.
+
+## 23. Revised profiling plan: production profiler and sample sizes
+
+1. **Local profile** — `wrangler dev`, `D`, Profiler tab, sync-shaped request with production-like data. Attribution only; not a production claim.
+2. **Production profile** — Cloudflare supports capturing CPU profiles in production from the dashboard. Take one against a real scheduled invocation, not a synthetic one.
+3. **Instrument the run** — provider calls, logins, 429s, retries, statements per batch, rows written, stored in the audit row per run.
+4. **Sample requirement, stated as statistics rather than hope:** to say anything about **p50**, at least **30** invocations; to make any claim about **p99**, at least **300**, because a p99 estimated from 30 samples has one observation in its tail and is noise. The current window has 95 requests across 76 buckets, so it supports a p50 claim and nothing at p99.
+5. **Zero `exceededCpu` is necessary but not sufficient.** Absence of enforcement events in a small sample is weak evidence of headroom; the sample requirement above is what makes the absence meaningful.
+
+## 24. Candidate CPU acceptance thresholds — proposals, not requirements
+
+Offered for approval, deliberately separate from agreed requirements:
+
+| Candidate | Threshold | Rationale |
+|---|---|---|
+| Steady state | p50 ≤ 5 ms | Half the configured limit. Current staging p50 is 2.82 ms, so this is met today with margin |
+| Near-tail | p95 ≤ 8 ms | Leaves 2 ms before the limit at the 1-in-20 case |
+| Enforcement | `exceededCpu` = 0 over ≥ 300 invocations | The only outcome that proves the limit is respected |
+| Trend | p50 flat or falling across three consecutive windows | Catches slow regressions that a single window hides |
+| Rollover | Never counted as headroom | Borrowed and revocable; not a design input |
+
+No threshold here is agreed. They are proposals for the admin and the user to accept, amend or reject, and Gate 7 should not be judged against them until they are approved.
