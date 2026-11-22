@@ -259,7 +259,7 @@ async function loginWithRetry(client, credentials, retryDelay, telemetry, call) 
  */
 export async function runSync(database, {
   ownerId, profileId, email, password, now = Date.now(), fetchImpl = globalThis.fetch, retryDelay,
-  mode = 'auto', runId = crypto.randomUUID(), monitored = null, budget = MAX_STATEMENTS
+  mode = 'auto', runId = crypto.randomUUID(), monitored = null, budget = MAX_STATEMENTS, overhead = 2
 } = {}) {
   const client = createClient({ fetchImpl });
   const telemetry = {
@@ -284,8 +284,12 @@ export async function runSync(database, {
   try {
     // The two overhead SELECTs (profile, credential) are made by the caller and charged
     // here so the invocation total is complete rather than merely the sync's own part.
-    spend(2, 'overhead');
-    telemetry.accounting.otherStatements += 2;
+    // The caller may have already counted the request's own statements; when it has, it
+    // says so with overhead 0 and hands over only the remaining allowance.
+    if (overhead) {
+      spend(overhead, 'overhead');
+      telemetry.accounting.otherStatements += overhead;
+    }
     session = await loginWithRetry(client, { email, password }, retryDelay, telemetry, call);
     const accounts = await call(() => client.accounts(session));
 
@@ -302,18 +306,37 @@ export async function runSync(database, {
     telemetry.accounting.otherStatements += 1;
     const storedScope = (await database.prepare('SELECT provider_account_id FROM monitored_accounts WHERE owner_id=? AND profile_id=? ORDER BY selected_at, provider_account_id').bind(ownerId, profileId).all())?.results?.map((row) => row.provider_account_id) ?? [];
     const byId = new Map(accounts.map((account) => [String(account?.id ?? ''), account]));
-    let watched = (monitored?.length ? monitored : storedScope).filter((id) => byId.has(id));
-    if (!storedScope.length) {
-      // An explicit selection is honoured; otherwise the newest accounts are adopted.
-      // Either way the set is persisted, so scope is durable rather than recomputed.
-      watched = (monitored?.length ? monitored.filter((id) => byId.has(id)) : orderByRecency(accounts).slice(0, MAX_MONITORED_ACCOUNTS).map((account) => String(account.id)));
-      if (watched.length) {
-        const statements = watched.map((id) => database.prepare('INSERT OR IGNORE INTO monitored_accounts(owner_id,profile_id,provider_account_id,selected_at) VALUES (?,?,?,unixepoch())').bind(ownerId, profileId, id));
-        spend(statements.length, 'monitored-seed');
-        telemetry.accounting.batchCalls += 1;
-        telemetry.accounting.statementsInBatches += statements.length;
-        await database.batch(statements);
+    const byRecency = orderByRecency(accounts).slice(0, MAX_MONITORED_ACCOUNTS).map((account) => String(account.id));
+
+    // A supplied selection is validated before it is trusted: no more than three, no
+    // duplicates, no account the provider did not just report. A selection that cannot be
+    // honoured fails the run rather than quietly polling something else.
+    if (monitored) {
+      if (!Array.isArray(monitored) || monitored.length > MAX_MONITORED_ACCOUNTS || new Set(monitored).size !== monitored.length) {
+        const error = new Error('monitored-selection-invalid');
+        error.code = 'monitored-selection-invalid';
+        throw error;
       }
+      const unknown = monitored.filter((id) => !byId.has(String(id)));
+      if (unknown.length) {
+        const error = new Error('monitored-account-unknown');
+        error.code = 'monitored-account-unknown';
+        throw error;
+      }
+    }
+    let watched = monitored ? monitored.map(String) : storedScope.filter((id) => byId.has(id));
+    let selectionChanged = false;
+    if (!storedScope.length && !monitored) watched = byRecency;
+    else if (monitored && watched.join(',') !== storedScope.join(',')) selectionChanged = true;
+    // Persist a new or changed selection so scope is durable and the next run does not
+    // have to guess. A stored selection that still matches costs nothing.
+    if ((!storedScope.length || selectionChanged) && watched.length) {
+      const statements = [database.prepare('DELETE FROM monitored_accounts WHERE owner_id=? AND profile_id=?').bind(ownerId, profileId)];
+      for (const id of watched) statements.push(database.prepare('INSERT INTO monitored_accounts(owner_id,profile_id,provider_account_id,selected_at) VALUES (?,?,?,unixepoch())').bind(ownerId, profileId, id));
+      spend(statements.length, 'monitored-set-write');
+      telemetry.accounting.batchCalls += 1;
+      telemetry.accounting.statementsInBatches += statements.length;
+      await database.batch(statements);
     }
     telemetry.monitoredAccounts = watched;
 

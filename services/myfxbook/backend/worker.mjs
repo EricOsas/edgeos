@@ -110,9 +110,17 @@ async function handle(request,env,now) {
         try{credentials=await decrypt(env,'credential:'+s.owner_id+':'+profile.id,JSON.parse(stored.envelope));}
         catch{throw new auth.AuthError('credential-unavailable',409);}
         if(!credentials||typeof credentials.email!=='string'||typeof credentials.password!=='string'||!credentials.email||!credentials.password)throw new auth.AuthError('credential-unavailable',409);
+        // The 40-statement ceiling belongs to the whole request, not to the sync alone:
+        // everything this request has already spent is measured before the sync starts,
+        // and only the remainder is handed over. The overhead the sync would otherwise
+        // charge is already inside that measurement.
+        const tracker=track(env.RAW_DB||env.MYFXBOOK_DB);
+        const spentBeforeSync=tracker.snapshot().queries;
         let telemetry;
-        try{telemetry=await runSync(env.RAW_DB||env.MYFXBOOK_DB,{ownerId:s.owner_id,profileId:profile.id,email:credentials.email,password:credentials.password,now});}
+        try{telemetry=await runSync(tracker.db,{ownerId:s.owner_id,profileId:profile.id,email:credentials.email,password:credentials.password,now,budget:Math.max(0,40-spentBeforeSync),overhead:0});}
         finally{credentials.email='';credentials.password='';}
+        const measuredSync=tracker.snapshot();
+        telemetry.requestAccounting={spentBeforeSync,statementsMeasuredByAdapter:measuredSync.queries,rowsRead:measuredSync.rowsRead,rowsWritten:measuredSync.rowsWritten};
         if(telemetry.error==='provider-rate-limited')throw new auth.AuthError('provider-rate-limited',429);
         return reply({sync:telemetry});
       }

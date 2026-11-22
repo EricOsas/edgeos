@@ -94,14 +94,17 @@ test('a deep sweep costs what the model says: 31 statements, 33 with overhead', 
   const fake = provider();
   const telemetry = await sync(db, fake);
   const deep = telemetry.accounts.find((entry) => entry.mode === 'deep' && entry.outcome === 'ok');
-  // 4 fixed + 1 trades cleanup + 1 orders cleanup + 5 history chunks + 19 daily chunks
-  // + 0 trade rows + 1 order chunk = 31. State, history-key and overhead SELECTs add to
-  // the invocation total, not to the batch.
+  // 4 fixed + 1 cleanup per replaced collection + 5 history chunks + 19 daily chunks
+  // + 0 trade rows + 1 order chunk = 31. The two overhead SELECTs are outside the batch.
   assert.equal(statementCost({ history: Array(50), daily: Array(365), trades: [], orders: Array(9) }), 31);
   assert.equal(deep.statements, 31);
-  assert.equal(telemetry.accounting.remaining, 0 + telemetry.accounting.remaining);
-  assert.ok(telemetry.accounting.statements + 2 <= MAX_STATEMENTS || telemetry.outcome !== 'ok',
-    `invocation used ${telemetry.accounting.statements} statements plus overhead`);
+  // One deep sweep plus the scope write and the cached summaries fills the invocation
+  // exactly: 40 statements, nothing left. These are expected values, not a tautology.
+  assert.equal(telemetry.accounting.statements, 40);
+  assert.equal(telemetry.accounting.remaining, 0);
+  assert.equal(telemetry.accounting.individualCalls, 2, 'sync-state and monitored-set selects only; the rest are batches');
+  assert.equal(telemetry.accounting.batchCalls, 3, 'scope write, the deep batch and cached summaries');
+  assert.equal(telemetry.accounting.platformQueries, telemetry.accounting.individualCalls + telemetry.accounting.batchCalls);
   db.close();
 });
 
@@ -234,6 +237,62 @@ test('a deep sweep plus routine refresh never exceeds the real invocation budget
   const total = telemetry.accounting.statementsInBatches + telemetry.accounting.otherStatements;
   assert.ok(total <= MAX_STATEMENTS, `invocation used ${total} statements of ${MAX_STATEMENTS}`);
   assert.equal(telemetry.accounting.remaining, MAX_STATEMENTS - total);
+  db.close();
+});
+
+test('a selection larger than three accounts is refused and nothing is persisted', async () => {
+  const db = database();
+  const fake = provider();
+  const telemetry = await sync(db, fake, { monitored: ['a1', 'a2', 'a3', 'd1'] });
+  assert.equal(telemetry.outcome, 'failed');
+  assert.equal(telemetry.error, 'monitored-selection-invalid');
+  assert.equal(count(db, 'SELECT count(*) n FROM monitored_accounts'), 0, 'a rejected selection leaves no scope behind');
+  const deepReads = fake.calls.filter((name) => !['login.json', 'logout.json', 'get-my-accounts.json'].includes(name));
+  assert.deepEqual(deepReads, [], 'a rejected selection reads no account data at all');
+  db.close();
+});
+
+test('a selection naming an account the provider did not report is refused', async () => {
+  const db = database();
+  const fake = provider();
+  const telemetry = await sync(db, fake, { monitored: ['a1', 'nope'] });
+  assert.equal(telemetry.outcome, 'failed');
+  assert.equal(telemetry.error, 'monitored-account-unknown');
+  assert.equal(count(db, 'SELECT count(*) n FROM monitored_accounts'), 0);
+  db.close();
+});
+
+test('a changed selection is persisted and replaces the stored one', async () => {
+  const db = database();
+  const fake = provider();
+  await sync(db, fake);
+  assert.equal(count(db, 'SELECT count(*) n FROM monitored_accounts'), 3);
+  assert.deepEqual(db.raw.prepare('SELECT provider_account_id a FROM monitored_accounts ORDER BY a').all().map((row) => row.a), ['a1', 'a2', 'a3']);
+
+  const second = await sync(db, fake, { now: now + 6 * SIX_HOURS, monitored: ['d1'] });
+  assert.deepEqual(second.monitoredAccounts, ['d1']);
+  assert.deepEqual(db.raw.prepare('SELECT provider_account_id a FROM monitored_accounts ORDER BY a').all().map((row) => row.a), ['d1'], 'the new selection is durable');
+  db.close();
+});
+
+test('a stored selection is honoured when no selection is supplied', async () => {
+  const db = database();
+  const fake = provider();
+  await sync(db, fake, { monitored: ['d2'] });
+  const second = await sync(db, fake, { now: now + 6 * SIX_HOURS });
+  assert.deepEqual(second.monitoredAccounts, ['d2'], 'recency does not silently take over from a stored choice');
+  assert.equal(count(db, 'SELECT count(*) n FROM monitored_accounts'), 1);
+  db.close();
+});
+
+test('a budget handed over by the caller is the only allowance the sync spends', async () => {
+  const db = database();
+  const fake = provider();
+  // A caller that already spent 22 statements of the request budget leaves 18.
+  const telemetry = await sync(db, fake, { budget: 18, overhead: 0 });
+  assert.ok(telemetry.accounting.statements <= 18, `spent ${telemetry.accounting.statements} of 18`);
+  assert.equal(telemetry.accounting.remaining, 18 - telemetry.accounting.statements);
+  assert.ok(telemetry.deferred.some((entry) => entry.startsWith('deep:')), 'the sweep is deferred rather than overrunning the request');
   db.close();
 });
 
