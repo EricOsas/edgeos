@@ -1145,6 +1145,54 @@
         "revisedCpuCriterion": "p50 comfortably below the limit with headroom; p99 excursions tolerable only while exceededCpu is zero and p50 is not trending up; any exceededCpu event or a p50 approaching the limit is blocking; rollover is never counted as headroom",
         "scopeNote": "live analytics of the staging Worker, not production deployment verification, which belongs to Gate 10"
       }
+    },
+    "part3": {
+      "addendumSection": "Part 3, sections 13-17 of GATE6-CORRECTION-2026-11-22.md",
+      "cadencePosition": "30 minutes retained as the existing architectural baseline; no new cadence approved, nothing activated, the daily suggestion withdrawn as a proposal",
+      "evidenceClasses": {
+        "measured": "95 requests / 0 errors / 104 subrequests; status dimension success only; D1 row counts and 122,880 B; payload sizes",
+        "measuredSampled": "cpuTime p50 2.823 ms, p99 22.984 ms; duration p50 9.89 ms, p99 291.9 ms - reservoir depth unknown",
+        "measuredOffPlatform": "AES-GCM 0.35 ms, digest 0.077 ms, probe list 1.05 ms and deep 1.25 ms CPU - Node reference, not workerd",
+        "inferredWeak": "endpoint CPU ranges, derived from per-bucket quantiles holding 1-2 requests",
+        "projected": "per-run 15 calls / 13 reads / 10-25 writes and every cadence figure",
+        "unavailable": "provider throttle thresholds, provider publication latency, CPU attribution between our code and the runtime"
+      },
+      "atomicityAudit": {
+        "pattern": "one D1 batch per user-visible mutation with its audit row inside it",
+        "paths": {
+          "credentialStore": "profiles + credentials + audit in one batch - atomic",
+          "disconnect": "credential delete + status + audit in one batch - atomic",
+          "oauthCallback": "owners + identities + sessions in one batch - atomic",
+          "signOut": "single delete",
+          "probeAudit": "standalone run after the action, intentionally non-atomic: observability only",
+          "rateLimit": "separate upsert before the guarded action, non-atomic by design"
+        },
+        "syncConsequences": [
+          "all rows for one account in a single batch so changed-only logic cannot see half a trade history",
+          "the watermark must be written in the same batch as the data it certifies",
+          "provider read must validate before the batch is composed",
+          "logout stays in finally",
+          "recovery is a re-run, not a rollback, because earlier account batches are already committed"
+        ]
+      },
+      "changeDetectionLimits": {
+        "risks": [
+          "minute granularity",
+          "broker-local timestamps",
+          "may not move for balance-only changes",
+          "corrections and backfills can arrive without moving it",
+          "provider lag is unmeasured"
+        ],
+        "safeDesign": "optimisation layered over a guaranteed daily deep sweep; confirm a cheap authoritative signal before declaring no change; normalise timestamps to UTC"
+      },
+      "profilingPlan": [
+        "static statement budget first",
+        "wrangler dev plus DevTools profiler with production-like data",
+        "persist per-run counters in the audit row",
+        "live analytics after at least 30 invocations",
+        "judge on p50 headroom and zero exceededCpu, never on rollover"
+      ],
+      "cadenceLatencySeparation": "poll interval is ours, publication lag is the provider is; data age is the sum and the lag term is unmeasured, so no cadence can be justified on freshness until lag is measured"
     }
   }
 }

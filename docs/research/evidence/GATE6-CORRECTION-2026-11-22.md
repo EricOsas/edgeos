@@ -177,3 +177,91 @@ With the change-detection pass applied, the calls column collapses toward 3 per 
 4. Rollover is never counted as headroom in any of these judgements.
 
 Live analytics for the staging Worker is the check; production deployment verification is a separate Gate 10 concern and must not be conflated with it.
+
+---
+
+# Part 3 — Evidence classes, atomicity audit, change-detection limits, profiling plan (2026-11-22)
+
+Third read-only round. Cadence: **30 minutes is retained as the existing architectural baseline**. No new cadence is approved, nothing is activated, and the daily suggestion is withdrawn as a proposal rather than a design change.
+
+## 13. Evidence classification
+
+Every figure used in Gate 6, labelled by what it actually is.
+
+| Figure | Class | Basis |
+|---|---|---|
+| 95 requests, 0 errors, 104 subrequests | **Measured** | Analytics sum for the staging script, 7-day window |
+| cpuTime p50 2.823 ms / p99 22.984 ms | **Measured, reservoir-sampled** | Analytics quantiles, sample depth unknown |
+| Duration p50 9.89 ms / p99 291.9 ms | **Measured, wall time** | Analytics duration quantiles; includes provider and D1 waiting |
+| Single invocation status = `success`, 0 `exceededResources` | **Measured** | Status dimension returned exactly one bucket |
+| AES-GCM 0.35 ms, digest 0.077 ms | **Measured, but off-platform** | Node reference benchmark of our own code; not workerd CPU |
+| Probe list 1.05 ms / deep 1.25 ms CPU | **Measured, but off-platform** | Same caveat |
+| Endpoint CPU ranges (list 8.51–10.40, deep 12.29–22.98) | **Inferred, weak** | Per-bucket quantiles holding 1–2 requests, correlated with this session's own request log |
+| Payload sizes (accounts 2.4 KB, history 13.5 KB, daily 1.4 KB) | **Measured** | Serialised fixture sizes matching observed provider shapes |
+| D1 rows: 1 owner, 1 profile, 1 credential, 19 audit, 122,880 B | **Measured** | Live remote queries |
+| Per-run 15 calls / 13 reads / 10–25 writes | **Projected** | Derived from provider-client call sites and planned schema; no sync exists |
+| Cadence matrices | **Projected on projected inputs** | Arithmetic over the line above |
+| Provider throttle thresholds | **Unavailable** | Only burst behaviour observed (several logins per minute tripped 429) |
+| Provider publication latency | **Unavailable** | Never measured; EA Publisher lag is not the same as poll interval |
+| CPU attribution between our code and runtime | **Unavailable** | No profiler run; explicitly not invented |
+
+## 14. Code-level atomicity and failure-recovery audit
+
+Audited the four write paths that exist today.
+
+| Path | Statements | Atomicity |
+|---|---|---|
+| Credential store (`POST /api/profiles`) | `profiles` insert + `credentials` insert + audit insert, in **one `batch()`** | **Atomic.** A failure rolls back all three, so no profile can exist without its envelope |
+| Disconnect (`POST /api/profiles/:id/disconnect`) | credential delete + status update + audit, **one `batch()`** | **Atomic.** No state where credentials are gone but the profile still reads connected |
+| OAuth callback (`auth.mjs` 93–96) | owners + identities + sessions, **one `batch()`** | **Atomic.** A session cannot be minted without its identity row |
+| Sign-out (`POST /api/logout`) | single `DELETE` | Atomic by being one statement |
+| Provider probe audit | standalone `.run()` **after** the probe | **Intentionally non-atomic.** If the audit insert fails the probe still returned its result; the audit is an observability record, not a correctness precondition |
+| Rate limiting (`auth.limit`) | separate upsert, before the guarded action | **Non-atomic by design.** A crash between limiter and action costs at most one allowed attempt |
+
+The established property is therefore: **one D1 `batch()` per user-visible mutation, with the audit row inside it.** That property is what the sync must inherit — not a new mechanism.
+
+Consequences for Gate 7, stated before any code exists:
+
+1. All rows for one account (account summary, history rows, daily points, watermark, audit) must go in **a single batch per account**. Partial state within an account would make "changed only" logic unsound.
+2. Batches must remain inside D1's per-invocation statement budget; the existing `usage.mjs` counter (40 queries) already enforces a ceiling and must be raised deliberately, not bypassed.
+3. Ordering on read-then-write: the provider read must complete and validate **before** the batch is composed, so a truncated provider response can never be committed as a complete one.
+4. Logout must stay in `finally`; a failed write must never leave a provider session alive.
+5. Recovery: because each account batch is atomic, a run that dies after account 2 leaves accounts 1–2 committed and 3 untouched. Recovery is therefore a re-run, not a rollback. That requires the watermark to be written in the same batch as the data it certifies — otherwise a crash produces a watermark claiming data that was never written.
+
+## 15. Change detection: limits and safe alternatives
+
+`lastUpdateDate` from `get-my-accounts` is an attractive change signal, and it is **not** trustworthy on its own.
+
+| Limitation | Consequence | Mitigation |
+|---|---|---|
+| Minute granularity (`MM/DD/YYYY HH:mm`) | Two updates within a minute collapse | Compare with stored value; never treat "same minute" as "no change" for the newest bucket |
+| Broker-local timestamps | String comparison across DST or server changes can invert | Normalise to UTC at ingestion before comparing |
+| May reflect trade activity only | Balance/equity-only changes might not bump it | Also compare balance and equity before concluding "unchanged" |
+| Provider corrections and backfills can arrive without moving it | Missed rows silently persist | **A daily deep sweep that ignores change detection entirely** |
+| Provider lag is unmeasured | "Unchanged" may mean "not yet published" | Never present change detection as freshness proof |
+
+**Safe design:** change detection is a cost optimisation layered on top of a guaranteed deep sweep, never a substitute for it. Concretely — detect, then still confirm with the cheapest authoritative read (latest history id, open-trade count) before declaring no change; and run one unconditional full sync per day so backfills cannot be missed.
+
+## 16. Revised Gate 7 profiling and measurement plan
+
+1. **Static budget first.** Count the statements a three-account sync composes and confirm it fits the raised budget; record the number before running anything.
+2. **Local profile.** `wrangler dev` with the real Worker, press `D`, Profiler tab, replay a sync-shaped request carrying production-like data (3 accounts, 50 history rows, 365 daily points, 9 orders). Record the top functions by CPU and the total; this is the only attribution method Cloudflare documents as valid, since `performance.now()` does not advance except on I/O in deployed Workers.
+3. **Instrument the run, not the clock.** Persist per-run counters in the audit row: provider calls, logins, 429 count, retries, statements in batch, rows written. These are the numbers Gate 7 is judged on.
+4. **One real scheduled run, then live analytics.** After at least 30 invocations, read Cloudflare analytics for the **staging Worker**: p50, p75, p99 CPU, wall duration, and the invocation-status split. `exceededCpu` must be zero across that window.
+5. **Judgement.** p50 with headroom against the limit; p99 excursions tolerated only with zero `exceededCpu` and a flat p50 trend; any `exceededCpu` event or a rising p50 blocks. Rollover is never counted as headroom. The check is live analytics of the staging Worker — not production deployment verification, which belongs to Gate 10.
+
+## 17. Cadence with publication latency separated
+
+Polling frequency is our choice; publication latency belongs to the provider. Data age is the sum, and only one half is ours.
+
+| Poll interval | Runs/day | Provider logins/day | Provider calls/day | Polling-contributed age | Provider publication lag | Worst-case data age |
+|---|---|---|---|---|---|---|
+| 30 min (baseline) | 48 | 48 | 720 | ≤ 30 min | unknown | ≤ 30 min + unknown |
+| 1 hour | 24 | 24 | 360 | ≤ 60 min | unknown | ≤ 60 min + unknown |
+| 2 hours | 12 | 12 | 180 | ≤ 120 min | unknown | ≤ 120 min + unknown |
+| 6 hours | 4 | 4 | 60 | ≤ 360 min | unknown | ≤ 360 min + unknown |
+| Daily | 1 | 1 | 15 | ≤ 1,440 min | unknown | ≤ 1,440 min + unknown |
+
+Because the lag term is unmeasured, **no cadence can currently be justified by freshness**; halving the interval does not halve data age if the publisher lags by more than the interval. Measuring publication lag is a prerequisite for any cadence decision, and it is cheap: record the maximum `lastUpdateDate` at two known polling times and compare against wall clock.
+
+Interim position: 30 minutes stands as the recorded baseline. It is not endorsed as optimal, and it is not to be switched to daily without approval.
