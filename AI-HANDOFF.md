@@ -1,3 +1,15 @@
+## 2026-11-22 (later) — daily backfill chunked on the user's decision
+
+User chose chunking over accepting routine-only manual syncs. Commit `c4a329b`.
+
+**Implemented:** `sync_state.daily_cursor`. A deep sweep fetches one contiguous **90-day window** and advances the cursor a day past it, so the lookback is walked across invocations instead of demanded in one. A deep window costs **15-17 statements** rather than 31. `deep_swept_at` moves only when the cursor reaches the end with nothing deferred, so a partly-filled account cannot look swept. The watermark became `max(committed, stored)` so walking windows forward cannot regress it while a partial window cannot certify data it did not write.
+
+**Measured over six consecutive invocations** against a fixture that now honours the window end: a1 walks four windows to cover its year, a2 and a3 take routine refreshes inside the same runs, and once a1 completes the next account starts. **Multiple accounts per invocation is now normal**, which removes the one-deep-account-per-run limitation that made the earlier design expensive.
+
+**Test defect found and fixed:** the provider fixture ignored the `end` parameter, so it returned the whole year for every window. That made a windowed sweep look like a full-year sweep and hid the change from the assertions. 25 sync tests, **114 total, all passing.**
+
+**Admin channel down, not stalled.** ChatGPT `/backend-api/me` returns **401** in the browser tab: the session expired, which is why the old thread answered nothing and why the continuation chat refused to send. Not a context or agent fault. The review is blocked until that browser session is signed in again.
+
 ## 2026-11-22 — Gate 7 Part A: sync engine built, three review rounds, migration pending
 
 User decisions recorded: **cadence is 360 minutes (4 runs/day)**, replacing the 30-minute baseline, and **Gate 7 is authorised**. Cron expression `0 */6 * * *`, never armed.
