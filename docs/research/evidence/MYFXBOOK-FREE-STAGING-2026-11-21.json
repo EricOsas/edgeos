@@ -693,9 +693,9 @@
     }
   },
   "gate5ProviderIntegration": {
-    "status": "implemented; live reads verified against the real accounts; corrected presentation awaiting owner confirmation",
+    "status": "closed: live list and deep reads verified against the real accounts",
     "commit": "7059475",
-    "deployedVersion": "02057a1b-b146-423f-a632-6c0c6cecbea6",
+    "deployedVersion": "3de2b611-3cea-4e4c-8bb6-d95d8f9957aa",
     "moduleIntegrity": {
       "deployedBytes": 46573,
       "deployedSha256": "06ff6a29b7a27edb9a61db4e44ef3e84013e19d608f30ce695c22d7c1f89bfed",
@@ -863,9 +863,29 @@
       "deployedVersion": "f9e0476b-7fcc-4668-be2a-e5fc2e9ce970",
       "ownerObservations": {
         "accountsTotal": 8,
-        "accountsInActiveUse": "two to three this year (owner statement 2026-11-21)",
+        "accountsInActiveUse": "two or three this year (owner statement 2026-11-21)",
         "implication": "most accounts on this long-lived Myfxbook login are dormant by design, so age is context rather than a fault",
         "dataNote": "an earlier live run returned 20 daily points and 13 history rows on an active account, confirming the anchored window returns data"
+      },
+      "ownerConfirmation": {
+        "observedAt": "2026-11-21, owner screenshot after the rate limit cleared",
+        "step": "Load accounts",
+        "result": "succeeded",
+        "accountsDiscovered": 8,
+        "accountSummaries": 8,
+        "providerCalls": 3,
+        "totalMs": 713,
+        "deepProbesInThatRun": 0,
+        "conclusion": "the list path costs login + get-my-accounts + logout and renders every summary; the earlier failures were a provider throttle, not a defect"
+      },
+      "deepProbeEvidence": {
+        "account": "***9005",
+        "openTrades": 0,
+        "openOrders": 9,
+        "historyRows": 13,
+        "dailyPoints": 5,
+        "gainPercent": 178.14,
+        "note": "one selected account read in full, four provider calls beyond the list"
       }
     },
     "notDone": [
@@ -873,6 +893,7 @@
       "no account snapshot persisted (Gate 7)",
       "no Accounts UI integration (Gate 8)",
       "no CPU measurement from Cloudflare observability (not enabled); wall time is captured in the probe summary"
-    ]
+    ],
+    "gate7Decision": "D-33 / MF-055..MF-057: primary accounts first, Show more reveals cached summaries, sync covers active accounts only, deep reads only on selection"
   }
 }
