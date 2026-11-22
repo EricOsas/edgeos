@@ -1,3 +1,11 @@
+## 2026-11-22 — Gate 6 Part 7 delivered; admin thread out of context
+
+Part 7 (sections 40-45, commit `af4fbca`) answered the admin's four corrections: audit placement restored to section 14 with the audit row inside the per-account batch, budgets restated as 33 manual / 83 scheduled-first / 17 scheduled-routine, call taxonomy split into statement, SELECT, write, individual call, batch call and platform query, chunking corrected to one account per invocation on a first sync (two does not fit the 40 guard, and a chunked backfill costs three logins instead of one), both parameter-binding shapes shown, and Part 6's "no free raw CPU source" claim withdrawn because Workers Logs is free - with the verified caveat that this Worker has no `observability` block and enabling it needs a deployment that is not authorized.
+
+**Blocker, genuine and human.** The admin conversation `6b023b62` now reports **"Context window full"** and offers only "start a new chat with an automatic summary" or an upgrade. The Part 7 message is confirmed present in the thread, but the thread cannot carry the next review round. Continuing the loop needs the user to start the summary chat, or to authorize a fresh admin thread seeded with the continuation summary.
+
+**State.** Gate 6 PASS WITH CONDITIONS pending review of Part 7. 30-minute cadence baseline only. Gate 7 not started. No implementation, schema change, provider experiment, cron, deployment, paid service, PR merge or issue closure. Evidence JSON carries `part2`..`part7` with the Part 5 withdrawals marked in place.
+
 ## 2026-11-22 — Gate 6 parts 4-6 (iterative review with the ChatGPT admin)
 
 Loop is now: produce read-only correction, commit, send findings to the admin thread, read its verdict, repeat. Six parts recorded in `docs/research/evidence/GATE6-CORRECTION-2026-11-22.md` (sections 1-39) and mirrored as `gate6Correction2026_11_22.part2..part6` in the evidence JSON.
