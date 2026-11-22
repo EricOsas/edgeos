@@ -426,9 +426,17 @@ export async function runSync(database, {
         const watermark = plan.deferred.includes('daily') || !plan.data.daily.length
           ? null
           : plan.data.daily.reduce((max, row) => (row.date > max ? row.date : max), '');
+        // The cursor only moves over a window that actually committed. If the daily
+        // collection was deferred, the window is unread, so the next invocation must ask
+        // for the same dates again rather than stepping past them. A window that was read
+        // successfully and genuinely holds no rows still advances: the cursor tracks what
+        // has been read, and stalling on an empty window would never reach the end.
+        const dailyWindowCommitted = !deferred.includes('daily');
+        const advanceCursor = useDeep && dailyWindowCommitted;
+        const cursor = advanceCursor ? nextCursor : (cursorMap.get(accountId) ?? null);
         // A sweep is complete only when the cursor has walked the whole lookback: an
         // account whose history is still filling must not look swept.
-        const sweptThrough = !useDeep || (nextCursor === null && !deferred.includes('daily'));
+        const sweptThrough = !useDeep || (nextCursor === null && advanceCursor && !deferred.includes('daily'));
         const complete = deferred.length === 0;
         const outcome = complete ? 'ok' : 'deferred';
 
@@ -436,7 +444,7 @@ export async function runSync(database, {
           ownerId, profileId, accountId, runId, snapshot: snapshotOf(account, now),
           history: plan.data.history, daily: plan.data.daily, trades: plan.data.trades, orders: plan.data.orders,
           replaceTrades: tradesReplaced, replaceOrders: ordersReplaced,
-          watermark, cursor: useDeep ? nextCursor : (cursorMap.get(accountId) ?? null), outcome, deferred, complete,
+          watermark, cursor, outcome, deferred, complete,
           deep: useDeep && sweptThrough && complete, now,
           providerCalls: telemetry.providerCalls - callsBefore
         });
@@ -448,7 +456,7 @@ export async function runSync(database, {
         telemetry.accounts.push({
           providerAccountId: accountId, mode: useDeep ? 'deep' : 'routine', outcome: outcome,
           statements: batch.length, deferred, watermark,
-          window: useDeep ? { from: dailyFrom, to: dailyTo, nextCursor } : null,
+          window: useDeep ? { from: dailyFrom, to: dailyTo, nextCursor, committed: dailyWindowCommitted, cursor } : null,
           counts: { history: history.length, newHistory: newHistory.length, daily: daily.length, trades: trades.length, orders: orders.length },
           replaced: { trades: tradesReplaced, orders: ordersReplaced },
           coverage: {

@@ -13,7 +13,14 @@
 --   * profile-owned rows carry a composite foreign key to profiles(owner_id, id) with
 --     ON DELETE CASCADE, so no observation can outlive the profile that owns it.
 --
--- Rollback (new objects only, so no existing table is affected):
+-- Rollback is DESTRUCTIVE, not a harmless schema reversal. These seven tables are the
+-- only record of everything the sync has collected: monitoring scope, per-account
+-- cursors, watermarks, snapshots, history, daily series, open exposure and run history.
+-- Dropping them after a sync has run destroys that data with no provider-side copy, and
+-- the provider cannot rebuild it by replay because get-history returns only the latest
+-- 50 transactions. Take a dump and record why before running any of these statements.
+--
+-- Rollback (new objects only, so no pre-existing table is affected):
 --   DROP INDEX IF EXISTS sync_runs_owner_started;
 --   DROP TABLE IF EXISTS sync_runs;
 --   DROP TABLE IF EXISTS sync_state;

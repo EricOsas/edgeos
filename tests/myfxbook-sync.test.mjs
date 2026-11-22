@@ -45,7 +45,7 @@ function provider(options = {}) {
     if (endpoint === 'logout.json') return Response.json({ error: false });
     if (endpoint === 'get-my-accounts.json') return Response.json({ error: false, accounts: accountsPayload });
     const id = parsed.searchParams.get('id');
-    if (id) reads.push({ endpoint, id });
+    if (id) reads.push({ endpoint, id, start: parsed.searchParams.get('start'), end: parsed.searchParams.get('end') });
     if (endpoint === 'get-open-trades.json') return Response.json({ error: false, openTrades: options.trades?.(id) ?? [] });
     if (endpoint === 'get-open-orders.json') return Response.json({ error: false, openOrders: options.orders?.(id) ?? ordersFor(id) });
     if (endpoint === 'get-history.json') {
@@ -58,7 +58,9 @@ function provider(options = {}) {
       const end = parsed.searchParams.get('end');
       // The window is honoured on both ends: a fake that ignores the end would hide the
       // whole point of the cursor, which is that one invocation fetches one window.
-      return Response.json({ error: false, dataDaily: (options.daily?.(id) ?? allDaily).filter((row) => row.date >= start && (!end || row.date <= end)) });
+      // Rows without a date are passed through untouched so a test can model an
+      // unmappable response; dated rows are windowed on both ends.
+      return Response.json({ error: false, dataDaily: (options.daily?.(id) ?? allDaily).filter((row) => !row.date || (row.date >= start && (!end || row.date <= end))) });
     }
     throw new Error('unexpected endpoint ' + endpoint);
   };
@@ -110,6 +112,50 @@ test('a deep sweep costs one window, not one year, and fits any allowance', asyn
   assert.ok(deep.statements <= 20, `deep window cost ${deep.statements}`);
   assert.ok(telemetry.accounting.statements <= MAX_STATEMENTS);
   assert.equal(telemetry.accounting.platformQueries, telemetry.accounting.individualCalls + telemetry.accounting.batchCalls);
+  db.close();
+});
+
+test('a deferred window keeps the cursor so the next run re-requests the same dates', async () => {
+  const db = database();
+  // First invocation: daily rows arrive but cannot be mapped, so the collection is
+  // deferred. Second invocation: the same window is readable and commits.
+  let unmappable = true;
+  const fake = provider({
+    daily: () => (unmappable ? [{ nope: 1 }] : allDaily)
+  });
+  const first = await sync(db, fake);
+  const firstDeep = first.accounts.find((entry) => entry.providerAccountId === 'a1' && entry.mode === 'deep');
+  assert.ok(firstDeep, 'the first invocation still attempts a deep window');
+  assert.deepEqual(firstDeep.deferred, ['daily']);
+  assert.equal(firstDeep.window.committed, false);
+  assert.equal(firstDeep.window.cursor, null, 'a deferred window leaves no cursor behind');
+  const afterFirst = db.raw.prepare("SELECT daily_cursor c, deep_swept_at d FROM sync_state WHERE provider_account_id='a1'").get();
+  assert.equal(afterFirst.c, null, 'the stored cursor is unchanged by a deferred window');
+  assert.equal(afterFirst.d, 0, 'and the sweep is not recorded');
+
+  unmappable = false;
+  const second = await sync(db, fake, { now: now + SIX_HOURS });
+  const secondDeep = second.accounts.find((entry) => entry.providerAccountId === 'a1' && entry.mode === 'deep');
+  assert.ok(secondDeep, 'the retry sweeps again');
+  assert.equal(secondDeep.window.committed, true);
+  const a1Daily = fake.reads.filter((entry) => entry.endpoint === 'get-data-daily.json' && entry.id === 'a1');
+  const [firstRequest, retryRequest] = a1Daily;
+  assert.equal(retryRequest.start, firstRequest.start, 'the retry asks for the window that was lost');
+  assert.equal(retryRequest.end, firstRequest.end);
+
+  const afterSecond = db.raw.prepare("SELECT daily_cursor c, deep_swept_at d FROM sync_state WHERE provider_account_id='a1'").get();
+  assert.ok(afterSecond.c, 'a committed window advances the cursor');
+  assert.equal(afterSecond.c, secondDeep.window.nextCursor);
+  assert.equal(afterSecond.d, 0, 'one window is not a completed sweep');
+
+  // Walk the rest of the lookback and prove the sweep is only recorded at the end.
+  let state = afterSecond;
+  for (let index = 0; index < 8 && !(state?.d > 0); index += 1) {
+    await sync(db, fake, { now: now + (index + 2) * SIX_HOURS });
+    state = db.raw.prepare("SELECT daily_cursor c, deep_swept_at d FROM sync_state WHERE provider_account_id='a1'").get();
+  }
+  assert.ok(state.d > 0, 'the sweep is recorded once every window has committed');
+  assert.equal(state.c, null);
   db.close();
 });
 
