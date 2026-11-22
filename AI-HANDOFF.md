@@ -1,3 +1,15 @@
+## 2026-11-22 — Gate 6 parts 4-6 (iterative review with the ChatGPT admin)
+
+Loop is now: produce read-only correction, commit, send findings to the admin thread, read its verdict, repeat. Six parts recorded in `docs/research/evidence/GATE6-CORRECTION-2026-11-22.md` (sections 1-39) and mirrored as `gate6Correction2026_11_22.part2..part6` in the evidence JSON.
+
+**Parts 4-6 outcomes.** Part 4 corrected D1 accounting: a `db.batch()` counts as ONE platform query, so our `usage.mjs` charging `statements.length` makes the 40 budget stricter than the platform; 100 bound parameters set rows per statement. Part 5 added a complete budget, limiter and parser review, but two of its claims were **wrong and were withdrawn in Part 6** after reading source: `worker.mjs:128-129` wraps the database and hands `usage.db` to `handle`, so auth statements ARE tracked (no bypass), and the rate-limit UPSERT already enforces its ceiling atomically via `WHERE ... RETURNING hits` with `.first()` (the proposed fix was withdrawn as duplicate protection). Part 5's p97-p99.3 interval was also withdrawn: published without estimator, confidence level or order-statistic derivation.
+
+**Verified in Part 6.** Budgets reconciled across four measures - SQL statements, `batch()` calls, D1 API calls, platform queries. Manual one-account first sync: 33 statements / 1 batch / 8 API calls / 8 of 50 platform queries. Scheduled three-account first sync: 81 / 3 / 6 / 6. So platform quota is never binding; our own 40-statement budget is exceeded by a scheduled first sync. Shared bindings move 365 daily points from 12 to 19 statements. Data-write inventory declared **incomplete** (open trades, open orders, sync metadata, correction history, cursors unbudgeted).
+
+**Also corrected.** Coverage narrowed per endpoint: only `get-history` supports "no complete transaction ledger"; provider daily retention is unknown and the 365-day cap is our own `LOOKBACK_DAYS`. Revision increments only on real field changes, `last_seen_at` on every observation, a counter is not an audit trail, and `(account, provider_trade_id)` needs verified stable ids. p99 is now recorded as **unknown** under $0, because Logpush and Tail Workers are paid and analytics reservoir depth is undisclosed.
+
+**State.** Gate 6 PASS WITH CONDITIONS pending the admin's Part 6 assessment. 30-minute cadence is the baseline, never activated. Gate 7 not started. No implementation, schema change, limiter change, provider experiment, cron, deployment, paid service, PR merge or issue closure. Commits `02e8948`, `a2559b6`, `fb58f23`.
+
 ## 2026-11-22 — Gate 6 parts 2 and 3 (work map, atomicity, change detection, cadence)
 
 Three read-only rounds with the ChatGPT admin, each recorded in `docs/research/evidence/GATE6-CORRECTION-2026-11-22.md` and mirrored in `gate6Correction2026_11_22` in the evidence JSON. Commits `6eb1701` (part 2) and `7628712` (part 3).
