@@ -157,7 +157,27 @@ No cron trigger, no `scheduled` export, no binding, no deploy, no push.
 4. Whether the six-hour sync is armed at all, and whether sync credentials stay in the
    Worker secret store or move to the existing encrypted envelope in D1.
 
-## 8. Acceptance criteria (to verify once approved and deployed)
+## 8. Free-plan budget (verified against Cloudflare docs, 2026-11-24)
+
+| Limit | Free plan | Our projected use |
+|---|---|---|
+| Worker requests | 100,000/day (all Workers, resets 00:00 UTC) | ~30/day: 4 cron + ~20 page loads + retries |
+| Worker CPU | 10 ms per invocation | **unmeasured — see risk below** |
+| Cron Triggers | 5 per account on Free; each firing counts as a Worker request | 1 trigger, 4 firings/day |
+| D1 databases | 10 per account | 1 (new, separate from staging) |
+| D1 storage | 5 GB total, 500 MB per database | ~32 KB/day for 8 accounts ≈ 12 MB/year |
+| D1 rows read | 5,000,000/day | ~900/day |
+| D1 rows written | 100,000/day | ~576/day (8 accounts × 4 windows × ~18 rows) |
+
+Sources: Workers limits, Workers pricing, D1 limits, D1 pricing (developers.cloudflare.com).
+
+**Open risk:** 10 ms CPU per invocation is tight for a sync that parses provider JSON and writes
+~18 rows in a batch. Two mitigations, both to be measured before arming cron: (a) one account per
+invocation (8 cron firings per window instead of 1), (b) keep the batch small and avoid large
+payload parsing in the sync path. If a measured run exceeds 10 ms consistently, the cadence is
+reduced rather than the plan upgraded — the zero-spend rule still applies.
+
+## 9. Acceptance criteria (to verify once approved and deployed)
 
 1. `GET /api/accounts` without a session → 401, empty body, no D1 read.
 2. `GET /data/accounts.json` → 404 in production.
