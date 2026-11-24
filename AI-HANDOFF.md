@@ -6,8 +6,8 @@ status:      report delivered; production auto-deploy discovered and recorded, n
              one read-only audit subagent running; no code change, no deploy, no push
 branch:      feat/myfxbook-free-backend @ bca254f (0/0 with origin)
 worktree:    C:/Users/Administrator/.local/share/opencode/worktree/e6f8d7/fix-priv-01-remediation
-next_action: user decides (a) whether to pause the main -> production deploy loop,
-             (b) staging Worker deploy + six-hour cron, (c) whether ChatGPT stays the reviewer
+next_action: owner to approve docs/specs/2026-11-24-accounts-view-design.md (site Accounts
+             section behind an authenticated /api/accounts); staging app cancelled by the owner
 gate:        auto-deploy and Myfxbook architecture unchanged; no deploy, publication, spend,
              push or credential write was performed
 ```
@@ -96,8 +96,10 @@ fresh branch, with browser proof. CHART-01 #49 is running now.
 
 ### 5. Next gate
 User decision, in this order: (1) pause or keep the main-branch sync + production auto-deploy;
-(2) approve or decline the staging Worker deploy and six-hour cron; (3) confirm whether the
-ChatGPT review loop continues, since it is the main source of the two-week loop time.
+(2) approve the site-accounts spec (`docs/specs/2026-11-24-accounts-view-design.md`); the
+staging app and its six-hour cron are cancelled by the owner, who deals only with the edgeos
+website; (3) confirm whether the ChatGPT review loop continues, since it is the main source of
+the two-week loop time.
 
 ## 2026-11-22 (migration applied to staging D1)
 
