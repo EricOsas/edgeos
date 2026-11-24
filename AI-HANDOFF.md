@@ -1,3 +1,26 @@
+## 2026-11-24 (night, owner answers received) — passphrase auth, sign-in UI
+
+Owner answered the questionnaire: **1B** passphrase, **2A** Worker secrets for the Myfxbook
+credential, **3A** new `edgeos-accounts` D1, **5C** deploy once auth exists. Work order for the rest of
+the night: UI defects → variant registry → history charts → the `scheduled` export.
+
+- `services/accounts/auth.mjs` — passphrase mode as specified: HMAC-SHA256 over `v1:<exp>`, constant-time
+  digest compare, `HttpOnly; SameSite=Lax; Secure` (Secure dropped only on localhost), 7-day lifetime,
+  `DELETE /api/session` clears, rotating `ACCOUNTS_SESSION_SECRET` revokes everything.
+- `/api/session` now issues the cookie; the gate still runs before any storage read.
+- Accounts section shows a passphrase form on 401 and reloads on success.
+- **Gotcha for the next agent:** the privacy guard hashes `js/app.js` with CRLF normalised to LF.
+  PowerShell's `Get-FileHash` gives a different value, so compute the version with Node:
+  `createHash('sha256').update(readFileSync('js/app.js','utf8').replace(/\r\n/g,'\n'))` → first 12 hex.
+  Getting this wrong fails `publish-privacy-guard` while every other test passes.
+- Browser proof: 401 → "Sign-in required" with the form; submit → "Connected" and the row
+  `Live A … $10,432.50 $10,450.75`; the cookie is invisible to `document.cookie` because it is HttpOnly.
+- Tests: **190/190**.
+
+Next: the deploy needs two Worker secrets (`ACCOUNTS_PASSPHRASE` from the owner,
+`ACCOUNTS_SESSION_SECRET` generated), the new D1 `edgeos-accounts` with `schema.sql` applied, the `DB`
+binding, and only then `ACCOUNTS_AUTH_MODE=passphrase`.
+
 ## 2026-11-24 (night, continued) — CPU measured, real Myfxbook adapter, scheduled pass
 
 Fresh ChatGPT thread opened after the old one hit its context limit; its directive order was
