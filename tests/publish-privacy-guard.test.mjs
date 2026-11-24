@@ -44,7 +44,7 @@ assert.match(publisherSource, /Private data path must not be published/, 'publis
 assert.ok(!/^!\/data\/\*\*$/m.test(assetsIgnore), '.assetsignore must not allow all of /data/**');
 const negations = [...assetsIgnore.matchAll(/^!(.+)$/gm)].map(entry => entry[1].trim());
 const approvedNegations = new Set([
-  '/index.html', '/css', '/css/app.css', '/css/design-tokens.css', '/js', '/js/app.js', '/js/attribution.js',
+  '/index.html', '/css', '/css/app.css', '/css/design-tokens.css', '/js', '/js/app.js', '/js/attribution.js', '/js/accounts-view.js',
   '/sw.js', '/data', ...PUBLIC_DATA.map(file => `/${file}`)
 ]);
 for (const rule of negations) {

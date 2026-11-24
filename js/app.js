@@ -659,6 +659,7 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
   /* Accounts become available only after a private authenticated service exists. */
   let ACC_SELECTED = null;
   let ACC_ACCOUNTS = null;
+  let ACC_LIST_NOTE = "Account data unavailable. Private authenticated account service is not available yet.";
   const ACC_VIEW = window.EdgeOSAccountsView || null;
   function accEmptyRow(text) {
     $("#acc-list-table tbody").innerHTML = "<tr><td colspan='6' class='small muted' style='text-align:center;padding:16px;'>" +
@@ -678,7 +679,7 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
   function renderAccountList() {
     if (!ACC_ACCOUNTS) {
       $("#acc-list-count").textContent = "—";
-      accEmptyRow("Account data unavailable. Private authenticated account service is not available yet.");
+      accEmptyRow(ACC_LIST_NOTE);
       return;
     }
     const accounts = ACC_ACCOUNTS.accounts;
@@ -694,8 +695,16 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
       "<td>" + esc(account.providerLastUpdateText) + (account.freshness === "stale" ? " <span class='pill neu'>stale</span>" : "") + "</td></tr>"
     ).join("");
     tbody.querySelectorAll("tr[data-acc]").forEach((row) => {
+      const open = () => openAccount(accounts[Number(row.getAttribute("data-acc"))]);
       row.style.cursor = "pointer";
-      row.addEventListener("click", () => openAccount(accounts[Number(row.getAttribute("data-acc"))]));
+      row.tabIndex = 0;
+      row.setAttribute("role", "button");
+      row.addEventListener("click", open);
+      row.addEventListener("keydown", (event) => {
+        if (event.key !== "Enter" && event.key !== " ") return;
+        event.preventDefault();
+        open();
+      });
     });
   }
   function openAccount(account) {
@@ -752,7 +761,7 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
     renderAccountList();
     if (!ACC_VIEW) {
       $("#acc-state").textContent = "Unavailable";
-      $("#acc-message").textContent = "The account view failed to load.";
+      $("#acc-message").textContent = "Account monitoring is unavailable until a private authenticated account service exists.";
       return;
     }
     try {
@@ -767,6 +776,8 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
         const [label, text] = messages[state] || messages.error;
         $("#acc-state").textContent = label;
         $("#acc-message").textContent = text;
+        ACC_LIST_NOTE = state === "signed-out" ? "Sign in to view your live accounts." : "Account data unavailable right now.";
+        renderAccountList();
         return;
       }
       const payload = await response.json();
@@ -781,7 +792,7 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
       renderAccountList();
     } catch (error) {
       $("#acc-state").textContent = "Unavailable";
-      $("#acc-message").textContent = "The account snapshot could not be loaded.";
+      $("#acc-message").textContent = "Account monitoring is unavailable until a private authenticated account service exists.";
     }
   }
   $("#acc-back").addEventListener("click", closeAccount);
@@ -1547,12 +1558,21 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
         "<td class='num'>" + s.daily_sharpe_252.toFixed(2) + "</td>" +
         "<td class='num neg'>" + fmtUsd(money(s.max_drawdown_usd), false) + "</td>" +
         "<td><span class='pill neu'>Historical</span></td>";
-      tr.addEventListener("click", () => {
+      const openDetail = () => {
         STATE.detail = s;
         STATE.detailTab = "equity";
         STATE.tradePage = 0;
         setSection("detail");
         history.pushState(null, "", "#detail");
+      };
+      tr.tabIndex = 0;
+      tr.setAttribute("role", "button");
+      tr.setAttribute("aria-label", s.name + " " + s.platform + " strategy detail");
+      tr.addEventListener("click", openDetail);
+      tr.addEventListener("keydown", (event) => {
+        if (event.key !== "Enter" && event.key !== " ") return;
+        event.preventDefault();
+        openDetail();
       });
       tbody.appendChild(tr);
     });

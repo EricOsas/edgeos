@@ -6,6 +6,7 @@
 !/js
 !/js/app.js
 !/js/attribution.js
+!/js/accounts-view.js
 !/sw.js
 !/data
 !/data/strategies.json
