@@ -1,6 +1,8 @@
 // Cloudflare Worker version of the Builder AI proxy. Same routes as services/ai/server.mjs,
 // but the Coarena key lives in the Worker secret store, not on this machine.
 // Deploy: Workers dashboard -> paste this file -> secret COARENA_API_KEY -> deploy.
+import { handleAccountsRequest } from '../accounts/api.mjs';
+
 const BASE = 'https://coarena.ai/api/v1';
 const ALLOWED_MODELS = Object.freeze([
   'gpt-6-luna',
@@ -88,6 +90,8 @@ export default {
       if (request.method === 'OPTIONS') {
         return new Response(null, { status: 204, headers: { 'Access-Control-Allow-Origin': origin || '', 'Access-Control-Allow-Methods': 'GET, POST, OPTIONS', 'Access-Control-Allow-Headers': 'Content-Type', Vary: 'Origin' } });
       }
+      const accounts = await handleAccountsRequest(request, env);
+      if (accounts) return accounts;
       if (request.method === 'GET' && url.pathname === '/api/ai/health') {
         return send({ configured: Boolean(getApiKey(env)), models: ALLOWED_MODELS }, 200, origin);
       }

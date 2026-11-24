@@ -1,77 +1,168 @@
-# Accounts view on the EdgeOS site — design spec (draft for approval)
+# Accounts view on the EdgeOS site — design (rev 2, 2026-11-24)
 
-Date: 2026-11-24. Status: **awaiting user approval**. No code until approved (AGENTS.md:
-accounts restructure requires a written spec).
+Status: **draft for owner approval**. Supersedes rev 1, which proposed bundling the snapshot
+into the deployment. That coupling is rejected: account refreshes must never require a Git
+commit or a production deploy.
 
-## Problem
+## 1. Target architecture
 
-The Accounts section on the live site is the PRIV-01 placeholder: `js/app.js` renders
-"Accounts remain unavailable until a private authenticated service exists" and the served
-bundle contains **no** fetch of `data/accounts.json` and no `/api/accounts` reference
-(verified against production bytes, 2026-11-24). The 30-minute Myfxbook sync still commits
-`data/accounts.json`, but the file is deliberately unserved (404, `.assetsignore`).
+```
+Myfxbook (read-only)                    Cloudflare account (Free plan only)
+        |                                        |
+        |  HTTPS, bounded, no session kept       |
+        v                                        v
+  [ scheduled sync ] --writes--> [ D1: accounts schema ] <--reads-- [ GET /api/accounts ]
+        ^                                        ^                          ^
+        |                                        |                          |
+  Cron Trigger 0 */6 * * *            same Worker script            owner session cookie
+  (only after approval)            (edgeos-ai, services/ai/worker.mjs)          |
+                                                                          [ site UI ]
+```
 
-So the owner has no daily view. The staging Worker prototype is **out of scope** by the
-owner's decision: only the EdgeOS site counts.
+One Worker (`edgeos-ai`), one D1 database, one origin. No second Worker, no second site,
+no KV/R2, no Pages Function. The site's static assets stay exactly as they are: the snapshot
+is never written to `data/accounts.json` and never served as an asset.
 
-## Goal
+Request/data flow:
 
-The site's Accounts section shows the owner's live Myfxbook account view, refreshed daily,
-visible only to the owner.
+1. Cron (or a manual admin call) invokes the sync handler in the Worker.
+2. The handler decrypts the Myfxbook credential for the owner's connection, reads the account
+   (balance, equity, positions, orders, history), and writes one observation plus child rows
+   into D1 inside a single transaction with the sync watermark.
+3. The browser asks `GET /api/accounts`; the Worker checks the owner session, reads the latest
+   observation per connection and its open positions, and returns JSON with `no-store`.
+4. The page renders balances, positions and the freshness state derived from `observed_at`.
 
-## Non-goals
+Bindings proposed on `edgeos-ai`: `DB` (D1) and secrets `ACCOUNTS_AUTH_MODE`,
+`OWNER_GITHUB_ID` (if OAuth), `MYFXBOOK_ENCRYPTION_KEY`. No binding exists yet; adding them
+is a deploy-time change and therefore part of the approval, not of local code.
 
-- Multi-user accounts, sharing, or invitations.
-- Writing to Myfxbook or any broker. Read-only.
-- The staging Worker, its D1, or its cron.
-- Strategy variants (separate issue).
+**Why the public path stays closed:** `wrangler.jsonc` serves assets from `.` with
+`run_worker_first: ["/api/*"]`. Account data lives only in D1, so there is no file to guard.
+`data/accounts.json` remains excluded by `.assetsignore` and the existing guard test
+(`tests/publish-privacy-guard.test.mjs`) keeps failing if that changes.
 
-## Recommended shape
+## 2. Authentication
 
-1. **Data path.** Keep `myfxbook-sync.yml` as the producer: it already writes
-   `data/accounts.json` and commits to `main`. Re-enable it once step 2 exists so the
-   commit is useful again.
-2. **Delivery.** The site Worker (`services/ai/worker.mjs`, already routed for `/api/*`)
-   gains `GET /api/accounts`: imports the JSON at bundle time, returns it only to an
-   authenticated owner, `Cache-Control: no-store`, never sets a public cache header.
-   The file stays unserved as a static asset.
-3. **Auth.** Single owner, no user table: `POST /api/session` takes an owner passphrase,
-   compares it against a Worker secret (constant-time), sets a signed `HttpOnly; Secure;
-   SameSite=Strict` cookie (HMAC over issue time + owner id, 30 days), rate-limited per IP.
-   `GET /api/accounts` rejects anything without a valid cookie with 401 and no body.
-   GitHub OAuth (as prototyped on staging) is the alternative if multi-device revocation
-   matters; it is heavier and not recommended for the first slice.
-4. **Render.** `renderAccounts()` fetches same-origin `/api/accounts`, shows the last-sync
-   timestamp, and on 401 shows a sign-in form instead of the placeholder.
+Owner decision pending: GitHub OAuth (owner-ID restricted) or passphrase session.
 
-## Why this is the smallest correct version
+Until it is chosen, the boundary is implemented and fails closed — see
+`services/accounts/auth.mjs`: `ACCOUNTS_AUTH_MODE` unset or unrecognised means deny; a
+recognised but unimplemented mode returns 501; no route reads D1 before the gate passes.
 
-- No new service, no D1, no second deploy target: the site Worker already exists.
-- The data never becomes a public asset, so PRIV-01 containment is preserved.
-- Re-enabling the sync restores daily freshness, and the push-deploy loop becomes the
-  delivery mechanism again — but now the payload is gated.
-- Swapping the bundle for D1 later is a route-internal change, invisible to the page.
+Requirements the eventual verifier must meet:
 
-## Security requirements
+- Single owner enforced server-side, not by hiding UI.
+- Session cookie: `HttpOnly`, `Secure`, `SameSite=Strict`, `Path=/`, signed (HMAC), 30 days.
+- Explicit sign-out that invalidates the cookie; expiry checked on every request.
+- CSRF: `POST /api/session` requires same-origin `Origin`/`Sec-Fetch-Site`; mutating routes
+  are avoided entirely — the accounts API is read-only.
+- Rate limiting on the sign-in route (per IP and per cookie), failed attempts logged to
+  `audit_log` without the attempted secret.
+- Unauthenticated `GET /api/accounts` returns 401 with no data and no storage read.
 
-- `/data/accounts.json` must stay 404 (public probe stays in the guard tests).
-- No payload in logs, no payload in error bodies, no payload in URLs.
-- Constant-time passphrase comparison; HMAC key only in Worker secrets.
-- Cookies: HttpOnly, Secure, SameSite=Strict, path `/`; 30-day expiry; sign-out route.
-- The bundle contains account data by design; treat Worker deploys as handling private data.
+## 3. Data model
 
-## Acceptance criteria
+`services/accounts/schema.sql`, applied to D1. Eight tables, no account data in the file.
 
-1. Unauthenticated `GET /api/accounts` → 401, empty body.
-2. `GET /data/accounts.json` → 404 from production.
-3. After sign-in, the Accounts section shows the snapshot, its timestamp, and refreshes on
-   reload without a stale cache.
-4. The next scheduled sync commit becomes visible on the site within one deploy without
-   any manual step.
-5. Guard tests cover 1–2 and fail if the file becomes publicly reachable.
+| Table | Purpose | Key constraint |
+|---|---|---|
+| `accounts` | identity only (label, broker, account number, currency) | unique provider+broker+number |
+| `connections` | one per account+source method | `UNIQUE(account_id, source_method)` |
+| `account_observations` | point-in-time balance/equity/floating P/L/gain/drawdown | `UNIQUE(connection_id, observed_at)` |
+| `open_positions` | positions at an observation | `UNIQUE(connection_id, observed_at, ticket)` |
+| `pending_orders` | working orders at an observation | `UNIQUE(connection_id, observed_at, ticket)` |
+| `history_trades` | closed trades | `UNIQUE(connection_id, ticket)` |
+| `sync_runs` | attempt, outcome, budget used, watermark | append-only |
+| `audit_log` | owner actions and auth events | append-only |
 
-## Open questions for the owner
+Source provenance: `source_method` is on `connections` **and** copied onto every observation,
+so history stays truthful after a method switch. Values: `ea-publisher`, `mt5-native`,
+`unknown` (CHECK enforced).
 
-- Passphrase + HMAC cookie, or GitHub OAuth?
-- Which numbers must be visible daily (balances, open positions, equity curve, all)?
-- Is 30 days the right session length for a daily-use panel?
+Time: every timestamp is ISO-8601 UTC (`Z`). `connections.provider_timezone` records what the
+provider reported so a naive local time can be reconstructed for display; conversions happen
+once, at write time.
+
+Unavailable fields: stored as `NULL`, with `field_coverage` (JSON) on each observation naming
+what the source could not supply. A missing value is never coerced to `0`, and the UI prints
+an em dash rather than a number.
+
+Switching EA Publisher → MT5 native: add a second `connections` row for the same `accounts`
+row; never rewrite history. The API returns both connections until the old one is marked
+`retired`, so migration cannot produce a duplicate account or a gap in the series.
+
+Staging data: the staging D1 (`e174c70c-…`) is **not** touched or dropped. If it holds the only
+copy of a real snapshot, an import script copies it through the same constraints; the
+migration is additive and reversible by deleting the new database.
+
+## 4. Synchronization
+
+- Cadence: every 6 hours (`0 */6 * * *`), the approved interval. **Not armed** in this design.
+- Read-only: no write endpoint, no order actions, no broker password custody.
+- Credential: the existing encrypted envelope, decrypted inside the invocation, never logged,
+  never cached, no persistent provider session between runs.
+- Idempotent: re-running the same window writes nothing new (unique keys), and updates are
+  upserts keyed by connection+timestamp/ticket.
+- Bounded: a request budget per run (currently 40 statements), a wall-clock guard, and
+  backoff with a cap on 429/5xx.
+- Atomic: observation + positions + orders + watermark in one D1 batch; a failed partial run
+  writes `sync_runs.outcome='failed'` and leaves the previous observation intact.
+- States on `connections.status`: `pending`, `active`, `stale`, `failed`, `deferred`, `retired`.
+  `deferred` means the provider asked us to wait; the watermark is unchanged so the window is
+  retried, never skipped. The API derives freshness from `observed_at`, not from the state.
+
+## 5. API and interface
+
+`GET /api/accounts` → 200, `Cache-Control: no-store`:
+
+```json
+{ "generated_at": "...",
+  "accounts": [{ "account_id": "...", "label": "...",
+    "connection": { "id": "...", "source_method": "ea-publisher", "status": "active",
+                    "last_success_at": "..." },
+    "latest": { "observed_at": "...", "balance": 0, "equity": 0, "floating_pl": 0,
+                "gain_pct": 0, "drawdown_pct": 0, "currency": "USD",
+                "positions_count": 0, "field_coverage": {} },
+    "freshness": { "state": "fresh|stale|unknown", "age_minutes": 0 },
+    "open_positions": [{ "ticket": "...", "symbol": "...", "side": "buy",
+                         "volume": 0, "open_price": 0, "current_price": 0,
+                         "stop_loss": null, "take_profit": null, "unrealized_pl": 0 }] }] }
+```
+
+Owner decision pending: the metric set. Baseline proposed: balance, equity, floating P/L,
+gain and drawdown where available, open positions, last sync and freshness. No equity curve
+until the history confirms it.
+
+UI states: signed out → sign-in form (never the old placeholder once auth ships); 401 → form;
+503/500 → "accounts unavailable" with the reason, no fake zeros; stale → values shown with the
+observation time and a stale marker.
+
+## 6. What exists in the tree now (local, uncommitted to main, not deployed)
+
+- `services/accounts/schema.sql` — the eight tables above.
+- `services/accounts/auth.mjs` — fail-closed owner gate.
+- `services/accounts/store.mjs` — latest-observation snapshot read with freshness.
+- `services/accounts/api.mjs` — routes, headers, 401/503/500 handling.
+- `services/ai/worker.mjs` — one dispatch line before the AI routes.
+- `tests/accounts-api.test.mjs` (11) and `tests/accounts-schema.test.mjs` (7) — all passing.
+
+No cron trigger, no `scheduled` export, no binding, no deploy, no push.
+
+## 7. Decisions pending the owner
+
+1. Authentication method: GitHub OAuth (owner-ID) or passphrase.
+2. Which metrics must appear on the daily view.
+3. Session length (30 days proposed).
+4. Whether the six-hour sync is armed at all, and whether sync credentials stay in the
+   Worker secret store or move to the existing encrypted envelope in D1.
+
+## 8. Acceptance criteria (to verify once approved and deployed)
+
+1. `GET /api/accounts` without a session → 401, empty body, no D1 read.
+2. `GET /data/accounts.json` → 404 in production.
+3. Signed in, the section shows the latest observation with its timestamp and freshness.
+4. A sync run updates the page with no deploy, no commit, no cache clear.
+5. A failed or deferred run leaves the previous observation visible and marks it stale,
+   never zero.
+6. Guard tests fail if account data becomes a public asset again.
