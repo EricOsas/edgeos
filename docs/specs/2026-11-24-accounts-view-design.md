@@ -134,6 +134,17 @@ Owner decision pending: the metric set. Baseline proposed: balance, equity, floa
 gain and drawdown where available, open positions, last sync and freshness. No equity curve
 until the history confirms it.
 
+Chart and attribution stay hidden in this batch (review decision 2026-11-24). Required before
+either can be enabled:
+
+- Equity curve: dated balance/equity observations (they exist per window) **plus** known
+  deposits/withdrawals; closed trades alone cannot reconstruct equity.
+- Attribution: trade-level strategy identity with enough history; the provider's 50-transaction
+  history cap is not a complete ledger, so a breakdown would be misleading today.
+
+The containers stay in the DOM (`#acc-equity-canvas`, `#acc-legend`, `#acc-curve-note`) and stay
+hidden; enabling each is a later, data-backed change.
+
 UI states: signed out → sign-in form (never the old placeholder once auth ships); 401 → form;
 503/500 → "accounts unavailable" with the reason, no fake zeros; stale → values shown with the
 observation time and a stale marker.

@@ -1,3 +1,42 @@
+## 2026-11-24 (night) — accounts backend built locally; ChatGPT thread hit its context limit
+
+### Outcome
+An overnight round driven by the ChatGPT directive list. Local commits only: **no push, no deploy,
+no cron armed, no spend**. Three commits: `a537c38` (scope + cancel staging), `ba95272` (schema +
+fail-closed API + site Worker route), `11c4857` (sync handler + verified free-plan budget).
+
+### Files
+- `services/accounts/schema.sql` — 8 tables, constraints, no data, no credential columns.
+- `services/accounts/auth.mjs` — owner gate; `ACCOUNTS_AUTH_MODE` unset ⇒ deny, unknown ⇒ deny.
+- `services/accounts/store.mjs` — latest observation per connection + freshness.
+- `services/accounts/api.mjs` — `/api/accounts`, `/api/accounts/health`, `/api/session`.
+- `services/accounts/sync.mjs` — injected provider, bounded attempts, deferred watermark.
+- `services/ai/worker.mjs` — one dispatch line before the AI routes.
+- `tests/accounts-api.test.mjs` (11), `tests/accounts-sync.test.mjs` (10),
+  `tests/accounts-schema.test.mjs` (7) — all green; `ai-worker` and `publish-privacy-guard` unchanged.
+- `docs/specs/2026-11-24-accounts-view-design.md` — rev 2: D1 architecture, budget, decisions.
+
+### Verification
+`node --test tests/accounts-*.test.mjs` → 28 pass. End-to-end in-test: mock provider → sync → D1 →
+`GET /api/accounts` → asserted JSON. Free-plan numbers verified against Cloudflare docs (100k
+req/day, 10 ms CPU, 5 cron triggers, D1 5 GB / 500 MB per DB, 5M rows read, 100k written).
+
+### Blocker / uncertainty
+1. **Owner decisions still open**: auth method (OAuth vs passphrase), metric set, session length,
+   whether sync credentials live in Worker secrets or the existing encrypted envelope, exact
+   production D1 identity.
+2. **10 ms CPU** on Free is tight for a sync run; measure before arming cron (one account per
+   invocation is the fallback), never upgrade the plan.
+3. **The ChatGPT thread is out of context** and asked for a new chat; the next directive round
+   needs a fresh thread with the summary as the seed.
+4. The site render path is NOT wired yet. Accounts section still shows the PRIV-01 placeholder.
+
+### Next gate
+Wire `renderAccounts()` (js/app.js:705) to `GET /api/accounts`: hide the equity-chart and
+attribution blocks, render balances, equity, floating P/L and open positions, cover signed-out,
+empty, stale and error states, then prove it in the browser. The DOM already exists
+(`#acc-list-table`, `#acc-detail-body`, `#acc-state`, `#acc-message`, `#acc-balance`, `#acc-equity`).
+
 ## 2026-11-24 — pace review; production auto-deploy found; ChatGPT channel still blocked
 
 ### 1. Quick state
