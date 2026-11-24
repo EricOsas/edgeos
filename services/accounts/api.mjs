@@ -1,4 +1,4 @@
-import { authMode, ownerGate } from './auth.mjs';
+import { authMode, ownerGate, startSession, clearSessionCookie } from './auth.mjs';
 import { readSnapshot } from './store.mjs';
 
 const HEADERS = {
@@ -8,8 +8,8 @@ const HEADERS = {
   'Referrer-Policy': 'no-referrer'
 };
 
-function json(status, body) {
-  return new Response(JSON.stringify(body), { status, headers: HEADERS });
+function json(status, body, extra = {}) {
+  return new Response(JSON.stringify(body), { status, headers: { ...HEADERS, ...extra } });
 }
 
 function owns(pathname) {
@@ -30,11 +30,23 @@ export async function handleAccountsRequest(request, env, deps = {}) {
   }
 
   if (url.pathname === '/api/session') {
-    if (request.method !== 'POST') return json(405, { error: 'method-not-allowed' });
-    if (authMode(env) === 'deny') {
-      return json(501, { error: 'auth-not-selected', message: 'Owner authentication is not configured' });
+    if (request.method === 'DELETE') {
+      return json(200, { ok: true }, { 'Set-Cookie': clearSessionCookie(url) });
     }
-    return json(501, { error: 'auth-not-implemented', message: 'Selected authentication method is not implemented' });
+    if (request.method !== 'POST') return json(405, { error: 'method-not-allowed' });
+    if (authMode(env) !== 'passphrase') {
+      const error = authMode(env) === 'deny' ? 'auth-not-selected' : 'auth-not-implemented';
+      return json(501, { error, message: 'Owner authentication is not available' });
+    }
+    let body;
+    try {
+      body = await request.json();
+    } catch {
+      return json(400, { error: 'invalid-json', message: 'A JSON body with a passphrase is required' });
+    }
+    const started = await startSession(body?.passphrase, env, url, now);
+    if (!started.ok) return json(started.status, { error: started.code, message: started.message });
+    return json(200, { ok: true, expires_at: started.expiresAt }, { 'Set-Cookie': started.cookie });
   }
 
   if (url.pathname !== '/api/accounts') {

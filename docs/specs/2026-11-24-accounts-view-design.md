@@ -196,7 +196,27 @@ logged or echoed in error details. Codes: `unconfigured` (no credentials, zero n
 list — never a zero balance), `unavailable` (network, retried once by the handler). Fixture-tested
 against the same contract the sync handler consumes.
 
-## 9. Acceptance criteria (to verify once approved and deployed)
+## 9. Session authentication (chosen 2026-11-24)
+
+Owner decision: **passphrase session** (mode `passphrase`); GitHub OAuth stays unimplemented behind 501.
+
+- `POST /api/session` with `{"passphrase": "…"}` → `200 { ok, expires_at }` and
+  `Set-Cookie: edgeos_accounts_session=<exp>.<hmac>; Path=/; HttpOnly; SameSite=Lax; Max-Age=604800`.
+  `Secure` is added everywhere except localhost/127.0.0.1 so local proof works over http.
+- `DELETE /api/session` → `200` and `Max-Age=0`.
+- The signature is HMAC-SHA256(secret, `v1:<exp>`); the passphrase is compared in constant time over
+  SHA-256 digests. Wrong passphrase → `401 invalid-passphrase`, no cookie.
+- Worker secrets, never in the repo or the browser bundle: `ACCOUNTS_AUTH_MODE=passphrase`,
+  `ACCOUNTS_PASSPHRASE`, `ACCOUNTS_SESSION_SECRET`. Missing either → `/api/session` 501 and
+  `/api/accounts` 401; no storage read happens before the gate.
+- Lifetime is 7 days. Rotating `ACCOUNTS_SESSION_SECRET` revokes every session at once — that is the
+  only revocation mechanism, which is deliberate for a single-owner deployment.
+- Residual risk: no per-IP attempt throttling in the Worker. The passphrase is long and compared
+  constantly; a Cloudflare rate-limit rule on `/api/session` is the mitigation to add before the
+  production arming step.
+
+## 10. Acceptance criteria (to verify once approved and deployed)
+
 
 1. `GET /api/accounts` without a session → 401, empty body, no D1 read.
 2. `GET /data/accounts.json` → 404 in production.

@@ -38,10 +38,15 @@ test('unauthenticated GET /api/accounts is refused without touching storage', as
   assert.equal(response.headers.get('X-Content-Type-Options'), 'nosniff');
 });
 
-test('a selected but unimplemented auth mode fails closed with 501', async () => {
-  const response = await handleAccountsRequest(req('/api/accounts'), { ACCOUNTS_AUTH_MODE: 'passphrase' });
+test('the github auth mode is selected but unimplemented, and fails closed with 501', async () => {
+  const response = await handleAccountsRequest(req('/api/accounts'), { ACCOUNTS_AUTH_MODE: 'github' });
   assert.equal(response.status, 501);
   assert.equal((await response.json()).error, 'auth-not-selected');
+});
+
+test('passphrase mode without its secrets still denies the snapshot', async () => {
+  const response = await handleAccountsRequest(req('/api/accounts'), { ACCOUNTS_AUTH_MODE: 'passphrase' });
+  assert.equal(response.status, 401);
 });
 
 test('an unknown auth mode string is treated as deny', async () => {
@@ -49,7 +54,7 @@ test('an unknown auth mode string is treated as deny', async () => {
   assert.equal(response.status, 401);
 });
 
-test('POST /api/session is not implemented yet', async () => {
+test('POST /api/session without a selected mode answers 501', async () => {
   const response = await handleAccountsRequest(req('/api/session', 'POST'), {});
   assert.equal(response.status, 501);
   assert.equal((await response.json()).error, 'auth-not-selected');
