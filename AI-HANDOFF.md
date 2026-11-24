@@ -1,3 +1,104 @@
+## 2026-11-24 — pace review; production auto-deploy found; ChatGPT channel still blocked
+
+### 1. Quick state
+```
+status:      report delivered; production auto-deploy discovered and recorded, not touched;
+             one read-only audit subagent running; no code change, no deploy, no push
+branch:      feat/myfxbook-free-backend @ bca254f (0/0 with origin)
+worktree:    C:/Users/Administrator/.local/share/opencode/worktree/e6f8d7/fix-priv-01-remediation
+next_action: user decides (a) whether to pause the main -> production deploy loop,
+             (b) staging Worker deploy + six-hour cron, (c) whether ChatGPT stays the reviewer
+gate:        auto-deploy and Myfxbook architecture unchanged; no deploy, publication, spend,
+             push or credential write was performed
+```
+
+Context drift: this entry is two days after the last one. Local time 2026-11-24 15:07 +01:00;
+origin/main has moved from `55562e7` to `74b1731` while this thread was idle.
+
+### 2. What I verified (all commands run here)
+
+**The production change the user asked about was not from this thread.**
+Cloudflare audit log (read-only GETs with the token the user supplied on 11-22) shows
+`edgeos-ai` updated and deployed at 2026-11-22T15:32:20-22Z by the account owner identity,
+source `wrangler`. Five more identical deploy events followed:
+11-22 21:30, 11-23 01:57, 11-23 10:25, 11-23 22:10, 11-24 06:15.
+
+**Each deploy lands 35-55 seconds after a commit on main.** Those commits are produced by
+`.github/workflows/myfxbook-sync.yml` (on main since 2026-11-12): cron `*/30 * * * *`,
+runs `node services/myfxbook/sync.mjs` with live `MYFXBOOK_EMAIL`/`MYFXBOOK_PASSWORD`
+from repository secrets, commits `data/accounts.json` as "chore(accounts): refresh Myfxbook
+account view" and pushes to main. 40 recorded runs, all successful.
+Examples: f9e09e9 15:31:44 -> deploy 15:32:21; 74b1731 06:15:12 -> deploy 06:15:57.
+
+**No workflow in the repository deploys.** `checks.yml` is read-only. So the push -> deploy
+trigger sits outside the repo (most likely a Cloudflare Workers Build connected to main in the
+dashboard). Unverified: the user's API token returns 401 on `/builds/workers/...`, so I could
+not read the build configuration. What is verified is the timing correlation on all six events,
+the audit actor, and `source: wrangler`.
+
+**The staging Worker is already deployed.** `edgeos-myfxbook-staging` was last deployed
+2026-11-22T00:27Z and has **zero** cron schedules (checked twice, 11-22 and 11-24). The sync
+that actually runs is the GitHub Actions one above, against Myfxbook directly; it does not use
+the staging Worker or the migrated D1. So "deploy the Worker + arm the cron" is still a real,
+unapproved step, but it is not what refreshes the live account view today.
+
+**Fetch result for the two commits in the brief.**
+- `8f9cede` = one of the auto-commits: `data/accounts.json` only, 18 insertions / 29 deletions,
+  2026-11-20 00:51Z. No code, no credential.
+- `61ea737` = "docs(privacy): record PRIV-01 user acceptance, close #40, open #44..." — it is
+  **not** in main. `git merge-base --is-ancestor 61ea737 origin/main` exits 1; it exists only
+  on `fix/priv-01-account-publication`. `docs/PROJECT-STATE.md` was left alone.
+
+**ChatGPT admin channel could not be reached.** `chatgpt.com` returns a Cloudflare Turnstile
+challenge ("Just a moment...", 403 / challenge-platform traffic) under the collaborative
+browser; two attempts (navigate timeout, then snapshot) both hit it. Nothing was posted. The
+Codex/ChatGPT provider is disabled in this app, so there is no API route either. The pace
+message is in the reply for the user to paste.
+
+**Preview workflow fix from the original brief is already done**, not outstanding: `a48454d`
+(full setup-node SHA, external Wrangler install, variable gate) and `24b56b4` (mock-only
+preview Worker, 13 checks); handoff records RED 5 failures then GREEN 13/13 and a combined
+14/14 with `REQUIRE_WRANGLER_PROOF=1`. Not re-run this session — **unverified here**, and the
+branch still has no PR, so it is not CI-verified either. Attempting to re-run it in a throwaway
+worktree timed out during checkout; the temporary worktree was removed.
+
+### 3. Parallel work started
+One read-only audit subagent is running (WEB-01 #46, semantic/CSP gaps) under the user's
+explicit authorisation to use subagents on other issues. The app allows two concurrent
+subagents and one slot was already occupied, so UI-18 #18 and CHART-01 #49 were queued and
+will run next; this entry records the authorisation so a later turn can continue without
+re-asking. Subagents are instructed to produce file:line findings and diffs only, no writes,
+no git, no network, no credentials.
+
+**WEB-01 #46 audit returned (read-only, 8 findings, patches as diffs, nothing applied).**
+Top two, spot-checked by me: (1) `css/app.css:51` removes `outline` from every
+button/input/select and only seven rules restore a ring, so Tab is invisible on the detail
+tabs, close, retry, prev/next, account back, chat buttons, refresh, AI controls and library
+filter — WCAG 2.4.7, and the existing test only checks pin/range/theme; (2) Library rows
+(`js/app.js:1467-1488`) are click-only `<tr>`s with no keyboard route, so keyboard users can
+open only the 8 Overview monitors and reach none of the Library-only strategies — WCAG 2.1.1.
+UI-18 #18 audit returned too: 8 findings, the worst being that the "Live Monitor" tab is
+enabled but has no panel — `#live-table`/`#live-summary` never existed in `index.html`, so
+clicking it repaints the previous Library rows and silently disables `#lib-filter`; sortable
+headers are click-only, never set `aria-sort`, and their section guards compare against
+sub-tab ids so the library branch never repaints; and the per-day chart readout is pointer-only
+on an unnamed canvas. Findings 1-2 plus the focus ring are the next implementation batch on a
+fresh branch, with browser proof. CHART-01 #49 is running now.
+
+### 4. Blocker / uncertainty
+- The push -> production deploy mechanism is inferred from timing, not read from Cloudflare
+  (Builds API 401). Treat it as a real, unauthorised auto-deploy until the user confirms the
+  dashboard setting.
+- The 30-minute cron on main performs a live Myfxbook login from GitHub runners. That is
+  unattended credential use against a live provider; it predates this thread and is not
+  covered by any approval recorded here.
+- ChatGPT review loop remains unusable from automation; the user must paste.
+
+### 5. Next gate
+User decision, in this order: (1) pause or keep the main-branch sync + production auto-deploy;
+(2) approve or decline the staging Worker deploy and six-hour cron; (3) confirm whether the
+ChatGPT review loop continues, since it is the main source of the two-week loop time.
+
 ## 2026-11-22 (migration applied to staging D1)
 
 Admin review of `31b30ab` returned **PASS** with one wording correction, and the migration was **approved for staging D1 application** only. Wording fixed at `20a3508` (the rollback note said seven tables; eight are created and dropped) and pinned by a test that compares the stated count against the actual `DROP` list.
