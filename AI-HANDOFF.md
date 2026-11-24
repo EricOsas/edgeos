@@ -1,3 +1,29 @@
+## 2026-11-24 (later) — Accounts section is live end to end against a mock; keyboard focus fixed
+
+Commits `303ecf5` (view + states) and `10f6116` (focus, keyboard rows). Full suite: **169/169**.
+
+- `js/accounts-view.js` — pure mapper from `/api/accounts` to the Accounts view model, tested in `vm`
+  (4 tests): nulls stay null, never zero; timestamps normalized; status → state.
+- `js/app.js` — `renderAccounts()` now fetches `/api/accounts` and renders loading, signed-out,
+  no-accounts, unconfigured, error and connected states; equity chart and attribution stay hidden
+  (per the review decision) but remain in the DOM.
+- Browser proof on a local static server with a mocked API: row `Live A · 1234 | ea-publisher | USD |
+  $10,432.50 | $10,450.75 | 2026-11-24 18:59 UTC`; detail shows balance/equity and two open positions;
+  401 → "Sign-in required", empty → "No accounts", 500/503 → "Unavailable".
+- `css/app.css` — global `outline: none` removed; `:focus-visible` ring (2px accent) verified in the
+  browser on a rail link (`outlineWidth: 2px`).
+- `js/app.js` — Library rows and Accounts rows are `role=button`, `tabindex=0`, Enter/Space opens
+  (verified: Enter on a focused row opened `#detail`, title "Tokyo Coil").
+- Live Monitor tab was reported dead; it is **not** — clicking it renders 8 rows. That queue item is
+  withdrawn with evidence.
+- `.assetsignore` + privacy guard now allow `js/accounts-view.js`; app cache version bumped to the
+  sha256 prefix required by the guard.
+
+### Next gate
+A real provider adapter (Myfxbook) is blocked on the credential-location decision; the sync path,
+API, schema and view are all exercised with mocks. Next: ChatGPT's next directive batch from a fresh
+thread (the old one is out of context), then the variant-aware strategy registry in the research repo.
+
 ## 2026-11-24 (night) — accounts backend built locally; ChatGPT thread hit its context limit
 
 ### Outcome
