@@ -658,11 +658,45 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
   }
   /* Accounts become available only after a private authenticated service exists. */
   let ACC_SELECTED = null;
-  function renderAccountList() {
-    $("#acc-list-count").textContent = "—";
+  let ACC_ACCOUNTS = null;
+  const ACC_VIEW = window.EdgeOSAccountsView || null;
+  function accEmptyRow(text) {
     $("#acc-list-table tbody").innerHTML = "<tr><td colspan='6' class='small muted' style='text-align:center;padding:16px;'>" +
-      "Account data unavailable. Private authenticated account service is not available yet." +
-      "</td></tr>";
+      esc(text) + "</td></tr>";
+  }
+  function hideAccountAnalytics() {
+    /* Hidden until observations and history can support them honestly; containers stay in the DOM. */
+    const chart = document.getElementById("acc-equity-canvas");
+    if (chart && chart.closest(".card")) chart.closest(".card").hidden = true;
+    const legend = document.getElementById("acc-legend");
+    if (legend) legend.hidden = true;
+    const note = document.getElementById("acc-curve-note");
+    if (note) note.hidden = true;
+    const attribution = document.getElementById("acc-attribution");
+    if (attribution && attribution.closest(".card")) attribution.closest(".card").hidden = true;
+  }
+  function renderAccountList() {
+    if (!ACC_ACCOUNTS) {
+      $("#acc-list-count").textContent = "—";
+      accEmptyRow("Account data unavailable. Private authenticated account service is not available yet.");
+      return;
+    }
+    const accounts = ACC_ACCOUNTS.accounts;
+    $("#acc-list-count").textContent = String(accounts.length);
+    if (!accounts.length) { accEmptyRow("No accounts are linked yet."); return; }
+    const tbody = $("#acc-list-table tbody");
+    tbody.innerHTML = accounts.map((account, index) =>
+      "<tr data-acc='" + index + "'><td><strong>" + esc(account.maskedBrokerId) + "</strong></td>" +
+      "<td>" + esc(account.sourceMethod) + "</td>" +
+      "<td>" + esc(account.currency || "—") + "</td>" +
+      "<td class='num'>" + (account.balance == null ? "—" : fmtUsd(account.balance, false)) + "</td>" +
+      "<td class='num'>" + (account.equity == null ? "—" : fmtUsd(account.equity, false)) + "</td>" +
+      "<td>" + esc(account.providerLastUpdateText) + (account.freshness === "stale" ? " <span class='pill neu'>stale</span>" : "") + "</td></tr>"
+    ).join("");
+    tbody.querySelectorAll("tr[data-acc]").forEach((row) => {
+      row.style.cursor = "pointer";
+      row.addEventListener("click", () => openAccount(accounts[Number(row.getAttribute("data-acc"))]));
+    });
   }
   function openAccount(account) {
     ACC_SELECTED = account;
@@ -702,18 +736,53 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
     accTable("#acc-history-table tbody", account.recentHistory || [], "No provider history in the last snapshot");
     renderAccountAnalytics(account);
   }
-  function renderAccounts() {
+  async function renderAccounts() {
     ACC_SELECTED = null;
+    ACC_ACCOUNTS = null;
     $("#acc-list-view").hidden = false;
     $("#acc-detail-body").hidden = true;
     $("#acc-back").hidden = true;
     $("#acc-title").textContent = "Accounts";
-    $("#acc-subtitle").textContent = "Myfxbook EA Publisher linkage — read-only observations";
-    $("#acc-state").textContent = "Unavailable";
+    $("#acc-subtitle").textContent = "Read-only snapshot from the last sync";
+    $("#acc-state").textContent = "Loading";
     $("#acc-method").textContent = "—";
     $("#acc-generated").textContent = "—";
-    $("#acc-message").textContent = "Account monitoring is unavailable until a private authenticated account service exists.";
+    $("#acc-message").textContent = "Loading the last account snapshot…";
+    hideAccountAnalytics();
     renderAccountList();
+    if (!ACC_VIEW) {
+      $("#acc-state").textContent = "Unavailable";
+      $("#acc-message").textContent = "The account view failed to load.";
+      return;
+    }
+    try {
+      const response = await fetch("/api/accounts", { credentials: "same-origin", cache: "no-store" });
+      const state = ACC_VIEW.stateFor(response.status);
+      if (state !== "ok") {
+        const messages = {
+          "signed-out": ["Sign-in required", "Sign in to view your live accounts. Account data is served only to the owner."],
+          "unconfigured": ["Unavailable", "Account storage is not configured yet."],
+          "error": ["Unavailable", "The account snapshot could not be loaded."]
+        };
+        const [label, text] = messages[state] || messages.error;
+        $("#acc-state").textContent = label;
+        $("#acc-message").textContent = text;
+        return;
+      }
+      const payload = await response.json();
+      const view = ACC_VIEW.map(payload);
+      ACC_ACCOUNTS = view;
+      $("#acc-state").textContent = view.accounts.length ? "Connected" : "No accounts";
+      $("#acc-method").textContent = view.accounts.length ? view.accounts[0].sourceMethod : "—";
+      $("#acc-generated").textContent = view.generatedText;
+      $("#acc-message").textContent = view.accounts.length
+        ? "Read-only snapshot. Values are shown as reported by the provider; missing values stay blank."
+        : "No accounts are linked yet.";
+      renderAccountList();
+    } catch (error) {
+      $("#acc-state").textContent = "Unavailable";
+      $("#acc-message").textContent = "The account snapshot could not be loaded.";
+    }
   }
   $("#acc-back").addEventListener("click", closeAccount);
 
