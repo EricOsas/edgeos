@@ -5,5 +5,15 @@
   "assets": {
     "directory": ".",
     "run_worker_first": ["/api/*"]
-  }
+  },
+  "vars": {
+    "ACCOUNTS_AUTH_MODE": "passphrase"
+  },
+  "d1_databases": [
+    {
+      "binding": "ACCOUNTS_DB",
+      "database_name": "edgeos-accounts",
+      "database_id": "09d3f42b-1a88-466d-9310-7519ef6b32bf"
+    }
+  ]
 }

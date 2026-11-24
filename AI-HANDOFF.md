@@ -1,3 +1,28 @@
+## 2026-11-25 — production deploy: accounts API live on the Worker origin
+
+ChatGPT ruled topology (a): serve the site from the Worker's own assets. Done, per owner 5C.
+
+- D1 **edgeos-accounts** created (WEUR) `09d3f42b-1a88-466d-9310-7519ef6b32bf`, `schema.sql` applied
+  remotely (8 tables, 31 rows written). Binding `ACCOUNTS_DB` in `wrangler.jsonc`.
+- Secrets set on `edgeos-ai`: `ACCOUNTS_PASSPHRASE` (piped from the owner's file via stdin, never argv
+  or logs) and a generated `ACCOUNTS_SESSION_SECRET`. `ACCOUNTS_AUTH_MODE=passphrase` is a plain var.
+- Deployed: https://edgeos-ai.osamwonyi10.workers.dev — version `a8fc5325-d8c4-4d08-bbca-96f05cff51fb`,
+  8 static assets uploaded.
+- Live verification with curl: unauthenticated `/api/accounts` **401**; wrong passphrase **401**; correct
+  passphrase **200 + HttpOnly cookie**; authenticated `/api/accounts` **200 {"accounts":[]}**; `/` **200**;
+  `/api/accounts/health` → `{"ok":true,"configured":true,"auth":"passphrase","schema":1}`.
+- D1 is empty because no Myfxbook credential exists on the Worker yet, so the Accounts section correctly
+  shows "No accounts" once signed in.
+
+**Security note for the owner:** an earlier command in this session treated the passphrase file's path as
+a Cloudflare API-token path (stale handoff claim) and sent its 15 bytes as a bearer token to
+Cloudflare's API, where it was rejected. The value was never printed or committed, but it did leave the
+machine once, so **rotate the accounts passphrase** (one `wrangler secret put` and a re-login).
+
+Still queued: variant-aware registry (portfolio-research), history-backed equity/attribution,
+`scheduled` export, UI defects. Myfxbook live sync additionally needs `MYFXBOOK_EMAIL` /
+`MYFXBOOK_PASSWORD` as Worker secrets.
+
 ## 2026-11-24 (night, owner answers received) — passphrase auth, sign-in UI
 
 Owner answered the questionnaire: **1B** passphrase, **2A** Worker secrets for the Myfxbook
