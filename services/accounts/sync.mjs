@@ -23,9 +23,9 @@ function num(value) {
   return typeof value === 'number' && Number.isFinite(value) ? value : null;
 }
 
-export async function runSyncOnce({ db, provider, ownerId, accountId, connectionId, sourceMethod, now = Date.now(), budget = DEFAULT_BUDGET, sleep = ms => new Promise(r => setTimeout(r, ms)) }) {
+export async function runSyncOnce({ db, provider, ownerId, accountId, connectionId, providerRef, sourceMethod, now = Date.now(), budget = DEFAULT_BUDGET, sleep = ms => new Promise(r => setTimeout(r, ms)) }) {
   const startedAt = iso(now);
-  const key = { ownerId, accountId, connectionId };
+  const key = { ownerId, accountId, connectionId, providerRef };
   let attempts = 0;
   let lastError = null;
 

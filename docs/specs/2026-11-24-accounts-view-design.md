@@ -182,11 +182,19 @@ No cron trigger, no `scheduled` export, no binding, no deploy, no push.
 
 Sources: Workers limits, Workers pricing, D1 limits, D1 pricing (developers.cloudflare.com).
 
-**Open risk:** 10 ms CPU per invocation is tight for a sync that parses provider JSON and writes
-~18 rows in a batch. Two mitigations, both to be measured before arming cron: (a) one account per
-invocation (8 cron firings per window instead of 1), (b) keep the batch small and avoid large
-payload parsing in the sync path. If a measured run exceeds 10 ms consistently, the cadence is
-reduced rather than the plan upgraded — the zero-spend rule still applies.
+**Measured 2026-11-24** with `tools/bench-accounts-sync.mjs` (Node 24, Windows, 200 full write runs,
+20 rows written per run): **1.84 ms CPU p50, 1.88 ms p95** per run, 1.8–2.3 ms wall. Against the
+10 ms limit that is roughly 18% of budget, so a six-hour cron with one account per invocation needs
+no cadence reduction. Caveat: Node is not the Workers isolate; D1's statement transfer is network
+time and does not count as CPU. The margin is wide enough that neither mitigation is needed, and a
+deployed measurement is still the confirmation step before arming cron.
+
+**Provider adapter** (`services/accounts/providers/myfxbook.mjs`): login → accounts → open trades →
+history → logout, credentials injected by the caller, session dropped in `finally`, passwords never
+logged or echoed in error details. Codes: `unconfigured` (no credentials, zero network calls),
+`unauthorized`, `rate-limited` (429, 60-minute retry), `not-found` (account absent from the provider
+list — never a zero balance), `unavailable` (network, retried once by the handler). Fixture-tested
+against the same contract the sync handler consumes.
 
 ## 9. Acceptance criteria (to verify once approved and deployed)
 
