@@ -52,6 +52,39 @@ export async function runSyncOnce({ db, provider, ownerId, accountId, connection
   return settle({ db, key, outcome: 'failed', code: lastError?.code ?? 'failed', startedAt, attempts, budget, now });
 }
 
+/* One scheduled pass: the oldest-attempted live connections first, retired ones never. */
+export async function runScheduledSync({ db, provider, ownerId, now = Date.now(), budget = DEFAULT_BUDGET, limit = 10, sleep } = {}) {
+  const listed = await db
+    .prepare("SELECT id, account_id, source_method, provider_ref FROM connections WHERE status != 'retired' ORDER BY last_attempt_at IS NOT NULL, last_attempt_at ASC, created_at ASC LIMIT ?")
+    .all(limit);
+  const rows = (listed && listed.results) || [];
+  const results = [];
+  for (const row of rows) {
+    const outcome = await runSyncOnce({
+      db,
+      provider,
+      ownerId,
+      accountId: row.account_id,
+      connectionId: row.id,
+      providerRef: row.provider_ref,
+      sourceMethod: row.source_method,
+      now,
+      budget,
+      sleep
+    });
+    results.push({ connectionId: row.id, ...outcome });
+  }
+  const count = (value) => results.filter((item) => item.outcome === value).length;
+  return {
+    connections: rows.length,
+    ok: count('ok'),
+    skipped: count('skipped'),
+    deferred: count('deferred'),
+    failed: count('failed'),
+    results
+  };
+}
+
 async function commit({ db, key, result, startedAt, attempts, budget, now }) {
   const observation = result.observation;
   if (!observation?.observed_at) {

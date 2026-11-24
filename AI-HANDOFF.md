@@ -1,3 +1,23 @@
+## 2026-11-24 (night, continued) — CPU measured, real Myfxbook adapter, scheduled pass
+
+Fresh ChatGPT thread opened after the old one hit its context limit; its directive order was
+measure CPU, then the real provider adapter, then the variant-aware registry, then history-backed
+charts. First two are done.
+
+- `tools/bench-accounts-sync.mjs` — 200 full-write runs, **1.84 ms CPU p50 / 1.88 p95** per run at 20
+  rows written (Node 24; Workers isolate not measured). ~18% of the 10 ms Free budget, so no cadence
+  reduction is needed.
+- `services/accounts/providers/myfxbook.mjs` — login → accounts → open trades → history → logout,
+  credentials injected, session dropped in `finally`, `unconfigured` makes zero network calls,
+  `not-found` instead of a fake zero balance, 429 → 60-minute retry.
+- `runScheduledSync` — oldest-attempted first, retired connections never, bounded by limit, one
+  failure does not abort the pass.
+- Tests: **180/180** (provider 7, scheduled 4, sync 10, api 11, schema 7, view 4).
+
+Still not done: the Worker `scheduled` export (deliberately, because it needs the `DB` binding and
+the cron decision, both owner gates), the real provider call against a live account (needs
+credentials), and the research-repo variant registry.
+
 ## 2026-11-24 (later) — Accounts section is live end to end against a mock; keyboard focus fixed
 
 Commits `303ecf5` (view + states) and `10f6116` (focus, keyboard rows). Full suite: **169/169**.
