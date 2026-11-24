@@ -17,9 +17,20 @@ the night: UI defects → variant registry → history charts → the `scheduled
   `Live A … $10,432.50 $10,450.75`; the cookie is invisible to `document.cookie` because it is HttpOnly.
 - Tests: **190/190**.
 
-Next: the deploy needs two Worker secrets (`ACCOUNTS_PASSPHRASE` from the owner,
-`ACCOUNTS_SESSION_SECRET` generated), the new D1 `edgeos-accounts` with `schema.sql` applied, the `DB`
-binding, and only then `ACCOUNTS_AUTH_MODE=passphrase`.
+**Deploy readiness (owner said 5C: deploy once auth exists).** The passphrase was delivered as a local
+file — it was never printed, echoed or committed, and it must stay that way. Remaining steps:
+
+1. `ACCOUNTS_SESSION_SECRET` (generate 32 random bytes, hex) and `ACCOUNTS_PASSPHRASE` (pipe the file
+   into `wrangler secret put`, never through argv) on `edgeos-ai`.
+2. Create the free D1 `edgeos-accounts`, apply `services/accounts/schema.sql`, bind it as `DB`.
+3. Set `ACCOUNTS_AUTH_MODE=passphrase` last, deploy, verify 401 unauthenticated then a signed-in row.
+
+**Blocking question sent to ChatGPT (no reply within four minutes at 2026-11-25 ~02:00):** the site is
+served from `keen-mango-7h4k.here.now` while `/api/*` lives on the `edgeos-ai` Worker, so a
+`SameSite=Lax` cookie is cross-site and the site's fetch will not send it. Options given: serve the site
+from the Worker's own assets, or a custom domain on the Worker. Until that is answered, arming
+`ACCOUNTS_AUTH_MODE` would produce a sign-in that cannot persist — the API work is correct, the origin
+topology is the open item.
 
 ## 2026-11-24 (night, continued) — CPU measured, real Myfxbook adapter, scheduled pass
 
