@@ -198,6 +198,14 @@
         <div class="card">
           <div class="card-head"><h3>Connection</h3><span class="pill neu" id="acc-state">Unavailable</span></div>
           <p class="small" id="acc-message">Account monitoring is unavailable until a private authenticated account service exists.</p>
+          <form id="acc-signin" hidden autocomplete="off">
+            <label class="small" for="acc-passphrase">Owner passphrase</label>
+            <div class="acc-signin-row">
+              <input class="input" id="acc-passphrase" name="passphrase" type="password" autocomplete="current-password" required>
+              <button class="btn" type="submit">Sign in</button>
+            </div>
+            <p class="small" id="acc-signin-note" role="status" aria-live="polite"></p>
+          </form>
           <p class="small">Method: <span id="acc-method">—</span> · Snapshot: <span id="acc-generated">—</span></p>
           <p class="small small muted-label">Credentials stay in encrypted repository secrets and are never shown, returned or committed. EdgeOS never accepts a broker master or investor password.</p>
         </div>
@@ -337,6 +345,6 @@
 </div>
 <script src="js/attribution.js?v=0dac0e0224bb"></script>
 <script src="js/accounts-view.js?v=1"></script>
-<script src="js/app.js?v=d2954d0d6c34"></script>
+<script src="js/app.js?v=8ece9d64692c"></script>
 </body>
 </html>

@@ -745,6 +745,46 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
     accTable("#acc-history-table tbody", account.recentHistory || [], "No provider history in the last snapshot");
     renderAccountAnalytics(account);
   }
+  async function submitPassphrase(event) {
+    event.preventDefault();
+    const form = $("#acc-signin");
+    const input = $("#acc-passphrase");
+    const note = $("#acc-signin-note");
+    const button = form.querySelector("button");
+    const passphrase = input.value;
+    if (!passphrase) {
+      note.textContent = "Enter the owner passphrase.";
+      return;
+    }
+    button.disabled = true;
+    note.textContent = "Signing in…";
+    try {
+      const response = await fetch("/api/session", {
+        method: "POST",
+        credentials: "same-origin",
+        cache: "no-store",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ passphrase })
+      });
+      if (response.ok) {
+        input.value = "";
+        note.textContent = "";
+        await renderAccounts();
+        return;
+      }
+      note.textContent = response.status === 501
+        ? "Sign-in is not configured on this deployment."
+        : "Passphrase rejected.";
+    } catch (error) {
+      note.textContent = "Sign-in failed. Try again.";
+    } finally {
+      button.disabled = false;
+    }
+  }
+
+  const signinElement = $("#acc-signin");
+  if (signinElement) signinElement.addEventListener("submit", submitPassphrase);
+
   async function renderAccounts() {
     ACC_SELECTED = null;
     ACC_ACCOUNTS = null;
@@ -759,6 +799,8 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
     $("#acc-message").textContent = "Loading the last account snapshot…";
     hideAccountAnalytics();
     renderAccountList();
+    const signinForm = $("#acc-signin");
+    if (signinForm) signinForm.hidden = true;
     if (!ACC_VIEW) {
       $("#acc-state").textContent = "Unavailable";
       $("#acc-message").textContent = "Account monitoring is unavailable until a private authenticated account service exists.";
@@ -776,6 +818,11 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
         const [label, text] = messages[state] || messages.error;
         $("#acc-state").textContent = label;
         $("#acc-message").textContent = text;
+        const signin = $("#acc-signin");
+        if (signin) {
+          signin.hidden = state !== "signed-out";
+          if (state === "signed-out") $("#acc-signin-note").textContent = "";
+        }
         ACC_LIST_NOTE = state === "signed-out" ? "Sign in to view your live accounts." : "Account data unavailable right now.";
         renderAccountList();
         return;
