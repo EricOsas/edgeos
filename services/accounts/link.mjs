@@ -164,6 +164,14 @@ async function loadCredential(db, credentialId, ownerId) {
   return rows?.results?.[0] ?? null;
 }
 
+const TRANSIENT = new Set(['rate-limited', 'unavailable']);
+
+/* Rate limiting and provider outages are temporary: the connection is deferred and
+   retried later, while the encrypted credential is preserved untouched. */
+function statusFor(code) {
+  return TRANSIENT.has(code) ? 'deferred' : 'failed';
+}
+
 async function markCredential(db, row, status, stamp, errorCode) {
   await db
     .prepare('UPDATE myfxbook_credentials SET status = ?, last_attempt_at = ?, last_error_code = ?, updated_at = ? WHERE id = ? AND owner_id = ?')
@@ -200,7 +208,7 @@ async function execute({ db, credentialId, env, now = Date.now(), providerFactor
     provider = await factory(deps);
   } catch (error) {
     const code = normalizeCode(error?.code ?? error?.message);
-    await markCredential(store, row, 'failed', stamp, code);
+    await markCredential(store, row, statusFor(code), stamp, code);
     return { ...emptySummary(), failed: 1, error_codes: [code] };
   }
 
@@ -213,7 +221,7 @@ async function execute({ db, credentialId, env, now = Date.now(), providerFactor
   }
   if (!listing || listing.ok !== true) {
     const code = normalizeCode(listing?.code);
-    await markCredential(store, row, 'failed', stamp, code);
+    await markCredential(store, row, statusFor(code), stamp, code);
     return { ...emptySummary(), failed: 1, error_codes: [code] };
   }
 
@@ -270,7 +278,9 @@ async function execute({ db, credentialId, env, now = Date.now(), providerFactor
   if (summary.failed === 0) {
     await markCredential(store, row, 'active', stamp, null);
   } else {
-    await markCredential(store, row, 'failed', stamp, summary.error_codes[0] ?? 'failed');
+    const firstCode = summary.error_codes[0] ?? 'failed';
+    const persistent = summary.error_codes.some((code) => !TRANSIENT.has(code));
+    await markCredential(store, row, persistent ? 'failed' : 'deferred', stamp, firstCode);
   }
   return summary;
 }

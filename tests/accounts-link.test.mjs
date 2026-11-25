@@ -186,6 +186,26 @@ test('the default provider factory discovers accounts through its fetch dependen
   assert.ok(seen.includes('/api/get-my-accounts.json'));
 });
 
+test('a rate limited provider defers the credential and preserves it', async () => {
+  const db = makeDb();
+  const env = { ACCOUNTS_CREDENTIAL_KEY: makeKey() };
+  await seedCredential(db, env);
+  const providerFactory = () => ({
+    listAccounts: async () => { throw Object.assign(new Error('too many requests'), { code: 'rate-limited' }); },
+    read: async () => { throw new Error('read must not run after a deferred discovery'); }
+  });
+
+  const summary = await syncCredential({ db, credentialId: 'cred1', env, now: NOW, providerFactory });
+
+  assert.equal(summary.failed, 1);
+  assert.deepEqual(summary.error_codes, ['rate-limited']);
+  const credential = db.raw.prepare("SELECT status, last_error_code, credential_ciphertext FROM myfxbook_credentials WHERE id = 'cred1'").get();
+  assert.equal(credential.status, 'deferred');
+  assert.equal(credential.last_error_code, 'rate-limited');
+  assert.ok(credential.credential_ciphertext, 'the encrypted credential must be preserved');
+  assert.equal(db.raw.prepare('SELECT COUNT(*) AS n FROM accounts').get().n, 0);
+});
+
 test('an unauthorized provider marks the credential failed and returns a code only', async () => {
   const db = makeDb();
   const env = { ACCOUNTS_CREDENTIAL_KEY: makeKey() };
