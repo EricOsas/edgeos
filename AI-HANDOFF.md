@@ -1,3 +1,40 @@
+## 2026-11-25 — immediate-prior navigation, curve parity and table corrections
+
+Owner corrections: Back inside Accounts must return to the immediate prior account screen, not exit
+the section; opening an account must make its card curve correct immediately; card and detail curves
+must end at the same cumulative value; the card "Open →" affordance was redundant; history columns
+needed time before side and Strategy ID/comment last; Volume is unavailable from Myfxbook; an empty
+open-trades table should be replaced by a single empty-state card.
+
+- **History stack**: provider and detail views now push `{edgeosAccounts:"provider"|"detail"}` states
+  on `#accounts`; `popstate` restores the exact prior page and selected login. The in-page Back
+  button calls `history.back()` when an account state exists, so detail → provider → source and then
+  the prior section is the order on both browser/device Back and the UI control.
+- **Curve parity**: snapshot history is newest-first in SQL and the client sorts closed trades
+  chronologically by `closedAt` before accumulating P&L. Detail payloads are merged back into the
+  cached source account by `id`, so returning from an account re-renders its card with the full
+  history instead of stale/incomplete rows.
+- **Live FTMO parity**: `GET /api/accounts` returns 18 closed trades and **+$519.06** cumulative
+  realized P&L, matching the detail chart. Card curves render on first Cards paint; no tap/back
+  round-trip is needed.
+- **Cards**: "Open →" removed. The freshness chip now sits in the footer where the arrow was, and
+  the card's last-traded text drops only the redundant "broker" suffix so the status stays on one
+  line at four-up desktop width. The whole card remains the click target with the existing aria label.
+- **History columns**: Instrument, Time (broker-local), Side, Price, Net P&L, Strategy ID/comment.
+  Volume is removed from both open and history tables because Myfxbook does not provide it.
+- **Empty open trades**: when the snapshot has no pending/open positions, the table and its header
+  are hidden and the card shows "No pending/open positions in the last snapshot".
+- **Mobile tables**: after the column changes, history keeps Instrument, Net P&L and comment; open
+  keeps Instrument, Side and Profit. No horizontal page overflow at 393 CSS px.
+
+Tests 245/245. Committed `fffd61d`. Worker `069aa3da-315e-4a60-ad99-2bfc733d0956` is live with
+the functional fixes; the final footer-fit build (`897e964d47f2`) is committed but a Cloudflare API
+429 blocked its upload and needs one retry. Live iPhone 15 proof covers immediate-prior Back
+(detail → provider → source), Cards-first curves, compact history columns and the empty open card.
+
+Open: final footer-fit upload; Strategy Library has only card + Windows-style tiles/content views
+when its card transition starts (no list view); six-hour sync at 12:00 UTC.
+
 ## 2026-11-25 — account KPI header, static card curves, and account-page polish
 
 Owner corrections: account detail should inherit the Overview KPI/curve language; card view should
