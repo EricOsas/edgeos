@@ -187,36 +187,34 @@
 
     <div id="accounts" class="section" style="display:none">
       <div class="title-row"><div><h1 id="acc-title">Accounts</h1><span class="title-sub" id="acc-subtitle">Myfxbook EA Publisher linkage — read-only observations</span></div>
-        <div class="title-actions"><button class="btn ghost" id="acc-back" hidden>Back to accounts</button></div>
+        <div class="title-actions"><button class="btn ghost" id="acc-signout" hidden>Sign out</button><button class="btn ghost" id="acc-back" hidden>Back to accounts</button></div>
       </div>
       <div class="card" id="acc-list-view" style="margin-bottom:16px;">
+        <div class="card-head"><h3>Owner session</h3><span class="pill neu" id="acc-state">Unavailable</span></div>
+        <p class="small" id="acc-message">Account monitoring is unavailable until a private authenticated account service exists.</p>
+        <form id="acc-signin" hidden autocomplete="off" aria-describedby="acc-message">
+          <label class="small" for="acc-passphrase">Owner passphrase</label>
+          <div class="acc-signin-row">
+            <input class="input" id="acc-passphrase" name="passphrase" type="password" autocomplete="current-password" required>
+            <button class="btn" type="submit">Sign in</button>
+          </div>
+          <p class="small" id="acc-signin-note" role="status" aria-live="polite"></p>
+        </form>
+        <p class="small">Method: <span id="acc-method">—</span> · Snapshot: <span id="acc-generated">—</span></p>
+        <p class="small small muted-label">Credentials stay in encrypted repository secrets and are never shown, returned or committed. EdgeOS never accepts a broker master or investor password.</p>
+      </div>
+      <div class="card" id="acc-linked-card" style="margin-bottom:16px;">
         <div class="card-head"><h3>Linked accounts</h3><span class="pill neu" id="acc-list-count">—</span></div>
-        <div class="tablewrap"><table id="acc-list-table"><thead><tr><th>Account</th><th>Type</th><th>Currency</th><th class="num">Balance</th><th class="num">Equity</th><th>Last provider update</th></tr></thead><tbody><tr><td colspan="6" class="small muted" style="text-align:center;padding:16px;">Account data unavailable. Private authenticated account service is not available yet.</td></tr></tbody></table></div>
+        <div class="tablewrap"><table id="acc-list-table"><thead><tr><th>Account</th><th>Type</th><th>Currency</th><th class="num">Balance</th><th class="num">Equity</th><th>Last provider update</th></tr></thead><tbody><tr><td colspan="6" class="small muted" style="text-align:center;padding:16px;">Loading account snapshot…</td></tr></tbody></table></div>
       </div>
       <div id="acc-detail-body" hidden>
-      <div class="grid" style="margin-bottom:16px;">
-        <div class="card">
-          <div class="card-head"><h3>Connection</h3><span class="pill neu" id="acc-state">Unavailable</span></div>
-          <p class="small" id="acc-message">Account monitoring is unavailable until a private authenticated account service exists.</p>
-          <form id="acc-signin" hidden autocomplete="off">
-            <label class="small" for="acc-passphrase">Owner passphrase</label>
-            <div class="acc-signin-row">
-              <input class="input" id="acc-passphrase" name="passphrase" type="password" autocomplete="current-password" required>
-              <button class="btn" type="submit">Sign in</button>
-            </div>
-            <p class="small" id="acc-signin-note" role="status" aria-live="polite"></p>
-          </form>
-          <p class="small">Method: <span id="acc-method">—</span> · Snapshot: <span id="acc-generated">—</span></p>
-          <p class="small small muted-label">Credentials stay in encrypted repository secrets and are never shown, returned or committed. EdgeOS never accepts a broker master or investor password.</p>
-        </div>
-        <div class="card">
-          <div class="card-head"><h3>Account summary</h3></div>
-          <p class="small">Account: <strong id="acc-name">—</strong></p>
-          <p class="small">Balance: <strong id="acc-balance">—</strong> · Equity: <strong id="acc-equity">—</strong> · <span id="acc-currency">—</span></p>
-          <p class="small">Provider update (broker-local): <span id="acc-provider-update">—</span></p>
-          <p class="small">EdgeOS fetch (UTC): <span id="acc-fetch-utc">—</span></p>
-          <p class="small">Attribution: <span id="acc-attribution">Unattributed</span></p>
-        </div>
+      <div class="card" style="margin-bottom:16px;">
+        <div class="card-head"><h3>Account summary</h3></div>
+        <p class="small">Account: <strong id="acc-name">—</strong></p>
+        <p class="small">Balance: <strong id="acc-balance">—</strong> · Equity: <strong id="acc-equity">—</strong> · <span id="acc-currency">—</span></p>
+        <p class="small">Provider update (broker-local): <span id="acc-provider-update">—</span></p>
+        <p class="small">EdgeOS fetch (UTC): <span id="acc-fetch-utc">—</span></p>
+        <p class="small">Attribution: <span id="acc-attribution">Unattributed</span></p>
       </div>
       <div class="card acc-analytics-card">
         <div class="card-head"><div><h3>Sub-account equity by strategy</h3><p class="small muted-label">Realized P&amp;L, grouped only by provider comment/magic ID; cumulative line sums identified groups.</p></div><span class="pill neu" id="acc-strategy-count">0 identified</span></div>
@@ -344,7 +342,7 @@
   </div>
 </div>
 <script src="js/attribution.js?v=0dac0e0224bb"></script>
-<script src="js/accounts-view.js?v=1"></script>
-<script src="js/app.js?v=963789a1657b"></script>
+<script src="js/accounts-view.js?v=dc2bf600f205"></script>
+<script src="js/app.js?v=d44ee4e8690d"></script>
 </body>
 </html>

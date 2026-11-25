@@ -515,6 +515,15 @@ tr.clickable td:first-child { font-weight: 500; color: var(--text); }
 .btn.ghost { color: var(--muted); border-color: var(--control); background: var(--surface); }
 .btn.ghost:hover { border-color: var(--muted); color: var(--text); }
 
+/* ── accounts sign-in ── */
+.acc-signin-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 6px; }
+.acc-signin-row #acc-passphrase {
+  flex: 1 1 180px; min-width: 0; padding: 6px 10px;
+  border: 1px solid var(--control); border-radius: 6px;
+  background: var(--surface); color: var(--text);
+}
+#acc-signin-note { min-height: 1.25em; margin-top: 6px; }
+
 /* ── empty state ── */
 .empty { text-align: center; padding: 48px 24px; color: var(--muted); }
 .empty p { font-size: 13px; }

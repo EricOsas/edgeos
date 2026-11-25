@@ -657,10 +657,24 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
     attachChartObserver(canvas, () => drawAccChart(canvas, canvas._accCurves));
   }
   /* Accounts become available only after a private authenticated service exists. */
+  const ACC_SESSION_KEY = "edgeos:accounts:session";
   let ACC_SELECTED = null;
   let ACC_ACCOUNTS = null;
-  let ACC_LIST_NOTE = "Account data unavailable. Private authenticated account service is not available yet.";
+  let ACC_LIST_NOTE = "Loading account snapshot…";
   const ACC_VIEW = window.EdgeOSAccountsView || null;
+  function accSessionExisted() {
+    try { return localStorage.getItem(ACC_SESSION_KEY) === "1"; } catch { return false; }
+  }
+  function accMarkSession(existed) {
+    try {
+      if (existed) localStorage.setItem(ACC_SESSION_KEY, "1");
+      else localStorage.removeItem(ACC_SESSION_KEY);
+    } catch {}
+  }
+  let ACC_HAD_SESSION = accSessionExisted();
+  function accFreshnessClass(freshness) {
+    return freshness === "fresh" ? "pos" : freshness === "stale" ? "warn" : "neu";
+  }
   function accEmptyRow(text) {
     $("#acc-list-table tbody").innerHTML = "<tr><td colspan='6' class='small muted' style='text-align:center;padding:16px;'>" +
       esc(text) + "</td></tr>";
@@ -692,7 +706,8 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
       "<td>" + esc(account.currency || "—") + "</td>" +
       "<td class='num'>" + (account.balance == null ? "—" : fmtUsd(account.balance, false)) + "</td>" +
       "<td class='num'>" + (account.equity == null ? "—" : fmtUsd(account.equity, false)) + "</td>" +
-      "<td>" + esc(account.providerLastUpdateText) + (account.freshness === "stale" ? " <span class='pill neu'>stale</span>" : "") + "</td></tr>"
+      "<td>" + esc(account.providerLastUpdateText) +
+      " <span class='pill " + accFreshnessClass(account.freshness) + "'>" + esc(account.freshnessText || "Unknown") + "</span></td></tr>"
     ).join("");
     tbody.querySelectorAll("tr[data-acc]").forEach((row) => {
       const open = () => openAccount(accounts[Number(row.getAttribute("data-acc"))]);
@@ -769,6 +784,8 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
       if (response.ok) {
         input.value = "";
         note.textContent = "";
+        ACC_HAD_SESSION = true;
+        accMarkSession(true);
         await renderAccounts();
         return;
       }
@@ -782,8 +799,63 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
     }
   }
 
+  function showSignedOut(expired) {
+    const copy = ACC_VIEW && ACC_VIEW.signedOutCopy ? ACC_VIEW.signedOutCopy(expired) : {
+      state: "Sign-in required",
+      message: expired
+        ? "Your session expired. Sign in again."
+        : "Sign in to view your live accounts. Account data is served only to the owner."
+    };
+    ACC_SELECTED = null;
+    ACC_ACCOUNTS = null;
+    $("#acc-list-view").hidden = false;
+    $("#acc-detail-body").hidden = true;
+    $("#acc-back").hidden = true;
+    $("#acc-title").textContent = "Accounts";
+    $("#acc-subtitle").textContent = "Read-only snapshot from the last sync";
+    $("#acc-state").textContent = copy.state;
+    $("#acc-message").textContent = copy.message;
+    $("#acc-method").textContent = "—";
+    $("#acc-generated").textContent = "—";
+    const signin = $("#acc-signin");
+    if (signin) signin.hidden = false;
+    const signinNote = $("#acc-signin-note");
+    if (signinNote) signinNote.textContent = "";
+    const signout = $("#acc-signout");
+    if (signout) signout.hidden = true;
+    $("#acc-list-count").textContent = "—";
+    ACC_LIST_NOTE = expired ? "Your session expired. Sign in again." : "Sign in to view your live accounts.";
+    hideAccountAnalytics();
+    renderAccountList();
+  }
+
+  async function signOut() {
+    const button = $("#acc-signout");
+    if (button) button.disabled = true;
+    try {
+      const response = await fetch("/api/session", {
+        method: "DELETE",
+        credentials: "same-origin",
+        cache: "no-store"
+      });
+      if (!response.ok) {
+        $("#acc-message").textContent = "Sign-out failed. Try again.";
+        return;
+      }
+      ACC_HAD_SESSION = false;
+      accMarkSession(false);
+      showSignedOut(false);
+    } catch (error) {
+      $("#acc-message").textContent = "Sign-out failed. Try again.";
+    } finally {
+      if (button) button.disabled = false;
+    }
+  }
+
   const signinElement = $("#acc-signin");
   if (signinElement) signinElement.addEventListener("submit", submitPassphrase);
+  const signoutElement = $("#acc-signout");
+  if (signoutElement) signoutElement.addEventListener("click", signOut);
 
   async function renderAccounts() {
     ACC_SELECTED = null;
@@ -798,20 +870,30 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
     $("#acc-generated").textContent = "—";
     $("#acc-message").textContent = "Loading the last account snapshot…";
     hideAccountAnalytics();
-    renderAccountList();
+    ACC_LIST_NOTE = "Loading account snapshot…";
     const signinForm = $("#acc-signin");
     if (signinForm) signinForm.hidden = true;
+    const signinNote = $("#acc-signin-note");
+    if (signinNote) signinNote.textContent = "";
+    const signoutButton = $("#acc-signout");
+    if (signoutButton) signoutButton.hidden = true;
+    renderAccountList();
     if (!ACC_VIEW) {
       $("#acc-state").textContent = "Unavailable";
       $("#acc-message").textContent = "Account monitoring is unavailable until a private authenticated account service exists.";
+      ACC_LIST_NOTE = "Account data unavailable right now.";
+      renderAccountList();
       return;
     }
     try {
       const response = await fetch("/api/accounts", { credentials: "same-origin", cache: "no-store" });
       const state = ACC_VIEW.stateFor(response.status);
+      if (state === "signed-out") {
+        showSignedOut(response.status === 401 && ACC_HAD_SESSION);
+        return;
+      }
       if (state !== "ok") {
         const messages = {
-          "signed-out": ["Sign-in required", "Sign in to view your live accounts. Account data is served only to the owner."],
           "unconfigured": ["Unavailable", "Account storage is not configured yet."],
           "error": ["Unavailable", "The account snapshot could not be loaded."]
         };
@@ -819,27 +901,30 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
         $("#acc-state").textContent = label;
         $("#acc-message").textContent = text;
         const signin = $("#acc-signin");
-        if (signin) {
-          signin.hidden = state !== "signed-out";
-          if (state === "signed-out") $("#acc-signin-note").textContent = "";
-        }
-        ACC_LIST_NOTE = state === "signed-out" ? "Sign in to view your live accounts." : "Account data unavailable right now.";
+        if (signin) signin.hidden = true;
+        ACC_LIST_NOTE = "Account data unavailable right now.";
         renderAccountList();
         return;
       }
       const payload = await response.json();
       const view = ACC_VIEW.map(payload);
       ACC_ACCOUNTS = view;
+      ACC_HAD_SESSION = true;
+      accMarkSession(true);
       $("#acc-state").textContent = view.accounts.length ? "Connected" : "No accounts";
       $("#acc-method").textContent = view.accounts.length ? view.accounts[0].sourceMethod : "—";
       $("#acc-generated").textContent = view.generatedText;
       $("#acc-message").textContent = view.accounts.length
         ? "Read-only snapshot. Values are shown as reported by the provider; missing values stay blank."
         : "No accounts are linked yet.";
+      const signout = $("#acc-signout");
+      if (signout) signout.hidden = false;
       renderAccountList();
     } catch (error) {
       $("#acc-state").textContent = "Unavailable";
       $("#acc-message").textContent = "Account monitoring is unavailable until a private authenticated account service exists.";
+      ACC_LIST_NOTE = "Account data unavailable right now.";
+      renderAccountList();
     }
   }
   $("#acc-back").addEventListener("click", closeAccount);

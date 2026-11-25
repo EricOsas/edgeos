@@ -33,6 +33,7 @@ test('the payload maps to the view model the Accounts section renders', () => {
   assert.equal(account.currency, 'USD');
   assert.equal(account.sourceMethod, 'ea-publisher');
   assert.equal(account.freshness, 'fresh');
+  assert.equal(account.freshnessText, 'Fresh');
   assert.equal(account.ageMinutes, 360);
   assert.equal(account.providerLastUpdateText, '2026-11-24 06:00 UTC');
   assert.equal(account.fetchedAtUtc, '2026-11-24 12:00 UTC');
@@ -50,6 +51,8 @@ test('missing or malformed values become null, never zero', () => {
   assert.equal(account.floatingPl, null);
   assert.equal(account.currency, null);
   assert.equal(account.providerLastUpdateText, '—');
+  assert.equal(account.freshness, 'unknown');
+  assert.equal(account.freshnessText, 'Unknown');
   assert.deepEqual(JSON.parse(JSON.stringify(account.openTrades)), []);
   assert.equal(view.map({}).accounts.length, 0);
   assert.equal(view.map(null).accounts.length, 0);
@@ -62,6 +65,24 @@ test('response status maps to the view states', () => {
   assert.equal(view.stateFor(503), 'unconfigured');
   assert.equal(view.stateFor(500), 'error');
   assert.equal(view.stateFor(0), 'error');
+});
+
+test('freshness is a written label, never colour alone', () => {
+  assert.equal(view.freshnessText('fresh'), 'Fresh');
+  assert.equal(view.freshnessText('stale'), 'Stale');
+  assert.equal(view.freshnessText('unknown'), 'Unknown');
+  assert.equal(view.freshnessText(undefined), 'Unknown');
+  const stale = view.map({ accounts: [{ freshness: { state: 'stale', age_minutes: 900 } }] }).accounts[0];
+  assert.equal(stale.freshnessText, 'Stale');
+});
+
+test('signed-out copy distinguishes an expired session from a first sign-in', () => {
+  assert.deepEqual(JSON.parse(JSON.stringify(view.signedOutCopy(true))), {
+    state: 'Sign-in required', message: 'Your session expired. Sign in again.'
+  });
+  assert.deepEqual(JSON.parse(JSON.stringify(view.signedOutCopy(false))), {
+    state: 'Sign-in required', message: 'Sign in to view your live accounts. Account data is served only to the owner.'
+  });
 });
 
 test('timestamps are normalized to UTC text and invalid input is an em dash', () => {

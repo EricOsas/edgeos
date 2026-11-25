@@ -10,6 +10,16 @@
     if (!Number.isFinite(ms)) return '—';
     return new Date(ms).toISOString().replace('T', ' ').slice(0, 16) + ' UTC';
   }
+  function freshnessText(state) {
+    if (state === 'fresh') return 'Fresh';
+    if (state === 'stale') return 'Stale';
+    return 'Unknown';
+  }
+  function signedOutCopy(expired) {
+    return expired
+      ? { state: 'Sign-in required', message: 'Your session expired. Sign in again.' }
+      : { state: 'Sign-in required', message: 'Sign in to view your live accounts. Account data is served only to the owner.' };
+  }
   function action(side) {
     const s = String(side || '').toLowerCase();
     if (s === 'buy') return 'Buy';
@@ -41,6 +51,7 @@
       sourceMethod: connection.source_method || 'unknown',
       status: connection.status || 'pending',
       freshness: (item && item.freshness && item.freshness.state) || 'unknown',
+      freshnessText: freshnessText((item && item.freshness && item.freshness.state) || 'unknown'),
       ageMinutes: item && item.freshness && Number.isFinite(item.freshness.age_minutes) ? item.freshness.age_minutes : null,
       providerLastUpdateText: latest ? utcText(latest.observed_at) : '—',
       fetchedAtUtc: utcText(generatedAt),
@@ -67,5 +78,8 @@
     if (status === 503) return 'unconfigured';
     return 'error';
   }
-  root.EdgeOSAccountsView = { map: map, stateFor: stateFor, utcText: utcText };
+  root.EdgeOSAccountsView = {
+    map: map, stateFor: stateFor, utcText: utcText,
+    freshnessText: freshnessText, signedOutCopy: signedOutCopy
+  };
 })(typeof globalThis !== 'undefined' ? globalThis : this);
