@@ -2,6 +2,7 @@ import { authMode, ownerGate, startSession, clearSessionCookie } from './auth.mj
 import { readSnapshot } from './store.mjs';
 import { credentialKey, maskEmail, sealCredential, validateConnectionInput } from './credentials.mjs';
 import { buildAnalyticsReport } from './report.mjs';
+import { normalizeCode, syncCredential } from './link.mjs';
 
 const HEADERS = {
   'Content-Type': 'application/json; charset=utf-8',
@@ -182,6 +183,93 @@ export async function handleAccountsRequest(request, env, deps = {}) {
     } catch {
       return json(500, { error: 'storage-failed', message: 'Account storage could not be read' });
     }
+  }
+
+  if (url.pathname === '/api/accounts/sync') {
+    if (request.method !== 'POST') return json(405, { error: 'method-not-allowed' });
+    const syncGate = await gate(request, env);
+    if (!syncGate.ok) return json(syncGate.status, { error: syncGate.code, message: syncGate.message });
+    const syncDb = dbOf();
+    if (!syncDb) return json(503, { error: 'storage-unavailable', message: 'Account storage is not bound' });
+    const syncKey = await keyOf();
+    if (!syncKey) {
+      return json(503, { error: 'credentials_unconfigured', message: 'Credential storage is not configured' });
+    }
+    const syncOwner = syncGate.ownerId ?? 'owner';
+
+    let body = {};
+    const raw = await request.text();
+    if (raw && raw.trim()) {
+      try {
+        body = JSON.parse(raw);
+      } catch {
+        return json(400, { error: 'invalid-json', message: 'A JSON body with an optional connection_id is required' });
+      }
+    }
+    if (body === null || typeof body !== 'object' || Array.isArray(body)) {
+      return json(400, { error: 'invalid-json', message: 'A JSON body with an optional connection_id is required' });
+    }
+    const requested = body.connection_id;
+    if (requested !== undefined && (typeof requested !== 'string' || !requested.trim())) {
+      return json(400, { error: 'invalid_connection_id', message: 'Invalid connection_id' });
+    }
+    const connectionId = typeof requested === 'string' ? requested.trim() : null;
+    const options = {
+      db: syncDb,
+      env,
+      now,
+      ownerId: syncOwner,
+      key: syncKey,
+      providerFactory: deps.providerFactory,
+      budget: deps.budget,
+      sleep: deps.sleep
+    };
+
+    if (connectionId) {
+      try {
+        return json(200, await syncCredential({ ...options, credentialId: connectionId }));
+      } catch (error) {
+        const code = normalizeCode(error?.code);
+        if (code === 'not-found') return json(404, { error: 'not-found', message: 'No such connection' });
+        if (code === 'credentials_unconfigured') {
+          return json(503, { error: 'credentials_unconfigured', message: 'Credential storage is not configured' });
+        }
+        if (code === 'storage-unavailable') {
+          return json(503, { error: 'storage-unavailable', message: 'Account storage is not bound' });
+        }
+        return json(500, { error: 'storage-failed', message: 'Account sync could not run' });
+      }
+    }
+
+    let ids;
+    try {
+      const listed = await syncDb
+        .prepare('SELECT id FROM myfxbook_credentials WHERE owner_id = ? ORDER BY created_at ASC, id ASC')
+        .bind(syncOwner)
+        .all();
+      ids = (listed?.results ?? []).map((row) => row.id).filter((id) => typeof id === 'string' && id);
+    } catch {
+      return json(500, { error: 'storage-failed', message: 'Credential storage could not be read' });
+    }
+
+    const totals = { linked: 0, discovered: 0, synced: 0, failed: 0, error_codes: [] };
+    for (const id of ids) {
+      try {
+        const part = await syncCredential({ ...options, credentialId: id });
+        totals.linked += part.linked;
+        totals.discovered += part.discovered;
+        totals.synced += part.synced;
+        totals.failed += part.failed;
+        for (const code of part.error_codes) {
+          if (!totals.error_codes.includes(code)) totals.error_codes.push(code);
+        }
+      } catch (error) {
+        totals.failed += 1;
+        const code = normalizeCode(error?.code);
+        if (!totals.error_codes.includes(code)) totals.error_codes.push(code);
+      }
+    }
+    return json(200, totals);
   }
 
   if (url.pathname !== '/api/accounts') {
