@@ -78,8 +78,80 @@
     if (status === 503) return 'unconfigured';
     return 'error';
   }
+  /* Connection rows are rebuilt from explicit fields so a password or plaintext email
+     can never ride along from a response into the DOM. */
+  function connectionStatusText(status) {
+    const s = String(status || '').toLowerCase();
+    if (s === 'active') return 'Active';
+    if (s === 'pending') return 'Pending';
+    if (s === 'stale') return 'Stale';
+    if (s === 'failed') return 'Failed';
+    if (s === 'deferred') return 'Deferred';
+    if (s === 'retired') return 'Retired';
+    if (s === 'unverified') return 'Unverified';
+    return 'Unknown';
+  }
+  function connectionStatusClass(status) {
+    const s = String(status || '').toLowerCase();
+    if (s === 'active') return 'pos';
+    if (s === 'failed') return 'neg';
+    if (s === 'pending' || s === 'stale' || s === 'deferred' || s === 'unverified') return 'warn';
+    return 'neu';
+  }
+  function connection(item) {
+    const row = item && typeof item === 'object' ? item : {};
+    return {
+      id: typeof row.id === 'string' ? row.id : '',
+      label: typeof row.label === 'string' && row.label ? row.label : 'Myfxbook connection',
+      emailMasked: typeof row.email_masked === 'string' && row.email_masked ? row.email_masked : '—',
+      status: typeof row.status === 'string' ? row.status : 'unknown',
+      statusText: connectionStatusText(row.status),
+      statusClass: connectionStatusClass(row.status),
+      lastAttemptText: utcText(row.last_attempt_at),
+      lastError: typeof row.last_error_code === 'string' ? row.last_error_code : null
+    };
+  }
+  function mapConnections(payload) {
+    const list = payload && Array.isArray(payload.connections) ? payload.connections : [];
+    return list.map(function (item) { return connection(item); });
+  }
+  function connectionFieldMessage(code) {
+    if (code === 'invalid_label') return 'Label is invalid (invalid_label).';
+    if (code === 'invalid_email') return 'Email is invalid (invalid_email).';
+    if (code === 'invalid_password') return 'Password is invalid (invalid_password).';
+    if (code) return 'The connection was rejected (' + code + ').';
+    return 'The connection details were rejected. Check the form and try again.';
+  }
+  function connectionFailure(status, body) {
+    const code = body && typeof body.error === 'string' ? body.error : '';
+    if (status === 401) {
+      return { action: 'signin', code: code, message: 'Your session expired. Sign in again.' };
+    }
+    if (status === 503) {
+      return { action: 'message', code: code, message: 'Credential storage is not configured on the server' };
+    }
+    if (status === 400) {
+      return { action: 'message', code: code, message: connectionFieldMessage(code) };
+    }
+    return { action: 'message', code: code, message: 'Could not add the Myfxbook connection. Try again.' };
+  }
+  function connectionLoadFailure(status) {
+    if (status === 503) return 'Credential storage is not configured on the server';
+    return 'Myfxbook connections could not be loaded. Try again.';
+  }
+  function disconnectFailure(status) {
+    if (status === 401) return 'Your session expired. Sign in again.';
+    return 'Could not disconnect this Myfxbook connection. Try again.';
+  }
+  function networkFailure() {
+    return 'Network error. Check your connection and try again.';
+  }
   root.EdgeOSAccountsView = {
     map: map, stateFor: stateFor, utcText: utcText,
-    freshnessText: freshnessText, signedOutCopy: signedOutCopy
+    freshnessText: freshnessText, signedOutCopy: signedOutCopy,
+    connection: connection, mapConnections: mapConnections,
+    connectionStatusText: connectionStatusText, connectionStatusClass: connectionStatusClass,
+    connectionFailure: connectionFailure, connectionLoadFailure: connectionLoadFailure,
+    disconnectFailure: disconnectFailure, networkFailure: networkFailure
   };
 })(typeof globalThis !== 'undefined' ? globalThis : this);

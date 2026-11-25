@@ -90,3 +90,89 @@ test('timestamps are normalized to UTC text and invalid input is an em dash', ()
   assert.equal(view.utcText('not-a-date'), '—');
   assert.equal(view.utcText(null), '—');
 });
+
+test('connections map the label, masked email and written status without carrying secrets', () => {
+  const mapped = view.mapConnections({
+    connections: [{
+      id: 'c1', label: 'Main', email_masked: 'o***@example.com', status: 'active',
+      last_attempt_at: '2026-11-24T06:00:00Z', last_error_code: null,
+      email: 'owner@example.com', password: 'super-secret'
+    }]
+  });
+  assert.deepEqual(JSON.parse(JSON.stringify(mapped)), [{
+    id: 'c1', label: 'Main', emailMasked: 'o***@example.com', status: 'active',
+    statusText: 'Active', statusClass: 'pos', lastAttemptText: '2026-11-24 06:00 UTC', lastError: null
+  }]);
+  const serialized = JSON.stringify(mapped);
+  assert.ok(!serialized.includes('super-secret'), 'password must never reach the view model');
+  assert.ok(!serialized.includes('owner@example.com'), 'plaintext email must never reach the view model');
+  assert.ok(!Object.prototype.hasOwnProperty.call(mapped[0], 'password'));
+});
+
+test('every connection status has a written label and a non-colour class', () => {
+  const cases = [
+    ['active', 'Active', 'pos'],
+    ['pending', 'Pending', 'warn'],
+    ['stale', 'Stale', 'warn'],
+    ['failed', 'Failed', 'neg'],
+    ['deferred', 'Deferred', 'warn'],
+    ['retired', 'Retired', 'neu'],
+    ['unverified', 'Unverified', 'warn'],
+    ['mystery', 'Unknown', 'neu'],
+    [undefined, 'Unknown', 'neu']
+  ];
+  for (const [status, text, tone] of cases) {
+    const mapped = view.mapConnections({ connections: [{ status }] })[0];
+    assert.equal(mapped.statusText, text, String(status));
+    assert.equal(mapped.statusClass, tone, String(status));
+    assert.ok(mapped.statusText.length > 0, 'status is never colour alone');
+  }
+});
+
+test('connections tolerate missing payloads and missing rows', () => {
+  assert.deepEqual(JSON.parse(JSON.stringify(view.mapConnections(null))), []);
+  assert.deepEqual(JSON.parse(JSON.stringify(view.mapConnections({}))), []);
+  assert.deepEqual(JSON.parse(JSON.stringify(view.mapConnections({ connections: null }))), []);
+  const missing = view.mapConnections({ connections: [{}] })[0];
+  assert.equal(missing.emailMasked, '—');
+  assert.equal(missing.statusText, 'Unknown');
+  assert.equal(missing.lastAttemptText, '—');
+  assert.equal(missing.lastError, null);
+});
+
+test('submit failures follow the API contract', () => {
+  const label = view.connectionFailure(400, { error: 'invalid_label' });
+  assert.equal(label.action, 'message');
+  assert.equal(label.code, 'invalid_label');
+  assert.equal(label.message, 'Label is invalid (invalid_label).');
+
+  const email = view.connectionFailure(400, { error: 'invalid_email' });
+  assert.equal(email.message, 'Email is invalid (invalid_email).');
+
+  const password = view.connectionFailure(400, { error: 'invalid_password' });
+  assert.equal(password.message, 'Password is invalid (invalid_password).');
+
+  const other = view.connectionFailure(400, { error: 'invalid-json' });
+  assert.match(other.message, /invalid-json/);
+
+  const unconfigured = view.connectionFailure(503, { error: 'credentials_unconfigured' });
+  assert.equal(unconfigured.message, 'Credential storage is not configured on the server');
+
+  const expired = view.connectionFailure(401, { error: 'unauthenticated' });
+  assert.equal(expired.action, 'signin');
+  assert.equal(expired.message, 'Your session expired. Sign in again.');
+
+  const failed = view.connectionFailure(500, null);
+  assert.match(failed.message, /Try again/);
+
+  assert.equal(view.connectionFailure(400, null).message, 'The connection details were rejected. Check the form and try again.');
+});
+
+test('load, disconnect and network messages stay retryable and never mention secrets', () => {
+  assert.equal(view.connectionLoadFailure(503), 'Credential storage is not configured on the server');
+  assert.match(view.connectionLoadFailure(500), /Try again/);
+  assert.equal(view.disconnectFailure(401), 'Your session expired. Sign in again.');
+  assert.match(view.disconnectFailure(500), /Try again/);
+  assert.match(view.networkFailure(), /check your connection/i);
+  assert.match(view.networkFailure(), /try again/i);
+});

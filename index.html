@@ -12,7 +12,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/app.css?v=0c2ed91b7714">
+<link rel="stylesheet" href="css/app.css?v=c86fd463e45e">
 <script>
   if ('serviceWorker' in navigator) {
     const hadController = !!navigator.serviceWorker.controller;
@@ -203,6 +203,38 @@
         <p class="small">Method: <span id="acc-method">—</span> · Snapshot: <span id="acc-generated">—</span></p>
         <p class="small small muted-label">Credentials stay in encrypted repository secrets and are never shown, returned or committed. EdgeOS never accepts a broker master or investor password.</p>
       </div>
+      <div class="card" id="acc-connections-card" style="margin-bottom:16px;">
+        <div class="card-head"><h3>Myfxbook connections</h3><span class="pill neu" id="acc-connections-count">—</span></div>
+        <p class="small" id="acc-connections-note" role="status" aria-live="polite">Sign in to manage Myfxbook connections.</p>
+        <div class="tablewrap"><table id="acc-connections-table" aria-label="Myfxbook connections">
+          <thead><tr><th>Connection</th><th>Myfxbook email</th><th>Status</th><th>Action</th></tr></thead>
+          <tbody><tr><td colspan="4" class="small muted" style="text-align:center;padding:16px;">Sign in to manage Myfxbook connections.</td></tr></tbody>
+        </table></div>
+      </div>
+      <div class="card" id="acc-add-card" style="margin-bottom:16px;" hidden>
+        <div class="card-head"><h3>Add Myfxbook connection</h3></div>
+        <form id="acc-add-connection" aria-describedby="acc-add-status">
+          <div class="acc-form-grid">
+            <div class="acc-field">
+              <label for="acc-conn-label">Label</label>
+              <input id="acc-conn-label" name="label" type="text" maxlength="64" autocomplete="off" required>
+            </div>
+            <div class="acc-field">
+              <label for="acc-conn-email">Myfxbook email</label>
+              <input id="acc-conn-email" name="email" type="email" maxlength="254" autocomplete="email" required>
+            </div>
+            <div class="acc-field">
+              <label for="acc-conn-password">Myfxbook password</label>
+              <input id="acc-conn-password" name="password" type="password" maxlength="512" autocomplete="current-password" required>
+            </div>
+          </div>
+          <div class="acc-form-actions">
+            <button class="btn" id="acc-conn-submit" type="submit">Add connection</button>
+            <p class="small muted-label">Credentials are encrypted on the server and never shown again.</p>
+          </div>
+          <p class="small acc-form-status" id="acc-add-status" role="status" aria-live="polite"></p>
+        </form>
+      </div>
       <div class="card" id="acc-linked-card" style="margin-bottom:16px;">
         <div class="card-head"><h3>Linked accounts</h3><span class="pill neu" id="acc-list-count">—</span></div>
         <div class="tablewrap"><table id="acc-list-table"><thead><tr><th>Account</th><th>Type</th><th>Currency</th><th class="num">Balance</th><th class="num">Equity</th><th>Last provider update</th></tr></thead><tbody><tr><td colspan="6" class="small muted" style="text-align:center;padding:16px;">Loading account snapshot…</td></tr></tbody></table></div>
@@ -342,7 +374,7 @@
   </div>
 </div>
 <script src="js/attribution.js?v=0dac0e0224bb"></script>
-<script src="js/accounts-view.js?v=dc2bf600f205"></script>
-<script src="js/app.js?v=d44ee4e8690d"></script>
+<script src="js/accounts-view.js?v=727daced2f04"></script>
+<script src="js/app.js?v=4ca0608a2bd0"></script>
 </body>
 </html>

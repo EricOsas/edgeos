@@ -672,12 +672,175 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
     } catch {}
   }
   let ACC_HAD_SESSION = accSessionExisted();
+  let ACC_CONNECTIONS = null;
+  let ACC_CONNECTIONS_NOTE = "Sign in to manage Myfxbook connections.";
   function accFreshnessClass(freshness) {
     return freshness === "fresh" ? "pos" : freshness === "stale" ? "warn" : "neu";
   }
   function accEmptyRow(text) {
     $("#acc-list-table tbody").innerHTML = "<tr><td colspan='6' class='small muted' style='text-align:center;padding:16px;'>" +
       esc(text) + "</td></tr>";
+  }
+  async function accReadJson(response) {
+    try { return await response.json(); } catch { return null; }
+  }
+  function accConnectionsEmptyRow(text) {
+    const tbody = $("#acc-connections-table tbody");
+    if (!tbody) return;
+    tbody.innerHTML = "<tr><td colspan='4' class='small muted' style='text-align:center;padding:16px;'>" +
+      esc(text) + "</td></tr>";
+  }
+  function renderConnectionList() {
+    const count = $("#acc-connections-count");
+    if (count) count.textContent = ACC_CONNECTIONS ? String(ACC_CONNECTIONS.length) : "—";
+    if (!ACC_CONNECTIONS) { accConnectionsEmptyRow(ACC_CONNECTIONS_NOTE); return; }
+    if (!ACC_CONNECTIONS.length) { accConnectionsEmptyRow("No Myfxbook connections yet."); return; }
+    const tbody = $("#acc-connections-table tbody");
+    if (!tbody) return;
+    tbody.innerHTML = ACC_CONNECTIONS.map((connection, index) =>
+      "<tr data-connection='" + index + "'>" +
+      "<td><strong>" + esc(connection.label) + "</strong></td>" +
+      "<td>" + esc(connection.emailMasked) + "</td>" +
+      "<td><span class='pill " + connection.statusClass + "'>" + esc(connection.statusText) + "</span></td>" +
+      "<td><button class='btn ghost btn-sm acc-disconnect' type='button' data-disconnect='" + index + "'>Disconnect</button></td>" +
+      "</tr>"
+    ).join("");
+  }
+  function setAddConnectionVisible(visible) {
+    const card = $("#acc-add-card");
+    if (card) card.hidden = !visible;
+    if (visible) return;
+    const form = $("#acc-add-connection");
+    if (form) form.reset();
+    const status = $("#acc-add-status");
+    if (status) {
+      status.textContent = "";
+      delete status.dataset.errorCode;
+    }
+  }
+  async function loadConnections() {
+    const note = $("#acc-connections-note");
+    ACC_CONNECTIONS = null;
+    ACC_CONNECTIONS_NOTE = "Loading Myfxbook connections…";
+    if (note) note.textContent = "Loading Myfxbook connections…";
+    renderConnectionList();
+    setAddConnectionVisible(false);
+    try {
+      const response = await fetch("/api/connections", { credentials: "same-origin", cache: "no-store" });
+      if (response.status === 401) { showSignedOut(true); return; }
+      if (response.status === 503) {
+        ACC_CONNECTIONS_NOTE = ACC_VIEW && ACC_VIEW.connectionLoadFailure
+          ? ACC_VIEW.connectionLoadFailure(response.status)
+          : "Credential storage is not configured on the server";
+        if (note) note.textContent = ACC_CONNECTIONS_NOTE;
+        renderConnectionList();
+        setAddConnectionVisible(true);
+        return;
+      }
+      if (!response.ok) {
+        ACC_CONNECTIONS_NOTE = ACC_VIEW && ACC_VIEW.connectionLoadFailure
+          ? ACC_VIEW.connectionLoadFailure(response.status)
+          : "Myfxbook connections could not be loaded. Try again.";
+        if (note) note.textContent = ACC_CONNECTIONS_NOTE;
+        renderConnectionList();
+        setAddConnectionVisible(true);
+        return;
+      }
+      const payload = await accReadJson(response);
+      ACC_CONNECTIONS = ACC_VIEW && ACC_VIEW.mapConnections ? ACC_VIEW.mapConnections(payload) : [];
+      if (note) note.textContent = ACC_CONNECTIONS.length ? "" : "No Myfxbook connections yet.";
+      renderConnectionList();
+      setAddConnectionVisible(true);
+    } catch (error) {
+      ACC_CONNECTIONS_NOTE = ACC_VIEW && ACC_VIEW.networkFailure
+        ? ACC_VIEW.networkFailure()
+        : "Network error. Check your connection and try again.";
+      if (note) note.textContent = ACC_CONNECTIONS_NOTE;
+      renderConnectionList();
+    }
+  }
+  async function disconnectConnection(connection, button) {
+    if (!connection || !connection.id) return;
+    const note = $("#acc-connections-note");
+    button.disabled = true;
+    if (note) note.textContent = "Disconnecting " + connection.label + "…";
+    try {
+      const response = await fetch("/api/connections/" + encodeURIComponent(connection.id), {
+        method: "DELETE",
+        credentials: "same-origin",
+        cache: "no-store"
+      });
+      if (response.status === 401) { showSignedOut(true); return; }
+      if (response.status === 204 || response.status === 404) {
+        ACC_CONNECTIONS = (ACC_CONNECTIONS || []).filter((item) => item.id !== connection.id);
+        renderConnectionList();
+        if (note) note.textContent = response.status === 204
+          ? "Disconnected " + connection.label + "."
+          : "That Myfxbook connection was already removed.";
+        return;
+      }
+      if (note) note.textContent = ACC_VIEW && ACC_VIEW.disconnectFailure
+        ? ACC_VIEW.disconnectFailure(response.status)
+        : "Could not disconnect this Myfxbook connection. Try again.";
+    } catch (error) {
+      if (note) note.textContent = ACC_VIEW && ACC_VIEW.networkFailure
+        ? ACC_VIEW.networkFailure()
+        : "Network error. Check your connection and try again.";
+    } finally {
+      button.disabled = false;
+    }
+  }
+  async function submitConnection(event) {
+    event.preventDefault();
+    const form = $("#acc-add-connection");
+    const labelInput = $("#acc-conn-label");
+    const emailInput = $("#acc-conn-email");
+    const passwordInput = $("#acc-conn-password");
+    const button = $("#acc-conn-submit");
+    const status = $("#acc-add-status");
+    if (!form || !labelInput || !emailInput || !passwordInput || !button || !status) return;
+    const label = labelInput.value.trim();
+    const email = emailInput.value.trim();
+    const password = passwordInput.value;
+    button.disabled = true;
+    status.textContent = "Adding Myfxbook connection…";
+    delete status.dataset.errorCode;
+    try {
+      const response = await fetch("/api/connections", {
+        method: "POST",
+        credentials: "same-origin",
+        cache: "no-store",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ label, email, password })
+      });
+      if (response.status === 201) {
+        const created = await accReadJson(response);
+        if (created && ACC_VIEW && ACC_VIEW.connection) {
+          if (!Array.isArray(ACC_CONNECTIONS)) ACC_CONNECTIONS = [];
+          ACC_CONNECTIONS.push(ACC_VIEW.connection(created));
+          renderConnectionList();
+        }
+        form.reset();
+        status.textContent = "Myfxbook connection added: " + label + ".";
+        const note = $("#acc-connections-note");
+        if (note) note.textContent = "";
+        return;
+      }
+      if (response.status === 401) { showSignedOut(true); return; }
+      const body = await accReadJson(response);
+      const failure = ACC_VIEW && ACC_VIEW.connectionFailure
+        ? ACC_VIEW.connectionFailure(response.status, body)
+        : { action: "message", code: "", message: "Could not add the Myfxbook connection. Try again." };
+      if (failure.action === "signin") { showSignedOut(true); return; }
+      status.textContent = failure.message;
+      if (failure.code) status.dataset.errorCode = failure.code;
+    } catch (error) {
+      status.textContent = ACC_VIEW && ACC_VIEW.networkFailure
+        ? ACC_VIEW.networkFailure()
+        : "Network error. Check your connection and try again.";
+    } finally {
+      button.disabled = false;
+    }
   }
   function hideAccountAnalytics() {
     /* Hidden until observations and history can support them honestly; containers stay in the DOM. */
@@ -825,6 +988,10 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
     if (signout) signout.hidden = true;
     $("#acc-list-count").textContent = "—";
     ACC_LIST_NOTE = expired ? "Your session expired. Sign in again." : "Sign in to view your live accounts.";
+    ACC_CONNECTIONS = null;
+    ACC_CONNECTIONS_NOTE = "Sign in to manage Myfxbook connections.";
+    setAddConnectionVisible(false);
+    renderConnectionList();
     hideAccountAnalytics();
     renderAccountList();
   }
@@ -856,6 +1023,16 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
   if (signinElement) signinElement.addEventListener("submit", submitPassphrase);
   const signoutElement = $("#acc-signout");
   if (signoutElement) signoutElement.addEventListener("click", signOut);
+  const addConnectionForm = $("#acc-add-connection");
+  if (addConnectionForm) addConnectionForm.addEventListener("submit", submitConnection);
+  const connectionsBody = $("#acc-connections-table tbody");
+  if (connectionsBody) {
+    connectionsBody.addEventListener("click", (event) => {
+      const button = event.target.closest("button[data-disconnect]");
+      if (!button || !ACC_CONNECTIONS) return;
+      disconnectConnection(ACC_CONNECTIONS[Number(button.dataset.disconnect)], button);
+    });
+  }
 
   async function renderAccounts() {
     ACC_SELECTED = null;
@@ -870,6 +1047,10 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
     $("#acc-generated").textContent = "—";
     $("#acc-message").textContent = "Loading the last account snapshot…";
     hideAccountAnalytics();
+    ACC_CONNECTIONS = null;
+    ACC_CONNECTIONS_NOTE = "Loading Myfxbook connections…";
+    setAddConnectionVisible(false);
+    renderConnectionList();
     ACC_LIST_NOTE = "Loading account snapshot…";
     const signinForm = $("#acc-signin");
     if (signinForm) signinForm.hidden = true;
@@ -920,6 +1101,7 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
       const signout = $("#acc-signout");
       if (signout) signout.hidden = false;
       renderAccountList();
+      await loadConnections();
     } catch (error) {
       $("#acc-state").textContent = "Unavailable";
       $("#acc-message").textContent = "Account monitoring is unavailable until a private authenticated account service exists.";
