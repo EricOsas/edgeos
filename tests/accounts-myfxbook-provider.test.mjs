@@ -119,9 +119,20 @@ test('the adapter contract feeds the sync handler end to end', async () => {
     raw,
     prepare(sql) {
       const st = raw.prepare(sql);
-      return { run: (...a) => st.run(...a), all: (...a) => ({ results: st.all(...a) }), first: (...a) => st.get(...a) ?? null };
+      return {
+        run: (...a) => st.run(...a),
+        all: (...a) => ({ results: st.all(...a) }),
+        first: (...a) => st.get(...a) ?? null,
+        bind(...a) {
+          return {
+            run: () => st.run(...a),
+            all: () => ({ results: st.all(...a) }),
+            first: () => st.get(...a)
+          };
+        }
+      };
     },
-    async batch(list) { raw.exec('BEGIN'); try { for (const s of list) raw.prepare(s.sql).run(...s.params); raw.exec('COMMIT'); } catch (e) { raw.exec('ROLLBACK'); throw e; } }
+    async batch(list) { raw.exec('BEGIN'); try { for (const s of list) { if (typeof s.run !== 'function') throw new TypeError('D1 batch expects prepared statements'); s.run(); } raw.exec('COMMIT'); } catch (e) { raw.exec('ROLLBACK'); throw e; } }
   };
   const { instance } = provider(HAPPY);
   const result = await runSyncOnce({ db, provider: instance, ...KEY, now: NOW });

@@ -49,7 +49,7 @@ function makeDb() {
     async batch(list) {
       raw.exec('BEGIN');
       try {
-        for (const statement of list) raw.prepare(statement.sql).run(...statement.params);
+        for (const statement of list) { if (typeof statement.run !== 'function') throw new TypeError('D1 batch expects prepared statements'); statement.run(); }
         raw.exec('COMMIT');
       } catch (error) {
         raw.exec('ROLLBACK');

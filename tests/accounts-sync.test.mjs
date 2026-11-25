@@ -17,16 +17,26 @@ function makeDb() {
     raw,
     prepare(sql) {
       const st = raw.prepare(sql);
-      return {
+      const direct = {
         run: (...args) => st.run(...args),
         all: (...args) => ({ results: st.all(...args) }),
         first: (...args) => st.get(...args) ?? null
+      };
+      return {
+        ...direct,
+        bind(...bound) {
+          return {
+            run: () => direct.run(...bound),
+            all: () => direct.all(...bound),
+            first: () => direct.first(...bound)
+          };
+        }
       };
     },
     async batch(list) {
       raw.exec('BEGIN');
       try {
-        for (const s of list) raw.prepare(s.sql).run(...s.params);
+        for (const s of list) { if (typeof s.run !== 'function') throw new TypeError('D1 batch expects prepared statements'); s.run(); }
         raw.exec('COMMIT');
       } catch (error) {
         raw.exec('ROLLBACK');
@@ -73,6 +83,22 @@ async function snapshot(db, now = NOW) {
   assert.equal(response.status, 200);
   return response.json();
 }
+
+test('a large history window is split into batches D1 accepts', async () => {
+  const db = makeDb();
+  const sizes = [];
+  const spy = { ...db, async batch(list) { sizes.push(list.length); return db.batch(list); } };
+  const big = payload('2026-11-24T06:00:00Z');
+  big.history = Array.from({ length: 120 }, (_, i) => ({
+    ticket: String(10000 + i), symbol: 'EURUSD', side: 'buy', volume: 0.1,
+    open_price: 1.09, close_price: 1.1, profit: 1, close_at: '2026-11-23T15:00:00Z'
+  }));
+  const result = await run(spy, providerWith(big));
+  assert.equal(result.outcome, 'ok');
+  assert.ok(sizes.length >= 2, 'the window must be split across several batches');
+  assert.ok(sizes.every((n) => n <= 50), 'no single batch may exceed the D1 statement limit');
+  assert.equal(db.raw.prepare('SELECT COUNT(*) AS n FROM history_trades').get().n, 120);
+});
 
 test('a successful sync writes one observation, its children and the watermark', async () => {
   const db = makeDb();

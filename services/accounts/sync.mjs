@@ -7,6 +7,8 @@
 
 export const SYNC_CADENCE_MINUTES = 360;
 export const MAX_ATTEMPTS = 2;
+/* D1 caps how many statements one batch() may carry. */
+const BATCH_LIMIT = 50;
 export const DEFAULT_BUDGET = 40;
 
 const RETRYABLE = new Set(['timeout', 'rate-limited', 'unavailable']);
@@ -113,7 +115,12 @@ async function commit({ db, key, result, startedAt, attempts, budget, now }) {
     })),
     { sql: "UPDATE connections SET status = 'active', last_attempt_at = ?, last_success_at = ?, updated_at = ? WHERE id = ?", params: [iso(now), observation.observed_at, iso(now), key.connectionId] }
   ];
-  await db.batch(statements);
+  /* D1's batch() takes prepared statements, not {sql, params} objects, and it rejects
+     oversized batches; a large history window would otherwise fail as d1_error. */
+  const prepared = statements.map((statement) => db.prepare(statement.sql).bind(...statement.params));
+  for (let offset = 0; offset < prepared.length; offset += BATCH_LIMIT) {
+    await db.batch(prepared.slice(offset, offset + BATCH_LIMIT));
+  }
   const written = statements.length;
   await db.prepare('INSERT INTO sync_runs (id, connection_id, started_at, finished_at, outcome, error_code, request_budget, requests_used, rows_written, watermark) VALUES (?,?,?,?,?,?,?,?,?,?)')
     .run(id('run', key.connectionId, startedAt, 'ok', attempts), key.connectionId, startedAt, iso(now), 'ok', null, budget, attempts, written, observation.observed_at);
