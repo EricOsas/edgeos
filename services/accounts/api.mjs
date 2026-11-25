@@ -1,6 +1,7 @@
 import { authMode, ownerGate, startSession, clearSessionCookie } from './auth.mjs';
 import { readSnapshot } from './store.mjs';
 import { credentialKey, maskEmail, sealCredential, validateConnectionInput } from './credentials.mjs';
+import { buildAnalyticsReport } from './report.mjs';
 
 const HEADERS = {
   'Content-Type': 'application/json; charset=utf-8',
@@ -124,6 +125,19 @@ export async function handleAccountsRequest(request, env, deps = {}) {
       return json(405, { error: 'method-not-allowed' });
     } catch {
       return json(500, { error: 'storage-failed', message: 'Credential storage could not be used' });
+    }
+  }
+
+  if (url.pathname === '/api/accounts/analytics') {
+    if (request.method !== 'GET') return json(405, { error: 'method-not-allowed' });
+    const analyticsGate = await gate(request, env);
+    if (!analyticsGate.ok) return json(analyticsGate.status, { error: analyticsGate.code, message: analyticsGate.message });
+    const analyticsDb = dbOf();
+    if (!analyticsDb) return json(503, { error: 'storage-unavailable', message: 'Account storage is not bound' });
+    try {
+      return json(200, await buildAnalyticsReport({ db: analyticsDb, now }));
+    } catch {
+      return json(500, { error: 'storage-failed', message: 'Account storage could not be read' });
     }
   }
 
