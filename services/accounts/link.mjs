@@ -233,8 +233,14 @@ async function execute({ db, credentialId, env, now = Date.now(), providerFactor
 
   const summary = emptySummary();
   summary.discovered = accounts.length;
+  /* Myfxbook throttles per client: space the per-connection reads instead of firing
+     every account at once, which turns a healthy link into a rate-limited one. */
+  const wait = typeof sleep === 'function' ? sleep : (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+  let index = 0;
 
   for (const account of accounts) {
+    if (index > 0) await wait(1200);
+    index += 1;
     const ids = await idsFor(account.provider_ref);
     await store
       .prepare(ACCOUNT_UPSERT)
@@ -261,6 +267,7 @@ async function execute({ db, credentialId, env, now = Date.now(), providerFactor
         sleep
       });
     } catch (error) {
+      console.error('sync-error', String(error?.message ?? error).slice(0, 300));
       outcome = { outcome: 'failed', code: normalizeCode(error?.code ?? error?.message) };
     }
 
