@@ -223,7 +223,7 @@ const parseProviderDate = (text) => {
   const match = /^(\d{1,2})\/(\d{1,2})\/(\d{4})/.exec(String(text ?? ''));
   return match ? Date.UTC(Number(match[3]), Number(match[1]) - 1, Number(match[2])) : 0;
 };
-const orderByRecency = (accounts) => [...accounts].sort((left, right) => parseProviderDate(right?.lastUpdateDate) - parseProviderDate(left?.lastUpdateDate));
+const orderByRecency = (accounts) => accounts.toSorted((left, right) => parseProviderDate(right?.lastUpdateDate) - parseProviderDate(left?.lastUpdateDate));
 
 const snapshotOf = (account, now) => ({
   name: label(account?.name, 80),

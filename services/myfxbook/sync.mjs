@@ -51,7 +51,7 @@ async function run() {
     const list = await provider.accounts(session);
     const stamp = account => Date.parse(account.lastUpdateDate) || 0;
     const provider_accounts = Array.isArray(list.accounts)
-      ? [...list.accounts].sort((a, b) => stamp(b) - stamp(a)).slice(0, ACCOUNT_LIMIT)
+      ? list.accounts.toSorted((a, b) => stamp(b) - stamp(a)).slice(0, ACCOUNT_LIMIT)
       : [];
     const accounts = [];
     let loggedFields = false;

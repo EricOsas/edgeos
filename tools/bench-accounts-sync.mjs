@@ -34,7 +34,7 @@ for (let g = 0; g < ITERATIONS / GROUP; g += 1) {
   const wall = Number(process.hrtime.bigint() - t0) / 1e6;
   runs.push({ cpu: (cpu.user + cpu.system) / 1000 / GROUP, wall: wall / GROUP });
 }
-const pct = (list, p) => list.slice().sort((a, b) => a - b)[Math.min(list.length - 1, Math.floor(list.length * p))];
+const pct = (list, p) => list.toSorted((a, b) => a - b)[Math.min(list.length - 1, Math.floor(list.length * p))];
 const cpu = runs.map(r => r.cpu), wall = runs.map(r => r.wall);
 const rows = db.raw.prepare('SELECT SUM(rows_written) AS n, COUNT(*) AS runs FROM sync_runs').get();
 console.log(JSON.stringify({

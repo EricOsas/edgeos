@@ -760,16 +760,21 @@ tr.clickable td:first-child { font-weight: 500; color: var(--text); }
 .btn.ghost { color: var(--muted); border-color: var(--control); background: var(--surface); }
 .btn.ghost:hover { border-color: var(--muted); color: var(--text); }
 
-/* scrollbar */
-::-webkit-scrollbar { width: 12px; height: 12px; }
-::-webkit-scrollbar-track { background: var(--ground); }
-::-webkit-scrollbar-thumb { background: var(--control); border-radius: 6px; border: 3px solid var(--ground); }
-::-webkit-scrollbar-thumb:hover { background: var(--muted); }
-::-webkit-scrollbar-thumb:window-inactive { background: var(--control); }
-::-webkit-scrollbar-button { display: none; }
-.rail::-webkit-scrollbar { width: 6px; }
-.rail::-webkit-scrollbar-track { background: transparent; }
-.rail::-webkit-scrollbar-thumb { border-width: 1px; }
+/* scrollbar: standard properties first, WebKit only where they are unsupported */
+html { scrollbar-color: var(--control) var(--ground); scrollbar-width: auto; }
+.rail { scrollbar-color: var(--control) transparent; scrollbar-width: thin; }
+
+@supports not (scrollbar-color: auto) {
+  ::-webkit-scrollbar { width: 12px; height: 12px; }
+  ::-webkit-scrollbar-track { background: var(--ground); }
+  ::-webkit-scrollbar-thumb { background: var(--control); border-radius: 6px; border: 3px solid var(--ground); }
+  ::-webkit-scrollbar-thumb:hover { background: var(--muted); }
+  ::-webkit-scrollbar-thumb:window-inactive { background: var(--control); }
+  ::-webkit-scrollbar-button { display: none; }
+  .rail::-webkit-scrollbar { width: 6px; }
+  .rail::-webkit-scrollbar-track { background: transparent; }
+  .rail::-webkit-scrollbar-thumb { border-width: 1px; }
+}
 
 /* overflow safety */
 body { overflow-x: visible; }

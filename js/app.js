@@ -462,7 +462,7 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
 
   function buildTabs() {
     const box = $("#library-tabs");
-    box.innerHTML = "";
+    box.replaceChildren();
     ["library", "live-monitor"].forEach((id) => {
       const b = document.createElement("button");
       b.textContent = id.charAt(0).toUpperCase() + id.slice(1).replace("-", " ");
@@ -636,7 +636,7 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
     const curves = realizedCurves(account.recentHistory);
     curves.series.forEach((series, i) => { series.color = ACC_SERIES_COLORS[i % ACC_SERIES_COLORS.length]; });
     const legend = $("#acc-legend");
-    legend.innerHTML = "";
+    legend.replaceChildren();
     curves.series.forEach((series) => {
       const item = document.createElement("span");
       item.className = "acc-legend-item";
@@ -1305,7 +1305,7 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
         chatHistory = JSON.parse(saved);
         if (Array.isArray(chatHistory) && chatHistory.length) {
           const thread = $("#ai-thread");
-          thread.innerHTML = "";
+          thread.replaceChildren();
           chatHistory.forEach((msg) => {
             const row = document.createElement("div");
             row.className = "chat-msg " + msg.role;
@@ -1336,7 +1336,7 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
     localStorage.removeItem("edgeos:builder:chat:history");
     localStorage.removeItem("edgeos:builder:chat:title");
     const thread = $("#ai-thread");
-    if (thread) thread.innerHTML = "";
+    if (thread) thread.replaceChildren();
     $("#chat").classList.remove("started");
     const head = $("#chat-head");
     if (head) head.hidden = true;
@@ -1489,7 +1489,7 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
 
   function renderKpis() {
     const box = $("#kpis");
-    box.innerHTML = "";
+    box.replaceChildren();
     const series = overviewEquityCurve();
     const first = series.length ? series[0].d : "—";
     const last = series.length ? series[series.length - 1].d : "—";
@@ -1971,7 +1971,7 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
 
   function renderMonitorTable() {
     const tbody = $("#monitor-table tbody");
-    tbody.innerHTML = "";
+    tbody.replaceChildren();
     const rows = sortRows(STATE.strategies).slice(0, 8);
     rows.forEach((s) => {
       const tr = document.createElement("tr");
@@ -1995,7 +1995,7 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
 
   function renderAlerts() {
     const list = $("#alerts");
-    list.innerHTML = "";
+    list.replaceChildren();
     const alerts = [];
     STATE.strategies.forEach((s) => {
       const q = s.quality || {};
@@ -2028,7 +2028,7 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
   /* library */
   function renderLibrary() {
     const tbody = $("#library-table tbody");
-    tbody.innerHTML = "";
+    tbody.replaceChildren();
     const q = (STATE.libFilter || "").toLowerCase();
     const rows = sortRows(STATE.strategies).filter((s) =>
       (s.name + " " + s.platform + " " + (s.instrument || "")).toLowerCase().includes(q));
@@ -2072,7 +2072,7 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
     if (!wrap) return;
     const tbody = wrap.querySelector("tbody");
     if (!tbody) return;
-    tbody.innerHTML = "";
+    tbody.replaceChildren();
 
     const all = STATE.strategies;
     const totalPnl = all.reduce((s, x) => s + money(x.total_net_pnl_usd), 0);
@@ -2187,7 +2187,7 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
         return;
       }
     }
-    tbody.innerHTML = "";
+    tbody.replaceChildren();
     const ratio = value => Number.isFinite(value) ? fmtNum(value) : "—";
     const rows = [
       ["Total net P&L", fmtUsd(s.total_net_pnl_usd)],
@@ -2349,6 +2349,7 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
 
   function sortRows(rows) {
     const k = STATE.sort.key;
+    // slice().sort() rather than toSorted(): Chrome 101 (Android 9) is a supported target.
     return rows.slice().sort((a, b) => {
       let av, bv;
       if (k === "strategy" || k === "deployment") { av = a.name; bv = b.name; }
