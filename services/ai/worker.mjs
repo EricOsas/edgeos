@@ -2,6 +2,7 @@
 // but the Coarena key lives in the Worker secret store, not on this machine.
 // Deploy: Workers dashboard -> paste this file -> secret COARENA_API_KEY -> deploy.
 import { handleAccountsRequest } from '../accounts/api.mjs';
+import { runScheduledExport, logScheduledFailure } from '../accounts/scheduled.mjs';
 
 const BASE = 'https://coarena.ai/api/v1';
 const ALLOWED_MODELS = Object.freeze([
@@ -122,3 +123,14 @@ export default {
 };
 // ponytail: origin check only guards browsers; non-browser callers can spend Coarena credit.
 // Add a Cloudflare WAF rate-limit rule on /api/ai/* once the endpoint is public.
+
+/* Cron entry point. Unarmed unless the deployment explicitly sets ACCOUNTS_SYNC_ENABLED=true.
+   Failures are reduced to a code before logging; credentials and provider text never log. */
+export async function scheduled(event, env, ctx, deps = {}) {
+  if (env?.ACCOUNTS_SYNC_ENABLED !== 'true') return;
+  try {
+    return await runScheduledExport({ ...deps, env });
+  } catch (error) {
+    logScheduledFailure(deps.logger ?? console, error);
+  }
+}
