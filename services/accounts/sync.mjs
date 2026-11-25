@@ -58,7 +58,7 @@ export async function runSyncOnce({ db, provider, ownerId, accountId, connection
 export async function runScheduledSync({ db, provider, ownerId, now = Date.now(), budget = DEFAULT_BUDGET, limit = 10, sleep } = {}) {
   const listed = await db
     .prepare("SELECT id, account_id, source_method, provider_ref FROM connections WHERE status != 'retired' ORDER BY last_attempt_at IS NOT NULL, last_attempt_at ASC, created_at ASC LIMIT ?")
-    .all(limit);
+    .bind(limit).all();
   const rows = (listed && listed.results) || [];
   const results = [];
   for (const row of rows) {
@@ -92,7 +92,7 @@ async function commit({ db, key, result, startedAt, attempts, budget, now }) {
   if (!observation?.observed_at) {
     return settle({ db, key, outcome: 'failed', code: 'bad-payload', startedAt, attempts, budget, now });
   }
-  const latest = await db.prepare('SELECT observed_at FROM account_observations WHERE connection_id = ? ORDER BY observed_at DESC LIMIT 1').all(key.connectionId);
+  const latest = await db.prepare('SELECT observed_at FROM account_observations WHERE connection_id = ? ORDER BY observed_at DESC LIMIT 1').bind(key.connectionId).all();
   const newest = latest?.results?.[0]?.observed_at ?? null;
   if (newest && newest >= observation.observed_at) {
     return settle({ db, key, outcome: 'skipped', code: 'no-new-window', startedAt, attempts, budget, now, rows: 0 });
@@ -123,17 +123,19 @@ async function commit({ db, key, result, startedAt, attempts, budget, now }) {
   }
   const written = statements.length;
   await db.prepare('INSERT INTO sync_runs (id, connection_id, started_at, finished_at, outcome, error_code, request_budget, requests_used, rows_written, watermark) VALUES (?,?,?,?,?,?,?,?,?,?)')
-    .run(id('run', key.connectionId, startedAt, 'ok', attempts), key.connectionId, startedAt, iso(now), 'ok', null, budget, attempts, written, observation.observed_at);
+    .bind(id('run', key.connectionId, startedAt, 'ok', attempts), key.connectionId, startedAt, iso(now), 'ok', null, budget, attempts, written, observation.observed_at)
+    .run();
   return { outcome: 'ok', attempts, rows_written: written, watermark: observation.observed_at };
 }
 
 async function settle({ db, key, outcome, code, startedAt, attempts, budget, now, retryAfterMinutes = null, rows = 0 }) {
-  const existing = await db.prepare('SELECT COUNT(*) AS n FROM account_observations WHERE connection_id = ?').all(key.connectionId);
+  const existing = await db.prepare('SELECT COUNT(*) AS n FROM account_observations WHERE connection_id = ?').bind(key.connectionId).all();
   const hasData = (existing?.results?.[0]?.n ?? 0) > 0;
   const status = outcome === 'deferred' ? 'deferred' : (hasData ? 'stale' : 'failed');
-  await db.prepare('UPDATE connections SET status = ?, last_attempt_at = ?, updated_at = ? WHERE id = ?').run(status, iso(now), iso(now), key.connectionId);
+  await db.prepare('UPDATE connections SET status = ?, last_attempt_at = ?, updated_at = ? WHERE id = ?').bind(status, iso(now), iso(now), key.connectionId).run();
   const errorCode = retryAfterMinutes ? code + ':' + retryAfterMinutes : code;
   await db.prepare('INSERT INTO sync_runs (id, connection_id, started_at, finished_at, outcome, error_code, request_budget, requests_used, rows_written, watermark) VALUES (?,?,?,?,?,?,?,?,?,?)')
-    .run(id('run', key.connectionId, startedAt, outcome, attempts), key.connectionId, startedAt, iso(now), outcome, errorCode, budget, attempts, rows, null);
+    .bind(id('run', key.connectionId, startedAt, outcome, attempts), key.connectionId, startedAt, iso(now), outcome, errorCode, budget, attempts, rows, null)
+    .run();
   return { outcome, attempts, rows_written: rows, code: errorCode };
 }

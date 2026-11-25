@@ -267,7 +267,6 @@ async function execute({ db, credentialId, env, now = Date.now(), providerFactor
         sleep
       });
     } catch (error) {
-      console.error('sync-error', String(error?.message ?? error).slice(0, 300));
       outcome = { outcome: 'failed', code: normalizeCode(error?.code ?? error?.message) };
     }
 

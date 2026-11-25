@@ -25,7 +25,9 @@ function sideOf(action) {
   const a = String(action || '').toLowerCase();
   if (a === 'buy' || a === 'long') return 'buy';
   if (a === 'sell' || a === 'short') return 'sell';
-  return 'unknown';
+  /* An unrecognised action is stored as NULL: the column only accepts the two sides,
+     and guessing one would invent trade direction. */
+  return null;
 }
 
 export function createMyfxbookProvider(deps = {}) {

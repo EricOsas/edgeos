@@ -33,7 +33,7 @@ function emptySummary(enabled, extra = {}) {
 async function reconcileSkips(db, results) {
   for (const result of results) {
     if (result.outcome === 'skipped') {
-      await db.prepare("UPDATE connections SET status = 'active' WHERE id = ? AND status = 'stale'").run(result.connectionId);
+      await db.prepare("UPDATE connections SET status = 'active' WHERE id = ? AND status = 'stale'").bind(result.connectionId).run();
     }
   }
 }
@@ -43,7 +43,7 @@ async function staleCount(db, results) {
   const ids = results.map(result => result.connectionId);
   if (ids.length === 0) return 0;
   const marks = ids.map(() => '?').join(',');
-  const rows = await db.prepare(`SELECT COUNT(*) AS n FROM connections WHERE status = 'stale' AND id IN (${marks})`).all(...ids);
+  const rows = await db.prepare(`SELECT COUNT(*) AS n FROM connections WHERE status = 'stale' AND id IN (${marks})`).bind(...ids).all();
   const n = rows?.results?.[0]?.n;
   return Number.isInteger(n) ? n : 0;
 }
