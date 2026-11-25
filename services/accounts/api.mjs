@@ -128,6 +128,49 @@ export async function handleAccountsRequest(request, env, deps = {}) {
     }
   }
 
+  if (url.pathname === '/api/accounts/opening-balances') {
+    const obGate = await gate(request, env);
+    if (!obGate.ok) return json(obGate.status, { error: obGate.code, message: obGate.message });
+    const obDb = dbOf();
+    if (!obDb) return json(503, { error: 'storage-unavailable', message: 'Account storage is not bound' });
+
+    if (request.method === 'GET') {
+      try {
+        const rows = await obDb.prepare('SELECT connection_id, amount, currency, effective_at, source, updated_at FROM connection_opening_balances ORDER BY connection_id ASC').all();
+        return json(200, { opening_balances: rows?.results ?? [] });
+      } catch {
+        return json(500, { error: 'storage-failed', message: 'Opening balances could not be read' });
+      }
+    }
+
+    if (request.method !== 'POST') return json(405, { error: 'method-not-allowed' });
+    let body;
+    try {
+      body = await request.json();
+    } catch {
+      return json(400, { error: 'invalid-json', message: 'A JSON body with connection_id, amount and effective_at is required' });
+    }
+    const connectionId = typeof body?.connection_id === 'string' ? body.connection_id.trim() : '';
+    const amount = Number(body?.amount);
+    const effectiveAt = typeof body?.effective_at === 'string' ? body.effective_at.trim() : '';
+    const currency = typeof body?.currency === 'string' && body.currency.trim() ? body.currency.trim().toUpperCase() : null;
+    if (!connectionId) return json(400, { error: 'invalid_connection_id', message: 'Invalid connection_id' });
+    if (!Number.isFinite(amount)) return json(400, { error: 'invalid_amount', message: 'Invalid amount' });
+    if (!/^\d{4}-\d{2}-\d{2}(?:[T ]\d{2}:\d{2}(?::\d{2})?(?:\.\d+)?(?:Z|[+-]\d{2}:?\d{2})?)?$/.test(effectiveAt)) {
+      return json(400, { error: 'invalid_effective_at', message: 'Invalid effective_at' });
+    }
+    if (currency !== null && !/^[A-Z]{3}$/.test(currency)) return json(400, { error: 'invalid_currency', message: 'Invalid currency' });
+    const stamp = new Date(now).toISOString();
+    try {
+      await obDb.prepare('INSERT INTO connection_opening_balances (connection_id, amount, currency, effective_at, source, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?) ON CONFLICT(connection_id) DO UPDATE SET amount = excluded.amount, currency = excluded.currency, effective_at = excluded.effective_at, source = excluded.source, updated_at = excluded.updated_at')
+        .bind(connectionId, amount, currency, effectiveAt, 'owner-provided', stamp, stamp)
+        .run();
+      return json(201, { connection_id: connectionId, amount, currency, effective_at: effectiveAt, source: 'owner-provided' });
+    } catch {
+      return json(400, { error: 'unknown_connection', message: 'No such connection, or the balance could not be stored' });
+    }
+  }
+
   if (url.pathname === '/api/accounts/analytics') {
     if (request.method !== 'GET') return json(405, { error: 'method-not-allowed' });
     const analyticsGate = await gate(request, env);

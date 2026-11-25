@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { DatabaseSync } from 'node:sqlite';
 
 const SQL = readFileSync(new URL('../services/accounts/schema.sql', import.meta.url), 'utf8');
-const TABLES = ['account_observations', 'accounts', 'audit_log', 'connections', 'history_trades', 'myfxbook_credentials', 'open_positions', 'pending_orders', 'sync_runs'];
+const TABLES = ['account_observations', 'accounts', 'audit_log', 'connection_opening_balances', 'connections', 'history_trades', 'myfxbook_credentials', 'open_positions', 'pending_orders', 'sync_runs'];
 
 function freshDb() {
   const db = new DatabaseSync(':memory:');
