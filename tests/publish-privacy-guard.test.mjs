@@ -45,7 +45,7 @@ assert.ok(!/^!\/data\/\*\*$/m.test(assetsIgnore), '.assetsignore must not allow 
 const negations = [...assetsIgnore.matchAll(/^!(.+)$/gm)].map(entry => entry[1].trim());
 const approvedNegations = new Set([
   '/index.html', '/css', '/css/app.css', '/css/design-tokens.css', '/js', '/js/app.js', '/js/attribution.js', '/js/accounts-view.js',
-  '/sw.js', '/data', ...PUBLIC_DATA.map(file => `/${file}`)
+  '/sw.js', '/data', '/assets', '/assets/logos', '/assets/logos/metatrader5.png', '/assets/logos/myfxbook.png', ...PUBLIC_DATA.map(file => `/${file}`)
 ]);
 for (const rule of negations) {
   assert.ok(approvedNegations.has(rule), `.assetsignore must not add an unapproved allow rule: !${rule}`);

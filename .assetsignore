@@ -12,3 +12,7 @@
 !/data/strategies.json
 !/data/strategy-trades.json
 !/data/strategy-profiles.json
+!/assets
+!/assets/logos
+!/assets/logos/metatrader5.png
+!/assets/logos/myfxbook.png

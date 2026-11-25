@@ -571,113 +571,242 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
     const d = new Date(ms);
     return Number.isFinite(d.getTime()) ? d.toLocaleDateString(undefined, { month: "short", day: "numeric" }) : "—";
   }
-  /* Two-line chart: realized cumulative P&L per identified strategy, plus the sum of those groups. */
-  function drawAccChart(canvas, curves) {
+  const ACC_DONUT_COLORS = ["#3b82f6", "#c49038", "#3a9b76", "#a06bd4", "#5cb8d1", "#8a8d96"];
+  function accTradeRows(history) {
+    return (Array.isArray(history) ? history : []).filter((row) => row && row.symbol && row.symbol !== "—" && Number.isFinite(row.profit));
+  }
+  function accCumulative(history) {
+    const rows = accTradeRows(history);
+    const points = [{ v: 0, label: "" }];
+    let total = 0;
+    rows.slice().reverse().forEach((row) => {
+      total += row.profit;
+      points.push({ v: total, label: row.timeText || "" });
+    });
+    return { points, total, trades: rows.length };
+  }
+  function accEquitySeries(account) {
+    const rows = accTradeRows(account && account.recentHistory).slice().reverse();
+    let total = 0;
+    return rows.map((row) => {
+      total += row.profit;
+      const stamp = String(row.closedAt || row.timeText || "");
+      return { d: stamp.slice(0, 10), tip: row.timeText || stamp, v: total };
+    });
+  }
+  function accInstrumentMix(history) {
+    const counts = new Map();
+    accTradeRows(history).forEach((row) => {
+      const key = row && row.symbol ? row.symbol : "—";
+      const entry = counts.get(key) || { key, count: 0, pnl: 0, hasPnl: false };
+      entry.count += 1;
+      if (Number.isFinite(row.profit)) { entry.pnl += row.profit; entry.hasPnl = true; }
+      counts.set(key, entry);
+    });
+    return [...counts.values()].sort((x, y) => y.count - x.count || x.key.localeCompare(y.key));
+  }
+  function drawAccPnl(canvas, data) {
     if (!canvas || !canvas.parentElement.clientWidth) return;
     const ctx = canvas.getContext("2d");
     const dpr = window.devicePixelRatio || 1;
     const w = canvas.parentElement.clientWidth;
-    const h = canvas.parentElement.clientHeight || 260;
-    canvas.width = w * dpr;
-    canvas.height = h * dpr;
+    const h = canvas.parentElement.clientHeight || 220;
+    canvas.width = Math.round(w * dpr);
+    canvas.height = Math.round(h * dpr);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, w, h);
     const isLight = document.documentElement.getAttribute("data-theme") === "light";
     const ink = isLight ? "#6b6b70" : "#8a8d96";
-    if (!curves.combined.length) {
-      canvas._equityLayout = null;
-      ctx.clearRect(0, 0, w, h);
+    const points = data.points;
+    if (points.length < 2) {
       ctx.fillStyle = ink;
       ctx.font = "12px IBM Plex Mono, monospace";
       ctx.textAlign = "center";
-      ctx.fillText("No provider-identified realized trades", w / 2, h / 2);
+      ctx.fillText("No closed trades yet", w / 2, h / 2);
       return;
     }
-    const times = curves.combined.map((p) => p.t);
-    const values = [
-      ...curves.combined.map((p) => p.v),
-      ...curves.series.flatMap((series) => series.points.map((p) => p.v))
-    ];
-    const t0 = times[0];
-    const t1 = times[times.length - 1];
+    const left = 10, right = 10, top = 12, bottom = 26;
+    const plotW = Math.max(10, w - left - right);
+    const plotH = Math.max(10, h - top - bottom);
+    const values = points.map((point) => point.v);
     const minV = Math.min(0, ...values);
     const maxV = Math.max(0, ...values);
     const span = maxV - minV || 1;
-    const left = 8;
-    const right = 8;
-    const top = 10;
-    const bottom = 24;
-    const plotW = Math.max(10, w - left - right);
-    const plotH = Math.max(10, h - top - bottom);
-    const x = (t) => left + (t1 === t0 ? plotW : ((t - t0) / (t1 - t0)) * plotW);
+    const x = (i) => left + (i / (points.length - 1)) * plotW;
     const y = (v) => top + (1 - (v - minV) / span) * plotH;
-    ctx.strokeStyle = isLight ? "rgba(0,0,0,0.22)" : "rgba(255,255,255,0.2)";
+    const zeroY = y(0);
+    ctx.strokeStyle = isLight ? "rgba(0,0,0,0.18)" : "rgba(255,255,255,0.16)";
     ctx.lineWidth = 1;
     ctx.beginPath();
-    ctx.moveTo(left, Math.round(y(0)) + 0.5);
-    ctx.lineTo(left + plotW, Math.round(y(0)) + 0.5);
+    ctx.moveTo(left, Math.round(zeroY) + 0.5);
+    ctx.lineTo(left + plotW, Math.round(zeroY) + 0.5);
     ctx.stroke();
-    curves.series.forEach((series) => {
-      ctx.strokeStyle = series.color;
-      ctx.lineWidth = 1.5;
-      ctx.beginPath();
-      ctx.moveTo(left, y(0));
-      series.points.forEach((p) => ctx.lineTo(x(p.t), y(p.v)));
-      ctx.stroke();
-    });
-    ctx.strokeStyle = isLight ? "#1f2226" : "#e8e9eb";
+    ctx.beginPath();
+    ctx.moveTo(x(0), zeroY);
+    points.forEach((point, i) => ctx.lineTo(x(i), y(point.v)));
+    ctx.lineTo(x(points.length - 1), zeroY);
+    ctx.closePath();
+    ctx.fillStyle = data.total >= 0 ? "rgba(59,130,246,0.10)" : "rgba(196,84,84,0.10)";
+    ctx.fill();
+    ctx.strokeStyle = data.total >= 0 ? "#3b82f6" : "#c45454";
     ctx.lineWidth = 2;
     ctx.beginPath();
-    curves.combined.forEach((p, i) => (i ? ctx.lineTo(x(p.t), y(p.v)) : ctx.moveTo(x(p.t), y(p.v))));
+    points.forEach((point, i) => (i ? ctx.lineTo(x(i), y(point.v)) : ctx.moveTo(x(i), y(point.v))));
     ctx.stroke();
+    const last = points[points.length - 1];
+    ctx.fillStyle = data.total >= 0 ? "#3b82f6" : "#c45454";
+    ctx.beginPath();
+    ctx.arc(x(points.length - 1), y(last.v), 3, 0, Math.PI * 2);
+    ctx.fill();
     ctx.fillStyle = ink;
     ctx.font = "10px IBM Plex Mono, monospace";
     ctx.textAlign = "left";
     ctx.fillText(fmtUsd(maxV, false), left, top + 4);
-    ctx.fillText(fmtUsd(minV, false), left, h - 12);
+    ctx.fillText(fmtUsd(minV, false), left, h - 22);
     ctx.textAlign = "right";
-    ctx.fillText(accChartLabel(t1), left + plotW, h - 12);
-    if (t1 !== t0) {
+    if (points[points.length - 1].label) ctx.fillText(points[points.length - 1].label, left + plotW, h - 6);
+    if (points[1] && points[1].label) {
       ctx.textAlign = "left";
-      ctx.fillText(accChartLabel(t0), left, h - 12);
+      ctx.fillText(points[1].label, left, h - 6);
     }
   }
-  function renderAccountAnalytics(account) {
-    const curves = realizedCurves(account.recentHistory);
-    curves.series.forEach((series, i) => { series.color = ACC_SERIES_COLORS[i % ACC_SERIES_COLORS.length]; });
-    const card = document.getElementById("acc-equity-canvas");
-    if (card && card.closest(".card")) card.closest(".card").hidden = false;
-    const legend = $("#acc-legend");
-    legend.hidden = false;
-    legend.replaceChildren();
-    curves.series.forEach((series) => {
-      const item = document.createElement("span");
-      item.className = "acc-legend-item";
-      item.setAttribute("aria-label", series.key + ": " + series.trades + " trades, " + fmtUsd(series.net));
-      item.innerHTML = "<i aria-hidden='true' style='background:" + series.color + "'></i>" +
-        "<span aria-hidden='true'>" + esc(series.key) + "</span>" +
-        "<span class='acc-legend-meta' aria-hidden='true'>" + series.trades + " trades · " + fmtUsd(series.net) + "</span>";
-      legend.appendChild(item);
+  function drawAccDonut(canvas, slices, total) {
+    if (!canvas || !canvas.parentElement.clientWidth) return;
+    const ctx = canvas.getContext("2d");
+    const dpr = window.devicePixelRatio || 1;
+    const size = canvas.parentElement.clientWidth;
+    canvas.width = Math.round(size * dpr);
+    canvas.height = Math.round(size * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, size, size);
+    const isLight = document.documentElement.getAttribute("data-theme") === "light";
+    const lineWidth = Math.max(12, size * 0.13);
+    const radius = (size - lineWidth) / 2 - 2;
+    const cx = size / 2, cy = size / 2;
+    if (!total) {
+      ctx.strokeStyle = isLight ? "rgba(0,0,0,0.14)" : "rgba(255,255,255,0.14)";
+      ctx.lineWidth = lineWidth;
+      ctx.beginPath();
+      ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+      ctx.stroke();
+      return;
+    }
+    let start = -Math.PI / 2;
+    slices.forEach((slice) => {
+      const angle = (slice.count / total) * Math.PI * 2;
+      ctx.strokeStyle = slice.color;
+      ctx.lineWidth = lineWidth;
+      ctx.beginPath();
+      ctx.arc(cx, cy, radius, start + 0.02, start + Math.max(0.02, angle - 0.02));
+      ctx.stroke();
+      start += angle;
     });
-    $("#acc-strategy-count").textContent = curves.series.length + " identified";
-    const note = $("#acc-curve-note");
-    note.textContent = curves.series.length
-      ? "Cumulative realized P&L by comment/magic. The heavier line sums those groups." +
-        (curves.skipped ? " " + curves.skipped + " unattributed rows excluded." : "")
-      : "No strategy attribution in this snapshot.";
-    note.hidden = false;
+    ctx.fillStyle = isLight ? "#1f2226" : "#e8e9eb";
+    ctx.font = "600 16px IBM Plex Mono, monospace";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(String(total), cx, cy - 2);
+    ctx.fillStyle = isLight ? "#6b6b70" : "#8a8d96";
+    ctx.font = "10px IBM Plex Mono, monospace";
+    ctx.fillText("trades", cx, cy + 14);
+  }
+  function renderAccountCurve() {
+    const account = ACC_SELECTED;
     const canvas = $("#acc-equity-canvas");
-    const wrap = canvas && canvas.closest(".acc-chart-wrap");
-    if (wrap) wrap.hidden = !curves.series.length;
-    canvas._accCurves = curves;
-    drawAccChart(canvas, curves);
-    attachChartObserver(canvas, () => drawAccChart(canvas, canvas._accCurves));
+    if (!account || !canvas) return;
+    renderEquityChart(canvas, account, "account", () => accEquitySeries(account));
+  }
+  function renderAccountKpis(account) {
+    const box = $("#acc-kpis");
+    if (!box) return;
+    const positions = account.positionsCount;
+    const positionText = positions == null
+      ? (account.openTrades && account.openTrades.length ? account.openTrades.length + " open" : "Latest snapshot")
+      : positions === 0 ? "No open positions" : positions + (positions === 1 ? " open position" : " open positions");
+    const gain = account.gainPct;
+    const drawdown = account.drawdownPct;
+    const gainText = gain == null ? "—" : (gain > 0 ? "+" : "") + gain.toFixed(2) + "%";
+    const float = account.floatingPl;
+    const icons = {
+      wallet: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h18v12H3z"/><path d="M3 7l3-3h12l3 3"/><path d="M16 13h2"/></svg>',
+      curve: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l5-5 4 3 6-8"/><path d="M3 21h18"/></svg>',
+      float: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5"/><path d="M5 12l7-7 7 7"/></svg>',
+      percent: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 5 5 19"/><circle cx="6.5" cy="6.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/></svg>'
+    };
+    const cells = [
+      { label: "Balance", value: account.balance == null ? "—" : fmtUsd(account.balance, false), sub: account.currency || "Account currency", icon: icons.wallet },
+      { label: "Equity", value: account.equity == null ? "—" : fmtUsd(account.equity, false), sub: positionText, icon: icons.curve },
+      { label: "Floating P&L", value: float == null ? "—" : fmtUsd(float, true), sub: float == null ? "Not reported by provider" : "Unrealized", cls: float == null ? "" : clsSign(float), icon: icons.float },
+      { label: "Gain", value: gainText, sub: drawdown == null ? "Provider-reported gain" : "Max drawdown " + drawdown.toFixed(2) + "%", cls: gain == null ? "" : clsSign(gain), icon: icons.percent }
+    ];
+    box.innerHTML = cells.map((cell) =>
+      '<div class="kpi-cell account-card"><div class="kpi-header"><span class="kpi-icon">' + cell.icon + '</span><div class="kpi-label">' + esc(cell.label) + '</div></div>' +
+      '<div class="kpi-value ' + (cell.cls || "") + '">' + esc(cell.value) + '</div>' +
+      (cell.sub ? '<div class="kpi-sub">' + esc(cell.sub) + '</div>' : "") + '</div>'
+    ).join("");
+  }
+  function renderAccountAnalytics(account) {
+    const history = Array.isArray(account.recentHistory) ? account.recentHistory : [];
+    const trades = accTradeRows(history);
+    const series = accEquitySeries(account);
+    const curveTotal = series.length ? series[series.length - 1].v : 0;
+    const count = $("#acc-curve-count");
+    if (count) count.textContent = trades.length + (trades.length === 1 ? " trade" : " trades");
+    const note = $("#acc-curve-note");
+    if (note) note.textContent = trades.length
+      ? "Realized P&L from the latest " + trades.length + " closed trades."
+      : "No closed trades in this snapshot.";
+    const canvas = $("#acc-equity-canvas");
+    if (canvas) {
+      canvas.setAttribute("aria-label", trades.length
+        ? "Cumulative realized P&L for " + trades.length + " closed trades, ending at " + fmtUsd(curveTotal)
+        : "No closed trades to chart");
+      renderAccountCurve();
+      attachChartObserver(canvas, renderAccountCurve, true);
+    }
+    const mix = accInstrumentMix(history);
+    const top = mix.slice(0, 5);
+    const rest = mix.slice(5);
+    const slices = top.map((item, i) => Object.assign({}, item, { color: ACC_DONUT_COLORS[i % ACC_DONUT_COLORS.length] }));
+    if (rest.length) {
+      slices.push({
+        key: "Other (" + rest.length + ")",
+        count: rest.reduce((sum, item) => sum + item.count, 0),
+        pnl: rest.reduce((sum, item) => sum + item.pnl, 0),
+        hasPnl: rest.some((item) => item.hasPnl),
+        color: ACC_DONUT_COLORS[5]
+      });
+    }
+    const total = slices.reduce((sum, item) => sum + item.count, 0);
+    const donut = $("#acc-assets-canvas");
+    if (donut) {
+      donut.setAttribute("aria-label", total
+        ? total + " closed trades across " + mix.length + " instruments. Largest: " + (slices[0] ? slices[0].key : "")
+        : "No instruments traded yet");
+      drawAccDonut(donut, slices, total);
+      attachChartObserver(donut, () => drawAccDonut(donut, slices, total));
+    }
+    const legend = $("#acc-assets-legend");
+    if (legend) {
+      legend.replaceChildren();
+      slices.forEach((slice) => {
+        const item = document.createElement("li");
+        item.innerHTML = "<i class=\"acc-swatch\" style=\"background:" + slice.color + "\" aria-hidden=\"true\"></i>" +
+          "<span>" + esc(slice.key) + "</span>" +
+          "<b>" + slice.count + (slice.hasPnl ? " · " + fmtUsd(slice.pnl) : "") + "</b>";
+        legend.appendChild(item);
+      });
+    }
+    const assetsNote = $("#acc-assets-note");
+    if (assetsNote) assetsNote.textContent = trades.length
+      ? "Share of closed trades · latest " + trades.length + " trades."
+      : "No closed trades in this snapshot.";
   }
   /* Accounts become available only after a private authenticated service exists. */
   const ACC_SESSION_KEY = "edgeos:accounts:session";
   let ACC_SELECTED = null;
   let ACC_ACCOUNTS = null;
-  let ACC_LIST_NOTE = "Loading account snapshot…";
+  let ACC_LIST_NOTE = "";
   const ACC_VIEW = window.EdgeOSAccountsView || null;
   function accSessionExisted() {
     try { return localStorage.getItem(ACC_SESSION_KEY) === "1"; } catch { return false; }
@@ -693,17 +822,17 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
   let ACC_CONNECTIONS_STATE = "unknown";
   let ACC_SESSION_STATE = "unknown";
   let INT_LOGIN_OPEN = false;
-  const ACC_VIEW_MODE_KEY = "edgeos:accounts:view";
+  const ACC_VIEW_MODE_KEY = "edgeos:accounts:view:v2";
   let ACC_VIEW_MODE = (() => {
     try {
       const stored = localStorage.getItem(ACC_VIEW_MODE_KEY);
-      return stored === "cards" || stored === "grid" ? stored : "list";
-    } catch { return "list"; }
+      return stored === "list" ? "list" : "cards";
+    } catch { return "cards"; }
   })();
   let ACC_SOURCE = { provider: null, connectionId: null };
   const ACC_OPENING = { rows: [], loaded: false };
   function accSetViewMode(mode) {
-    ACC_VIEW_MODE = mode === "cards" || mode === "grid" ? mode : "list";
+    ACC_VIEW_MODE = mode === "list" ? "list" : "cards";
     try { localStorage.setItem(ACC_VIEW_MODE_KEY, ACC_VIEW_MODE); } catch {}
     $$("[data-acc-view]").forEach((button) => {
       const on = button.getAttribute("data-acc-view") === ACC_VIEW_MODE;
@@ -736,104 +865,178 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
       ? account.credentialId === id
       : singleLogin).length;
   }
-  function accChooseProvider(provider) {
-    ACC_SOURCE = { provider: provider, connectionId: null };
-    renderSource();
-    renderAccountList();
+  /* Linked-login update time: latest successful sync across the accounts on that login. */
+  function accLoginUpdate(id) {
+    const accounts = ACC_ACCOUNTS && Array.isArray(ACC_ACCOUNTS.accounts) ? ACC_ACCOUNTS.accounts : null;
+    if (!accounts) return null;
+    const singleLogin = Array.isArray(ACC_CONNECTIONS) && ACC_CONNECTIONS.length === 1;
+    let best = null;
+    accounts.forEach((account) => {
+      const mine = account.credentialId ? account.credentialId === id : singleLogin;
+      if (!mine || !account.lastSuccessAt) return;
+      const ms = Date.parse(account.lastSuccessAt);
+      if (Number.isFinite(ms) && (!best || ms > best)) best = ms;
+    });
+    return best ? new Date(best).toISOString() : null;
   }
-  function accChooseConnection(connection) {
-    ACC_SOURCE = { provider: "myfxbook", connectionId: connection ? connection.id : null };
-    renderSource();
-    renderAccountList();
-    window.scrollTo(0, 0);
+  const ACC_PROVIDER_META = {
+    myfxbook: { name: "Myfxbook", logo: "assets/logos/myfxbook.png", blurb: "Read-only sync through your Myfxbook login." },
+    mt5: { name: "MetaTrader 5", logo: "assets/logos/metatrader5.png", blurb: "Direct connection to a MetaTrader 5 account." }
+  };
+  let ACC_PAGE = "source";
+  let ACC_PROVIDER = null;
+  function accProviderMeta(provider) {
+    return ACC_PROVIDER_META[provider] || { name: "Provider", logo: "", blurb: "" };
   }
-  function accClearSource() {
+  function accAccountCount() {
+    return ACC_ACCOUNTS && Array.isArray(ACC_ACCOUNTS.accounts) ? ACC_ACCOUNTS.accounts.length : 0;
+  }
+  function accSetChrome(page, provider) {
+    const back = $("#acc-back");
+    const title = $("#acc-title");
+    const subtitle = $("#acc-subtitle");
+    if (title) title.textContent = page === "provider" ? accProviderMeta(provider).name : "Accounts";
+    if (subtitle) {
+      subtitle.textContent = page === "provider"
+        ? accProviderMeta(provider).blurb
+        : "Read-only accounts from connected providers";
+    }
+    if (back) {
+      back.hidden = page === "source";
+      back.textContent = page === "provider" ? "Back to sources" : "Back to accounts";
+    }
+  }
+  function accShowSourcePage() {
+    ACC_PAGE = "source";
+    ACC_PROVIDER = null;
+    ACC_SELECTED = null;
+    /* Leaving the provider page clears the chosen login: re-entering asks for a fresh choice. */
     ACC_SOURCE = { provider: null, connectionId: null };
-    renderSource();
-    renderAccountList();
-    const provider = $("#acc-provider-list button");
-    if (provider) provider.focus({ preventScroll: false });
+    const source = $("#acc-source-view");
+    const provider = $("#acc-provider-view");
+    const detail = $("#acc-detail-body");
+    if (source) source.hidden = false;
+    if (provider) provider.hidden = true;
+    if (detail) detail.hidden = true;
+    accSetChrome("source", null);
+    accRenderSourcePage();
   }
-  /* Provider first, then the Myfxbook login: the account list stays hidden until both are chosen. */
-  function renderSource() {
-    const list = $("#acc-provider-list");
-    const connectionsBox = $("#acc-connection-list");
-    const selectedBox = $("#acc-source-selected");
-    const state = $("#acc-source-state");
-    const card = $("#acc-linked-card");
-    const caption = $("#acc-accounts-caption");
-    if (!list || !connectionsBox || !selectedBox || !card) return;
-    const connections = Array.isArray(ACC_CONNECTIONS) ? ACC_CONNECTIONS : [];
-    const connection = accSourceConnection();
+  function accOpenProvider(provider) {
+    if (!ACC_PROVIDER_META[provider]) return;
+    ACC_PAGE = "provider";
+    ACC_PROVIDER = provider;
+    ACC_SELECTED = null;
+    ACC_SOURCE = { provider: null, connectionId: null };
+    const source = $("#acc-source-view");
+    const providerView = $("#acc-provider-view");
+    const detail = $("#acc-detail-body");
+    if (source) source.hidden = true;
+    if (providerView) providerView.hidden = false;
+    if (detail) detail.hidden = true;
+    accSetChrome("provider", provider);
+    accRenderProviderPage();
+    if (CANVAS) CANVAS.scrollTop = 0;
+  }
+  function accRefreshPages() {
+    accRenderSourcePage();
+    if (ACC_PAGE === "provider" && !ACC_SELECTED) accRenderProviderPage();
+  }
+  function accRenderSourcePage() {
+    const grid = $("#acc-provider-grid");
+    if (!grid) return;
     const signedIn = ACC_SESSION_STATE === "signed-in";
     const ready = ACC_CONNECTIONS_STATE === "ok";
-    const myfxbookOpen = ready && connections.length > 0;
-    list.replaceChildren();
+    const connections = Array.isArray(ACC_CONNECTIONS) ? ACC_CONNECTIONS : [];
+    const cards = accAccountCount();
+    grid.replaceChildren();
     const myfxbook = document.createElement("button");
     myfxbook.type = "button";
-    myfxbook.className = "int-row acc-provider" + (ACC_SOURCE.provider === "myfxbook" ? " active" : "");
-    myfxbook.disabled = !myfxbookOpen;
-    myfxbook.setAttribute("aria-pressed", ACC_SOURCE.provider === "myfxbook" ? "true" : "false");
-    myfxbook.innerHTML = "<span class='int-id'><strong>Myfxbook</strong><span class='small muted-label'>" +
-      (!signedIn ? "Sign in to load" : !ready ? "Checking…" : connections.length ? connections.length + (connections.length === 1 ? " login" : " logins") : "Not linked") +
-      "</span></span><span class='int-meta'><span class='pill " + (myfxbookOpen ? "pos" : "neu") + "'>" + (myfxbookOpen ? "Linked" : "Unavailable") + "</span></span>" +
-      "<span class='int-actions'><span class='acc-row-go'>" + (ACC_SOURCE.provider === "myfxbook" ? "Selected" : "Choose →") + "</span></span>";
-    myfxbook.addEventListener("click", () => accChooseProvider("myfxbook"));
-    list.appendChild(myfxbook);
+    myfxbook.className = "src-tile";
+    myfxbook.disabled = !signedIn || !ready;
+    myfxbook.setAttribute("aria-label", "Open Myfxbook accounts");
+    const meta = !signedIn ? "Sign in to load"
+      : !ready ? "Checking…"
+      : connections.length ? connections.length + (connections.length === 1 ? " login" : " logins") + " · " + cards + (cards === 1 ? " account" : " accounts")
+      : "No login linked";
+    myfxbook.innerHTML = "<img class=\"src-logo\" src=\"assets/logos/myfxbook.png\" alt=\"\" width=\"44\" height=\"44\" loading=\"lazy\" decoding=\"async\">" +
+      "<span class=\"src-tile-copy\"><strong>Myfxbook</strong><span class=\"small muted-label\">" + esc(meta) + "</span></span>" +
+      "<span class=\"src-tile-foot\"><span class=\"pill " + (connections.length && ready ? "pos" : "neu") + "\">" + (connections.length && ready ? "Linked" : "Unavailable") + "</span><span class=\"src-go\" aria-hidden=\"true\">Open →</span></span>";
+    myfxbook.addEventListener("click", () => accOpenProvider("myfxbook"));
+    grid.appendChild(myfxbook);
     const mt5 = document.createElement("button");
     mt5.type = "button";
-    mt5.className = "int-row int-row-disabled acc-provider";
-    mt5.disabled = true;
-    mt5.innerHTML = "<span class='int-id'><strong>Direct MT5</strong><span class='small muted-label'>Native connector</span></span><span class='int-meta'><span class='pill neu'>Unavailable</span></span><span class='int-actions'><span class='small muted-label'>After Myfxbook</span></span>";
-    list.appendChild(mt5);
-    const choosing = ACC_SOURCE.provider === "myfxbook" && !connection;
-    if (choosing) {
-      connectionsBox.hidden = false;
-      connectionsBox.replaceChildren();
-      if (ready && connections.length) {
-        connections.forEach((item) => {
+    mt5.className = "src-tile";
+    mt5.setAttribute("aria-label", "Open direct MetaTrader 5 source");
+    mt5.innerHTML = "<img class=\"src-logo\" src=\"assets/logos/metatrader5.png\" alt=\"\" width=\"44\" height=\"44\" loading=\"lazy\" decoding=\"async\">" +
+      "<span class=\"src-tile-copy\"><strong>MetaTrader 5</strong><span class=\"small muted-label\">Direct MT5 connector</span></span>" +
+      "<span class=\"src-tile-foot\"><span class=\"pill neu\">Unavailable</span><span class=\"src-go\" aria-hidden=\"true\">Details →</span></span>";
+    mt5.addEventListener("click", () => accOpenProvider("mt5"));
+    grid.appendChild(mt5);
+  }
+  function accRenderProviderPage() {
+    const provider = ACC_PROVIDER;
+    if (!provider) return;
+    const meta = accProviderMeta(provider);
+    const logo = $("#acc-provider-logo");
+    const name = $("#acc-provider-name");
+    const sub = $("#acc-provider-sub");
+    const state = $("#acc-provider-state");
+    const list = $("#acc-login-list");
+    const note = $("#acc-provider-note");
+    const card = $("#acc-linked-card");
+    const connection = accSourceConnection();
+    if (name) name.textContent = provider === "myfxbook" ? "Choose a login" : "Connection";
+    if (sub) sub.textContent = connection ? connection.label + " · " + connection.emailMasked : (provider === "myfxbook" ? "Select the Myfxbook login to read." : meta.blurb);
+    if (state) {
+      const linked = Array.isArray(ACC_CONNECTIONS) ? ACC_CONNECTIONS.length : 0;
+      state.textContent = provider === "mt5" ? "Unavailable" : linked ? "Linked" : "Not linked";
+      state.className = "pill " + (provider !== "mt5" && linked ? "pos" : "neu");
+    }
+    if (note) { note.hidden = true; note.textContent = ""; }
+    if (list) {
+      list.replaceChildren();
+      if (provider === "mt5") {
+        if (note) {
+          note.hidden = false;
+          note.textContent = "Direct MT5 is not available on this deployment. Accounts are read through a Myfxbook login.";
+        }
+      } else if (ACC_SESSION_STATE !== "signed-in") {
+        if (note) { note.hidden = false; note.textContent = "Sign in on the Sources page first."; }
+      } else if (ACC_CONNECTIONS_STATE !== "ok") {
+        if (note) { note.hidden = false; note.textContent = "Checking linked logins…"; }
+      } else if (!Array.isArray(ACC_CONNECTIONS) || !ACC_CONNECTIONS.length) {
+        if (note) { note.hidden = false; note.textContent = "No Myfxbook login is linked yet. Connect one in Settings > Integrations."; }
+      } else {
+        ACC_CONNECTIONS.forEach((item) => {
           const count = accAccountsForConnection(item.id);
+          const update = accLoginUpdate(item.id);
+          const selected = ACC_SOURCE.connectionId === item.id;
           const button = document.createElement("button");
           button.type = "button";
-          button.className = "int-row acc-connection";
-          button.innerHTML = "<span class='int-id'><strong>" + esc(item.label) + "</strong>" +
-            "<span class='small muted-label int-email'>" + esc(item.emailMasked) + " · " + (count ? count + (count === 1 ? " account" : " accounts") : "No accounts yet") + "</span></span>" +
-            "<span class='int-meta'><span class='pill " + esc(item.statusClass) + "'>" + esc(item.statusText) + "</span><span class='small muted-label'>" + esc(item.lastAttemptText) + "</span></span>" +
-            "<span class='int-actions'><span class='acc-row-go'>Open →</span></span>";
-          button.setAttribute("aria-label", "Read accounts for " + item.label + ", " + item.emailMasked);
-          button.addEventListener("click", () => accChooseConnection(item));
-          connectionsBox.appendChild(button);
+          button.className = "login-row" + (selected ? " selected" : "");
+          button.setAttribute("aria-pressed", selected ? "true" : "false");
+          button.setAttribute("aria-label", "View accounts for " + item.label + ", " + item.emailMasked);
+          button.innerHTML = "<span class=\"login-main\"><strong>" + esc(item.label) + "</strong>" +
+            "<span class=\"small muted-label\">" + esc(item.emailMasked) + " · " + (count ? count + (count === 1 ? " account" : " accounts") : "No accounts yet") +
+            (update ? " · Updated " + esc(fmtDate(update).replace(" · ", " ")) : "") + "</span></span>" +
+            "<span class=\"pill " + esc(item.statusClass) + "\">" + esc(item.statusText) + "</span>" +
+            "<span class=\"login-go\" aria-hidden=\"true\">" + (selected ? "Selected" : "View →") + "</span>";
+          button.addEventListener("click", () => {
+            ACC_SOURCE = { provider: "myfxbook", connectionId: item.id };
+            accRenderProviderPage();
+            accSetChrome("provider", "myfxbook");
+          });
+          list.appendChild(button);
         });
-      } else {
-        const hint = document.createElement("p");
-        hint.className = "small muted";
-        hint.textContent = signedIn
-          ? "No Myfxbook login is linked yet. Connect it in Settings > Integrations."
-          : "Sign in with the owner passphrase to load your Myfxbook logins.";
-        connectionsBox.appendChild(hint);
       }
-    } else {
-      connectionsBox.hidden = true;
     }
-    selectedBox.hidden = !connection;
-    if (connection) {
-      const name = $("#acc-source-name");
-      const meta = $("#acc-source-meta");
-      if (name) name.textContent = connection.label;
-      if (meta) meta.textContent = "Myfxbook · " + connection.emailMasked + " · " + connection.statusText;
-    }
-    if (state) {
-      state.textContent = !signedIn
-        ? "Signed out"
-        : connection ? "Reading" : ACC_SOURCE.provider ? "Choose login" : "Not selected";
-      state.className = "pill " + (connection ? "pos" : "neu");
-    }
-    card.hidden = !connection;
+    if (card) card.hidden = !connection;
     const heading = $("#acc-accounts-heading");
-    if (heading) heading.textContent = connection ? connection.label : "Accounts";
-    if (caption) caption.textContent = connection ? connection.emailMasked : "";
-    const back = $("#acc-source-change");
-    if (back) back.hidden = !connection;
+    const caption = $("#acc-accounts-caption");
+    if (heading) heading.textContent = "Accounts";
+    /* The login is already named in the provider header above; keep this card title-only. */
+    if (caption) caption.textContent = "";
+    if (!ACC_SELECTED) renderAccountList();
   }
   function accFreshnessClass(freshness) {
     return freshness === "fresh" ? "pos" : freshness === "stale" ? "warn" : "neu";
@@ -858,13 +1061,11 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
   function accShowView(mode) {
     const listWrap = $("#acc-list-wrap");
     const cardsWrap = $("#acc-cards-wrap");
-    const gridWrap = $("#acc-grid-wrap");
     if (listWrap) listWrap.hidden = mode !== "list";
     if (cardsWrap) cardsWrap.hidden = mode !== "cards";
-    if (gridWrap) gridWrap.hidden = mode !== "grid";
   }
   function accHideViews() {
-    ["#acc-list-wrap", "#acc-cards-wrap", "#acc-grid-wrap"].forEach((selector) => {
+    ["#acc-list-wrap", "#acc-cards-wrap"].forEach((selector) => {
       const node = $(selector);
       if (node) node.hidden = true;
     });
@@ -881,6 +1082,71 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
         event.preventDefault();
         open();
       });
+    });
+  }
+  function accDrawSpark(canvas, series) {
+    if (!canvas || !canvas.parentElement || !canvas.parentElement.clientWidth) return;
+    const w = canvas.parentElement.clientWidth;
+    const h = 42;
+    const dpr = window.devicePixelRatio || 1;
+    const ctx = canvas.getContext("2d");
+    canvas.width = Math.round(w * dpr);
+    canvas.height = Math.round(h * dpr);
+    canvas.style.width = "100%";
+    canvas.style.height = h + "px";
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, w, h);
+    const isLight = document.documentElement.getAttribute("data-theme") === "light";
+    if (!series.length) {
+      ctx.fillStyle = isLight ? "#6b6b70" : "#8a8d96";
+      ctx.font = "10px IBM Plex Mono, monospace";
+      ctx.textAlign = "center";
+      ctx.fillText("No closed trades", w / 2, h / 2 + 3);
+      return;
+    }
+    const vals = series.map((point) => point.v);
+    const minV = Math.min(0, ...vals);
+    const maxV = Math.max(0, ...vals);
+    const span = maxV - minV || 1;
+    const pad = 4;
+    const x = (i) => pad + (i / (series.length - 1 || 1)) * (w - pad * 2);
+    const y = (v) => pad + (1 - (v - minV) / span) * (h - pad * 2);
+    const zeroY = y(0);
+    if (minV < 0 && maxV > 0) {
+      ctx.strokeStyle = isLight ? "rgba(0,0,0,0.18)" : "rgba(255,255,255,0.16)";
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(pad, Math.round(zeroY) + 0.5);
+      ctx.lineTo(w - pad, Math.round(zeroY) + 0.5);
+      ctx.stroke();
+    }
+    const grad = ctx.createLinearGradient(0, pad, 0, h - pad);
+    grad.addColorStop(0, "rgba(59,130,246,0.18)");
+    grad.addColorStop(1, "rgba(59,130,246,0.01)");
+    ctx.beginPath();
+    ctx.moveTo(x(0), y(vals[0]));
+    series.forEach((point, i) => ctx.lineTo(x(i), y(vals[i])));
+    ctx.lineTo(x(series.length - 1), h - pad);
+    ctx.lineTo(x(0), h - pad);
+    ctx.closePath();
+    ctx.fillStyle = grad;
+    ctx.fill();
+    ctx.beginPath();
+    series.forEach((point, i) => (i ? ctx.lineTo(x(i), y(vals[i])) : ctx.moveTo(x(i), y(vals[i]))));
+    ctx.strokeStyle = vals[vals.length - 1] >= 0 ? "#3b82f6" : "#c45454";
+    ctx.lineWidth = 1.6;
+    ctx.lineJoin = "round";
+    ctx.stroke();
+    ctx.fillStyle = vals[vals.length - 1] >= 0 ? "#3b82f6" : "#c45454";
+    ctx.beginPath();
+    ctx.arc(x(series.length - 1), y(vals[vals.length - 1]), 2.5, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  function accDrawCardSparks(root, accounts) {
+    root.querySelectorAll("canvas[data-acc-spark]").forEach((canvas) => {
+      const index = Number(canvas.getAttribute("data-acc-spark"));
+      const account = accounts[index];
+      if (account) accDrawSpark(canvas, accEquitySeries(account));
     });
   }
   function renderAccountList() {
@@ -904,7 +1170,7 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
       if (accLinked() === false) {
         accSetEmpty("No providers linked yet. Connect Myfxbook in Settings > Integrations.", false);
       } else {
-        accSetEmpty("No accounts discovered for this Myfxbook login yet. Sync to ask the provider.", true);
+        accSetEmpty("No accounts discovered for this login yet. Sync to ask the provider.", true);
       }
       return;
     }
@@ -912,11 +1178,10 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
     if (tbody) {
       tbody.innerHTML = accounts.map((account, index) =>
         "<tr data-acc=\"" + index + "\"><td><strong>" + esc(account.maskedBrokerId) + "</strong></td>" +
-        "<td><span class=\"pill neu acc-provider-badge\">" + esc(account.provider || "Unknown provider") + "</span></td>" +
         "<td>" + esc(account.currency || "—") + "</td>" +
         "<td class=\"num\">" + (account.balance == null ? "—" : fmtUsd(account.balance, false)) + "</td>" +
         "<td class=\"num\">" + (account.equity == null ? "—" : fmtUsd(account.equity, false)) + "</td>" +
-        "<td>" + esc(account.providerLastUpdateText) +
+        "<td>" + esc(account.lastTradeText) +
         " <span class=\"pill " + accFreshnessClass(account.freshness) + "\">" + esc(account.freshnessText || "Unknown") + "</span></td></tr>"
       ).join("");
       accBindAccountButtons(tbody, accounts);
@@ -925,28 +1190,20 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
     if (cards) {
       cards.innerHTML = accounts.map((account, index) => {
         const fresh = accFreshnessClass(account.freshness);
-        return "<button type='button' class='acc-card' data-acc='" + index + "' aria-label='Open " + esc(account.maskedBrokerId) + " from " + esc(account.provider) + "'>" +
+        const trades = accTradeRows(account.recentHistory).length;
+        return "<button type='button' class='acc-card' data-acc='" + index + "' aria-label='Open " + esc(account.maskedBrokerId) + "'>" +
           "<span class='acc-card-top'><strong>" + esc(account.maskedBrokerId) + "</strong><span class='pill " + fresh + "'>" + esc(account.freshnessText || "Unknown") + "</span></span>" +
-          "<span class='small muted-label'>" + esc(account.provider) + " · " + esc(account.currency || "—") + "</span>" +
+          "<span class='small muted-label'>" + esc(account.currency || "—") + "</span>" +
           "<span class='acc-card-figs'><span><em>Balance</em><b>" + (account.balance == null ? "—" : fmtUsd(account.balance, false)) + "</b></span>" +
           "<span><em>Equity</em><b>" + (account.equity == null ? "—" : fmtUsd(account.equity, false)) + "</b></span></span>" +
-          "<span class='acc-card-foot small muted-label'>Updated " + esc(account.providerLastUpdateText) + "<span class='acc-card-go'>Open →</span></span>" +
+          "<span class='acc-card-spark'><canvas data-acc-spark='" + index + "' role='img' aria-label='" + (trades ? "Realized P&amp;L sparkline for " + trades + " closed trades" : "No closed trades to chart") + "'></canvas></span>" +
+          "<span class='acc-card-foot small muted-label'>Last traded " + esc(account.lastTradeText) + "<span class='acc-card-go'>Open →</span></span>" +
           "</button>";
       }).join("");
       accBindAccountButtons(cards, accounts);
     }
-    const grid = $("#acc-grid-wrap");
-    if (grid) {
-      grid.innerHTML = accounts.map((account, index) =>
-        "<button type='button' class='acc-grid-item' data-acc='" + index + "' aria-label='Open " + esc(account.maskedBrokerId) + "'>" +
-        "<span class='acc-grid-top'><strong>" + esc(account.maskedBrokerId) + "</strong><span class='pill " + accFreshnessClass(account.freshness) + "'>" + esc(account.freshnessText || "Unknown") + "</span></span>" +
-        "<span class='acc-grid-bal'>" + (account.balance == null ? "—" : fmtUsd(account.balance, false)) + "</span>" +
-        "<span class='small muted-label'>" + esc(account.currency || "—") + " · equity " + (account.equity == null ? "—" : fmtUsd(account.equity, false)) + "</span>" +
-        "</button>"
-      ).join("");
-      accBindAccountButtons(grid, accounts);
-    }
     accShowView(ACC_VIEW_MODE);
+    if (ACC_VIEW_MODE === "cards" && cards) accDrawCardSparks(cards, accounts);
     accSetEmpty("", false);
   }
   function setIntegrationSession(state) {
@@ -1036,7 +1293,7 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
         setIntegrationSession("signed-out");
         renderIntegrations();
         setIntegrationNote("Sign in from Accounts to connect or manage Myfxbook.");
-        if (STATE.active === "accounts") { renderSource(); renderAccountList(); }
+        if (STATE.active === "accounts") { accRefreshPages(); }
         return;
       }
       setIntegrationSession("signed-in");
@@ -1047,7 +1304,7 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
         setIntegrationNote(ACC_VIEW && ACC_VIEW.connectionLoadFailure
           ? ACC_VIEW.connectionLoadFailure(response.status)
           : "Myfxbook connections could not be loaded. Try again.");
-        if (STATE.active === "accounts") { renderSource(); renderAccountList(); }
+        if (STATE.active === "accounts") { accRefreshPages(); }
         return;
       }
       const payload = await accReadJson(response);
@@ -1055,13 +1312,13 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
       ACC_CONNECTIONS_STATE = "ok";
       renderIntegrations();
       setIntegrationNote(ACC_CONNECTIONS.length ? "" : "No provider linked yet. Connect Myfxbook to discover accounts.");
-      if (STATE.active === "accounts") { renderSource(); renderAccountList(); }
+      if (STATE.active === "accounts") { accRefreshPages(); }
     } catch (error) {
       ACC_CONNECTIONS = null;
       ACC_CONNECTIONS_STATE = "error";
       renderIntegrations();
       setIntegrationNote(ACC_VIEW && ACC_VIEW.networkFailure ? ACC_VIEW.networkFailure() : "Network error. Check your connection and try again.");
-      if (STATE.active === "accounts") { renderSource(); renderAccountList(); }
+      if (STATE.active === "accounts") { accRefreshPages(); }
     }
   }
   async function disconnectMyfxbook(button) {
@@ -1242,23 +1499,34 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
     }
   }
   function hideAccountAnalytics() {
-    /* Hidden until observations and history can support them honestly; containers stay in the DOM. */
-    const chart = document.getElementById("acc-equity-canvas");
-    if (chart && chart.closest(".card")) chart.closest(".card").hidden = true;
-    const legend = document.getElementById("acc-legend");
-    if (legend) legend.hidden = true;
-    const note = document.getElementById("acc-curve-note");
-    if (note) note.hidden = true;
+    /* The cards stay in the DOM; clearing avoids a stale curve flashing on the next account. */
+    const kpis = document.getElementById("acc-kpis");
+    if (kpis) kpis.replaceChildren();
+    const meta = document.getElementById("acc-detail-meta");
+    if (meta) meta.textContent = "";
+    ["#acc-equity-canvas", "#acc-assets-canvas"].forEach((selector) => {
+      const canvas = document.querySelector(selector);
+      if (!canvas) return;
+      const ctx = canvas.getContext("2d");
+      if (ctx) ctx.clearRect(0, 0, canvas.width, canvas.height);
+    });
+    const legend = document.getElementById("acc-assets-legend");
+    if (legend) legend.replaceChildren();
+    const count = document.getElementById("acc-curve-count");
+    if (count) count.textContent = "0";
   }
   function openAccount(account) {
     ACC_SELECTED = account;
-    $("#acc-list-view").hidden = true;
+    const sourceView = $("#acc-source-view");
+    const providerView = $("#acc-provider-view");
+    if (sourceView) sourceView.hidden = true;
+    if (providerView) providerView.hidden = true;
     $("#acc-detail-body").hidden = false;
     $("#acc-back").hidden = false;
+    $("#acc-back").textContent = "Back to accounts";
     $("#acc-title").textContent = account.maskedBrokerId + (account.demo ? " (demo)" : "");
     const connection = accSourceConnection();
-    $("#acc-subtitle").textContent = (account.provider || "Provider") +
-      (connection ? " · " + connection.label : "");
+    $("#acc-subtitle").textContent = connection ? connection.label : "Account detail";
     renderAccountDetail(account);
     loadOpeningBalances();
     loadAccountDetail(account);
@@ -1318,24 +1586,76 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
       /* Leave the animated state alone; the form still allows a retry. */
     }
   }
+  async function submitOpeningBalance(event) {
+    event.preventDefault();
+    const account = ACC_SELECTED;
+    const form = $("#acc-opening-form");
+    if (!account || !form) return;
+    const amount = Number($("#acc-opening-amount").value);
+    const currency = ($("#acc-opening-currency").value || "").trim().toUpperCase();
+    const date = ($("#acc-opening-date").value || "").trim();
+    const note = $("#acc-opening-note");
+    const button = $("#acc-opening-save");
+    if (!Number.isFinite(amount)) {
+      if (note) { note.hidden = false; note.textContent = "Enter a valid amount."; }
+      return;
+    }
+    if (!date) {
+      if (note) { note.hidden = false; note.textContent = "Choose the effective date."; }
+      return;
+    }
+    if (button) button.disabled = true;
+    if (note) { note.hidden = false; note.textContent = "Saving…"; }
+    try {
+      const response = await fetch("/api/accounts/opening-balances", {
+        method: "POST",
+        credentials: "same-origin",
+        cache: "no-store",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ connection_id: account.connectionId, amount, currency: currency || null, effective_at: date })
+      });
+      if (response.status === 401) { showSignedOut(true); return; }
+      const payload = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        if (note) note.textContent = payload.message || "Could not save the opening balance.";
+        return;
+      }
+      const row = { connection_id: account.connectionId, amount, currency: currency || null, effective_at: date, source: "owner-provided" };
+      ACC_OPENING.rows = ACC_OPENING.rows.filter((item) => item.connection_id !== account.connectionId).concat(row);
+      ACC_OPENING.loaded = true;
+      renderOpeningBalance();
+      if (note) { note.hidden = false; note.textContent = "Saved. New reports use this balance."; }
+    } catch (error) {
+      if (note) note.textContent = "Could not reach the server; try again.";
+    } finally {
+      if (button) button.disabled = false;
+    }
+  }
+
   function closeAccount() {
     ACC_SELECTED = null;
-    $("#acc-list-view").hidden = false;
-    $("#acc-detail-body").hidden = true;
-    $("#acc-back").hidden = true;
-    $("#acc-title").textContent = "Accounts";
-    $("#acc-subtitle").textContent = "Read-only accounts discovered from connected providers";
-    renderAccountList();
-    window.scrollTo(0, 0);
+    const detail = $("#acc-detail-body");
+    if (detail) detail.hidden = true;
+    const providerView = $("#acc-provider-view");
+    const sourceView = $("#acc-source-view");
+    if (ACC_PROVIDER) {
+      if (sourceView) sourceView.hidden = true;
+      if (providerView) providerView.hidden = false;
+      accSetChrome("provider", ACC_PROVIDER);
+      accRenderProviderPage();
+    } else {
+      accShowSourcePage();
+    }
     if (CANVAS) CANVAS.scrollTop = 0;
   }
+  function accBack() {
+    if (ACC_SELECTED) { closeAccount(); return; }
+    if (ACC_PAGE === "provider") accShowSourcePage();
+  }
   function renderAccountDetail(account) {
-    $("#acc-balance").textContent = account.balance == null ? "—" : fmtUsd(account.balance, false);
-    $("#acc-equity").textContent = account.equity == null ? "—" : fmtUsd(account.equity, false);
-    $("#acc-currency").textContent = account.currency || "—";
-    $("#acc-provider-update").textContent = account.providerLastUpdateText || "—";
-    $("#acc-fetch-utc").textContent = account.fetchedAtUtc || "—";
-    $("#acc-attribution").textContent = account.attribution || "Unattributed";
+    renderAccountKpis(account);
+    const meta = $("#acc-detail-meta");
+    if (meta) meta.textContent = "Last traded " + (account.lastTradeText || "—") + (account.currency ? " · " + account.currency : "");
     const open = [...(account.openTrades || []), ...(account.openOrders || [])];
     $("#acc-open-count").textContent = String(open.length);
     $("#acc-history-count").textContent = String((account.recentHistory || []).length);
@@ -1391,7 +1711,7 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
     };
     ACC_SELECTED = null;
     ACC_ACCOUNTS = null;
-    $("#acc-list-view").hidden = false;
+    accShowSourcePage();
     $("#acc-detail-body").hidden = true;
     $("#acc-back").hidden = true;
     $("#acc-title").textContent = "Accounts";
@@ -1417,8 +1737,7 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
     setIntegrationNote("Sign in from Accounts to connect or manage Myfxbook.");
     if (INT_LOGIN_OPEN) closeIntegrationLogin(false);
     hideAccountAnalytics();
-    renderSource();
-    renderAccountList();
+    accShowSourcePage();
   }
   async function signOut() {
     const button = $("#acc-signout");
@@ -1476,8 +1795,6 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
   $$("[data-acc-view]").forEach((button) => {
     button.addEventListener("click", () => accSetViewMode(button.getAttribute("data-acc-view")));
   });
-  const sourceChange = $("#acc-source-change");
-  if (sourceChange) sourceChange.addEventListener("click", accClearSource);
   accSetViewMode(ACC_VIEW_MODE);
   document.addEventListener("keydown", (event) => {
     if (event.key === "Escape" && INT_LOGIN_OPEN && (STATE.active === "settings" || STATE.active === "integrations")) closeIntegrationLogin(true);
@@ -1485,15 +1802,13 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
   async function renderAccounts() {
     ACC_SELECTED = null;
     ACC_ACCOUNTS = null;
-    ACC_LIST_NOTE = "Loading account snapshot…";
-    $("#acc-list-view").hidden = false;
+    ACC_LIST_NOTE = "";
+    accShowSourcePage();
     $("#acc-detail-body").hidden = true;
     $("#acc-back").hidden = true;
-    $("#acc-title").textContent = "Accounts";
-    $("#acc-subtitle").textContent = "Read-only data from connected providers";
     $("#acc-state").textContent = "Loading";
-    $("#acc-message").textContent = "Loading the last snapshot…";
-    $("#acc-message").hidden = false;
+    $("#acc-message").textContent = "";
+    $("#acc-message").hidden = true;
     const listNote = $("#acc-list-note");
     if (listNote) listNote.textContent = "";
     hideAccountAnalytics();
@@ -1508,7 +1823,7 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
     if (signinNote) signinNote.textContent = "";
     const signoutButton = $("#acc-signout");
     if (signoutButton) signoutButton.hidden = true;
-    renderSource();
+    accRenderSourcePage();
     renderAccountList();
     if (!ACC_VIEW) {
       $("#acc-state").textContent = "Unavailable";
@@ -1551,8 +1866,7 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
       setIntegrationSession("signed-in");
       ACC_LIST_NOTE = "Checking the linked provider…";
       await loadConnections();
-      renderSource();
-      renderAccountList();
+      accRefreshPages();
     } catch (error) {
       $("#acc-state").textContent = "Unavailable";
       $("#acc-message").textContent = "Account monitoring is unavailable until a private authenticated account service exists.";
@@ -1560,7 +1874,8 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
       renderAccountList();
     }
   }
-  $("#acc-back").addEventListener("click", closeAccount);
+  $("#acc-back").addEventListener("click", accBack);
+  $("#acc-opening-form").addEventListener("submit", submitOpeningBalance);
 
   /* builder — chat thesis review via the local AI proxy; no engine run and no invented results. */
   const AI_META = document.querySelector('meta[name="edgeos-ai-endpoint"]')?.content || "";
@@ -1987,6 +2302,7 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
         xTickCount--;
       } while (xTickCount > 0);
       ctx.textBaseline = "top";
+      let previousLabel = null;
       for (const { idx, align, anchor } of dateTicks) {
         const xx = Math.round(x(idx)) + 0.5;
         ctx.strokeStyle = gridColor;
@@ -1996,9 +2312,13 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
         ctx.lineTo(xx, topPad + plotH);
         ctx.stroke();
 
+        /* Several trades can share a day; draw each date once so the axis stays readable. */
+        const label = series[idx].d;
+        if (label === previousLabel) continue;
+        previousLabel = label;
         ctx.fillStyle = textColor;
         ctx.textAlign = align;
-        ctx.fillText(series[idx].d, anchor, topPad + plotH + 8);
+        ctx.fillText(label, anchor, topPad + plotH + 8);
       }
     }
     drawAxes();
@@ -2186,7 +2506,7 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
 
         if (eqTooltipEl) {
           eqTooltipEl.innerHTML =
-            '<div class="eq-tooltip-date">' + esc(pt.d) + '</div>' +
+            '<div class="eq-tooltip-date">' + esc(pt.tip || pt.d) + '</div>' +
             '<div class="eq-tooltip-row"><span>Cumulative P&amp;L:</span><span class="eq-tooltip-val ' + clsSign(val) + '">' + fmtUsd(val, true) + '</span></div>' +
             '<div class="eq-tooltip-row"><span>Drawdown:</span><span class="eq-tooltip-val neg">' + fmtUsd(dd, false) + '</span></div>';
           eqTooltipEl.style.display = "block";
@@ -2303,26 +2623,41 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
   }
 
   /* library */
+  function libView() {
+    try {
+      const value = localStorage.getItem("edgeos:library:view");
+      return value === "cards" || value === "grid" ? value : "list";
+    } catch (_) {
+      return "list";
+    }
+  }
+
+  function setLibView(view) {
+    const next = view === "cards" || view === "grid" ? view : "list";
+    try { localStorage.setItem("edgeos:library:view", next); } catch (_) { /* storage unavailable */ }
+    renderLibrary();
+  }
+
   function renderLibrary() {
     const tbody = $("#library-table tbody");
+    const cardsBox = $("#library-cards");
+    const tableWrap = $("#library-table-wrap");
+    if (!tbody || !cardsBox || !tableWrap) return;
     tbody.replaceChildren();
+    cardsBox.replaceChildren();
+    const view = libView();
     const q = (STATE.libFilter || "").toLowerCase();
     const rows = sortRows(STATE.strategies).filter((s) =>
       (s.name + " " + s.platform + " " + (s.instrument || "")).toLowerCase().includes(q));
+    tableWrap.hidden = view !== "list";
+    cardsBox.hidden = view === "list";
+    cardsBox.className = "lib-cards " + view;
+    $$("#lib-view button").forEach((b) => {
+      const active = b.dataset.libView === view;
+      b.classList.toggle("active", active);
+      b.setAttribute("aria-pressed", active ? "true" : "false");
+    });
     rows.forEach((s) => {
-      const tr = document.createElement("tr");
-      tr.className = "clickable";
-      const pfCls = money(s.daily_profit_factor) > 1 ? "pos" : "neg";
-      tr.innerHTML =
-        "<td>" + esc(s.name) + "</td>" +
-        "<td>" + esc(s.platform) + "</td>" +
-        "<td class='num'>" + esc(s.instrument) + "</td>" +
-        "<td class='num'>" + s.trades + "</td>" +
-        "<td class='num " + clsSign(money(s.total_net_pnl_usd)) + "'>" + fmtUsd(s.total_net_pnl_usd) + "</td>" +
-        "<td class='num " + pfCls + "'>" + fmtNum(s.daily_profit_factor) + "</td>" +
-        "<td class='num'>" + s.daily_sharpe_252.toFixed(2) + "</td>" +
-        "<td class='num neg'>" + fmtUsd(money(s.max_drawdown_usd), false) + "</td>" +
-        "<td><span class='pill neu'>Historical</span></td>";
       const openDetail = () => {
         STATE.detail = s;
         STATE.detailTab = "equity";
@@ -2330,16 +2665,53 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
         setSection("detail");
         history.pushState(null, "", "#detail");
       };
-      tr.tabIndex = 0;
-      tr.setAttribute("role", "button");
-      tr.setAttribute("aria-label", s.name + " " + s.platform + " strategy detail");
-      tr.addEventListener("click", openDetail);
-      tr.addEventListener("keydown", (event) => {
+      if (view === "list") {
+        const tr = document.createElement("tr");
+        tr.className = "clickable";
+        const pfCls = money(s.daily_profit_factor) > 1 ? "pos" : "neg";
+        tr.innerHTML =
+          "<td>" + esc(s.name) + "</td>" +
+          "<td>" + esc(s.platform) + "</td>" +
+          "<td class='num'>" + esc(s.instrument) + "</td>" +
+          "<td class='num'>" + s.trades + "</td>" +
+          "<td class='num " + clsSign(money(s.total_net_pnl_usd)) + "'>" + fmtUsd(s.total_net_pnl_usd) + "</td>" +
+          "<td class='num " + pfCls + "'>" + fmtNum(s.daily_profit_factor) + "</td>" +
+          "<td class='num'>" + s.daily_sharpe_252.toFixed(2) + "</td>" +
+          "<td class='num neg'>" + fmtUsd(money(s.max_drawdown_usd), false) + "</td>" +
+          "<td><span class='pill neu'>Historical</span></td>";
+        tr.tabIndex = 0;
+        tr.setAttribute("role", "button");
+        tr.setAttribute("aria-label", s.name + " " + s.platform + " strategy detail");
+        tr.addEventListener("click", openDetail);
+        tr.addEventListener("keydown", (event) => {
+          if (event.key !== "Enter" && event.key !== " ") return;
+          event.preventDefault();
+          openDetail();
+        });
+        tbody.appendChild(tr);
+        return;
+      }
+      const card = document.createElement("article");
+      card.className = "lib-card";
+      card.tabIndex = 0;
+      card.setAttribute("role", "button");
+      card.setAttribute("aria-label", s.name + " " + s.platform + " strategy detail");
+      card.innerHTML =
+        "<div class='lib-card-top'><strong>" + esc(s.name) + "</strong><span class='platform-tag'>" + esc(s.platform) + "</span></div>" +
+        "<div class='lib-card-meta'>" + esc(s.instrument) + " · " + s.trades + " trades</div>" +
+        "<div class='lib-figs'>" +
+        "<div class='lib-fig'><em>Net P&L</em><b class='" + clsSign(money(s.total_net_pnl_usd)) + "'>" + fmtUsd(s.total_net_pnl_usd) + "</b></div>" +
+        "<div class='lib-fig'><em>Daily PF</em><b>" + fmtNum(s.daily_profit_factor) + "</b></div>" +
+        "<div class='lib-fig'><em>Sharpe</em><b>" + s.daily_sharpe_252.toFixed(2) + "</b></div>" +
+        "<div class='lib-fig'><em>Max DD</em><b class='neg'>" + fmtUsd(money(s.max_drawdown_usd), false) + "</b></div>" +
+        "</div>";
+      card.addEventListener("click", openDetail);
+      card.addEventListener("keydown", (event) => {
         if (event.key !== "Enter" && event.key !== " ") return;
         event.preventDefault();
         openDetail();
       });
-      tbody.appendChild(tr);
+      cardsBox.appendChild(card);
     });
   }
 
@@ -2645,6 +3017,11 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
       return av < bv ? -STATE.sort.dir : STATE.sort.dir;
     });
   }
+
+  $("#lib-view").addEventListener("click", (e) => {
+    const btn = e.target.closest("button[data-lib-view]");
+    if (btn) setLibView(btn.dataset.libView);
+  });
 
   $("#lib-filter").addEventListener("input", (e) => {
     STATE.libFilter = e.target.value;

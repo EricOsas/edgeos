@@ -57,6 +57,7 @@
     const latest = item && item.latest ? item.latest : null;
     const connection = item && item.connection ? item.connection : {};
     const positions = Array.isArray(item && item.open_positions) ? item.open_positions : [];
+    const history = Array.isArray(item && item.history) ? item.history.map(historyRow) : [];
     return {
       id: item && item.account_id ? item.account_id : '',
       maskedBrokerId: item && item.label ? item.label : 'Account',
@@ -66,6 +67,9 @@
       balance: latest ? finite(latest.balance) : null,
       equity: latest ? finite(latest.equity) : null,
       floatingPl: latest ? finite(latest.floating_pl) : null,
+      gainPct: latest ? finite(latest.gain_pct) : null,
+      drawdownPct: latest ? finite(latest.drawdown_pct) : null,
+      positionsCount: latest && Number.isInteger(latest.positions_count) ? latest.positions_count : null,
       currency: (latest && latest.currency) || (item && item.base_currency) || null,
       connectionId: typeof connection.id === 'string' ? connection.id : '',
       credentialId: typeof connection.credential_id === 'string' ? connection.credential_id : '',
@@ -75,11 +79,15 @@
       freshnessText: freshnessText((item && item.freshness && item.freshness.state) || 'unknown'),
       ageMinutes: item && item.freshness && Number.isFinite(item.freshness.age_minutes) ? item.freshness.age_minutes : null,
       providerLastUpdateText: latest ? utcText(latest.observed_at) : '—',
+      lastSuccessAt: connection.last_success_at || null,
+      lastSuccessText: utcText(connection.last_success_at),
+      lastTradeAt: item && item.last_trade_at ? item.last_trade_at : null,
+      lastTradeText: item && item.last_trade_at ? brokerText(item.last_trade_at) : '—',
       fetchedAtUtc: utcText(generatedAt),
       attribution: 'Unattributed',
       openTrades: positions.map(trade),
       openOrders: [],
-      recentHistory: [],
+      recentHistory: history,
       possibleGap: false
     };
   }
@@ -91,6 +99,7 @@
       action: action(item.side),
       volume: finite(item.volume),
       price: finite(item.close_price),
+      closedAt: item.close_at || item.open_at || null,
       profit: finite(item.profit),
       timeText: brokerText(item.close_at || item.open_at),
       comment: item.comment || null,

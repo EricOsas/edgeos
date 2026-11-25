@@ -12,7 +12,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/app.css?v=1789188e1577">
+<link rel="stylesheet" href="css/app.css?v=1fa847a4a3bf">
 <script>
   if ('serviceWorker' in navigator) {
     const hadController = !!navigator.serviceWorker.controller;
@@ -131,10 +131,16 @@
         <div class="title-actions"><div class="freshness">All strategies</div></div>
       </div>
       <div class="tabs" id="library-tabs" role="group" aria-label="Library view"></div>
-      <div style="margin-bottom:8px;position:relative;">
-        <input id="lib-filter" type="search" placeholder="Filter strategies…" style="width:260px;padding:6px 10px;border:1px solid var(--border);border-radius:6px;background:var(--surface);color:var(--text);font:inherit;">
+      <div class="lib-tools">
+        <input id="lib-filter" type="search" placeholder="Filter strategies…" aria-label="Filter strategies" style="width:260px;padding:6px 10px;border:1px solid var(--border);border-radius:6px;background:var(--surface);color:var(--text);font:inherit;">
+        <div class="acc-view-switch" id="lib-view" role="group" aria-label="Strategy Library view">
+          <button type="button" data-lib-view="list" aria-pressed="true">List</button>
+          <button type="button" data-lib-view="cards" aria-pressed="false">Cards</button>
+          <button type="button" data-lib-view="grid" aria-pressed="false">Grid</button>
+        </div>
       </div>
-      <div class="tablewrap"><table id="library-table">
+      <div id="library-cards" class="lib-cards" hidden></div>
+      <div class="tablewrap" id="library-table-wrap"><table id="library-table">
         <thead><tr>
           <th>Strategy</th><th>Platform</th><th class="num">Instrument</th><th class="num">Trades</th><th class="num">Net P&L</th><th class="num">Daily PF</th><th class="num">Sharpe</th><th class="num">Max DD</th><th>Data</th>
         </tr></thead>
@@ -186,41 +192,35 @@
     </div>
 
     <div id="accounts" class="section" style="display:none">
-      <div class="title-row"><div><h1 id="acc-title">Accounts</h1><span class="title-sub" id="acc-subtitle">Read-only accounts discovered from connected providers</span></div>
-        <div class="title-actions"><button class="btn ghost" id="acc-signout" hidden>Sign out</button><button class="btn ghost" id="acc-back" hidden>Back to accounts</button></div>
+      <div class="title-row"><div><h1 id="acc-title">Accounts</h1><span class="title-sub" id="acc-subtitle">Read-only accounts from connected providers</span></div>
+        <div class="title-actions"><button class="btn ghost" id="acc-signout" hidden>Sign out</button><button class="btn ghost" id="acc-back" hidden>Back</button></div>
       </div>
-      <div id="acc-list-view">
-        <div class="card acc-source-card" id="acc-source-card" style="margin-bottom:16px;">
-          <div class="card-head">
-            <div><h3>Source</h3></div>
-            <div class="acc-source-head"><span class="pill neu" id="acc-state">Unavailable</span></div>
-          </div>
+      <div id="acc-source-view">
+        <div class="card acc-source-card">
+          <div class="card-head"><div><h2 class="acc-page-title">Sources</h2><p class="small muted-label">Choose where EdgeOS reads accounts from.</p></div><span class="pill neu" id="acc-state">Unavailable</span></div>
           <p class="small" id="acc-message" hidden></p>
-          <form id="acc-signin" hidden autocomplete="off" aria-describedby="acc-message" style="margin-top:10px;">
+          <form id="acc-signin" hidden autocomplete="off" aria-describedby="acc-message">
             <div class="acc-signin-row">
               <input class="input" id="acc-passphrase" name="passphrase" type="password" autocomplete="current-password" aria-label="Owner passphrase" placeholder="Owner passphrase" required>
               <button class="btn" type="submit">Sign in</button>
             </div>
             <p class="small" id="acc-signin-note" role="status" aria-live="polite"></p>
           </form>
-          <div id="acc-provider-list" class="int-list" role="group" aria-label="Providers"></div>
-          <div class="acc-connection-list" id="acc-connection-list" role="group" aria-label="Myfxbook logins" hidden></div>
-          <div class="acc-source-selected" id="acc-source-selected" hidden>
-            <div class="acc-source-selected-main">
-              <span class="small muted-label">Reading</span>
-              <strong id="acc-source-name">—</strong>
-              <span class="small" id="acc-source-meta"></span>
-            </div>
-            <button class="btn ghost btn-sm" type="button" id="acc-source-change">Change</button>
-          </div>
+          <div id="acc-provider-grid" class="src-grid" role="list" aria-label="Account sources"></div>
         </div>
-        <div class="card" id="acc-linked-card" style="margin-bottom:16px;" hidden>
+      </div>
+      <div id="acc-provider-view" hidden>
+        <div class="card acc-provider-head">
+          <div class="card-head"><div><h2 class="acc-page-title" id="acc-provider-name">Choose a login</h2><p class="small muted-label" id="acc-provider-sub"></p></div><span class="pill neu" id="acc-provider-state">—</span></div>
+          <div id="acc-login-list" class="login-grid" role="list" aria-label="Provider logins"></div>
+          <p class="small muted" id="acc-provider-note" hidden></p>
+        </div>
+        <div class="card" id="acc-linked-card" hidden>
           <div class="card-head">
             <div><h3 id="acc-accounts-heading">Accounts</h3><p class="small muted-label" id="acc-accounts-caption"></p></div>
             <div class="acc-view-switch" role="group" aria-label="Account view">
-              <button type="button" data-acc-view="list" aria-pressed="true">List</button>
-              <button type="button" data-acc-view="cards" aria-pressed="false">Cards</button>
-              <button type="button" data-acc-view="grid" aria-pressed="false">Grid</button>
+              <button type="button" data-acc-view="list" aria-pressed="false" aria-label="List view" title="List view"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13"/><path d="M4 6h.01M4 12h.01M4 18h.01"/></svg></button>
+              <button type="button" data-acc-view="cards" aria-pressed="true" aria-label="Card view" title="Card view"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="8" height="16" rx="1.5"/><rect x="13" y="4" width="8" height="16" rx="1.5"/></svg></button>
             </div>
             <span class="pill neu" id="acc-list-count">—</span>
           </div>
@@ -229,50 +229,55 @@
             <button class="btn primary" type="button" id="acc-empty-sync" hidden>Sync now</button>
           </div>
           <div class="tablewrap" id="acc-list-wrap" tabindex="0" role="region" aria-label="Account list" hidden>
-            <table id="acc-list-table" aria-label="Accounts discovered from the selected source">
-              <thead><tr><th>Account</th><th>Provider</th><th>Currency</th><th class="num">Balance</th><th class="num">Equity</th><th>Last provider update</th></tr></thead>
-              <tbody><tr><td colspan="6" class="small muted" style="text-align:center;padding:16px;">Loading account snapshot…</td></tr></tbody>
+            <table id="acc-list-table" aria-label="Accounts discovered from the selected login">
+              <thead><tr><th>Account</th><th>Currency</th><th class="num">Balance</th><th class="num">Equity</th><th>Last traded</th></tr></thead>
+              <tbody></tbody>
             </table>
           </div>
-          <div class="acc-cards" id="acc-cards-wrap" hidden></div>
-          <div class="acc-grid" id="acc-grid-wrap" hidden></div>
+          <div class="acc-cards" id="acc-cards-wrap"></div>
           <p class="small" id="acc-list-note" role="status" aria-live="polite"></p>
         </div>
       </div>
       <div id="acc-detail-body" hidden>
-      <div class="card" style="margin-bottom:16px;">
-        <div class="card-head"><h3>Account summary</h3></div>
-        <p class="small">Balance: <strong id="acc-balance">—</strong> · Equity: <strong id="acc-equity">—</strong> · <span id="acc-currency">—</span></p>
-        <p class="small">Provider update: <span id="acc-provider-update">—</span> · Fetched: <span id="acc-fetch-utc">—</span></p>
-        <p class="small">Attribution: <span id="acc-attribution">Unattributed</span></p>
-      </div>
-      <div class="card acc-analytics-card">
-        <div class="card-head"><div><h3>Sub-account equity by strategy</h3><p class="small muted-label">Cumulative realized P&amp;L by provider comment/magic.</p></div><span class="pill neu" id="acc-strategy-count">0 identified</span></div>
-        <div class="acc-legend" id="acc-legend" aria-label="Strategy curve key"></div>
-        <p class="small muted-label" id="acc-curve-note">No strategy attribution in this snapshot.</p>
-        <div class="chart-wrap acc-chart-wrap"><canvas id="acc-equity-canvas" role="img" aria-label="Realized cumulative profit by identified strategy"></canvas></div>
-      </div>
-      <div class="grid">
-        <div class="card">
-          <div class="card-head"><h3>Open trades and orders</h3><span class="pill neu" id="acc-open-count">0</span></div>
-          <div class="tablewrap" tabindex="0" role="region" aria-label="Open trades and orders"><table id="acc-open-table"><thead><tr><th>Instrument</th><th>Side</th><th class="num">Volume</th><th class="num">Price</th><th class="num">Profit</th><th>Time (broker-local)</th></tr></thead><tbody><tr><td colspan="6" class="small muted" style="text-align:center;padding:16px;">No open positions in the last snapshot</td></tr></tbody></table></div>
+        <div class="kpi-strip acc-kpis" id="acc-kpis"></div>
+        <p class="small muted-label" id="acc-detail-meta"></p>
+        <div class="grid acc-analysis-grid">
+          <div class="card acc-perf-card">
+            <div class="card-head"><div><h3>Account growth</h3><p class="small muted-label" id="acc-curve-note">Realized P&amp;L from this account's closed trades.</p></div><span class="pill neu" id="acc-curve-count">0</span></div>
+            <div class="chart-wrap acc-chart-wrap"><canvas id="acc-equity-canvas" role="img" aria-label="Cumulative realized P&amp;L for this account"></canvas></div>
+          </div>
+          <div class="card acc-assets-card">
+            <div class="card-head"><div><h3>Assets traded</h3><p class="small muted-label" id="acc-assets-note">Share of closed trades by instrument.</p></div></div>
+            <div class="acc-assets-body">
+              <div class="acc-donut"><canvas id="acc-assets-canvas" role="img" aria-label="Share of trades by instrument"></canvas></div>
+              <ul class="acc-assets-legend" id="acc-assets-legend"></ul>
+            </div>
+          </div>
         </div>
-        <div class="card">
-          <div class="card-head"><h3>Recent history</h3><span class="pill neu" id="acc-history-count">0</span></div>
-          <div class="tablewrap" tabindex="0" role="region" aria-label="Recent history"><table id="acc-history-table"><thead><tr><th>Instrument</th><th>Strategy ID / comment</th><th>Side</th><th class="num">Volume</th><th class="num">Price</th><th class="num">Net P&amp;L</th><th>Time (broker-local)</th></tr></thead><tbody><tr><td colspan="7" class="small muted" style="text-align:center;padding:16px;">No provider history in the last snapshot</td></tr></tbody></table></div>
-          <p class="small small muted-label" id="acc-gap-note" hidden>Latest 50 transactions.</p>
+        <div class="grid">
+          <div class="card">
+            <div class="card-head"><h3>Open trades and orders</h3><span class="pill neu" id="acc-open-count">0</span></div>
+            <div class="tablewrap" tabindex="0" role="region" aria-label="Open trades and orders"><table id="acc-open-table"><thead><tr><th>Instrument</th><th>Side</th><th class="num">Volume</th><th class="num">Price</th><th class="num">Profit</th><th>Time (broker-local)</th></tr></thead><tbody><tr><td colspan="6" class="small muted" style="text-align:center;padding:16px;">No open positions in the last snapshot</td></tr></tbody></table></div>
+          </div>
+          <div class="card">
+            <div class="card-head"><h3>Recent history</h3><span class="pill neu" id="acc-history-count">0</span></div>
+            <div class="tablewrap" tabindex="0" role="region" aria-label="Recent history"><table id="acc-history-table"><thead><tr><th>Instrument</th><th>Strategy ID / comment</th><th>Side</th><th class="num">Volume</th><th class="num">Price</th><th class="num">Net P&amp;L</th><th>Time (broker-local)</th></tr></thead><tbody><tr><td colspan="7" class="small muted" style="text-align:center;padding:16px;">No provider history in the last snapshot</td></tr></tbody></table></div>
+            <p class="small muted-label" id="acc-gap-note" hidden>Latest 50 transactions.</p>
+          </div>
         </div>
-      </div>
-      <div class="card" id="acc-opening-card" style="margin-bottom:16px;">
-        <div class="card-head"><h3>Opening balance</h3><span class="pill neu" id="acc-opening-state">Not set</span></div>
-        <form id="acc-opening-form" class="acc-opening-form">
-          <label class="acc-field" for="acc-opening-amount"><span>Amount</span><input id="acc-opening-amount" name="amount" type="number" step="0.01" inputmode="decimal" autocomplete="off" required></label>
-          <label class="acc-field" for="acc-opening-currency"><span>Currency</span><input id="acc-opening-currency" name="currency" type="text" maxlength="3" pattern="[A-Za-z]{3}" autocomplete="off" placeholder="USD"></label>
-          <label class="acc-field" for="acc-opening-date"><span>Effective date</span><input id="acc-opening-date" name="effective_date" type="date" required></label>
-          <button type="submit" class="btn" id="acc-opening-save">Save balance</button>
-        </form>
-        <p class="small" id="acc-opening-note" role="status" hidden></p>
-      </div>
+        <details class="acc-disclosure" id="acc-opening-details">
+          <summary><span>Account settings</span><span class="small muted-label">Opening balance</span><span class="pill neu" id="acc-opening-state">Not set</span></summary>
+          <div class="acc-disclosure-body">
+            <p class="small muted-label">Only needed when deposits or withdrawals make the report start from the wrong equity. Reports use it as the starting point; trade history is never changed.</p>
+            <form id="acc-opening-form" class="acc-opening-form">
+              <label class="acc-field" for="acc-opening-amount"><span>Amount</span><input id="acc-opening-amount" name="amount" type="number" step="0.01" inputmode="decimal" autocomplete="off" required></label>
+              <label class="acc-field" for="acc-opening-currency"><span>Currency</span><input id="acc-opening-currency" name="currency" type="text" maxlength="3" pattern="[A-Za-z]{3}" autocomplete="off" placeholder="USD"></label>
+              <label class="acc-field" for="acc-opening-date"><span>Effective date</span><input id="acc-opening-date" name="effective_date" type="date" required></label>
+              <button type="submit" class="btn" id="acc-opening-save">Save balance</button>
+            </form>
+            <p class="small" id="acc-opening-note" role="status" hidden></p>
+          </div>
+        </details>
       </div>
     </div>
 
@@ -470,7 +475,7 @@
   </div>
 </div>
 <script src="js/attribution.js?v=0dac0e0224bb"></script>
-<script src="js/accounts-view.js?v=b98a1a818142"></script>
-<script src="js/app.js?v=0ba228103787"></script>
+<script src="js/accounts-view.js?v=4532374d57c0"></script>
+<script src="js/app.js?v=47388870132a"></script>
 </body>
 </html>

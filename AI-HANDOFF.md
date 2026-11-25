@@ -1,3 +1,41 @@
+## 2026-11-25 — account KPI header, static card curves, and account-page polish
+
+Owner corrections: account detail should inherit the Overview KPI/curve language; card view should
+show each account's curve statically; grid view is gone; login selection must reset on leaving the
+provider page; account-card header must not repeat the profile username; view switcher must be
+icon-only and centred; opening balance is a setting, not a banner.
+
+- **KPI header**: balance, equity, floating P&L, gain with max drawdown, using the Overview
+  `.kpi-strip` / `.kpi-cell` cards and icons; provider/update/fetch rows removed from the detail.
+- **One equity chart**: account growth now calls the same `renderEquityChart` as Overview/Strategy
+  Library (gradient, drawdown shading, 5-period MA, record-high dots, shared hover tooltip, 300 px).
+  The tooltip shows the broker-local trade timestamp; duplicate date-axis labels are suppressed.
+- **Static card curves**: each card renders cumulative closed-trade P&L over the account's last 50
+  history rows, drawn after the Cards panel becomes visible; 42 px, blue/red, last point marked.
+- **View modes**: only List and Cards remain, both icon-only and centred with a three-column card
+  header; Cards is the default via a new `edgeos:accounts:view:v2` key, so old stored "list"
+  preferences cannot override the owner's default. Grid markup, CSS and code removed.
+- **Two time labels**: linked login shows `Updated <latest success across its accounts>`; each account
+  shows `Last traded <broker-local>` from `MAX(COALESCE(close_at, open_at))`. The single-account API
+  now derives the same timestamp from its history so detail no longer shows "Last traded —".
+- **Selection reset**: leaving the provider page clears the chosen login; re-entering Myfxbook asks
+  for the login again and hides the Accounts card until it is tapped.
+- **Header cleanup**: the accounts card no longer repeats the profile username; the username remains
+  in the provider header/login row and the account-detail subtitle.
+- **Opening balance**: moved from below the KPIs to the bottom as a compact
+  `Account settings · Opening balance` disclosure; saving still prevents reload/scroll jump.
+- **Loading flash**: all snapshot loading copy removed; only the connected/loading/not-connected chip
+  changes, so the card no longer shifts while data arrives.
+- **Mobile tables**: list/open/history tables drop non-essential columns at ≤700 px and fit the
+  viewport; no horizontal page overflow on iPhone 15 (393 CSS px).
+
+Worker `4a32da18-b30c-4cfa-b027-a620bbd70004`; asset hashes: app `47388870132a`, CSS `1fa847a4a3bf`,
+accounts-view `4532374d57c0`. Tests 245/245. Live desktop 1280 px and iPhone 15 passes cover source →
+Myfxbook → login → cards → detail → hover, back-navigation reset, cards/list toggle and mobile tables.
+
+Open: account-card sparklines are static per render (not redrawn on rotation); six-hour sync at
+12:00 UTC; pending-order/history filters and pagination remain.
+
 ## 2026-11-25 — accounts source-first flow, view modes, and real account detail
 
 Owner corrections: Accounts must require a provider and Myfxbook login before any account shows,

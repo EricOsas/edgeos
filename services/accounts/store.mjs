@@ -47,6 +47,23 @@ function coverage(raw) {
   }
 }
 
+const LAST_TRADE_SQL = [
+  'SELECT connection_id, MAX(COALESCE(close_at, open_at)) AS last_trade_at',
+  'FROM history_trades',
+  'GROUP BY connection_id'
+].join(' ');
+
+const SNAPSHOT_HISTORY_SQL = [
+  'SELECT connection_id, ticket, symbol, side, volume, open_at, close_at, profit, comment, magic FROM (',
+  '  SELECT h.*, ROW_NUMBER() OVER (',
+  '    PARTITION BY h.connection_id ORDER BY COALESCE(h.close_at, h.open_at) DESC, h.ticket DESC',
+  '  ) AS rn',
+  '  FROM history_trades h',
+  "  WHERE h.symbol IS NOT NULL AND h.symbol <> ''",
+  ') WHERE rn <= 50',
+  'ORDER BY connection_id, COALESCE(close_at, open_at), ticket'
+].join(' ');
+
 const ACCOUNT_SQL = SNAPSHOT_SQL.replace('ORDER BY a.label, c.source_method', 'WHERE a.id = ?\nORDER BY a.label, c.source_method');
 const ACCOUNT_POSITIONS_SQL = POSITIONS_SQL.replace('ORDER BY c.account_id, p.symbol, p.ticket', 'AND p.connection_id = ?\nORDER BY p.symbol, p.ticket');
 const ACCOUNT_ORDERS_SQL = [
@@ -79,7 +96,27 @@ function serializePosition(row) {
   };
 }
 
-function serializeAccount(row, positions, now) {
+function serializeHistory(trade) {
+  return {
+    ticket: trade.ticket,
+    symbol: trade.symbol ?? null,
+    side: trade.side ?? null,
+    volume: num(trade.volume),
+    open_at: trade.open_at ?? null,
+    close_at: trade.close_at ?? null,
+    open_price: num(trade.open_price),
+    close_price: num(trade.close_price),
+    profit: num(trade.profit),
+    comment: trade.comment ?? null,
+    magic: trade.magic ?? null
+  };
+}
+
+function serializeAccount(row, positions, now, history = []) {
+  const lastTrade = history.reduce((latest, trade) => {
+    const stamp = trade.close_at || trade.open_at || null;
+    return stamp && (!latest || stamp > latest) ? stamp : latest;
+  }, null);
   return {
     account_id: row.id,
     label: row.label,
@@ -105,7 +142,9 @@ function serializeAccount(row, positions, now) {
       field_coverage: coverage(row.field_coverage)
     } : null,
     freshness: freshness(row.observed_at, row.stale_after_minutes, now),
-    open_positions: positions
+    last_trade_at: row.last_trade_at ?? lastTrade,
+    open_positions: positions,
+    history
   };
 }
 
@@ -117,9 +156,10 @@ export async function readAccount(db, accountId, now = Date.now()) {
   const positions = await db.prepare(ACCOUNT_POSITIONS_SQL).bind(row.connection_id).all();
   const orders = await db.prepare(ACCOUNT_ORDERS_SQL).bind(row.connection_id, row.connection_id).all();
   const history = await db.prepare(ACCOUNT_HISTORY_SQL).bind(row.connection_id).all();
+  const historyRows = (history?.results ?? []).map(serializeHistory);
   return {
     generated_at: new Date(now).toISOString(),
-    account: serializeAccount(row, (positions?.results ?? []).map(serializePosition), now),
+    account: serializeAccount(row, (positions?.results ?? []).map(serializePosition), now, historyRows),
     open_orders: (orders?.results ?? []).map(order => ({
       ticket: order.ticket,
       symbol: order.symbol,
@@ -131,26 +171,25 @@ export async function readAccount(db, accountId, now = Date.now()) {
       take_profit: num(order.take_profit),
       placed_at: order.placed_at ?? null
     })),
-    history: (history?.results ?? []).map(trade => ({
-      ticket: trade.ticket,
-      symbol: trade.symbol ?? null,
-      side: trade.side ?? null,
-      volume: num(trade.volume),
-      open_at: trade.open_at ?? null,
-      close_at: trade.close_at ?? null,
-      open_price: num(trade.open_price),
-      close_price: num(trade.close_price),
-      profit: num(trade.profit),
-      comment: trade.comment ?? null,
-      magic: trade.magic ?? null
-    }))
+    history: (history?.results ?? []).map(serializeHistory)
   };
 }
 
 export async function readSnapshot(db, now = Date.now()) {
   const snapshot = await db.prepare(SNAPSHOT_SQL).all();
   const positions = await db.prepare(POSITIONS_SQL).all();
+  const historyRows = await db.prepare(SNAPSHOT_HISTORY_SQL).all();
+  const lastTradeRows = await db.prepare(LAST_TRADE_SQL).all();
+  const lastTradeByConnection = new Map();
+  for (const trade of lastTradeRows?.results ?? []) {
+    if (trade.connection_id && trade.last_trade_at) lastTradeByConnection.set(trade.connection_id, trade.last_trade_at);
+  }
   const byConnection = new Map();
+  const historyByConnection = new Map();
+  for (const trade of historyRows?.results ?? []) {
+    if (!historyByConnection.has(trade.connection_id)) historyByConnection.set(trade.connection_id, []);
+    historyByConnection.get(trade.connection_id).push(serializeHistory(trade));
+  }
   for (const row of positions?.results ?? []) {
     if (!byConnection.has(row.connection_id)) byConnection.set(row.connection_id, []);
     byConnection.get(row.connection_id).push({
@@ -191,7 +230,9 @@ export async function readSnapshot(db, now = Date.now()) {
       field_coverage: coverage(row.field_coverage)
     } : null,
     freshness: freshness(row.observed_at, row.stale_after_minutes, now),
-    open_positions: byConnection.get(row.connection_id) ?? []
+    last_trade_at: lastTradeByConnection.get(row.connection_id) ?? null,
+    open_positions: byConnection.get(row.connection_id) ?? [],
+    history: historyByConnection.get(row.connection_id) ?? []
   }));
   return { generated_at: new Date(now).toISOString(), accounts };
 }
