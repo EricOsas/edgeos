@@ -614,7 +614,6 @@ button.int-row.acc-provider:disabled { cursor: not-allowed; opacity: 0.72; }
 .acc-card-figs em { display: block; font-style: normal; font-size: 10px; letter-spacing: 0.04em; text-transform: uppercase; color: var(--muted); }
 .acc-card-figs b { font-weight: 600; font-size: 14px; }
 .acc-card-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; font-variant-numeric: tabular-nums; }
-.acc-card-go { color: var(--muted); }
 .acc-card-spark { display: block; height: 42px; margin-top: 2px; }
 .acc-card-spark canvas { display: block; width: 100%; height: 42px; }
 .acc-kpis { margin-bottom: 10px; }
@@ -712,6 +711,7 @@ button.int-row.acc-provider:disabled { cursor: not-allowed; opacity: 0.72; }
 .lib-fig em { display: block; font-style: normal; font-size: 10px; letter-spacing: 0.04em; text-transform: uppercase; color: var(--muted); margin-bottom: 2px; }
 .lib-fig b { font-weight: 600; font-size: 13px; }
 @media (max-width: 640px) { .lib-figs { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.acc-open-empty { padding: 12px 0 2px; }
 #acc-detail-body .grid { grid-template-columns: 1fr; }
 #acc-detail-body .grid > .card { grid-column: auto !important; }
 @media (max-width: 640px) {
@@ -973,13 +973,12 @@ input, select, textarea { max-width: 100%; }
   .tablewrap table { min-width: 0; width: 100%; }
   #acc-list-table th:nth-child(2), #acc-list-table td:nth-child(2),
   #acc-list-table th:nth-child(4), #acc-list-table td:nth-child(4),
-  #acc-open-table th:nth-child(4), #acc-open-table td:nth-child(4),
-  #acc-open-table th:nth-child(6), #acc-open-table td:nth-child(6),
+  #acc-open-table th:nth-child(3), #acc-open-table td:nth-child(3),
+  #acc-open-table th:nth-child(5), #acc-open-table td:nth-child(5),
+  #acc-history-table th:nth-child(2), #acc-history-table td:nth-child(2),
   #acc-history-table th:nth-child(3), #acc-history-table td:nth-child(3),
-  #acc-history-table th:nth-child(4), #acc-history-table td:nth-child(4),
-  #acc-history-table th:nth-child(5), #acc-history-table td:nth-child(5),
-  #acc-history-table th:nth-child(7), #acc-history-table td:nth-child(7) { display: none; }
-  #acc-history-table td:nth-child(2) { white-space: normal; overflow-wrap: anywhere; }
+  #acc-history-table th:nth-child(4), #acc-history-table td:nth-child(4) { display: none; }
+  #acc-history-table td:nth-child(6) { white-space: normal; overflow-wrap: anywhere; }
   #acc-list-table td, #acc-open-table td, #acc-history-table td { padding: 8px 6px; }
 }
 @media (max-width: 700px) { .canvas { padding: 20px 16px 32px; } }

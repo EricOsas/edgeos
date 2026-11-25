@@ -61,7 +61,7 @@ const SNAPSHOT_HISTORY_SQL = [
   '  FROM history_trades h',
   "  WHERE h.symbol IS NOT NULL AND h.symbol <> ''",
   ') WHERE rn <= 50',
-  'ORDER BY connection_id, COALESCE(close_at, open_at), ticket'
+  'ORDER BY connection_id, COALESCE(close_at, open_at) DESC, ticket DESC'
 ].join(' ');
 
 const ACCOUNT_SQL = SNAPSHOT_SQL.replace('ORDER BY a.label, c.source_method', 'WHERE a.id = ?\nORDER BY a.label, c.source_method');

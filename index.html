@@ -12,7 +12,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/app.css?v=1fa847a4a3bf">
+<link rel="stylesheet" href="css/app.css?v=e298b0fa3511">
 <script>
   if ('serviceWorker' in navigator) {
     const hadController = !!navigator.serviceWorker.controller;
@@ -257,11 +257,12 @@
         <div class="grid">
           <div class="card">
             <div class="card-head"><h3>Open trades and orders</h3><span class="pill neu" id="acc-open-count">0</span></div>
-            <div class="tablewrap" tabindex="0" role="region" aria-label="Open trades and orders"><table id="acc-open-table"><thead><tr><th>Instrument</th><th>Side</th><th class="num">Volume</th><th class="num">Price</th><th class="num">Profit</th><th>Time (broker-local)</th></tr></thead><tbody><tr><td colspan="6" class="small muted" style="text-align:center;padding:16px;">No open positions in the last snapshot</td></tr></tbody></table></div>
+            <div class="tablewrap" tabindex="0" role="region" aria-label="Open trades and orders"><table id="acc-open-table"><thead><tr><th>Instrument</th><th>Side</th><th class="num">Price</th><th class="num">Profit</th><th>Time (broker-local)</th></tr></thead><tbody><tr><td colspan="5" class="small muted" style="text-align:center;padding:16px;">No pending/open positions in the last snapshot</td></tr></tbody></table></div>
+            <p class="small muted acc-open-empty" id="acc-open-empty" hidden>No pending/open positions in the last snapshot</p>
           </div>
           <div class="card">
             <div class="card-head"><h3>Recent history</h3><span class="pill neu" id="acc-history-count">0</span></div>
-            <div class="tablewrap" tabindex="0" role="region" aria-label="Recent history"><table id="acc-history-table"><thead><tr><th>Instrument</th><th>Strategy ID / comment</th><th>Side</th><th class="num">Volume</th><th class="num">Price</th><th class="num">Net P&amp;L</th><th>Time (broker-local)</th></tr></thead><tbody><tr><td colspan="7" class="small muted" style="text-align:center;padding:16px;">No provider history in the last snapshot</td></tr></tbody></table></div>
+            <div class="tablewrap" tabindex="0" role="region" aria-label="Recent history"><table id="acc-history-table"><thead><tr><th>Instrument</th><th>Time (broker-local)</th><th>Side</th><th class="num">Price</th><th class="num">Net P&amp;L</th><th>Strategy ID / comment</th></tr></thead><tbody><tr><td colspan="6" class="small muted" style="text-align:center;padding:16px;">No provider history in the last snapshot</td></tr></tbody></table></div>
             <p class="small muted-label" id="acc-gap-note" hidden>Latest 50 transactions.</p>
           </div>
         </div>
@@ -476,6 +477,6 @@
 </div>
 <script src="js/attribution.js?v=0dac0e0224bb"></script>
 <script src="js/accounts-view.js?v=4532374d57c0"></script>
-<script src="js/app.js?v=47388870132a"></script>
+<script src="js/app.js?v=897e964d47f2"></script>
 </body>
 </html>

@@ -552,17 +552,19 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
   function accRow(row, withStrategy) {
     const pnl = row.profit == null ? "—" : fmtUsd(row.profit);
     return "<tr><td>" + esc(row.symbol || "—") + "</td>" +
-      (withStrategy ? "<td>" + esc(accStrategyKey(row) || "—") + "</td>" : "") +
-      "<td>" + esc(row.action || "—") +
-      "</td><td class='num'>" + (row.volume == null ? "—" : money(row.volume).toFixed(2)) +
-      "</td><td class='num'>" + (row.price == null ? "—" : money(row.price).toFixed(2)) +
+      (withStrategy ? "<td>" + esc(row.timeText || "—") + "</td>" : "") +
+      "<td>" + esc(row.action || "—") + "</td>" +
+      "<td class='num'>" + (row.price == null ? "—" : money(row.price).toFixed(2)) +
       "</td><td class='num " + (row.profit == null ? "" : clsSign(row.profit)) + "'>" + pnl +
-      "</td><td>" + esc(row.timeText || "—") + "</td></tr>";
+      "</td>" +
+      (withStrategy ? "<td>" + esc(accStrategyKey(row) || "—") + "</td>" : "") +
+      (!withStrategy ? "<td>" + esc(row.timeText || "—") + "</td>" : "") +
+      "</tr>";
   }
   function accTable(tbodySel, rows, emptyText) {
     const tbody = $(tbodySel);
     const withStrategy = tbodySel === "#acc-history-table tbody";
-    const columns = withStrategy ? 7 : 6;
+    const columns = withStrategy ? 6 : 5;
     tbody.innerHTML = rows.length ? rows.map((row) => accRow(row, withStrategy)).join("")
       : "<tr><td colspan='" + columns + "' class='small muted' style='text-align:center;padding:16px;'>" + emptyText + "</td></tr>";
   }
@@ -575,18 +577,30 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
   function accTradeRows(history) {
     return (Array.isArray(history) ? history : []).filter((row) => row && row.symbol && row.symbol !== "—" && Number.isFinite(row.profit));
   }
-  function accCumulative(history) {
+  function accChronological(history) {
     const rows = accTradeRows(history);
+    const stamp = (row) => {
+      const value = Date.parse(row && row.closedAt ? row.closedAt : "");
+      return Number.isFinite(value) ? value : null;
+    };
+    const timed = rows.map((row, index) => ({ row, index, at: stamp(row) }));
+    if (timed.every((item) => item.at !== null)) {
+      timed.sort((a, b) => a.at - b.at || a.index - b.index);
+    }
+    return timed.map((item) => item.row);
+  }
+  function accCumulative(history) {
+    const rows = accChronological(history);
     const points = [{ v: 0, label: "" }];
     let total = 0;
-    rows.slice().reverse().forEach((row) => {
+    rows.forEach((row) => {
       total += row.profit;
       points.push({ v: total, label: row.timeText || "" });
     });
     return { points, total, trades: rows.length };
   }
   function accEquitySeries(account) {
-    const rows = accTradeRows(account && account.recentHistory).slice().reverse();
+    const rows = accChronological(account && account.recentHistory);
     let total = 0;
     return rows.map((row) => {
       total += row.profit;
@@ -921,8 +935,16 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
     accSetChrome("source", null);
     accRenderSourcePage();
   }
-  function accOpenProvider(provider) {
+  function accPushHistory(kind, data) {
+    try {
+      history.pushState(Object.assign({ edgeosAccounts: kind }, data || {}), "", "#accounts");
+    } catch (error) {
+      /* History is an enhancement; the in-page Back control still works. */
+    }
+  }
+  function accOpenProvider(provider, options) {
     if (!ACC_PROVIDER_META[provider]) return;
+    if (!options || options.push !== false) accPushHistory("provider", { provider: provider });
     ACC_PAGE = "provider";
     ACC_PROVIDER = provider;
     ACC_SELECTED = null;
@@ -1192,12 +1214,12 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
         const fresh = accFreshnessClass(account.freshness);
         const trades = accTradeRows(account.recentHistory).length;
         return "<button type='button' class='acc-card' data-acc='" + index + "' aria-label='Open " + esc(account.maskedBrokerId) + "'>" +
-          "<span class='acc-card-top'><strong>" + esc(account.maskedBrokerId) + "</strong><span class='pill " + fresh + "'>" + esc(account.freshnessText || "Unknown") + "</span></span>" +
+          "<span class='acc-card-top'><strong>" + esc(account.maskedBrokerId) + "</strong></span>" +
           "<span class='small muted-label'>" + esc(account.currency || "—") + "</span>" +
           "<span class='acc-card-figs'><span><em>Balance</em><b>" + (account.balance == null ? "—" : fmtUsd(account.balance, false)) + "</b></span>" +
           "<span><em>Equity</em><b>" + (account.equity == null ? "—" : fmtUsd(account.equity, false)) + "</b></span></span>" +
           "<span class='acc-card-spark'><canvas data-acc-spark='" + index + "' role='img' aria-label='" + (trades ? "Realized P&amp;L sparkline for " + trades + " closed trades" : "No closed trades to chart") + "'></canvas></span>" +
-          "<span class='acc-card-foot small muted-label'>Last traded " + esc(account.lastTradeText) + "<span class='acc-card-go'>Open →</span></span>" +
+          "<span class='acc-card-foot small muted-label'>Last traded " + esc(String(account.lastTradeText || "—").replace(/\s+broker$/, "")) + "<span class='pill " + fresh + "'>" + esc(account.freshnessText || "Unknown") + "</span></span>" +
           "</button>";
       }).join("");
       accBindAccountButtons(cards, accounts);
@@ -1515,7 +1537,8 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
     const count = document.getElementById("acc-curve-count");
     if (count) count.textContent = "0";
   }
-  function openAccount(account) {
+  function openAccount(account, options) {
+    if (!options || options.push !== false) accPushHistory("detail", { accountId: account.id });
     ACC_SELECTED = account;
     const sourceView = $("#acc-source-view");
     const providerView = $("#acc-provider-view");
@@ -1523,7 +1546,7 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
     if (providerView) providerView.hidden = true;
     $("#acc-detail-body").hidden = false;
     $("#acc-back").hidden = false;
-    $("#acc-back").textContent = "Back to accounts";
+    $("#acc-back").textContent = "Back to login";
     $("#acc-title").textContent = account.maskedBrokerId + (account.demo ? " (demo)" : "");
     const connection = accSourceConnection();
     $("#acc-subtitle").textContent = connection ? connection.label : "Account detail";
@@ -1547,6 +1570,9 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
       if (ACC_SELECTED !== account) return;
       const detail = ACC_VIEW && ACC_VIEW.mapDetail ? ACC_VIEW.mapDetail(payload) : account;
       ACC_SELECTED = detail;
+      const list = accSourceAccounts();
+      const index = list ? list.findIndex((item) => item.id === detail.id) : -1;
+      if (index >= 0) Object.assign(list[index], detail);
       renderAccountDetail(detail);
     } catch (error) {
       /* Keep the snapshot already on screen; the detail route only adds history. */
@@ -1649,8 +1675,31 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
     if (CANVAS) CANVAS.scrollTop = 0;
   }
   function accBack() {
+    const state = history.state;
+    if (state && state.edgeosAccounts) { history.back(); return; }
     if (ACC_SELECTED) { closeAccount(); return; }
     if (ACC_PAGE === "provider") accShowSourcePage();
+  }
+  function accRestoreProvider(provider) {
+    if (!ACC_PROVIDER_META[provider]) { accShowSourcePage(); return; }
+    ACC_PAGE = "provider";
+    ACC_PROVIDER = provider;
+    ACC_SELECTED = null;
+    const source = $("#acc-source-view");
+    const providerView = $("#acc-provider-view");
+    const detail = $("#acc-detail-body");
+    if (source) source.hidden = true;
+    if (providerView) providerView.hidden = false;
+    if (detail) detail.hidden = true;
+    accSetChrome("provider", provider);
+    accRenderProviderPage();
+    if (CANVAS) CANVAS.scrollTop = 0;
+  }
+  function accRestoreDetail(accountId) {
+    const accounts = accSourceAccounts() || [];
+    const account = accounts.find((item) => item.id === accountId) || (ACC_SELECTED && ACC_SELECTED.id === accountId ? ACC_SELECTED : null);
+    if (!account) { accRestoreProvider(ACC_PROVIDER || "myfxbook"); return; }
+    openAccount(account, { push: false });
   }
   function renderAccountDetail(account) {
     renderAccountKpis(account);
@@ -1660,7 +1709,14 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
     $("#acc-open-count").textContent = String(open.length);
     $("#acc-history-count").textContent = String((account.recentHistory || []).length);
     $("#acc-gap-note").hidden = !account.possibleGap;
-    accTable("#acc-open-table tbody", open, "No open positions in the last snapshot");
+    const openWrap = $("#acc-open-table") ? $("#acc-open-table").closest(".tablewrap") : null;
+    const openEmpty = $("#acc-open-empty");
+    if (openWrap) openWrap.hidden = !open.length;
+    if (openEmpty) {
+      openEmpty.hidden = Boolean(open.length);
+      openEmpty.textContent = "No pending/open positions in the last snapshot";
+    }
+    accTable("#acc-open-table tbody", open, "No pending/open positions in the last snapshot");
     accTable("#acc-history-table tbody", account.recentHistory || [], "No provider history in the last snapshot");
     renderAccountAnalytics(account);
   }
@@ -2034,7 +2090,23 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
       history.pushState(null, "", "#" + section);
     });
   });
-  window.addEventListener("popstate", () => {
+  window.addEventListener("popstate", (event) => {
+    const accountState = event.state && event.state.edgeosAccounts ? event.state : null;
+    if (accountState || (STATE.active === "accounts" && location.hash === "#accounts")) {
+      if (accountState && accountState.edgeosAccounts === "detail") {
+        if (STATE.active !== "accounts") setSection("accounts");
+        accRestoreDetail(accountState.accountId);
+        return;
+      }
+      if (accountState && accountState.edgeosAccounts === "provider") {
+        if (STATE.active !== "accounts") setSection("accounts");
+        accRestoreProvider(accountState.provider);
+        return;
+      }
+      accShowSourcePage();
+      if (CANVAS) CANVAS.scrollTop = 0;
+      return;
+    }
     const id = location.hash.replace("#", "") || "overview";
     if (id === "detail") { setSection("detail"); return; }
     if (["library", "live-monitor"].includes(id)) {
