@@ -57,6 +57,8 @@
       equity: latest ? finite(latest.equity) : null,
       floatingPl: latest ? finite(latest.floating_pl) : null,
       currency: (latest && latest.currency) || (item && item.base_currency) || null,
+      connectionId: typeof connection.id === 'string' ? connection.id : '',
+      credentialId: typeof connection.credential_id === 'string' ? connection.credential_id : '',
       sourceMethod: connection.source_method || 'unknown',
       status: connection.status || 'pending',
       freshness: (item && item.freshness && item.freshness.state) || 'unknown',
@@ -71,6 +73,42 @@
       possibleGap: false
     };
   }
+  /* Single-account payload: the account plus its provider history and pending orders. */
+  function historyRow(row) {
+    const item = row && typeof row === 'object' ? row : {};
+    return {
+      symbol: item.symbol || '—',
+      action: action(item.side),
+      volume: finite(item.volume),
+      price: finite(item.close_price),
+      profit: finite(item.profit),
+      timeText: utcText(item.close_at || item.open_at),
+      comment: item.comment || null,
+      magic: item.magic || null
+    };
+  }
+  function orderRow(row) {
+    const item = row && typeof row === 'object' ? row : {};
+    return {
+      symbol: item.symbol || '—',
+      action: action(item.side),
+      volume: finite(item.volume),
+      price: finite(item.price),
+      profit: null,
+      timeText: utcText(item.placed_at),
+      orderType: item.order_type || null
+    };
+  }
+  function mapDetail(payload) {
+    const generatedAt = payload && payload.generated_at ? payload.generated_at : null;
+    const base = account(payload && payload.account ? payload.account : null, generatedAt);
+    return Object.assign({}, base, {
+      recentHistory: (payload && Array.isArray(payload.history) ? payload.history : []).map(historyRow),
+      openOrders: (payload && Array.isArray(payload.open_orders) ? payload.open_orders : []).map(orderRow),
+      possibleGap: false
+    });
+  }
+
   function map(payload) {
     const generatedAt = payload && payload.generated_at ? payload.generated_at : null;
     const list = payload && Array.isArray(payload.accounts) ? payload.accounts : [];
@@ -215,7 +253,7 @@
     return 'Checking session…';
   }
   root.EdgeOSAccountsView = {
-    map: map, stateFor: stateFor, utcText: utcText,
+    map: map, mapDetail: mapDetail, stateFor: stateFor, utcText: utcText,
     freshnessText: freshnessText, signedOutCopy: signedOutCopy,
     connection: connection, mapConnections: mapConnections,
     connectionStatusText: connectionStatusText, connectionStatusClass: connectionStatusClass,

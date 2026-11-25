@@ -26,6 +26,7 @@ CREATE TABLE IF NOT EXISTS connections (
   account_id         TEXT NOT NULL REFERENCES accounts(id) ON DELETE CASCADE,
   source_method      TEXT NOT NULL CHECK (source_method IN ('ea-publisher','mt5-native','unknown')),
   provider_ref       TEXT,
+  credential_id      TEXT,
   provider_timezone  TEXT,
   status             TEXT NOT NULL DEFAULT 'pending'
                      CHECK (status IN ('pending','active','stale','failed','deferred','retired')),

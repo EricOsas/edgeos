@@ -27,11 +27,12 @@ const ACCOUNT_UPSERT = [
 ].join(' ');
 
 const CONNECTION_UPSERT = [
-  'INSERT INTO connections (id, account_id, source_method, provider_ref, provider_timezone, status, stale_after_minutes, last_attempt_at, last_success_at, created_at, updated_at)',
-  "VALUES (?, ?, 'ea-publisher', ?, NULL, 'pending', ?, NULL, NULL, ?, ?)",
+  'INSERT INTO connections (id, account_id, source_method, provider_ref, credential_id, provider_timezone, status, stale_after_minutes, last_attempt_at, last_success_at, created_at, updated_at)',
+  "VALUES (?, ?, 'ea-publisher', ?, ?, NULL, 'pending', ?, NULL, NULL, ?, ?)",
   'ON CONFLICT(id) DO UPDATE SET',
   '  account_id = excluded.account_id,',
   '  provider_ref = excluded.provider_ref,',
+  '  credential_id = COALESCE(excluded.credential_id, connections.credential_id),',
   '  updated_at = excluded.updated_at'
 ].join(' ');
 
@@ -239,7 +240,7 @@ async function execute({ db, credentialId, env, now = Date.now(), providerFactor
   let index = 0;
 
   for (const account of accounts) {
-    if (index > 0) await wait(1200);
+    if (index > 0) await wait(2500);
     index += 1;
     const ids = await idsFor(account.provider_ref);
     await store
@@ -248,26 +249,33 @@ async function execute({ db, credentialId, env, now = Date.now(), providerFactor
       .run();
     await store
       .prepare(CONNECTION_UPSERT)
-      .bind(ids.connectionId, ids.accountId, account.provider_ref, STALE_AFTER_MINUTES, stamp, stamp)
+      .bind(ids.connectionId, ids.accountId, account.provider_ref, credentialId, STALE_AFTER_MINUTES, stamp, stamp)
       .run();
     summary.linked += 1;
 
-    let outcome;
-    try {
-      outcome = await runSyncOnce({
-        db: store,
-        provider,
-        ownerId: row.owner_id,
-        accountId: ids.accountId,
-        connectionId: ids.connectionId,
-        providerRef: account.provider_ref,
-        sourceMethod: SOURCE_METHOD,
-        now,
-        budget,
-        sleep
-      });
-    } catch (error) {
-      outcome = { outcome: 'failed', code: normalizeCode(error?.code ?? error?.message) };
+    const attempt = async () => {
+      try {
+        return await runSyncOnce({
+          db: store,
+          provider,
+          ownerId: row.owner_id,
+          accountId: ids.accountId,
+          connectionId: ids.connectionId,
+          providerRef: account.provider_ref,
+          sourceMethod: SOURCE_METHOD,
+          now,
+          budget,
+          sleep
+        });
+      } catch (error) {
+        return { outcome: 'failed', code: normalizeCode(error?.code ?? error?.message) };
+      }
+    };
+    let outcome = await attempt();
+    /* Myfxbook throttles bursts: one paced retry keeps a transient limit from deferring an account until the next cron run. */
+    if (outcome?.outcome !== 'ok' && outcome?.outcome !== 'skipped' && TRANSIENT.has(normalizeCode(outcome?.code))) {
+      await wait(6000);
+      outcome = await attempt();
     }
 
     if (outcome?.outcome === 'ok') {

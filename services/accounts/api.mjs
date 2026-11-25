@@ -1,5 +1,5 @@
 import { authMode, ownerGate, startSession, clearSessionCookie } from './auth.mjs';
-import { readSnapshot } from './store.mjs';
+import { readAccount, readSnapshot } from './store.mjs';
 import { credentialKey, maskEmail, sealCredential, validateConnectionInput } from './credentials.mjs';
 import { buildAnalyticsReport } from './report.mjs';
 import { normalizeCode, syncCredential } from './link.mjs';
@@ -270,6 +270,25 @@ export async function handleAccountsRequest(request, env, deps = {}) {
       }
     }
     return json(200, totals);
+  }
+
+  const accountMatch = /^\/api\/accounts\/([^/]+)$/.exec(url.pathname);
+  if (accountMatch) {
+    if (request.method !== 'GET') return json(405, { error: 'method-not-allowed' });
+    const decision = await gate(request, env);
+    if (!decision.ok) return json(decision.status, { error: decision.code, message: decision.message });
+    const db = dbOf();
+    if (!db) return json(503, { error: 'storage-unavailable', message: 'Account storage is not bound' });
+    let id = '';
+    try { id = decodeURIComponent(accountMatch[1]); } catch { return json(400, { error: 'invalid-account-id' }); }
+    if (!id) return json(400, { error: 'invalid-account-id' });
+    try {
+      const account = await readAccount(db, id, now);
+      if (!account) return json(404, { error: 'not-found', message: 'No such account' });
+      return json(200, account);
+    } catch {
+      return json(500, { error: 'storage-failed', message: 'Account storage could not be read' });
+    }
   }
 
   if (url.pathname !== '/api/accounts') {

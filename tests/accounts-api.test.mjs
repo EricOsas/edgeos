@@ -8,14 +8,19 @@ function req(path, method = 'GET') {
   return new Request(ORIGIN_BASE + path, { method });
 }
 
-function fakeDb({ snapshot = [], positions = [], fail = false } = {}) {
+function fakeDb({ snapshot = [], positions = [], orders = [], history = [], fail = false } = {}) {
   return {
     prepare(sql) {
+      const read = async () => {
+        if (fail) throw new Error('D1_ERROR: internal detail that must not leak');
+        if (sql.includes('FROM open_positions p')) return { results: positions };
+        if (sql.includes('FROM pending_orders')) return { results: orders };
+        if (sql.includes('FROM history_trades')) return { results: history };
+        return { results: snapshot };
+      };
       return {
-        async all() {
-          if (fail) throw new Error('D1_ERROR: internal detail that must not leak');
-          return { results: sql.includes('FROM open_positions p') ? positions : snapshot };
-        }
+        async all() { return read(); },
+        bind() { return { async all() { return read(); } }; }
       };
     }
   };
@@ -69,10 +74,39 @@ test('health reports configuration without exposing data', async () => {
   assert.equal(body.auth, 'deny');
 });
 
-test('unknown accounts subpaths are 404 and unrelated paths are not handled', async () => {
-  assert.equal((await handleAccountsRequest(req('/api/accounts/secret'), {})).status, 404);
+test('an account id is gated, then 404 when unknown, and unrelated paths are not handled', async () => {
+  assert.equal((await handleAccountsRequest(req('/api/accounts/secret'), {})).status, 401);
+  const unknown = await handleAccountsRequest(req('/api/accounts/secret'), {}, { gate: openGate, db: fakeDb() });
+  assert.equal(unknown.status, 404);
+  assert.equal((await unknown.json()).error, 'not-found');
   assert.equal(await handleAccountsRequest(req('/api/ai/health'), {}), null);
   assert.equal(await handleAccountsRequest(req('/js/app.js'), {}), null);
+});
+
+test('one account returns its snapshot, pending orders and provider history', async () => {
+  const snapshot = [{
+    id: 'acct_1', label: 'Live A', provider: 'myfxbook', broker: 'IC Markets', base_currency: 'USD',
+    connection_id: 'conn_1', source_method: 'ea-publisher', status: 'active',
+    last_success_at: '2026-11-24T06:15:00Z', stale_after_minutes: 390,
+    observed_at: '2026-11-24T06:15:00Z', balance: 1000.5, equity: 1002.25, floating_pl: 1.75,
+    gain_pct: 0.1, drawdown_pct: 2.5, currency: 'USD', positions_count: 0,
+    field_coverage: '{}'
+  }];
+  const history = [{
+    ticket: '9002', symbol: 'XAUUSD', side: 'sell', volume: 0.2,
+    open_at: '2026-11-24T05:00:00Z', close_at: '2026-11-24T06:00:00Z',
+    open_price: 2400, close_price: 2390, profit: 2, comment: 'Breakout', magic: null
+  }];
+  const response = await handleAccountsRequest(req('/api/accounts/acct_1'), {}, {
+    gate: openGate, db: fakeDb({ snapshot, history }), now: Date.parse('2026-11-24T07:00:00Z')
+  });
+  assert.equal(response.status, 200);
+  const body = await response.json();
+  assert.equal(body.account.account_id, 'acct_1');
+  assert.equal(body.account.latest.balance, 1000.5);
+  assert.equal(body.history.length, 1);
+  assert.equal(body.history[0].comment, 'Breakout');
+  assert.deepEqual(body.open_orders, []);
 });
 
 test('wrong methods are rejected', async () => {

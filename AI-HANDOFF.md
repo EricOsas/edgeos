@@ -1,3 +1,24 @@
+## 2026-11-25 — accounts source-first flow, view modes, and real account detail
+
+Owner corrections: Accounts must require a provider and Myfxbook login before any account shows,
+view formats (list/cards/grid) are wanted, and opening an account showed nothing.
+
+- **Source-first Accounts**: provider tiles (Myfxbook linked; Direct MT5 disabled), then the Myfxbook
+  login list (label, masked email, account count, status, last attempt), then accounts for that login.
+  Accounts card stays hidden until a login is selected; deep links and Back/Change source stay in sync.
+- **View modes**: List (table), Cards, and Grid with `aria-pressed` segmented control; choice persists
+  in localStorage. Accounts are filtered by `connection.credential_id`, the login that discovered them.
+- **Credential linkage**: `connections.credential_id` added (schema + migration 0004, applied to D1),
+  written by `CONNECTION_UPSERT` on every sync; legacy rows fall back when one login is linked.
+- **Account detail fixed**: new `GET /api/accounts/:id` returns the account, pending orders and
+  `history_trades` rows; the client fetches it on open and renders summary, open trades and history.
+  The summary card had been hidden by analytics cleanup; that cleanup no longer hides it.
+- **Sync resilience**: per-account spacing 1200 → 2500 ms and one 6 s retry for transient
+  (rate-limited/unavailable) failures. A manual run had synced 4/8 before this change.
+- Tests 244/244 (new detail-route test); app hash `1b8747912ba3`; worker `c6e6d8ad`; live browser pass
+  covers signed-out, sign-in, provider → login → list/cards/grid, opening FTMO with history.
+
+Open: rate-limit headroom still unproven at 8 accounts; opening balances unset; next work selection.
 ## 2026-11-25 — modern-web-guidance pass and armed schedule
 
 Owner supplied Google's modern-web-guidance and authorised arming the schedule.
