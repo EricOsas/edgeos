@@ -55,6 +55,8 @@ async () => {
   const profiles = await response.json();
   const open = async (platform, name) => {
     $(phone ? '.phone-link[data-section="strategy-library"]' : '.rail-link[data-section="strategy-library"]').click();
+    $('#lib-view button[data-lib-view="list"]').click();
+    if ($('#lib-search-toggle').getAttribute('aria-expanded') !== 'true') $('#lib-search-toggle').click();
     $('#lib-filter').value = name + ' ' + platform;
     $('#lib-filter').dispatchEvent(new Event('input', {bubbles: true}));
     const row = $('#library-table tbody tr');

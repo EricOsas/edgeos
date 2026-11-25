@@ -1,0 +1,125 @@
+/* Evaluate in a real Chrome page after Overview data loads. Native input is checked by the driver. */
+async () => {
+  const $ = selector => document.querySelector(selector);
+  const all = selector => [...document.querySelectorAll(selector)];
+  const assert = (ok, message) => { if (!ok) throw Error(message); };
+  const frame = () => new Promise(resolve => requestAnimationFrame(resolve));
+  const wait = async (predicate, label) => {
+    const until = performance.now() + 10000;
+    while (!predicate()) { if (performance.now() > until) throw Error('Timed out: ' + label); await frame(); }
+    await frame();
+  };
+  const number = text => Number(text.replace(/\u2212/g, '-').replace(/[^\d.-]/g, ''));
+  const nav = () => $(document.documentElement.dataset.navigation === 'phone' ? '.phone-link[data-section="strategy-library"]' : '.rail-link[data-section="strategy-library"]');
+  const cards = () => all('#library-cards .lib-card');
+  const canvases = () => all('#library-cards canvas');
+  const modes = all('#lib-view button');
+  const response = await fetch('data/strategies.json');
+  assert(response.ok, 'Original public research source loads');
+  const records = (await response.json()).strategies;
+  const byKey = new Map(records.map(s => [s.platform + '::' + s.name, s]));
+  nav().click();
+  await wait(() => cards().length === records.length, 'default cards');
+  assert($('#lib-view [data-lib-view="cards"]').getAttribute('aria-pressed') === 'true', 'Cards is the fresh default');
+  assert($('#lib-platform [data-lib-platform="all"]').getAttribute('aria-pressed') === 'true', 'All is the fresh default');
+  assert(modes.length === 3 && modes.map(b => b.dataset.libView).join(',') === 'list,tiles,cards', 'Exactly List/Tiles/Cards, no Grid');
+  assert(modes.every(b => b.querySelector('svg') && b.getAttribute('aria-label') && !b.textContent.trim()), 'View controls are named icons');
+  assert($('#lib-search-panel').hidden && !$('#lib-filter').getClientRects().length, 'Search starts collapsed');
+  assert(canvases().length === records.filter(s => Array.isArray(s.curve) && s.curve.length > 1).length, 'Every available card curve exists');
+  for (const card of cards()) {
+    const source = byKey.get(card.dataset.strategy);
+    assert(source, 'Canonical strategy/platform identity retained');
+    const figures = card.querySelectorAll('.lib-fig b');
+    assert(Math.abs(number(figures[0].textContent) - source.total_net_pnl_usd) < .005, 'Card net P&L equals original source');
+    assert(Math.abs(number(figures[3].textContent) - Math.abs(source.max_drawdown_usd)) < .005, 'Card drawdown equals original source');
+    if (source.curve.length > 1) assert(card.querySelector('figcaption').textContent.includes(source.curve[0].d) && card.querySelector('figcaption').textContent.includes(source.curve.at(-1).d), 'Card covers the complete original recorded period');
+  }
+  const first = canvases().find(c => c.dataset.reveal === 'pending') || canvases()[0];
+  first.parentElement.scrollIntoView({block:'center'});
+  const motion = [];
+  await wait(() => first.dataset.reveal !== 'pending', 'first visible curve');
+  const start = performance.now();
+  while (performance.now() - start < 300) { motion.push({ms:Math.round(performance.now()-start),clip:getComputedStyle(first).clipPath,state:first.dataset.reveal}); await frame(); }
+  assert(new Set(motion.map(s=>s.clip)).size > 3, 'Intermediate native reveal frames actually change');
+  await wait(() => first.dataset.reveal === 'complete', 'first reveal completion');
+  const candidate = canvases().find(c => c.dataset.reveal === 'pending');
+  let scrolledReveal = false;
+  if (candidate) {
+    candidate.parentElement.scrollIntoView({block:'center'});
+    await wait(() => candidate.dataset.reveal === 'complete', 'newly scrolled-in curve');
+    scrolledReveal = true;
+  }
+  first.parentElement.scrollIntoView({block:'center'}); await frame(); await frame();
+  assert(first.dataset.reveal === 'complete' && first.getAnimations().length === 0, 'Scroll-back does not replay completed curves');
+  const theme = document.documentElement.dataset.theme;
+  $('#theme-options [data-theme-val="' + (theme === 'dark' ? 'light' : 'dark') + '"]').click();
+  await frame(); await frame();
+  assert(first.dataset.reveal === 'complete' && first.getAnimations().length === 0, 'Theme redraw does not replay');
+  $('#theme-options [data-theme-val="' + theme + '"]').click();
+
+  const choose = (kind, value) => {
+    const selector = '#lib-' + kind + ' button[data-lib-' + (kind === 'platform' ? 'platform' : 'view') + '="' + value + '"]';
+    const button = $(selector);
+    if (button.getClientRects().length) button.click();
+    else {
+      $('#lib-options-toggle').click();
+      $('#lib-options input[data-lib-' + (kind === 'platform' ? 'platform' : 'view') + '="' + value + '"]').click();
+      $('#lib-options').close();
+    }
+  };
+  $('.canvas').scrollTop = 0;
+  const cardHeight = cards()[0].getBoundingClientRect().height;
+  choose('view','tiles');
+  assert(cards().length === records.length && !canvases().length && $('#library-cards').classList.contains('tiles'), 'Tiles are content rows without plots');
+  const tileHeight = cards()[0].getBoundingClientRect().height;
+  assert(tileHeight < cardHeight - 80, 'Tiles remain visibly denser than Cards, including one-column screens');
+  choose('view','cards');
+  assert(canvases()[0].dataset.reveal === 'complete' && !canvases()[0].getAnimations().length, 'Changing view retains completed reveal keys');
+  choose('view','list');
+  assert(!$('#library-table-wrap').hidden && all('#library-table tbody tr').length === records.length && $('#library-cards').hidden, 'List shows the complete table only');
+  for (const platform of ['MT5','NT8','all']) {
+    choose('platform',platform);
+    assert(all('#library-table tbody tr').length === records.filter(s => platform === 'all' || s.platform === platform).length, 'Exact ' + platform + ' scope');
+  }
+  choose('view','cards');
+  $('#lib-search-toggle').click();
+  const input = $('#lib-filter');
+  assert(!$('#lib-search-panel').hidden && document.activeElement === input, 'Expanding search focuses its input');
+  const rect = input.getBoundingClientRect(), pane = $('.canvas').getBoundingClientRect();
+  assert(rect.width >= Math.min(160,pane.width-40) && rect.left >= pane.left && rect.right <= pane.right, 'Search is usable and contained');
+  input.value = 'no-such-strategy-xyz'; input.dispatchEvent(new Event('input',{bubbles:true}));
+  assert(!cards().length && !$('#lib-empty').hidden, 'No matches is an honest empty state');
+  input.value = records[0].name + ' ' + records[0].platform; input.dispatchEvent(new Event('input',{bubbles:true}));
+  canvases()[0]?.parentElement.scrollIntoView({block:'center'}); await frame();
+  await wait(() => canvases()[0]?.dataset.reveal === 'running','filter starts a new reveal');
+  await wait(() => canvases()[0]?.dataset.reveal === 'complete','filtered reveal');
+  $('#lib-search-toggle').click();
+  assert($('#lib-search-panel').hidden && input.value === '' && cards().length === records.length, 'Collapsing search removes an invisible query');
+  const options = $('#lib-options');
+  if ($('#lib-options-toggle').getClientRects().length) {
+    $('#lib-options-toggle').click();
+    const box = options.getBoundingClientRect();
+    assert(box.left >= 15 && box.right <= innerWidth-15 && box.top >= 0 && box.bottom <= innerHeight, 'Chooser stays inside the viewport');
+    assert(options.contains(document.activeElement), 'Native dialog contains initial focus');
+    options.close();
+  }
+  const selected = records.find(s => s.platform + '::' + s.name === cards()[0].dataset.strategy);
+  cards()[0].click();
+  await wait(() => $('#detail-canvas')?._equityLayout?.series?.length,'card detail');
+  assert(JSON.stringify($('#detail-canvas')._equityLayout.series.map(p=>({d:p.d,v:p.v}))) === JSON.stringify(selected.curve.map(p=>({d:p.d,v:p.v}))), 'Detail keeps the full same recorded curve');
+  $('#detail-close').click();
+  canvases()[0]?.parentElement.scrollIntoView({block:'center'}); await frame();
+  await wait(() => canvases()[0]?.dataset.reveal === 'running','Library re-entry starts a new cycle');
+  await wait(() => canvases()[0]?.dataset.reveal === 'complete','re-entry completes');
+  const reentered = canvases()[0]; reentered.focus();
+  assert(getComputedStyle(cards()[0]).clipPath === 'none', 'Only the canvas is clipped, never card focus');
+  assert($('.canvas').scrollWidth <= $('.canvas').clientWidth+1, 'No page horizontal overflow');
+  for (const card of cards()) {
+    const source = byKey.get(card.dataset.strategy);
+    assert(source && Math.abs(number(card.querySelector('.lib-fig b').textContent) - source.total_net_pnl_usd) < .005, 'Re-entry still displays original source values');
+  }
+  assert(!performance.getEntriesByType('resource').some(e=>/\/api\/(?:accounts|provider|connections)|\/data\/accounts\.json/.test(new URL(e.name,location.href).pathname)), 'Library made no account/provider/private-snapshot requests');
+  assert(!(window.__devtoolsErrors||[]).length,'No uncaught errors');
+  $('.canvas').scrollTop = 0;
+  return {passed:true,viewDefaults:'cards/all',strategies:records.length,cardHeight,tileHeight,scrolledReveal,motionSamples:motion.filter((_,i)=>i%4===0),sourceValuesVerified:true,privateRequests:0,searchContained:true,viewSwitchDoesNotReplay:true};
+}

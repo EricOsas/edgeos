@@ -44,8 +44,10 @@ async () => {
   assert(row.querySelector('button').getAttribute('aria-pressed') === 'false' && $('#overview-equity-title').textContent === 'Portfolio equity' && equal($('#eq-canvas')._equityLayout.series, portfolio), 'Second tap clears selection and restores portfolio');
   $('#overview .time-btn[data-range="all"]').click();
   $(phone ? '.phone-link[data-section="strategy-library"]' : '.rail-link[data-section="strategy-library"]').click();
+  $('#lib-view button[data-lib-view="list"]').click();
   const checked = [];
   for (const strategy of source.strategies.filter(item => item.name === 'NQ Precision Bot' || item.platform === 'MT5' && item.name === 'Tokyo Coil')) {
+    if ($('#lib-search-toggle').getAttribute('aria-expanded') !== 'true') $('#lib-search-toggle').click();
     $('#lib-filter').value = strategy.name + ' ' + strategy.platform;
     $('#lib-filter').dispatchEvent(new Event('input', {bubbles:true}));
     $('#library-table tbody tr').click();

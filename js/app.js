@@ -91,7 +91,9 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
       CANVAS.classList.toggle("compact", width <= 780);
       CANVAS.classList.toggle("narrow", width <= 420);
       CANVAS.classList.toggle("tiny", width <= 240);
+      CANVAS.classList.toggle("lib-compact", width <= 560);
       CANVAS.style.setProperty("--content-width", width + "px");
+      syncLibrarySearchPosition();
     });
   }).observe(CANVAS);
   function setButtonSelected(button, selected) {
@@ -105,7 +107,7 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
   function resetRangeButtons() { selectRange("all"); }
   document.addEventListener("keydown", (e) => {
     if (!["ArrowLeft", "ArrowRight"].includes(e.key) || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
-    const group = e.target.closest(".time-range, .tabs");
+    const group = e.target.closest(".time-range, .tabs, .lib-choice");
     if (!group) return;
     const buttons = $$("button:not(:disabled)", group);
     const index = buttons.indexOf(e.target.closest("button"));
@@ -385,6 +387,7 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
     if (STATE.strategies && STATE.strategies.length > 0) {
       if (STATE.active === "overview") renderEquityCurve();
       if (STATE.detail) renderStrategyCurve(STATE.detail);
+      if (STATE.active === "strategy-library") redrawLibraryCurves();
     }
   }
 
@@ -480,6 +483,14 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
     if (CANVAS) CANVAS.scrollTop = 0;
     $$(".section").forEach((s) => (s.scrollTop = 0));
 
+    if (STATE.active === "strategy-library" && id !== "strategy-library") {
+      setLibrarySearch(false, false);
+      const options = $("#lib-options");
+      if (options && options.open) options.close();
+      clearLibraryCurves(true);
+    }
+    if (id === "strategy-library" && STATE.active !== id) clearLibraryCurves(true);
+
     if (STATE.active !== id) {
       if (id !== "overview") STATE.overviewStrategy = null;
       STATE.timeRange = "all";
@@ -551,14 +562,15 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
   const { strategyKey: accStrategyKey, realizedCurves } = window.EdgeOSAttribution;
   function accRow(row, withStrategy) {
     const pnl = row.profit == null ? "—" : fmtUsd(row.profit);
-    return "<tr><td>" + esc(row.symbol || "—") + "</td>" +
-      (withStrategy ? "<td>" + esc(row.timeText || "—") + "</td>" : "") +
-      "<td>" + esc(row.action || "—") + "</td>" +
-      "<td class='num'>" + (row.price == null ? "—" : money(row.price).toFixed(2)) +
-      "</td><td class='num " + (row.profit == null ? "" : clsSign(row.profit)) + "'>" + pnl +
+    const label = (text) => " data-label=\"" + text + "\"";
+    return "<tr><td" + label("Instrument") + ">" + esc(row.symbol || "—") + "</td>" +
+      (withStrategy ? "<td" + label("Time") + ">" + esc(row.timeText || "—") + "</td>" : "") +
+      "<td" + label("Side") + ">" + esc(row.action || "—") + "</td>" +
+      "<td class='num'" + label("Price") + ">" + (row.price == null ? "—" : money(row.price).toFixed(2)) +
+      "</td><td class='num " + (row.profit == null ? "" : clsSign(row.profit)) + "'" + label(withStrategy ? "Net P&L" : "Profit") + ">" + pnl +
       "</td>" +
-      (withStrategy ? "<td>" + esc(accStrategyKey(row) || "—") + "</td>" : "") +
-      (!withStrategy ? "<td>" + esc(row.timeText || "—") + "</td>" : "") +
+      (withStrategy ? "<td" + label("Strategy ID / comment") + ">" + esc(accStrategyKey(row) || "—") + "</td>" : "") +
+      (!withStrategy ? "<td" + label("Time") + ">" + esc(row.timeText || "—") + "</td>" : "") +
       "</tr>";
   }
   function accTable(tbodySel, rows, emptyText) {
@@ -566,7 +578,7 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
     const withStrategy = tbodySel === "#acc-history-table tbody";
     const columns = withStrategy ? 6 : 5;
     tbody.innerHTML = rows.length ? rows.map((row) => accRow(row, withStrategy)).join("")
-      : "<tr><td colspan='" + columns + "' class='small muted' style='text-align:center;padding:16px;'>" + emptyText + "</td></tr>";
+      : "<tr class='acc-empty-row'><td colspan='" + columns + "' class='small muted' style='text-align:center;padding:16px;'>" + emptyText + "</td></tr>";
   }
   const ACC_SERIES_COLORS = ["#3b82f6", "#c49038", "#3a9b76", "#a06bd4", "#5cb8d1"];
   function accChartLabel(ms) {
@@ -919,6 +931,12 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
       back.hidden = page === "source";
       back.textContent = page === "provider" ? "Back to sources" : "Back to accounts";
     }
+    accSyncSignout();
+  }
+  /* Signing out is an overview action: hide it once a login or account page is open. */
+  function accSyncSignout() {
+    const button = $("#acc-signout");
+    if (button) button.hidden = !(ACC_PAGE === "source" && ACC_HAD_SESSION);
   }
   function accShowSourcePage() {
     ACC_PAGE = "source";
@@ -995,6 +1013,22 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
     mt5.addEventListener("click", () => accOpenProvider("mt5"));
     grid.appendChild(mt5);
   }
+  /* Selecting a login lifts it to the first slot; the rows FLIP to their new places. */
+  function accAnimateLoginOrder(before) {
+    const list = $("#acc-login-list");
+    if (!list || !before || before.size < 2) return;
+    if (!window.matchMedia || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    list.querySelectorAll(".login-row").forEach((row) => {
+      const old = before.get(row.dataset.connectionId);
+      if (!old || !row.animate) return;
+      row.getAnimations().forEach((animation) => { if (animation.id === "login-reorder") animation.cancel(); });
+      const dy = old.top - row.getBoundingClientRect().top;
+      if (Math.abs(dy) < 1) return;
+      const animation = row.animate([{ transform: "translateY(" + dy + "px)" }, { transform: "none" }],
+        { duration: 280, easing: "cubic-bezier(.2,.7,.2,1)" });
+      animation.id = "login-reorder";
+    });
+  }
   function accRenderProviderPage() {
     const provider = ACC_PROVIDER;
     if (!provider) return;
@@ -1029,23 +1063,32 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
       } else if (!Array.isArray(ACC_CONNECTIONS) || !ACC_CONNECTIONS.length) {
         if (note) { note.hidden = false; note.textContent = "No Myfxbook login is linked yet. Connect one in Settings > Integrations."; }
       } else {
-        ACC_CONNECTIONS.forEach((item) => {
+        const selectedId = ACC_SOURCE.connectionId;
+        const ordered = selectedId
+          ? ACC_CONNECTIONS.filter((item) => item.id === selectedId).concat(ACC_CONNECTIONS.filter((item) => item.id !== selectedId))
+          : ACC_CONNECTIONS;
+        ordered.forEach((item) => {
           const count = accAccountsForConnection(item.id);
           const update = accLoginUpdate(item.id);
           const selected = ACC_SOURCE.connectionId === item.id;
           const button = document.createElement("button");
           button.type = "button";
+          button.dataset.connectionId = item.id;
           button.className = "login-row" + (selected ? " selected" : "");
           button.setAttribute("aria-pressed", selected ? "true" : "false");
-          button.setAttribute("aria-label", "View accounts for " + item.label + ", " + item.emailMasked);
+          button.setAttribute("aria-label", (selected ? "Selected login " : "View accounts for ") + item.label + ", " + item.emailMasked);
           button.innerHTML = "<span class=\"login-main\"><strong>" + esc(item.label) + "</strong>" +
             "<span class=\"small muted-label\">" + esc(item.emailMasked) + " · " + (count ? count + (count === 1 ? " account" : " accounts") : "No accounts yet") +
             (update ? " · Updated " + esc(fmtDate(update).replace(" · ", " ")) : "") + "</span></span>" +
             "<span class=\"pill " + esc(item.statusClass) + "\">" + esc(item.statusText) + "</span>" +
             "<span class=\"login-go\" aria-hidden=\"true\">" + (selected ? "Selected" : "View →") + "</span>";
           button.addEventListener("click", () => {
+            if (ACC_SOURCE.connectionId === item.id) return;
+            const before = new Map(Array.from(list.querySelectorAll(".login-row"),
+              (row) => [row.dataset.connectionId, row.getBoundingClientRect()]));
             ACC_SOURCE = { provider: "myfxbook", connectionId: item.id };
             accRenderProviderPage();
+            accAnimateLoginOrder(before);
             accSetChrome("provider", "myfxbook");
           });
           list.appendChild(button);
@@ -1097,7 +1140,7 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
       const index = Number(node.getAttribute("data-acc"));
       const account = accounts[index];
       if (!account) return;
-      const open = () => openAccount(account);
+      const open = () => openAccount(account, { source: node });
       node.addEventListener("click", open);
       node.addEventListener("keydown", (event) => {
         if (event.key !== "Enter" && event.key !== " ") return;
@@ -1259,7 +1302,7 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
         : ACC_CONNECTIONS_STATE === "error"
           ? "Unavailable"
           : count > 0
-            ? count + (count === 1 ? " linked" : " linked")
+            ? count + " linked"
             : "Not connected";
       summary.className = "pill " + (count > 0 && ACC_CONNECTIONS_STATE === "ok" ? "pos" : "neu");
     }
@@ -1270,9 +1313,21 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
         : "";
     }
     actions.innerHTML = provider.linked
-      ? "<button class=\"btn ghost btn-sm\" id=\"int-myfxbook-disconnect\" type=\"button\" data-int-action=\"disconnect\">Disconnect</button>" +
-        "<button class=\"btn primary btn-sm\" id=\"int-myfxbook-sync\" type=\"button\" data-int-action=\"sync\">Sync now</button>"
+      ? "<button class=\"btn primary btn-sm\" id=\"int-myfxbook-add\" type=\"button\" data-int-action=\"add\">Add login</button>" +
+        "<button class=\"btn ghost btn-sm\" id=\"int-myfxbook-sync\" type=\"button\" data-int-action=\"sync\">Sync now</button>"
       : "<button class=\"btn primary btn-sm\" id=\"int-myfxbook-connect\" type=\"button\" data-int-action=\"connect\">Connect</button>";
+    const logins = $("#int-myfxbook-logins");
+    if (logins) {
+      const rows = Array.isArray(ACC_CONNECTIONS) ? ACC_CONNECTIONS : [];
+      logins.hidden = !rows.length;
+      logins.innerHTML = rows.map((item) =>
+        "<div class=\"int-login-item\">" +
+          "<span class=\"int-login-id\"><strong>" + esc(item.label) + "</strong><span class=\"small muted-label\">" + esc(item.emailMasked) + "</span></span>" +
+          "<span class=\"pill " + esc(item.statusClass || "neu") + "\">" + esc(item.statusText || "Unknown") + "</span>" +
+          "<button class=\"btn ghost btn-sm\" type=\"button\" data-int-action=\"remove\" data-connection-id=\"" + esc(item.id) + "\">Forget</button>" +
+        "</div>"
+      ).join("");
+    }
   }
   function closeIntegrationLogin(restoreFocus) {
     INT_LOGIN_OPEN = false;
@@ -1283,7 +1338,7 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
     if (view) view.hidden = true;
     if (list) list.hidden = false;
     if (!restoreFocus) return;
-    const target = $("#int-myfxbook-connect") || $("#int-myfxbook-row");
+    const target = $("#int-myfxbook-connect") || $("#int-myfxbook-add") || $("#int-myfxbook-row");
     if (target) target.focus();
   }
   function openIntegrationLogin() {
@@ -1343,13 +1398,15 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
       if (STATE.active === "accounts") { accRefreshPages(); }
     }
   }
-  async function disconnectMyfxbook(button) {
+  async function disconnectMyfxbook(button, targetId) {
     if (!Array.isArray(ACC_CONNECTIONS) || !ACC_CONNECTIONS.length) return;
-    const ids = ACC_CONNECTIONS.map((item) => item.id).filter((id) => typeof id === "string" && id);
+    const ids = targetId
+      ? [targetId]
+      : ACC_CONNECTIONS.map((item) => item.id).filter((id) => typeof id === "string" && id);
     if (!ids.length) return;
     const original = button ? button.textContent : "";
-    if (button) { button.disabled = true; button.textContent = "Disconnecting…"; }
-    setIntegrationNote("Disconnecting Myfxbook…");
+    if (button) { button.disabled = true; button.textContent = "Removing…"; }
+    setIntegrationNote("Removing Myfxbook login…");
     try {
       let failed = false;
       for (const id of ids) {
@@ -1370,7 +1427,19 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
         if (response.status !== 204 && response.status !== 404) failed = true;
       }
       if (failed) {
-        setIntegrationNote("Could not disconnect Myfxbook. Try again.");
+        setIntegrationNote("Could not remove this Myfxbook login. Try again.");
+        return;
+      }
+      if (targetId) {
+        ACC_CONNECTIONS = ACC_CONNECTIONS.filter((item) => item.id !== targetId);
+        if (ACC_SOURCE.connectionId === targetId) {
+          ACC_SOURCE = { provider: "myfxbook", connectionId: null };
+          ACC_SELECTED = null;
+        }
+        ACC_CONNECTIONS_STATE = "ok";
+        renderIntegrations();
+        setIntegrationNote("Myfxbook login removed.");
+        if (STATE.active === "accounts") accRefreshPages();
         return;
       }
       await loadConnections();
@@ -1466,8 +1535,7 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
       $("#acc-state").textContent = view.accounts.length ? "Connected" : "No accounts";
       $("#acc-message").textContent = view.accounts.length ? "" : "No account observations yet.";
       $("#acc-message").hidden = view.accounts.length > 0;
-      const signout = $("#acc-signout");
-      if (signout) signout.hidden = false;
+      accSyncSignout();
       renderAccountList();
       return view;
     } catch (error) {
@@ -1537,9 +1605,58 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
     const count = document.getElementById("acc-curve-count");
     if (count) count.textContent = "0";
   }
+  function accCloneCard(card) {
+    if (!card || !card.cloneNode) return null;
+    const rect = card.getBoundingClientRect();
+    if (!rect.width || !rect.height) return null;
+    const ghost = card.cloneNode(true);
+    ghost.classList.add("acc-morph-ghost");
+    ghost.removeAttribute("data-acc");
+    ghost.setAttribute("aria-hidden", "true");
+    ghost.tabIndex = -1;
+    ghost.style.left = rect.left + "px";
+    ghost.style.top = rect.top + "px";
+    ghost.style.width = rect.width + "px";
+    ghost.style.height = rect.height + "px";
+    const sourceCanvas = card.querySelector("canvas");
+    const ghostCanvas = ghost.querySelector("canvas");
+    if (sourceCanvas && ghostCanvas) {
+      ghostCanvas.width = sourceCanvas.width;
+      ghostCanvas.height = sourceCanvas.height;
+      try { ghostCanvas.getContext("2d").drawImage(sourceCanvas, 0, 0); } catch (error) { /* Canvas copy is decorative. */ }
+    }
+    document.body.appendChild(ghost);
+    return { ghost: ghost, rect: rect };
+  }
+  function accAnimateCardToDetail(clone) {
+    if (!clone || !clone.ghost || !clone.ghost.animate) {
+      if (clone && clone.ghost) clone.ghost.remove();
+      return;
+    }
+    const target = $("#acc-kpis");
+    if (!target) { clone.ghost.remove(); return; }
+    const rect = clone.rect;
+    const box = target.getBoundingClientRect();
+    const dx = box.left + box.width / 2 - (rect.left + rect.width / 2);
+    const dy = box.top + box.height / 2 - (rect.top + rect.height / 2);
+    const animation = clone.ghost.animate([
+      { transform: "translate(0, 0) scale(1)", opacity: 1 },
+      { transform: "translate(" + dx + "px, " + dy + "px) scale(0.94)", opacity: 0 }
+    ], { duration: 260, easing: "cubic-bezier(.2, .7, .2, 1)" });
+    const remove = () => { if (clone.ghost.isConnected) clone.ghost.remove(); };
+    animation.onfinish = remove;
+    animation.oncancel = remove;
+    setTimeout(remove, 600);
+  }
   function openAccount(account, options) {
     if (!options || options.push !== false) accPushHistory("detail", { accountId: account.id });
+    const reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const morph = options && options.source && options.source.classList.contains("acc-card") && !reduceMotion
+      ? accCloneCard(options.source)
+      : null;
+    ACC_PAGE = "detail";
     ACC_SELECTED = account;
+    accSyncSignout();
     const sourceView = $("#acc-source-view");
     const providerView = $("#acc-provider-view");
     if (sourceView) sourceView.hidden = true;
@@ -1555,6 +1672,18 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
     loadAccountDetail(account);
     window.scrollTo(0, 0);
     if (CANVAS) CANVAS.scrollTop = 0;
+    if (morph) accAnimateCardToDetail(morph);
+    const body = $("#acc-detail-body");
+    if (body && body.animate && !reduceMotion) {
+      body.animate([
+        { opacity: 0.55, transform: "translateY(8px)" },
+        { opacity: 1, transform: "none" }
+      ], { duration: 260, easing: "cubic-bezier(.2, .7, .2, 1)" });
+      setTimeout(() => {
+        const title = $("#acc-title");
+        if (title && title.focus) title.focus({ preventScroll: true });
+      }, 280);
+    }
   }
   /* The list payload carries the latest snapshot; history and pending orders need the detail route. */
   async function loadAccountDetail(account) {
@@ -1659,6 +1788,7 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
   }
 
   function closeAccount() {
+    ACC_PAGE = ACC_PROVIDER ? "provider" : "source";
     ACC_SELECTED = null;
     const detail = $("#acc-detail-body");
     if (detail) detail.hidden = true;
@@ -1821,14 +1951,14 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
   if (signinElement) signinElement.addEventListener("submit", submitPassphrase);
   const signoutElement = $("#acc-signout");
   if (signoutElement) signoutElement.addEventListener("click", signOut);
-  const integrationActions = $("#int-myfxbook-actions");
-  if (integrationActions) {
-    integrationActions.addEventListener("click", (event) => {
+  const integrationList = $("#int-list");
+  if (integrationList) {
+    integrationList.addEventListener("click", (event) => {
       const button = event.target.closest("button[data-int-action]");
       if (!button) return;
       const action = button.dataset.intAction;
-      if (action === "connect") openIntegrationLogin();
-      else if (action === "disconnect") disconnectMyfxbook(button);
+      if (action === "connect" || action === "add") openIntegrationLogin();
+      else if (action === "remove") disconnectMyfxbook(button, button.getAttribute("data-connection-id"));
       else if (action === "sync") syncNow(button, "#int-status");
     });
   }
@@ -1917,8 +2047,7 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
       $("#acc-state").textContent = view.accounts.length ? "Connected" : "No accounts";
       $("#acc-message").textContent = view.accounts.length ? "" : "No account observations yet.";
       $("#acc-message").hidden = view.accounts.length > 0;
-      const signout = $("#acc-signout");
-      if (signout) signout.hidden = false;
+      accSyncSignout();
       setIntegrationSession("signed-in");
       ACC_LIST_NOTE = "Checking the linked provider…";
       await loadConnections();
@@ -2695,97 +2824,210 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
   }
 
   /* library */
+  const LIB_SEEN = new Set(), LIB_PLOTS = new Map(), LIB_ANIMATIONS = new Map();
+  let libraryIntersection = null, libraryResize = null;
   function libView() {
+    if (!STATE.libView) {
+      let saved;
+      try { saved = localStorage.getItem("edgeos:library:view:v2"); } catch (_) { /* optional preference */ }
+      STATE.libView = saved === "list" || saved === "tiles" ? saved : "cards";
+    }
+    return STATE.libView;
+  }
+  function setLibView(view) {
+    STATE.libView = view === "list" || view === "tiles" ? view : "cards";
+    try { localStorage.setItem("edgeos:library:view:v2", STATE.libView); } catch (_) { /* selection still works in memory */ }
+    renderLibrary(); // View changes retain completed reveal keys.
+  }
+  function libraryRows() {
+    const q = (STATE.libFilter || "").toLowerCase(), platform = STATE.libPlatform || "all";
+    return sortRows(STATE.strategies).filter((s) =>
+      (platform === "all" || s.platform === platform) &&
+      (s.name + " " + s.platform + " " + (s.instrument || "")).toLowerCase().includes(q));
+  }
+  function libraryCurve(strategy) {
+    const curve = strategy && strategy.curve;
+    return Array.isArray(curve) && curve.length > 1 && curve.every(p => p && typeof p.d === "string" && Number.isFinite(p.v)) ? curve : null;
+  }
+  function finishLibraryReveals(completePending = true) {
+    LIB_ANIMATIONS.forEach((animation, canvas) => {
+      animation.onfinish = animation.oncancel = null;
+      animation.cancel();
+      canvas.style.clipPath = "none";
+      canvas.dataset.reveal = "complete";
+    });
+    LIB_ANIMATIONS.clear();
+    if (completePending) LIB_PLOTS.forEach((plot, canvas) => {
+      canvas.style.clipPath = "none";
+      canvas.dataset.reveal = "complete";
+      LIB_SEEN.add(plot.key);
+    });
+  }
+  function clearLibraryCurves(reset = false) {
+    if (libraryIntersection) libraryIntersection.disconnect();
+    if (libraryResize) libraryResize.disconnect();
+    libraryIntersection = libraryResize = null;
+    finishLibraryReveals(false);
+    LIB_PLOTS.clear();
+    if (reset) LIB_SEEN.clear();
+  }
+  function revealLibraryCurve(canvas, key) {
+    if (LIB_SEEN.has(key)) {
+      if (!LIB_ANIMATIONS.has(canvas)) { canvas.style.clipPath = "none"; canvas.dataset.reveal = "complete"; }
+      return;
+    }
+    LIB_SEEN.add(key);
+    canvas.style.clipPath = "none";
+    canvas.dataset.reveal = "complete";
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches || !canvas.animate) return;
     try {
-      const value = localStorage.getItem("edgeos:library:view");
-      return value === "cards" || value === "grid" ? value : "list";
-    } catch (_) {
-      return "list";
+      // The canvas is clipped; the keyboard-focusable card and its values never are.
+      const animation = canvas.animate([
+        { clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0% 0 0)" }
+      ], { duration: 900, easing: "linear" });
+      LIB_ANIMATIONS.set(canvas, animation);
+      canvas.dataset.reveal = "running";
+      animation.onfinish = animation.oncancel = () => {
+        LIB_ANIMATIONS.delete(canvas);
+        canvas.dataset.reveal = "complete";
+      };
+    } catch (_) { /* A failed decorative animation leaves the complete curve visible. */ }
+  }
+  function drawLibraryCurve(canvas, series) {
+    const w = canvas.parentElement.clientWidth, h = 120;
+    const ctx = canvas.getContext("2d");
+    if (!w || !ctx) return;
+    const dpr = window.devicePixelRatio || 1;
+    canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, w, h);
+    const values = series.map(p => p.v), min = Math.min(0, ...values), max = Math.max(0, ...values), span = max - min || 1;
+    const x = i => 5 + i / (series.length - 1) * (w - 10);
+    const y = v => 8 + (1 - (v - min) / span) * (h - 16);
+    const light = document.documentElement.dataset.theme === "light";
+    ctx.strokeStyle = light ? "rgba(0,0,0,.13)" : "rgba(255,255,255,.13)";
+    ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(5, y(0)); ctx.lineTo(w - 5, y(0)); ctx.stroke();
+    const positive = values[values.length - 1] >= 0;
+    const fill = ctx.createLinearGradient(0, 0, 0, h);
+    fill.addColorStop(0, positive ? "rgba(59,130,246,.16)" : "rgba(196,84,84,.16)");
+    fill.addColorStop(1, "rgba(59,130,246,0)");
+    ctx.beginPath(); ctx.moveTo(x(0), y(values[0]));
+    series.forEach((p, i) => ctx.lineTo(x(i), y(p.v)));
+    ctx.lineTo(x(series.length - 1), h); ctx.lineTo(x(0), h); ctx.closePath(); ctx.fillStyle = fill; ctx.fill();
+    ctx.beginPath(); series.forEach((p, i) => i ? ctx.lineTo(x(i), y(p.v)) : ctx.moveTo(x(i), y(p.v)));
+    ctx.strokeStyle = positive ? "#3b82f6" : "#c45454"; ctx.lineWidth = 1.7; ctx.lineJoin = "round"; ctx.stroke();
+    ctx.fillStyle = ctx.strokeStyle; ctx.beginPath(); ctx.arc(x(series.length - 1), y(values[values.length - 1]), 2.5, 0, Math.PI * 2); ctx.fill();
+  }
+  function redrawLibraryCurves() {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) finishLibraryReveals();
+    LIB_PLOTS.forEach((plot, canvas) => { if (canvas.isConnected) drawLibraryCurve(canvas, plot.series); });
+  }
+  function observeLibraryCurves() {
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (!reduced && typeof IntersectionObserver !== "undefined") {
+      libraryIntersection = new IntersectionObserver(entries => entries.forEach(entry => {
+        const canvas = entry.target.querySelector("canvas"), plot = LIB_PLOTS.get(canvas);
+        if (!plot || !entry.isIntersecting || STATE.active !== "strategy-library" || STATE.libSubTab !== "library") return;
+        revealLibraryCurve(canvas, plot.key);
+        libraryIntersection.unobserve(entry.target);
+      }), { root: CANVAS, threshold: .15 });
+    }
+    libraryResize = new ResizeObserver(() => requestAnimationFrame(redrawLibraryCurves));
+    LIB_PLOTS.forEach((plot, canvas) => {
+      drawLibraryCurve(canvas, plot.series);
+      libraryResize.observe(canvas.parentElement);
+      if (libraryIntersection && !LIB_SEEN.has(plot.key)) {
+        canvas.style.clipPath = "inset(0 100% 0 0)"; canvas.dataset.reveal = "pending";
+        libraryIntersection.observe(canvas.parentElement);
+      } else { canvas.style.clipPath = "none"; canvas.dataset.reveal = "complete"; LIB_SEEN.add(plot.key); }
+    });
+  }
+  function updateLibraryControls() {
+    const view = libView(), platform = STATE.libPlatform || "all";
+    $$("button[data-lib-view]").forEach(b => setButtonSelected(b, b.dataset.libView === view));
+    $$("button[data-lib-platform]").forEach(b => setButtonSelected(b, b.dataset.libPlatform === platform));
+    $$("#lib-options input[data-lib-view]").forEach(input => { input.checked = input.dataset.libView === view; input.autofocus = input.checked; });
+    $$("#lib-options input[data-lib-platform]").forEach(input => { input.checked = input.dataset.libPlatform === platform; });
+    const toggle = $("#lib-options-toggle");
+    if (toggle) toggle.setAttribute("aria-label", "Library view and platform options: " + view + ", " + (platform === "all" ? "All platforms" : platform));
+  }
+  function setLibPlatform(platform) {
+    const next = platform === "MT5" || platform === "NT8" ? platform : "all";
+    if (next === (STATE.libPlatform || "all")) return;
+    STATE.libPlatform = next; clearLibraryCurves(true); renderLibrary();
+  }
+  function syncLibrarySearchPosition() {
+    const panel = $("#lib-search-panel"), search = $("#lib-search"), header = $("#lib-header");
+    if (!panel || !search || !header) return;
+    const focused = panel.contains(document.activeElement);
+    const target = CANVAS.classList.contains("lib-compact") ? header.parentElement : search;
+    if (panel.parentElement !== target) {
+      if (target === search) search.insertBefore(panel, $("#lib-search-toggle"));
+      else header.insertAdjacentElement("afterend", panel);
+      if (focused) $("#lib-filter").focus({ preventScroll: true });
     }
   }
-
-  function setLibView(view) {
-    const next = view === "cards" || view === "grid" ? view : "list";
-    try { localStorage.setItem("edgeos:library:view", next); } catch (_) { /* storage unavailable */ }
-    renderLibrary();
+  function setLibrarySearch(open, updateResults = true) {
+    const panel = $("#lib-search-panel"), toggle = $("#lib-search-toggle"), input = $("#lib-filter");
+    if (!panel || !toggle || !input) return;
+    panel.hidden = !open; toggle.setAttribute("aria-expanded", String(open));
+    toggle.setAttribute("aria-label", open ? "Close strategy search" : "Search strategies");
+    syncLibrarySearchPosition();
+    if (open) input.focus({ preventScroll: true });
+    else {
+      const changed = Boolean(STATE.libFilter); STATE.libFilter = ""; input.value = "";
+      if (changed && updateResults) { clearLibraryCurves(true); renderLibrary(); }
+      if (panel.contains(document.activeElement)) toggle.focus({ preventScroll: true });
+    }
   }
-
   function renderLibrary() {
-    const tbody = $("#library-table tbody");
-    const cardsBox = $("#library-cards");
-    const tableWrap = $("#library-table-wrap");
+    const tbody = $("#library-table tbody"), cardsBox = $("#library-cards"), tableWrap = $("#library-table-wrap");
     if (!tbody || !cardsBox || !tableWrap) return;
-    tbody.replaceChildren();
-    cardsBox.replaceChildren();
-    const view = libView();
-    const q = (STATE.libFilter || "").toLowerCase();
-    const rows = sortRows(STATE.strategies).filter((s) =>
-      (s.name + " " + s.platform + " " + (s.instrument || "")).toLowerCase().includes(q));
-    tableWrap.hidden = view !== "list";
-    cardsBox.hidden = view === "list";
+    clearLibraryCurves(false);
+    tbody.replaceChildren(); cardsBox.replaceChildren();
+    const view = libView(), rows = libraryRows();
+    tableWrap.hidden = view !== "list"; cardsBox.hidden = view === "list";
     cardsBox.className = "lib-cards " + view;
-    $$("#lib-view button").forEach((b) => {
-      const active = b.dataset.libView === view;
-      b.classList.toggle("active", active);
-      b.setAttribute("aria-pressed", active ? "true" : "false");
-    });
+    updateLibraryControls(); syncLibrarySearchPosition();
+    const count = $("#lib-result-count"), empty = $("#lib-empty");
+    if (count) count.textContent = rows.length + " recorded " + (rows.length === 1 ? "implementation" : "implementations");
+    if (empty) { empty.hidden = rows.length > 0; empty.textContent = STATE.strategies.length ? "No strategies match these filters." : "No recorded strategies are available."; }
     rows.forEach((s) => {
       const openDetail = () => {
-        STATE.detail = s;
-        STATE.detailTab = "equity";
-        STATE.tradePage = 0;
-        setSection("detail");
-        history.pushState(null, "", "#detail");
+        STATE.detail = s; STATE.detailTab = "equity"; STATE.tradePage = 0;
+        setSection("detail"); history.pushState(null, "", "#detail");
       };
       if (view === "list") {
-        const tr = document.createElement("tr");
-        tr.className = "clickable";
+        const tr = document.createElement("tr"); tr.className = "clickable";
         const pfCls = money(s.daily_profit_factor) > 1 ? "pos" : "neg";
         tr.innerHTML =
-          "<td>" + esc(s.name) + "</td>" +
-          "<td>" + esc(s.platform) + "</td>" +
-          "<td class='num'>" + esc(s.instrument) + "</td>" +
-          "<td class='num'>" + s.trades + "</td>" +
-          "<td class='num " + clsSign(money(s.total_net_pnl_usd)) + "'>" + fmtUsd(s.total_net_pnl_usd) + "</td>" +
-          "<td class='num " + pfCls + "'>" + fmtNum(s.daily_profit_factor) + "</td>" +
-          "<td class='num'>" + s.daily_sharpe_252.toFixed(2) + "</td>" +
-          "<td class='num neg'>" + fmtUsd(money(s.max_drawdown_usd), false) + "</td>" +
-          "<td><span class='pill neu'>Historical</span></td>";
-        tr.tabIndex = 0;
-        tr.setAttribute("role", "button");
-        tr.setAttribute("aria-label", s.name + " " + s.platform + " strategy detail");
+          "<td>" + esc(s.name) + "</td><td>" + esc(s.platform) + "</td><td class='num'>" + esc(s.instrument) + "</td>" +
+          "<td class='num'>" + s.trades + "</td><td class='num " + clsSign(money(s.total_net_pnl_usd)) + "'>" + fmtUsd(s.total_net_pnl_usd) + "</td>" +
+          "<td class='num " + pfCls + "'>" + fmtNum(s.daily_profit_factor) + "</td><td class='num'>" + s.daily_sharpe_252.toFixed(2) + "</td>" +
+          "<td class='num neg'>" + fmtUsd(money(s.max_drawdown_usd), false) + "</td><td><span class='pill neu'>Historical</span></td>";
+        tr.tabIndex = 0; tr.setAttribute("role", "button"); tr.setAttribute("aria-label", s.name + " " + s.platform + " strategy detail");
         tr.addEventListener("click", openDetail);
-        tr.addEventListener("keydown", (event) => {
-          if (event.key !== "Enter" && event.key !== " ") return;
-          event.preventDefault();
-          openDetail();
-        });
-        tbody.appendChild(tr);
-        return;
+        tr.addEventListener("keydown", event => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); openDetail(); } });
+        tbody.appendChild(tr); return;
       }
-      const card = document.createElement("article");
-      card.className = "lib-card";
-      card.tabIndex = 0;
-      card.setAttribute("role", "button");
-      card.setAttribute("aria-label", s.name + " " + s.platform + " strategy detail");
-      card.innerHTML =
-        "<div class='lib-card-top'><strong>" + esc(s.name) + "</strong><span class='platform-tag'>" + esc(s.platform) + "</span></div>" +
-        "<div class='lib-card-meta'>" + esc(s.instrument) + " · " + s.trades + " trades</div>" +
-        "<div class='lib-figs'>" +
-        "<div class='lib-fig'><em>Net P&L</em><b class='" + clsSign(money(s.total_net_pnl_usd)) + "'>" + fmtUsd(s.total_net_pnl_usd) + "</b></div>" +
-        "<div class='lib-fig'><em>Daily PF</em><b>" + fmtNum(s.daily_profit_factor) + "</b></div>" +
-        "<div class='lib-fig'><em>Sharpe</em><b>" + s.daily_sharpe_252.toFixed(2) + "</b></div>" +
-        "<div class='lib-fig'><em>Max DD</em><b class='neg'>" + fmtUsd(money(s.max_drawdown_usd), false) + "</b></div>" +
-        "</div>";
+      const card = document.createElement("article"), key = s.platform + "::" + s.name, curve = libraryCurve(s);
+      card.className = "lib-card"; card.dataset.strategy = key; card.tabIndex = 0;
+      card.setAttribute("role", "button"); card.setAttribute("aria-label", s.name + " " + s.platform + " strategy detail");
+      const identity = "<div class='lib-identity'><div class='lib-card-top'><strong>" + esc(s.name) + "</strong><span class='platform-tag'>" + esc(s.platform) + "</span></div>" +
+        "<div class='lib-card-meta'>" + esc(s.instrument) + " · " + s.trades + " trades</div></div>";
+      const figures = "<div class='lib-figs'><div class='lib-fig'><em>Net P&L</em><b class='" + clsSign(money(s.total_net_pnl_usd)) + "'>" + fmtUsd(s.total_net_pnl_usd) + "</b></div>" +
+        "<div class='lib-fig'><em>Daily PF</em><b>" + fmtNum(s.daily_profit_factor) + "</b></div><div class='lib-fig'><em>Sharpe</em><b>" + s.daily_sharpe_252.toFixed(2) + "</b></div>" +
+        "<div class='lib-fig'><em>Max DD</em><b class='neg'>" + fmtUsd(money(s.max_drawdown_usd), false) + "</b></div></div>";
+      card.innerHTML = (view === "tiles" ? "<span class='lib-tile-mark' aria-hidden='true'><svg viewBox='0 0 24 24'><rect x='5' y='3' width='14' height='18' rx='2'/><path d='M8 8h8M8 12h8M8 16h5'/></svg></span>" : "") + identity +
+        (view === "cards" ? "<figure class='lib-curve'><div class='lib-curve-plot'>" + (curve ? "<canvas role='img' aria-label='Recorded research P&amp;L curve'></canvas>" : "<p class='lib-curve-missing'>Recorded curve unavailable</p>") + "</div>" +
+          "<figcaption><span>Recorded research P&amp;L</span>" + (curve ? "<span>" + esc(curve[0].d) + " → " + esc(curve[curve.length - 1].d) + "</span>" : "") + "</figcaption></figure>" : "") + figures;
       card.addEventListener("click", openDetail);
-      card.addEventListener("keydown", (event) => {
-        if (event.key !== "Enter" && event.key !== " ") return;
-        event.preventDefault();
-        openDetail();
-      });
+      card.addEventListener("keydown", event => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); openDetail(); } });
       cardsBox.appendChild(card);
+      if (view === "cards" && curve) LIB_PLOTS.set(card.querySelector("canvas"), { key, series: curve });
     });
+    if (view === "cards") observeLibraryCurves();
   }
+  window.matchMedia("(prefers-reduced-motion: reduce)").addEventListener("change", event => { if (event.matches) finishLibraryReveals(); });
 
   /* live monitor */
   function renderLiveMonitor() {
@@ -3095,10 +3337,35 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
     if (btn) setLibView(btn.dataset.libView);
   });
 
-  $("#lib-filter").addEventListener("input", (e) => {
-    STATE.libFilter = e.target.value;
+  $("#lib-platform").addEventListener("click", event => {
+    const button = event.target.closest("button[data-lib-platform]");
+    if (button) setLibPlatform(button.dataset.libPlatform);
+  });
+  $("#lib-filter").addEventListener("input", event => {
+    if (event.target.value === (STATE.libFilter || "")) return;
+    STATE.libFilter = event.target.value; clearLibraryCurves(true);
     if (STATE.active === "strategy-library" && STATE.libSubTab === "library") renderLibrary();
   });
+  $("#lib-search-toggle").addEventListener("click", () => setLibrarySearch($("#lib-search-toggle").getAttribute("aria-expanded") !== "true"));
+  $("#lib-filter").addEventListener("keydown", event => {
+    if (event.key === "Escape" && !event.isComposing) { event.preventDefault(); setLibrarySearch(false); }
+  });
+  const libraryOptions = $("#lib-options"), libraryOptionsToggle = $("#lib-options-toggle");
+  libraryOptionsToggle.addEventListener("click", () => {
+    updateLibraryControls(); libraryOptions.showModal(); libraryOptionsToggle.setAttribute("aria-expanded", "true");
+  });
+  libraryOptions.addEventListener("change", event => {
+    if (event.target.dataset.libView) setLibView(event.target.dataset.libView);
+    if (event.target.dataset.libPlatform) setLibPlatform(event.target.dataset.libPlatform);
+  });
+  libraryOptions.addEventListener("close", () => { libraryOptions.returnValue = ""; libraryOptionsToggle.setAttribute("aria-expanded", "false"); });
+  if (!("closedBy" in libraryOptions)) {
+    let pressedOutside = false;
+    const outside = event => { const r = libraryOptions.getBoundingClientRect(); return event.clientX < r.left || event.clientX > r.right || event.clientY < r.top || event.clientY > r.bottom; };
+    libraryOptions.addEventListener("pointerdown", event => { pressedOutside = event.isPrimary && event.button === 0 && outside(event); });
+    libraryOptions.addEventListener("pointerup", event => { if (pressedOutside && outside(event)) libraryOptions.close(); pressedOutside = false; });
+    libraryOptions.addEventListener("pointercancel", () => { pressedOutside = false; });
+  }
 
   $("#btn-refresh").addEventListener("click", () => {
     const btn = $("#btn-refresh");

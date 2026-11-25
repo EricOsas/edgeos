@@ -12,7 +12,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/app.css?v=e298b0fa3511">
+<link rel="stylesheet" href="css/app.css?v=93cb6d6b7e59">
 <script>
   if ('serviceWorker' in navigator) {
     const hadController = !!navigator.serviceWorker.controller;
@@ -126,21 +126,51 @@
     </div>
 
     <div id="strategy-library" class="section" style="display:none">
-      <div class="title-row">
-        <div><h1>Strategy Library</h1><span class="title-sub">NT8 and MT5 deployments, export-reconciled</span></div>
-        <div class="title-actions"><div class="freshness">All strategies</div></div>
-      </div>
-      <div class="tabs" id="library-tabs" role="group" aria-label="Library view"></div>
-      <div class="lib-tools">
-        <input id="lib-filter" type="search" placeholder="Filter strategies…" aria-label="Filter strategies" style="width:260px;padding:6px 10px;border:1px solid var(--border);border-radius:6px;background:var(--surface);color:var(--text);font:inherit;">
-        <div class="acc-view-switch" id="lib-view" role="group" aria-label="Strategy Library view">
-          <button type="button" data-lib-view="list" aria-pressed="true">List</button>
-          <button type="button" data-lib-view="cards" aria-pressed="false">Cards</button>
-          <button type="button" data-lib-view="grid" aria-pressed="false">Grid</button>
+      <div class="title-row lib-header" id="lib-header">
+        <div><h1>Strategy Library</h1><span class="title-sub">Recorded NT8 and MT5 research · export-reconciled</span></div>
+        <div class="title-actions lib-actions">
+          <button type="button" class="lib-icon" id="lib-options-toggle" aria-label="Library view and platform options" aria-controls="lib-options" aria-expanded="false" aria-haspopup="dialog" title="View and platform options"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 17h16"/><circle cx="9" cy="7" r="2.5"/><circle cx="15" cy="17" r="2.5"/></svg></button>
+          <div class="lib-search" id="lib-search">
+            <div class="lib-search-panel" id="lib-search-panel" hidden>
+              <label for="lib-filter" class="sr-only">Search strategies by name, platform or instrument</label>
+              <input id="lib-filter" name="strategy-search" type="search" placeholder="Search strategies…" maxlength="120" autocomplete="off" autocapitalize="none" spellcheck="false">
+            </div>
+            <button type="button" class="lib-icon" id="lib-search-toggle" aria-label="Search strategies" aria-controls="lib-search-panel" aria-expanded="false" title="Search strategies"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg></button>
+          </div>
         </div>
       </div>
-      <div id="library-cards" class="lib-cards" hidden></div>
-      <div class="tablewrap" id="library-table-wrap"><table id="library-table">
+      <div class="tabs" id="library-tabs" role="group" aria-label="Library section"></div>
+      <div class="lib-tools">
+        <p class="small muted-label" id="lib-result-count" role="status" aria-live="polite"></p>
+        <div class="lib-selectors">
+          <div class="lib-choice" id="lib-platform" role="group" aria-label="Strategy platform">
+            <button type="button" data-lib-platform="all" aria-pressed="true">All</button>
+            <button type="button" data-lib-platform="MT5" aria-pressed="false">MT5</button>
+            <button type="button" data-lib-platform="NT8" aria-pressed="false">NT8</button>
+          </div>
+          <div class="lib-choice" id="lib-view" role="group" aria-label="Strategy Library view">
+            <button type="button" data-lib-view="list" aria-label="List view" title="List view" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h1M3 12h1M3 18h1"/></svg></button>
+            <button type="button" data-lib-view="tiles" aria-label="Tiles view" title="Tiles view" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="5" height="6" rx="1"/><rect x="3" y="14" width="5" height="6" rx="1"/><path d="M12 5h9M12 9h6M12 15h9M12 19h6"/></svg></button>
+            <button type="button" data-lib-view="cards" aria-label="Card view" title="Card view" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="8" height="16" rx="1.5"/><rect x="13" y="4" width="8" height="16" rx="1.5"/><path d="m5 13 2-3 2 1m6 4 2-3 2 1"/></svg></button>
+          </div>
+        </div>
+      </div>
+      <dialog id="lib-options" aria-labelledby="lib-options-title" closedby="any">
+        <div class="lib-options-head"><h1 id="lib-options-title">Library options</h1><form method="dialog"><button type="submit" value="close" class="lib-icon" aria-label="Close Library options"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg></button></form></div>
+        <fieldset><legend>View</legend><div class="lib-radio-group">
+          <input type="radio" id="lib-option-list" name="lib-option-view" value="list" data-lib-view="list"><label for="lib-option-list" title="List view"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h1M3 12h1M3 18h1"/></svg><span class="sr-only">List view</span></label>
+          <input type="radio" id="lib-option-tiles" name="lib-option-view" value="tiles" data-lib-view="tiles"><label for="lib-option-tiles" title="Tiles view"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="5" height="6" rx="1"/><rect x="3" y="14" width="5" height="6" rx="1"/><path d="M12 5h9M12 9h6M12 15h9M12 19h6"/></svg><span class="sr-only">Tiles view</span></label>
+          <input type="radio" id="lib-option-cards" name="lib-option-view" value="cards" data-lib-view="cards" checked autofocus><label for="lib-option-cards" title="Card view"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="8" height="16" rx="1.5"/><rect x="13" y="4" width="8" height="16" rx="1.5"/><path d="m5 13 2-3 2 1m6 4 2-3 2 1"/></svg><span class="sr-only">Card view</span></label>
+        </div></fieldset>
+        <fieldset><legend>Platform</legend><div class="lib-radio-group">
+          <input type="radio" id="lib-option-all" name="lib-option-platform" value="all" data-lib-platform="all" checked><label for="lib-option-all">All</label>
+          <input type="radio" id="lib-option-mt5" name="lib-option-platform" value="MT5" data-lib-platform="MT5"><label for="lib-option-mt5">MT5</label>
+          <input type="radio" id="lib-option-nt8" name="lib-option-platform" value="NT8" data-lib-platform="NT8"><label for="lib-option-nt8">NT8</label>
+        </div></fieldset>
+      </dialog>
+      <p class="lib-empty small muted-label" id="lib-empty" role="status" hidden></p>
+      <div id="library-cards" class="lib-cards cards"></div>
+      <div class="tablewrap" id="library-table-wrap" hidden><table id="library-table">
         <thead><tr>
           <th>Strategy</th><th>Platform</th><th class="num">Instrument</th><th class="num">Trades</th><th class="num">Net P&L</th><th class="num">Daily PF</th><th class="num">Sharpe</th><th class="num">Max DD</th><th>Data</th>
         </tr></thead>
@@ -192,7 +222,7 @@
     </div>
 
     <div id="accounts" class="section" style="display:none">
-      <div class="title-row"><div><h1 id="acc-title">Accounts</h1><span class="title-sub" id="acc-subtitle">Read-only accounts from connected providers</span></div>
+      <div class="title-row"><div><h1 id="acc-title" tabindex="-1">Accounts</h1><span class="title-sub" id="acc-subtitle">Read-only accounts from connected providers</span></div>
         <div class="title-actions"><button class="btn ghost" id="acc-signout" hidden>Sign out</button><button class="btn ghost" id="acc-back" hidden>Back</button></div>
       </div>
       <div id="acc-source-view">
@@ -257,12 +287,12 @@
         <div class="grid">
           <div class="card">
             <div class="card-head"><h3>Open trades and orders</h3><span class="pill neu" id="acc-open-count">0</span></div>
-            <div class="tablewrap" tabindex="0" role="region" aria-label="Open trades and orders"><table id="acc-open-table"><thead><tr><th>Instrument</th><th>Side</th><th class="num">Price</th><th class="num">Profit</th><th>Time (broker-local)</th></tr></thead><tbody><tr><td colspan="5" class="small muted" style="text-align:center;padding:16px;">No pending/open positions in the last snapshot</td></tr></tbody></table></div>
+            <div class="tablewrap" tabindex="0" role="region" aria-label="Open trades and orders"><table id="acc-open-table" class="acc-table-stack"><thead><tr><th>Instrument</th><th>Side</th><th class="num">Price</th><th class="num">Profit</th><th>Time (broker-local)</th></tr></thead><tbody><tr><td colspan="5" class="small muted" style="text-align:center;padding:16px;">No pending/open positions in the last snapshot</td></tr></tbody></table></div>
             <p class="small muted acc-open-empty" id="acc-open-empty" hidden>No pending/open positions in the last snapshot</p>
           </div>
           <div class="card">
             <div class="card-head"><h3>Recent history</h3><span class="pill neu" id="acc-history-count">0</span></div>
-            <div class="tablewrap" tabindex="0" role="region" aria-label="Recent history"><table id="acc-history-table"><thead><tr><th>Instrument</th><th>Time (broker-local)</th><th>Side</th><th class="num">Price</th><th class="num">Net P&amp;L</th><th>Strategy ID / comment</th></tr></thead><tbody><tr><td colspan="6" class="small muted" style="text-align:center;padding:16px;">No provider history in the last snapshot</td></tr></tbody></table></div>
+            <div class="tablewrap" tabindex="0" role="region" aria-label="Recent history"><table id="acc-history-table" class="acc-table-stack"><thead><tr><th>Instrument</th><th>Time (broker-local)</th><th>Side</th><th class="num">Price</th><th class="num">Net P&amp;L</th><th>Strategy ID / comment</th></tr></thead><tbody><tr><td colspan="6" class="small muted" style="text-align:center;padding:16px;">No provider history in the last snapshot</td></tr></tbody></table></div>
             <p class="small muted-label" id="acc-gap-note" hidden>Latest 50 transactions.</p>
           </div>
         </div>
@@ -293,30 +323,6 @@
           <span class="int-id"><strong>Accounts integrations</strong><span class="small muted-label">Myfxbook, Direct MT5</span></span>
           <span class="int-entry-go" aria-hidden="true">Open →</span>
         </button>
-      </div>
-      <div class="card" id="int-login-view" style="margin-bottom:16px;" hidden>
-        <div class="card-head">
-          <div><h3>Myfxbook</h3><span class="small muted-label">Connect your Myfxbook site account to import read-only account observations.</span></div>
-          <span class="pill neu">Provider login</span>
-        </div>
-        <form id="int-myfxbook-form" autocomplete="off" aria-describedby="int-login-status">
-          <div class="acc-form-grid int-login-grid">
-            <div class="acc-field">
-              <label for="int-myfxbook-email">Email</label>
-              <input id="int-myfxbook-email" name="email" type="email" maxlength="254" autocomplete="email" required>
-            </div>
-            <div class="acc-field">
-              <label for="int-myfxbook-password">Password</label>
-              <input id="int-myfxbook-password" name="password" type="password" maxlength="512" autocomplete="current-password" required>
-            </div>
-          </div>
-          <div class="acc-form-actions">
-            <button class="btn primary" id="int-myfxbook-submit" type="submit">Connect</button>
-            <button class="btn ghost" id="int-myfxbook-back" type="button">Back</button>
-            <p class="small muted-label">Credentials are encrypted on the server and never shown again. EdgeOS never accepts a broker master or investor password.</p>
-          </div>
-          <p class="small acc-form-status" id="int-login-status" role="status" aria-live="polite"></p>
-        </form>
       </div>
       <div class="grid">
         <div class="card">
@@ -372,6 +378,7 @@
             <div class="int-actions" id="int-myfxbook-actions">
               <button class="btn primary btn-sm" type="button" id="int-myfxbook-connect" data-int-action="connect">Connect</button>
             </div>
+            <div class="int-logins" id="int-myfxbook-logins" aria-label="Linked Myfxbook logins" hidden></div>
           </div>
           <div class="int-row int-row-disabled" id="int-direct-mt5-row" data-provider="direct-mt5">
             <div class="int-id"><strong>Direct MT5</strong><span class="small muted-label">Native MT5 connector</span></div>
@@ -477,6 +484,6 @@
 </div>
 <script src="js/attribution.js?v=0dac0e0224bb"></script>
 <script src="js/accounts-view.js?v=4532374d57c0"></script>
-<script src="js/app.js?v=897e964d47f2"></script>
+<script src="js/app.js?v=f63acceddf00"></script>
 </body>
 </html>

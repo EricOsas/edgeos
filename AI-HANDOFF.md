@@ -1,3 +1,59 @@
+## 2026-11-25 — Library presentation controls and Myfxbook login reorder
+
+Owner corrections: the Library must open on **Cards + All** on every screen; List, Tiles and Cards
+must be three genuinely distinct icon-only views, not text controls or a Cards clone; the platform
+split and view controls belong on the right; very small screens should collapse them into one
+settings overlay; search must be a top-right icon that expands, not a permanently visible field; card
+curves should draw once when scrolled into view and not replay on theme/view redraws. Accounts must
+allow more than one Myfxbook login, and choosing a login should move that profile to the first slot
+and turn the same Myfxbook screen into its accounts instead of looking like a page switch.
+
+- **Library defaults and views**: Cards is the fresh default at every width. List is a real table,
+  Tiles is a dense content row without plots, and Cards keeps the curve. The old Grid/Cards duplicate
+  and the earlier "Cards + Windows Tiles, no List" direction are both superseded by the latest owner
+  direction (List/Tiles/Cards); that conflict is recorded here rather than silently resolved.
+- **Controls and search**: All/MT5/NT8 and the three view radios use named SVG icons. At compact
+  widths the platform/view groups move into `<dialog id="lib-options">`; at <=560 px they collapse
+  to one settings button. Search starts as a top-right magnifier, expands under the header on
+  compact widths, focuses its input, and clears when collapsed.
+- **Curve reveal**: the canvas is clipped, never the card, so focus outlines stay visible. A curve
+  animates once from the recorded start to the current value when its unclipped plot enters view.
+  Leaving/re-entering Library, opening a strategy, or changing platform/filter resets the cycle;
+  theme, view and unrelated redraws retain completed curves. Reduced motion finishes every curve
+  immediately.
+- **Accounts / multiple logins**: Settings > Integrations lists every linked login with its own
+  **Forget** and **Add login**; selecting a login in the provider page now reorders it to first and
+  FLIPs both rows over 280 ms. The accounts below immediately switch to that login. Reduced motion
+  changes the order without animation. The selected row announces "Selected login …" and
+  `aria-pressed="true"`.
+- **Accounts polish retained**: sign-out is rendered only on the Accounts overview, never on provider
+  or detail pages; Back walks detail -> provider -> source and then the prior section; mobile history
+  shows all six fields (Instrument, Time, Side, Price, Net P&L, Strategy ID/comment); an empty open
+  trades table is replaced by one clean empty-state card.
+
+**Files**: `js/app.js`, `css/app.css`, `index.html`, `tests/layout-compatibility-check.mjs`,
+`tests/library-controls-devtools.js`, `tests/library-view.test.mjs`, `tests/nq-library-devtools.js`,
+`tests/strategy-detail-devtools.js`, `docs/superpowers/plans/2026-11-25-library-presentation.md`.
+
+**Verification**: `node --test tests/*.test.mjs` passes **256/256**. Chrome 101 matrix evidence is
+in `C:/Users/ADMINI~1/AppData/Local/Temp/edgeos-library-final6-20261125`: **18/18 passed** across
+nine viewport profiles in both themes. Observed at 390x844 and 1440x900: distinct Cards/Tiles/List, defaults Cards + All, icon-only
+controls right-aligned, expanding search contained, centered options dialog with checked-card focus,
+Escape returning focus to the toggle, native inside/outside press behavior, and no page horizontal
+overflow. Accounts observed at 393x852: selected login first with both `login-reorder` animations
+running, one-account list under the second login, all six history fields on stacked mobile rows, a
+clean empty open card, sign-out absent from provider/detail and present only on overview, and
+**Add login** opening the unique form with focus in `#int-myfxbook-email`.
+
+**Production boundary**: the live account batch remains app `3b8644fc1ad3` / CSS `a54c4b399a28`;
+the Library batch and login reorder are local only. Local hashes are JS `f63acceddf00` and CSS
+`93cb6d6b7e59`, both referenced by `index.html`. Do not publish this batch until the owner accepts
+the local evidence and the release workflow is run with a fresh base.
+
+**Open**: deploy Library + login reorder after approval; six-hour `sync_runs` proof; dead Live
+monitor tab; pending/history filters; opening-balance polish. The admin's older "Cards + Windows
+Tiles, no List" request conflicts with the latest owner direction and must not override it.
+
 ## 2026-11-25 — immediate-prior navigation, curve parity and table corrections
 
 Owner corrections: Back inside Accounts must return to the immediate prior account screen, not exit

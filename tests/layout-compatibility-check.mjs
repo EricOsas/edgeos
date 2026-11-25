@@ -23,7 +23,7 @@ const profiles = [
   { name: 'wide-desktop', width: 1440, height: 900, mobile: false }
 ];
 const evidence = { siteUrl: baseUrl, browser: null, assets: {}, results: [] };
-for (const asset of ['css/app.css', 'js/app.js']) {
+for (const asset of ['css/app.css', 'js/app.js', 'data/strategies.json', 'data/strategy-profiles.json', 'data/strategy-trades.json']) {
   const response = await fetch(new URL(asset, baseUrl), { signal: AbortSignal.timeout(15000) });
   assert(response.ok, asset + ' loads');
   const bytes = Buffer.from(await response.arrayBuffer());
@@ -33,6 +33,7 @@ for (const asset of ['css/app.css', 'js/app.js']) {
 }
 await fs.mkdir(outputDir, { recursive: true });
 const fixture = await fs.readFile(path.join(root, 'tests/strategy-detail-devtools.js'), 'utf8');
+const libraryFixture = await fs.readFile(path.join(root, 'tests/library-controls-devtools.js'), 'utf8');
 const profileDir = await fs.mkdtemp(path.join(os.tmpdir(), 'edgeos-layout-cdp-'));
 const browser = spawn(executable, ['--headless', '--disable-gpu', '--no-sandbox', '--enable-logging=stderr', '--no-first-run', '--no-default-browser-check',
   '--disable-background-timer-throttling', '--disable-renderer-backgrounding', '--remote-debugging-address=127.0.0.1',
@@ -98,7 +99,7 @@ try {
     const bootstrap = await send('Page.addScriptToEvaluateOnNewDocument', { source:
       `window.__devtoolsErrors=[];addEventListener('error',event=>{if(event.message)__devtoolsErrors.push(event.message)});` +
       `addEventListener('unhandledrejection',event=>__devtoolsErrors.push(String(event.reason)));` +
-      `localStorage.setItem('edgeos:theme',${JSON.stringify(theme)});localStorage.setItem('edgeos:timeRange','all');` +
+      `localStorage.setItem('edgeos:theme',${JSON.stringify(theme)});localStorage.setItem('edgeos:timeRange','all');localStorage.removeItem('edgeos:library:view:v2');` +
       `localStorage.setItem('edgeos:sidebar:pinned',${JSON.stringify(String(!!profile.pin))});` });
     try {
       await send('Emulation.setDeviceMetricsOverride', { width: profile.width, height: profile.height, deviceScaleFactor: 2,
@@ -107,6 +108,7 @@ try {
       await send('Emulation.setUserAgentOverride', { userAgent: profile.mobile
         ? 'Mozilla/5.0 (Linux; Android 9; Tecno Camon 12) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/101.0.4951.61 Mobile Safari/537.36'
         : 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/101.0.4951.61 Safari/537.36' });
+      await send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'no-preference' }] });
       await send('Page.navigate', { url: baseUrl });
       let ready = false;
       for (let i = 0; i < 300 && !ready; i++) {
@@ -114,11 +116,61 @@ try {
         ready = await evaluate("Boolean(document.querySelector('#eq-canvas')?._equityLayout?.series?.length && document.querySelector('#monitor-table tbody tr'))");
       }
       assert(ready, 'Site data and chart initialized');
-      await evaluate('document.fonts.ready.then(()=>Promise.all(document.querySelector(".shell").getAnimations().map(animation=>animation.finished.catch(()=>{})))).then(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))))');
+      await evaluate('Promise.race([document.fonts.ready,new Promise(resolve=>setTimeout(resolve,4000))]).then(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))))');
       result.layout = await evaluate(snapshot);
       const screenshot = await send('Page.captureScreenshot', { format: 'png' });
       await fs.writeFile(path.join(outputDir, profile.name + '-' + theme + '.png'), Buffer.from(screenshot.data, 'base64'));
       if (profile.pin) assert(result.layout.columns === (profile.name === 'tiny-pinned-desktop' ? 1 : 2) && result.layout.valueFont <= 17, 'Pinned content uses compact density');
+      result.library = await evaluate('(' + libraryFixture + ')()');
+      const libraryShot = await send('Page.captureScreenshot', { format: 'png' });
+      await fs.writeFile(path.join(outputDir, profile.name + '-' + theme + '-library.png'), Buffer.from(libraryShot.data, 'base64'));
+      await evaluate(`(async()=>{document.querySelector('#lib-search-toggle').click();const input=document.querySelector('#lib-filter');input.value=document.querySelector('#library-cards .lib-card-top strong').textContent;input.dispatchEvent(new Event('input',{bubbles:true}));document.querySelector('#library-cards canvas')?.parentElement.scrollIntoView({block:'center'});const until=performance.now()+5000;while(document.querySelector('#library-cards canvas')?.dataset.reveal!=='running'){if(performance.now()>until)throw Error('Reveal did not start before reduced-motion test');await new Promise(r=>requestAnimationFrame(r));}})()`);
+      await send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
+      await evaluate('new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))');
+      assert(await evaluate("[...document.querySelectorAll('#library-cards canvas')].every(c=>c.dataset.reveal==='complete'&&getComputedStyle(c).clipPath==='none'&&c.getAnimations().length===0)"), 'Native reduced-motion change finishes an interrupted reveal');
+      await evaluate("document.querySelector('#lib-search-toggle').click()");
+      assert(await evaluate("[...document.querySelectorAll('#library-cards canvas')].every(c=>c.dataset.reveal==='complete'&&getComputedStyle(c).clipPath==='none'&&c.getAnimations().length===0)"), 'Reduced motion renders every off-screen curve fully');
+      result.library.reducedMotionStatic = true;
+      await send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'no-preference' }] });
+      const activate = async selector => {
+        const point = await evaluate(`(()=>{const b=document.querySelector(${JSON.stringify(selector)});b.scrollIntoView({block:'center'});b.focus();const r=b.getBoundingClientRect();return {x:r.x+r.width/2,y:r.y+r.height/2};})()`);
+        if (profile.mobile || profile.touch) {
+          await send('Input.dispatchTouchEvent', { type:'touchStart', touchPoints:[{...point,id:1}] });
+          await send('Input.dispatchTouchEvent', { type:'touchEnd', touchPoints:[] });
+        } else {
+          await send('Input.dispatchKeyEvent', { type:'keyDown', key:'Enter', code:'Enter', windowsVirtualKeyCode:13, text:'\r', unmodifiedText:'\r' });
+          await send('Input.dispatchKeyEvent', { type:'keyUp', key:'Enter', code:'Enter', windowsVirtualKeyCode:13 });
+        }
+        await evaluate('new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))');
+      };
+      const compactChooser = await evaluate("document.querySelector('#lib-options-toggle').getClientRects().length>0");
+      if (compactChooser) {
+        await activate('#lib-options-toggle');
+        assert(await evaluate("document.querySelector('#lib-options').open"), 'Native activation opens the compact chooser');
+        await send('Input.dispatchKeyEvent', { type:'keyDown', key:'ArrowLeft', code:'ArrowLeft', windowsVirtualKeyCode:37 });
+        await send('Input.dispatchKeyEvent', { type:'keyUp', key:'ArrowLeft', code:'ArrowLeft', windowsVirtualKeyCode:37 });
+        assert(await evaluate("document.querySelector('#lib-option-tiles').checked&&document.querySelector('#library-cards').classList.contains('tiles')"), 'Native radio keyboard selection switches to Tiles');
+        await send('Input.dispatchKeyEvent', { type:'keyDown', key:'Escape', code:'Escape', windowsVirtualKeyCode:27 });
+        await send('Input.dispatchKeyEvent', { type:'keyUp', key:'Escape', code:'Escape', windowsVirtualKeyCode:27 });
+        assert(await evaluate("!document.querySelector('#lib-options').open&&document.activeElement.id==='lib-options-toggle'"), 'Native Escape closes and returns focus');
+        await activate('#lib-options-toggle');
+        const inside = await evaluate("(()=>{const r=document.querySelector('#lib-options').getBoundingClientRect();return {x:r.left+8,y:r.top+8};})()");
+        const press = async point => {
+          if (profile.mobile || profile.touch) { await send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{...point,id:1}]});await send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]}); }
+          else { await send('Input.dispatchMouseEvent',{type:'mousePressed',...point,button:'left',clickCount:1});await send('Input.dispatchMouseEvent',{type:'mouseReleased',...point,button:'left',clickCount:1}); }
+          await evaluate('new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))');
+        };
+        await press(inside);assert(await evaluate("document.querySelector('#lib-options').open"), 'Dialog padding never light-dismisses');
+        await press({x:1,y:1});assert(await evaluate("!document.querySelector('#lib-options').open"), 'Native outside press/release light-dismisses, including Chrome 101');
+        result.library.nativeControls = 'chooser activation, radio arrows, Escape/focus return, inside/outside pointer';
+      } else {
+        await activate('#lib-view [data-lib-view="tiles"]');
+        assert(await evaluate("document.querySelector('#library-cards').classList.contains('tiles')"), 'Native activation selects Tiles');
+        await activate('#lib-view [data-lib-view="cards"]');
+        assert(await evaluate("document.querySelector('#library-cards').classList.contains('cards')"), 'Native activation restores Cards');
+        result.library.nativeControls = 'Tiles and Cards native activations';
+      }
+      await evaluate("document.querySelector(document.documentElement.dataset.navigation==='phone'?'.phone-link[data-section=overview]':'.rail-link[data-section=overview]').click()");
       result.checks = await evaluate('(' + fixture + ')()');
       const maxHeight = await evaluate("parseFloat(getComputedStyle(document.querySelector('#detail-trades-wrap')).maxHeight)");
       assert(Number.isFinite(maxHeight) && maxHeight <= 480, 'Trade pane keeps a bounded scroll height');
