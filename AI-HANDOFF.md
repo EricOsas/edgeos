@@ -1,3 +1,23 @@
+## 2026-11-25 — provider-first UI and first real Myfxbook sync
+
+Admin ruling: integrations live only in Settings, Accounts lists accounts only; Direct MT5 disabled.
+
+- **Provider-first UI** (`07efa07`, subagent): Settings → Integrations owns Myfxbook (Linked, masked
+  email, Sync now, Disconnect) and a disabled Direct MT5 row ("Coming after Myfxbook"); Accounts is a
+  list with two empty states and no connection form.
+- **Live sync proven**: 8 accounts discovered and synced, all fresh, real balances
+  (FTMO $10,000 10519.06 USD … TDT 4870.28 USD); `POST /api/accounts/sync` 401 unauthenticated,
+  8/8 authenticated, 0 failed. Worker `7dae8d29`.
+- Three production-only defects the unit suite could not see, all fixed: D1 `batch()` needs prepared
+  statements and a size cap (`bc0f2a7`); D1 also needs explicit `bind()` — passing arguments straight
+  to `all()`/`run()` raised *wrong number of parameter bindings*; an unrecognised trade side violated
+  the buy/sell CHECK and is now stored as NULL instead of guessed (`3fe1d15`).
+- Read spacing between accounts (`452493c`) keeps Myfxbook from rate-limiting a 8-account link.
+- 243/243 tests. Rate-limited/unavailable now map to `deferred` with credentials preserved.
+
+Open: owner review of Settings → Integrations on the live Worker; `ACCOUNTS_SYNC_ENABLED` still unset
+(manual sync only); no open positions returned yet, so that path is covered by tests alone.
+
 ## 2026-11-25 — encrypted connections, analytics report, live deploys
 
 ChatGPT final directives (topology confirmed, unattributed ruling) drove this batch.
