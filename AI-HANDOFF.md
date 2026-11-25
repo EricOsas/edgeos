@@ -27,13 +27,13 @@ open-trades table should be replaced by a single empty-state card.
 - **Mobile tables**: after the column changes, history keeps Instrument, Net P&L and comment; open
   keeps Instrument, Side and Profit. No horizontal page overflow at 393 CSS px.
 
-Tests 245/245. Committed `fffd61d`. Worker `069aa3da-315e-4a60-ad99-2bfc733d0956` is live with
-the functional fixes; the final footer-fit build (`897e964d47f2`) is committed but a Cloudflare API
-429 blocked its upload and needs one retry. Live iPhone 15 proof covers immediate-prior Back
-(detail → provider → source), Cards-first curves, compact history columns and the empty open card.
+Tests 245/245. Committed `fffd61d` and `0f5b297`. Worker
+`982436f9-ee98-4648-817c-5f1e665a7a31` serves app `897e964d47f2` and CSS `e298b0fa3511`. Live
+iPhone 15 and 1280 px proof covers immediate-prior Back (detail → provider → source), Cards-first
+curves, one-line card footer status, compact history columns and the empty open card.
 
-Open: final footer-fit upload; Strategy Library has only card + Windows-style tiles/content views
-when its card transition starts (no list view); six-hour sync at 12:00 UTC.
+Open: Strategy Library has only card + Windows-style tiles/content views when its card transition
+starts (no list view); six-hour sync at 12:00 UTC.
 
 ## 2026-11-25 — account KPI header, static card curves, and account-page polish
 
