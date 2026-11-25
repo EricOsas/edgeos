@@ -10,6 +10,16 @@
     if (!Number.isFinite(ms)) return '—';
     return new Date(ms).toISOString().replace('T', ' ').slice(0, 16) + ' UTC';
   }
+  /* Provider timestamps are broker-local wall clock: never relabel them as UTC. */
+  function brokerText(value) {
+    if (!value) return '—';
+    const raw = String(value);
+    const iso = /^(\d{4}-\d{2}-\d{2})T(\d{2}:\d{2})/.exec(raw);
+    if (iso) return iso[1] + ' ' + iso[2] + ' broker';
+    const ms = Date.parse(raw);
+    if (!Number.isFinite(ms)) return raw;
+    return new Date(ms).toISOString().replace('T', ' ').slice(0, 16) + ' broker';
+  }
   function freshnessText(state) {
     if (state === 'fresh') return 'Fresh';
     if (state === 'stale') return 'Stale';
@@ -17,8 +27,8 @@
   }
   function signedOutCopy(expired) {
     return expired
-      ? { state: 'Sign-in required', message: 'Your session expired. Sign in again.' }
-      : { state: 'Sign-in required', message: 'Sign in to view your live accounts. Account data is served only to the owner.' };
+      ? { state: 'Signed out', message: 'Session expired. Sign in again.' }
+      : { state: 'Signed out', message: 'Sign in to view accounts.' };
   }
   function action(side) {
     const s = String(side || '').toLowerCase();
@@ -33,7 +43,7 @@
       volume: finite(position.volume),
       price: finite(position.current_price),
       profit: finite(position.unrealized_pl),
-      timeText: utcText(position.opened_at)
+      timeText: brokerText(position.opened_at)
     };
   }
   function providerName(value) {
@@ -82,7 +92,7 @@
       volume: finite(item.volume),
       price: finite(item.close_price),
       profit: finite(item.profit),
-      timeText: utcText(item.close_at || item.open_at),
+      timeText: brokerText(item.close_at || item.open_at),
       comment: item.comment || null,
       magic: item.magic || null
     };

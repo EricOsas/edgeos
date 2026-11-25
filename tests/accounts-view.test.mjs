@@ -40,7 +40,7 @@ test('the payload maps to the view model the Accounts section renders', () => {
   assert.equal(mapped.generatedText, '2026-11-24 12:00 UTC');
   assert.deepEqual(JSON.parse(JSON.stringify(account.openTrades)), [{
     symbol: 'EURUSD', action: 'Buy', volume: 0.1, price: 1.1005,
-    profit: 0.5, timeText: '2026-11-24 05:00 UTC'
+    profit: 0.5, timeText: '2026-11-24 05:00 broker'
   }]);
 });
 
@@ -78,10 +78,10 @@ test('freshness is a written label, never colour alone', () => {
 
 test('signed-out copy distinguishes an expired session from a first sign-in', () => {
   assert.deepEqual(JSON.parse(JSON.stringify(view.signedOutCopy(true))), {
-    state: 'Sign-in required', message: 'Your session expired. Sign in again.'
+    state: 'Signed out', message: 'Session expired. Sign in again.'
   });
   assert.deepEqual(JSON.parse(JSON.stringify(view.signedOutCopy(false))), {
-    state: 'Sign-in required', message: 'Sign in to view your live accounts. Account data is served only to the owner.'
+    state: 'Signed out', message: 'Sign in to view accounts.'
   });
 });
 

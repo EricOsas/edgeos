@@ -484,6 +484,8 @@ td.num, th.num { text-align: right; }
 
 /* ── tables ── */
 .tablewrap { overflow-x: auto; margin-top: 8px; }
+.tablewrap:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.tablewrap thead th { position: sticky; inset-block-start: 0; z-index: 1; background: var(--card); }
 table { border-collapse: collapse; width: 100%; font-size: 13px; }
 th { text-align: left; font-size: 11px; font-weight: 500; color: var(--muted); letter-spacing: 0; text-transform: none; padding: 12px 8px; border-bottom: 1px solid var(--border); }
 td { padding: 10px 8px; border-bottom: 1px solid var(--rule); color: var(--text); vertical-align: top; }
@@ -567,31 +569,23 @@ tr.clickable td:first-child { font-weight: 500; color: var(--text); }
 .acc-empty { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding: 14px 2px; }
 .acc-empty p { margin: 0; color: var(--muted); }
 .acc-provider-badge { font-size: 10px; letter-spacing: 0.02em; }
-/* ── Accounts — provider-first source picker and list/card/grid views ── */
-.acc-provider-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 8px; }
-.acc-provider {
-  display: flex; align-items: center; justify-content: space-between; gap: 12px;
-  padding: 10px 12px; border: 1px solid var(--rule); border-radius: 8px; background: var(--ground);
-  color: inherit; text-align: left; cursor: pointer;
+/* ── Accounts — compact source rows, list/card/grid views ── */
+.acc-source-head { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+.acc-provider-list { border-top: 1px solid var(--rule); }
+button.int-row.acc-provider, button.int-row.acc-connection {
+  width: 100%; border: 0; border-bottom: 1px solid var(--rule); border-radius: 0;
+  background: none; font: inherit; color: inherit; text-align: left; cursor: pointer;
 }
-.acc-provider:hover:not(:disabled) { border-color: var(--accent); }
-.acc-provider:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-.acc-provider.active { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
-.acc-provider:disabled, .acc-provider-disabled { cursor: not-allowed; opacity: 0.72; }
-.acc-provider-id { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
-.acc-provider-id strong { font-size: 13px; font-weight: 600; }
-.acc-connection-list { display: flex; flex-direction: column; gap: 6px; margin-top: 10px; border-top: 1px solid var(--rule); padding-top: 10px; }
-.acc-connection {
-  display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 12px;
-  width: 100%; padding: 9px 10px; border: 0; border-radius: 8px; background: none;
-  color: inherit; text-align: left; cursor: pointer;
-}
-.acc-connection:hover { background: var(--control); }
-.acc-connection:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-.acc-connection-id { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
-.acc-connection-id strong { font-size: 13px; font-weight: 600; }
-.acc-connection-go { font-size: 12px; color: var(--muted); }
-.acc-source-selected { display: flex; align-items: center; justify-content: space-between; gap: 12px; border-top: 1px solid var(--rule); padding-top: 10px; }
+button.int-row.acc-provider:last-child, button.int-row.acc-connection:last-child { border-bottom: 0; }
+button.int-row.acc-provider:hover:not(:disabled), button.int-row.acc-connection:hover { background: var(--control); }
+button.int-row.acc-provider:focus-visible, button.int-row.acc-connection:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+button.int-row.acc-provider.active { background: var(--control); box-shadow: inset 2px 0 0 var(--accent); }
+button.int-row.acc-provider:disabled { cursor: not-allowed; opacity: 0.72; }
+.acc-row-go { font-size: 12px; color: var(--muted); white-space: nowrap; }
+.acc-connection-list { border-top: 1px solid var(--rule); margin-top: 2px; }
+.acc-source-selected { display: flex; align-items: center; justify-content: space-between; gap: 12px; border-top: 1px solid var(--rule); padding-top: 10px; margin-top: 2px; }
+.acc-source-selected-main { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; min-width: 0; }
+.acc-source-selected-main strong { font-size: 13px; }
 .acc-source-selected-main { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; min-width: 0; }
 .acc-source-selected-main strong { font-size: 13px; }
 .acc-view-switch { display: inline-flex; border: 1px solid var(--rule); border-radius: 6px; overflow: hidden; }
@@ -629,10 +623,24 @@ tr.clickable td:first-child { font-weight: 500; color: var(--text); }
 .acc-grid-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
 .acc-grid-top strong { font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .acc-grid-bal { font-size: 16px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.acc-opening-form {
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)) auto;
+  gap: 10px; align-items: end; padding-top: 4px;
+}
+.acc-field { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.acc-field span { font-size: 11px; letter-spacing: 0.04em; text-transform: uppercase; color: var(--muted); }
+.acc-field input {
+  font: inherit; font-size: 13px; padding: 7px 9px; color: inherit;
+  background: var(--ground); border: 1px solid var(--rule); border-radius: 6px; min-width: 0;
+}
+.acc-field input:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.acc-opening-form .btn { white-space: nowrap; }
+#acc-detail-body .grid { grid-template-columns: 1fr; }
+#acc-detail-body .grid > .card { grid-column: auto !important; }
 @media (max-width: 640px) {
-  .acc-provider-list { grid-template-columns: 1fr; }
-  .acc-connection { grid-template-columns: minmax(0, 1fr) auto; }
-  .acc-connection-go { display: none; }
+  .acc-opening-form { grid-template-columns: 1fr 1fr; }
+  .acc-opening-form .btn { grid-column: 1 / -1; justify-self: start; }
+  button.int-row.acc-provider, button.int-row.acc-connection { gap: 8px; }
   .acc-source-selected { align-items: flex-start; flex-direction: column; }
 }
 

@@ -662,11 +662,13 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
     $("#acc-strategy-count").textContent = curves.series.length + " identified";
     const note = $("#acc-curve-note");
     note.textContent = curves.series.length
-      ? "Cumulative realized P&L per provider comment/magic ID. The heavier line sums those groups." +
-        (curves.skipped ? " " + curves.skipped + " row(s) lack attribution, profit or a readable time and are excluded." : "")
-      : "Strategy attribution fields unavailable in this snapshot. No strategy curves inferred from symbols.";
+      ? "Cumulative realized P&L by comment/magic. The heavier line sums those groups." +
+        (curves.skipped ? " " + curves.skipped + " unattributed rows excluded." : "")
+      : "No strategy attribution in this snapshot.";
     note.hidden = false;
     const canvas = $("#acc-equity-canvas");
+    const wrap = canvas && canvas.closest(".acc-chart-wrap");
+    if (wrap) wrap.hidden = !curves.series.length;
     canvas._accCurves = curves;
     drawAccChart(canvas, curves);
     attachChartObserver(canvas, () => drawAccChart(canvas, canvas._accCurves));
@@ -699,6 +701,7 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
     } catch { return "list"; }
   })();
   let ACC_SOURCE = { provider: null, connectionId: null };
+  const ACC_OPENING = { rows: [], loaded: false };
   function accSetViewMode(mode) {
     ACC_VIEW_MODE = mode === "cards" || mode === "grid" ? mode : "list";
     try { localStorage.setItem(ACC_VIEW_MODE_KEY, ACC_VIEW_MODE); } catch {}
@@ -759,7 +762,7 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
     const state = $("#acc-source-state");
     const card = $("#acc-linked-card");
     const caption = $("#acc-accounts-caption");
-    if (!list || !connectionsBox || !selectedBox || !state || !card) return;
+    if (!list || !connectionsBox || !selectedBox || !card) return;
     const connections = Array.isArray(ACC_CONNECTIONS) ? ACC_CONNECTIONS : [];
     const connection = accSourceConnection();
     const signedIn = ACC_SESSION_STATE === "signed-in";
@@ -768,19 +771,20 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
     list.replaceChildren();
     const myfxbook = document.createElement("button");
     myfxbook.type = "button";
-    myfxbook.className = "acc-provider" + (ACC_SOURCE.provider === "myfxbook" ? " active" : "");
+    myfxbook.className = "int-row acc-provider" + (ACC_SOURCE.provider === "myfxbook" ? " active" : "");
     myfxbook.disabled = !myfxbookOpen;
     myfxbook.setAttribute("aria-pressed", ACC_SOURCE.provider === "myfxbook" ? "true" : "false");
-    myfxbook.innerHTML = "<span class='acc-provider-id'><strong>Myfxbook</strong><span class='small muted-label'>" +
-      (!signedIn ? "Sign in above to load your Myfxbook accounts" : !ready ? "Checking linked accounts…" : connections.length ? connections.length + (connections.length === 1 ? " Myfxbook login" : " Myfxbook logins") : "No Myfxbook login linked yet") +
-      "</span></span><span class='pill " + (myfxbookOpen ? "pos" : "neu") + "'>" + (myfxbookOpen ? "Linked" : "Unavailable") + "</span>";
+    myfxbook.innerHTML = "<span class='int-id'><strong>Myfxbook</strong><span class='small muted-label'>" +
+      (!signedIn ? "Sign in to load" : !ready ? "Checking…" : connections.length ? connections.length + (connections.length === 1 ? " login" : " logins") : "Not linked") +
+      "</span></span><span class='int-meta'><span class='pill " + (myfxbookOpen ? "pos" : "neu") + "'>" + (myfxbookOpen ? "Linked" : "Unavailable") + "</span></span>" +
+      "<span class='int-actions'><span class='acc-row-go'>" + (ACC_SOURCE.provider === "myfxbook" ? "Selected" : "Choose →") + "</span></span>";
     myfxbook.addEventListener("click", () => accChooseProvider("myfxbook"));
     list.appendChild(myfxbook);
     const mt5 = document.createElement("button");
     mt5.type = "button";
-    mt5.className = "acc-provider acc-provider-disabled";
+    mt5.className = "int-row int-row-disabled acc-provider";
     mt5.disabled = true;
-    mt5.innerHTML = "<span class='acc-provider-id'><strong>Direct MT5</strong><span class='small muted-label'>Investor-password connector, after Myfxbook</span></span><span class='pill neu'>Coming next</span>";
+    mt5.innerHTML = "<span class='int-id'><strong>Direct MT5</strong><span class='small muted-label'>Native connector</span></span><span class='int-meta'><span class='pill neu'>Unavailable</span></span><span class='int-actions'><span class='small muted-label'>After Myfxbook</span></span>";
     list.appendChild(mt5);
     const choosing = ACC_SOURCE.provider === "myfxbook" && !connection;
     if (choosing) {
@@ -791,12 +795,11 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
           const count = accAccountsForConnection(item.id);
           const button = document.createElement("button");
           button.type = "button";
-          button.className = "acc-connection";
-          button.innerHTML = "<span class='acc-connection-id'><strong>" + esc(item.label) + "</strong>" +
-            "<span class='small muted-label int-email'>" + esc(item.emailMasked) + "</span>" +
-            "<span class='small muted-label'>" + (count ? count + (count === 1 ? " account" : " accounts") : "No accounts yet") + " · last attempt " + esc(item.lastAttemptText) + "</span></span>" +
-            "<span class='pill " + esc(item.statusClass) + "'>" + esc(item.statusText) + "</span>" +
-            "<span class='acc-connection-go' aria-hidden='true'>Open →</span>";
+          button.className = "int-row acc-connection";
+          button.innerHTML = "<span class='int-id'><strong>" + esc(item.label) + "</strong>" +
+            "<span class='small muted-label int-email'>" + esc(item.emailMasked) + " · " + (count ? count + (count === 1 ? " account" : " accounts") : "No accounts yet") + "</span></span>" +
+            "<span class='int-meta'><span class='pill " + esc(item.statusClass) + "'>" + esc(item.statusText) + "</span><span class='small muted-label'>" + esc(item.lastAttemptText) + "</span></span>" +
+            "<span class='int-actions'><span class='acc-row-go'>Open →</span></span>";
           button.setAttribute("aria-label", "Read accounts for " + item.label + ", " + item.emailMasked);
           button.addEventListener("click", () => accChooseConnection(item));
           connectionsBox.appendChild(button);
@@ -816,17 +819,19 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
     if (connection) {
       const name = $("#acc-source-name");
       const meta = $("#acc-source-meta");
-      if (name) name.textContent = "Myfxbook · " + connection.label;
-      if (meta) meta.textContent = connection.emailMasked + " · " + connection.statusText;
+      if (name) name.textContent = connection.label;
+      if (meta) meta.textContent = "Myfxbook · " + connection.emailMasked + " · " + connection.statusText;
     }
-    state.textContent = !signedIn
-      ? "Sign in required"
-      : connection ? "Source selected" : ACC_SOURCE.provider ? "Choose Myfxbook login" : "Not selected";
-    state.className = "pill " + (connection ? "pos" : "neu");
+    if (state) {
+      state.textContent = !signedIn
+        ? "Signed out"
+        : connection ? "Reading" : ACC_SOURCE.provider ? "Choose login" : "Not selected";
+      state.className = "pill " + (connection ? "pos" : "neu");
+    }
     card.hidden = !connection;
-    if (caption) caption.textContent = connection
-      ? "Accounts under " + connection.label + " (" + connection.emailMasked + ")"
-      : "Select a source to see its accounts.";
+    const heading = $("#acc-accounts-heading");
+    if (heading) heading.textContent = connection ? connection.label : "Accounts";
+    if (caption) caption.textContent = connection ? connection.emailMasked : "";
     const back = $("#acc-source-change");
     if (back) back.hidden = !connection;
   }
@@ -1180,11 +1185,8 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
       ACC_HAD_SESSION = true;
       accMarkSession(true);
       $("#acc-state").textContent = view.accounts.length ? "Connected" : "No accounts";
-      $("#acc-method").textContent = view.accounts.length ? view.accounts[0].sourceMethod : "—";
-      $("#acc-generated").textContent = view.generatedText;
-      $("#acc-message").textContent = view.accounts.length
-        ? "Read-only snapshot. Values are shown as reported by the provider; missing values stay blank."
-        : "No account observations are available yet.";
+      $("#acc-message").textContent = view.accounts.length ? "" : "No account observations yet.";
+      $("#acc-message").hidden = view.accounts.length > 0;
       const signout = $("#acc-signout");
       if (signout) signout.hidden = false;
       renderAccountList();
@@ -1255,9 +1257,10 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
     $("#acc-back").hidden = false;
     $("#acc-title").textContent = account.maskedBrokerId + (account.demo ? " (demo)" : "");
     const connection = accSourceConnection();
-    $("#acc-subtitle").textContent = "Read-only snapshot from " + (account.provider || "the provider") +
-      (connection ? " · " + connection.label + " (" + connection.emailMasked + ")" : "");
+    $("#acc-subtitle").textContent = (account.provider || "Provider") +
+      (connection ? " · " + connection.label : "");
     renderAccountDetail(account);
+    loadOpeningBalances();
     loadAccountDetail(account);
     window.scrollTo(0, 0);
     if (CANVAS) CANVAS.scrollTop = 0;
@@ -1281,6 +1284,40 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
       /* Keep the snapshot already on screen; the detail route only adds history. */
     }
   }
+  /* Opening balance is owner-provided per connection; it never derives from a snapshot. */
+  function accOpeningRow(connectionId) {
+    return ACC_OPENING.rows.find((row) => row && row.connection_id === connectionId) || null;
+  }
+  function renderOpeningBalance() {
+    const account = ACC_SELECTED;
+    const form = $("#acc-opening-form");
+    if (!account || !form) return;
+    const row = accOpeningRow(account.connectionId);
+    const state = $("#acc-opening-state");
+    const note = $("#acc-opening-note");
+    if (state) {
+      state.textContent = row ? "Set" : "Not set";
+      state.className = row ? "pill pos" : "pill neu";
+    }
+    $("#acc-opening-amount").value = row && row.amount != null ? String(row.amount) : "";
+    $("#acc-opening-currency").value = row ? (row.currency || "") : (account.currency || "");
+    $("#acc-opening-date").value = row && row.effective_at ? String(row.effective_at).slice(0, 10) : "";
+    if (note) note.hidden = true;
+  }
+  async function loadOpeningBalances(force) {
+    if (ACC_OPENING.loaded && !force) { renderOpeningBalance(); return; }
+    try {
+      const response = await fetch("/api/accounts/opening-balances", { credentials: "same-origin", cache: "no-store" });
+      if (response.status === 401) { showSignedOut(true); return; }
+      if (!response.ok) return;
+      const payload = await response.json();
+      ACC_OPENING.rows = Array.isArray(payload.opening_balances) ? payload.opening_balances : [];
+      ACC_OPENING.loaded = true;
+      renderOpeningBalance();
+    } catch (error) {
+      /* Leave the animated state alone; the form still allows a retry. */
+    }
+  }
   function closeAccount() {
     ACC_SELECTED = null;
     $("#acc-list-view").hidden = false;
@@ -1293,7 +1330,6 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
     if (CANVAS) CANVAS.scrollTop = 0;
   }
   function renderAccountDetail(account) {
-    $("#acc-name").textContent = account.maskedBrokerId + (account.demo ? " (demo)" : "");
     $("#acc-balance").textContent = account.balance == null ? "—" : fmtUsd(account.balance, false);
     $("#acc-equity").textContent = account.equity == null ? "—" : fmtUsd(account.equity, false);
     $("#acc-currency").textContent = account.currency || "—";
@@ -1359,11 +1395,10 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
     $("#acc-detail-body").hidden = true;
     $("#acc-back").hidden = true;
     $("#acc-title").textContent = "Accounts";
-    $("#acc-subtitle").textContent = "Read-only accounts discovered from connected providers";
+    $("#acc-subtitle").textContent = "Read-only data from connected providers";
     $("#acc-state").textContent = copy.state;
     $("#acc-message").textContent = copy.message;
-    $("#acc-method").textContent = "—";
-    $("#acc-generated").textContent = "—";
+    $("#acc-message").hidden = false;
     const signin = $("#acc-signin");
     if (signin) signin.hidden = false;
     const signinNote = $("#acc-signin-note");
@@ -1455,11 +1490,10 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
     $("#acc-detail-body").hidden = true;
     $("#acc-back").hidden = true;
     $("#acc-title").textContent = "Accounts";
-    $("#acc-subtitle").textContent = "Read-only accounts discovered from connected providers";
+    $("#acc-subtitle").textContent = "Read-only data from connected providers";
     $("#acc-state").textContent = "Loading";
-    $("#acc-method").textContent = "—";
-    $("#acc-generated").textContent = "—";
-    $("#acc-message").textContent = "Loading the last account snapshot…";
+    $("#acc-message").textContent = "Loading the last snapshot…";
+    $("#acc-message").hidden = false;
     const listNote = $("#acc-list-note");
     if (listNote) listNote.textContent = "";
     hideAccountAnalytics();
@@ -1510,11 +1544,8 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
       ACC_HAD_SESSION = true;
       accMarkSession(true);
       $("#acc-state").textContent = view.accounts.length ? "Connected" : "No accounts";
-      $("#acc-method").textContent = view.accounts.length ? view.accounts[0].sourceMethod : "—";
-      $("#acc-generated").textContent = view.generatedText;
-      $("#acc-message").textContent = view.accounts.length
-        ? "Read-only snapshot. Values are shown as reported by the provider; missing values stay blank."
-        : "No account observations are available yet.";
+      $("#acc-message").textContent = view.accounts.length ? "" : "No account observations yet.";
+      $("#acc-message").hidden = view.accounts.length > 0;
       const signout = $("#acc-signout");
       if (signout) signout.hidden = false;
       setIntegrationSession("signed-in");

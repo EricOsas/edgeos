@@ -71,7 +71,20 @@ test('a provider read normalizes the account, the open trade and the history row
   assert.deepEqual(result.orders, []);
   assert.deepEqual(calls.map((c) => c.path), ['/api/login.json', '/api/get-my-accounts.json', '/api/get-open-trades.json', '/api/get-history.json', '/api/logout.json']);
   assert.equal(calls[0].params.email, CREDS.email);
-  assert.match(calls[3].params.start, /^2026-11-17$/);
+  assert.match(calls[3].params.start, /^2026-10-25$/);
+});
+
+test('history rows without tickets stay distinct and keep broker-local time', async () => {
+  const reply = { error: false, history: [
+    { symbol: 'EURUSD', action: 'buy', volume: 0.1, openPrice: 1.09, closePrice: 1.1, profit: 10, openTime: '11/23/2026 09:00', closeTime: '11/23/2026 15:00' },
+    { symbol: 'GBPUSD', action: 'sell', volume: 0.2, openPrice: 1.27, closePrice: 1.26, profit: 20, openTime: '11/24/2026 08:00', closeTime: '11/24/2026 11:00' }
+  ] };
+  const { instance } = provider({ ...HAPPY, '/api/get-history.json': reply });
+  const result = await instance.read(KEY);
+  assert.equal(result.history.length, 2);
+  assert.notEqual(result.history[0].ticket, result.history[1].ticket);
+  assert.equal(result.history[0].close_at, '2026-11-23T15:00:00');
+  assert.equal(result.history[1].close_at, '2026-11-24T11:00:00');
 });
 
 test('missing credentials fail closed without touching the network', async () => {

@@ -109,10 +109,12 @@ async function commit({ db, key, result, startedAt, attempts, budget, now }) {
       sql: 'INSERT INTO pending_orders (id, connection_id, observed_at, ticket, symbol, side, order_type, volume, price, stop_loss, take_profit, placed_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)',
       params: [id('ord', key.connectionId, observation.observed_at, o.ticket), key.connectionId, observation.observed_at, String(o.ticket), o.symbol, o.side ?? null, o.order_type ?? null, num(o.volume), num(o.price), num(o.stop_loss), num(o.take_profit), o.placed_at ?? null]
     })),
+    { sql: "DELETE FROM history_trades WHERE connection_id = ? AND (ticket IS NULL OR ticket = '')", params: [key.connectionId] },
     ...(result.history ?? []).map(h => ({
       sql: 'INSERT INTO history_trades (id, connection_id, ticket, symbol, side, volume, open_at, close_at, open_price, close_price, profit, comment, magic) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?) ON CONFLICT(connection_id, ticket) DO NOTHING',
       params: [id('hist', key.connectionId, h.ticket), key.connectionId, String(h.ticket), h.symbol ?? null, h.side ?? null, num(h.volume), h.open_at ?? null, h.close_at ?? null, num(h.open_price), num(h.close_price), num(h.profit), h.comment ?? null, h.magic ?? null]
     })),
+    { sql: 'DELETE FROM history_trades WHERE connection_id = ? AND id NOT IN (SELECT id FROM history_trades WHERE connection_id = ? ORDER BY COALESCE(close_at, open_at) DESC, id DESC LIMIT 200)', params: [key.connectionId, key.connectionId] },
     { sql: "UPDATE connections SET status = 'active', last_attempt_at = ?, last_success_at = ?, updated_at = ? WHERE id = ?", params: [iso(now), observation.observed_at, iso(now), key.connectionId] }
   ];
   /* D1's batch() takes prepared statements, not {sql, params} objects, and it rejects

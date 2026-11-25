@@ -3,7 +3,7 @@
    It satisfies the provider contract services/accounts/sync.mjs already consumes. */
 
 export const DEFAULT_BASE_URL = 'https://www.myfxbook.com/api';
-const DEFAULT_HISTORY_DAYS = 7;
+const DEFAULT_HISTORY_DAYS = 30;
 
 function numberOrNull(value) {
   const n = typeof value === 'string' ? Number(value) : value;
@@ -19,6 +19,28 @@ function classify(message) {
   if (/invalid|incorrect|denied|credentials|session/.test(text)) return 'unauthorized';
   if (/limit|too many|throttl/.test(text)) return 'rate-limited';
   return 'failed';
+}
+
+/* Myfxbook returns broker-local "MM/DD/YYYY HH:mm". Store a sortable, zone-free ISO
+   string so history ordering is honest; the interface labels it as broker time. */
+function brokerIso(value) {
+  const raw = stringOrNull(value);
+  if (!raw) return null;
+  const us = /^(\d{1,2})\/(\d{1,2})\/(\d{4})\s+(\d{1,2}):(\d{2})(?::(\d{2}))?$/.exec(raw);
+  if (us) {
+    const pad = (n) => String(n).padStart(2, '0');
+    return us[3] + '-' + pad(us[1]) + '-' + pad(us[2]) + 'T' + pad(us[4]) + ':' + us[5] + ':' + (us[6] || '00');
+  }
+  if (/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(raw)) return raw.length === 16 ? raw + ':00' : raw;
+  return raw;
+}
+
+/* Myfxbook history rows carry no ticket, so identity falls back to stable provider fields.
+   Without this every row collides on the same empty ticket and only one survives. */
+function tradeTicket(trade, fallbackFields) {
+  const direct = trade && (trade.ticket ?? trade.id);
+  if (direct !== undefined && direct !== null && String(direct).trim() !== '') return String(direct).trim();
+  return fallbackFields.map((field) => String(field ?? '')).join('|');
 }
 
 function sideOf(action) {
@@ -90,7 +112,7 @@ export function createMyfxbookProvider(deps = {}) {
       const transactions = Array.isArray(history.body && history.body.history) ? history.body.history : [];
 
       const positions = openTrades.map((trade) => ({
-        ticket: String(trade.ticket ?? trade.id ?? ''),
+        ticket: tradeTicket(trade, [trade.symbol, trade.action, trade.openTime, trade.openPrice, trade.volume]),
         symbol: stringOrNull(trade.symbol),
         side: sideOf(trade.action),
         volume: numberOrNull(trade.volume),
@@ -102,14 +124,17 @@ export function createMyfxbookProvider(deps = {}) {
       }));
 
       const mappedHistory = transactions.map((trade) => ({
-        ticket: String(trade.ticket ?? trade.id ?? ''),
+        ticket: tradeTicket(trade, [trade.symbol, trade.action, trade.openTime, trade.closeTime, trade.openPrice, trade.closePrice, trade.profit, trade.volume]),
         symbol: stringOrNull(trade.symbol),
         side: sideOf(trade.action),
         volume: numberOrNull(trade.volume),
         open_price: numberOrNull(trade.openPrice ?? trade.open_price),
         close_price: numberOrNull(trade.closePrice ?? trade.close_price),
         profit: numberOrNull(trade.profit),
-        close_at: stringOrNull(trade.closeTime ?? trade.close_time)
+        comment: stringOrNull(trade.comment),
+        magic: stringOrNull(trade.magic),
+        open_at: brokerIso(trade.openTime ?? trade.open_time),
+        close_at: brokerIso(trade.closeTime ?? trade.close_time)
       }));
 
       const coverage = {};
