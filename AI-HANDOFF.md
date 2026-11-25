@@ -1,3 +1,20 @@
+## 2026-11-25 — modern-web-guidance pass and armed schedule
+
+Owner supplied Google's modern-web-guidance and authorised arming the schedule.
+
+- `npx modern-web-guidance legacy-scan` reported 17 findings; 16 applied, 1 deferred.
+  Ten empty `innerHTML` clears became `replaceChildren()` (Trusted Types safe, Chrome 86+).
+  Scrollbars now use standard `scrollbar-color`/`scrollbar-width` with the WebKit rules kept
+  inside `@supports not (scrollbar-color: auto)`. Three Node-only sorts use `toSorted()`.
+  The browser-side `slice().sort()` in the Library stays, with a comment: `toSorted()` is
+  Chrome 110 and the site still supports Chrome 101 (Android 9).
+- Cache version bumped to `be884a0798ae`; 243/243 tests; worker `24731058`, live checks clean.
+- Schedule armed: `ACCOUNTS_SYNC_ENABLED=true` and `triggers.crons = ["0 */6 * * *"]`;
+  deployed with `schedule: 0 */6 * * *`. Manual sync still 8/8 refreshed, 0 failed.
+
+Open: next work selection (accounts depth vs research analytics vs Library verification);
+opening balances still unset per connection, so equity curves stay anchored to observed data.
+
 ## 2026-11-25 — provider-first UI and first real Myfxbook sync
 
 Admin ruling: integrations live only in Settings, Accounts lists accounts only; Direct MT5 disabled.
