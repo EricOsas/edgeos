@@ -12,7 +12,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/app.css?v=c86fd463e45e">
+<link rel="stylesheet" href="css/app.css?v=1feeda51c950">
 <script>
   if ('serviceWorker' in navigator) {
     const hadController = !!navigator.serviceWorker.controller;
@@ -186,58 +186,38 @@
     </div>
 
     <div id="accounts" class="section" style="display:none">
-      <div class="title-row"><div><h1 id="acc-title">Accounts</h1><span class="title-sub" id="acc-subtitle">Myfxbook EA Publisher linkage — read-only observations</span></div>
+      <div class="title-row"><div><h1 id="acc-title">Accounts</h1><span class="title-sub" id="acc-subtitle">Read-only accounts discovered from connected providers</span></div>
         <div class="title-actions"><button class="btn ghost" id="acc-signout" hidden>Sign out</button><button class="btn ghost" id="acc-back" hidden>Back to accounts</button></div>
       </div>
-      <div class="card" id="acc-list-view" style="margin-bottom:16px;">
-        <div class="card-head"><h3>Owner session</h3><span class="pill neu" id="acc-state">Unavailable</span></div>
-        <p class="small" id="acc-message">Account monitoring is unavailable until a private authenticated account service exists.</p>
-        <form id="acc-signin" hidden autocomplete="off" aria-describedby="acc-message">
-          <label class="small" for="acc-passphrase">Owner passphrase</label>
-          <div class="acc-signin-row">
-            <input class="input" id="acc-passphrase" name="passphrase" type="password" autocomplete="current-password" required>
-            <button class="btn" type="submit">Sign in</button>
-          </div>
-          <p class="small" id="acc-signin-note" role="status" aria-live="polite"></p>
-        </form>
-        <p class="small">Method: <span id="acc-method">—</span> · Snapshot: <span id="acc-generated">—</span></p>
-        <p class="small small muted-label">Credentials stay in encrypted repository secrets and are never shown, returned or committed. EdgeOS never accepts a broker master or investor password.</p>
-      </div>
-      <div class="card" id="acc-connections-card" style="margin-bottom:16px;">
-        <div class="card-head"><h3>Myfxbook connections</h3><span class="pill neu" id="acc-connections-count">—</span></div>
-        <p class="small" id="acc-connections-note" role="status" aria-live="polite">Sign in to manage Myfxbook connections.</p>
-        <div class="tablewrap"><table id="acc-connections-table" aria-label="Myfxbook connections">
-          <thead><tr><th>Connection</th><th>Myfxbook email</th><th>Status</th><th>Action</th></tr></thead>
-          <tbody><tr><td colspan="4" class="small muted" style="text-align:center;padding:16px;">Sign in to manage Myfxbook connections.</td></tr></tbody>
-        </table></div>
-      </div>
-      <div class="card" id="acc-add-card" style="margin-bottom:16px;" hidden>
-        <div class="card-head"><h3>Add Myfxbook connection</h3></div>
-        <form id="acc-add-connection" aria-describedby="acc-add-status">
-          <div class="acc-form-grid">
-            <div class="acc-field">
-              <label for="acc-conn-label">Label</label>
-              <input id="acc-conn-label" name="label" type="text" maxlength="64" autocomplete="off" required>
+      <div id="acc-list-view">
+        <div class="card" style="margin-bottom:16px;">
+          <div class="card-head"><h3>Owner session</h3><span class="pill neu" id="acc-state">Unavailable</span></div>
+          <p class="small" id="acc-message">Sign in to view your live accounts. Account data is served only to the owner.</p>
+          <form id="acc-signin" hidden autocomplete="off" aria-describedby="acc-message">
+            <label class="small" for="acc-passphrase">Owner passphrase</label>
+            <div class="acc-signin-row">
+              <input class="input" id="acc-passphrase" name="passphrase" type="password" autocomplete="current-password" required>
+              <button class="btn" type="submit">Sign in</button>
             </div>
-            <div class="acc-field">
-              <label for="acc-conn-email">Myfxbook email</label>
-              <input id="acc-conn-email" name="email" type="email" maxlength="254" autocomplete="email" required>
-            </div>
-            <div class="acc-field">
-              <label for="acc-conn-password">Myfxbook password</label>
-              <input id="acc-conn-password" name="password" type="password" maxlength="512" autocomplete="current-password" required>
-            </div>
+            <p class="small" id="acc-signin-note" role="status" aria-live="polite"></p>
+          </form>
+          <p class="small">Method: <span id="acc-method">—</span> · Snapshot: <span id="acc-generated">—</span></p>
+          <p class="small muted-label">Provider credentials are encrypted on the server and never shown again. EdgeOS never accepts a broker master or investor password.</p>
+        </div>
+        <div class="card" id="acc-linked-card" style="margin-bottom:16px;">
+          <div class="card-head"><h3>Accounts</h3><span class="pill neu" id="acc-list-count">—</span></div>
+          <div class="acc-empty" id="acc-empty" role="status" aria-live="polite" hidden>
+            <p class="small" id="acc-empty-message"></p>
+            <button class="btn primary" type="button" id="acc-empty-sync" hidden>Sync now</button>
           </div>
-          <div class="acc-form-actions">
-            <button class="btn" id="acc-conn-submit" type="submit">Add connection</button>
-            <p class="small muted-label">Credentials are encrypted on the server and never shown again.</p>
+          <div class="tablewrap" id="acc-list-wrap" hidden>
+            <table id="acc-list-table" aria-label="Accounts discovered from connected providers">
+              <thead><tr><th>Account</th><th>Provider</th><th>Currency</th><th class="num">Balance</th><th class="num">Equity</th><th>Last provider update</th></tr></thead>
+              <tbody><tr><td colspan="6" class="small muted" style="text-align:center;padding:16px;">Loading account snapshot…</td></tr></tbody>
+            </table>
           </div>
-          <p class="small acc-form-status" id="acc-add-status" role="status" aria-live="polite"></p>
-        </form>
-      </div>
-      <div class="card" id="acc-linked-card" style="margin-bottom:16px;">
-        <div class="card-head"><h3>Linked accounts</h3><span class="pill neu" id="acc-list-count">—</span></div>
-        <div class="tablewrap"><table id="acc-list-table"><thead><tr><th>Account</th><th>Type</th><th>Currency</th><th class="num">Balance</th><th class="num">Equity</th><th>Last provider update</th></tr></thead><tbody><tr><td colspan="6" class="small muted" style="text-align:center;padding:16px;">Loading account snapshot…</td></tr></tbody></table></div>
+          <p class="small" id="acc-list-note" role="status" aria-live="polite"></p>
+        </div>
       </div>
       <div id="acc-detail-body" hidden>
       <div class="card" style="margin-bottom:16px;">
@@ -269,7 +249,54 @@
     </div>
 
     <div id="settings" class="section" style="display:none">
-      <div class="title-row"><div><h1>Settings</h1><span class="title-sub">Data source, timezone, refresh, and display</span></div></div>
+      <div class="title-row"><div><h1>Settings</h1><span class="title-sub">Data source, integrations, timezone, refresh, and display</span></div></div>
+      <div class="card" id="settings-integrations" style="margin-bottom:16px;">
+        <div class="card-head">
+          <div><h3>Integrations</h3><p class="small muted-label">Connect providers that supply read-only account data. Owner credentials are encrypted on the server and never shown again.</p></div>
+          <span class="pill neu" id="int-session-state">Checking session…</span>
+        </div>
+        <div id="int-list" class="int-list" aria-label="Provider integrations">
+          <div class="int-row" id="int-myfxbook-row" data-provider="myfxbook" tabindex="-1">
+            <div class="int-id"><strong>Myfxbook</strong><span class="small muted-label">EA Publisher · read-only account observations</span></div>
+            <div class="int-meta"><span class="pill neu" id="int-myfxbook-status">Available</span><span class="small int-email" id="int-myfxbook-email-mask" hidden></span></div>
+            <div class="int-actions" id="int-myfxbook-actions">
+              <button class="btn primary btn-sm" type="button" id="int-myfxbook-connect" data-int-action="connect">Connect</button>
+            </div>
+          </div>
+          <div class="int-row int-row-disabled" id="int-direct-mt5-row" data-provider="direct-mt5">
+            <div class="int-id"><strong>Direct MT5</strong><span class="small muted-label">Native MT5 connector</span></div>
+            <div class="int-meta"><span class="pill neu" id="int-direct-mt5-status">Unavailable</span></div>
+            <div class="int-actions">
+              <button class="btn ghost btn-sm" type="button" id="int-direct-mt5" disabled>Coming after Myfxbook</button>
+            </div>
+          </div>
+        </div>
+        <p class="small int-status-line" id="int-status" role="status" aria-live="polite"></p>
+      </div>
+      <div class="card" id="int-login-view" style="margin-bottom:16px;" hidden>
+        <div class="card-head">
+          <div><h3>Myfxbook</h3><span class="small muted-label">Connect your Myfxbook site account to import read-only account observations.</span></div>
+          <span class="pill neu">Provider login</span>
+        </div>
+        <form id="int-myfxbook-form" autocomplete="off" aria-describedby="int-login-status">
+          <div class="acc-form-grid int-login-grid">
+            <div class="acc-field">
+              <label for="int-myfxbook-email">Email</label>
+              <input id="int-myfxbook-email" name="email" type="email" maxlength="254" autocomplete="email" required>
+            </div>
+            <div class="acc-field">
+              <label for="int-myfxbook-password">Password</label>
+              <input id="int-myfxbook-password" name="password" type="password" maxlength="512" autocomplete="current-password" required>
+            </div>
+          </div>
+          <div class="acc-form-actions">
+            <button class="btn primary" id="int-myfxbook-submit" type="submit">Connect</button>
+            <button class="btn ghost" id="int-myfxbook-back" type="button">Back</button>
+            <p class="small muted-label">Credentials are encrypted on the server and never shown again. EdgeOS never accepts a broker master or investor password.</p>
+          </div>
+          <p class="small acc-form-status" id="int-login-status" role="status" aria-live="polite"></p>
+        </form>
+      </div>
       <div class="grid">
         <div class="card">
           <div class="card-head"><h3>Data &amp; Sync</h3></div>
@@ -374,7 +401,7 @@
   </div>
 </div>
 <script src="js/attribution.js?v=0dac0e0224bb"></script>
-<script src="js/accounts-view.js?v=727daced2f04"></script>
-<script src="js/app.js?v=4ca0608a2bd0"></script>
+<script src="js/accounts-view.js?v=407ae5940003"></script>
+<script src="js/app.js?v=f65709037607"></script>
 </body>
 </html>

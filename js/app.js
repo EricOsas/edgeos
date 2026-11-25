@@ -486,6 +486,7 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
       localStorage.setItem("edgeos:timeRange", "all");
       resetRangeButtons();
       if (STATE.active === "accounts" && id !== "accounts" && ACC_SELECTED) closeAccount();
+      if (STATE.active === "settings" && id !== "settings" && INT_LOGIN_OPEN) closeIntegrationLogin(false);
     }
 
     if (id === "detail") {
@@ -523,6 +524,8 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
       else renderLiveMonitor();
     }
     else if (id === "settings") {
+      renderIntegrations();
+      loadConnections();
       $$("#theme-options button").forEach((b) => setButtonSelected(b, b.getAttribute("data-theme-val") === currentThemeChoice));
     }
     else if (id === "accounts") {
@@ -534,7 +537,6 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
       $("#ai-input").focus();
     }
   }
-  /* Accounts remain unavailable until a private authenticated service exists. */
   /* Provider-supplied identity only: magic ID, else comment. Never inferred from the symbol. */
   const { strategyKey: accStrategyKey, realizedCurves } = window.EdgeOSAttribution;
   function accRow(row, withStrategy) {
@@ -673,204 +675,67 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
   }
   let ACC_HAD_SESSION = accSessionExisted();
   let ACC_CONNECTIONS = null;
-  let ACC_CONNECTIONS_NOTE = "Sign in to manage Myfxbook connections.";
+  let ACC_CONNECTIONS_STATE = "unknown";
+  let ACC_SESSION_STATE = "unknown";
+  let INT_LOGIN_OPEN = false;
   function accFreshnessClass(freshness) {
     return freshness === "fresh" ? "pos" : freshness === "stale" ? "warn" : "neu";
-  }
-  function accEmptyRow(text) {
-    $("#acc-list-table tbody").innerHTML = "<tr><td colspan='6' class='small muted' style='text-align:center;padding:16px;'>" +
-      esc(text) + "</td></tr>";
   }
   async function accReadJson(response) {
     try { return await response.json(); } catch { return null; }
   }
-  function accConnectionsEmptyRow(text) {
-    const tbody = $("#acc-connections-table tbody");
-    if (!tbody) return;
-    tbody.innerHTML = "<tr><td colspan='4' class='small muted' style='text-align:center;padding:16px;'>" +
-      esc(text) + "</td></tr>";
+  function accSetEmpty(message, allowSync) {
+    const empty = $("#acc-empty");
+    const wrap = $("#acc-list-wrap");
+    if (!empty || !wrap) return;
+    empty.hidden = !message;
+    const text = $("#acc-empty-message");
+    if (text) text.textContent = message || "";
+    const sync = $("#acc-empty-sync");
+    if (sync) sync.hidden = !allowSync;
+    wrap.hidden = !!message;
   }
-  function renderConnectionList() {
-    const count = $("#acc-connections-count");
-    if (count) count.textContent = ACC_CONNECTIONS ? String(ACC_CONNECTIONS.length) : "—";
-    if (!ACC_CONNECTIONS) { accConnectionsEmptyRow(ACC_CONNECTIONS_NOTE); return; }
-    if (!ACC_CONNECTIONS.length) { accConnectionsEmptyRow("No Myfxbook connections yet."); return; }
-    const tbody = $("#acc-connections-table tbody");
-    if (!tbody) return;
-    tbody.innerHTML = ACC_CONNECTIONS.map((connection, index) =>
-      "<tr data-connection='" + index + "'>" +
-      "<td><strong>" + esc(connection.label) + "</strong></td>" +
-      "<td>" + esc(connection.emailMasked) + "</td>" +
-      "<td><span class='pill " + connection.statusClass + "'>" + esc(connection.statusText) + "</span></td>" +
-      "<td><button class='btn ghost btn-sm acc-disconnect' type='button' data-disconnect='" + index + "'>Disconnect</button></td>" +
-      "</tr>"
-    ).join("");
+  /* Provider state is independent of discovered accounts: Linked survives an empty account list. */
+  function accLinked() {
+    return ACC_CONNECTIONS_STATE === "ok" ? (ACC_CONNECTIONS || []).length > 0 : null;
   }
-  function setAddConnectionVisible(visible) {
-    const card = $("#acc-add-card");
-    if (card) card.hidden = !visible;
-    if (visible) return;
-    const form = $("#acc-add-connection");
-    if (form) form.reset();
-    const status = $("#acc-add-status");
-    if (status) {
-      status.textContent = "";
-      delete status.dataset.errorCode;
-    }
-  }
-  async function loadConnections() {
-    const note = $("#acc-connections-note");
-    ACC_CONNECTIONS = null;
-    ACC_CONNECTIONS_NOTE = "Loading Myfxbook connections…";
-    if (note) note.textContent = "Loading Myfxbook connections…";
-    renderConnectionList();
-    setAddConnectionVisible(false);
-    try {
-      const response = await fetch("/api/connections", { credentials: "same-origin", cache: "no-store" });
-      if (response.status === 401) { showSignedOut(true); return; }
-      if (response.status === 503) {
-        ACC_CONNECTIONS_NOTE = ACC_VIEW && ACC_VIEW.connectionLoadFailure
-          ? ACC_VIEW.connectionLoadFailure(response.status)
-          : "Credential storage is not configured on the server";
-        if (note) note.textContent = ACC_CONNECTIONS_NOTE;
-        renderConnectionList();
-        setAddConnectionVisible(true);
-        return;
-      }
-      if (!response.ok) {
-        ACC_CONNECTIONS_NOTE = ACC_VIEW && ACC_VIEW.connectionLoadFailure
-          ? ACC_VIEW.connectionLoadFailure(response.status)
-          : "Myfxbook connections could not be loaded. Try again.";
-        if (note) note.textContent = ACC_CONNECTIONS_NOTE;
-        renderConnectionList();
-        setAddConnectionVisible(true);
-        return;
-      }
-      const payload = await accReadJson(response);
-      ACC_CONNECTIONS = ACC_VIEW && ACC_VIEW.mapConnections ? ACC_VIEW.mapConnections(payload) : [];
-      if (note) note.textContent = ACC_CONNECTIONS.length ? "" : "No Myfxbook connections yet.";
-      renderConnectionList();
-      setAddConnectionVisible(true);
-    } catch (error) {
-      ACC_CONNECTIONS_NOTE = ACC_VIEW && ACC_VIEW.networkFailure
-        ? ACC_VIEW.networkFailure()
-        : "Network error. Check your connection and try again.";
-      if (note) note.textContent = ACC_CONNECTIONS_NOTE;
-      renderConnectionList();
-    }
-  }
-  async function disconnectConnection(connection, button) {
-    if (!connection || !connection.id) return;
-    const note = $("#acc-connections-note");
-    button.disabled = true;
-    if (note) note.textContent = "Disconnecting " + connection.label + "…";
-    try {
-      const response = await fetch("/api/connections/" + encodeURIComponent(connection.id), {
-        method: "DELETE",
-        credentials: "same-origin",
-        cache: "no-store"
-      });
-      if (response.status === 401) { showSignedOut(true); return; }
-      if (response.status === 204 || response.status === 404) {
-        ACC_CONNECTIONS = (ACC_CONNECTIONS || []).filter((item) => item.id !== connection.id);
-        renderConnectionList();
-        if (note) note.textContent = response.status === 204
-          ? "Disconnected " + connection.label + "."
-          : "That Myfxbook connection was already removed.";
-        return;
-      }
-      if (note) note.textContent = ACC_VIEW && ACC_VIEW.disconnectFailure
-        ? ACC_VIEW.disconnectFailure(response.status)
-        : "Could not disconnect this Myfxbook connection. Try again.";
-    } catch (error) {
-      if (note) note.textContent = ACC_VIEW && ACC_VIEW.networkFailure
-        ? ACC_VIEW.networkFailure()
-        : "Network error. Check your connection and try again.";
-    } finally {
-      button.disabled = false;
-    }
-  }
-  async function submitConnection(event) {
-    event.preventDefault();
-    const form = $("#acc-add-connection");
-    const labelInput = $("#acc-conn-label");
-    const emailInput = $("#acc-conn-email");
-    const passwordInput = $("#acc-conn-password");
-    const button = $("#acc-conn-submit");
-    const status = $("#acc-add-status");
-    if (!form || !labelInput || !emailInput || !passwordInput || !button || !status) return;
-    const label = labelInput.value.trim();
-    const email = emailInput.value.trim();
-    const password = passwordInput.value;
-    button.disabled = true;
-    status.textContent = "Adding Myfxbook connection…";
-    delete status.dataset.errorCode;
-    try {
-      const response = await fetch("/api/connections", {
-        method: "POST",
-        credentials: "same-origin",
-        cache: "no-store",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({ label, email, password })
-      });
-      if (response.status === 201) {
-        const created = await accReadJson(response);
-        if (created && ACC_VIEW && ACC_VIEW.connection) {
-          if (!Array.isArray(ACC_CONNECTIONS)) ACC_CONNECTIONS = [];
-          ACC_CONNECTIONS.push(ACC_VIEW.connection(created));
-          renderConnectionList();
-        }
-        form.reset();
-        status.textContent = "Myfxbook connection added: " + label + ".";
-        const note = $("#acc-connections-note");
-        if (note) note.textContent = "";
-        return;
-      }
-      if (response.status === 401) { showSignedOut(true); return; }
-      const body = await accReadJson(response);
-      const failure = ACC_VIEW && ACC_VIEW.connectionFailure
-        ? ACC_VIEW.connectionFailure(response.status, body)
-        : { action: "message", code: "", message: "Could not add the Myfxbook connection. Try again." };
-      if (failure.action === "signin") { showSignedOut(true); return; }
-      status.textContent = failure.message;
-      if (failure.code) status.dataset.errorCode = failure.code;
-    } catch (error) {
-      status.textContent = ACC_VIEW && ACC_VIEW.networkFailure
-        ? ACC_VIEW.networkFailure()
-        : "Network error. Check your connection and try again.";
-    } finally {
-      button.disabled = false;
-    }
-  }
-  function hideAccountAnalytics() {
-    /* Hidden until observations and history can support them honestly; containers stay in the DOM. */
-    const chart = document.getElementById("acc-equity-canvas");
-    if (chart && chart.closest(".card")) chart.closest(".card").hidden = true;
-    const legend = document.getElementById("acc-legend");
-    if (legend) legend.hidden = true;
-    const note = document.getElementById("acc-curve-note");
-    if (note) note.hidden = true;
-    const attribution = document.getElementById("acc-attribution");
-    if (attribution && attribution.closest(".card")) attribution.closest(".card").hidden = true;
-  }
-  function renderAccountList() {
-    if (!ACC_ACCOUNTS) {
-      $("#acc-list-count").textContent = "—";
-      accEmptyRow(ACC_LIST_NOTE);
+  function accRenderEmptyState() {
+    const accounts = ACC_ACCOUNTS && Array.isArray(ACC_ACCOUNTS.accounts) ? ACC_ACCOUNTS.accounts : null;
+    const linked = accLinked();
+    const emptyFor = ACC_VIEW && ACC_VIEW.accountsEmptyState ? ACC_VIEW.accountsEmptyState : null;
+    if (!accounts) { accSetEmpty(ACC_LIST_NOTE, false); return; }
+    if (linked === false) {
+      const state = emptyFor ? emptyFor(false, accounts.length) : { message: "No providers linked yet. Connect Myfxbook in Settings > Integrations.", showSync: false };
+      accSetEmpty(state.message, state.showSync);
       return;
     }
-    const accounts = ACC_ACCOUNTS.accounts;
-    $("#acc-list-count").textContent = String(accounts.length);
-    if (!accounts.length) { accEmptyRow("No accounts are linked yet."); return; }
+    if (linked === true && !accounts.length) {
+      const state = emptyFor ? emptyFor(true, 0) : { message: "Myfxbook is linked, but no accounts have been discovered yet.", showSync: true };
+      accSetEmpty(state.message, state.showSync);
+      return;
+    }
+    if (!accounts.length) {
+      accSetEmpty(ACC_LIST_NOTE === "Loading account snapshot…" ? ACC_LIST_NOTE : "No accounts have been discovered yet.", false);
+      return;
+    }
+    accSetEmpty("", false);
+  }
+  function renderAccountList() {
+    const count = $("#acc-list-count");
+    const accounts = ACC_ACCOUNTS && Array.isArray(ACC_ACCOUNTS.accounts) ? ACC_ACCOUNTS.accounts : null;
+    if (count) count.textContent = accounts ? String(accounts.length) : "—";
+    if (accLinked() === false) { if (count) count.textContent = "0"; accRenderEmptyState(); return; }
+    if (!accounts || !accounts.length) { accRenderEmptyState(); return; }
     const tbody = $("#acc-list-table tbody");
+    if (!tbody) return;
     tbody.innerHTML = accounts.map((account, index) =>
-      "<tr data-acc='" + index + "'><td><strong>" + esc(account.maskedBrokerId) + "</strong></td>" +
-      "<td>" + esc(account.sourceMethod) + "</td>" +
+      "<tr data-acc=\"" + index + "\"><td><strong>" + esc(account.maskedBrokerId) + "</strong></td>" +
+      "<td><span class=\"pill neu acc-provider-badge\">" + esc(account.provider || "Unknown provider") + "</span></td>" +
       "<td>" + esc(account.currency || "—") + "</td>" +
-      "<td class='num'>" + (account.balance == null ? "—" : fmtUsd(account.balance, false)) + "</td>" +
-      "<td class='num'>" + (account.equity == null ? "—" : fmtUsd(account.equity, false)) + "</td>" +
+      "<td class=\"num\">" + (account.balance == null ? "—" : fmtUsd(account.balance, false)) + "</td>" +
+      "<td class=\"num\">" + (account.equity == null ? "—" : fmtUsd(account.equity, false)) + "</td>" +
       "<td>" + esc(account.providerLastUpdateText) +
-      " <span class='pill " + accFreshnessClass(account.freshness) + "'>" + esc(account.freshnessText || "Unknown") + "</span></td></tr>"
+      " <span class=\"pill " + accFreshnessClass(account.freshness) + "\">" + esc(account.freshnessText || "Unknown") + "</span></td></tr>"
     ).join("");
     tbody.querySelectorAll("tr[data-acc]").forEach((row) => {
       const open = () => openAccount(accounts[Number(row.getAttribute("data-acc"))]);
@@ -884,6 +749,301 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
         open();
       });
     });
+    accSetEmpty("", false);
+  }
+  function setIntegrationSession(state) {
+    ACC_SESSION_STATE = state;
+    const pill = $("#int-session-state");
+    if (!pill) return;
+    pill.textContent = ACC_VIEW && ACC_VIEW.integrationSessionText
+      ? ACC_VIEW.integrationSessionText(state)
+      : state === "signed-in" ? "Owner session active" : state === "signed-out" ? "Sign in required" : "Checking session…";
+    pill.className = "pill " + (state === "signed-in" ? "pos" : "neu");
+  }
+  function setIntegrationNote(text) {
+    const note = $("#int-status");
+    if (note) note.textContent = text || "";
+  }
+  function renderIntegrations() {
+    const status = $("#int-myfxbook-status");
+    const email = $("#int-myfxbook-email-mask");
+    const actions = $("#int-myfxbook-actions");
+    if (!status || !actions) return;
+    const provider = ACC_VIEW && ACC_VIEW.providerState
+      ? ACC_VIEW.providerState(ACC_CONNECTIONS)
+      : { linked: Array.isArray(ACC_CONNECTIONS) && ACC_CONNECTIONS.length > 0, statusText: Array.isArray(ACC_CONNECTIONS) && ACC_CONNECTIONS.length ? "Linked" : "Available", statusClass: "neu", emailMasked: "", extraCount: 0 };
+    status.textContent = provider.statusText;
+    status.className = "pill " + (provider.statusClass || (provider.linked ? "pos" : "neu"));
+    if (email) {
+      email.hidden = !provider.linked;
+      email.textContent = provider.linked
+        ? provider.emailMasked + (provider.extraCount ? " +" + provider.extraCount + " more" : "")
+        : "";
+    }
+    actions.innerHTML = provider.linked
+      ? "<button class=\"btn ghost btn-sm\" id=\"int-myfxbook-disconnect\" type=\"button\" data-int-action=\"disconnect\">Disconnect</button>" +
+        "<button class=\"btn primary btn-sm\" id=\"int-myfxbook-sync\" type=\"button\" data-int-action=\"sync\">Sync now</button>"
+      : "<button class=\"btn primary btn-sm\" id=\"int-myfxbook-connect\" type=\"button\" data-int-action=\"connect\">Connect</button>";
+  }
+  function closeIntegrationLogin(restoreFocus) {
+    INT_LOGIN_OPEN = false;
+    const form = $("#int-myfxbook-form");
+    if (form) form.reset();
+    const view = $("#int-login-view");
+    const list = $("#int-list");
+    if (view) view.hidden = true;
+    if (list) list.hidden = false;
+    if (!restoreFocus) return;
+    const target = $("#int-myfxbook-connect") || $("#int-myfxbook-row");
+    if (target) target.focus();
+  }
+  function openIntegrationLogin() {
+    const view = $("#int-login-view");
+    const list = $("#int-list");
+    if (!view || !list) return;
+    const form = $("#int-myfxbook-form");
+    if (form) form.reset();
+    INT_LOGIN_OPEN = true;
+    list.hidden = true;
+    view.hidden = false;
+    const status = $("#int-login-status");
+    if (status) {
+      status.textContent = ACC_SESSION_STATE === "signed-out" ? "Sign in from Accounts first, then return here to connect Myfxbook." : "";
+      delete status.dataset.errorCode;
+    }
+    setIntegrationNote("");
+    const email = $("#int-myfxbook-email");
+    if (email) email.focus();
+  }
+  async function loadConnections() {
+    ACC_CONNECTIONS_STATE = "unknown";
+    renderIntegrations();
+    try {
+      const response = await fetch("/api/connections", { credentials: "same-origin", cache: "no-store" });
+      if (response.status === 401) {
+        ACC_CONNECTIONS = null;
+        ACC_CONNECTIONS_STATE = "signed-out";
+        setIntegrationSession("signed-out");
+        renderIntegrations();
+        setIntegrationNote("Sign in from Accounts to connect or manage Myfxbook.");
+        if (STATE.active === "accounts") renderAccountList();
+        return;
+      }
+      setIntegrationSession("signed-in");
+      if (!response.ok) {
+        ACC_CONNECTIONS = null;
+        ACC_CONNECTIONS_STATE = "error";
+        renderIntegrations();
+        setIntegrationNote(ACC_VIEW && ACC_VIEW.connectionLoadFailure
+          ? ACC_VIEW.connectionLoadFailure(response.status)
+          : "Myfxbook connections could not be loaded. Try again.");
+        if (STATE.active === "accounts") renderAccountList();
+        return;
+      }
+      const payload = await accReadJson(response);
+      ACC_CONNECTIONS = ACC_VIEW && ACC_VIEW.mapConnections ? ACC_VIEW.mapConnections(payload) : [];
+      ACC_CONNECTIONS_STATE = "ok";
+      renderIntegrations();
+      setIntegrationNote(ACC_CONNECTIONS.length ? "" : "No provider linked yet. Connect Myfxbook to discover accounts.");
+      if (STATE.active === "accounts") renderAccountList();
+    } catch (error) {
+      ACC_CONNECTIONS = null;
+      ACC_CONNECTIONS_STATE = "error";
+      renderIntegrations();
+      setIntegrationNote(ACC_VIEW && ACC_VIEW.networkFailure ? ACC_VIEW.networkFailure() : "Network error. Check your connection and try again.");
+      if (STATE.active === "accounts") renderAccountList();
+    }
+  }
+  async function disconnectMyfxbook(button) {
+    if (!Array.isArray(ACC_CONNECTIONS) || !ACC_CONNECTIONS.length) return;
+    const ids = ACC_CONNECTIONS.map((item) => item.id).filter((id) => typeof id === "string" && id);
+    if (!ids.length) return;
+    const original = button ? button.textContent : "";
+    if (button) { button.disabled = true; button.textContent = "Disconnecting…"; }
+    setIntegrationNote("Disconnecting Myfxbook…");
+    try {
+      let failed = false;
+      for (const id of ids) {
+        const response = await fetch("/api/connections/" + encodeURIComponent(id), {
+          method: "DELETE",
+          credentials: "same-origin",
+          cache: "no-store"
+        });
+        if (response.status === 401) {
+          ACC_CONNECTIONS = null;
+          ACC_CONNECTIONS_STATE = "signed-out";
+          setIntegrationSession("signed-out");
+          renderIntegrations();
+          setIntegrationNote("Your session expired. Sign in again.");
+          if (STATE.active === "accounts") showSignedOut(true);
+          return;
+        }
+        if (response.status !== 204 && response.status !== 404) failed = true;
+      }
+      if (failed) {
+        setIntegrationNote("Could not disconnect Myfxbook. Try again.");
+        return;
+      }
+      await loadConnections();
+      setIntegrationNote("Myfxbook disconnected.");
+      if (STATE.active === "accounts") {
+        const listNote = $("#acc-list-note");
+        if (listNote) listNote.textContent = "";
+        renderAccountList();
+      }
+    } catch (error) {
+      setIntegrationNote(ACC_VIEW && ACC_VIEW.networkFailure ? ACC_VIEW.networkFailure() : "Network error. Check your connection and try again.");
+    } finally {
+      if (button) { button.disabled = false; button.textContent = original; }
+    }
+  }
+  async function submitIntegrationLogin(event) {
+    event.preventDefault();
+    const form = $("#int-myfxbook-form");
+    const emailInput = $("#int-myfxbook-email");
+    const passwordInput = $("#int-myfxbook-password");
+    const button = $("#int-myfxbook-submit");
+    const status = $("#int-login-status");
+    if (!form || !emailInput || !passwordInput || !button || !status) return;
+    const email = emailInput.value.trim();
+    const password = passwordInput.value;
+    if (!email || !password) {
+      status.textContent = "Enter your Myfxbook email and password.";
+      return;
+    }
+    button.disabled = true;
+    status.textContent = "Connecting Myfxbook…";
+    delete status.dataset.errorCode;
+    try {
+      const response = await fetch("/api/connections", {
+        method: "POST",
+        credentials: "same-origin",
+        cache: "no-store",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ label: "Myfxbook", email, password })
+      });
+      if (response.status === 201) {
+        const created = await accReadJson(response);
+        if (created && ACC_VIEW && ACC_VIEW.connection) {
+          if (!Array.isArray(ACC_CONNECTIONS)) ACC_CONNECTIONS = [];
+          const mapped = ACC_VIEW.connection(created);
+          ACC_CONNECTIONS = ACC_CONNECTIONS.filter((item) => item.id !== mapped.id).concat([mapped]);
+        }
+        ACC_CONNECTIONS_STATE = "ok";
+        setIntegrationSession("signed-in");
+        form.reset();
+        closeIntegrationLogin(false);
+        renderIntegrations();
+        setIntegrationNote("Myfxbook linked.");
+        const row = $("#int-myfxbook-row");
+        if (row) row.focus();
+        return;
+      }
+      if (response.status === 401) {
+        setIntegrationSession("signed-out");
+        renderIntegrations();
+        status.textContent = "Sign in from Accounts first, then return here to connect Myfxbook.";
+        return;
+      }
+      const body = await accReadJson(response);
+      const failure = ACC_VIEW && ACC_VIEW.connectionFailure
+        ? ACC_VIEW.connectionFailure(response.status, body)
+        : { action: "message", code: "", message: "Could not connect Myfxbook. Try again." };
+      if (failure.action === "signin") {
+        setIntegrationSession("signed-out");
+        renderIntegrations();
+        status.textContent = "Sign in from Accounts first, then return here to connect Myfxbook.";
+        return;
+      }
+      status.textContent = failure.message;
+      if (failure.code) status.dataset.errorCode = failure.code;
+    } catch (error) {
+      status.textContent = ACC_VIEW && ACC_VIEW.networkFailure ? ACC_VIEW.networkFailure() : "Network error. Check your connection and try again.";
+    } finally {
+      button.disabled = false;
+    }
+  }
+  async function refreshAccountsSnapshot() {
+    if (!ACC_VIEW) return null;
+    try {
+      const response = await fetch("/api/accounts", { credentials: "same-origin", cache: "no-store" });
+      if (response.status === 401) { showSignedOut(true); return null; }
+      if (!response.ok) return null;
+      const payload = await response.json();
+      const view = ACC_VIEW.map(payload);
+      ACC_ACCOUNTS = view;
+      ACC_HAD_SESSION = true;
+      accMarkSession(true);
+      $("#acc-state").textContent = view.accounts.length ? "Connected" : "No accounts";
+      $("#acc-method").textContent = view.accounts.length ? view.accounts[0].sourceMethod : "—";
+      $("#acc-generated").textContent = view.generatedText;
+      $("#acc-message").textContent = view.accounts.length
+        ? "Read-only snapshot. Values are shown as reported by the provider; missing values stay blank."
+        : "No account observations are available yet.";
+      const signout = $("#acc-signout");
+      if (signout) signout.hidden = false;
+      renderAccountList();
+      return view;
+    } catch (error) {
+      return null;
+    }
+  }
+  async function syncNow(button, target) {
+    const original = button ? button.textContent : "Sync now";
+    const output = typeof target === "string" ? $(target) : target;
+    if (button) { button.disabled = true; button.textContent = "Syncing…"; }
+    if (output) output.textContent = "Syncing Myfxbook accounts…";
+    try {
+      const response = await fetch("/api/accounts/sync", {
+        method: "POST",
+        credentials: "same-origin",
+        cache: "no-store",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({})
+      });
+      if (response.status === 401) {
+        if (STATE.active === "accounts") { showSignedOut(true); return; }
+        ACC_CONNECTIONS = null;
+        ACC_CONNECTIONS_STATE = "signed-out";
+        setIntegrationSession("signed-out");
+        renderIntegrations();
+        if (output) output.textContent = "Your session expired. Sign in again.";
+        return;
+      }
+      if (response.ok) {
+        const body = await accReadJson(response);
+        const summary = ACC_VIEW && ACC_VIEW.syncSummary ? ACC_VIEW.syncSummary(body) : "Sync complete.";
+        if (STATE.active === "accounts") await refreshAccountsSnapshot();
+        if (output) output.textContent = summary;
+        return;
+      }
+      const failure = ACC_VIEW && ACC_VIEW.syncFailure
+        ? ACC_VIEW.syncFailure(response.status)
+        : { action: "message", message: "Sync failed. Try again." };
+      if (failure.action === "signin") {
+        if (STATE.active === "accounts") { showSignedOut(true); return; }
+        ACC_CONNECTIONS = null;
+        ACC_CONNECTIONS_STATE = "signed-out";
+        setIntegrationSession("signed-out");
+        renderIntegrations();
+      }
+      if (output) output.textContent = failure.message;
+    } catch (error) {
+      if (output) output.textContent = ACC_VIEW && ACC_VIEW.networkFailure ? ACC_VIEW.networkFailure() : "Network error. Check your connection and try again.";
+    } finally {
+      if (button) { button.disabled = false; button.textContent = original; }
+    }
+  }
+  function hideAccountAnalytics() {
+    /* Hidden until observations and history can support them honestly; containers stay in the DOM. */
+    const chart = document.getElementById("acc-equity-canvas");
+    if (chart && chart.closest(".card")) chart.closest(".card").hidden = true;
+    const legend = document.getElementById("acc-legend");
+    if (legend) legend.hidden = true;
+    const note = document.getElementById("acc-curve-note");
+    if (note) note.hidden = true;
+    const attribution = document.getElementById("acc-attribution");
+    if (attribution && attribution.closest(".card")) attribution.closest(".card").hidden = true;
   }
   function openAccount(account) {
     ACC_SELECTED = account;
@@ -891,7 +1051,7 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
     $("#acc-detail-body").hidden = false;
     $("#acc-back").hidden = false;
     $("#acc-title").textContent = account.maskedBrokerId + (account.demo ? " (demo)" : "");
-    $("#acc-subtitle").textContent = "Read-only snapshot from the last Myfxbook sync";
+    $("#acc-subtitle").textContent = "Read-only snapshot from " + (account.provider || "the provider");
     renderAccountDetail(account);
     window.scrollTo(0, 0);
     if (CANVAS) CANVAS.scrollTop = 0;
@@ -902,7 +1062,7 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
     $("#acc-detail-body").hidden = true;
     $("#acc-back").hidden = true;
     $("#acc-title").textContent = "Accounts";
-    $("#acc-subtitle").textContent = "Myfxbook EA Publisher linkage — read-only observations";
+    $("#acc-subtitle").textContent = "Read-only accounts discovered from connected providers";
     renderAccountList();
     window.scrollTo(0, 0);
     if (CANVAS) CANVAS.scrollTop = 0;
@@ -961,7 +1121,6 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
       button.disabled = false;
     }
   }
-
   function showSignedOut(expired) {
     const copy = ACC_VIEW && ACC_VIEW.signedOutCopy ? ACC_VIEW.signedOutCopy(expired) : {
       state: "Sign-in required",
@@ -975,7 +1134,7 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
     $("#acc-detail-body").hidden = true;
     $("#acc-back").hidden = true;
     $("#acc-title").textContent = "Accounts";
-    $("#acc-subtitle").textContent = "Read-only snapshot from the last sync";
+    $("#acc-subtitle").textContent = "Read-only accounts discovered from connected providers";
     $("#acc-state").textContent = copy.state;
     $("#acc-message").textContent = copy.message;
     $("#acc-method").textContent = "—";
@@ -987,15 +1146,18 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
     const signout = $("#acc-signout");
     if (signout) signout.hidden = true;
     $("#acc-list-count").textContent = "—";
+    const listNote = $("#acc-list-note");
+    if (listNote) listNote.textContent = "";
     ACC_LIST_NOTE = expired ? "Your session expired. Sign in again." : "Sign in to view your live accounts.";
     ACC_CONNECTIONS = null;
-    ACC_CONNECTIONS_NOTE = "Sign in to manage Myfxbook connections.";
-    setAddConnectionVisible(false);
-    renderConnectionList();
+    ACC_CONNECTIONS_STATE = "signed-out";
+    setIntegrationSession("signed-out");
+    renderIntegrations();
+    setIntegrationNote("Sign in from Accounts to connect or manage Myfxbook.");
+    if (INT_LOGIN_OPEN) closeIntegrationLogin(false);
     hideAccountAnalytics();
     renderAccountList();
   }
-
   async function signOut() {
     const button = $("#acc-signout");
     if (button) button.disabled = true;
@@ -1018,40 +1180,51 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
       if (button) button.disabled = false;
     }
   }
-
   const signinElement = $("#acc-signin");
   if (signinElement) signinElement.addEventListener("submit", submitPassphrase);
   const signoutElement = $("#acc-signout");
   if (signoutElement) signoutElement.addEventListener("click", signOut);
-  const addConnectionForm = $("#acc-add-connection");
-  if (addConnectionForm) addConnectionForm.addEventListener("submit", submitConnection);
-  const connectionsBody = $("#acc-connections-table tbody");
-  if (connectionsBody) {
-    connectionsBody.addEventListener("click", (event) => {
-      const button = event.target.closest("button[data-disconnect]");
-      if (!button || !ACC_CONNECTIONS) return;
-      disconnectConnection(ACC_CONNECTIONS[Number(button.dataset.disconnect)], button);
+  const integrationActions = $("#int-myfxbook-actions");
+  if (integrationActions) {
+    integrationActions.addEventListener("click", (event) => {
+      const button = event.target.closest("button[data-int-action]");
+      if (!button) return;
+      const action = button.dataset.intAction;
+      if (action === "connect") openIntegrationLogin();
+      else if (action === "disconnect") disconnectMyfxbook(button);
+      else if (action === "sync") syncNow(button, "#int-status");
     });
   }
-
+  const integrationBack = $("#int-myfxbook-back");
+  if (integrationBack) integrationBack.addEventListener("click", () => closeIntegrationLogin(true));
+  const integrationForm = $("#int-myfxbook-form");
+  if (integrationForm) integrationForm.addEventListener("submit", submitIntegrationLogin);
+  const emptySync = $("#acc-empty-sync");
+  if (emptySync) emptySync.addEventListener("click", () => syncNow(emptySync, "#acc-list-note"));
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && INT_LOGIN_OPEN && STATE.active === "settings") closeIntegrationLogin(true);
+  });
   async function renderAccounts() {
     ACC_SELECTED = null;
     ACC_ACCOUNTS = null;
+    ACC_LIST_NOTE = "Loading account snapshot…";
     $("#acc-list-view").hidden = false;
     $("#acc-detail-body").hidden = true;
     $("#acc-back").hidden = true;
     $("#acc-title").textContent = "Accounts";
-    $("#acc-subtitle").textContent = "Read-only snapshot from the last sync";
+    $("#acc-subtitle").textContent = "Read-only accounts discovered from connected providers";
     $("#acc-state").textContent = "Loading";
     $("#acc-method").textContent = "—";
     $("#acc-generated").textContent = "—";
     $("#acc-message").textContent = "Loading the last account snapshot…";
+    const listNote = $("#acc-list-note");
+    if (listNote) listNote.textContent = "";
     hideAccountAnalytics();
     ACC_CONNECTIONS = null;
-    ACC_CONNECTIONS_NOTE = "Loading Myfxbook connections…";
-    setAddConnectionVisible(false);
-    renderConnectionList();
-    ACC_LIST_NOTE = "Loading account snapshot…";
+    ACC_CONNECTIONS_STATE = "unknown";
+    setIntegrationSession(ACC_SESSION_STATE === "unknown" ? "unknown" : ACC_SESSION_STATE);
+    renderIntegrations();
+    if (INT_LOGIN_OPEN) closeIntegrationLogin(false);
     const signinForm = $("#acc-signin");
     if (signinForm) signinForm.hidden = true;
     const signinNote = $("#acc-signin-note");
@@ -1097,10 +1270,11 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
       $("#acc-generated").textContent = view.generatedText;
       $("#acc-message").textContent = view.accounts.length
         ? "Read-only snapshot. Values are shown as reported by the provider; missing values stay blank."
-        : "No accounts are linked yet.";
+        : "No account observations are available yet.";
       const signout = $("#acc-signout");
       if (signout) signout.hidden = false;
-      renderAccountList();
+      setIntegrationSession("signed-in");
+      ACC_LIST_NOTE = "Checking the linked provider…";
       await loadConnections();
     } catch (error) {
       $("#acc-state").textContent = "Unavailable";
@@ -2062,7 +2236,7 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
     $("#profile-details").open = false;
     for (const id of ["profile-thesis", "profile-rules", "profile-source-note", "profile-parameter-note", "profile-parameters"]) $("#" + id).textContent = "";
     try {
-      if (!strategyProfilesPromise) strategyProfilesPromise = fetch("data/strategy-profiles.json?v=c6bc5ffe52cd").then(response => {
+      if (!strategyProfilesPromise) strategyProfilesPromise = fetch("data/strategy-profiles.json?v=a7bd6bfec5c6").then(response => {
         if (!response.ok) throw new Error("Profiles unavailable");
         return response.json();
       }).catch(error => { strategyProfilesPromise = null; throw error; });
@@ -2115,7 +2289,7 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
   let strategyTradesPromise;
   let strategyTradesData;
   function loadStrategyTrades() {
-    if (!strategyTradesPromise) strategyTradesPromise = fetch("data/strategy-trades.json?v=7de10fdbe889").then(response => {
+    if (!strategyTradesPromise) strategyTradesPromise = fetch("data/strategy-trades.json?v=a865ab39a07c").then(response => {
       if (!response.ok) throw new Error("Trades unavailable");
       return response.json();
     }).then(data => { strategyTradesData = data; return data; }).catch(error => { strategyTradesPromise = null; throw error; });

@@ -176,3 +176,69 @@ test('load, disconnect and network messages stay retryable and never mention sec
   assert.match(view.networkFailure(), /check your connection/i);
   assert.match(view.networkFailure(), /try again/i);
 });
+
+test('accounts carry a provider badge name for the Accounts table', () => {
+  assert.equal(view.providerName('myfxbook'), 'Myfxbook');
+  assert.equal(view.providerName('DIRECT-MT5'), 'Direct MT5');
+  assert.equal(view.providerName(''), 'Unknown provider');
+  const account = view.map({ accounts: [{ account_id: 'a9', label: 'Live', provider: 'myfxbook' }] }).accounts[0];
+  assert.equal(account.provider, 'Myfxbook');
+  assert.equal(account.providerKey, 'myfxbook');
+});
+
+test('provider state is Linked from the connection, independent of account count', () => {
+  const available = view.providerState([]);
+  assert.equal(available.linked, false);
+  assert.equal(available.statusText, 'Available');
+  assert.equal(available.emailMasked, '');
+  assert.deepEqual(JSON.parse(JSON.stringify(available.ids)), []);
+
+  const linked = view.providerState([
+    { id: 'c1', emailMasked: 'o***@example.com', status: 'unverified' },
+    { id: 'c2', emailMasked: 'x***@example.com', status: 'active' }
+  ]);
+  assert.equal(linked.linked, true);
+  assert.equal(linked.statusText, 'Linked');
+  assert.equal(linked.emailMasked, 'o***@example.com');
+  assert.equal(linked.extraCount, 1);
+  assert.deepEqual(JSON.parse(JSON.stringify(linked.ids)), ['c1', 'c2']);
+  assert.equal(view.providerState(null).linked, false);
+});
+
+test('Accounts empty states name the provider and only offer sync when linked', () => {
+  assert.equal(view.NO_PROVIDER_MESSAGE, 'No providers linked yet. Connect Myfxbook in Settings > Integrations.');
+  assert.equal(view.LINKED_NO_ACCOUNTS_MESSAGE, 'Myfxbook is linked, but no accounts have been discovered yet.');
+  assert.deepEqual(JSON.parse(JSON.stringify(view.accountsEmptyState(false, 0))), {
+    kind: 'no-provider', message: view.NO_PROVIDER_MESSAGE, showSync: false
+  });
+  assert.deepEqual(JSON.parse(JSON.stringify(view.accountsEmptyState(true, 0))), {
+    kind: 'linked-no-accounts', message: view.LINKED_NO_ACCOUNTS_MESSAGE, showSync: true
+  });
+  assert.equal(view.accountsEmptyState(true, 3), null);
+  assert.equal(view.accountsEmptyState(null, 0), null);
+});
+
+test('sync summaries print linked, discovered, synced and failed counts', () => {
+  const summary = view.syncSummary({ linked: 2, discovered: 3, synced: 3, failed: 0, error_codes: [] });
+  assert.match(summary, /linked 2/);
+  assert.match(summary, /discovered 3/);
+  assert.match(summary, /synced 3/);
+  assert.match(summary, /failed 0/);
+  const partial = view.syncSummary({ linked: 1, discovered: 1, synced: 0, failed: 1, error_codes: ['rate-limited'] });
+  assert.match(partial, /error codes: rate-limited/);
+  assert.match(view.syncSummary(null), /linked 0.*discovered 0.*synced 0.*failed 0/);
+  assert.match(view.syncSummary({ linked: -1, failed: 'x' }), /linked 0.*failed 0/);
+});
+
+test('sync failures distinguish missing storage, a missing route and an expired session', () => {
+  assert.equal(view.syncFailure(404).message, 'Sync is not available yet');
+  assert.equal(view.syncFailure(503).message, 'Credential storage is not configured on the server');
+  assert.equal(view.syncFailure(401).action, 'signin');
+  assert.match(view.syncFailure(500).message, /Try again/);
+});
+
+test('the integration session pill is always written state, never colour alone', () => {
+  assert.equal(view.integrationSessionText('signed-in'), 'Owner session active');
+  assert.equal(view.integrationSessionText('signed-out'), 'Sign in required');
+  assert.match(view.integrationSessionText('unknown'), /Checking/);
+});

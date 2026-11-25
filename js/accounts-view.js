@@ -36,6 +36,13 @@
       timeText: utcText(position.opened_at)
     };
   }
+  function providerName(value) {
+    const raw = String(value || '').trim().toLowerCase();
+    if (raw === 'myfxbook') return 'Myfxbook';
+    if (raw === 'mt5' || raw === 'direct-mt5' || raw === 'direct_mt5') return 'Direct MT5';
+    if (!raw) return 'Unknown provider';
+    return raw.charAt(0).toUpperCase() + raw.slice(1);
+  }
   function account(item, generatedAt) {
     const latest = item && item.latest ? item.latest : null;
     const connection = item && item.connection ? item.connection : {};
@@ -43,6 +50,8 @@
     return {
       id: item && item.account_id ? item.account_id : '',
       maskedBrokerId: item && item.label ? item.label : 'Account',
+      provider: providerName(item && item.provider),
+      providerKey: String((item && item.provider) || 'unknown').toLowerCase(),
       demo: false,
       balance: latest ? finite(latest.balance) : null,
       equity: latest ? finite(latest.equity) : null,
@@ -146,12 +155,75 @@
   function networkFailure() {
     return 'Network error. Check your connection and try again.';
   }
+  /* Provider-first integrations: one row per provider, independent of discovered accounts. */
+  function providerState(connections) {
+    const list = Array.isArray(connections) ? connections.filter(function (item) {
+      return item && typeof item === 'object';
+    }) : [];
+    const ids = [];
+    const emails = [];
+    list.forEach(function (item) {
+      const id = typeof item.id === 'string' ? item.id : '';
+      if (id) ids.push(id);
+      const email = typeof item.emailMasked === 'string' && item.emailMasked
+        ? item.emailMasked
+        : typeof item.email_masked === 'string' ? item.email_masked : '';
+      if (email && email !== '—') emails.push(email);
+    });
+    return {
+      linked: list.length > 0,
+      statusText: list.length > 0 ? 'Linked' : 'Available',
+      statusClass: list.length > 0 ? 'pos' : 'neu',
+      emailMasked: emails.length ? emails[0] : '',
+      extraCount: emails.length > 1 ? emails.length - 1 : 0,
+      count: list.length,
+      ids: ids
+    };
+  }
+  const NO_PROVIDER_MESSAGE = 'No providers linked yet. Connect Myfxbook in Settings > Integrations.';
+  const LINKED_NO_ACCOUNTS_MESSAGE = 'Myfxbook is linked, but no accounts have been discovered yet.';
+  function accountsEmptyState(linked, accountCount) {
+    const count = typeof accountCount === 'number' && Number.isFinite(accountCount) && accountCount > 0
+      ? Math.floor(accountCount) : 0;
+    if (linked === false) return { kind: 'no-provider', message: NO_PROVIDER_MESSAGE, showSync: false };
+    if (linked === true && count === 0) return { kind: 'linked-no-accounts', message: LINKED_NO_ACCOUNTS_MESSAGE, showSync: true };
+    return null;
+  }
+  function syncCount(value) {
+    return typeof value === 'number' && Number.isFinite(value) && value >= 0 ? Math.floor(value) : 0;
+  }
+  function syncSummary(body) {
+    const codes = body && Array.isArray(body.error_codes)
+      ? body.error_codes.filter(function (code) { return typeof code === 'string' && code; }).slice(0, 6)
+      : [];
+    let text = 'Sync complete: linked ' + syncCount(body && body.linked) +
+      ' · discovered ' + syncCount(body && body.discovered) +
+      ' · synced ' + syncCount(body && body.synced) +
+      ' · failed ' + syncCount(body && body.failed);
+    if (codes.length) text += ' · error codes: ' + codes.join(', ');
+    return text + '.';
+  }
+  function syncFailure(status) {
+    if (status === 401) return { action: 'signin', message: 'Your session expired. Sign in again.' };
+    if (status === 404) return { action: 'message', message: 'Sync is not available yet' };
+    if (status === 503) return { action: 'message', message: 'Credential storage is not configured on the server' };
+    return { action: 'message', message: 'Sync failed. Try again.' };
+  }
+  function integrationSessionText(state) {
+    if (state === 'signed-in') return 'Owner session active';
+    if (state === 'signed-out') return 'Sign in required';
+    return 'Checking session…';
+  }
   root.EdgeOSAccountsView = {
     map: map, stateFor: stateFor, utcText: utcText,
     freshnessText: freshnessText, signedOutCopy: signedOutCopy,
     connection: connection, mapConnections: mapConnections,
     connectionStatusText: connectionStatusText, connectionStatusClass: connectionStatusClass,
     connectionFailure: connectionFailure, connectionLoadFailure: connectionLoadFailure,
-    disconnectFailure: disconnectFailure, networkFailure: networkFailure
+    disconnectFailure: disconnectFailure, networkFailure: networkFailure,
+    providerName: providerName, providerState: providerState,
+    accountsEmptyState: accountsEmptyState, syncSummary: syncSummary,
+    syncFailure: syncFailure, integrationSessionText: integrationSessionText,
+    NO_PROVIDER_MESSAGE: NO_PROVIDER_MESSAGE, LINKED_NO_ACCOUNTS_MESSAGE: LINKED_NO_ACCOUNTS_MESSAGE
   };
 })(typeof globalThis !== 'undefined' ? globalThis : this);

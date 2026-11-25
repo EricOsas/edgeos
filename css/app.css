@@ -522,10 +522,10 @@ tr.clickable td:first-child { font-weight: 500; color: var(--text); }
   border: 1px solid var(--control); border-radius: 6px;
   background: var(--surface); color: var(--text);
 }
-#acc-signin-note { min-height: 1.25em; margin-top: 6px; }
-#acc-connections-note,
-#acc-add-status { min-height: 1.25em; margin-top: 6px; overflow-wrap: anywhere; }
-#acc-connections-table td:last-child { text-align: right; }
+#acc-signin-note,
+#int-status,
+#int-login-status,
+#acc-list-note { min-height: 1.25em; margin-top: 6px; overflow-wrap: anywhere; }
 .acc-form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px 16px; }
 .acc-field { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
 .acc-field label { font-size: 12px; font-weight: 500; color: var(--muted); }
@@ -536,8 +536,34 @@ tr.clickable td:first-child { font-weight: 500; color: var(--text); }
 .acc-field input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
 .acc-form-actions { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-top: 12px; }
 .acc-form-actions p { flex: 1 1 220px; min-width: 0; }
-#acc-conn-submit:disabled,
-.acc-disconnect:disabled { opacity: 0.6; cursor: progress; }
+.int-login-grid { max-width: 560px; }
+
+/* ── Integrations — dense provider rows, no card grid ── */
+.int-list { border-top: 1px solid var(--rule); }
+.int-row {
+  display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1.1fr) auto;
+  align-items: center; gap: 16px; min-height: 48px;
+  padding: 10px 2px; border-bottom: 1px solid var(--rule);
+}
+.int-row:last-child { border-bottom: none; }
+.int-row[tabindex]:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
+.int-id { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.int-id strong { font-size: 13px; font-weight: 600; color: var(--text); }
+.int-meta { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; min-width: 0; }
+.int-email { overflow-wrap: anywhere; font-family: "IBM Plex Mono", "Public Sans", monospace; }
+.int-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+.int-row-disabled .int-id strong { color: var(--muted); }
+.int-actions button:disabled,
+.acc-form-actions button:disabled { opacity: 0.6; cursor: not-allowed; }
+.int-status-line { color: var(--muted); }
+.acc-empty { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding: 14px 2px; }
+.acc-empty p { margin: 0; color: var(--muted); }
+.acc-provider-badge { font-size: 10px; letter-spacing: 0.02em; }
+
+@media (max-width: 720px) {
+  .int-row { grid-template-columns: minmax(0, 1fr); gap: 8px; align-items: start; }
+  .int-actions { justify-content: flex-start; }
+}
 
 /* ── empty state ── */
 .empty { text-align: center; padding: 48px 24px; color: var(--muted); }
