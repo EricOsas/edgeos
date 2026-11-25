@@ -1,3 +1,23 @@
+## 2026-11-25 — encrypted connections, analytics report, live deploys
+
+ChatGPT final directives (topology confirmed, unattributed ruling) drove this batch.
+
+- **Per-connection Myfxbook credentials** (`9b154a9`): `services/accounts/credentials.mjs`, AES-GCM-256,
+  key `ACCOUNTS_CREDENTIAL_KEY` (set on the Worker), AAD `ownerId:connectionId`, sealed `v1.iv.ct`.
+  Routes `GET/POST /api/connections`, `DELETE /api/connections/<id>`. No plaintext email or ciphertext
+  is ever returned; masked `o***@example.com` only. Missing key = 503 and zero writes.
+  Migration `0002-connection-credentials.sql` applied to D1; `myfxbook_credentials` table added.
+- **Analytics report** (`648a06d`): `services/accounts/report.mjs` + `GET /api/accounts/analytics`, built
+  on the pure `analytics.mjs`. Attribution ruling enforced: portfolio includes all trades, strategy
+  buckets only matched trades, unmatched stay in an explicit `unattributed` bucket and never rank.
+  `start_equity` is honest: unknown means 0 plus a `missing-start-equity` issue, never a guessed balance.
+- Deploys: `35513e12` (credentials), `441db456` (analytics). Live probes: 401 unauthenticated on both
+  routes, authenticated returns empty structures that reconcile.
+- UI defect batch (`0dead62`) and unarmed scheduled export (`ca20332`) are live in the same Worker.
+- Variant registry lives in the portfolio-research repo, branch `feat/variant-aware-strategy-registry`.
+
+Open: connections UI (subagent), start-equity source, real Myfxbook credentials for a controlled sync.
+
 ## 2026-11-25 — production deploy: accounts API live on the Worker origin
 
 ChatGPT ruled topology (a): serve the site from the Worker's own assets. Done, per owner 5C.
