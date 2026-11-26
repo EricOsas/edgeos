@@ -73,6 +73,7 @@ async () => {
   const tileCanvases = all('#library-cards .lib-tile-curve canvas');
   const availableCurves = records.filter(s => Array.isArray(s.curve) && s.curve.length > 1).length;
   assert(cards().length === records.length && tileCanvases.length === availableCurves && !all('#library-cards .lib-curve canvas').length && !all('#library-cards .lib-tile-mark').length && $('#library-cards').classList.contains('tiles'), 'Tiles are content rows with an animated small curve in place of the file mark');
+  tileCanvases[0]?.parentElement.scrollIntoView({block:'center'});
   await wait(() => tileCanvases.some(c => c.dataset.reveal === 'complete'), 'a visible tile curve reveals');
   assert(tileCanvases.every(c => c.dataset.reveal), 'Tile curves use the shared reveal lifecycle rather than staying static');
   const tileHeight = cards()[0].getBoundingClientRect().height;

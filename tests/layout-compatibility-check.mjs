@@ -32,8 +32,12 @@ const evidence = { siteUrl: baseUrl, browser: null, assets: {}, results: [] };
 for (const asset of ['css/app.css', 'js/app.js', 'data/strategies.json', 'data/strategy-profiles.json', 'data/strategy-trades.json']) {
   const response = await fetch(new URL(asset, baseUrl), { signal: AbortSignal.timeout(15000) });
   assert(response.ok, asset + ' loads');
-  const bytes = Buffer.from(await response.arrayBuffer());
-  const expected = execFileSync('git', ['show', 'HEAD:' + asset], { cwd: root, maxBuffer: 64 * 1024 * 1024 });
+  let bytes = Buffer.from(await response.arrayBuffer());
+  let expected = execFileSync('git', ['show', 'HEAD:' + asset], { cwd: root, maxBuffer: 64 * 1024 * 1024 });
+  if (/\.(?:css|js|json|html)$/.test(asset)) {
+    bytes = Buffer.from(bytes.toString('utf8').replace(/\r\n/g, "\n"));
+    expected = Buffer.from(expected.toString('utf8').replace(/\r\n/g, "\n"));
+  }
   assert.equal(hash(bytes), hash(expected), asset + ': live bytes match the committed source');
   evidence.assets[asset] = hash(bytes);
 }

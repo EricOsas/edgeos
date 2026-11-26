@@ -26,7 +26,9 @@ async () => {
     assert(parseFloat(getComputedStyle($('.kpi-value')).fontSize) <= 17, 'Compact phone values');
   }
   assert($('.canvas').scrollWidth <= $('.canvas').clientWidth + 1, 'No page horizontal overflow');
-  assert($('#monitor-cards').getBoundingClientRect().width >= $('#monitor-cards').parentElement.clientWidth - 1, 'Monitor tiles fill the panel');
+  const monitorPanel = $('#monitor-cards').parentElement, monitorStyle = getComputedStyle(monitorPanel);
+  const monitorAvailable = monitorPanel.clientWidth - parseFloat(monitorStyle.paddingLeft) - parseFloat(monitorStyle.paddingRight);
+  assert($('#monitor-cards').getBoundingClientRect().width >= monitorAvailable - 1, 'Monitor tiles fill the panel');
   assert(!$('#overview-sub') && $('.rail-link[data-section="builder"]'), 'Overview period removed and sidebar Builder present');
   for (const section of ['overview', 'portfolio']) assert($('.rail-link[data-section="' + section + '"] svg').innerHTML === $('.phone-link[data-section="' + section + '"] svg').innerHTML, 'Shared ' + section + ' icon');
   assert(getComputedStyle($('.settings-icon')).stroke === 'none' && getComputedStyle($('.settings-icon')).fill !== 'none', 'Filled Settings gear');

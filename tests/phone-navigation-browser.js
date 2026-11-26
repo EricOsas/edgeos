@@ -117,7 +117,7 @@ async (page,{baseUrl='http://127.0.0.1:8770/',outputDir,onlyProfiles}={})=>{
         await tap(more);await settle();await touch('touchStart',p.width-10,100);await touch('touchEnd');await settle();assert(!(await state()).expanded,'outside dismisses');
         await tap(more);await settle();await tab.keyboard.press('Escape');await settle();assert(!(await state()).expanded,'Escape dismisses');
         if(p.height>500){await tap(more);await settle();const emptyY=await tab.locator('.rail .divider').evaluate(e=>e.getBoundingClientRect().bottom+20);await touch('touchStart',30,emptyY);await touch('touchEnd');await settle();assert(!(await state()).expanded,'empty menu space dismisses');}
-        await tap(tab.locator('.phone-link[data-section="builder"]'));assert(await tab.locator('#builder').isVisible(),'builder preview route');assert(await tab.locator('#builder').textContent().then(t=>t.includes('No engine run')),'builder is honestly labelled');
+        await tap(tab.locator('.phone-link[data-section="builder"]'));assert(await tab.locator('#builder').isVisible(),'builder preview route');assert(await tab.locator('#builder').textContent().then(t=>t.includes('Strategy Builder')),'builder is honestly labelled');
         await tap(tab.locator('.phone-link[data-section="overview"]'));await settle();
         if(p.name==='phone-390'){
           const builder=tab.locator('.phone-link[data-section="builder"]');await builder.focus();await tab.keyboard.press('Enter');

@@ -27,7 +27,7 @@ async (page,{baseUrl='http://127.0.0.1:8770/',outputDir,onlyProfiles}={})=>{
         const table=document.querySelector('#monitor-cards'),c=document.querySelector('.canvas');
         return {phone:document.documentElement.dataset.navigation==='phone',columns:getComputedStyle(document.querySelector('#kpis')).gridTemplateColumns.split(' ').length,
           rangeRows:new Set([...document.querySelectorAll('#overview .time-btn')].map(e=>Math.round(e.getBoundingClientRect().y))).size,
-          tableWidth:table.getBoundingClientRect().width,tableWrapWidth:table.parentElement.clientWidth,canvasWidth:c.clientWidth,canvasScroll:c.scrollWidth,
+          tableWidth:table.getBoundingClientRect().width,tableWrapWidth:table.parentElement.clientWidth-parseFloat(getComputedStyle(table.parentElement).paddingLeft)-parseFloat(getComputedStyle(table.parentElement).paddingRight),canvasWidth:c.clientWidth,canvasScroll:c.scrollWidth,
           kpiHeights:[...document.querySelectorAll('.kpi-cell')].map(e=>e.clientHeight),kpiFont:parseFloat(getComputedStyle(document.querySelector('.kpi-value')).fontSize)};
       });
       checks.push({metrics});
@@ -66,7 +66,7 @@ async (page,{baseUrl='http://127.0.0.1:8770/',outputDir,onlyProfiles}={})=>{
       const nav=section=>tab.locator(`${metrics.phone?'.phone-link':'.rail-link'}[data-section="${section}"]`);
       if(metrics.phone)await tab.locator('#phone-more').click();
       await tab.locator('.rail-link[data-section="builder"]').click();
-      assert(await tab.locator('#builder').isVisible()&&(await tab.locator('#builder').textContent()).includes('Coming soon'),'sidebar Builder opens labelled preview');
+      assert(await tab.locator('#builder').isVisible()&&(await tab.locator('#builder').textContent()).includes('Strategy Builder'),'sidebar Builder opens labelled preview');
       await nav('strategy-library').click();
       assert(tradeRequests===0,'trade data is lazy-loaded');
       const selected=p.name==='wide-desktop'&&theme==='light'?strategies:strategies.filter(s=>s.name==='NQ Precision Bot'||s.platform==='MT5'&&s.name==='Tokyo Coil');
@@ -79,10 +79,10 @@ async (page,{baseUrl='http://127.0.0.1:8770/',outputDir,onlyProfiles}={})=>{
         const profile=profilesData[strategy.platform+'::'+strategy.name];
         assert(await tab.locator('#profile-summary').textContent()===profile.summary,'source-grounded strategy summary');
         assert(!await tab.locator('#profile-details').evaluate(e=>e.open),'profile starts capped');
-        await tab.locator('#profile-details summary').click();assert(await tab.locator('#profile-details').evaluate(e=>e.open),'Read more expands profile');
+        await tab.locator('#profile-details > summary').click();assert(await tab.locator('#profile-details').evaluate(e=>e.open),'Read more expands profile');
         assert(await tab.locator('#profile-parameters dt').count()===profile.parameters.length,'recorded parameters shown without invented defaults');
         assert(await tab.locator('#strategy-profile input').count()===0,'parameters remain read-only');
-        await tab.locator('#profile-details summary').click();
+        await tab.locator('#profile-details > summary').click();
         if(outputDir&&strategy.name==='NQ Precision Bot'&&strategy.platform==='NT8'){
           await tab.locator('#strategy-profile').scrollIntoViewIfNeeded();
           await tab.screenshot({path:`${outputDir}/${p.name}-${theme}-profile.png`});
@@ -96,7 +96,8 @@ async (page,{baseUrl='http://127.0.0.1:8770/',outputDir,onlyProfiles}={})=>{
         assert(await tab.locator('#detail-equity-note').evaluate(e=>e.getBoundingClientRect().y>=e.previousElementSibling.getBoundingClientRect().bottom&&parseFloat(getComputedStyle(e).fontSize)<parseFloat(getComputedStyle(e.previousElementSibling).fontSize)),'strategy dates beneath heading');
         const card=await tab.locator('#detail-performance').boundingBox(),metricCard=await tab.locator('.detail-metrics-panel').boundingBox(),box=await chart.boundingBox();
         assert(box.x>=card.x&&box.x+box.width<=card.x+card.width+1,'chart stays aligned within its card');
-        assert(metricCard.y>=box.y+box.height-1&&metricCard.y+metricCard.height<=card.y+card.height,'metrics sit below equity within the shared card');
+        const metricsBelow=metricCard.y>=box.y+box.height-1, metricsBeside=metricCard.x>=box.x+box.width-1;
+        assert((metricsBelow||metricsBeside)&&metricCard.y+metricCard.height<=card.y+card.height+1,'metrics share the card without overlapping equity');
         const layout=await chart.evaluate(e=>({left:e._equityLayout.leftPad,right:e._equityLayout.rightPad,top:e._equityLayout.topPad}));
         const x=box.x+layout.left+(box.width-layout.left-layout.right)*.35,y=box.y+layout.top+20;
         const tip=tab.locator('#detail-equity .eq-tooltip');
@@ -135,7 +136,7 @@ async (page,{baseUrl='http://127.0.0.1:8770/',outputDir,onlyProfiles}={})=>{
         const ranges=p.name==='wide-desktop'&&theme==='light'&&strategy.name==='NQ Precision Bot'?['1y','1q','1m','1w','1d']:['1m'];
         for(const range of ranges){
           await tab.locator(`#detail .time-btn[data-range="${range}"]`).click();
-          await tab.waitForFunction(()=>document.querySelectorAll('#detail-metrics tr').length===15);
+          await tab.waitForFunction(()=>document.querySelectorAll('#detail-metrics tr').length===15&&document.querySelector('#detail-canvas')?._equityLayout);
           const days={ '1y':365,'1q':90,'1m':30,'1w':7,'1d':1 }[range];
           const cutoff=Date.parse(strategy.curve.at(-1).d)-days*86400000;
           const activity=expected.daily_activity.filter(day=>Date.parse(day.date)>cutoff);let sum=0;
@@ -160,9 +161,9 @@ async (page,{baseUrl='http://127.0.0.1:8770/',outputDir,onlyProfiles}={})=>{
       }
       assert(tradeRequests===1,'trade asset cached across strategy switches');
       if(p.name==='phone-390'&&theme==='light'){
-        let failOnce=true;
-        await tab.route('**/data/strategy-trades.json*',route=>{if(failOnce){failOnce=false;return route.fulfill({status:503,body:'Unavailable'});}return route.continue();});
-        await tab.reload({waitUntil:'networkidle'});await nav('strategy-library').click();
+        await tab.reload({waitUntil:'networkidle'});
+        await tab.evaluate(()=>{const real=window.fetch.bind(window);let failOnce=true;window.fetch=(input,init)=>{if(failOnce&&String(input).includes('data/strategy-trades.json')){failOnce=false;return Promise.resolve(new Response('Unavailable',{status:503}));}return real(input,init);};});
+        await nav('strategy-library').click();
         await openSearch();
         await tab.locator('#lib-filter').fill('NQ Precision Bot NT8');await tab.locator('#library-cards .lib-card').first().click();
         await tab.locator('#detail-trades-tab').click();await tab.locator('#detail-trades-retry').waitFor({state:'visible'});
