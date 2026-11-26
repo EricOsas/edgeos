@@ -30,7 +30,7 @@ for (const file of ['css/app.css', 'js/app.js']) {
   assert.equal(version, hash.slice(0, 12), `Stale cache version: ${file}`);
 }
 console.log(`Cloud coverage: ${assets.length} runtime assets and ${manifest.records.length} archived records tracked; checksums/cache versions pass.`);
-const tradeHash = createHash('sha256').update(readFileSync(path.join(root, 'data/strategy-trades.json'))).digest('hex');
+const tradeHash = createHash('sha256').update(readFileSync(path.join(root, 'data/strategy-trades.json'), 'utf8').replace(/\r\n/g, '\n')).digest('hex');
 assert(readFileSync(path.join(root, 'js/app.js'), 'utf8').includes('data/strategy-trades.json?v=' + tradeHash.slice(0, 12)), 'Stale completed-trades cache version');
-const profileHash = createHash('sha256').update(readFileSync(path.join(root, 'data/strategy-profiles.json'))).digest('hex');
+const profileHash = createHash('sha256').update(readFileSync(path.join(root, 'data/strategy-profiles.json'), 'utf8').replace(/\r\n/g, '\n')).digest('hex');
 assert(readFileSync(path.join(root, 'js/app.js'), 'utf8').includes('data/strategy-profiles.json?v=' + profileHash.slice(0, 12)), 'Stale strategy-profiles cache version');

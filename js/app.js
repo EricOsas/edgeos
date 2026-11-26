@@ -3305,7 +3305,7 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
     $("#profile-details").open = false;
     for (const id of ["profile-thesis", "profile-rules", "profile-source-note", "profile-parameter-note", "profile-parameters"]) $("#" + id).textContent = "";
     try {
-      if (!strategyProfilesPromise) strategyProfilesPromise = fetch("data/strategy-profiles.json?v=a7bd6bfec5c6").then(response => {
+      if (!strategyProfilesPromise) strategyProfilesPromise = fetch("data/strategy-profiles.json?v=c6bc5ffe52cd").then(response => {
         if (!response.ok) throw new Error("Profiles unavailable");
         return response.json();
       }).catch(error => { strategyProfilesPromise = null; throw error; });
@@ -3358,7 +3358,7 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
   let strategyTradesPromise;
   let strategyTradesData;
   function loadStrategyTrades() {
-    if (!strategyTradesPromise) strategyTradesPromise = fetch("data/strategy-trades.json?v=a865ab39a07c").then(response => {
+    if (!strategyTradesPromise) strategyTradesPromise = fetch("data/strategy-trades.json?v=7de10fdbe889").then(response => {
       if (!response.ok) throw new Error("Trades unavailable");
       return response.json();
     }).then(data => { strategyTradesData = data; return data; }).catch(error => { strategyTradesPromise = null; throw error; });
