@@ -103,8 +103,9 @@ async (page,{baseUrl='http://127.0.0.1:8770/',outputDir,onlyProfiles}={})=>{
         checks.push({range,axis});if(range==='1m')await shot('monthly-chart');
       }
       assert(await fingerprint()===original,'range roundtrip preserves values and peaks');
-      const monitor=await tab.locator('#monitor-table').evaluate(e=>{const a=e.rows[0].cells[0].getBoundingClientRect(),b=e.rows[0].cells[1].getBoundingClientRect();return {firstWidth:a.width,gap:b.left-a.right};});
-      if(metrics.canvasWidth<780)assert(monitor.firstWidth<180&&monitor.gap<2,'monitor strategy and trades columns are adjacent');
+      const monitor=await tab.locator('#monitor-cards').evaluate(e=>{const card=e.querySelector('.monitor-card'),r=card.getBoundingClientRect();return {columns:getComputedStyle(e).gridTemplateColumns.split(' ').length,cardWidth:r.width,scroll:card.scrollWidth,width:card.clientWidth};});
+      if(metrics.canvasWidth<560){assert(monitor.columns===2,'monitor uses two compact tiles per phone row');assert(monitor.cardWidth<metrics.canvasWidth/2,'phone monitor tiles stay compact');}
+      assert(monitor.scroll<=monitor.width+1,'monitor tile content fits without clipping');
       checks.push({monitor});
       if(p.phone){
         const more=tab.locator('#phone-more');await tap(more);await settle();

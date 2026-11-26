@@ -93,7 +93,6 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
       CANVAS.classList.toggle("tiny", width <= 240);
       CANVAS.classList.toggle("lib-compact", width <= 560);
       CANVAS.style.setProperty("--content-width", width + "px");
-      syncLibrarySearchPosition();
     });
   }).observe(CANVAS);
   function setButtonSelected(button, selected) {
@@ -123,7 +122,6 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
   const RAIL_EDGE = $(".rail-edge");
   RAIL.classList.add("nav-scroll");
   $$("#detail-metrics").forEach((el) => el.classList.add("nav-scroll"));
-  $$("#library-table tbody, #monitor-table tbody").forEach((el) => el.classList.add("nav-scroll"));
   $$("div.tablewrap").forEach((el) => {
     el.tabIndex = 0;
     if (!el.hasAttribute("role")) el.setAttribute("role", "region");
@@ -916,13 +914,13 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
   let ACC_VIEW_MODE = (() => {
     try {
       const stored = localStorage.getItem(ACC_VIEW_MODE_KEY);
-      return stored === "list" ? "list" : "cards";
+      return stored === "tiles" ? "tiles" : "cards";
     } catch { return "cards"; }
   })();
   let ACC_SOURCE = { provider: null, connectionId: null };
   const ACC_OPENING = { rows: [], loaded: false };
   function accSetViewMode(mode) {
-    ACC_VIEW_MODE = mode === "list" ? "list" : "cards";
+    ACC_VIEW_MODE = mode === "tiles" ? "tiles" : "cards";
     try { localStorage.setItem(ACC_VIEW_MODE_KEY, ACC_VIEW_MODE); } catch {}
     $$("[data-acc-view]").forEach((button) => {
       const on = button.getAttribute("data-acc-view") === ACC_VIEW_MODE;
@@ -1189,16 +1187,14 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
     return ACC_CONNECTIONS_STATE === "ok" ? (ACC_CONNECTIONS || []).length > 0 : null;
   }
   function accShowView(mode) {
-    const listWrap = $("#acc-list-wrap");
     const cardsWrap = $("#acc-cards-wrap");
-    if (listWrap) listWrap.hidden = mode !== "list";
-    if (cardsWrap) cardsWrap.hidden = mode !== "cards";
+    if (!cardsWrap) return;
+    cardsWrap.hidden = false;
+    cardsWrap.className = "acc-cards " + (mode === "tiles" ? "tiles" : "cards");
   }
   function accHideViews() {
-    ["#acc-list-wrap", "#acc-cards-wrap"].forEach((selector) => {
-      const node = $(selector);
-      if (node) node.hidden = true;
-    });
+    const cardsWrap = $("#acc-cards-wrap");
+    if (cardsWrap) cardsWrap.hidden = true;
   }
   function accBindAccountButtons(root, accounts) {
     root.querySelectorAll("[data-acc]").forEach((node) => {
@@ -1217,7 +1213,7 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
   function accDrawSpark(canvas, series) {
     if (!canvas || !canvas.parentElement || !canvas.parentElement.clientWidth) return;
     const w = canvas.parentElement.clientWidth;
-    const h = 92;
+    const h = ACC_VIEW_MODE === "tiles" ? 44 : 116;
     const dpr = window.devicePixelRatio || 1;
     const ctx = canvas.getContext("2d");
     canvas.width = Math.round(w * dpr);
@@ -1250,9 +1246,10 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
       ctx.lineTo(w - pad, Math.round(zeroY) + 0.5);
       ctx.stroke();
     }
+    const positive = vals[vals.length - 1] >= 0;
     const grad = ctx.createLinearGradient(0, pad, 0, h - pad);
-    grad.addColorStop(0, "rgba(59,130,246,0.18)");
-    grad.addColorStop(1, "rgba(59,130,246,0.01)");
+    grad.addColorStop(0, positive ? "rgba(59,130,246,0.18)" : "rgba(196,84,84,0.18)");
+    grad.addColorStop(1, positive ? "rgba(59,130,246,0.01)" : "rgba(196,84,84,0.01)");
     ctx.beginPath();
     ctx.moveTo(x(0), y(vals[0]));
     series.forEach((point, i) => ctx.lineTo(x(i), y(vals[i])));
@@ -1263,11 +1260,11 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
     ctx.fill();
     ctx.beginPath();
     series.forEach((point, i) => (i ? ctx.lineTo(x(i), y(vals[i])) : ctx.moveTo(x(i), y(vals[i]))));
-    ctx.strokeStyle = vals[vals.length - 1] >= 0 ? "#3b82f6" : "#c45454";
+    ctx.strokeStyle = positive ? "#3b82f6" : "#c45454";
     ctx.lineWidth = 1.6;
     ctx.lineJoin = "round";
     ctx.stroke();
-    ctx.fillStyle = vals[vals.length - 1] >= 0 ? "#3b82f6" : "#c45454";
+    ctx.fillStyle = positive ? "#3b82f6" : "#c45454";
     ctx.beginPath();
     ctx.arc(x(series.length - 1), y(vals[vals.length - 1]), 2.5, 0, Math.PI * 2);
     ctx.fill();
@@ -1328,7 +1325,7 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
     });
   }
   function accDrawCardSparks(root, accounts) {
-    const scope = String((ACC_SOURCE && ACC_SOURCE.connectionId) || "");
+    const scope = String((ACC_SOURCE && ACC_SOURCE.connectionId) || "") + "::" + ACC_VIEW_MODE;
     if (accCurveScope !== scope) { ACC_CURVE_SEEN.clear(); accCurveScope = scope; }
     const canvases = [...root.querySelectorAll("canvas[data-acc-spark]")];
     ACC_CURVE_PLOTS.clear();
@@ -1348,7 +1345,7 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
       accCurveIntersection = new IntersectionObserver((entries) => entries.forEach((entry) => {
         const canvas = entry.target.querySelector("canvas");
         const plot = ACC_CURVE_PLOTS.get(canvas);
-        if (!plot || !entry.isIntersecting || STATE.active !== "accounts" || ACC_PAGE === "detail" || ACC_VIEW_MODE !== "cards") return;
+        if (!plot || !entry.isIntersecting || STATE.active !== "accounts" || ACC_PAGE === "detail") return;
         revealAccountCurve(canvas, plot.key);
         accCurveIntersection.unobserve(entry.target);
       }), { root: CANVAS, threshold: .15 });
@@ -1397,19 +1394,6 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
       }
       return;
     }
-    const tbody = $("#acc-list-table tbody");
-    if (tbody) {
-      tbody.innerHTML = accounts.map((account, index) =>
-        "<tr data-acc=\"" + index + "\" tabindex=\"0\" role=\"row\" aria-label=\"Open account " + esc(account.maskedBrokerId) + "\"><td data-label=\"Account\"><strong>" + esc(account.maskedBrokerId) + "</strong></td>" +
-        "<td data-label=\"Currency\">" + esc(account.currency || "—") + "</td>" +
-        "<td class=\"num\" data-label=\"Balance\">" + (account.balance == null ? "—" : fmtUsd(account.balance, false)) + "</td>" +
-        "<td class=\"num\" data-label=\"Equity\">" + (account.equity == null ? "—" : fmtUsd(account.equity, false)) + "</td>" +
-        "<td data-label=\"Last traded\">" + esc(account.lastTradeText) +
-        " <span class=\"pill " + accFreshnessClass(account.freshness) + "\">" + esc(account.freshnessText || "Unknown") + "</span></td></tr>"
-      ).join("");
-      accApplyTableLabels(tbody.closest("table"));
-      accBindAccountButtons(tbody, accounts);
-    }
     const cards = $("#acc-cards-wrap");
     if (cards) {
       cards.innerHTML = accounts.map((account, index) => {
@@ -1418,20 +1402,23 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
         const series = accEquitySeries(account);
         const first = series.length ? accChartLabel(Date.parse(series[0].d)) : "—";
         const last = series.length ? accChartLabel(Date.parse(series[series.length - 1].d)) : "—";
-        const curveNote = trades ? "Realized P&amp;L · " + trades + " closed" : "Realized P&amp;L";
+        const period = series.length ? (first === last ? first : first + " – " + last) : "No closed trades to chart";
+        const lastTraded = String(account.lastTradeText || "—").replace(/\s+broker$/, "").replace(/\s+/g, " ");
         return "<button type='button' class='acc-card' data-acc='" + index + "' aria-label='Open " + esc(account.maskedBrokerId) + "'>" +
-          "<span class='acc-card-top'><strong>" + esc(account.maskedBrokerId) + "</strong><span class='acc-card-ccy'>" + esc(account.currency || "—") + "</span></span>" +
+          "<span class='acc-card-top'><span class='acc-card-id'><strong>" + esc(account.maskedBrokerId) + "</strong><span class='acc-card-ccy'>" + esc(account.currency || "—") + "</span></span>" +
+          "<span class='pill " + fresh + "'>" + esc(account.freshnessText || "Unknown") + "</span></span>" +
           "<span class='acc-card-curve'><span class='acc-card-spark'><canvas data-acc-spark='" + index + "' role='img' aria-label='" + (trades ? "Realized P&amp;L curve for " + trades + " closed trades" : "No closed trades to chart") + "'></canvas></span>" +
-          "<span class='acc-card-curve-caption'><span>" + curveNote + "</span><span>" + first + " – " + last + "</span></span></span>" +
+          "<span class='acc-card-curve-caption'>" + esc(period) + "</span></span>" +
           "<span class='acc-card-figs'><span><em>Balance</em><b>" + (account.balance == null ? "—" : fmtUsd(account.balance, false)) + "</b></span>" +
-          "<span><em>Equity</em><b>" + (account.equity == null ? "—" : fmtUsd(account.equity, false)) + "</b></span></span>" +
-          "<span class='acc-card-foot small muted-label'>Last traded " + esc(String(account.lastTradeText || "—").replace(/\s+broker$/, "")) + "<span class='pill " + fresh + "'>" + esc(account.freshnessText || "Unknown") + "</span></span>" +
+          "<span><em>Equity</em><b>" + (account.equity == null ? "—" : fmtUsd(account.equity, false)) + "</b></span>" +
+          "<span><em>Last traded</em><b class='fig-text'>" + esc(lastTraded) + "</b></span>" +
+          "<span><em>Closed</em><b>" + trades + "</b></span></span>" +
           "</button>";
       }).join("");
       accBindAccountButtons(cards, accounts);
     }
     accShowView(ACC_VIEW_MODE);
-    if (ACC_VIEW_MODE === "cards" && cards) accDrawCardSparks(cards, accounts);
+    if (cards) accDrawCardSparks(cards, accounts);
     accSetEmpty("", false);
   }
   function setIntegrationSession(state) {
@@ -2545,7 +2532,7 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
   function toggleOverviewStrategy(strategy) {
     if (STATE.overviewStrategy === strategy) strategy = null;
     STATE.overviewStrategy = strategy;
-    $$("#monitor-table tbody tr").forEach(row => {
+    $$("#monitor-cards .monitor-card").forEach(row => {
       const selected = !!strategy && row.dataset.strategy === strategy.platform + "::" + strategy.name;
       row.classList.toggle("selected", selected);
       row.querySelector("button").setAttribute("aria-pressed", String(selected));
@@ -2971,27 +2958,30 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
   }
 
   function renderMonitorTable() {
-    const tbody = $("#monitor-table tbody");
-    tbody.replaceChildren();
+    const grid = $("#monitor-cards");
+    if (!grid) return;
+    grid.replaceChildren();
     const rows = sortRows(STATE.strategies).slice(0, 8);
     rows.forEach((s) => {
-      const tr = document.createElement("tr");
-      tr.className = "clickable" + (STATE.overviewStrategy === s ? " selected" : "");
-      tr.dataset.strategy = s.platform + "::" + s.name;
-      tr.addEventListener("click", () => toggleOverviewStrategy(s));
+      const selected = STATE.overviewStrategy === s;
+      const card = document.createElement("article");
+      card.className = "monitor-card" + (selected ? " selected" : "");
+      card.dataset.strategy = s.platform + "::" + s.name;
+      card.setAttribute("role", "listitem");
       const status = money(s.positive_days_share) > 50 ? "neu" : "warn";
       const statusText = money(s.positive_days_share) > 50 ? "Current" : "Review";
-      const pnl = money(s.total_net_pnl_usd) / Math.max(money(s.active_days), 1);
-      tr.innerHTML =
-        "<td><button class='monitor-select' aria-pressed='" + (STATE.overviewStrategy === s) + "'>" + esc(s.name) + " <span>· " + esc(s.platform) + "</span></button></td>" +
-        "<td class='num'>" + s.trades + "</td>" +
-        "<td class='num " + clsSign(pnl) + "'>" + fmtUsd(pnl) + "</td>" +
-        "<td class='num " + clsSign(money(s.daily_profit_factor) - 1) + "'>" + fmtNum(s.daily_profit_factor) + "</td>" +
-        "<td class='num neg'>" + fmtUsd(money(s.max_drawdown_usd), false) + "</td>" +
-        "<td><span class='pill " + status + "'>" + esc(statusText) + "</span></td>";
-      tbody.appendChild(tr);
+      card.innerHTML =
+        "<button type='button' class='monitor-select' aria-pressed='" + selected + "' aria-label='Show " + esc(s.name) + " equity'>" +
+        "<span class='monitor-head'><span class='monitor-name'><strong>" + esc(s.name) + "</strong><span>" + esc(s.platform) + " · " + esc(s.instrument) + " · " + s.trades + " trades</span></span>" +
+        "<span class='pill " + status + "'>" + statusText + "</span></span>" +
+        "<span class='monitor-figs'><span><em>Net P&amp;L</em><b class='" + clsSign(money(s.total_net_pnl_usd)) + "'>" + fmtUsd(s.total_net_pnl_usd) + "</b></span>" +
+        "<span><em>Daily PF</em><b>" + fmtNum(s.daily_profit_factor) + "</b></span>" +
+        "<span><em>Max DD</em><b class='neg'>" + fmtUsd(money(s.max_drawdown_usd), false) + "</b></span></span></button>";
+      card.querySelector("button").addEventListener("click", () => toggleOverviewStrategy(s));
+      grid.appendChild(card);
     });
-    $("#equity-note");
+    const sort = $("#monitor-sort");
+    if (sort) sort.value = STATE.sort.key;
   }
 
   function renderAlerts() {
@@ -3033,12 +3023,12 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
     if (!STATE.libView) {
       let saved;
       try { saved = localStorage.getItem("edgeos:library:view:v2"); } catch (_) { /* optional preference */ }
-      STATE.libView = saved === "list" || saved === "tiles" ? saved : "cards";
+      STATE.libView = saved === "tiles" ? "tiles" : "cards";
     }
     return STATE.libView;
   }
   function setLibView(view) {
-    STATE.libView = view === "list" || view === "tiles" ? view : "cards";
+    STATE.libView = view === "tiles" ? "tiles" : "cards";
     try { localStorage.setItem("edgeos:library:view:v2", STATE.libView); } catch (_) { /* selection still works in memory */ }
     renderLibrary(); // View changes retain completed reveal keys.
   }
@@ -3097,7 +3087,7 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
     } catch (_) { /* A failed decorative animation leaves the complete curve visible. */ }
   }
   function drawLibraryCurve(canvas, series) {
-    const w = canvas.parentElement.clientWidth, h = 120;
+    const w = canvas.parentElement.clientWidth, h = canvas.parentElement.clientHeight || 112;
     const ctx = canvas.getContext("2d");
     if (!w || !ctx) return;
     const dpr = window.devicePixelRatio || 1;
@@ -3112,7 +3102,7 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
     const positive = values[values.length - 1] >= 0;
     const fill = ctx.createLinearGradient(0, 0, 0, h);
     fill.addColorStop(0, positive ? "rgba(59,130,246,.16)" : "rgba(196,84,84,.16)");
-    fill.addColorStop(1, "rgba(59,130,246,0)");
+    fill.addColorStop(1, positive ? "rgba(59,130,246,0)" : "rgba(196,84,84,0)");
     ctx.beginPath(); ctx.moveTo(x(0), y(values[0]));
     series.forEach((p, i) => ctx.lineTo(x(i), y(p.v)));
     ctx.lineTo(x(series.length - 1), h); ctx.lineTo(x(0), h); ctx.closePath(); ctx.fillStyle = fill; ctx.fill();
@@ -3121,7 +3111,7 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
     ctx.fillStyle = ctx.strokeStyle; ctx.beginPath(); ctx.arc(x(series.length - 1), y(values[values.length - 1]), 2.5, 0, Math.PI * 2); ctx.fill();
   }
   function drawLibraryTileCurve(canvas, series) {
-    const w = canvas.parentElement.clientWidth, h = 40;
+    const w = canvas.parentElement.clientWidth, h = canvas.parentElement.clientHeight || 44;
     const ctx = canvas.getContext("2d");
     if (!w || !ctx) return;
     const dpr = window.devicePixelRatio || 1;
@@ -3133,7 +3123,7 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
     const positive = values[values.length - 1] >= 0;
     const fill = ctx.createLinearGradient(0, 0, 0, h);
     fill.addColorStop(0, positive ? "rgba(59,130,246,.14)" : "rgba(196,84,84,.14)");
-    fill.addColorStop(1, "rgba(59,130,246,0)");
+    fill.addColorStop(1, positive ? "rgba(59,130,246,0)" : "rgba(196,84,84,0)");
     ctx.beginPath(); ctx.moveTo(x(0), y(values[0]));
     series.forEach((p, i) => ctx.lineTo(x(i), y(p.v)));
     ctx.lineTo(x(series.length - 1), h); ctx.lineTo(x(0), h); ctx.closePath(); ctx.fillStyle = fill; ctx.fill();
@@ -3150,7 +3140,7 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (!reduced && typeof IntersectionObserver !== "undefined") {
       libraryIntersection = new IntersectionObserver(entries => entries.forEach(entry => {
-        const canvas = entry.target.querySelector("canvas"), plot = LIB_PLOTS.get(canvas);
+        const canvas = entry.target.querySelector("canvas"), plot = LIB_PLOTS.get(canvas) || LIB_TILE_PLOTS.get(canvas);
         if (!plot || !entry.isIntersecting || STATE.active !== "strategy-library" || STATE.libSubTab !== "library") return;
         revealLibraryCurve(canvas, plot.key);
         libraryIntersection.unobserve(entry.target);
@@ -3168,6 +3158,10 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
     LIB_TILE_PLOTS.forEach((plot, canvas) => {
       drawLibraryTileCurve(canvas, plot.series);
       libraryResize.observe(canvas.parentElement);
+      if (libraryIntersection && !LIB_SEEN.has(plot.key)) {
+        canvas.style.clipPath = "inset(0 100% 0 0)"; canvas.dataset.reveal = "pending";
+        libraryIntersection.observe(canvas.parentElement);
+      } else { canvas.style.clipPath = "none"; canvas.dataset.reveal = "complete"; LIB_SEEN.add(plot.key); }
     });
   }
   function updateLibraryControls() {
@@ -3184,23 +3178,11 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
     if (next === (STATE.libPlatform || "all")) return;
     STATE.libPlatform = next; clearLibraryCurves(true); renderLibrary();
   }
-  function syncLibrarySearchPosition() {
-    const panel = $("#lib-search-panel"), search = $("#lib-search"), header = $("#lib-header");
-    if (!panel || !search || !header) return;
-    const focused = panel.contains(document.activeElement);
-    const target = CANVAS.classList.contains("lib-compact") ? header.parentElement : search;
-    if (panel.parentElement !== target) {
-      if (target === search) search.insertBefore(panel, $("#lib-search-toggle"));
-      else header.insertAdjacentElement("afterend", panel);
-      if (focused) $("#lib-filter").focus({ preventScroll: true });
-    }
-  }
   function setLibrarySearch(open, updateResults = true) {
     const panel = $("#lib-search-panel"), toggle = $("#lib-search-toggle"), input = $("#lib-filter");
     if (!panel || !toggle || !input) return;
     panel.hidden = !open; toggle.setAttribute("aria-expanded", String(open));
     toggle.setAttribute("aria-label", open ? "Close strategy search" : "Search strategies");
-    syncLibrarySearchPosition();
     if (open) input.focus({ preventScroll: true });
     else {
       const changed = Boolean(STATE.libFilter); STATE.libFilter = ""; input.value = "";
@@ -3209,53 +3191,50 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
     }
   }
   function renderLibrary() {
-    const tbody = $("#library-table tbody"), cardsBox = $("#library-cards"), tableWrap = $("#library-table-wrap");
-    if (!tbody || !cardsBox || !tableWrap) return;
+    const cardsBox = $("#library-cards");
+    if (!cardsBox) return;
     clearLibraryCurves(false);
-    tbody.replaceChildren(); cardsBox.replaceChildren();
+    cardsBox.replaceChildren();
     const view = libView(), rows = libraryRows();
-    tableWrap.hidden = view !== "list"; cardsBox.hidden = view === "list";
     cardsBox.className = "lib-cards " + view;
-    updateLibraryControls(); syncLibrarySearchPosition();
+    updateLibraryControls();
     const count = $("#lib-result-count"), empty = $("#lib-empty");
-    if (count) count.textContent = rows.length + " recorded " + (rows.length === 1 ? "implementation" : "implementations");
+    const filtering = Boolean(STATE.libFilter || (STATE.libPlatform && STATE.libPlatform !== "all"));
+    if (count) {
+      count.hidden = !filtering;
+      count.textContent = filtering ? rows.length + " of " + STATE.strategies.length + " strategies" : "";
+    }
     if (empty) { empty.hidden = rows.length > 0; empty.textContent = STATE.strategies.length ? "No strategies match these filters." : "No recorded strategies are available."; }
     rows.forEach((s) => {
       const openDetail = () => {
         STATE.detail = s; STATE.detailTab = "equity"; STATE.tradePage = 0;
         setSection("detail"); history.pushState(null, "", "#detail");
       };
-      if (view === "list") {
-        const tr = document.createElement("tr"); tr.className = "clickable";
-        const pfCls = money(s.daily_profit_factor) > 1 ? "pos" : "neg";
-        tr.innerHTML =
-          "<td>" + esc(s.name) + "</td><td>" + esc(s.platform) + "</td><td class='num'>" + esc(s.instrument) + "</td>" +
-          "<td class='num'>" + s.trades + "</td><td class='num " + clsSign(money(s.total_net_pnl_usd)) + "'>" + fmtUsd(s.total_net_pnl_usd) + "</td>" +
-          "<td class='num " + pfCls + "'>" + fmtNum(s.daily_profit_factor) + "</td><td class='num'>" + s.daily_sharpe_252.toFixed(2) + "</td>" +
-          "<td class='num neg'>" + fmtUsd(money(s.max_drawdown_usd), false) + "</td><td><span class='pill neu'>Historical</span></td>";
-        tr.tabIndex = 0; tr.setAttribute("role", "button"); tr.setAttribute("aria-label", s.name + " " + s.platform + " strategy detail");
-        tr.addEventListener("click", openDetail);
-        tr.addEventListener("keydown", event => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); openDetail(); } });
-        tbody.appendChild(tr); return;
-      }
       const card = document.createElement("article"), key = s.platform + "::" + s.name, curve = libraryCurve(s);
       card.className = "lib-card"; card.dataset.strategy = key; card.tabIndex = 0;
       card.setAttribute("role", "button"); card.setAttribute("aria-label", s.name + " " + s.platform + " strategy detail");
       const identity = "<div class='lib-identity'><div class='lib-card-top'><strong>" + esc(s.name) + "</strong><span class='platform-tag'>" + esc(s.platform) + "</span></div>" +
-        "<div class='lib-card-meta'>" + esc(s.instrument) + " · " + s.trades + " trades</div></div>";
+        "<div class='lib-card-meta'>" + esc(s.instrument) + " <span aria-hidden='true'>·</span> " + s.trades + " trades</div></div>";
       const figures = "<div class='lib-figs'><div class='lib-fig'><em>Net P&L</em><b class='" + clsSign(money(s.total_net_pnl_usd)) + "'>" + fmtUsd(s.total_net_pnl_usd) + "</b></div>" +
-        "<div class='lib-fig'><em>Daily PF</em><b>" + fmtNum(s.daily_profit_factor) + "</b></div><div class='lib-fig'><em>Sharpe</em><b>" + s.daily_sharpe_252.toFixed(2) + "</b></div>" +
+        "<div class='lib-fig'><em>Daily PF</em><b>" + fmtNum(s.daily_profit_factor) + "</b></div><div class='lib-fig'><em>Sharpe</em><b>" + fmtNum(s.daily_sharpe_252) + "</b></div>" +
         "<div class='lib-fig'><em>Max DD</em><b class='neg'>" + fmtUsd(money(s.max_drawdown_usd), false) + "</b></div></div>";
-      card.innerHTML = (view === "tiles" ? "<span class='lib-tile-curve' aria-hidden='true'>" + (curve ? "<canvas></canvas>" : "") + "</span>" : "") + identity +
-        (view === "cards" ? "<figure class='lib-curve'><div class='lib-curve-plot'>" + (curve ? "<canvas role='img' aria-label='Recorded research P&amp;L curve'></canvas>" : "<p class='lib-curve-missing'>Recorded curve unavailable</p>") + "</div>" +
-          "<figcaption><span>Recorded research P&amp;L</span>" + (curve ? "<span>" + esc(curve[0].d) + " → " + esc(curve[curve.length - 1].d) + "</span>" : "") + "</figcaption></figure>" : "") + figures;
+      const period = curve ? (curve[0].d === curve[curve.length - 1].d ? curve[0].d : curve[0].d + " – " + curve[curve.length - 1].d) : "";
+      const plot = curve
+        ? "<canvas" + (view === "cards" ? " role='img' aria-label='Recorded P&amp;L curve, " + esc(period) + "'" : "") + "></canvas>"
+        : "<span class='lib-curve-missing'>Curve unavailable</span>";
+      card.innerHTML = view === "tiles"
+        ? identity + "<div class='lib-tile-curve' aria-hidden='true'>" + plot + "</div>" + figures
+        : identity + "<figure class='lib-curve'><div class='lib-curve-plot'>" + plot + "</div>" +
+          (curve ? "<figcaption><span>" + esc(period) + "</span><span>Closed-trade curve</span></figcaption>" : "") + "</figure>" + figures;
       card.addEventListener("click", openDetail);
       card.addEventListener("keydown", event => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); openDetail(); } });
       cardsBox.appendChild(card);
-      if (view === "cards" && curve) LIB_PLOTS.set(card.querySelector("canvas"), { key, series: curve });
-      if (view === "tiles" && curve) LIB_TILE_PLOTS.set(card.querySelector("canvas"), { series: curve });
+      const canvas = card.querySelector("canvas");
+      if (!canvas || !curve) return;
+      if (view === "cards") LIB_PLOTS.set(canvas, { key: "cards:" + key, series: curve });
+      else LIB_TILE_PLOTS.set(canvas, { key: "tiles:" + key, series: curve });
     });
-    if (view !== "list") observeLibraryCurves();
+    observeLibraryCurves();
   }
   window.matchMedia("(prefers-reduced-motion: reduce)").addEventListener("change", event => {
     if (event.matches) { finishLibraryReveals(); accFinishCurveReveals(); }
@@ -3432,7 +3411,7 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
     $("#profile-details").open = false;
     for (const id of ["profile-thesis", "profile-rules", "profile-source-note", "profile-parameter-note", "profile-parameters"]) $("#" + id).textContent = "";
     try {
-      if (!strategyProfilesPromise) strategyProfilesPromise = fetch("data/strategy-profiles.json?v=c6bc5ffe52cd").then(response => {
+      if (!strategyProfilesPromise) strategyProfilesPromise = fetch("data/strategy-profiles.json?v=d5fce682307f").then(response => {
         if (!response.ok) throw new Error("Profiles unavailable");
         return response.json();
       }).catch(error => { strategyProfilesPromise = null; throw error; });
@@ -3485,7 +3464,7 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
   let strategyTradesPromise;
   let strategyTradesData;
   function loadStrategyTrades() {
-    if (!strategyTradesPromise) strategyTradesPromise = fetch("data/strategy-trades.json?v=7de10fdbe889").then(response => {
+    if (!strategyTradesPromise) strategyTradesPromise = fetch("data/strategy-trades.json?v=014d91a181a4").then(response => {
       if (!response.ok) throw new Error("Trades unavailable");
       return response.json();
     }).then(data => { strategyTradesData = data; return data; }).catch(error => { strategyTradesPromise = null; throw error; });
@@ -3531,25 +3510,22 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
   $("#detail-trades-next").addEventListener("click", () => { STATE.tradePage++; renderStrategyTrades(); });
   $("#detail-trades-retry").addEventListener("click", renderStrategyTrades);
 
-  /* column sort: real buttons keep keyboard focus and announce direction */
+  /* monitor sort: one native select, so the tile grid never fakes a table header */
   function syncMonitorSort() {
-    $$("#monitor-table th[data-sort]").forEach((th) => {
-      if (th.dataset.sort === STATE.sort.key) th.setAttribute("aria-sort", STATE.sort.dir === 1 ? "ascending" : "descending");
-      else th.removeAttribute("aria-sort");
-    });
+    const select = $("#monitor-sort");
+    if (select) select.value = STATE.sort.key;
   }
-  $$("#monitor-table th[data-sort] .sort-btn").forEach((button) => {
-    button.addEventListener("click", () => {
-      const th = button.closest("th"), key = th.dataset.sort;
-      if (STATE.sort.key === key) STATE.sort.dir *= -1;
-      else { STATE.sort.key = key; STATE.sort.dir = -1; }
-      syncMonitorSort();
-      const status = $("#monitor-sort-status");
-      if (status) status.textContent = button.textContent.trim() + " sorted " + (STATE.sort.dir === 1 ? "ascending" : "descending") + ".";
-      if (STATE.active === "overview") renderMonitorTable();
-      else if (STATE.active === "library") renderLibrary();
-      else if (STATE.active === "live-monitor") renderLiveMonitor();
-    });
+  const monitorSort = $("#monitor-sort");
+  if (monitorSort) monitorSort.addEventListener("change", () => {
+    const key = monitorSort.value;
+    STATE.sort.key = key;
+    STATE.sort.dir = key === "strategy" ? 1 : -1;
+    syncMonitorSort();
+    const status = $("#monitor-sort-status");
+    if (status) status.textContent = "Sorted by " + monitorSort.options[monitorSort.selectedIndex].text + (STATE.sort.dir === 1 ? ", ascending." : ", descending.");
+    if (STATE.active === "overview") renderMonitorTable();
+    else if (STATE.active === "library") renderLibrary();
+    else if (STATE.active === "live-monitor") renderLiveMonitor();
   });
   syncMonitorSort();
 
@@ -3604,13 +3580,23 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
     if (event.target.dataset.libPlatform) setLibPlatform(event.target.dataset.libPlatform);
   });
   libraryOptions.addEventListener("close", () => { libraryOptions.returnValue = ""; libraryOptionsToggle.setAttribute("aria-expanded", "false"); });
-  if (!("closedBy" in libraryOptions)) {
-    let pressedOutside = false;
-    const outside = event => { const r = libraryOptions.getBoundingClientRect(); return event.clientX < r.left || event.clientX > r.right || event.clientY < r.top || event.clientY > r.bottom; };
-    libraryOptions.addEventListener("pointerdown", event => { pressedOutside = event.isPrimary && event.button === 0 && outside(event); });
-    libraryOptions.addEventListener("pointerup", event => { if (pressedOutside && outside(event)) libraryOptions.close(); pressedOutside = false; });
-    libraryOptions.addEventListener("pointercancel", () => { pressedOutside = false; });
-  }
+  /* Dismiss on the completed click (not pointerdown) so the outside tap cannot fall through to the page. */
+  let libBackdropPress = false;
+  const libOutside = event => {
+    const rect = libraryOptions.getBoundingClientRect();
+    return event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom;
+  };
+  document.addEventListener("pointerdown", event => {
+    if (libraryOptions.open) libBackdropPress = libOutside(event);
+  }, true);
+  document.addEventListener("pointercancel", () => { libBackdropPress = false; }, true);
+  document.addEventListener("click", event => {
+    if (!libraryOptions.open || !libBackdropPress) return;
+    libBackdropPress = false;
+    if (!libOutside(event)) return;
+    event.preventDefault(); event.stopPropagation();
+    libraryOptions.close();
+  }, true);
 
   $("#btn-refresh").addEventListener("click", async () => {
     const btn = $("#btn-refresh");

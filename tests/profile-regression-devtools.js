@@ -13,11 +13,12 @@ async () => {
   await wait(() => $('#library-tabs').children.length);
   $('.rail-link[data-section="overview"]').click();
   await frame();
-  assert($('#kpis').children.length === 4 && $('#monitor-table tbody').children.length > 0, 'Overview renders KPIs and strategies');
+  assert($('#kpis').children.length === 4 && $('#monitor-cards .monitor-card').length > 0, 'Overview renders KPIs and monitor tiles');
   $('.rail-link[data-section="strategy-library"]').click();
+  if ($('#lib-search-panel').hidden) $('#lib-search-toggle').click();
   $('#lib-filter').value = 'Tokyo Coil';
   $('#lib-filter').dispatchEvent(new Event('input', {bubbles: true}));
-  $('#library-table tbody tr').click();
+  $('#library-cards .lib-card').click();
   await wait(() => $('#profile-parameters').children.length > 0);
   const outer = $('#profile-details'), inner = $('#profile-parameter-details');
   outer.querySelector('summary').click();

@@ -26,31 +26,30 @@ async () => {
     assert(parseFloat(getComputedStyle($('.kpi-value')).fontSize) <= 17, 'Compact phone values');
   }
   assert($('.canvas').scrollWidth <= $('.canvas').clientWidth + 1, 'No page horizontal overflow');
-  assert($('#monitor-table').getBoundingClientRect().width >= $('#monitor-table').parentElement.clientWidth - 1, 'Monitor fills card');
+  assert($('#monitor-cards').getBoundingClientRect().width >= $('#monitor-cards').parentElement.clientWidth - 1, 'Monitor tiles fill the panel');
   assert(!$('#overview-sub') && $('.rail-link[data-section="builder"]'), 'Overview period removed and sidebar Builder present');
   for (const section of ['overview', 'portfolio']) assert($('.rail-link[data-section="' + section + '"] svg').innerHTML === $('.phone-link[data-section="' + section + '"] svg').innerHTML, 'Shared ' + section + ' icon');
   assert(getComputedStyle($('.settings-icon')).stroke === 'none' && getComputedStyle($('.settings-icon')).fill !== 'none', 'Filled Settings gear');
   $('#overview .time-btn[data-range="1m"]').click();
   const portfolio = $('#eq-canvas')._equityLayout.series.map(point => ({...point}));
-  const row = $('#monitor-table tbody tr'), selected = source.strategies.find(strategy => strategy.platform + '::' + strategy.name === row.dataset.strategy);
-  row.querySelector('button').click();
+  const row = $('#monitor-cards .monitor-card'), selected = source.strategies.find(strategy => strategy.platform + '::' + strategy.name === row.dataset.strategy);
+  row.querySelector('.monitor-select').click();
   const daily = {}; let previous = 0, total = 0;
   for (const point of selected.curve) { daily[point.d] = point.v - previous; previous = point.v; }
   const expected = portfolio.map(point => ({d:point.d, v:total += daily[point.d] || 0}));
   assert(equal($('#eq-canvas')._equityLayout.series, expected), 'Selected Overview curve matches source and period');
   assert(Math.abs(number($('#kpis .kpi-value').textContent) - total) < .005, 'Selected Overview KPI');
   assert($('#overview-equity-title').textContent.includes(selected.name + ' · ' + selected.platform), 'Selected chart identifies strategy/platform');
-  row.querySelector('button').click();
-  assert(row.querySelector('button').getAttribute('aria-pressed') === 'false' && $('#overview-equity-title').textContent === 'Portfolio equity' && equal($('#eq-canvas')._equityLayout.series, portfolio), 'Second tap clears selection and restores portfolio');
+  row.querySelector('.monitor-select').click();
+  assert(row.querySelector('.monitor-select').getAttribute('aria-pressed') === 'false' && $('#overview-equity-title').textContent === 'Portfolio equity' && equal($('#eq-canvas')._equityLayout.series, portfolio), 'Second tap clears selection and restores portfolio');
   $('#overview .time-btn[data-range="all"]').click();
   $(phone ? '.phone-link[data-section="strategy-library"]' : '.rail-link[data-section="strategy-library"]').click();
-  $('#lib-view button[data-lib-view="list"]').click();
   const checked = [];
   for (const strategy of source.strategies.filter(item => item.name === 'NQ Precision Bot' || item.platform === 'MT5' && item.name === 'Tokyo Coil')) {
     if ($('#lib-search-toggle').getAttribute('aria-expanded') !== 'true') $('#lib-search-toggle').click();
     $('#lib-filter').value = strategy.name + ' ' + strategy.platform;
     $('#lib-filter').dispatchEvent(new Event('input', {bubbles:true}));
-    $('#library-table tbody tr').click();
+    $('#library-cards .lib-card').click();
     await wait(() => $('#detail-canvas')?._equityLayout && !$('#profile-summary').textContent.startsWith('Loading'), 'Strategy profile and chart');
     const header = $('#detail > .title-row').getBoundingClientRect(), close = $('#detail-close').getBoundingClientRect();
     assert(Math.abs(close.right - header.right) <= 1 && Math.abs(close.top - header.top) <= 1, 'Strategy close button stays at header top right');

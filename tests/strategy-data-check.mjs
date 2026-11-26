@@ -42,8 +42,10 @@ for (const strategy of strategies) {
   assert.equal(cents, Math.round(strategy.total_net_pnl_usd * 100), key + ' net P&L');
   assert(Math.abs(strategy.curve.at(-1).v - strategy.total_net_pnl_usd) < .001, key + ' curve endpoint');
 }
-assert.equal(available, 10); assert.equal(count, 9988);
-console.log('PASS: 9,988 true completed trades; 10 strategy counts/net totals match; 9 explicit unavailable groups; six-field privacy allowlist and provenance hash pass.');
+assert.equal(strategies.length, 29);
+assert.equal(available, 14); assert.equal(count, 14246);
+assert.equal(Object.values(data).filter(item => item.available).length, available);
+console.log('PASS: 14,246 true completed trades; 29 strategy counts/net totals match; 15 explicit unavailable groups; six-field privacy allowlist and provenance hash pass.');
 const appSource = read('js/app.js').toString();
 assert(!appSource.includes('\uFFFD'), 'No replacement characters in runtime text');
 const metricSource = appSource.slice(appSource.indexOf('  function strategyPeriodMetrics('), appSource.indexOf('  async function renderDetailMetrics('));
@@ -61,7 +63,7 @@ assert.equal(fixture.active_days, 3, 'Zero-net days are excluded from active day
 assert(Math.abs(fixture.positive_days_share - 100/3) < 1e-12);
 assert.equal(summarize([]).daily_sharpe_252, 0);
 assert.equal(summarize([{date:'2026-11-01',net_pnl:10,source_events:1,closed_rows:1}]).daily_pnl_std_usd, 0);
-console.log('PASS: daily activity counts and original metric formulas reconcile across all 19 strategies; zero-day, first-loss and short-period cases pass.');
+console.log('PASS: daily activity counts and original metric formulas reconcile across all 29 strategies; zero-day, first-loss and short-period cases pass.');
 const profiles = JSON.parse(read('data/strategy-profiles.json'));
 assert.deepEqual(Object.keys(profiles).sort(), strategies.map(s => s.platform + '::' + s.name).sort());
 assert.deepEqual(profiles['NT8::NQ Precision Bot'].source_reference, {
@@ -92,4 +94,4 @@ for (const [key, profile] of Object.entries(profiles)) {
   if (profile.parameter_basis === 'implementation_defaults') assert(/not|unverified|unavailable/i.test(profile.parameter_note), key + ' historical attribution boundary');
   assert(!/[A-Z]:[\\/]|account[ _-]?(?:id|number)\s*[:=]|Magic(?:Number|C1)?\s*[:=]/i.test(JSON.stringify(profile)), key + ' public profile privacy');
 }
-console.log('PASS: all 19 profile identities, exact NQ mechanism source, read-only parameter provenance, public field allowlist and unavailable-record semantics.');
+console.log('PASS: all 29 profile identities, exact NQ mechanism source, read-only parameter provenance, public field allowlist and unavailable-record semantics.');

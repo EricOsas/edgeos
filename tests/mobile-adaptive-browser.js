@@ -92,8 +92,11 @@ async (page, { baseUrl = 'http://127.0.0.1:8770/', outputDir, onlyProfiles } = {
       if(!p.pin) assert(!(await state()).expanded,'Escape dismisses');
       await tab.locator('.rail-link[data-section="strategy-library"]').click();await wait();
       await fit('Library');
+      if(await tab.locator('#lib-search-panel').evaluate(e=>e.hidden))await tab.locator('#lib-search-toggle').click();
       const input=tab.locator('#lib-filter');await input.focus();await input.fill('');await fit('Focused search');
-      assert(await tab.locator('#library-table').evaluate(e=>e.closest('.tablewrap').scrollWidth>e.closest('.tablewrap').clientWidth || e.closest('.tablewrap').clientWidth>=640),'native table containment');
+      const libraryGrid=await tab.locator('#library-cards').evaluate(e=>({columns:getComputedStyle(e).gridTemplateColumns.split(' ').length,client:e.clientWidth,scroll:e.scrollWidth}));
+      assert(libraryGrid.scroll<=libraryGrid.client+1,'library card grid stays contained');
+      if(p.width<=560)assert(libraryGrid.columns===2,'phone library keeps two cards per row');
       await tab.locator('.rail-link[data-section="overview"]').click();await wait();
       const equityAfter=await tab.locator('#eq-canvas').evaluate(e=>JSON.stringify({vals:e._equityLayout.vals,peakIndices:e._equityLayout.peakIndices,range:e._equityLayout.range}));
       assert(equityBefore===equityAfter,'navigation/layout preserve chart data');

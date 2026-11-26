@@ -22,7 +22,7 @@ async () => {
   await wait(() => cards().length === records.length, 'default cards');
   assert($('#lib-view [data-lib-view="cards"]').getAttribute('aria-pressed') === 'true', 'Cards is the fresh default');
   assert($('#lib-platform [data-lib-platform="all"]').getAttribute('aria-pressed') === 'true', 'All is the fresh default');
-  assert(modes.length === 3 && modes.map(b => b.dataset.libView).join(',') === 'list,tiles,cards', 'Exactly List/Tiles/Cards, no Grid');
+  assert(modes.length === 2 && modes.map(b => b.dataset.libView).join(',') === 'tiles,cards', 'Exactly Tiles/Cards, no removed List or Grid');
   assert(modes.every(b => b.querySelector('svg') && b.getAttribute('aria-label') && !b.textContent.trim()), 'View controls are named icons');
   assert($('#lib-search-panel').hidden && !$('#lib-filter').getClientRects().length, 'Search starts collapsed');
   assert(canvases().length === records.filter(s => Array.isArray(s.curve) && s.curve.length > 1).length, 'Every available card curve exists');
@@ -72,17 +72,18 @@ async () => {
   choose('view','tiles');
   const tileCanvases = all('#library-cards .lib-tile-curve canvas');
   const availableCurves = records.filter(s => Array.isArray(s.curve) && s.curve.length > 1).length;
-  assert(cards().length === records.length && tileCanvases.length === availableCurves && !all('#library-cards .lib-curve canvas').length && !all('#library-cards .lib-tile-mark').length && $('#library-cards').classList.contains('tiles'), 'Tiles are content rows with a small static curve in place of the file mark');
-  assert(tileCanvases.every(c => !c.dataset.reveal && c.getAnimations().length === 0), 'Tile curves are static, not revealed');
+  assert(cards().length === records.length && tileCanvases.length === availableCurves && !all('#library-cards .lib-curve canvas').length && !all('#library-cards .lib-tile-mark').length && $('#library-cards').classList.contains('tiles'), 'Tiles are content rows with an animated small curve in place of the file mark');
+  await wait(() => tileCanvases.some(c => c.dataset.reveal === 'complete'), 'a visible tile curve reveals');
+  assert(tileCanvases.every(c => c.dataset.reveal), 'Tile curves use the shared reveal lifecycle rather than staying static');
   const tileHeight = cards()[0].getBoundingClientRect().height;
-  assert(tileHeight < cardHeight - 80, 'Tiles remain visibly denser than Cards, including one-column screens');
+  assert(tileHeight < cardHeight - 20, 'Tiles remain visibly denser than Cards, including two-up phone screens');
   choose('view','cards');
   assert(canvases()[0].dataset.reveal === 'complete' && !canvases()[0].getAnimations().length, 'Changing view retains completed reveal keys');
-  choose('view','list');
-  assert(!$('#library-table-wrap').hidden && all('#library-table tbody tr').length === records.length && $('#library-cards').hidden, 'List shows the complete table only');
   for (const platform of ['MT5','NT8','all']) {
     choose('platform',platform);
-    assert(all('#library-table tbody tr').length === records.filter(s => platform === 'all' || s.platform === platform).length, 'Exact ' + platform + ' scope');
+    const expected = records.filter(s => platform === 'all' || s.platform === platform).length;
+    await wait(() => cards().length === expected, 'Exact ' + platform + ' card scope');
+    assert(cards().length === expected, 'Exact ' + platform + ' card scope');
   }
   choose('view','cards');
   $('#lib-search-toggle').click();

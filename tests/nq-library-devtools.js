@@ -55,13 +55,12 @@ async () => {
   const profiles = await response.json();
   const open = async (platform, name) => {
     $(phone ? '.phone-link[data-section="strategy-library"]' : '.rail-link[data-section="strategy-library"]').click();
-    $('#lib-view button[data-lib-view="list"]').click();
     if ($('#lib-search-toggle').getAttribute('aria-expanded') !== 'true') $('#lib-search-toggle').click();
     $('#lib-filter').value = name + ' ' + platform;
     $('#lib-filter').dispatchEvent(new Event('input', {bubbles: true}));
-    const row = $('#library-table tbody tr');
-    assert(row?.cells[0]?.textContent === name && row.cells[1].textContent === platform, 'Exact strategy/platform row');
-    row.click();
+    const card = $('#library-cards .lib-card');
+    assert(card?.dataset.strategy === platform + '::' + name, 'Exact strategy/platform card');
+    card.click();
     await wait(() => !$('#profile-summary').textContent.startsWith('Loading'), 'profile');
     assert($('#detail').style.display === 'block' && $('#detail-title').textContent === name, 'Detail route');
     assert(!$('#profile-details').open, 'Disclosure starts collapsed for each strategy');

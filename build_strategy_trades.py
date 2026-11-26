@@ -2,18 +2,33 @@
 import csv
 import hashlib
 import json
+import os
 from datetime import date, datetime, timedelta
 from decimal import Decimal
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
+
+def source_root():
+    configured = os.environ.get("PORTFOLIO_RESEARCH_ROOT")
+    candidates = [
+        Path(configured).expanduser() if configured else None,
+        ROOT.parent / "portfolio-research",
+        ROOT / "portfolio-research",
+    ]
+    for candidate in candidates:
+        if candidate and (candidate / "reports").is_dir():
+            return candidate
+    raise SystemExit("Set PORTFOLIO_RESEARCH_ROOT to the portfolio-research checkout (it must contain reports/).")
+
+STRATEGIES_ROOT = source_root()
 strategies = json.loads((ROOT / "data/strategies.json").read_text(encoding="utf-8"))["strategies"]
 export = {f"{s['platform']}::{s['name']}": {"platform": s["platform"], "strategy": s["name"], "available": False, "rows": [], "daily_activity": []} for s in strategies}
 daily = {key: {} for key in export}
 sources = []
 for platform in ("MT5", "NT8"):
-    source = ROOT.parent / "portfolio-research" / platform / "reports/normalized_event_ledger.csv"
-    sources.append({"platform": platform, "ledger": f"portfolio-research/{platform}/reports/normalized_event_ledger.csv", "sha256": hashlib.sha256(source.read_bytes()).hexdigest()})
+    source = STRATEGIES_ROOT / "reports" / platform.lower() / "reports/normalized_event_ledger.csv"
+    sources.append({"platform": platform, "ledger": f"portfolio-research/reports/{platform.lower()}/reports/normalized_event_ledger.csv", "sha256": hashlib.sha256(source.read_bytes()).hexdigest()})
     with source.open(encoding="utf-8-sig", newline="") as handle:
         for row in csv.DictReader(handle):
             key = f"{row['platform']}::{row['strategy']}"

@@ -8,15 +8,42 @@
       "Stop taking or holding strategy risk by the 11:55 New York cutoff; apply the configured USD-news guard."
     ],
     "parameters": [
-      { "name": "Range window", "value": "20:05-23:05 New York" },
-      { "name": "Minimum range", "value": "0.4%" },
-      { "name": "Protective stop", "value": "0.6%" },
-      { "name": "Trailing activation", "value": "2.6%" },
-      { "name": "Session cutoff", "value": "11:55 New York" },
-      { "name": "Risk cash", "value": "$500" },
-      { "name": "Maximum contracts", "value": "1" },
-      { "name": "Round-trip commission", "value": "$3" },
-      { "name": "Assumed slippage", "value": "1 tick" }
+      {
+        "name": "Range window",
+        "value": "20:05-23:05 New York"
+      },
+      {
+        "name": "Minimum range",
+        "value": "0.4%"
+      },
+      {
+        "name": "Protective stop",
+        "value": "0.6%"
+      },
+      {
+        "name": "Trailing activation",
+        "value": "2.6%"
+      },
+      {
+        "name": "Session cutoff",
+        "value": "11:55 New York"
+      },
+      {
+        "name": "Risk cash",
+        "value": "$500"
+      },
+      {
+        "name": "Maximum contracts",
+        "value": "1"
+      },
+      {
+        "name": "Round-trip commission",
+        "value": "$3"
+      },
+      {
+        "name": "Assumed slippage",
+        "value": "1 tick"
+      }
     ],
     "parameter_basis": "implementation_defaults",
     "variant": "Current Range Breakout NT8 implementation defaults",
@@ -32,14 +59,38 @@
       "Use a risk-based protective bracket, modeled costs and owned-trade recovery."
     ],
     "parameters": [
-      { "name": "Direction", "value": "Long only" },
-      { "name": "Noise-band threshold", "value": "Session open + 0.3 x average daily ATR" },
-      { "name": "Signal bar", "value": "Completed 30-minute close" },
-      { "name": "Earliest signal", "value": "10:00 Central" },
-      { "name": "Risk cash", "value": "$500" },
-      { "name": "Sizing", "value": "Fixed 1 contract" },
-      { "name": "Commission per contract", "value": "$3" },
-      { "name": "Slippage", "value": "3 points" }
+      {
+        "name": "Direction",
+        "value": "Long only"
+      },
+      {
+        "name": "Noise-band threshold",
+        "value": "Session open + 0.3 x average daily ATR"
+      },
+      {
+        "name": "Signal bar",
+        "value": "Completed 30-minute close"
+      },
+      {
+        "name": "Earliest signal",
+        "value": "10:00 Central"
+      },
+      {
+        "name": "Risk cash",
+        "value": "$500"
+      },
+      {
+        "name": "Sizing",
+        "value": "Fixed 1 contract"
+      },
+      {
+        "name": "Commission per contract",
+        "value": "$3"
+      },
+      {
+        "name": "Slippage",
+        "value": "3 points"
+      }
     ],
     "parameter_basis": "implementation_defaults",
     "variant": "Current VaultBreak NT8 implementation defaults",
@@ -55,14 +106,38 @@
       "Move to break-even after two qualifying closes at 1R, then trail in 0.25R steps."
     ],
     "parameters": [
-      { "name": "Arm time", "value": "09:50 Central" },
-      { "name": "ADX period", "value": "14" },
-      { "name": "Protective stop", "value": "3 ATR" },
-      { "name": "Target", "value": "1.27R" },
-      { "name": "Break-even trigger", "value": "Two closes at 1R" },
-      { "name": "Trail step", "value": "0.25R" },
-      { "name": "Risk cash", "value": "$500" },
-      { "name": "Sizing", "value": "Fixed 1 contract" }
+      {
+        "name": "Arm time",
+        "value": "09:50 Central"
+      },
+      {
+        "name": "ADX period",
+        "value": "14"
+      },
+      {
+        "name": "Protective stop",
+        "value": "3 ATR"
+      },
+      {
+        "name": "Target",
+        "value": "1.27R"
+      },
+      {
+        "name": "Break-even trigger",
+        "value": "Two closes at 1R"
+      },
+      {
+        "name": "Trail step",
+        "value": "0.25R"
+      },
+      {
+        "name": "Risk cash",
+        "value": "$500"
+      },
+      {
+        "name": "Sizing",
+        "value": "Fixed 1 contract"
+      }
     ],
     "parameter_basis": "implementation_defaults",
     "variant": "Current VWAPPullbackNT8 implementation defaults",
@@ -78,12 +153,30 @@
       "Size risk including modeled costs and close remaining strategy exposure at the session cutoff."
     ],
     "parameters": [
-      { "name": "Breakout confirmation", "value": "Completed 1-minute bar after 09:00 Central" },
-      { "name": "ADX model", "value": "Completed M1 data aggregated to fixed M15; period 15" },
-      { "name": "Risk cash", "value": "$500" },
-      { "name": "Sizing", "value": "Fixed 1 contract" },
-      { "name": "Commission per contract", "value": "$3" },
-      { "name": "Slippage", "value": "3 points" }
+      {
+        "name": "Breakout confirmation",
+        "value": "Completed 1-minute bar after 09:00 Central"
+      },
+      {
+        "name": "ADX model",
+        "value": "Completed M1 data aggregated to fixed M15; period 15"
+      },
+      {
+        "name": "Risk cash",
+        "value": "$500"
+      },
+      {
+        "name": "Sizing",
+        "value": "Fixed 1 contract"
+      },
+      {
+        "name": "Commission per contract",
+        "value": "$3"
+      },
+      {
+        "name": "Slippage",
+        "value": "3 points"
+      }
     ],
     "parameter_basis": "implementation_defaults",
     "variant": "Current OvernightBiasRangeBreakoutNT8 implementation defaults",
@@ -99,16 +192,46 @@
       "Optionally flatten at 16:00 New York and apply the configured news guard."
     ],
     "parameters": [
-      { "name": "EMA period", "value": "12" },
-      { "name": "Entry time", "value": "09:30 New York" },
-      { "name": "ATR period", "value": "14" },
-      { "name": "Hard stop", "value": "4 ATR" },
-      { "name": "Trail activation", "value": "0.25 ATR" },
-      { "name": "Chandelier trail", "value": "3 ATR" },
-      { "name": "Flatten time", "value": "16:00 New York" },
-      { "name": "Sizing", "value": "Fixed 1 contract" },
-      { "name": "Commission per contract", "value": "$4" },
-      { "name": "Slippage", "value": "1 point" }
+      {
+        "name": "EMA period",
+        "value": "12"
+      },
+      {
+        "name": "Entry time",
+        "value": "09:30 New York"
+      },
+      {
+        "name": "ATR period",
+        "value": "14"
+      },
+      {
+        "name": "Hard stop",
+        "value": "4 ATR"
+      },
+      {
+        "name": "Trail activation",
+        "value": "0.25 ATR"
+      },
+      {
+        "name": "Chandelier trail",
+        "value": "3 ATR"
+      },
+      {
+        "name": "Flatten time",
+        "value": "16:00 New York"
+      },
+      {
+        "name": "Sizing",
+        "value": "Fixed 1 contract"
+      },
+      {
+        "name": "Commission per contract",
+        "value": "$4"
+      },
+      {
+        "name": "Slippage",
+        "value": "1 point"
+      }
     ],
     "parameter_basis": "implementation_defaults",
     "variant": "Current OpenDriveNT8 implementation defaults",
@@ -124,18 +247,54 @@
       "Use ATR stop and target distances and close positions after the configured short holding period."
     ],
     "parameters": [
-      { "name": "Opening range", "value": "09:30-09:45" },
-      { "name": "Trigger time", "value": "09:59:55" },
-      { "name": "Trade-until time", "value": "11:00" },
-      { "name": "ATR periods", "value": "14 signal / 50 regime" },
-      { "name": "ATR stop", "value": "2.2" },
-      { "name": "ATR target", "value": "0.8" },
-      { "name": "Relative-volume period", "value": "14" },
-      { "name": "Relative-volume band", "value": "0.5-1.5" },
-      { "name": "ATR regime band", "value": "1-2.5" },
-      { "name": "Time close", "value": "8 minutes" },
-      { "name": "Risk cash", "value": "$500" },
-      { "name": "Sizing", "value": "Fixed 1 contract" }
+      {
+        "name": "Opening range",
+        "value": "09:30-09:45"
+      },
+      {
+        "name": "Trigger time",
+        "value": "09:59:55"
+      },
+      {
+        "name": "Trade-until time",
+        "value": "11:00"
+      },
+      {
+        "name": "ATR periods",
+        "value": "14 signal / 50 regime"
+      },
+      {
+        "name": "ATR stop",
+        "value": "2.2"
+      },
+      {
+        "name": "ATR target",
+        "value": "0.8"
+      },
+      {
+        "name": "Relative-volume period",
+        "value": "14"
+      },
+      {
+        "name": "Relative-volume band",
+        "value": "0.5-1.5"
+      },
+      {
+        "name": "ATR regime band",
+        "value": "1-2.5"
+      },
+      {
+        "name": "Time close",
+        "value": "8 minutes"
+      },
+      {
+        "name": "Risk cash",
+        "value": "$500"
+      },
+      {
+        "name": "Sizing",
+        "value": "Fixed 1 contract"
+      }
     ],
     "parameter_basis": "implementation_defaults",
     "variant": "Inspected NT8 source aaedab7",
@@ -147,14 +306,38 @@
       "sha256": "2a9be5cadf668a77d37a6db01376c6caaa3441757dd931f37f8b1994e8b0a6f1"
     },
     "sections": [
-      {"heading": "Thesis / market premise", "text": "Tests directional movement beyond a completed opening range, conditional on volume and volatility filters. A durable opening-session effect is a hypothesis, not a demonstrated edge."},
-      {"heading": "Setup / session", "text": "Builds the default 09:30–09:45 Eastern-time range from completed ETH minutes: minute starts at or after RangeStart and before RangeEnd. Signal data is minute-based; execution is driven by price prints. Feed, contract roll and warm-up coverage remain run-specific."},
-      {"heading": "Signal / trigger", "text": "At the configured trigger, a fresh print strictly above the range high selects long; strictly below the low selects short. A print inside or exactly on the boundary gives no entry. The configured-time trigger has a five-second grace window; minute OHLC cannot prove that print or fill sequence."},
-      {"heading": "Entry conditions", "text": "Requires a ready range, an eligible same-day completed-minute snapshot, positive ATR and enough history. Trading must be enabled, the position flat, the session unused, and entry/close, startup and recovery states ready."},
-      {"heading": "Filters / confirmation", "text": "The ATR regime is short ATR divided by long ATR, using Wilder-style true-range updates. Relative volume compares the last completed minute with a rolling mean that includes it; the volume queue resets each day. Enabled bands can reject entry. Confirmation uses snapshots ending at or before evaluation, never the unfinished minute."},
-      {"heading": "Exit logic", "text": "Plans tick-rounded ATR stop and target distances from the decision price, with native protection per entry execution and an optional holding deadline. Timer and print paths enforce that deadline. Recorded fills, brackets and exit reasons are required for historical stop/target analysis; current ATR cannot reconstruct them."},
-      {"heading": "Risk / position sizing", "text": "Supports fixed native contracts or a floored cash-budget quantity based on stop distance × native point value plus reserved costs. A quantity below one skips entry. Cash mode checks actual-fill risk; fixed sizing does not mean the cash budget was enforced."},
-      {"heading": "Invalidation / limits", "text": "An invalid range, failed filters, missed trigger, insufficient budget or disabled, suspended, pending, closing or unresolved recovery state can block entry. Normally one session decision/entry is allowed. Source safeguards are not broker/VPS acceptance, and the historical results are not mapped to this source revision."}
+      {
+        "heading": "Thesis / market premise",
+        "text": "Tests directional movement beyond a completed opening range, conditional on volume and volatility filters. A durable opening-session effect is a hypothesis, not a demonstrated edge."
+      },
+      {
+        "heading": "Setup / session",
+        "text": "Builds the default 09:30–09:45 Eastern-time range from completed ETH minutes: minute starts at or after RangeStart and before RangeEnd. Signal data is minute-based; execution is driven by price prints. Feed, contract roll and warm-up coverage remain run-specific."
+      },
+      {
+        "heading": "Signal / trigger",
+        "text": "At the configured trigger, a fresh print strictly above the range high selects long; strictly below the low selects short. A print inside or exactly on the boundary gives no entry. The configured-time trigger has a five-second grace window; minute OHLC cannot prove that print or fill sequence."
+      },
+      {
+        "heading": "Entry conditions",
+        "text": "Requires a ready range, an eligible same-day completed-minute snapshot, positive ATR and enough history. Trading must be enabled, the position flat, the session unused, and entry/close, startup and recovery states ready."
+      },
+      {
+        "heading": "Filters / confirmation",
+        "text": "The ATR regime is short ATR divided by long ATR, using Wilder-style true-range updates. Relative volume compares the last completed minute with a rolling mean that includes it; the volume queue resets each day. Enabled bands can reject entry. Confirmation uses snapshots ending at or before evaluation, never the unfinished minute."
+      },
+      {
+        "heading": "Exit logic",
+        "text": "Plans tick-rounded ATR stop and target distances from the decision price, with native protection per entry execution and an optional holding deadline. Timer and print paths enforce that deadline. Recorded fills, brackets and exit reasons are required for historical stop/target analysis; current ATR cannot reconstruct them."
+      },
+      {
+        "heading": "Risk / position sizing",
+        "text": "Supports fixed native contracts or a floored cash-budget quantity based on stop distance × native point value plus reserved costs. A quantity below one skips entry. Cash mode checks actual-fill risk; fixed sizing does not mean the cash budget was enforced."
+      },
+      {
+        "heading": "Invalidation / limits",
+        "text": "An invalid range, failed filters, missed trigger, insufficient budget or disabled, suspended, pending, closing or unresolved recovery state can block entry. Normally one session decision/entry is allowed. Source safeguards are not broker/VPS acceptance, and the historical results are not mapped to this source revision."
+      }
     ]
   },
   "NT8::Opening-Shock Continuation": {
@@ -166,13 +349,34 @@
       "Use the 14:55 Central contingency flat and journal owned execution."
     ],
     "parameters": [
-      { "name": "Signal time", "value": "09:00 Central" },
-      { "name": "Maximum hold", "value": "60 minutes" },
-      { "name": "Contingency flat", "value": "14:55 Central" },
-      { "name": "Risk cash", "value": "$250" },
-      { "name": "Risk sizing", "value": "Variable; fixed-size default off" },
-      { "name": "Commission per contract", "value": "$3" },
-      { "name": "Slippage", "value": "3 points" }
+      {
+        "name": "Signal time",
+        "value": "09:00 Central"
+      },
+      {
+        "name": "Maximum hold",
+        "value": "60 minutes"
+      },
+      {
+        "name": "Contingency flat",
+        "value": "14:55 Central"
+      },
+      {
+        "name": "Risk cash",
+        "value": "$250"
+      },
+      {
+        "name": "Risk sizing",
+        "value": "Variable; fixed-size default off"
+      },
+      {
+        "name": "Commission per contract",
+        "value": "$3"
+      },
+      {
+        "name": "Slippage",
+        "value": "3 points"
+      }
     ],
     "parameter_basis": "implementation_defaults",
     "variant": "Current OpeningShockContinuationNT8 implementation defaults",
@@ -188,15 +392,42 @@
       "Run without a protective stop by default, flip on the opposite-band breach and flatten at 15:44 Eastern."
     ],
     "parameters": [
-      { "name": "Sigma sessions", "value": "3" },
-      { "name": "Band multiplier", "value": "1.7" },
-      { "name": "Signal timeframe", "value": "Completed M30" },
-      { "name": "Execution timeframe", "value": "M1" },
-      { "name": "Reference", "value": "RTH open" },
-      { "name": "Stop loss", "value": "Off (0%)" },
-      { "name": "Sizing", "value": "Fixed 1 contract" },
-      { "name": "Risk budget", "value": "$250" },
-      { "name": "Session flat", "value": "15:44 Eastern" }
+      {
+        "name": "Sigma sessions",
+        "value": "3"
+      },
+      {
+        "name": "Band multiplier",
+        "value": "1.7"
+      },
+      {
+        "name": "Signal timeframe",
+        "value": "Completed M30"
+      },
+      {
+        "name": "Execution timeframe",
+        "value": "M1"
+      },
+      {
+        "name": "Reference",
+        "value": "RTH open"
+      },
+      {
+        "name": "Stop loss",
+        "value": "Off (0%)"
+      },
+      {
+        "name": "Sizing",
+        "value": "Fixed 1 contract"
+      },
+      {
+        "name": "Risk budget",
+        "value": "$250"
+      },
+      {
+        "name": "Session flat",
+        "value": "15:44 Eastern"
+      }
     ],
     "parameter_basis": "implementation_defaults",
     "variant": "Current SigmaBreakoutNT8 N3 / 1.7 implementation defaults",
@@ -212,14 +443,38 @@
       "Allow one entry per session and force any remaining position flat at 16:45 Eastern."
     ],
     "parameters": [
-      { "name": "Trigger candle", "value": "14:30 UTC M15" },
-      { "name": "Direction", "value": "Long only" },
-      { "name": "Target", "value": "3R" },
-      { "name": "Trail activation", "value": "70 points" },
-      { "name": "Trail offset", "value": "25 points" },
-      { "name": "Session flat", "value": "16:45 Eastern" },
-      { "name": "Risk percent", "value": "1%" },
-      { "name": "Risk budget", "value": "$250" }
+      {
+        "name": "Trigger candle",
+        "value": "14:30 UTC M15"
+      },
+      {
+        "name": "Direction",
+        "value": "Long only"
+      },
+      {
+        "name": "Target",
+        "value": "3R"
+      },
+      {
+        "name": "Trail activation",
+        "value": "70 points"
+      },
+      {
+        "name": "Trail offset",
+        "value": "25 points"
+      },
+      {
+        "name": "Session flat",
+        "value": "16:45 Eastern"
+      },
+      {
+        "name": "Risk percent",
+        "value": "1%"
+      },
+      {
+        "name": "Risk budget",
+        "value": "$250"
+      }
     ],
     "parameter_basis": "implementation_defaults",
     "variant": "Current FlashTriggerOrbNT8 implementation defaults",
@@ -235,15 +490,42 @@
       "Apply cost-covered trailing, USD-news controls and the 11:55 New York order and position cutoff."
     ],
     "parameters": [
-      { "name": "Risk_Money", "value": "1000.0" },
-      { "name": "Include_Costs_In_Risk", "value": "true" },
-      { "name": "Commission_Per_Lot_Override", "value": "7.0" },
-      { "name": "Assumed_Slip_Points", "value": "3" },
-      { "name": "Trade_Direction", "value": "0" },
-      { "name": "News_Impact", "value": "0" },
-      { "name": "News_Window", "value": "10" },
-      { "name": "News_Cost_Covered_BE", "value": "true" },
-      { "name": "News_Flatten_Before", "value": "false" }
+      {
+        "name": "Risk_Money",
+        "value": "1000.0"
+      },
+      {
+        "name": "Include_Costs_In_Risk",
+        "value": "true"
+      },
+      {
+        "name": "Commission_Per_Lot_Override",
+        "value": "7.0"
+      },
+      {
+        "name": "Assumed_Slip_Points",
+        "value": "3"
+      },
+      {
+        "name": "Trade_Direction",
+        "value": "0"
+      },
+      {
+        "name": "News_Impact",
+        "value": "0"
+      },
+      {
+        "name": "News_Window",
+        "value": "10"
+      },
+      {
+        "name": "News_Cost_Covered_BE",
+        "value": "true"
+      },
+      {
+        "name": "News_Flatten_Before",
+        "value": "false"
+      }
     ],
     "parameter_basis": "recorded_test_inputs",
     "variant": "Recorded MT5 Strategy Tester RangeBreakout variant",
@@ -259,16 +541,46 @@
       "Apply the timed exit, optional news flattening and the configured equity brake."
     ],
     "parameters": [
-      { "name": "EnableC1", "value": "true" },
-      { "name": "RiskPct", "value": "1.0" },
-      { "name": "RiskMoney", "value": "0.0" },
-      { "name": "UseBrake", "value": "true" },
-      { "name": "BrakeN", "value": "20" },
-      { "name": "BrakeFloorR", "value": "-4.0" },
-      { "name": "UseNewsFlatten", "value": "false" },
-      { "name": "NewsExitLeadMinutes", "value": "5" },
-      { "name": "AllowDiagnosticCalendar", "value": "false" },
-      { "name": "DeviationPts", "value": "30" }
+      {
+        "name": "EnableC1",
+        "value": "true"
+      },
+      {
+        "name": "RiskPct",
+        "value": "1.0"
+      },
+      {
+        "name": "RiskMoney",
+        "value": "0.0"
+      },
+      {
+        "name": "UseBrake",
+        "value": "true"
+      },
+      {
+        "name": "BrakeN",
+        "value": "20"
+      },
+      {
+        "name": "BrakeFloorR",
+        "value": "-4.0"
+      },
+      {
+        "name": "UseNewsFlatten",
+        "value": "false"
+      },
+      {
+        "name": "NewsExitLeadMinutes",
+        "value": "5"
+      },
+      {
+        "name": "AllowDiagnosticCalendar",
+        "value": "false"
+      },
+      {
+        "name": "DeviationPts",
+        "value": "30"
+      }
     ],
     "parameter_basis": "recorded_test_inputs",
     "variant": "Recorded MT5 Strategy Tester C1 variant",
@@ -284,11 +596,26 @@
       "Apply protective management and retain ownership through position recovery."
     ],
     "parameters": [
-      { "name": "RiskMoney", "value": "1000.0" },
-      { "name": "UseFixedSize", "value": "false" },
-      { "name": "FixedLots", "value": "1.0" },
-      { "name": "CommissionPerLot", "value": "7.0" },
-      { "name": "SlippagePoints", "value": "3" }
+      {
+        "name": "RiskMoney",
+        "value": "1000.0"
+      },
+      {
+        "name": "UseFixedSize",
+        "value": "false"
+      },
+      {
+        "name": "FixedLots",
+        "value": "1.0"
+      },
+      {
+        "name": "CommissionPerLot",
+        "value": "7.0"
+      },
+      {
+        "name": "SlippagePoints",
+        "value": "3"
+      }
     ],
     "parameter_basis": "recorded_test_inputs",
     "variant": "Recorded MT5 Strategy Tester VaultBreak variant",
@@ -304,11 +631,26 @@
       "Use ATR risk and allow at most two attempts per day, with one same-side retry only after a losing stop."
     ],
     "parameters": [
-      { "name": "RiskMoney", "value": "1000.0" },
-      { "name": "UseFixedSize", "value": "false" },
-      { "name": "FixedLots", "value": "1.0" },
-      { "name": "CommissionPerLot", "value": "7.0" },
-      { "name": "SlippagePoints", "value": "3" }
+      {
+        "name": "RiskMoney",
+        "value": "1000.0"
+      },
+      {
+        "name": "UseFixedSize",
+        "value": "false"
+      },
+      {
+        "name": "FixedLots",
+        "value": "1.0"
+      },
+      {
+        "name": "CommissionPerLot",
+        "value": "7.0"
+      },
+      {
+        "name": "SlippagePoints",
+        "value": "3"
+      }
     ],
     "parameter_basis": "recorded_test_inputs",
     "variant": "Recorded MT5 Strategy Tester OvernightBiasRangeBreakout variant",
@@ -324,23 +666,74 @@
       "Flatten at the configured 16:00 New York exit when enabled and apply the configured news controls."
     ],
     "parameters": [
-      { "name": "AllowLong", "value": "true" },
-      { "name": "AllowShort", "value": "true" },
-      { "name": "RiskMode", "value": "0" },
-      { "name": "RiskPercent", "value": "1.0" },
-      { "name": "UseFixedLots", "value": "false" },
-      { "name": "EmaPeriod", "value": "12" },
-      { "name": "EntryHourNY", "value": "9" },
-      { "name": "EntryMinNY", "value": "30" },
-      { "name": "AtrPeriod", "value": "14" },
-      { "name": "StopATR", "value": "4.0" },
-      { "name": "ActivateATR", "value": "0.25" },
-      { "name": "TrailATR", "value": "3.0" },
-      { "name": "FlatAtExit", "value": "true" },
-      { "name": "ExitHourNY", "value": "16" },
-      { "name": "ExitMinNY", "value": "0" },
-      { "name": "SlippagePoints", "value": "3" },
-      { "name": "CommissionPerLot", "value": "7.0" }
+      {
+        "name": "AllowLong",
+        "value": "true"
+      },
+      {
+        "name": "AllowShort",
+        "value": "true"
+      },
+      {
+        "name": "RiskMode",
+        "value": "0"
+      },
+      {
+        "name": "RiskPercent",
+        "value": "1.0"
+      },
+      {
+        "name": "UseFixedLots",
+        "value": "false"
+      },
+      {
+        "name": "EmaPeriod",
+        "value": "12"
+      },
+      {
+        "name": "EntryHourNY",
+        "value": "9"
+      },
+      {
+        "name": "EntryMinNY",
+        "value": "30"
+      },
+      {
+        "name": "AtrPeriod",
+        "value": "14"
+      },
+      {
+        "name": "StopATR",
+        "value": "4.0"
+      },
+      {
+        "name": "ActivateATR",
+        "value": "0.25"
+      },
+      {
+        "name": "TrailATR",
+        "value": "3.0"
+      },
+      {
+        "name": "FlatAtExit",
+        "value": "true"
+      },
+      {
+        "name": "ExitHourNY",
+        "value": "16"
+      },
+      {
+        "name": "ExitMinNY",
+        "value": "0"
+      },
+      {
+        "name": "SlippagePoints",
+        "value": "3"
+      },
+      {
+        "name": "CommissionPerLot",
+        "value": "7.0"
+      }
     ],
     "parameter_basis": "recorded_test_inputs",
     "variant": "Recorded MT5 Strategy Tester OpenDrive ATR variant",
@@ -356,11 +749,26 @@
       "Use the recorded ATR stop and target multipliers with fixed-cash risk."
     ],
     "parameters": [
-      { "name": "Tester model", "value": "Open prices only (M1)" },
-      { "name": "Risk", "value": "$100 fixed cash" },
-      { "name": "InpAtrTpMult", "value": "0.8" },
-      { "name": "InpAtrSlMult", "value": "2.2" },
-      { "name": "CommissionPerLot", "value": "0.0" }
+      {
+        "name": "Tester model",
+        "value": "Open prices only (M1)"
+      },
+      {
+        "name": "Risk",
+        "value": "$100 fixed cash"
+      },
+      {
+        "name": "InpAtrTpMult",
+        "value": "0.8"
+      },
+      {
+        "name": "InpAtrSlMult",
+        "value": "2.2"
+      },
+      {
+        "name": "CommissionPerLot",
+        "value": "0.0"
+      }
     ],
     "parameter_basis": "recorded_test_inputs",
     "variant": "Recorded MT5 Strategy Tester ATR 0.8 / 2.2 variant",
@@ -376,12 +784,30 @@
       "Apply cost-inclusive sizing and owned-position recovery; independent broker validation remains required."
     ],
     "parameters": [
-      { "name": "RiskMoney", "value": "1000.0" },
-      { "name": "UseFixedSize", "value": "false" },
-      { "name": "FixedLots", "value": "1.0" },
-      { "name": "EnforceFixedSizeRiskCap", "value": "true" },
-      { "name": "CommissionPerLot", "value": "7.0" },
-      { "name": "SlippagePoints", "value": "3" }
+      {
+        "name": "RiskMoney",
+        "value": "1000.0"
+      },
+      {
+        "name": "UseFixedSize",
+        "value": "false"
+      },
+      {
+        "name": "FixedLots",
+        "value": "1.0"
+      },
+      {
+        "name": "EnforceFixedSizeRiskCap",
+        "value": "true"
+      },
+      {
+        "name": "CommissionPerLot",
+        "value": "7.0"
+      },
+      {
+        "name": "SlippagePoints",
+        "value": "3"
+      }
     ],
     "parameter_basis": "recorded_test_inputs",
     "variant": "Recorded MT5 Strategy Tester OpeningShock variant",
@@ -397,15 +823,42 @@
       "Run without a protective stop, flip on the opposite-band breach and flatten at 15:44 Eastern."
     ],
     "parameters": [
-      { "name": "SlPct", "value": "0.0" },
-      { "name": "UseFixedSize", "value": "true" },
-      { "name": "FixedLots", "value": "1.0" },
-      { "name": "RiskMoney", "value": "250.0" },
-      { "name": "RiskBudgetUsd", "value": "250.0" },
-      { "name": "N_Sigma", "value": "3" },
-      { "name": "BandMult", "value": "1.7" },
-      { "name": "CommissionPerLot", "value": "7.0" },
-      { "name": "SlippagePoints", "value": "3" }
+      {
+        "name": "SlPct",
+        "value": "0.0"
+      },
+      {
+        "name": "UseFixedSize",
+        "value": "true"
+      },
+      {
+        "name": "FixedLots",
+        "value": "1.0"
+      },
+      {
+        "name": "RiskMoney",
+        "value": "250.0"
+      },
+      {
+        "name": "RiskBudgetUsd",
+        "value": "250.0"
+      },
+      {
+        "name": "N_Sigma",
+        "value": "3"
+      },
+      {
+        "name": "BandMult",
+        "value": "1.7"
+      },
+      {
+        "name": "CommissionPerLot",
+        "value": "7.0"
+      },
+      {
+        "name": "SlippagePoints",
+        "value": "3"
+      }
     ],
     "parameter_basis": "recorded_test_inputs",
     "variant": "Recorded MT5 Strategy Tester Sigma N3 / 1.7 variant",
@@ -421,14 +874,38 @@
       "Activate the M1 high trail after 70 points, trail 25 points below the best high, allow one entry per UTC date and no retry."
     ],
     "parameters": [
-      { "name": "UseFixedSize", "value": "true" },
-      { "name": "FixedLots", "value": "1.0" },
-      { "name": "RiskMoney", "value": "100.0" },
-      { "name": "AllowMinimumOneLot", "value": "true" },
-      { "name": "SkipSetupsAboveRiskBudget", "value": "false" },
-      { "name": "RiskBudgetUsd", "value": "250.0" },
-      { "name": "CommissionPerLot", "value": "7.0" },
-      { "name": "SlippagePoints", "value": "3" }
+      {
+        "name": "UseFixedSize",
+        "value": "true"
+      },
+      {
+        "name": "FixedLots",
+        "value": "1.0"
+      },
+      {
+        "name": "RiskMoney",
+        "value": "100.0"
+      },
+      {
+        "name": "AllowMinimumOneLot",
+        "value": "true"
+      },
+      {
+        "name": "SkipSetupsAboveRiskBudget",
+        "value": "false"
+      },
+      {
+        "name": "RiskBudgetUsd",
+        "value": "250.0"
+      },
+      {
+        "name": "CommissionPerLot",
+        "value": "7.0"
+      },
+      {
+        "name": "SlippagePoints",
+        "value": "3"
+      }
     ],
     "parameter_basis": "recorded_test_inputs",
     "variant": "Recorded MT5 Strategy Tester FlashTriggerORB variant",
@@ -444,24 +921,514 @@
       "Use a 2 ATR stop, start a 2 ATR trail at 1R, enforce the maximum holding bars and close by 23:00 broker time."
     ],
     "parameters": [
-      { "name": "InpSymbols", "value": "NAS100,USTEC,SP500" },
-      { "name": "InpOpenHour", "value": "16" },
-      { "name": "InpOpenMinute", "value": "30" },
-      { "name": "InpCheckpoints", "value": "11" },
-      { "name": "InpCloseHour", "value": "23" },
-      { "name": "InpBandK", "value": "1.4" },
-      { "name": "InpAtrPeriod", "value": "14" },
-      { "name": "InpStopAtr", "value": "2.0" },
-      { "name": "InpTrailAtr", "value": "2.0" },
-      { "name": "InpTrailStartR", "value": "1.0" },
-      { "name": "InpMaxBars", "value": "20" },
-      { "name": "InpRiskPercent", "value": "1.0" },
-      { "name": "InpSlippage", "value": "30" },
-      { "name": "InpTrailSeconds", "value": "300" }
+      {
+        "name": "InpSymbols",
+        "value": "NAS100,USTEC,SP500"
+      },
+      {
+        "name": "InpOpenHour",
+        "value": "16"
+      },
+      {
+        "name": "InpOpenMinute",
+        "value": "30"
+      },
+      {
+        "name": "InpCheckpoints",
+        "value": "11"
+      },
+      {
+        "name": "InpCloseHour",
+        "value": "23"
+      },
+      {
+        "name": "InpBandK",
+        "value": "1.4"
+      },
+      {
+        "name": "InpAtrPeriod",
+        "value": "14"
+      },
+      {
+        "name": "InpStopAtr",
+        "value": "2.0"
+      },
+      {
+        "name": "InpTrailAtr",
+        "value": "2.0"
+      },
+      {
+        "name": "InpTrailStartR",
+        "value": "1.0"
+      },
+      {
+        "name": "InpMaxBars",
+        "value": "20"
+      },
+      {
+        "name": "InpRiskPercent",
+        "value": "1.0"
+      },
+      {
+        "name": "InpSlippage",
+        "value": "30"
+      },
+      {
+        "name": "InpTrailSeconds",
+        "value": "300"
+      }
     ],
     "parameter_basis": "recorded_test_inputs",
     "variant": "Recorded MT5 Strategy Tester NoiseBandMomentum variant",
     "source_note": "Mechanics come from the current authored rule header; parameters are from the recorded MT5 Strategy Tester Inputs block for the displayed result.",
     "parameter_note": "These are recorded historical test inputs and are displayed read-only. The recorded run used USTEC even though the configured symbol list contains three broker symbols."
+  },
+  "MT5::Gold X9 (Extremely low)": {
+    "summary": "Gold X9 is a nine-preset pre-breakout momentum-trap portfolio for spot gold.",
+    "thesis": "Nine independent fractal-structure presets run concurrently on XAUUSD, placing negative-offset pending stop traps before confirmed breaks and managing each position through break-even, adaptive trailing, salvage contraction and a hard catastrophe stop.",
+    "rules": [
+      "Detect left/right fractal structure on D1, H4 and H1, then rescan for pre-breakout pending-stop placement on M15 or M5.",
+      "Each of the nine presets owns its magic, offset, stop, take-profit, trailing and salvage settings; positions are managed on M1.",
+      "Break-even and adaptive trailing ratchet protection; adverse moves may contract the salvage target before the virtual or hard broker stop.",
+      "The risk tier governs the portfolio preset weighting; it does not change the recorded result attached to this row."
+    ],
+    "parameters": [
+      {
+        "name": "Instrument",
+        "value": "XAUUSD"
+      },
+      {
+        "name": "Preset count",
+        "value": "9 concurrent sub-strategies"
+      },
+      {
+        "name": "Structure timeframes",
+        "value": "D1, H4, H1 fractals"
+      },
+      {
+        "name": "Pending-order rescan",
+        "value": "M15 / M5"
+      },
+      {
+        "name": "Exit management",
+        "value": "M1"
+      },
+      {
+        "name": "Risk tier",
+        "value": "Extremely low"
+      }
+    ],
+    "parameter_basis": "implementation_defaults",
+    "variant": "Gold X9 v6.3 · Extremely low risk tier",
+    "source_note": "Author reference manual at strategies/mt5/1. X9/docs/README.md; the report row is the displayed historical backtest, not a live account result.",
+    "parameter_note": "The model documents nine preset slots and tiered risk weighting. The exact exported test inputs are not restated as a single strategy preset here. These documented defaults are not attributed to, and are unverified for, the displayed historical result."
+  },
+  "MT5::Gold X9 (Low)": {
+    "summary": "Gold X9 is a nine-preset pre-breakout momentum-trap portfolio for spot gold.",
+    "thesis": "Nine independent fractal-structure presets run concurrently on XAUUSD, placing negative-offset pending stop traps before confirmed breaks and managing each position through break-even, adaptive trailing, salvage contraction and a hard catastrophe stop.",
+    "rules": [
+      "Detect left/right fractal structure on D1, H4 and H1, then rescan for pre-breakout pending-stop placement on M15 or M5.",
+      "Each of the nine presets owns its magic, offset, stop, take-profit, trailing and salvage settings; positions are managed on M1.",
+      "Break-even and adaptive trailing ratchet protection; adverse moves may contract the salvage target before the virtual or hard broker stop.",
+      "The risk tier governs the portfolio preset weighting; it does not change the recorded result attached to this row."
+    ],
+    "parameters": [
+      {
+        "name": "Instrument",
+        "value": "XAUUSD"
+      },
+      {
+        "name": "Preset count",
+        "value": "9 concurrent sub-strategies"
+      },
+      {
+        "name": "Structure timeframes",
+        "value": "D1, H4, H1 fractals"
+      },
+      {
+        "name": "Pending-order rescan",
+        "value": "M15 / M5"
+      },
+      {
+        "name": "Exit management",
+        "value": "M1"
+      },
+      {
+        "name": "Risk tier",
+        "value": "Low"
+      }
+    ],
+    "parameter_basis": "implementation_defaults",
+    "variant": "Gold X9 v6.3 · Low risk tier",
+    "source_note": "Author reference manual at strategies/mt5/1. X9/docs/README.md; the report row is the displayed historical backtest, not a live account result.",
+    "parameter_note": "The model documents nine preset slots and tiered risk weighting. The exact exported test inputs are not restated as a single strategy preset here. These documented defaults are not attributed to, and are unverified for, the displayed historical result."
+  },
+  "MT5::Gold X9 (Moderate)": {
+    "summary": "Gold X9 is a nine-preset pre-breakout momentum-trap portfolio for spot gold.",
+    "thesis": "Nine independent fractal-structure presets run concurrently on XAUUSD, placing negative-offset pending stop traps before confirmed breaks and managing each position through break-even, adaptive trailing, salvage contraction and a hard catastrophe stop.",
+    "rules": [
+      "Detect left/right fractal structure on D1, H4 and H1, then rescan for pre-breakout pending-stop placement on M15 or M5.",
+      "Each of the nine presets owns its magic, offset, stop, take-profit, trailing and salvage settings; positions are managed on M1.",
+      "Break-even and adaptive trailing ratchet protection; adverse moves may contract the salvage target before the virtual or hard broker stop.",
+      "The risk tier governs the portfolio preset weighting; it does not change the recorded result attached to this row."
+    ],
+    "parameters": [
+      {
+        "name": "Instrument",
+        "value": "XAUUSD"
+      },
+      {
+        "name": "Preset count",
+        "value": "9 concurrent sub-strategies"
+      },
+      {
+        "name": "Structure timeframes",
+        "value": "D1, H4, H1 fractals"
+      },
+      {
+        "name": "Pending-order rescan",
+        "value": "M15 / M5"
+      },
+      {
+        "name": "Exit management",
+        "value": "M1"
+      },
+      {
+        "name": "Risk tier",
+        "value": "Moderate"
+      }
+    ],
+    "parameter_basis": "implementation_defaults",
+    "variant": "Gold X9 v6.3 · Moderate risk tier",
+    "source_note": "Author reference manual at strategies/mt5/1. X9/docs/README.md; the report row is the displayed historical backtest, not a live account result.",
+    "parameter_note": "The model documents nine preset slots and tiered risk weighting. The exact exported test inputs are not restated as a single strategy preset here. These documented defaults are not attributed to, and are unverified for, the displayed historical result."
+  },
+  "MT5::Gold X9 (High)": {
+    "summary": "Gold X9 is a nine-preset pre-breakout momentum-trap portfolio for spot gold.",
+    "thesis": "Nine independent fractal-structure presets run concurrently on XAUUSD, placing negative-offset pending stop traps before confirmed breaks and managing each position through break-even, adaptive trailing, salvage contraction and a hard catastrophe stop.",
+    "rules": [
+      "Detect left/right fractal structure on D1, H4 and H1, then rescan for pre-breakout pending-stop placement on M15 or M5.",
+      "Each of the nine presets owns its magic, offset, stop, take-profit, trailing and salvage settings; positions are managed on M1.",
+      "Break-even and adaptive trailing ratchet protection; adverse moves may contract the salvage target before the virtual or hard broker stop.",
+      "The risk tier governs the portfolio preset weighting; it does not change the recorded result attached to this row."
+    ],
+    "parameters": [
+      {
+        "name": "Instrument",
+        "value": "XAUUSD"
+      },
+      {
+        "name": "Preset count",
+        "value": "9 concurrent sub-strategies"
+      },
+      {
+        "name": "Structure timeframes",
+        "value": "D1, H4, H1 fractals"
+      },
+      {
+        "name": "Pending-order rescan",
+        "value": "M15 / M5"
+      },
+      {
+        "name": "Exit management",
+        "value": "M1"
+      },
+      {
+        "name": "Risk tier",
+        "value": "High"
+      }
+    ],
+    "parameter_basis": "implementation_defaults",
+    "variant": "Gold X9 v6.3 · High risk tier",
+    "source_note": "Author reference manual at strategies/mt5/1. X9/docs/README.md; the report row is the displayed historical backtest, not a live account result.",
+    "parameter_note": "The model documents nine preset slots and tiered risk weighting. The exact exported test inputs are not restated as a single strategy preset here. These documented defaults are not attributed to, and are unverified for, the displayed historical result."
+  },
+  "MT5::Gold X9 (Very high)": {
+    "summary": "Gold X9 is a nine-preset pre-breakout momentum-trap portfolio for spot gold.",
+    "thesis": "Nine independent fractal-structure presets run concurrently on XAUUSD, placing negative-offset pending stop traps before confirmed breaks and managing each position through break-even, adaptive trailing, salvage contraction and a hard catastrophe stop.",
+    "rules": [
+      "Detect left/right fractal structure on D1, H4 and H1, then rescan for pre-breakout pending-stop placement on M15 or M5.",
+      "Each of the nine presets owns its magic, offset, stop, take-profit, trailing and salvage settings; positions are managed on M1.",
+      "Break-even and adaptive trailing ratchet protection; adverse moves may contract the salvage target before the virtual or hard broker stop.",
+      "The risk tier governs the portfolio preset weighting; it does not change the recorded result attached to this row."
+    ],
+    "parameters": [
+      {
+        "name": "Instrument",
+        "value": "XAUUSD"
+      },
+      {
+        "name": "Preset count",
+        "value": "9 concurrent sub-strategies"
+      },
+      {
+        "name": "Structure timeframes",
+        "value": "D1, H4, H1 fractals"
+      },
+      {
+        "name": "Pending-order rescan",
+        "value": "M15 / M5"
+      },
+      {
+        "name": "Exit management",
+        "value": "M1"
+      },
+      {
+        "name": "Risk tier",
+        "value": "Very high"
+      }
+    ],
+    "parameter_basis": "implementation_defaults",
+    "variant": "Gold X9 v6.3 · Very high risk tier",
+    "source_note": "Author reference manual at strategies/mt5/1. X9/docs/README.md; the report row is the displayed historical backtest, not a live account result.",
+    "parameter_note": "The model documents nine preset slots and tiered risk weighting. The exact exported test inputs are not restated as a single strategy preset here. These documented defaults are not attributed to, and are unverified for, the displayed historical result."
+  },
+  "MT5::FVG Duo": {
+    "summary": "FVG Duo combines an opening-drive fair-value gap and a long-only trend FVG on Nasdaq under one arbitration engine.",
+    "thesis": "An early-session imbalance and a displacement-backed trend continuation are complementary entries; merge and flip rules keep the book to one position instead of stacking overlapping signals.",
+    "rules": [
+      "Opening Drive checks a three-candle 10-minute fair value gap at 09:40 and 09:50 New York; entry is the next 5-minute open.",
+      "Trend FVG trades long only from 09:30 to 15:30 New York when EMA(50) is above EMA(100) and the middle candle is at least 1.25× ATR(14).",
+      "One-position arbitration merges a same-side Opening Drive into its wider stop, flips a trend long on an opposite drive, and may resume trend entries after a drive stop-out.",
+      "Flatten everything at the 16:00 New York session close."
+    ],
+    "parameters": [
+      {
+        "name": "Execution",
+        "value": "MT5, USTEC CFD"
+      },
+      {
+        "name": "Preset",
+        "value": "Optimal B3a"
+      },
+      {
+        "name": "Market",
+        "value": "NQ / MNQ"
+      },
+      {
+        "name": "Opening Drive checks",
+        "value": "09:40 and 09:50 New York"
+      },
+      {
+        "name": "Trend FVG window",
+        "value": "09:30–15:30 New York, long only"
+      },
+      {
+        "name": "Trend filter",
+        "value": "EMA(50) > EMA(100)"
+      },
+      {
+        "name": "Displacement",
+        "value": "1.25× ATR(14)"
+      },
+      {
+        "name": "Opening Drive stop",
+        "value": "1.25%"
+      },
+      {
+        "name": "Trend target",
+        "value": "3R"
+      },
+      {
+        "name": "Session close",
+        "value": "16:00 New York"
+      }
+    ],
+    "parameter_basis": "implementation_defaults",
+    "variant": "Optimal B3a · documented preset",
+    "source_note": "Model and preset table at strategies/mt5/4. Index Book/9. FVG_Duo/docs/MODEL.md.",
+    "parameter_note": "Documented model defaults; the report row remains the authority for the displayed historical result. These documented defaults are not attributed to, and are unverified for, the displayed historical result."
+  },
+  "NT8::FVG Duo": {
+    "summary": "FVG Duo combines an opening-drive fair-value gap and a long-only trend FVG on Nasdaq futures in NinjaTrader 8.",
+    "thesis": "An early-session imbalance and a displacement-backed trend continuation are complementary entries; a single arbitration engine merges same-side signals and flips on an opposite drive.",
+    "rules": [
+      "Opening Drive checks a three-candle 10-minute fair value gap at 09:40 and 09:50 New York; entry is the next 5-minute open.",
+      "Trend FVG trades long only from 09:30 to 15:30 New York when EMA(50) is above EMA(100) and the middle candle is at least 1.25× ATR(14).",
+      "One-position arbitration merges a same-side Opening Drive into its wider stop, flips a trend long on an opposite drive, and may resume trend entries after a drive stop-out.",
+      "Flatten everything at the 16:00 New York session close."
+    ],
+    "parameters": [
+      {
+        "name": "Execution",
+        "value": "NinjaTrader 8, NQ / MNQ"
+      },
+      {
+        "name": "Data series",
+        "value": "5m, 1m, 10m, 15m"
+      },
+      {
+        "name": "Preset",
+        "value": "Optimal B3a"
+      },
+      {
+        "name": "Market",
+        "value": "NQ / MNQ"
+      },
+      {
+        "name": "Opening Drive checks",
+        "value": "09:40 and 09:50 New York"
+      },
+      {
+        "name": "Trend FVG window",
+        "value": "09:30–15:30 New York, long only"
+      },
+      {
+        "name": "Trend filter",
+        "value": "EMA(50) > EMA(100)"
+      },
+      {
+        "name": "Displacement",
+        "value": "1.25× ATR(14)"
+      },
+      {
+        "name": "Opening Drive stop",
+        "value": "1.25%"
+      },
+      {
+        "name": "Trend target",
+        "value": "3R"
+      },
+      {
+        "name": "Session close",
+        "value": "16:00 New York"
+      }
+    ],
+    "parameter_basis": "implementation_defaults",
+    "variant": "Optimal B3a · NT8 implementation",
+    "source_note": "Implementation notes at strategies/nt8/3. Index Book/9. FVG_Duo_NT/docs/README.md.",
+    "parameter_note": "Documented implementation defaults; the report row remains the authority for the displayed historical result. These documented defaults are not attributed to, and are unverified for, the displayed historical result."
+  },
+  "MT5::GotobiFix EURJPY": {
+    "summary": "GotobiFix trades the Tokyo fix reversal in a JPY cross around Japanese settlement dates.",
+    "thesis": "JPY flows concentrate into the 09:55 Tokyo fix; the pre-fix drift is bought, then the post-fix overshoot is sold back toward the fix.",
+    "rules": [
+      "Trade only nominal gotobi dates, shifted back to the previous Japanese bank day, never forward.",
+      "Leg 1 buys from 03:00 to 09:55 Tokyo and exits at the 09:55 fix; Leg 2 sells from 09:55 to 10:30 and exits at 10:30.",
+      "One leg at a time per symbol and one attempt per leg per gotobi date; a restart must not replay the day.",
+      "The clock is the exit: no stop loss and no take profit by rule."
+    ],
+    "parameters": [
+      {
+        "name": "Instrument",
+        "value": "EURJPY"
+      },
+      {
+        "name": "Leg 1",
+        "value": "Long 03:00–09:55 Tokyo"
+      },
+      {
+        "name": "Leg 2",
+        "value": "Short 09:55–10:30 Tokyo"
+      },
+      {
+        "name": "Exit",
+        "value": "Fixed 09:55 and 10:30 Tokyo"
+      },
+      {
+        "name": "Sizing",
+        "value": "Fixed lots"
+      },
+      {
+        "name": "Stop loss",
+        "value": "None by rule"
+      },
+      {
+        "name": "Take profit",
+        "value": "None by rule"
+      }
+    ],
+    "parameter_basis": "implementation_defaults",
+    "variant": "EURJPY · fixed-lot Tokyo fix model",
+    "source_note": "Model at strategies/mt5/5. GotobiFix/docs/MODEL.md; Tokyo is UTC+9 year-round.",
+    "parameter_note": "Documented rule-faithful defaults. The displayed result comes from the recorded report row. These documented defaults are not attributed to, and are unverified for, the displayed historical result."
+  },
+  "MT5::GotobiFix GBPJPY": {
+    "summary": "GotobiFix trades the Tokyo fix reversal in a JPY cross around Japanese settlement dates.",
+    "thesis": "JPY flows concentrate into the 09:55 Tokyo fix; the pre-fix drift is bought, then the post-fix overshoot is sold back toward the fix.",
+    "rules": [
+      "Trade only nominal gotobi dates, shifted back to the previous Japanese bank day, never forward.",
+      "Leg 1 buys from 03:00 to 09:55 Tokyo and exits at the 09:55 fix; Leg 2 sells from 09:55 to 10:30 and exits at 10:30.",
+      "One leg at a time per symbol and one attempt per leg per gotobi date; a restart must not replay the day.",
+      "The clock is the exit: no stop loss and no take profit by rule."
+    ],
+    "parameters": [
+      {
+        "name": "Instrument",
+        "value": "GBPJPY"
+      },
+      {
+        "name": "Leg 1",
+        "value": "Long 03:00–09:55 Tokyo"
+      },
+      {
+        "name": "Leg 2",
+        "value": "Short 09:55–10:30 Tokyo"
+      },
+      {
+        "name": "Exit",
+        "value": "Fixed 09:55 and 10:30 Tokyo"
+      },
+      {
+        "name": "Sizing",
+        "value": "Fixed lots"
+      },
+      {
+        "name": "Stop loss",
+        "value": "None by rule"
+      },
+      {
+        "name": "Take profit",
+        "value": "None by rule"
+      }
+    ],
+    "parameter_basis": "implementation_defaults",
+    "variant": "GBPJPY · fixed-lot Tokyo fix model",
+    "source_note": "Model at strategies/mt5/5. GotobiFix/docs/MODEL.md; Tokyo is UTC+9 year-round.",
+    "parameter_note": "Documented rule-faithful defaults. The displayed result comes from the recorded report row. These documented defaults are not attributed to, and are unverified for, the displayed historical result."
+  },
+  "MT5::GotobiFix USDJPY": {
+    "summary": "GotobiFix trades the Tokyo fix reversal in a JPY cross around Japanese settlement dates.",
+    "thesis": "JPY flows concentrate into the 09:55 Tokyo fix; the pre-fix drift is bought, then the post-fix overshoot is sold back toward the fix.",
+    "rules": [
+      "Trade only nominal gotobi dates, shifted back to the previous Japanese bank day, never forward.",
+      "Leg 1 buys from 03:00 to 09:55 Tokyo and exits at the 09:55 fix; Leg 2 sells from 09:55 to 10:30 and exits at 10:30.",
+      "One leg at a time per symbol and one attempt per leg per gotobi date; a restart must not replay the day.",
+      "The clock is the exit: no stop loss and no take profit by rule."
+    ],
+    "parameters": [
+      {
+        "name": "Instrument",
+        "value": "USDJPY"
+      },
+      {
+        "name": "Leg 1",
+        "value": "Long 03:00–09:55 Tokyo"
+      },
+      {
+        "name": "Leg 2",
+        "value": "Short 09:55–10:30 Tokyo"
+      },
+      {
+        "name": "Exit",
+        "value": "Fixed 09:55 and 10:30 Tokyo"
+      },
+      {
+        "name": "Sizing",
+        "value": "Fixed lots"
+      },
+      {
+        "name": "Stop loss",
+        "value": "None by rule"
+      },
+      {
+        "name": "Take profit",
+        "value": "None by rule"
+      }
+    ],
+    "parameter_basis": "implementation_defaults",
+    "variant": "USDJPY · fixed-lot Tokyo fix model",
+    "source_note": "Model at strategies/mt5/5. GotobiFix/docs/MODEL.md; Tokyo is UTC+9 year-round.",
+    "parameter_note": "Documented rule-faithful defaults. The displayed result comes from the recorded report row. These documented defaults are not attributed to, and are unverified for, the displayed historical result."
   }
 }

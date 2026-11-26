@@ -45,8 +45,11 @@ async () => {
     }
     return realFetch(input, init);
   };
-  const nav = document.documentElement.dataset.navigation === 'phone' ? '.phone-link[data-section="accounts"]' : '.rail-link[data-section="accounts"]';
-  $(nav).click();
+  const go = section => {
+    if (document.documentElement.dataset.navigation === 'phone' && !document.querySelector('.shell').classList.contains('rail-open')) $('#phone-more').click();
+    $('.rail-link[data-section="' + section + '"]').click();
+  };
+  go('accounts');
   await wait(() => $('#acc-state').textContent === 'Connected' && $$('.src-tile').length, 'sources loaded');
   assert(!$('#acc-signout').hidden, 'Sign out is visible on the Accounts overview');
   $('.src-tile').click();
@@ -58,8 +61,15 @@ async () => {
   assert($$('.login-row')[0].getAttribute('aria-pressed') === 'true', 'Selected login exposes pressed state');
   assert($$('.login-row').length === 2 && $$('#acc-cards-wrap .acc-card').length === 1, 'Only the selected login accounts are shown');
   assert($('#acc-cards-wrap .acc-card').textContent.indexOf('Live B') >= 0, 'Selected login filters the account card');
-  assert($$('.login-row').every(row => !row.getAnimations().some(animation => animation.id === 'login-reorder')), 'Reduced motion skips the login reorder animation');
+  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (reducedMotion) assert($$('.login-row').every(row => !row.getAnimations().some(animation => animation.id === 'login-reorder')), 'Reduced motion skips the login reorder animation');
   assert($$('#acc-cards-wrap canvas[data-acc-spark]').length === 1, 'The card keeps its recorded account curve');
+  assert($$('[data-acc-view]').map(button => button.dataset.accView).join(',') === 'tiles,cards', 'Accounts exposes only Tiles and Cards');
+  $('[data-acc-view="tiles"]').click();
+  await wait(() => $('#acc-cards-wrap').classList.contains('tiles'), 'account tiles');
+  assert($('#acc-cards-wrap .acc-card') && getComputedStyle($('#acc-cards-wrap .acc-card-spark')).height === '44px', 'Tiles keep a small account curve');
+  $('[data-acc-view="cards"]').click();
+  await wait(() => $('#acc-cards-wrap').classList.contains('cards'), 'account cards');
   $('#acc-cards-wrap .acc-card').click();
   await wait(() => $('#acc-detail-body').hidden === false && $('#acc-title').textContent === 'Live B', 'account detail');
   assert($('#acc-signout').hidden, 'Sign out leaves the account detail page');
@@ -72,7 +82,7 @@ async () => {
   $('#acc-back').click();
   await wait(() => $('#acc-source-view').hidden === false, 'back to sources');
   assert(!$('#acc-signout').hidden, 'Sign out returns on the Accounts overview');
-  $(nav.replace('accounts', 'settings')).click();
+  go('settings');
   await wait(() => $('#settings').style.display !== 'none', 'settings');
   $('#open-integrations').click();
   await wait(() => $('#integrations').style.display !== 'none' && $('[data-int-action="add"]'), 'integrations');
@@ -84,5 +94,5 @@ async () => {
   $('[data-int-action="remove"]').click();
   await wait(() => $$('#int-myfxbook-logins .int-login-item').length === 1, 'Forget removes one login');
   assert(connections.length === 1, 'Forget calls the delete route for the chosen login');
-  return { sources: true, filtering: true, signoutScope: true, detail: true, addLogin: true, forget: true, reducedMotion: true };
+  return { sources: true, filtering: true, signoutScope: true, detail: true, addLogin: true, forget: true, reducedMotion };
 }

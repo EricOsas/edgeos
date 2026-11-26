@@ -24,7 +24,7 @@ async (page,{baseUrl='http://127.0.0.1:8770/',outputDir,onlyProfiles}={})=>{
       await tab.addInitScript(()=>document.addEventListener('mousemove',event=>{if(event.target.id==='detail-canvas')window.__detailMouseX=event.clientX;}));
       await tab.goto(baseUrl,{waitUntil:'networkidle'});await tab.waitForFunction(()=>document.querySelector('#eq-canvas')?._equityLayout);
       const metrics=await tab.evaluate(()=>{
-        const table=document.querySelector('#monitor-table'),c=document.querySelector('.canvas');
+        const table=document.querySelector('#monitor-cards'),c=document.querySelector('.canvas');
         return {phone:document.documentElement.dataset.navigation==='phone',columns:getComputedStyle(document.querySelector('#kpis')).gridTemplateColumns.split(' ').length,
           rangeRows:new Set([...document.querySelectorAll('#overview .time-btn')].map(e=>Math.round(e.getBoundingClientRect().y))).size,
           tableWidth:table.getBoundingClientRect().width,tableWrapWidth:table.parentElement.clientWidth,canvasWidth:c.clientWidth,canvasScroll:c.scrollWidth,
@@ -41,10 +41,10 @@ async (page,{baseUrl='http://127.0.0.1:8770/',outputDir,onlyProfiles}={})=>{
       assert(await tab.locator('.settings-icon').evaluate(e=>getComputedStyle(e).stroke==='none'&&getComputedStyle(e).fill!=='none'),'conventional filled Settings gear');
       await tab.locator('#overview .time-btn[data-range="1m"]').click();
       const portfolioPeriod=await tab.locator('#eq-canvas').evaluate(e=>e._equityLayout.series);
-      const monitorKeys=await tab.locator('#monitor-table tbody tr').evaluateAll(rows=>rows.map(row=>row.dataset.strategy));
+      const monitorKeys=await tab.locator('#monitor-cards .monitor-card').evaluateAll(rows=>rows.map(row=>row.dataset.strategy));
       for(const key of (p.name==='wide-desktop'&&theme==='light'?monitorKeys:monitorKeys.slice(0,2))){
-        const row=tab.locator('#monitor-table tbody tr').filter({has:tab.locator('button')}).nth(monitorKeys.indexOf(key));
-        await row.locator('button').focus();await tab.keyboard.press('Enter');
+        const row=tab.locator('#monitor-cards .monitor-card').nth(monitorKeys.indexOf(key));
+        await row.locator('.monitor-select').focus();await tab.keyboard.press('Enter');
         const strategy=strategies.find(s=>s.platform+'::'+s.name===key),daily={};let prev=0,total=0;
         for(const point of strategy.curve){daily[point.d]=point.v-prev;prev=point.v;}
         const expected=portfolioPeriod.map(point=>({d:point.d,v:total+=daily[point.d]||0}));
@@ -52,12 +52,12 @@ async (page,{baseUrl='http://127.0.0.1:8770/',outputDir,onlyProfiles}={})=>{
         assert(equalSeries(await tab.locator('#eq-canvas').evaluate(e=>e._equityLayout.series),expected),'overview curve uses exact selected strategy/platform and existing period');
         assert(await tab.locator('#kpis .kpi-value').first().textContent()===usd(total),'overview KPI follows selected strategy');
         assert((await tab.locator('#overview-equity-title').textContent()).includes(strategy.name+' · '+strategy.platform),'chart title identifies the selected strategy and platform');
-        assert(await row.locator('button').getAttribute('aria-pressed')==='true','selected monitor button is accessible');
+        assert(await row.locator('.monitor-select').getAttribute('aria-pressed')==='true','selected monitor tile is accessible');
       }
       if(outputDir)await tab.screenshot({path:`${outputDir}/${p.name}-${theme}-selection.png`});
       await tab.locator('#overview .time-btn[data-range="1w"]').click();
-      assert(await tab.locator('#monitor-table button[aria-pressed="true"]').count()===1,'selection persists across period changes');
-      await tab.locator('#monitor-table button[aria-pressed="true"]').focus();await tab.keyboard.press('Enter');
+      assert(await tab.locator('#monitor-cards .monitor-select[aria-pressed="true"]').count()===1,'selection persists across period changes');
+      await tab.locator('#monitor-cards .monitor-select[aria-pressed="true"]').focus();await tab.keyboard.press('Enter');
       assert(await tab.locator('#overview-equity-title').textContent()==='Portfolio equity','second activation clears strategy selection');
       await tab.locator('#overview .time-btn[data-range="1m"]').click();
       assert(equalSeries(await tab.locator('#eq-canvas').evaluate(e=>e._equityLayout.series),portfolioPeriod),'deselection restores portfolio curve');
@@ -70,9 +70,11 @@ async (page,{baseUrl='http://127.0.0.1:8770/',outputDir,onlyProfiles}={})=>{
       await nav('strategy-library').click();
       assert(tradeRequests===0,'trade data is lazy-loaded');
       const selected=p.name==='wide-desktop'&&theme==='light'?strategies:strategies.filter(s=>s.name==='NQ Precision Bot'||s.platform==='MT5'&&s.name==='Tokyo Coil');
+      const openSearch=async()=>{if(await tab.locator('#lib-search-panel').evaluate(e=>e.hidden))await tab.locator('#lib-search-toggle').click();};
       for(const strategy of selected){
+        await openSearch();
         await tab.locator('#lib-filter').fill(strategy.name+' '+strategy.platform);
-        await tab.locator('#library-table tbody tr').first().click();
+        await tab.locator('#library-cards .lib-card').first().click();
         await tab.waitForFunction(()=>!document.querySelector('#profile-summary').textContent.startsWith('Loading'));
         const profile=profilesData[strategy.platform+'::'+strategy.name];
         assert(await tab.locator('#profile-summary').textContent()===profile.summary,'source-grounded strategy summary');
@@ -161,7 +163,8 @@ async (page,{baseUrl='http://127.0.0.1:8770/',outputDir,onlyProfiles}={})=>{
         let failOnce=true;
         await tab.route('**/data/strategy-trades.json*',route=>{if(failOnce){failOnce=false;return route.fulfill({status:503,body:'Unavailable'});}return route.continue();});
         await tab.reload({waitUntil:'networkidle'});await nav('strategy-library').click();
-        await tab.locator('#lib-filter').fill('NQ Precision Bot NT8');await tab.locator('#library-table tbody tr').first().click();
+        await openSearch();
+        await tab.locator('#lib-filter').fill('NQ Precision Bot NT8');await tab.locator('#library-cards .lib-card').first().click();
         await tab.locator('#detail-trades-tab').click();await tab.locator('#detail-trades-retry').waitFor({state:'visible'});
         assert(!await tab.locator('#detail-trades-wrap').isVisible(),'failed load never displays fake trades');
         await tab.locator('#detail-trades-retry').click();await tab.locator('#detail-trades-wrap').waitFor({state:'visible'});

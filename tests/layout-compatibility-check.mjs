@@ -121,7 +121,7 @@ try {
       let ready = false;
       for (let i = 0; i < 300 && !ready; i++) {
         await delay(100);
-        ready = await evaluate("Boolean(document.querySelector('#eq-canvas')?._equityLayout?.series?.length && document.querySelector('#monitor-table tbody tr'))");
+        ready = await evaluate("Boolean(document.querySelector('#eq-canvas')?._equityLayout?.series?.length && document.querySelector('#monitor-cards .monitor-card'))");
       }
       assert(ready, 'Site data and chart initialized');
       await evaluate('Promise.race([document.fonts.ready,new Promise(resolve=>setTimeout(resolve,4000))]).then(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))))');
@@ -187,7 +187,7 @@ try {
       const portfolio = await evaluate("document.querySelector('#eq-canvas')._equityLayout.series");
       result.nativeActivations = [];
       for (let activation = 0; activation < 2; activation++) {
-        const point = await evaluate("(() => { const button=document.querySelector('#monitor-table tbody button'); button.scrollIntoView({block:'center'}); button.focus(); const rect=button.getBoundingClientRect(); return {x:rect.x+rect.width/2,y:rect.y+rect.height/2}; })()");
+        const point = await evaluate("(() => { const button=document.querySelector('#monitor-cards .monitor-select'); button.scrollIntoView({block:'center'}); button.focus(); const rect=button.getBoundingClientRect(); return {x:rect.x+rect.width/2,y:rect.y+rect.height/2}; })()");
         if (profile.mobile || profile.touch) {
           await send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ ...point, id: 1 }] });
           await send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
@@ -196,7 +196,7 @@ try {
           await send('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13 });
         }
         await evaluate('new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))');
-        const pressed = await evaluate("document.querySelector('#monitor-table tbody button').getAttribute('aria-pressed')");
+        const pressed = await evaluate("document.querySelector('#monitor-cards .monitor-select').getAttribute('aria-pressed')");
         result.nativeActivations.push({ activation: activation + 1, pressed });
         assert(pressed === String(activation === 0), 'Native activation selects, then deselects strategy: activation ' + (activation + 1) + ', pressed=' + pressed);
       }
