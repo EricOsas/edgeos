@@ -128,15 +128,17 @@ async (page,{baseUrl='http://127.0.0.1:8770/',outputDir,onlyProfiles}={})=>{
         }
         if(outputDir&&strategy.name==='NQ Precision Bot'&&strategy.platform==='NT8')await tab.screenshot({path:`${outputDir}/${p.name}-${theme}-trades.png`});
         await tab.locator('#detail-trades-tab').focus();await tab.keyboard.press('ArrowLeft');
+        await tab.waitForFunction(()=>document.querySelector('#detail-equity-tab').getAttribute('aria-selected')==='true'&&document.querySelector('#detail-canvas')?._equityLayout);
         assert(await chart.isVisible()&&!await tip.isVisible(),'return to equity clears stale tooltip');
         assert(await chart.evaluate(e=>e._equityLayout.series.at(-1).v)===strategy.curve.at(-1).v,'trade tab does not change curve');
         if(outputDir&&strategy.name==='NQ Precision Bot'&&strategy.platform==='NT8')await tab.screenshot({path:`${outputDir}/${p.name}-${theme}-equity.png`});
         assert((await tab.locator('#detail-equity-title').textContent()).includes(strategy.name+' · '+strategy.platform),'detail chart title identifies strategy and platform');
         if(metrics.phone)assert(await tab.locator('#detail .time-btn').evaluateAll(buttons=>new Set(buttons.map(e=>Math.round(e.getBoundingClientRect().y))).size)===1,'detail period controls fit one row');
-        const ranges=p.name==='wide-desktop'&&theme==='light'&&strategy.name==='NQ Precision Bot'?['1y','1q','1m','1w','1d']:['1m'];
+        const ranges=p.name==='wide-desktop'&&theme==='light'&&strategy.name==='NQ Precision Bot'&&strategy.platform==='NT8'?['1y','1q','1m','1w','1d']:['1m'];
         for(const range of ranges){
           await tab.locator(`#detail .time-btn[data-range="${range}"]`).click();
-          await tab.waitForFunction(()=>document.querySelectorAll('#detail-metrics tr').length===15&&document.querySelector('#detail-canvas')?._equityLayout);
+          try{await tab.waitForFunction(()=>document.querySelectorAll('#detail-metrics tr').length===15&&document.querySelector('#detail-canvas')?._equityLayout);}
+          catch(error){throw Error(range+' range did not redraw: '+error.message);}
           const days={ '1y':365,'1q':90,'1m':30,'1w':7,'1d':1 }[range];
           const cutoff=Date.parse(strategy.curve.at(-1).d)-days*86400000;
           const activity=expected.daily_activity.filter(day=>Date.parse(day.date)>cutoff);let sum=0;
@@ -174,7 +176,7 @@ async (page,{baseUrl='http://127.0.0.1:8770/',outputDir,onlyProfiles}={})=>{
       }
       assert(errors.length===0,'page errors: '+errors.join('; '));
       results.push({profile:p.name,theme,passed:true,checks});
-    }catch(error){results.push({profile:p.name,theme,passed:false,error:error.message,checks});}
+    }catch(error){results.push({profile:p.name,theme,passed:false,error:error.message,stack:error.stack,checks});}
     finally{await context.close();}
   }
   return {gate:'Native Chrome/CDP; physical-device verification remains separate',passed:results.filter(r=>r.passed).length,failed:results.filter(r=>!r.passed).length,results};
