@@ -33,8 +33,8 @@ for (const asset of ['css/app.css', 'js/app.js', 'data/strategies.json', 'data/s
   const response = await fetch(new URL(asset, baseUrl), { signal: AbortSignal.timeout(15000) });
   assert(response.ok, asset + ' loads');
   const bytes = Buffer.from(await response.arrayBuffer());
-  const expected = await fs.readFile(path.join(root, asset));
-  assert.equal(hash(bytes), hash(expected), asset + ': test the current source bytes');
+  const expected = execFileSync('git', ['show', 'HEAD:' + asset], { cwd: root, maxBuffer: 64 * 1024 * 1024 });
+  assert.equal(hash(bytes), hash(expected), asset + ': live bytes match the committed source');
   evidence.assets[asset] = hash(bytes);
 }
 await fs.mkdir(outputDir, { recursive: true });
