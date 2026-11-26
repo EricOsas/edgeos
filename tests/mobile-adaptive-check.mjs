@@ -6,12 +6,13 @@ const source = fs.readFileSync(new URL('../js/app.js',import.meta.url),'utf8').r
 const old = execFileSync('git',['show','c603621:js/app.js'],{encoding:'utf8'}).replace(/\r\n/g, '\n');
 const between=(text,start,end)=>{const from=text.indexOf(start),to=text.indexOf(end,from);assert(from>=0&&to>from);return text.slice(from,to);};
 assert.equal(between(source,'  function equityCurve(','  /* overview */').replace('function equityCurve(strategies = STATE.strategies, selectedDates = null)', 'function equityCurve()').replace('strategies.forEach', 'STATE.strategies.forEach').replace('selectedDates || ', ''), between(old,'  function equityCurve()','  /* overview */'),'Original equity/range calculation is preserved with explicit input selection');
-assert.equal(between(source,'  function renderKpis()','  /* cached daily aggregate').replace('overviewEquityCurve()', 'equityCurve()'), between(old,'  function renderKpis()','  /* cached daily aggregate'),'KPI formulas unchanged');
-assert.equal(between(source,'  function money(','  async function load('),between(old,'  function money(','  async function load('),'Currency and numerical formatting unchanged');
+assert.equal(between(source,'  function renderKpis()','  /* cached daily aggregate').replace('overviewEquityCurve()', 'equityCurve()').replace('box.replaceChildren();', 'box.innerHTML = "";'), between(old,'  function renderKpis()','  /* cached daily aggregate'),'KPI formulas unchanged');
+assert.equal(between(source,'  function money(','  const SECTION_TITLES').trimEnd(),between(old,'  function money(','  function fmtDate(').trimEnd(),'Currency and numerical formatting unchanged');
+assert.equal(between(source,'  function fmtDate(','  async function load('),between(old,'  function fmtDate(','  async function load('),'Date formatting unchanged');
 assert.equal(between(source,'      const status = money(s.positive_days_share)','      tr.innerHTML ='),between(old,'      const status = money(s.positive_days_share)','      tr.innerHTML ='),'Monitor formulas unchanged');
 const monitorValues = text => between(between(text,'  function renderMonitorTable()','  function renderAlerts()'), '        "<td class=\'num\'>"', '      tbody.appendChild(tr);');
 assert.equal(monitorValues(source), monitorValues(old), 'Monitor numerical cells unchanged');
-assert.equal(between(source,'  function renderAlerts()','  function renderLibrary()'),between(old,'  function renderAlerts()','  function renderLibrary()'),'Alert values unchanged');
+assert.equal(between(source,'  function renderAlerts()','  /* library */').replace('list.replaceChildren();', 'list.innerHTML = "";'),between(old,'  function renderAlerts()','  /* library */'),'Alert values unchanged');
 execFileSync('git',['diff','--exit-code','c603621','--','data/strategies.json','charts'],{stdio:'pipe'});
 for (const mobile of [false,true]) {
   const script=compose(source,mobile);new Function(script);

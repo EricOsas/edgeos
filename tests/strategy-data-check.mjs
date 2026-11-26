@@ -6,7 +6,8 @@ const read = file => fs.readFileSync(new URL('../' + file, import.meta.url));
 const strategies = JSON.parse(read('data/strategies.json')).strategies;
 const bytes = read('data/strategy-trades.json'), data = JSON.parse(bytes);
 const proof = JSON.parse(read('docs/research/STRATEGY-TRADES-PROVENANCE-2026-11-09.json'));
-assert.equal(createHash('sha256').update(bytes).digest('hex'), proof.export_sha256);
+const canonical = Buffer.from(bytes.toString('utf8').replace(/\r\n/g, '\n'));
+assert.equal(createHash('sha256').update(canonical).digest('hex'), proof.export_sha256);
 assert.equal(Object.keys(data).length, strategies.length);
 let count = 0, available = 0;
 for (const strategy of strategies) {
