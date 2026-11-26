@@ -70,7 +70,10 @@ async () => {
   $('.canvas').scrollTop = 0;
   const cardHeight = cards()[0].getBoundingClientRect().height;
   choose('view','tiles');
-  assert(cards().length === records.length && !canvases().length && $('#library-cards').classList.contains('tiles'), 'Tiles are content rows without plots');
+  const tileCanvases = all('#library-cards .lib-tile-curve canvas');
+  const availableCurves = records.filter(s => Array.isArray(s.curve) && s.curve.length > 1).length;
+  assert(cards().length === records.length && tileCanvases.length === availableCurves && !all('#library-cards .lib-curve canvas').length && !all('#library-cards .lib-tile-mark').length && $('#library-cards').classList.contains('tiles'), 'Tiles are content rows with a small static curve in place of the file mark');
+  assert(tileCanvases.every(c => !c.dataset.reveal && c.getAnimations().length === 0), 'Tile curves are static, not revealed');
   const tileHeight = cards()[0].getBoundingClientRect().height;
   assert(tileHeight < cardHeight - 80, 'Tiles remain visibly denser than Cards, including one-column screens');
   choose('view','cards');

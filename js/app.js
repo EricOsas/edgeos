@@ -414,6 +414,7 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
       if (STATE.active === "overview") renderEquityCurve();
       if (STATE.detail) renderStrategyCurve(STATE.detail);
       if (STATE.active === "strategy-library") redrawLibraryCurves();
+      if (STATE.active === "accounts") accRedrawCardSparks();
     }
   }
 
@@ -1216,7 +1217,7 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
   function accDrawSpark(canvas, series) {
     if (!canvas || !canvas.parentElement || !canvas.parentElement.clientWidth) return;
     const w = canvas.parentElement.clientWidth;
-    const h = 42;
+    const h = 92;
     const dpr = window.devicePixelRatio || 1;
     const ctx = canvas.getContext("2d");
     canvas.width = Math.round(w * dpr);
@@ -1271,14 +1272,107 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
     ctx.arc(x(series.length - 1), y(vals[vals.length - 1]), 2.5, 0, Math.PI * 2);
     ctx.fill();
   }
+  const ACC_CURVE_SEEN = new Set(), ACC_CURVE_PLOTS = new Map(), ACC_CURVE_ANIMATIONS = new Map();
+  let accCurveIntersection = null, accCurveResize = null, accCurveScope = null;
+  function accCurveKey(account) {
+    return String((account && (account.id || account.connectionId + "::" + account.maskedBrokerId)) || "account");
+  }
+  function accFinishCurveReveals(completePending = true) {
+    ACC_CURVE_ANIMATIONS.forEach((animation, canvas) => {
+      animation.onfinish = animation.oncancel = null;
+      animation.cancel();
+      canvas.style.clipPath = "none";
+      canvas.dataset.reveal = "complete";
+    });
+    ACC_CURVE_ANIMATIONS.clear();
+    if (completePending) ACC_CURVE_PLOTS.forEach((plot, canvas) => {
+      canvas.style.clipPath = "none";
+      canvas.dataset.reveal = "complete";
+      ACC_CURVE_SEEN.add(plot.key);
+    });
+  }
+  function clearAccountCurves(reset = false) {
+    if (accCurveIntersection) accCurveIntersection.disconnect();
+    if (accCurveResize) accCurveResize.disconnect();
+    accCurveIntersection = accCurveResize = null;
+    accFinishCurveReveals(false);
+    ACC_CURVE_PLOTS.clear();
+    if (reset) { ACC_CURVE_SEEN.clear(); accCurveScope = null; }
+  }
+  function revealAccountCurve(canvas, key) {
+    if (ACC_CURVE_SEEN.has(key)) {
+      if (!ACC_CURVE_ANIMATIONS.has(canvas)) { canvas.style.clipPath = "none"; canvas.dataset.reveal = "complete"; }
+      return;
+    }
+    ACC_CURVE_SEEN.add(key);
+    canvas.style.clipPath = "none";
+    canvas.dataset.reveal = "complete";
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches || !canvas.animate) return;
+    try {
+      // Only the decorative canvas is clipped; the card's values and focus stay intact.
+      const animation = canvas.animate([
+        { clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0% 0 0)" }
+      ], { duration: 900, easing: "linear" });
+      ACC_CURVE_ANIMATIONS.set(canvas, animation);
+      canvas.dataset.reveal = "running";
+      animation.onfinish = animation.oncancel = () => {
+        ACC_CURVE_ANIMATIONS.delete(canvas);
+        canvas.dataset.reveal = "complete";
+      };
+    } catch (_) { /* A failed decorative animation leaves the complete curve visible. */ }
+  }
+  function accRedrawCardSparks() {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) accFinishCurveReveals();
+    ACC_CURVE_PLOTS.forEach((plot, canvas) => {
+      if (canvas.isConnected) accDrawSpark(canvas, plot.series);
+    });
+  }
   function accDrawCardSparks(root, accounts) {
-    root.querySelectorAll("canvas[data-acc-spark]").forEach((canvas) => {
+    const scope = String((ACC_SOURCE && ACC_SOURCE.connectionId) || "");
+    if (accCurveScope !== scope) { ACC_CURVE_SEEN.clear(); accCurveScope = scope; }
+    const canvases = [...root.querySelectorAll("canvas[data-acc-spark]")];
+    ACC_CURVE_PLOTS.clear();
+    canvases.forEach((canvas) => {
       const index = Number(canvas.getAttribute("data-acc-spark"));
       const account = accounts[index];
-      if (account) accDrawSpark(canvas, accEquitySeries(account));
+      if (!account) return;
+      const key = accCurveKey(account);
+      canvas.setAttribute("data-acc-curve-key", key);
+      const series = accEquitySeries(account);
+      ACC_CURVE_PLOTS.set(canvas, { key: key, series: series });
+      accDrawSpark(canvas, series);
+    });
+    if (!canvases.length) return;
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (!reduced && typeof IntersectionObserver !== "undefined") {
+      accCurveIntersection = new IntersectionObserver((entries) => entries.forEach((entry) => {
+        const canvas = entry.target.querySelector("canvas");
+        const plot = ACC_CURVE_PLOTS.get(canvas);
+        if (!plot || !entry.isIntersecting || STATE.active !== "accounts" || ACC_PAGE === "detail" || ACC_VIEW_MODE !== "cards") return;
+        revealAccountCurve(canvas, plot.key);
+        accCurveIntersection.unobserve(entry.target);
+      }), { root: CANVAS, threshold: .15 });
+    }
+    if (typeof ResizeObserver !== "undefined") {
+      accCurveResize = new ResizeObserver(() => requestAnimationFrame(accRedrawCardSparks));
+    }
+    canvases.forEach((canvas) => {
+      const plot = ACC_CURVE_PLOTS.get(canvas);
+      if (!plot) return;
+      if (accCurveResize) accCurveResize.observe(canvas.parentElement);
+      if (accCurveIntersection && !ACC_CURVE_SEEN.has(plot.key)) {
+        canvas.style.clipPath = "inset(0 100% 0 0)";
+        canvas.dataset.reveal = "pending";
+        accCurveIntersection.observe(canvas.parentElement);
+      } else {
+        canvas.style.clipPath = "none";
+        canvas.dataset.reveal = "complete";
+        ACC_CURVE_SEEN.add(plot.key);
+      }
     });
   }
   function renderAccountList() {
+    clearAccountCurves();
     const count = $("#acc-list-count");
     const connection = accSourceConnection();
     const accounts = accSourceAccounts();
@@ -1321,12 +1415,16 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
       cards.innerHTML = accounts.map((account, index) => {
         const fresh = accFreshnessClass(account.freshness);
         const trades = accTradeRows(account.recentHistory).length;
+        const series = accEquitySeries(account);
+        const first = series.length ? accChartLabel(Date.parse(series[0].d)) : "—";
+        const last = series.length ? accChartLabel(Date.parse(series[series.length - 1].d)) : "—";
+        const curveNote = trades ? "Realized P&amp;L · " + trades + " closed" : "Realized P&amp;L";
         return "<button type='button' class='acc-card' data-acc='" + index + "' aria-label='Open " + esc(account.maskedBrokerId) + "'>" +
-          "<span class='acc-card-top'><strong>" + esc(account.maskedBrokerId) + "</strong></span>" +
-          "<span class='small muted-label'>" + esc(account.currency || "—") + "</span>" +
+          "<span class='acc-card-top'><strong>" + esc(account.maskedBrokerId) + "</strong><span class='acc-card-ccy'>" + esc(account.currency || "—") + "</span></span>" +
+          "<span class='acc-card-curve'><span class='acc-card-spark'><canvas data-acc-spark='" + index + "' role='img' aria-label='" + (trades ? "Realized P&amp;L curve for " + trades + " closed trades" : "No closed trades to chart") + "'></canvas></span>" +
+          "<span class='acc-card-curve-caption'><span>" + curveNote + "</span><span>" + first + " – " + last + "</span></span></span>" +
           "<span class='acc-card-figs'><span><em>Balance</em><b>" + (account.balance == null ? "—" : fmtUsd(account.balance, false)) + "</b></span>" +
           "<span><em>Equity</em><b>" + (account.equity == null ? "—" : fmtUsd(account.equity, false)) + "</b></span></span>" +
-          "<span class='acc-card-spark'><canvas data-acc-spark='" + index + "' role='img' aria-label='" + (trades ? "Realized P&amp;L sparkline for " + trades + " closed trades" : "No closed trades to chart") + "'></canvas></span>" +
           "<span class='acc-card-foot small muted-label'>Last traded " + esc(String(account.lastTradeText || "—").replace(/\s+broker$/, "")) + "<span class='pill " + fresh + "'>" + esc(account.freshnessText || "Unknown") + "</span></span>" +
           "</button>";
       }).join("");
@@ -2929,7 +3027,7 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
   }
 
   /* library */
-  const LIB_SEEN = new Set(), LIB_PLOTS = new Map(), LIB_ANIMATIONS = new Map();
+  const LIB_SEEN = new Set(), LIB_PLOTS = new Map(), LIB_ANIMATIONS = new Map(), LIB_TILE_PLOTS = new Map();
   let libraryIntersection = null, libraryResize = null;
   function libView() {
     if (!STATE.libView) {
@@ -2973,7 +3071,7 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
     if (libraryResize) libraryResize.disconnect();
     libraryIntersection = libraryResize = null;
     finishLibraryReveals(false);
-    LIB_PLOTS.clear();
+    LIB_PLOTS.clear(); LIB_TILE_PLOTS.clear();
     if (reset) LIB_SEEN.clear();
   }
   function revealLibraryCurve(canvas, key) {
@@ -3022,9 +3120,31 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
     ctx.strokeStyle = positive ? "#3b82f6" : "#c45454"; ctx.lineWidth = 1.7; ctx.lineJoin = "round"; ctx.stroke();
     ctx.fillStyle = ctx.strokeStyle; ctx.beginPath(); ctx.arc(x(series.length - 1), y(values[values.length - 1]), 2.5, 0, Math.PI * 2); ctx.fill();
   }
+  function drawLibraryTileCurve(canvas, series) {
+    const w = canvas.parentElement.clientWidth, h = 40;
+    const ctx = canvas.getContext("2d");
+    if (!w || !ctx) return;
+    const dpr = window.devicePixelRatio || 1;
+    canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, w, h);
+    const values = series.map(p => p.v), min = Math.min(0, ...values), max = Math.max(0, ...values), span = max - min || 1;
+    const x = i => 2 + i / (series.length - 1) * (w - 4);
+    const y = v => 4 + (1 - (v - min) / span) * (h - 8);
+    const positive = values[values.length - 1] >= 0;
+    const fill = ctx.createLinearGradient(0, 0, 0, h);
+    fill.addColorStop(0, positive ? "rgba(59,130,246,.14)" : "rgba(196,84,84,.14)");
+    fill.addColorStop(1, "rgba(59,130,246,0)");
+    ctx.beginPath(); ctx.moveTo(x(0), y(values[0]));
+    series.forEach((p, i) => ctx.lineTo(x(i), y(p.v)));
+    ctx.lineTo(x(series.length - 1), h); ctx.lineTo(x(0), h); ctx.closePath(); ctx.fillStyle = fill; ctx.fill();
+    ctx.beginPath(); series.forEach((p, i) => i ? ctx.lineTo(x(i), y(p.v)) : ctx.moveTo(x(i), y(p.v)));
+    ctx.strokeStyle = positive ? "#3b82f6" : "#c45454"; ctx.lineWidth = 1.5; ctx.lineJoin = "round"; ctx.stroke();
+    ctx.fillStyle = ctx.strokeStyle; ctx.beginPath(); ctx.arc(x(series.length - 1), y(values[values.length - 1]), 2, 0, Math.PI * 2); ctx.fill();
+  }
   function redrawLibraryCurves() {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) finishLibraryReveals();
     LIB_PLOTS.forEach((plot, canvas) => { if (canvas.isConnected) drawLibraryCurve(canvas, plot.series); });
+    LIB_TILE_PLOTS.forEach((plot, canvas) => { if (canvas.isConnected) drawLibraryTileCurve(canvas, plot.series); });
   }
   function observeLibraryCurves() {
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -3044,6 +3164,10 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
         canvas.style.clipPath = "inset(0 100% 0 0)"; canvas.dataset.reveal = "pending";
         libraryIntersection.observe(canvas.parentElement);
       } else { canvas.style.clipPath = "none"; canvas.dataset.reveal = "complete"; LIB_SEEN.add(plot.key); }
+    });
+    LIB_TILE_PLOTS.forEach((plot, canvas) => {
+      drawLibraryTileCurve(canvas, plot.series);
+      libraryResize.observe(canvas.parentElement);
     });
   }
   function updateLibraryControls() {
@@ -3122,17 +3246,20 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
       const figures = "<div class='lib-figs'><div class='lib-fig'><em>Net P&L</em><b class='" + clsSign(money(s.total_net_pnl_usd)) + "'>" + fmtUsd(s.total_net_pnl_usd) + "</b></div>" +
         "<div class='lib-fig'><em>Daily PF</em><b>" + fmtNum(s.daily_profit_factor) + "</b></div><div class='lib-fig'><em>Sharpe</em><b>" + s.daily_sharpe_252.toFixed(2) + "</b></div>" +
         "<div class='lib-fig'><em>Max DD</em><b class='neg'>" + fmtUsd(money(s.max_drawdown_usd), false) + "</b></div></div>";
-      card.innerHTML = (view === "tiles" ? "<span class='lib-tile-mark' aria-hidden='true'><svg viewBox='0 0 24 24'><rect x='5' y='3' width='14' height='18' rx='2'/><path d='M8 8h8M8 12h8M8 16h5'/></svg></span>" : "") + identity +
+      card.innerHTML = (view === "tiles" ? "<span class='lib-tile-curve' aria-hidden='true'>" + (curve ? "<canvas></canvas>" : "") + "</span>" : "") + identity +
         (view === "cards" ? "<figure class='lib-curve'><div class='lib-curve-plot'>" + (curve ? "<canvas role='img' aria-label='Recorded research P&amp;L curve'></canvas>" : "<p class='lib-curve-missing'>Recorded curve unavailable</p>") + "</div>" +
           "<figcaption><span>Recorded research P&amp;L</span>" + (curve ? "<span>" + esc(curve[0].d) + " → " + esc(curve[curve.length - 1].d) + "</span>" : "") + "</figcaption></figure>" : "") + figures;
       card.addEventListener("click", openDetail);
       card.addEventListener("keydown", event => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); openDetail(); } });
       cardsBox.appendChild(card);
       if (view === "cards" && curve) LIB_PLOTS.set(card.querySelector("canvas"), { key, series: curve });
+      if (view === "tiles" && curve) LIB_TILE_PLOTS.set(card.querySelector("canvas"), { series: curve });
     });
-    if (view === "cards") observeLibraryCurves();
+    if (view !== "list") observeLibraryCurves();
   }
-  window.matchMedia("(prefers-reduced-motion: reduce)").addEventListener("change", event => { if (event.matches) finishLibraryReveals(); });
+  window.matchMedia("(prefers-reduced-motion: reduce)").addEventListener("change", event => {
+    if (event.matches) { finishLibraryReveals(); accFinishCurveReveals(); }
+  });
 
   /* live monitor */
   function renderLiveMonitor() {
