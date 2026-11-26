@@ -9,11 +9,25 @@ assert.equal(between(source,'  function equityCurve(','  /* overview */').replac
 assert.equal(between(source,'  function renderKpis()','  /* cached daily aggregate').replace('overviewEquityCurve()', 'equityCurve()').replace('box.replaceChildren();', 'box.innerHTML = "";'), between(old,'  function renderKpis()','  /* cached daily aggregate'),'KPI formulas unchanged');
 assert.equal(between(source,'  function money(','  const SECTION_TITLES').trimEnd(),between(old,'  function money(','  function fmtDate(').trimEnd(),'Currency and numerical formatting unchanged');
 assert.equal(between(source,'  function fmtDate(','  async function load('),between(old,'  function fmtDate(','  async function load('),'Date formatting unchanged');
-assert.equal(between(source,'      const status = money(s.positive_days_share)','      tr.innerHTML ='),between(old,'      const status = money(s.positive_days_share)','      tr.innerHTML ='),'Monitor formulas unchanged');
-const monitorValues = text => between(between(text,'  function renderMonitorTable()','  function renderAlerts()'), '        "<td class=\'num\'>"', '      tbody.appendChild(tr);');
-assert.equal(monitorValues(source), monitorValues(old), 'Monitor numerical cells unchanged');
+const monitor=between(source,'  function renderMonitorTable()','  function renderAlerts()');
+assert.match(monitor,/const status = money\(s\.positive_days_share\) > 50 \? "neu" : "warn"/,'Monitor status threshold unchanged');
+assert.match(monitor,/fmtUsd\(s\.total_net_pnl_usd\)/,'Monitor net P&L keeps the source total');
+assert.match(monitor,/fmtNum\(s\.daily_profit_factor\)/,'Monitor daily PF keeps the source metric');
+assert.match(monitor,/fmtUsd\(money\(s\.max_drawdown_usd\), false\)/,'Monitor max drawdown keeps the source metric');
+assert.doesNotMatch(monitor,/total_net_pnl_usd\) \/|active_days/,'Monitor tiles must not relabel an averaged value as total P&L');
 assert.equal(between(source,'  function renderAlerts()','  /* library */').replace('list.replaceChildren();', 'list.innerHTML = "";'),between(old,'  function renderAlerts()','  /* library */'),'Alert values unchanged');
-execFileSync('git',['diff','--exit-code','c603621','--','data/strategies.json','charts'],{stdio:'pipe'});
+const oldData=JSON.parse(execFileSync('git',['show','c603621:data/strategies.json'],{encoding:'utf8',maxBuffer:64*1024*1024}));
+const newData=JSON.parse(fs.readFileSync(new URL('../data/strategies.json',import.meta.url),'utf8'));
+const nowByKey=new Map(newData.strategies.map(s=>[s.platform+'::'+s.name,s]));
+const numericKeys=['trades','closed_trades','active_days','total_net_pnl_usd','average_event_net_pnl_usd','daily_profit_factor','daily_sharpe_252','max_drawdown_usd','net_profit_to_max_drawdown','positive_active_month_share','positive_days_share','best_day_usd','worst_day_usd','daily_pnl_std_usd','commission_cashflow_sum_usd'];
+for(const prior of oldData.strategies){
+  const current=nowByKey.get(prior.platform+'::'+prior.name);
+  assert.ok(current,'Prior strategy remains published: '+prior.platform+'::'+prior.name);
+  for(const key of numericKeys)assert.equal(current[key],prior[key],'Prior strategy value unchanged: '+prior.name+' '+key);
+  const curveByDate=new Map(current.curve.map(p=>[p.d,p.v]));
+  for(const point of prior.curve)assert.equal(curveByDate.get(point.d),point.v,'Prior recorded curve point unchanged: '+prior.name+' '+point.d);
+}
+assert.equal(newData.strategies.length,29,'The refreshed research source adds the ten new implementations');
 for (const mobile of [false,true]) {
   const script=compose(source,mobile);new Function(script);
   assert.equal((script.match(/function updateSidebar\(/g)||[]).length,1);

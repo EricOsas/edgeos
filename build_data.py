@@ -11,16 +11,32 @@ from __future__ import annotations
 
 import csv
 import json
+import os
 from datetime import date
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[1] / "portfolio-research"
+
+def source_root():
+    """Locate the portfolio-research checkout without embedding a machine path."""
+    configured = os.environ.get("PORTFOLIO_RESEARCH_ROOT")
+    candidates = [
+        Path(configured).expanduser() if configured else None,
+        Path(__file__).resolve().parent.parent / "portfolio-research",
+        Path(__file__).resolve().parent / "portfolio-research",
+    ]
+    for candidate in candidates:
+        if candidate and (candidate / "reports").is_dir():
+            return candidate
+    raise SystemExit("Set PORTFOLIO_RESEARCH_ROOT to the portfolio-research checkout (it must contain reports/).")
+
+
+ROOT = source_root()
 OUT = Path(__file__).resolve().parent / "data"
 OUT.mkdir(parents=True, exist_ok=True)
 
 PLATFORMS = {
-    "NT8": ROOT / "NT8",
-    "MT5": ROOT / "MT5",
+    "NT8": ROOT / "reports" / "nt8",
+    "MT5": ROOT / "reports" / "mt5",
 }
 
 
@@ -66,12 +82,15 @@ def build_daily_series(platform_dir):
 
 def chart_png_for(platform, name):
     """Return relative chart PNG path for a strategy, or empty string if none."""
-    chart_dir = Path(__file__).resolve().parents[1] / "portfolio-research" / platform / "charts" / "individual"
+    chart_dir = PLATFORMS[platform] / "charts" / "individual"
     if not chart_dir.exists():
         return ""
     key = name.lower().replace(" ", "-").replace("(", "").replace(")", "")
-    for p in chart_dir.glob("*.png"):
-        if key in p.name.lower():
+    exact = chart_dir / (key + ".png")
+    if exact.exists():
+        return f"charts/{platform}/{exact.name}"
+    for p in sorted(chart_dir.glob("*.png")):
+        if p.stem.lower() == key:
             return f"charts/{platform}/{p.name}"
     return ""
 
@@ -82,7 +101,7 @@ def build_strategies():
         metrics = read_csv(pdir / "reports" / "strategy_metrics.csv")
         manifest = {r["strategy"]: r for r in read_csv(pdir / "reports" / "strategy_manifest.csv")}
         quality = {q["strategy"]: q for q in _read_json(pdir / "reports" / "data_quality.json") or []}
-        daily_series_all = build_daily_series(pdir)
+        per_strategy_daily = read_csv(pdir / "reports" / "daily_pnl.csv")
 
         for row in metrics:
             name = row.get("strategy", "").strip()
@@ -101,13 +120,11 @@ def build_strategies():
             # Equity curve from daily series
             curve = []
             running = 0.0
-            per_strategy_daily = read_csv(pdir / "reports" / "daily_pnl.csv")
             for drow in per_strategy_daily:
                 d = drow.get("date", "").strip()
-                val = money(drow.get(name, "0"))
-                if val == 0 and d not in series_keys(per_strategy_daily):
+                if not d or name not in drow:
                     continue
-                running += val
+                running += money(drow.get(name, "0"))
                 curve.append({"d": d, "v": round(running, 2)})
 
             strategies.append({
@@ -160,7 +177,7 @@ def copy_charts():
     dest.mkdir(parents=True, exist_ok=True)
     copied = 0
     for platform in PLATFORMS:
-        src_dir = Path(__file__).resolve().parents[1] / "portfolio-research" / platform / "charts" / "individual"
+        src_dir = PLATFORMS[platform] / "charts" / "individual"
         if not src_dir.exists():
             continue
         for p in src_dir.glob("*.png"):
@@ -192,7 +209,7 @@ def main():
         "strategies": strategies,
         "platforms": rollups,
     }
-    (OUT / "strategies.json").write_text(json.dumps(payload, indent=2), encoding="utf-8")
+    (OUT / "strategies.json").write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8", newline="\n")
     print(json.dumps({
         "strategies": len(strategies),
         "platforms": {k: v["strategies"] for k, v in rollups.items()},

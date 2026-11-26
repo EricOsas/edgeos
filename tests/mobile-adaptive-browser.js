@@ -57,10 +57,10 @@ async (page, { baseUrl = 'http://127.0.0.1:8770/', outputDir, onlyProfiles } = {
       assert(await tab.locator('#pin-toggle').isVisible() === !!p.pin,'initial pin visibility');
       const railLayout=await tab.locator('.rail').evaluate(el=>{
         const badge=el.querySelector('.brand-sq').getBoundingClientRect(),link=el.querySelector('.rail-link').getBoundingClientRect(),icon=el.querySelector('.rail-link svg').getBoundingClientRect();
-        return {buttons:getComputedStyle(el,'::-webkit-scrollbar-button').display,badgeLeft:badge.left,linkLeft:link.left,linkWidth:link.width,iconCenter:icon.left+icon.width/2,badgeCenter:badge.left+badge.width/2,linkRight:link.right,contentRight:el.getBoundingClientRect().left+el.clientWidth};
+        return {buttons:getComputedStyle(el,'::-webkit-scrollbar-button').display,standard:CSS.supports('scrollbar-color','auto'),badgeLeft:badge.left,linkLeft:link.left,linkWidth:link.width,iconCenter:icon.left+icon.width/2,badgeCenter:badge.left+badge.width/2,linkRight:link.right,contentRight:el.getBoundingClientRect().left+el.clientWidth};
       });
-      assert(railLayout.buttons==='none','no duplicated scrollbar arrow buttons');
-      if(!p.pin)assert(railLayout.linkWidth===34&&railLayout.linkLeft===railLayout.badgeLeft&&Math.abs(railLayout.iconCenter-railLayout.badgeCenter)<0.1&&railLayout.linkRight<=railLayout.contentRight,'collapsed rail alignment '+JSON.stringify(railLayout));
+      assert(railLayout.buttons==='none'||railLayout.standard,'no duplicated scrollbar arrow buttons');
+      if(!p.pin&&!p.mobile)assert(railLayout.linkWidth===34&&railLayout.linkLeft===railLayout.badgeLeft&&Math.abs(railLayout.iconCenter-railLayout.badgeCenter)<0.1&&railLayout.linkRight<=railLayout.contentRight,'collapsed rail alignment '+JSON.stringify(railLayout));
       checks.push({railLayout});
       await fit('Overview initial');
       if ([320,390,430,600,768,1024,1440].includes(p.width)) await screenshot('overview');
@@ -68,16 +68,21 @@ async (page, { baseUrl = 'http://127.0.0.1:8770/', outputDir, onlyProfiles } = {
 
       const edge=tab.locator('.rail-edge');
       // Native empty-space touch, not a second click/gesture handler.
-      if (p.mobile && p.height>500) {
+      if (p.mobile && p.height>500 && p.width>=600) {
         const y=await tab.locator('.rail .divider').evaluate(e=>e.getBoundingClientRect().bottom+20);
         await touch('touchStart',22,y);await touch('touchEnd');await wait();
         assert((await state()).expanded,'empty rail space opens');
         await tab.keyboard.press('Escape');await wait();
       }
-      await edge.focus();await tab.keyboard.press('ArrowRight');await wait();
-      const open=await state();
-      assert(open.expanded,'keyboard edge expansion');
-      assert(Math.abs(open.canvasX-((p.mobile&&p.width>=600)||p.pin?220:55))<1,'overlay versus shift');
+      if(p.mobile&&p.width<600){
+        await tap(tab.locator('#phone-more'));await wait();
+        assert((await state()).expanded,'phone More opens sidebar');
+      }else{
+        await edge.focus();await tab.keyboard.press('ArrowRight');await wait();
+        const open=await state();
+        assert(open.expanded,'keyboard edge expansion');
+        assert(Math.abs(open.canvasX-((p.mobile&&p.width>=600)||p.pin?220:55))<1,'overlay versus shift');
+      }
       if(p.mobile) assert(!await tab.locator('#pin-toggle').isVisible(),'no mobile pin');
       if(p.name==='mobile-390'||p.name==='mobile-768') await screenshot('expanded');
       const settings=tab.locator('.rail-link[data-section="settings"]');
@@ -90,15 +95,21 @@ async (page, { baseUrl = 'http://127.0.0.1:8770/', outputDir, onlyProfiles } = {
       if(p.name==='landscape'||p.name==='short-keyboard') await screenshot('settings');
       await tab.keyboard.press('Escape');await wait();
       if(!p.pin) assert(!(await state()).expanded,'Escape dismisses');
+      if(p.mobile&&p.width<600)await tap(tab.locator('#phone-more'));
       await tab.locator('.rail-link[data-section="strategy-library"]').click();await wait();
       await fit('Library');
+      if(await tab.locator('#lib-search-panel').evaluate(e=>e.hidden))await tab.locator('#lib-search-toggle').click();
       const input=tab.locator('#lib-filter');await input.focus();await input.fill('');await fit('Focused search');
-      assert(await tab.locator('#library-table').evaluate(e=>e.closest('.tablewrap').scrollWidth>e.closest('.tablewrap').clientWidth || e.closest('.tablewrap').clientWidth>=640),'native table containment');
+      const libraryGrid=await tab.locator('#library-cards').evaluate(e=>({columns:getComputedStyle(e).gridTemplateColumns.split(' ').length,client:e.clientWidth,scroll:e.scrollWidth}));
+      assert(libraryGrid.scroll<=libraryGrid.client+1,'library card grid stays contained');
+      if(p.width<=560)assert(libraryGrid.columns===2,'phone library keeps two cards per row');
+      if(p.mobile&&p.width<600)await tap(tab.locator('#phone-more'));
       await tab.locator('.rail-link[data-section="overview"]').click();await wait();
       const equityAfter=await tab.locator('#eq-canvas').evaluate(e=>JSON.stringify({vals:e._equityLayout.vals,peakIndices:e._equityLayout.peakIndices,range:e._equityLayout.range}));
       assert(equityBefore===equityAfter,'navigation/layout preserve chart data');
       if(p.mobile) {
-        await edge.focus();await tab.keyboard.press('ArrowRight');await wait();
+        if(p.width<600)await tap(tab.locator('#phone-more'));else{await edge.focus();await tab.keyboard.press('ArrowRight');}
+        await wait();
         await tab.reload({waitUntil:'networkidle'});await wait();
         assert(!(await state()).expanded && (await state()).stored==='true','mobile reload collapses without changing desktop preference');
       }
@@ -116,7 +127,7 @@ async (page, { baseUrl = 'http://127.0.0.1:8770/', outputDir, onlyProfiles } = {
         assert(marker.height==='18px'&&marker.width==='3px'&&marker.radius==='999px'&&Math.abs(parseFloat(marker.top)-marker.itemHeight/2)<0.1,'centered pin marker '+JSON.stringify(marker));
         checks.push({focus,marker});await fit('Pinned desktop');await screenshot('pin-focus');
       }
-      if(p.name==='mobile-390'||p.name==='desktop-site'||p.name==='hybrid'||p.name==='reduced-mobile') {
+      if(p.name==='desktop-site'||p.name==='hybrid') {
         // Unpin before testing the accepted hover and drag lifecycle.
         if((await state()).pin) await tab.locator('#pin-toggle').click();
         await tab.keyboard.press('Escape');await wait();

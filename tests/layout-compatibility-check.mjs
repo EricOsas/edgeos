@@ -32,8 +32,12 @@ const evidence = { siteUrl: baseUrl, browser: null, assets: {}, results: [] };
 for (const asset of ['css/app.css', 'js/app.js', 'data/strategies.json', 'data/strategy-profiles.json', 'data/strategy-trades.json']) {
   const response = await fetch(new URL(asset, baseUrl), { signal: AbortSignal.timeout(15000) });
   assert(response.ok, asset + ' loads');
-  const bytes = Buffer.from(await response.arrayBuffer());
-  const expected = execFileSync('git', ['show', 'HEAD:' + asset], { cwd: root, maxBuffer: 64 * 1024 * 1024 });
+  let bytes = Buffer.from(await response.arrayBuffer());
+  let expected = execFileSync('git', ['show', 'HEAD:' + asset], { cwd: root, maxBuffer: 64 * 1024 * 1024 });
+  if (/\.(?:css|js|json|html)$/.test(asset)) {
+    bytes = Buffer.from(bytes.toString('utf8').replace(/\r\n/g, "\n"));
+    expected = Buffer.from(expected.toString('utf8').replace(/\r\n/g, "\n"));
+  }
   assert.equal(hash(bytes), hash(expected), asset + ': live bytes match the committed source');
   evidence.assets[asset] = hash(bytes);
 }
@@ -121,7 +125,7 @@ try {
       let ready = false;
       for (let i = 0; i < 300 && !ready; i++) {
         await delay(100);
-        ready = await evaluate("Boolean(document.querySelector('#eq-canvas')?._equityLayout?.series?.length && document.querySelector('#monitor-table tbody tr'))");
+        ready = await evaluate("Boolean(document.querySelector('#eq-canvas')?._equityLayout?.series?.length && document.querySelector('#monitor-cards .monitor-card'))");
       }
       assert(ready, 'Site data and chart initialized');
       await evaluate('Promise.race([document.fonts.ready,new Promise(resolve=>setTimeout(resolve,4000))]).then(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))))');
@@ -187,7 +191,7 @@ try {
       const portfolio = await evaluate("document.querySelector('#eq-canvas')._equityLayout.series");
       result.nativeActivations = [];
       for (let activation = 0; activation < 2; activation++) {
-        const point = await evaluate("(() => { const button=document.querySelector('#monitor-table tbody button'); button.scrollIntoView({block:'center'}); button.focus(); const rect=button.getBoundingClientRect(); return {x:rect.x+rect.width/2,y:rect.y+rect.height/2}; })()");
+        const point = await evaluate("(() => { const button=document.querySelector('#monitor-cards .monitor-select'); button.scrollIntoView({block:'center'}); button.focus(); const rect=button.getBoundingClientRect(); return {x:rect.x+rect.width/2,y:rect.y+rect.height/2}; })()");
         if (profile.mobile || profile.touch) {
           await send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ ...point, id: 1 }] });
           await send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
@@ -196,7 +200,7 @@ try {
           await send('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13 });
         }
         await evaluate('new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))');
-        const pressed = await evaluate("document.querySelector('#monitor-table tbody button').getAttribute('aria-pressed')");
+        const pressed = await evaluate("document.querySelector('#monitor-cards .monitor-select').getAttribute('aria-pressed')");
         result.nativeActivations.push({ activation: activation + 1, pressed });
         assert(pressed === String(activation === 0), 'Native activation selects, then deselects strategy: activation ' + (activation + 1) + ', pressed=' + pressed);
       }

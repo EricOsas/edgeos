@@ -11,7 +11,7 @@ const generated=[
  {name:'Other strategy',platform:'NT8',instrument:'GC',total_net_pnl_usd:5,curve:[]}
 ];
 function runtime(failingStorage=false){
- const stored=new Map([['edgeos:library:view','grid']]);
+ const stored=new Map([['edgeos:library:view:v2','list']]);
  const sandbox={STATE:{active:'strategy-library',libSubTab:'library',strategies:structuredClone(generated),sort:{key:'pnl',dir:-1}},localStorage:{getItem:key=>{if(failingStorage)throw Error('storage unavailable');return stored.get(key)||null;},setItem:(key,value)=>{if(failingStorage)throw Error('storage unavailable');stored.set(key,value);}},Map,Set,window:{matchMedia:()=>({matches:false,addEventListener(){}})},document:{},$:()=>null,$$:()=>[],sortRows:rows=>rows.slice(),requestAnimationFrame:()=>{},cancelAnimationFrame(){}};
  vm.createContext(sandbox);vm.runInContext(block,sandbox);
  // Selection tests isolate rendering; full DOM/motion behavior has a browser gate.
@@ -20,14 +20,14 @@ function runtime(failingStorage=false){
 }
 const plain=value=>JSON.parse(JSON.stringify(value));
 
-test('Library defaults to Cards instead of carrying the obsolete Grid preference',()=>{
+test('Library migrates the removed List/Grid preference to Cards',()=>{
  const r=runtime();assert.equal(r.libView(),'cards');
 });
-test('List, Tiles and Cards remain distinct selections',()=>{
- const r=runtime();for(const mode of ['tiles','list','cards']){r.setLibView(mode);assert.equal(r.libView(),mode);}
+test('only Tiles and Cards remain selectable; the removed List mode falls back to Cards',()=>{
+ const r=runtime();for(const mode of ['tiles','cards','list','grid']){r.setLibView(mode);assert.equal(r.libView(),mode==='tiles'?'tiles':'cards');}
 });
 test('view selection still works when harmless preference storage is unavailable',()=>{
- const r=runtime(true);r.setLibView('tiles');assert.equal(r.libView(),'tiles');r.setLibView('list');assert.equal(r.libView(),'list');
+ const r=runtime(true);r.setLibView('tiles');assert.equal(r.libView(),'tiles');r.setLibView('cards');assert.equal(r.libView(),'cards');
 });
 test('platform and text filtering preserve exact strategy identities, metrics and curves',()=>{
  const r=runtime();assert.equal(typeof r.libraryRows,'function','shared Library filter must exist');

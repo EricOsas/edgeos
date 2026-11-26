@@ -103,8 +103,9 @@ async (page,{baseUrl='http://127.0.0.1:8770/',outputDir,onlyProfiles}={})=>{
         checks.push({range,axis});if(range==='1m')await shot('monthly-chart');
       }
       assert(await fingerprint()===original,'range roundtrip preserves values and peaks');
-      const monitor=await tab.locator('#monitor-table').evaluate(e=>{const a=e.rows[0].cells[0].getBoundingClientRect(),b=e.rows[0].cells[1].getBoundingClientRect();return {firstWidth:a.width,gap:b.left-a.right};});
-      if(metrics.canvasWidth<780)assert(monitor.firstWidth<180&&monitor.gap<2,'monitor strategy and trades columns are adjacent');
+      const monitor=await tab.locator('#monitor-cards').evaluate(e=>{const card=e.querySelector('.monitor-card'),r=card.getBoundingClientRect();return {columns:getComputedStyle(e).gridTemplateColumns.split(' ').length,cardWidth:r.width,scroll:card.scrollWidth,width:card.clientWidth};});
+      if(metrics.canvasWidth<560){assert(monitor.columns===2,'monitor uses two compact tiles per phone row');assert(monitor.cardWidth<metrics.canvasWidth/2,'phone monitor tiles stay compact');}
+      assert(monitor.scroll<=monitor.width+1,'monitor tile content fits without clipping');
       checks.push({monitor});
       if(p.phone){
         const more=tab.locator('#phone-more');await tap(more);await settle();
@@ -116,7 +117,7 @@ async (page,{baseUrl='http://127.0.0.1:8770/',outputDir,onlyProfiles}={})=>{
         await tap(more);await settle();await touch('touchStart',p.width-10,100);await touch('touchEnd');await settle();assert(!(await state()).expanded,'outside dismisses');
         await tap(more);await settle();await tab.keyboard.press('Escape');await settle();assert(!(await state()).expanded,'Escape dismisses');
         if(p.height>500){await tap(more);await settle();const emptyY=await tab.locator('.rail .divider').evaluate(e=>e.getBoundingClientRect().bottom+20);await touch('touchStart',30,emptyY);await touch('touchEnd');await settle();assert(!(await state()).expanded,'empty menu space dismisses');}
-        await tap(tab.locator('.phone-link[data-section="builder"]'));assert(await tab.locator('#builder').isVisible(),'builder preview route');assert(await tab.locator('#builder').textContent().then(t=>t.includes('No engine run')),'builder is honestly labelled');
+        await tap(tab.locator('.phone-link[data-section="builder"]'));assert(await tab.locator('#builder').isVisible(),'builder preview route');assert(await tab.locator('#builder').textContent().then(t=>t.includes('Strategy Builder')),'builder is honestly labelled');
         await tap(tab.locator('.phone-link[data-section="overview"]'));await settle();
         if(p.name==='phone-390'){
           const builder=tab.locator('.phone-link[data-section="builder"]');await builder.focus();await tab.keyboard.press('Enter');

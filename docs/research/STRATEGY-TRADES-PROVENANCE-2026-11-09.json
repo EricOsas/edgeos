@@ -2,16 +2,51 @@
   "sources": [
     {
       "platform": "MT5",
-      "ledger": "portfolio-research/MT5/reports/normalized_event_ledger.csv",
-      "sha256": "1a4a5c991fe558d7a3ece51010c17316d87aef0cb427348ebe98f79c8d8c942c"
+      "ledger": "portfolio-research/reports/mt5/reports/normalized_event_ledger.csv",
+      "sha256": "c4196ee0685619e0338158445287fd534fcdfa5dde1c2358a6399bf01699c990"
     },
     {
       "platform": "NT8",
-      "ledger": "portfolio-research/NT8/reports/normalized_event_ledger.csv",
-      "sha256": "0747b902fb411b565d9a9694ce162ffe11448ac4af75d64c11e770c39fa27159"
+      "ledger": "portfolio-research/reports/nt8/reports/normalized_event_ledger.csv",
+      "sha256": "63e9dbd584e76f85cfe72039762ec28ebac7009cf8281621d06b38cd35051656"
     }
   ],
   "reconciliation": [
+    {
+      "strategy": "MT5::Gold X9 (Very high)",
+      "completed_trade_rows": 0,
+      "source_events": 26806,
+      "closed_rows": 13403,
+      "net_pnl": "85109457.240000000122614"
+    },
+    {
+      "strategy": "MT5::Gold X9 (High)",
+      "completed_trade_rows": 0,
+      "source_events": 11050,
+      "closed_rows": 5525,
+      "net_pnl": "80475334.63000000013383"
+    },
+    {
+      "strategy": "MT5::Gold X9 (Moderate)",
+      "completed_trade_rows": 0,
+      "source_events": 8294,
+      "closed_rows": 4147,
+      "net_pnl": "69435728.119999999996758"
+    },
+    {
+      "strategy": "MT5::Gold X9 (Low)",
+      "completed_trade_rows": 0,
+      "source_events": 3742,
+      "closed_rows": 1871,
+      "net_pnl": "41844619.15000000011407"
+    },
+    {
+      "strategy": "MT5::Gold X9 (Extremely low)",
+      "completed_trade_rows": 0,
+      "source_events": 1116,
+      "closed_rows": 558,
+      "net_pnl": "13681578.72999999998496"
+    },
     {
       "strategy": "MT5::Tokyo Coil",
       "completed_trade_rows": 0,
@@ -25,6 +60,13 @@
       "source_events": 1066,
       "closed_rows": 1066,
       "net_pnl": "422052.24"
+    },
+    {
+      "strategy": "NT8::FVG Duo",
+      "completed_trade_rows": 1407,
+      "source_events": 1407,
+      "closed_rows": 1407,
+      "net_pnl": "361400.48"
     },
     {
       "strategy": "NT8::Gold ORB (RBE)",
@@ -76,6 +118,13 @@
       "net_pnl": "182897.48"
     },
     {
+      "strategy": "MT5::FVG Duo",
+      "completed_trade_rows": 0,
+      "source_events": 2531,
+      "closed_rows": 1274,
+      "net_pnl": "154355.94"
+    },
+    {
       "strategy": "NT8::Vault Break",
       "completed_trade_rows": 1443,
       "source_events": 1443,
@@ -109,6 +158,27 @@
       "source_events": 482,
       "closed_rows": 482,
       "net_pnl": "55765.0"
+    },
+    {
+      "strategy": "MT5::GotobiFix EURJPY",
+      "completed_trade_rows": 946,
+      "source_events": 946,
+      "closed_rows": 946,
+      "net_pnl": "34351.70"
+    },
+    {
+      "strategy": "MT5::GotobiFix GBPJPY",
+      "completed_trade_rows": 953,
+      "source_events": 953,
+      "closed_rows": 953,
+      "net_pnl": "33367.09"
+    },
+    {
+      "strategy": "MT5::GotobiFix USDJPY",
+      "completed_trade_rows": 952,
+      "source_events": 952,
+      "closed_rows": 952,
+      "net_pnl": "31498.11"
     },
     {
       "strategy": "MT5::Opening-Shock Continuation",
@@ -146,7 +216,7 @@
       "net_pnl": "2124.95"
     }
   ],
-  "export_sha256": "7de10fdbe88987033eb44950a9906e1b3f9b6d30cd326faea790187eabf7cac5",
+  "export_sha256": "014d91a181a40f748f82f486152388586e5b60f29b0d1ad28d2c2bf128059a57",
   "daily_activity": "Per-strategy business-day calendar unioned with actual event dates. net_pnl sums every normalized source event by exit/cashflow date; source_events counts all ledger rows; closed_rows counts is_closed_trade rows.",
   "excluded": "Raw source filenames, account identifiers, deal IDs, balances and private metadata. MT5 deal cashflows are not paired into trades.",
   "timestamps": "As exported; no timezone conversion."
