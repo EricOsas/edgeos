@@ -126,8 +126,12 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
   $$("#library-table tbody, #monitor-table tbody").forEach((el) => el.classList.add("nav-scroll"));
   $$("div.tablewrap").forEach((el) => {
     el.tabIndex = 0;
-    el.setAttribute("role", "region");
-    el.setAttribute("aria-label", "Scrollable trading table");
+    if (!el.hasAttribute("role")) el.setAttribute("role", "region");
+    if (el.hasAttribute("aria-label") || el.hasAttribute("aria-labelledby")) return;
+    const table = el.querySelector("table");
+    const caption = table && table.querySelector("caption");
+    const name = (table && table.getAttribute("aria-label")) || (caption && caption.textContent.trim()) || "Trading table";
+    el.setAttribute("aria-label", name);
   });
 
   /* sidebar expand/collapse */
@@ -165,6 +169,18 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
   document.fonts.ready.then(() => { logoWidth = measureLogoWidth(); updateLogo(RAIL.getBoundingClientRect().width); });
   function cancelHover() { clearTimeout(hoverTimer); }
 
+  const INERT_SUPPORTED = "inert" in HTMLElement.prototype;
+  function setInert(el, on) {
+    if (!el) return;
+    if (INERT_SUPPORTED) { el.inert = on; return; }
+    if (on) {
+      el.setAttribute("data-inert-fallback", "true");
+      el.setAttribute("aria-hidden", "true");
+    } else {
+      el.removeAttribute("data-inert-fallback");
+      if (el.getAttribute("aria-hidden") === "true") el.removeAttribute("aria-hidden");
+    }
+  }
   function updateSidebar() {
     PHONE = MOBILE && (innerWidth < 768 || Math.min(screen.width || innerWidth, screen.height || innerHeight) < 768);
     railWidth = PHONE ? 0 : 55;
@@ -179,9 +195,9 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
     shellEl.classList.toggle("mobile-shift", MOBILE && !PHONE && widerMobile.matches && isExpanded);
     shellEl.classList.toggle("rail-open", PHONE && isExpanded);
     PHONE_NAV.hidden = !PHONE;
-    RAIL.inert = PHONE && !isExpanded;
+    setInert(RAIL, PHONE && !isExpanded);
     RAIL.setAttribute("aria-hidden", String(PHONE && !isExpanded));
-    $(".canvas").inert = PHONE && isExpanded;
+    setInert($(".canvas"), PHONE && isExpanded);
     MORE_BTN.setAttribute("aria-expanded", String(PHONE && isExpanded));
     RAIL_EDGE.setAttribute("aria-valuemin", String(railWidth));
     RAIL_EDGE.setAttribute("aria-valuemax", String(expandedWidth));
@@ -200,6 +216,16 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
     PIN_BTN.title = isPinned ? "Unpin sidebar" : "Pin sidebar";
     PIN_BTN.setAttribute("aria-label", PIN_BTN.title);
   }
+  document.addEventListener("keydown", (event) => {
+    if (event.key !== "Tab" || !PHONE || !STATE.expanded) return;
+    const focusables = $$("a[href], button:not(:disabled), input:not(:disabled), select:not(:disabled), [tabindex]:not([tabindex='-1'])", RAIL)
+      .filter((el) => el.getClientRects().length);
+    if (!focusables.length) return;
+    const first = focusables[0], last = focusables[focusables.length - 1];
+    if (!RAIL.contains(document.activeElement)) { event.preventDefault(); first.focus(); return; }
+    if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
+    else if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
+  });
 
   /* A passing mouse must not start the opening animation. */
   RAIL.addEventListener("pointerenter", (e) => {
@@ -304,7 +330,7 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
     updateSidebar();
   });
   window.addEventListener("keydown", (e) => {
-    if (e.key === "Escape") {
+    if (e.key === "Escape" && !e.defaultPrevented && !document.querySelector("dialog[open]")) {
       if (drag) finishDrag({ type: "pointercancel", pointerId: drag.pointerId });
       cancelHover(); dragAwaitingReentry = false; isHovered = false; updateSidebar();
     }
@@ -427,6 +453,13 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
     return s + Math.abs(v).toFixed(dec);
   }
   function clsSign(v) { return money(v) >= 0 ? "pos" : "neg"; }
+  const SECTION_TITLES = { overview: "Overview", "strategy-library": "Strategy Library", builder: "Strategy Builder", portfolio: "Portfolio", research: "Research", "prop-firms": "Prop Firms", accounts: "Accounts", settings: "Settings", integrations: "Integrations" };
+  function setDocumentTitle(title) { document.title = "EdgeOS — " + (title || "Overview"); }
+  $(".skip-link").addEventListener("click", (event) => {
+    event.preventDefault();
+    const main = $("#main-content");
+    if (main) main.focus({ preventScroll: true });
+  });
 
   function fmtDate(isoStr) {
     if (!isoStr) return "—";
@@ -445,6 +478,7 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
   }
 
   async function load() {
+    const errorBox = $("#app-load-error"), errorText = $("#app-load-error-text");
     try {
       const res = await fetch("data/strategies.json", { cache: "no-store" });
       const payload = await res.json();
@@ -456,10 +490,16 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
       $("#src-strategy-count").textContent = (payload.strategies || []).length;
       $("#src-last-build").textContent = formattedUtc;
       buildTabs();
-      setSection(location.hash.replace("#", "") || "overview");
+      const initial = location.hash.replace("#", "");
+      setSection(Object.prototype.hasOwnProperty.call(SECTION_TITLES, initial) || initial === "detail" ? initial : "overview");
       updateRangeLabel();
+      if (errorBox) errorBox.hidden = true;
+      return true;
     } catch (err) {
       console.error("EdgeOS data load failed:", err);
+      if (errorBox) errorBox.hidden = false;
+      if (errorText) errorText.textContent = "Strategy data could not be loaded. The last visible values may be stale.";
+      return false;
     }
   }
 
@@ -500,19 +540,24 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
       if ((STATE.active === "settings" || STATE.active === "integrations") && id !== "settings" && id !== "integrations" && INT_LOGIN_OPEN) closeIntegrationLogin(false);
     }
 
+    if (id !== "detail") setDocumentTitle(SECTION_TITLES[id] || "Overview");
     if (id === "detail") {
-      $$(".rail-link").forEach((a) => a.classList.toggle("active", a.dataset.section === "strategy-library"));
+      $$(".rail-link").forEach((a) => {
+        const active = a.dataset.section === "strategy-library";
+        a.classList.toggle("active", active);
+        a.setAttribute("aria-current", active ? "page" : "false");
+      });
     } else if (id === "integrations") {
       $$(".rail-link").forEach((a) => {
         const active = a.dataset.section === "settings";
         a.classList.toggle("active", active);
-        a.setAttribute("aria-current", active ? "true" : "false");
+        a.setAttribute("aria-current", active ? "page" : "false");
       });
     } else {
       $$(".rail-link").forEach((a) => {
         const active = a.dataset.section === id;
         a.classList.toggle("active", active);
-        a.setAttribute("aria-current", active ? "true" : "false");
+        a.setAttribute("aria-current", active ? "page" : "false");
       });
     }
 
@@ -573,12 +618,30 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
       (!withStrategy ? "<td" + label("Time") + ">" + esc(row.timeText || "—") + "</td>" : "") +
       "</tr>";
   }
+  function accApplyTableLabels(table) {
+    if (!table) return;
+    table.setAttribute("role", "table");
+    const groups = table.querySelectorAll("thead, tbody");
+    groups.forEach((group, index) => group.setAttribute("role", "rowgroup"));
+    table.querySelectorAll("thead th").forEach((th) => th.setAttribute("role", "columnheader"));
+    table.querySelectorAll("tbody tr").forEach((tr) => {
+      tr.setAttribute("role", "row");
+      tr.querySelectorAll("td").forEach((td) => {
+        td.setAttribute("role", "cell");
+        const label = td.getAttribute("data-label");
+        if (!label) return;
+        const value = (td.textContent || "").replace(/\s+/g, " ").trim() || "—";
+        td.setAttribute("aria-label", label + ": " + value);
+      });
+    });
+  }
   function accTable(tbodySel, rows, emptyText) {
     const tbody = $(tbodySel);
     const withStrategy = tbodySel === "#acc-history-table tbody";
     const columns = withStrategy ? 6 : 5;
     tbody.innerHTML = rows.length ? rows.map((row) => accRow(row, withStrategy)).join("")
       : "<tr class='acc-empty-row'><td colspan='" + columns + "' class='small muted' style='text-align:center;padding:16px;'>" + emptyText + "</td></tr>";
+    accApplyTableLabels(tbody.closest("table"));
   }
   const ACC_SERIES_COLORS = ["#3b82f6", "#c49038", "#3a9b76", "#a06bd4", "#5cb8d1"];
   function accChartLabel(ms) {
@@ -922,6 +985,7 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
     const title = $("#acc-title");
     const subtitle = $("#acc-subtitle");
     if (title) title.textContent = page === "provider" ? accProviderMeta(provider).name : "Accounts";
+    setDocumentTitle(page === "provider" ? accProviderMeta(provider).name : "Accounts");
     if (subtitle) {
       subtitle.textContent = page === "provider"
         ? accProviderMeta(provider).blurb
@@ -1242,13 +1306,14 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
     const tbody = $("#acc-list-table tbody");
     if (tbody) {
       tbody.innerHTML = accounts.map((account, index) =>
-        "<tr data-acc=\"" + index + "\"><td><strong>" + esc(account.maskedBrokerId) + "</strong></td>" +
-        "<td>" + esc(account.currency || "—") + "</td>" +
-        "<td class=\"num\">" + (account.balance == null ? "—" : fmtUsd(account.balance, false)) + "</td>" +
-        "<td class=\"num\">" + (account.equity == null ? "—" : fmtUsd(account.equity, false)) + "</td>" +
-        "<td>" + esc(account.lastTradeText) +
+        "<tr data-acc=\"" + index + "\" tabindex=\"0\" role=\"row\" aria-label=\"Open account " + esc(account.maskedBrokerId) + "\"><td data-label=\"Account\"><strong>" + esc(account.maskedBrokerId) + "</strong></td>" +
+        "<td data-label=\"Currency\">" + esc(account.currency || "—") + "</td>" +
+        "<td class=\"num\" data-label=\"Balance\">" + (account.balance == null ? "—" : fmtUsd(account.balance, false)) + "</td>" +
+        "<td class=\"num\" data-label=\"Equity\">" + (account.equity == null ? "—" : fmtUsd(account.equity, false)) + "</td>" +
+        "<td data-label=\"Last traded\">" + esc(account.lastTradeText) +
         " <span class=\"pill " + accFreshnessClass(account.freshness) + "\">" + esc(account.freshnessText || "Unknown") + "</span></td></tr>"
       ).join("");
+      accApplyTableLabels(tbody.closest("table"));
       accBindAccountButtons(tbody, accounts);
     }
     const cards = $("#acc-cards-wrap");
@@ -1665,6 +1730,7 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
     $("#acc-back").hidden = false;
     $("#acc-back").textContent = "Back to login";
     $("#acc-title").textContent = account.maskedBrokerId + (account.demo ? " (demo)" : "");
+    setDocumentTitle(account.maskedBrokerId + " account");
     const connection = accSourceConnection();
     $("#acc-subtitle").textContent = connection ? connection.label : "Account detail";
     renderAccountDetail(account);
@@ -1983,6 +2049,7 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
   });
   accSetViewMode(ACC_VIEW_MODE);
   document.addEventListener("keydown", (event) => {
+    if (event.defaultPrevented) return;
     if (event.key === "Escape" && INT_LOGIN_OPEN && (STATE.active === "settings" || STATE.active === "integrations")) closeIntegrationLogin(true);
   });
   async function renderAccounts() {
@@ -2397,6 +2464,18 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
     let ctx = canvas.getContext("2d");
     const dpr = window.devicePixelRatio || 1;
     const wrap = canvas.parentElement;
+    const baseLabel = canvas.dataset.chartLabel || "Equity curve";
+    let status = canvas._a11yStatus;
+    if (!status) {
+      status = document.createElement("p");
+      status.className = "sr-only";
+      status.id = (canvas.id || "equity") + "-value";
+      status.setAttribute("role", "status");
+      status.setAttribute("aria-live", "polite");
+      wrap.appendChild(status);
+      canvas._a11yStatus = status;
+    }
+    canvas.setAttribute("aria-describedby", status.id);
     const isLight = document.documentElement.getAttribute("data-theme") === "light";
     const viewport = `${window.innerWidth}:${window.innerHeight}:${dpr}`;
     const previous = canvas._equityLayout;
@@ -2418,6 +2497,8 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
     const series = sameData ? previous.series : getSeries();
     if (series.length === 0) {
       canvas._equityLayout = null;
+      canvas.setAttribute("aria-label", baseLabel + ". No data for the selected time range.");
+      if (status) status.textContent = "No data for the selected time range.";
       ctx.clearRect(0, 0, w, h);
       ctx.fillStyle = isLight ? "#6b6b70" : "#7a7c82";
       ctx.font = "12px IBM Plex Mono, monospace";
@@ -2426,6 +2507,7 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
       return;
     }
 
+    canvas.setAttribute("aria-label", baseLabel + ", " + series.length + " observations from " + series[0].d + " to " + series[series.length - 1].d + ". Use Left and Right arrow keys to inspect values.");
     const vals = sameData ? previous.vals : series.map((x) => money(x.v));
     const minV = Math.min(0, ...vals);
     const maxV = Math.max(0, ...vals);
@@ -2675,35 +2757,20 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
       canvas._tooltip = eqTooltipEl;
 
       let touchPointer = null;
-      function showPoint(e, touch = false) {
-        const rect = canvas.getBoundingClientRect();
-        const mx = e.clientX - rect.left;
-        const curSeries = canvas._equityLayout?.series || [];
-        if (curSeries.length === 0) return;
-
-        const curVals = curSeries.map((p) => money(p.v));
-        const curW = wrap.clientWidth || 700;
-        const curH = wrap.clientHeight || 260;
-        const cLeft = canvas._equityLayout.leftPad;
-        const cRight = canvas._equityLayout.rightPad;
-        const cPlotW = Math.max(10, curW - cLeft - cRight);
-
-        if (!touch && (mx < cLeft - 10 || mx > curW - cRight + 10)) {
-          if (eqTooltipEl) eqTooltipEl.style.display = "none";
-          canvas._redraw();
-          return;
-        }
-
-        const ratio = Math.max(0, Math.min(1, (mx - cLeft) / cPlotW));
-        const idx = Math.min(curSeries.length - 1, Math.max(0, Math.round(ratio * (curSeries.length - 1))));
+      function showPointAtIndex(idx, clientY = null) {
+        const layout = canvas._equityLayout;
+        if (!layout || !layout.series.length) return;
+        const curSeries = layout.series, curVals = layout.vals;
+        idx = Math.max(0, Math.min(curSeries.length - 1, Math.round(idx)));
         const pt = curSeries[idx];
         const val = curVals[idx];
-
         let peak = -Infinity;
         for (let j = 0; j <= idx; j++) if (curVals[j] > peak) peak = curVals[j];
         const dd = peak - val;
 
         canvas._redraw({ idx });
+        canvas._keyIndex = idx;
+        if (status) status.textContent = (pt.tip || pt.d) + ". Cumulative P&L " + fmtUsd(val, true) + ". Drawdown " + fmtUsd(dd, false) + ".";
 
         if (eqTooltipEl) {
           eqTooltipEl.innerHTML =
@@ -2712,16 +2779,54 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
             '<div class="eq-tooltip-row"><span>Drawdown:</span><span class="eq-tooltip-val neg">' + fmtUsd(dd, false) + '</span></div>';
           eqTooltipEl.style.display = "block";
 
-          const px = cLeft + (idx / (curSeries.length - 1 || 1)) * cPlotW;
+          const curW = wrap.clientWidth || 700;
+          const curH = wrap.clientHeight || 260;
+          const px = layout.leftPad + (idx / (curSeries.length - 1 || 1)) * Math.max(10, curW - layout.leftPad - layout.rightPad);
           const tipW = eqTooltipEl.offsetWidth || 160;
           let tipX = px + 12;
-          if (tipX + tipW > curW - 12) {
-            tipX = px - tipW - 12;
-          }
+          if (tipX + tipW > curW - 12) tipX = px - tipW - 12;
           eqTooltipEl.style.left = Math.max(8, tipX) + "px";
-          eqTooltipEl.style.top = Math.max(8, Math.min(e.clientY - rect.top - 20, curH - 70)) + "px";
+          const top = clientY == null ? layout.topPad + 8 : clientY - 20;
+          eqTooltipEl.style.top = Math.max(8, Math.min(top, curH - 70)) + "px";
         }
       }
+      function showPoint(e, touch = false) {
+        const rect = canvas.getBoundingClientRect();
+        const mx = e.clientX - rect.left;
+        const layout = canvas._equityLayout;
+        if (!layout || !layout.series.length) return;
+        const curW = wrap.clientWidth || 700;
+        const cLeft = layout.leftPad, cRight = layout.rightPad;
+        const cPlotW = Math.max(10, curW - cLeft - cRight);
+        if (!touch && (mx < cLeft - 10 || mx > curW - cRight + 10)) {
+          if (eqTooltipEl) eqTooltipEl.style.display = "none";
+          canvas._redraw();
+          return;
+        }
+        const ratio = Math.max(0, Math.min(1, (mx - cLeft) / cPlotW));
+        showPointAtIndex(ratio * (layout.series.length - 1), e.clientY - rect.top);
+      }
+      canvas.addEventListener("keydown", (event) => {
+        if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) return;
+        const layout = canvas._equityLayout;
+        if (!layout || !layout.series.length) return;
+        event.preventDefault();
+        let idx = Number.isInteger(canvas._keyIndex) ? canvas._keyIndex : layout.series.length - 1;
+        if (event.key === "Home") idx = 0;
+        else if (event.key === "End") idx = layout.series.length - 1;
+        else idx += event.key === "ArrowRight" ? 1 : -1;
+        showPointAtIndex(idx);
+      });
+      canvas.addEventListener("focus", () => {
+        const layout = canvas._equityLayout;
+        if (!layout || !layout.series.length) return;
+        const idx = Number.isInteger(canvas._keyIndex) ? canvas._keyIndex : layout.series.length - 1;
+        showPointAtIndex(idx);
+      });
+      canvas.addEventListener("blur", () => {
+        if (eqTooltipEl) eqTooltipEl.style.display = "none";
+        canvas._redraw();
+      });
 
       canvas.addEventListener("mousemove", (e) => {
         if (touchPointer !== null || e.sourceCapabilities?.firesTouchEvents) return;
@@ -3093,6 +3198,7 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
   function renderDetail() {
     const s = STATE.detail;
     if (!s) { setSection("strategy-library"); return; }
+    setDocumentTitle(s.name + " strategy");
     $("#detail-title").textContent = esc(s.name);
     $("#detail-sub").textContent = s.platform;
     $("#detail-equity-title").textContent = s.name + " · " + s.platform + " equity";
@@ -3298,18 +3404,29 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
   $("#detail-trades-next").addEventListener("click", () => { STATE.tradePage++; renderStrategyTrades(); });
   $("#detail-trades-retry").addEventListener("click", renderStrategyTrades);
 
-  /* column sort */
-  $$("th[data-sort]").forEach((th) => {
-    th.addEventListener("click", () => {
-      const key = th.dataset.sort;
+  /* column sort: real buttons keep keyboard focus and announce direction */
+  function syncMonitorSort() {
+    $$("#monitor-table th[data-sort]").forEach((th) => {
+      if (th.dataset.sort === STATE.sort.key) th.setAttribute("aria-sort", STATE.sort.dir === 1 ? "ascending" : "descending");
+      else th.removeAttribute("aria-sort");
+    });
+  }
+  $$("#monitor-table th[data-sort] .sort-btn").forEach((button) => {
+    button.addEventListener("click", () => {
+      const th = button.closest("th"), key = th.dataset.sort;
       if (STATE.sort.key === key) STATE.sort.dir *= -1;
       else { STATE.sort.key = key; STATE.sort.dir = -1; }
+      syncMonitorSort();
+      const status = $("#monitor-sort-status");
+      if (status) status.textContent = button.textContent.trim() + " sorted " + (STATE.sort.dir === 1 ? "ascending" : "descending") + ".";
       if (STATE.active === "overview") renderMonitorTable();
       else if (STATE.active === "library") renderLibrary();
       else if (STATE.active === "live-monitor") renderLiveMonitor();
     });
   });
+  syncMonitorSort();
 
+  const rowCollator = new Intl.Collator(undefined, { numeric: true, sensitivity: "base" });
   function sortRows(rows) {
     const k = STATE.sort.key;
     // slice().sort() rather than toSorted(): Chrome 101 (Android 9) is a supported target.
@@ -3328,6 +3445,7 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
       else if (k === "date") { av = a.last_date || ""; bv = b.last_date || ""; }
       else { av = 0; bv = 0; }
       if (av === bv) return 0;
+      if (typeof av === "string" || typeof bv === "string") return rowCollator.compare(String(av), String(bv)) * STATE.sort.dir;
       return av < bv ? -STATE.sort.dir : STATE.sort.dir;
     });
   }
@@ -3367,11 +3485,16 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
     libraryOptions.addEventListener("pointercancel", () => { pressedOutside = false; });
   }
 
-  $("#btn-refresh").addEventListener("click", () => {
+  $("#btn-refresh").addEventListener("click", async () => {
     const btn = $("#btn-refresh");
+    if (btn.disabled) return;
+    btn.disabled = true;
     btn.textContent = "Refreshing…";
-    setTimeout(() => { load(); btn.textContent = "Refresh"; }, 600);
+    const ok = await load();
+    btn.textContent = ok ? "Refreshed" : "Retry";
+    setTimeout(() => { btn.textContent = "Refresh"; btn.disabled = false; }, 1400);
   });
+  $("#app-load-retry").addEventListener("click", () => load());
 
   $("#detail-close").addEventListener("click", () => {
     STATE.detail = null;

@@ -2,16 +2,20 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import os from 'node:os';
 import { fileURLToPath } from 'node:url';
-import { spawn } from 'node:child_process';
+import { spawn, execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import assert from 'node:assert/strict';
 
-const [executable, baseUrl, outputDir] = process.argv.slice(2);
-assert(executable && baseUrl && outputDir, 'Usage: node layout-compatibility-check.mjs <chrome> <site-url> <evidence-directory>');
+const [executable, baseUrl, outputDir, profileFilter, expectedFileVersion] = process.argv.slice(2);
+assert(executable && baseUrl && outputDir, 'Usage: node layout-compatibility-check.mjs <chrome> <site-url> <evidence-directory> [profile-filter] [expected-file-version]');
+if (expectedFileVersion) {
+  const fileVersion = execFileSync('powershell', ['-NoProfile', '-Command', `(Get-Item -LiteralPath '${executable.replace(/'/g, "''")}').VersionInfo.FileVersion`], { encoding: 'utf8' }).trim();
+  assert.equal(fileVersion, expectedFileVersion, 'browser executable FileVersion must match the claimed engine');
+}
 const root = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 const hash = bytes => createHash('sha256').update(bytes).digest('hex');
 const delay = ms => new Promise(resolve => setTimeout(resolve, ms));
-const profiles = [
+const allProfiles = [
   { name: 'tecno-portrait', width: 360, height: 800, mobile: true },
   { name: 'android-display-scale', width: 384, height: 800, mobile: true },
   { name: 'wide-phone', width: 414, height: 896, mobile: true },
@@ -22,6 +26,8 @@ const profiles = [
   { name: 'tiny-pinned-desktop', width: 480, height: 850, mobile: false, pin: true },
   { name: 'wide-desktop', width: 1440, height: 900, mobile: false }
 ];
+const profiles = profileFilter && profileFilter !== '*' ? allProfiles.filter(profile => profile.name.includes(profileFilter)) : allProfiles;
+assert(profiles.length > 0, 'profile filter matches at least one profile: ' + profileFilter);
 const evidence = { siteUrl: baseUrl, browser: null, assets: {}, results: [] };
 for (const asset of ['css/app.css', 'js/app.js', 'data/strategies.json', 'data/strategy-profiles.json', 'data/strategy-trades.json']) {
   const response = await fetch(new URL(asset, baseUrl), { signal: AbortSignal.timeout(15000) });
@@ -34,6 +40,7 @@ for (const asset of ['css/app.css', 'js/app.js', 'data/strategies.json', 'data/s
 await fs.mkdir(outputDir, { recursive: true });
 const fixture = await fs.readFile(path.join(root, 'tests/strategy-detail-devtools.js'), 'utf8');
 const libraryFixture = await fs.readFile(path.join(root, 'tests/library-controls-devtools.js'), 'utf8');
+const accountsFixture = await fs.readFile(path.join(root, 'tests/accounts-ui-devtools.js'), 'utf8');
 const profileDir = await fs.mkdtemp(path.join(os.tmpdir(), 'edgeos-layout-cdp-'));
 const browser = spawn(executable, ['--headless', '--disable-gpu', '--no-sandbox', '--enable-logging=stderr', '--no-first-run', '--no-default-browser-check',
   '--disable-background-timer-throttling', '--disable-renderer-backgrounding', '--remote-debugging-address=127.0.0.1',
@@ -76,6 +83,7 @@ try {
   assert(endpoint, 'Chrome started; exit=' + browser.exitCode + ': ' + startup.slice(-500));
   const address = new URL(endpoint), origin = 'http://127.0.0.1:' + address.port;
   evidence.browser = (await (await fetch(origin + '/json/version')).json()).Browser;
+  evidence.browserFileVersion = expectedFileVersion || null;
   socket = new WebSocket(endpoint);
   socket.addEventListener('message', event => {
     const message = JSON.parse(event.data), request = pending.get(message.id);
@@ -179,7 +187,7 @@ try {
       const portfolio = await evaluate("document.querySelector('#eq-canvas')._equityLayout.series");
       result.nativeActivations = [];
       for (let activation = 0; activation < 2; activation++) {
-        const point = await evaluate("(() => { const button=document.querySelector('#monitor-table button'); button.scrollIntoView({block:'center'}); button.focus(); const rect=button.getBoundingClientRect(); return {x:rect.x+rect.width/2,y:rect.y+rect.height/2}; })()");
+        const point = await evaluate("(() => { const button=document.querySelector('#monitor-table tbody button'); button.scrollIntoView({block:'center'}); button.focus(); const rect=button.getBoundingClientRect(); return {x:rect.x+rect.width/2,y:rect.y+rect.height/2}; })()");
         if (profile.mobile || profile.touch) {
           await send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ ...point, id: 1 }] });
           await send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
@@ -188,12 +196,17 @@ try {
           await send('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13 });
         }
         await evaluate('new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))');
-        const pressed = await evaluate("document.querySelector('#monitor-table button').getAttribute('aria-pressed')");
+        const pressed = await evaluate("document.querySelector('#monitor-table tbody button').getAttribute('aria-pressed')");
         result.nativeActivations.push({ activation: activation + 1, pressed });
         assert(pressed === String(activation === 0), 'Native activation selects, then deselects strategy: activation ' + (activation + 1) + ', pressed=' + pressed);
       }
       assert.deepEqual(await evaluate("document.querySelector('#eq-canvas')._equityLayout.series"), portfolio, 'Native deselection restores the same portfolio curve');
       result.nativeInput = profile.mobile || profile.touch ? 'two native taps' : 'two native Enter activations';
+      if (profile.name === 'wide-desktop' && theme === 'dark') {
+        await send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
+        result.accounts = await evaluate('(' + accountsFixture + ')()');
+        await send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'no-preference' }] });
+      }
       result.passed = true;
     } catch (error) { result.error = error.message.split('\n')[0]; }
     finally { await send('Page.removeScriptToEvaluateOnNewDocument', { identifier: bootstrap.identifier }); }

@@ -1,0 +1,88 @@
+/* Synthetic account UI regression: login ordering, filtering, detail, sign-out scope, Add login and Forget. */
+async () => {
+  const $ = selector => document.querySelector(selector);
+  const $$ = selector => [...document.querySelectorAll(selector)];
+  const assert = (ok, message) => { if (!ok) throw Error(message); };
+  const frame = () => new Promise(resolve => requestAnimationFrame(resolve));
+  const wait = async (predicate, label) => {
+    const until = performance.now() + 10000;
+    while (!predicate()) { if (performance.now() > until) throw Error('Timed out: ' + label); await frame(); }
+    await frame();
+  };
+  const json = body => new Response(JSON.stringify(body), { status: 200, headers: { 'content-type': 'application/json' } });
+  const account = (id, label, credential) => ({
+    account_id: id, label, provider: 'myfxbook', base_currency: 'USD',
+    connection: { id: 'broker-' + id, credential_id: credential, source_method: 'ea-publisher', status: 'active', last_success_at: '2026-11-24T06:00:00Z' },
+    latest: { observed_at: '2026-11-24T06:00:00Z', balance: 1000, equity: 1010, floating_pl: 10, currency: 'USD', positions_count: 0 },
+    freshness: { state: 'fresh', age_minutes: 30 }, last_trade_at: '2026-11-23T15:00:00Z', open_positions: [],
+    history: [
+      { symbol: 'EURUSD', side: 'buy', volume: 0.1, close_price: 1.1, close_at: '2026-11-21T14:00:00Z', profit: 5, comment: 'trend' },
+      { symbol: 'GBPUSD', side: 'sell', volume: 0.2, close_price: 1.3, close_at: '2026-11-22T14:00:00Z', profit: -2, comment: 'mean reversion' },
+      { symbol: 'USDJPY', side: 'buy', volume: 0.1, close_price: 150, close_at: '2026-11-23T14:00:00Z', profit: 7, comment: 'carry' }
+    ]
+  });
+  const accounts = [account('A1', 'Live A', 'login-a'), account('B1', 'Live B', 'login-b')];
+  const connections = [
+    { id: 'login-a', label: 'Main login', email_masked: 'a***@example.com', status: 'active', last_attempt_at: '2026-11-24T06:00:00Z', last_error_code: null },
+    { id: 'login-b', label: 'Second login', email_masked: 'b***@example.com', status: 'active', last_attempt_at: '2026-11-24T06:00:00Z', last_error_code: null }
+  ];
+  const realFetch = window.fetch.bind(window);
+  window.fetch = (input, init) => {
+    const url = typeof input === 'string' ? input : input.url;
+    if (url === '/api/accounts') return Promise.resolve(json({ generated_at: '2026-11-24T12:00:00.000Z', accounts }));
+    if (url === '/api/connections') return Promise.resolve(json({ connections }));
+    if (url.indexOf('/api/accounts/opening-balances') === 0) return Promise.resolve(json({ opening_balances: [] }));
+    if (url.indexOf('/api/accounts/') === 0) {
+      const id = decodeURIComponent(url.slice('/api/accounts/'.length));
+      const found = accounts.find(item => item.account_id === id);
+      return Promise.resolve(found ? json({ account: found, history: found.history, open_orders: [] }) : json({ message: 'not found' }));
+    }
+    if (url.indexOf('/api/connections/') === 0) {
+      const id = decodeURIComponent(url.slice('/api/connections/'.length));
+      const index = connections.findIndex(item => item.id === id);
+      if (init && init.method === 'DELETE' && index >= 0) connections.splice(index, 1);
+      return Promise.resolve(new Response(null, { status: 204 }));
+    }
+    return realFetch(input, init);
+  };
+  const nav = document.documentElement.dataset.navigation === 'phone' ? '.phone-link[data-section="accounts"]' : '.rail-link[data-section="accounts"]';
+  $(nav).click();
+  await wait(() => $('#acc-state').textContent === 'Connected' && $$('.src-tile').length, 'sources loaded');
+  assert(!$('#acc-signout').hidden, 'Sign out is visible on the Accounts overview');
+  $('.src-tile').click();
+  await wait(() => $('#acc-provider-view').hidden === false && $$('.login-row').length === 2, 'provider logins');
+  assert($('#acc-signout').hidden, 'Sign out leaves the provider page');
+  assert($$('.login-row').map(row => row.dataset.connectionId).join(',') === 'login-a,login-b', 'Logins start in provider order');
+  $$('.login-row')[1].click();
+  await wait(() => $$('.login-row')[0].dataset.connectionId === 'login-b', 'selected login lifted');
+  assert($$('.login-row')[0].getAttribute('aria-pressed') === 'true', 'Selected login exposes pressed state');
+  assert($$('.login-row').length === 2 && $$('#acc-cards-wrap .acc-card').length === 1, 'Only the selected login accounts are shown');
+  assert($('#acc-cards-wrap .acc-card').textContent.indexOf('Live B') >= 0, 'Selected login filters the account card');
+  assert($$('.login-row').every(row => !row.getAnimations().some(animation => animation.id === 'login-reorder')), 'Reduced motion skips the login reorder animation');
+  assert($$('#acc-cards-wrap canvas[data-acc-spark]').length === 1, 'The card keeps its recorded account curve');
+  $('#acc-cards-wrap .acc-card').click();
+  await wait(() => $('#acc-detail-body').hidden === false && $('#acc-title').textContent === 'Live B', 'account detail');
+  assert($('#acc-signout').hidden, 'Sign out leaves the account detail page');
+  assert($('#acc-open-table').closest('.tablewrap').hidden, 'Empty open-trades table is hidden');
+  assert(!$('#acc-open-empty').hidden, 'A clean empty open-trades card is shown');
+  assert($$('#acc-history-table thead th').map(th => th.textContent.trim()).join('|') === 'Instrument|Time (broker-local)|Side|Price|Net P&L|Strategy ID / comment', 'History keeps all six requested fields');
+  $('#acc-back').click();
+  await wait(() => $('#acc-provider-view').hidden === false && $$('.login-row').length === 2, 'back to provider');
+  assert($('#acc-signout').hidden, 'Back to provider still hides Sign out');
+  $('#acc-back').click();
+  await wait(() => $('#acc-source-view').hidden === false, 'back to sources');
+  assert(!$('#acc-signout').hidden, 'Sign out returns on the Accounts overview');
+  $(nav.replace('accounts', 'settings')).click();
+  await wait(() => $('#settings').style.display !== 'none', 'settings');
+  $('#open-integrations').click();
+  await wait(() => $('#integrations').style.display !== 'none' && $('[data-int-action="add"]'), 'integrations');
+  $('[data-int-action="add"]').click();
+  await wait(() => !$('#int-login-view').hidden, 'Add login form');
+  assert(document.activeElement.id === 'int-myfxbook-email', 'Add login focuses the email field');
+  assert($$('#int-myfxbook-email').length === 1, 'Add login has exactly one email field');
+  $('#int-myfxbook-back').click();
+  $('[data-int-action="remove"]').click();
+  await wait(() => $$('#int-myfxbook-logins .int-login-item').length === 1, 'Forget removes one login');
+  assert(connections.length === 1, 'Forget calls the delete route for the chosen login');
+  return { sources: true, filtering: true, signoutScope: true, detail: true, addLogin: true, forget: true, reducedMotion: true };
+}

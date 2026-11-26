@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="description" content="EdgeOS — private trading research and operating system">
+<meta name="color-scheme" content="dark light">
 <meta name="edgeos-ai-endpoint" content="https://edgeos-ai.osamwonyi10.workers.dev">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
@@ -12,7 +13,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/app.css?v=93cb6d6b7e59">
+<link rel="stylesheet" href="css/app.css?v=9ffdcd23f6d6">
 <script>
   if ('serviceWorker' in navigator) {
     const hadController = !!navigator.serviceWorker.controller;
@@ -26,6 +27,7 @@
 </script>
 </head>
 <body>
+<a class="skip-link" href="#main-content">Skip to main content</a>
 <div id="sidebar-backdrop" hidden></div>
 <div class="shell">
   <nav class="rail" id="sidebar" aria-label="Navigation">
@@ -84,7 +86,11 @@
     <button id="phone-more" aria-label="More pages" aria-controls="sidebar" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg><span>More</span></button>
   </nav>
 
-  <div class="canvas">
+  <main class="canvas" id="main-content" tabindex="-1">
+    <div class="app-load-error" id="app-load-error" role="alert" hidden>
+      <div><strong>Strategy data unavailable.</strong> <span id="app-load-error-text">The page could not load its strategy data.</span></div>
+      <button class="btn ghost" type="button" id="app-load-retry">Retry</button>
+    </div>
     <div id="overview" class="section">
       <div class="title-row">
         <div>
@@ -97,7 +103,7 @@
       <div class="grid" id="overview-grid">
         <div class="card" style="grid-column: 1 / -1;">
           <div class="card-head"><div class="equity-heading"><h3 id="overview-equity-title">Portfolio equity</h3><p id="equity-note"></p></div></div>
-          <div class="chart-wrap"><canvas id="eq-canvas"></canvas></div>
+          <div class="chart-wrap"><canvas id="eq-canvas" role="img" tabindex="0" data-chart-label="Portfolio cumulative equity curve" aria-label="Portfolio cumulative equity curve. Use arrow keys to inspect daily values."></canvas></div>
           <div class="time-range" role="group" aria-label="Equity time range" style="margin-top:10px;">
             <button class="time-btn active" data-range="all" aria-label="All time" title="All time"><span class="range-full">All time</span><span class="range-short" aria-hidden="true">All</span></button>
             <button class="time-btn" data-range="1y" aria-label="Last year" title="Last year"><span class="range-full">Last year</span><span class="range-short" aria-hidden="true">1Y</span></button>
@@ -110,12 +116,14 @@
 
         <div class="card" style="grid-column: 1 / span 2;">
           <div class="card-head"><h3>Strategy monitor</h3></div>
-          <div class="tablewrap"><table id="monitor-table">
+          <div class="tablewrap" role="region" aria-label="Strategy monitor"><table id="monitor-table">
+            <caption class="sr-only">Strategy performance monitor</caption>
             <thead><tr>
-              <th data-sort="strategy">Strategy · platform</th><th class="num" data-sort="trades">Trades</th><th class="num" data-sort="pnl">30-day P&L</th><th class="num" data-sort="pf">Daily PF</th><th class="num" data-sort="dd">Max DD</th><th>Status</th>
+              <th scope="col" data-sort="strategy"><button type="button" class="sort-btn">Strategy · platform<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M6 2v8M2.5 6.5 6 10l3.5-3.5"/></svg></button></th><th scope="col" class="num" data-sort="trades"><button type="button" class="sort-btn">Trades<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M6 2v8M2.5 6.5 6 10l3.5-3.5"/></svg></button></th><th scope="col" class="num" data-sort="pnl" aria-sort="descending"><button type="button" class="sort-btn">30-day P&L<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M6 2v8M2.5 6.5 6 10l3.5-3.5"/></svg></button></th><th scope="col" class="num" data-sort="pf"><button type="button" class="sort-btn">Daily PF<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M6 2v8M2.5 6.5 6 10l3.5-3.5"/></svg></button></th><th scope="col" class="num" data-sort="dd"><button type="button" class="sort-btn">Max DD<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M6 2v8M2.5 6.5 6 10l3.5-3.5"/></svg></button></th><th scope="col">Status</th>
             </tr></thead>
             <tbody></tbody>
           </table></div>
+          <p class="sr-only" id="monitor-sort-status" role="status" aria-live="polite"></p>
         </div>
 
         <div class="card" style="grid-column: 3 / span 1;">
@@ -170,9 +178,10 @@
       </dialog>
       <p class="lib-empty small muted-label" id="lib-empty" role="status" hidden></p>
       <div id="library-cards" class="lib-cards cards"></div>
-      <div class="tablewrap" id="library-table-wrap" hidden><table id="library-table">
+      <div class="tablewrap" id="library-table-wrap" role="region" aria-label="Strategy Library list" hidden><table id="library-table">
+        <caption class="sr-only">Recorded strategy implementations</caption>
         <thead><tr>
-          <th>Strategy</th><th>Platform</th><th class="num">Instrument</th><th class="num">Trades</th><th class="num">Net P&L</th><th class="num">Daily PF</th><th class="num">Sharpe</th><th class="num">Max DD</th><th>Data</th>
+          <th scope="col">Strategy</th><th scope="col">Platform</th><th scope="col" class="num">Instrument</th><th scope="col" class="num">Trades</th><th scope="col" class="num">Net P&L</th><th scope="col" class="num">Daily PF</th><th scope="col" class="num">Sharpe</th><th scope="col" class="num">Max DD</th><th scope="col">Data</th>
         </tr></thead>
         <tbody></tbody>
       </table></div>
@@ -229,7 +238,7 @@
         <div class="card acc-source-card">
           <div class="card-head"><div><h2 class="acc-page-title">Sources</h2><p class="small muted-label">Choose where EdgeOS reads accounts from.</p></div><span class="pill neu" id="acc-state">Unavailable</span></div>
           <p class="small" id="acc-message" hidden></p>
-          <form id="acc-signin" hidden autocomplete="off" aria-describedby="acc-message">
+          <form id="acc-signin" hidden autocomplete="on" aria-describedby="acc-message">
             <div class="acc-signin-row">
               <input class="input" id="acc-passphrase" name="passphrase" type="password" autocomplete="current-password" aria-label="Owner passphrase" placeholder="Owner passphrase" required>
               <button class="btn" type="submit">Sign in</button>
@@ -259,8 +268,9 @@
             <button class="btn primary" type="button" id="acc-empty-sync" hidden>Sync now</button>
           </div>
           <div class="tablewrap" id="acc-list-wrap" tabindex="0" role="region" aria-label="Account list" hidden>
-            <table id="acc-list-table" aria-label="Accounts discovered from the selected login">
-              <thead><tr><th>Account</th><th>Currency</th><th class="num">Balance</th><th class="num">Equity</th><th>Last traded</th></tr></thead>
+            <table id="acc-list-table" class="acc-table-stack" aria-label="Accounts discovered from the selected login">
+              <caption class="sr-only">Accounts discovered from the selected login</caption>
+              <thead><tr><th scope="col">Account</th><th scope="col">Currency</th><th scope="col" class="num">Balance</th><th scope="col" class="num">Equity</th><th scope="col">Last traded</th></tr></thead>
               <tbody></tbody>
             </table>
           </div>
@@ -287,12 +297,12 @@
         <div class="grid">
           <div class="card">
             <div class="card-head"><h3>Open trades and orders</h3><span class="pill neu" id="acc-open-count">0</span></div>
-            <div class="tablewrap" tabindex="0" role="region" aria-label="Open trades and orders"><table id="acc-open-table" class="acc-table-stack"><thead><tr><th>Instrument</th><th>Side</th><th class="num">Price</th><th class="num">Profit</th><th>Time (broker-local)</th></tr></thead><tbody><tr><td colspan="5" class="small muted" style="text-align:center;padding:16px;">No pending/open positions in the last snapshot</td></tr></tbody></table></div>
+            <div class="tablewrap" tabindex="0" role="region" aria-label="Open trades and orders"><table id="acc-open-table" class="acc-table-stack"><caption class="sr-only">Open trades and pending orders</caption><thead><tr><th scope="col">Instrument</th><th scope="col">Side</th><th scope="col" class="num">Price</th><th scope="col" class="num">Profit</th><th scope="col">Time (broker-local)</th></tr></thead><tbody><tr><td colspan="5" class="small muted" style="text-align:center;padding:16px;">No pending/open positions in the last snapshot</td></tr></tbody></table></div>
             <p class="small muted acc-open-empty" id="acc-open-empty" hidden>No pending/open positions in the last snapshot</p>
           </div>
           <div class="card">
             <div class="card-head"><h3>Recent history</h3><span class="pill neu" id="acc-history-count">0</span></div>
-            <div class="tablewrap" tabindex="0" role="region" aria-label="Recent history"><table id="acc-history-table" class="acc-table-stack"><thead><tr><th>Instrument</th><th>Time (broker-local)</th><th>Side</th><th class="num">Price</th><th class="num">Net P&amp;L</th><th>Strategy ID / comment</th></tr></thead><tbody><tr><td colspan="6" class="small muted" style="text-align:center;padding:16px;">No provider history in the last snapshot</td></tr></tbody></table></div>
+            <div class="tablewrap" tabindex="0" role="region" aria-label="Recent history"><table id="acc-history-table" class="acc-table-stack"><caption class="sr-only">Recent account history</caption><thead><tr><th scope="col">Instrument</th><th scope="col">Time (broker-local)</th><th scope="col">Side</th><th scope="col" class="num">Price</th><th scope="col" class="num">Net P&amp;L</th><th scope="col">Strategy ID / comment</th></tr></thead><tbody><tr><td colspan="6" class="small muted" style="text-align:center;padding:16px;">No provider history in the last snapshot</td></tr></tbody></table></div>
             <p class="small muted-label" id="acc-gap-note" hidden>Latest 50 transactions.</p>
           </div>
         </div>
@@ -332,17 +342,13 @@
           <p class="small">Last build: <span id="src-last-build">—</span></p>
           <div class="freshness" style="margin-top:10px;">Updated <span id="freshness-time">—</span></div>
           <button class="btn-refresh" id="btn-refresh" style="margin-top:10px;">Refresh</button>
+          <p class="small muted-label">Refresh reloads the published strategy file only. It does not rebuild data or sync accounts.</p>
         </div>
         <div class="card">
           <div class="card-head"><h3>Timezone &amp; reporting</h3></div>
           <p class="small">Timezone: export-local (no conversion applied)</p>
           <p class="small">Trading-day cutoff: end-of-day per export</p>
           <p class="small small muted-label">No open-position or unrealized P&L shown</p>
-        </div>
-        <div class="card">
-          <div class="card-head"><h3>Refresh</h3></div>
-          <p class="small">Data rebuilt via build_data.py on export change</p>
-          <button class="btn-ghost" id="btn-refresh-data">Rebuild data</button>
         </div>
         <div class="card">
           <div class="card-head"><h3>Theme</h3></div>
@@ -372,7 +378,7 @@
           <span class="pill neu" id="int-session-state">Checking session…</span>
         </div>
         <div id="int-list" class="int-list" aria-label="Provider integrations">
-          <div class="int-row" id="int-myfxbook-row" data-provider="myfxbook" tabindex="-1">
+          <div class="int-row" id="int-myfxbook-row" data-provider="myfxbook" tabindex="-1" role="group" aria-label="Myfxbook integration">
             <div class="int-id"><strong>Myfxbook</strong><span class="small muted-label">EA Publisher · read-only account observations</span></div>
             <div class="int-meta"><span class="pill neu" id="int-myfxbook-status">Available</span><span class="small int-email" id="int-myfxbook-email-mask" hidden></span></div>
             <div class="int-actions" id="int-myfxbook-actions">
@@ -395,7 +401,7 @@
           <div><h3>Myfxbook</h3><span class="small muted-label">Connect your Myfxbook site account to import read-only account observations.</span></div>
           <span class="pill neu">Provider login</span>
         </div>
-        <form id="int-myfxbook-form" autocomplete="off" aria-describedby="int-login-status">
+        <form id="int-myfxbook-form" autocomplete="on" aria-describedby="int-login-status">
           <div class="acc-form-grid int-login-grid">
             <div class="acc-field">
               <label for="int-myfxbook-email">Email</label>
@@ -456,7 +462,7 @@
             <div class="detail-equity-layout">
               <div class="detail-equity-main">
                 <div class="card-head"><div class="equity-heading"><h3 id="detail-equity-title">Strategy equity</h3><p id="detail-equity-note"></p></div></div>
-                <div class="chart-wrap"><canvas id="detail-canvas" aria-label="Strategy cumulative daily net P&amp;L chart"></canvas></div>
+                <div class="chart-wrap"><canvas id="detail-canvas" role="img" tabindex="0" data-chart-label="Strategy cumulative daily net P&amp;L chart" aria-label="Strategy cumulative daily net P&amp;L chart. Use arrow keys to inspect daily values."></canvas></div>
                 <div id="detail-time-range" class="time-range" role="group" aria-label="Strategy equity time range" style="margin-top:10px;"></div>
               </div>
               <div class="profile-subcard detail-metrics-panel">
@@ -468,8 +474,8 @@
           <div id="detail-trades" role="tabpanel" aria-labelledby="detail-trades-tab" hidden>
             <p class="chart-caption" id="detail-trades-status" role="status"></p>
             <button class="btn" id="detail-trades-retry" hidden>Retry</button>
-            <div class="tablewrap" id="detail-trades-wrap" hidden>
-              <table id="detail-trades-table"><thead><tr><th>Entry</th><th>Exit</th><th>Instrument</th><th>Side</th><th class="num">Quantity</th><th class="num">Net P&amp;L</th></tr></thead><tbody></tbody></table>
+            <div class="tablewrap" id="detail-trades-wrap" role="region" aria-label="Completed trades" hidden>
+              <table id="detail-trades-table"><caption class="sr-only">Completed strategy trades</caption><thead><tr><th scope="col">Entry</th><th scope="col">Exit</th><th scope="col">Instrument</th><th scope="col">Side</th><th scope="col" class="num">Quantity</th><th scope="col" class="num">Net P&amp;L</th></tr></thead><tbody></tbody></table>
             </div>
             <div class="trade-pagination" id="detail-trade-pages" hidden>
               <button class="btn ghost" id="detail-trades-prev">Previous</button>
@@ -480,10 +486,10 @@
         </div>
       </div>
     </div>
-  </div>
+  </main>
 </div>
 <script src="js/attribution.js?v=0dac0e0224bb"></script>
 <script src="js/accounts-view.js?v=4532374d57c0"></script>
-<script src="js/app.js?v=f63acceddf00"></script>
+<script src="js/app.js?v=ebac10d16bf1"></script>
 </body>
 </html>

@@ -1,6 +1,7 @@
 /* EdgeOS — data-terminal style (dark), per app-screens.md */
 [hidden] { display: none !important; }
 :root {
+  color-scheme: dark;
   --ground: #0e0f12;
   --surface: #15161a;
   --raised: #1d1f25;
@@ -19,10 +20,11 @@
   --chart-2: #d14d5c;
   --chart-3: #3b82f6;
   --pill-positive-bg: #182626; --pill-positive-ink: #4db87d;
-  --pill-negative-bg: #2a1a1e; --pill-negative-ink: #d14d5c;
+  --pill-negative-bg: #2a1a1e; --pill-negative-ink: #e06b77;
   --pill-warning-bg: #262215; --pill-warning-ink: #c49038;
   --pill-neutral-bg: #212023; --pill-neutral-ink: #a0a1a4;
   --radius-card: 6px;
+  --card: #15161a;
   --radius-control: 999px;
   --row-height: 42px;
   --sidebar-width: 55px;
@@ -48,9 +50,15 @@ body {
   overflow: hidden;
 }
 a { color: var(--accent); text-decoration: none; }
+.skip-link { position: fixed; top: 8px; left: 8px; z-index: 500; padding: 10px 14px; border-radius: 6px; background: var(--accent); color: #fff; font-weight: 600; transform: translateY(-160%); transition: transform 150ms ease; }
+.skip-link:focus { transform: translateY(0); outline: 2px solid #fff; outline-offset: 2px; }
+#main-content:focus { outline: none; }
+.app-load-error { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 16px; padding: 12px 14px; border: 1px solid var(--warning); border-radius: 8px; background: var(--pill-warning-bg); color: var(--pill-warning-ink); }
+.app-load-error .btn { flex: none; }
+@media (prefers-reduced-motion: reduce) { .skip-link { transition: none; } }
 button, input, select { font: inherit; color: inherit; background: transparent; border: none; }
 /* Keyboard focus stays visible; pointer focus stays quiet. */
-button:focus-visible, input:focus-visible, select:focus-visible, a:focus-visible,
+button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, a:focus-visible,
 tr[tabindex]:focus-visible, [tabindex]:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
@@ -62,6 +70,7 @@ td.num, th.num { text-align: right; }
 :root {
   --rail-width: 55px;
   --rail-expanded-width: 220px;
+  --card: #15161a;
   --ground: #0e0f12;
   --surface: #15161a;
   --raised: #1d1f25;
@@ -76,6 +85,8 @@ td.num, th.num { text-align: right; }
   --warning: #c49038;
 }
 [data-theme="light"] {
+  color-scheme: light;
+  --card: #eceff4;
   --ground: #ffffff;
   --surface: #eceff4;
   --raised: #e0e5ed;
@@ -483,11 +494,18 @@ td.num, th.num { text-align: right; }
 .tabs button:hover { color: var(--muted); }
 
 /* ── tables ── */
-.tablewrap { overflow-x: auto; margin-top: 8px; }
+.tablewrap { overflow-x: auto; margin-top: 8px; scrollbar-gutter: stable; }
 .tablewrap:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-.tablewrap thead th { position: sticky; inset-block-start: 0; z-index: 1; background: var(--card); }
-table { border-collapse: collapse; width: 100%; font-size: 13px; }
+.tablewrap thead th { position: sticky; inset-block-start: 0; z-index: 2; background: var(--surface); box-shadow: inset 0 -1px 0 var(--rule); }
+table { border-collapse: separate; border-spacing: 0; width: 100%; font-size: 13px; }
 th { text-align: left; font-size: 11px; font-weight: 500; color: var(--muted); letter-spacing: 0; text-transform: none; padding: 12px 8px; border-bottom: 1px solid var(--border); }
+th[data-sort] { padding: 0; }
+.sort-btn { display: flex; align-items: center; gap: 6px; width: 100%; min-height: 44px; padding: 12px 8px; color: inherit; font: inherit; text-align: inherit; cursor: pointer; }
+.sort-btn:hover { color: var(--text); }
+th.num .sort-btn { justify-content: flex-end; }
+.sort-btn svg { width: 12px; height: 12px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; opacity: .38; }
+th[aria-sort] .sort-btn svg { opacity: 1; color: var(--accent); }
+th[aria-sort="ascending"] .sort-btn svg { transform: rotate(180deg); }
 td { padding: 10px 8px; border-bottom: 1px solid var(--rule); color: var(--text); vertical-align: top; }
 td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; font-family: "IBM Plex Mono", "Public Sans", monospace; }
 tr.clickable { cursor: pointer; }
@@ -1030,9 +1048,8 @@ input, select, textarea { max-width: 100%; }
 .acc-perf-card .card-head { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; }
 @media (max-width: 700px) {
   .tablewrap table { min-width: 0; width: 100%; }
-  #acc-list-table th:nth-child(2), #acc-list-table td:nth-child(2),
-  #acc-list-table th:nth-child(4), #acc-list-table td:nth-child(4) { display: none; }
-  #acc-list-table td { padding: 8px 6px; }
+    #acc-list-table td[data-label="Account"],
+  #acc-list-table td[data-label="Last traded"] { grid-column: 1 / -1; }
   .acc-table-stack thead { display: none; }
   .acc-table-stack, .acc-table-stack tbody { display: block; width: 100%; }
   .acc-table-stack tr {
@@ -1109,7 +1126,7 @@ input, select, textarea { max-width: 100%; }
 [data-navigation="phone"] .rail {
   --rail-width: var(--phone-panel-width); --rail-expanded-width: var(--phone-panel-width);
   position: fixed !important; z-index: 120; left: 0; top: 0; bottom: 0;
-  height: 100svh; height: 100dvh;
+  height: 100vh; height: 100svh; height: 100dvh;
   padding-bottom: calc(16px + env(safe-area-inset-bottom, 0px));
   transform: translateX(-105%); visibility: hidden; box-shadow: none;
   transition: transform 350ms cubic-bezier(0.16, 1, 0.3, 1), visibility 0s linear 350ms;
@@ -1155,10 +1172,16 @@ input, select, textarea { max-width: 100%; }
 :where(.canvas.tiny) :is(#overview, #detail) .time-range { display: flex; flex-wrap: nowrap; max-width: 100%; overflow-x: auto; }
 :where(.canvas.tiny) :is(#overview, #detail) .time-btn { flex: 0 0 28px; }
 
-/* reduced motion */
+/* reduced motion: keep end states, remove movement */
 @media (prefers-reduced-motion: reduce) {
-  .shell, .rail, .rail-link span { transition: none !important; }
-  * { animation: none !important; }
+  .shell, .rail, .rail-link span, .chat { transition: none !important; }
+  * { animation-duration: .01ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; }
+}
+@media (forced-colors: active) {
+  .rail-link.active :is(svg, span), .phone-link.active :is(svg, span), .phone-nav .active :is(svg, span) { color: CanvasText; }
+  .rail-link.active svg, .phone-link.active svg, .phone-nav .active svg { stroke: CanvasText; }
+  .pill, .platform-tag { border: 1px solid CanvasText; }
+  .tablewrap thead th { border-bottom: 1px solid CanvasText; box-shadow: none; }
 }
 
 .btn-sm { padding: 4px 10px; font-size: 11px; min-height: 28px; }
@@ -1169,7 +1192,7 @@ input, select, textarea { max-width: 100%; }
   display: grid;
   grid-template-rows: 1fr auto 16px auto 1fr;
   width: 100%; max-width: 760px; margin: 0 auto;
-  height: calc(100svh - 120px); min-height: 420px;
+  height: calc(100vh - 120px); height: calc(100svh - 120px); min-height: 420px;
   transition: grid-template-rows 420ms cubic-bezier(.16,1,.3,1);
 }
 .chat-head { grid-row: 1; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-bottom: 8px; border-bottom: 1px solid var(--rule); margin-bottom: 8px; }
@@ -1185,7 +1208,8 @@ input, select, textarea { max-width: 100%; }
 .chat-msg.user .chat-body { background: var(--raised); color: var(--text); }
 .chat-msg.assistant .chat-body { max-width: 100%; padding: 4px 0; background: none; }
 .chat-composer { grid-row: 4; align-self: start; width: 100%; display: flex; flex-direction: column; gap: 8px; background: var(--surface); border-radius: 18px; padding: 14px 14px 10px; box-shadow: 0 0 0 1px var(--rule); }
-.chat-composer textarea { width: 100%; resize: none; min-height: 52px; max-height: 30dvh; background: transparent; color: var(--text); font: inherit; border: 0; outline: 0; padding: 0; }
+.chat-composer textarea { width: 100%; resize: none; min-height: 52px; max-height: 30vh; max-height: 30dvh; background: transparent; color: var(--text); font: inherit; border: 0; padding: 0; }
+.chat-composer textarea:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .chat-composer textarea:disabled { opacity: 0.6; }
 .chat-actions { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-width: 0; }
 .chat-actions .small { min-width: 0; overflow-wrap: anywhere; }
