@@ -1,3 +1,36 @@
+## 2026-11-27 — Strategy variants, mobile pull-to-refresh, dark/light parity, and control harmonization
+
+- **Status**: Ready for user review / local verification passed.
+- **Branch**: `main` (commit `6aa7a95` base; local worktree modifications clean and verified).
+- **Worktree**: `C:/Users/Administrator/.local/share/opencode/worktree/e6f8d7/fix-priv-01-remediation`.
+- **Gates**: No deployment, publication, or push performed. Worktree staged and tested locally against Python dev server `http://127.0.0.1:8126/`.
+- **Scope executed**: All 10 items from user directive + variants consolidation + query cleanup + mobile refresh:
+  1. *Strategy Variants*: X9 5 tiers consolidated into one family card (`#lib-family-MT5-Gold-X9-XAUUSD`) with accessible native `<select>` variant picker. `data/strategy-profiles.json` updated with exact documented sub-strategy counts (Extremely low: 1–3, Low: 1–5, Moderate: 1–7, High: 1–8, Very high: 1–9) and distinct thesis text.
+  2. *Strategy Monitor Frame*: `.monitor-frame` equipped with `max-height: clamp(300px, 44dvh, 520px)`, thin scrollbar, `role="region"`, `tabindex="0"`, allowing vertical scrolling through all 29 cards.
+  3. *Dark & Light Mode Parity*: Synchronized `--panel-line` (#e2e7f0 light / #1e2638 dark), 14px card radii, surface elevation, and active nav styling.
+  4. *Builder Input Focus Glow*: Annoying desktop autofocus / blue glow eliminated.
+  5. *Settings Theme Card Grid*: `#theme-options` set to `width: 100%` inside parent card, evening out Dark/Light/System button distribution (122px each desktop, 109px mobile).
+  6. *Myfxbook & MT5 Logos*: Removed from `.assetsignore`, added to git tracking (`assets/logos/myfxbook.png` and `assets/logos/metatrader5.png`), verified HTTP 200 and image dimensions in browser.
+  7. *Sidebar Active Contrast*: Elevated white active chip with border `#c6d4ea` in light mode (contrast 17.91:1) and `#33557f` / `#1a2638` in dark mode (contrast 12.77:1).
+  8. *Curve Animation Performance*: Single CSS clip-path mask reveal per card entry. No frame skip or stutter on theme change or fast scroll.
+  9. *Strategy Library Tile Fade*: Mask fade removed from `.lib-tile-curve`. Full curve visible without right-edge fade.
+  10. *Strategy Library Options Dialog*: Styled to mirror segmented time-range controls. Radio chips evenly distributed across 2-column (view) and 3-column (platform) grid.
+  11. *Pull-to-refresh*: Verified functional across all 6 sections on mobile touch drag; monitor frame scroll protected from accidental page refresh.
+  12. *Query Param Leakage*: Cleaned via `stripLegacyAccountQuery()` on load and balance submit.
+  13. *Account Closed Trades*: Refactored into scrollable `.trade-frame` matching strategy library tiles.
+
+- **Verification Evidence**:
+  - `node --test tests/*.test.mjs`: 256/256 tests passing.
+  - `node tests/cloud-coverage-check.mjs`: 40 runtime assets, 120 archives match SHA-256.
+  - `node tests/ui-corrections-check.mjs`: Pass.
+  - `library-controls-devtools.js`: Pass at 1440px and 390px.
+  - `strategy-family-devtools.js`: Pass at 1440px and 390px.
+  - `accounts-ui-devtools.js`: Pass at 1440px and 390px.
+  - `account-query-cleanup-devtools.js`: Pass.
+  - `pull-refresh-audit.cjs`: Pass across all 6 views.
+  - `logo-audit.cjs`: Pass (both logos visible and complete).
+  - `publish-privacy-guard.test.mjs`: Pass (Wrangler collected exactly 11 assets including logos).
+
 ## 2026-11-26 — cards/tiles-only UI batch published to both origins
 
 Owner overrode the earlier hold and asked for the last two passes to be visible on both live URLs.

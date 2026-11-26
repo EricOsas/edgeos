@@ -9,7 +9,7 @@ const tracked = new Set(execFileSync('git', ['ls-files', '-z'], { cwd: root, enc
 const data = JSON.parse(readFileSync(path.join(root, 'data/strategies.json'), 'utf8'));
 const strategies = Array.isArray(data) ? data : data.strategies;
 const owned = ['css', 'js'].flatMap(dir => readdirSync(path.join(root, dir)).filter(file => /\.(css|js)$/.test(file)).map(file => `${dir}/${file}`));
-const assets = ['index.html', 'data/strategies.json', 'data/strategy-trades.json', 'data/strategy-profiles.json', ...owned, ...strategies.map(s => s.chart_png)];
+const assets = ['index.html', 'data/strategies.json', 'data/strategy-trades.json', 'data/strategy-profiles.json', 'assets/logos/metatrader5.png', 'assets/logos/myfxbook.png', ...owned, ...strategies.map(s => s.chart_png)];
 const missing = assets.filter(file => !tracked.has(file));
 assert.deepEqual(missing, [], `Runtime assets missing from Git: ${missing.join(', ')}`);
 

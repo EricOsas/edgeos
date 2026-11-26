@@ -1,5 +1,24 @@
 # EdgeOS changelog and evidence history
 
+## 2026-11-27 — Strategy variants, mobile gestures, dark/light parity, and control harmonization
+
+User directives and corrections:
+1. Strategy variations (Gold X9 tiers 1-3, 1-5, 1-7, 1-8, 1-9) consolidated into one canonical family card (`#lib-family-MT5-Gold-X9-XAUUSD`) with an accessible native `<select>` variant picker. Distinct tier parameter defaults, enabled sub-strategy counts, and thesis documentation updated in `data/strategy-profiles.json`.
+2. Mobile pull-to-refresh (`.pull-refresh`) fixed across all 6 sections (Overview, Accounts, Portfolio, Strategy Library, Builder preview, Settings) running on app scroll container; native scroll locked; refresh triggers only at top boundary; monitor region scrolling protected.
+3. Query param leakage (`?amount=100000&currency=USD&effective_date=2026-11-24`) cleaned on app load and form submission via `history.replaceState` (`stripLegacyAccountQuery`).
+4. Account closed trades refactored into compact scrollable frame (`.trade-frame`, max-height clamp, thin scrollbar, 2-column on desktop >=900px, 1-column on mobile) matching strategy library trade rows with zero page jump.
+5. Overview Strategy Monitor frame made scrollable (`.monitor-frame`, max-height 44dvh/520px, thin scrollbar, keyboard focusable `tabindex="0"`, `role="region"`) to browse all 29 monitors.
+6. Dark and light mode visual language unified: shared elevation, borders (`--panel-line`), card radius (`14px`), and active item styles.
+7. Builder input box: desktop autofocused blue glow removed; subtle site-wide border styling preserved.
+8. Settings Theme card (`#theme-options`): grid fixed to 100% width, eliminating uneven expansion across card edges; button widths distributed symmetrically.
+9. Platform logos (`assets/logos/myfxbook.png`, `assets/logos/metatrader5.png`): un-ignored in `.assetsignore` and tracked in Git; served with status 200 on local and preview environments.
+10. Sidebar selector contrast: active item elevated with white paper surface, subtle shadow, and crisp blue accent bar (`textOnActive` contrast 17.91:1 in light mode, 12.77:1 in dark mode).
+11. Strategy Library equity curve animation lag eliminated: animated once per entry via CSS mask reveal; theme/view changes and fast scrolls do not stutter or skip.
+12. Strategy Library tile fade removed: right-edge mask removed from `.lib-tile-curve`; full curve width visible.
+13. Strategy Library options dialog (`#lib-options`): platform and view selector chips harmonized with segmented time-range control language (recessed track, raised active state, equal column distribution on mobile).
+
+Verification: 256/256 unit tests pass (`node --test tests/*.test.mjs`); cloud coverage 40 runtime assets verified (`tests/cloud-coverage-check.mjs`); UI corrections pass (`tests/ui-corrections-check.mjs`); DevTools browser tests pass 100% on both 1440px desktop and 390px mobile viewports (`library-controls-devtools`, `strategy-family-devtools`, `accounts-ui-devtools`, `account-query-cleanup-devtools`, `pull-refresh-audit`, `logo-audit`).
+
 ## 2026-11-26 — cards/tiles-only UI published to Worker and here.now
 
 Owner overrode the UI hold and required the work to be visible, so production was deployed from the merged tree: Worker version `28d79f1d-9708-4ce7-b293-1cf1f835b2f1` and here.now version `01M8BV7RP785RC3TG0GF7X9MMM`. PR #50 merged at `d4a9885`.

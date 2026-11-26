@@ -984,13 +984,13 @@
     "parameter_note": "These are recorded historical test inputs and are displayed read-only. The recorded run used USTEC even though the configured symbol list contains three broker symbols."
   },
   "MT5::Gold X9 (Extremely low)": {
-    "summary": "Gold X9 is a nine-preset pre-breakout momentum-trap portfolio for spot gold.",
-    "thesis": "Nine independent fractal-structure presets run concurrently on XAUUSD, placing negative-offset pending stop traps before confirmed breaks and managing each position through break-even, adaptive trailing, salvage contraction and a hard catastrophe stop.",
+    "summary": "Gold X9 is a nine-preset pre-breakout momentum-trap portfolio for spot gold. The Extremely low trading-frequency tier enables presets 1–3.",
+    "thesis": "Nine independent fractal-structure presets are available on XAUUSD. This Extremely low tier runs presets 1–3 concurrently, placing negative-offset pending stop traps before confirmed breaks and managing each position through break-even, adaptive trailing, salvage contraction and a hard catastrophe stop.",
     "rules": [
       "Detect left/right fractal structure on D1, H4 and H1, then rescan for pre-breakout pending-stop placement on M15 or M5.",
-      "Each of the nine presets owns its magic, offset, stop, take-profit, trailing and salvage settings; positions are managed on M1.",
+      "Each enabled preset owns its magic, offset, stop, take-profit, trailing and salvage settings; positions are managed on M1.",
       "Break-even and adaptive trailing ratchet protection; adverse moves may contract the salvage target before the virtual or hard broker stop.",
-      "The risk tier governs the portfolio preset weighting; it does not change the recorded result attached to this row."
+      "Trading frequency selects the preset set: Extremely low 1–3, Low 1–5, Moderate 1–7, High 1–8, Very high 1–9. This row is the Extremely low tier."
     ],
     "parameters": [
       {
@@ -998,8 +998,12 @@
         "value": "XAUUSD"
       },
       {
-        "name": "Preset count",
-        "value": "9 concurrent sub-strategies"
+        "name": "Trading frequency",
+        "value": "Extremely Low (presets 1–3 of 9)"
+      },
+      {
+        "name": "Enabled presets",
+        "value": "3 of 9"
       },
       {
         "name": "Structure timeframes",
@@ -1021,16 +1025,16 @@
     "parameter_basis": "implementation_defaults",
     "variant": "Gold X9 v6.3 · Extremely low risk tier",
     "source_note": "Author reference manual at strategies/mt5/1. X9/docs/README.md; the report row is the displayed historical backtest, not a live account result.",
-    "parameter_note": "The model documents nine preset slots and tiered risk weighting. The exact exported test inputs are not restated as a single strategy preset here. These documented defaults are not attributed to, and are unverified for, the displayed historical result."
+    "parameter_note": "Trading-frequency tiers and enabled preset counts are documented in the authored X9 input enum (Extremely Low 1–3, Low 1–5, Moderate 1–7, High 1–8, Very High 1–9). The exact exported test inputs are not restated as a single strategy preset here. These documented defaults are not attributed to, and are unverified for, the displayed historical result."
   },
   "MT5::Gold X9 (Low)": {
-    "summary": "Gold X9 is a nine-preset pre-breakout momentum-trap portfolio for spot gold.",
-    "thesis": "Nine independent fractal-structure presets run concurrently on XAUUSD, placing negative-offset pending stop traps before confirmed breaks and managing each position through break-even, adaptive trailing, salvage contraction and a hard catastrophe stop.",
+    "summary": "Gold X9 is a nine-preset pre-breakout momentum-trap portfolio for spot gold. The Low trading-frequency tier enables presets 1–5.",
+    "thesis": "Nine independent fractal-structure presets are available on XAUUSD. This Low tier runs presets 1–5 concurrently, placing negative-offset pending stop traps before confirmed breaks and managing each position through break-even, adaptive trailing, salvage contraction and a hard catastrophe stop.",
     "rules": [
       "Detect left/right fractal structure on D1, H4 and H1, then rescan for pre-breakout pending-stop placement on M15 or M5.",
-      "Each of the nine presets owns its magic, offset, stop, take-profit, trailing and salvage settings; positions are managed on M1.",
+      "Each enabled preset owns its magic, offset, stop, take-profit, trailing and salvage settings; positions are managed on M1.",
       "Break-even and adaptive trailing ratchet protection; adverse moves may contract the salvage target before the virtual or hard broker stop.",
-      "The risk tier governs the portfolio preset weighting; it does not change the recorded result attached to this row."
+      "Trading frequency selects the preset set: Extremely low 1–3, Low 1–5, Moderate 1–7, High 1–8, Very high 1–9. This row is the Low tier."
     ],
     "parameters": [
       {
@@ -1038,8 +1042,12 @@
         "value": "XAUUSD"
       },
       {
-        "name": "Preset count",
-        "value": "9 concurrent sub-strategies"
+        "name": "Trading frequency",
+        "value": "Low (presets 1–5 of 9)"
+      },
+      {
+        "name": "Enabled presets",
+        "value": "5 of 9"
       },
       {
         "name": "Structure timeframes",
@@ -1061,16 +1069,16 @@
     "parameter_basis": "implementation_defaults",
     "variant": "Gold X9 v6.3 · Low risk tier",
     "source_note": "Author reference manual at strategies/mt5/1. X9/docs/README.md; the report row is the displayed historical backtest, not a live account result.",
-    "parameter_note": "The model documents nine preset slots and tiered risk weighting. The exact exported test inputs are not restated as a single strategy preset here. These documented defaults are not attributed to, and are unverified for, the displayed historical result."
+    "parameter_note": "Trading-frequency tiers and enabled preset counts are documented in the authored X9 input enum (Extremely Low 1–3, Low 1–5, Moderate 1–7, High 1–8, Very High 1–9). The exact exported test inputs are not restated as a single strategy preset here. These documented defaults are not attributed to, and are unverified for, the displayed historical result."
   },
   "MT5::Gold X9 (Moderate)": {
-    "summary": "Gold X9 is a nine-preset pre-breakout momentum-trap portfolio for spot gold.",
-    "thesis": "Nine independent fractal-structure presets run concurrently on XAUUSD, placing negative-offset pending stop traps before confirmed breaks and managing each position through break-even, adaptive trailing, salvage contraction and a hard catastrophe stop.",
+    "summary": "Gold X9 is a nine-preset pre-breakout momentum-trap portfolio for spot gold. The Moderate trading-frequency tier enables presets 1–7.",
+    "thesis": "Nine independent fractal-structure presets are available on XAUUSD. This Moderate tier runs presets 1–7 concurrently, placing negative-offset pending stop traps before confirmed breaks and managing each position through break-even, adaptive trailing, salvage contraction and a hard catastrophe stop.",
     "rules": [
       "Detect left/right fractal structure on D1, H4 and H1, then rescan for pre-breakout pending-stop placement on M15 or M5.",
-      "Each of the nine presets owns its magic, offset, stop, take-profit, trailing and salvage settings; positions are managed on M1.",
+      "Each enabled preset owns its magic, offset, stop, take-profit, trailing and salvage settings; positions are managed on M1.",
       "Break-even and adaptive trailing ratchet protection; adverse moves may contract the salvage target before the virtual or hard broker stop.",
-      "The risk tier governs the portfolio preset weighting; it does not change the recorded result attached to this row."
+      "Trading frequency selects the preset set: Extremely low 1–3, Low 1–5, Moderate 1–7, High 1–8, Very high 1–9. This row is the Moderate tier."
     ],
     "parameters": [
       {
@@ -1078,8 +1086,12 @@
         "value": "XAUUSD"
       },
       {
-        "name": "Preset count",
-        "value": "9 concurrent sub-strategies"
+        "name": "Trading frequency",
+        "value": "Moderate (presets 1–7 of 9)"
+      },
+      {
+        "name": "Enabled presets",
+        "value": "7 of 9"
       },
       {
         "name": "Structure timeframes",
@@ -1101,16 +1113,16 @@
     "parameter_basis": "implementation_defaults",
     "variant": "Gold X9 v6.3 · Moderate risk tier",
     "source_note": "Author reference manual at strategies/mt5/1. X9/docs/README.md; the report row is the displayed historical backtest, not a live account result.",
-    "parameter_note": "The model documents nine preset slots and tiered risk weighting. The exact exported test inputs are not restated as a single strategy preset here. These documented defaults are not attributed to, and are unverified for, the displayed historical result."
+    "parameter_note": "Trading-frequency tiers and enabled preset counts are documented in the authored X9 input enum (Extremely Low 1–3, Low 1–5, Moderate 1–7, High 1–8, Very High 1–9). The exact exported test inputs are not restated as a single strategy preset here. These documented defaults are not attributed to, and are unverified for, the displayed historical result."
   },
   "MT5::Gold X9 (High)": {
-    "summary": "Gold X9 is a nine-preset pre-breakout momentum-trap portfolio for spot gold.",
-    "thesis": "Nine independent fractal-structure presets run concurrently on XAUUSD, placing negative-offset pending stop traps before confirmed breaks and managing each position through break-even, adaptive trailing, salvage contraction and a hard catastrophe stop.",
+    "summary": "Gold X9 is a nine-preset pre-breakout momentum-trap portfolio for spot gold. The High trading-frequency tier enables presets 1–8.",
+    "thesis": "Nine independent fractal-structure presets are available on XAUUSD. This High tier runs presets 1–8 concurrently, placing negative-offset pending stop traps before confirmed breaks and managing each position through break-even, adaptive trailing, salvage contraction and a hard catastrophe stop.",
     "rules": [
       "Detect left/right fractal structure on D1, H4 and H1, then rescan for pre-breakout pending-stop placement on M15 or M5.",
-      "Each of the nine presets owns its magic, offset, stop, take-profit, trailing and salvage settings; positions are managed on M1.",
+      "Each enabled preset owns its magic, offset, stop, take-profit, trailing and salvage settings; positions are managed on M1.",
       "Break-even and adaptive trailing ratchet protection; adverse moves may contract the salvage target before the virtual or hard broker stop.",
-      "The risk tier governs the portfolio preset weighting; it does not change the recorded result attached to this row."
+      "Trading frequency selects the preset set: Extremely low 1–3, Low 1–5, Moderate 1–7, High 1–8, Very high 1–9. This row is the High tier."
     ],
     "parameters": [
       {
@@ -1118,8 +1130,12 @@
         "value": "XAUUSD"
       },
       {
-        "name": "Preset count",
-        "value": "9 concurrent sub-strategies"
+        "name": "Trading frequency",
+        "value": "High (presets 1–8 of 9)"
+      },
+      {
+        "name": "Enabled presets",
+        "value": "8 of 9"
       },
       {
         "name": "Structure timeframes",
@@ -1141,16 +1157,16 @@
     "parameter_basis": "implementation_defaults",
     "variant": "Gold X9 v6.3 · High risk tier",
     "source_note": "Author reference manual at strategies/mt5/1. X9/docs/README.md; the report row is the displayed historical backtest, not a live account result.",
-    "parameter_note": "The model documents nine preset slots and tiered risk weighting. The exact exported test inputs are not restated as a single strategy preset here. These documented defaults are not attributed to, and are unverified for, the displayed historical result."
+    "parameter_note": "Trading-frequency tiers and enabled preset counts are documented in the authored X9 input enum (Extremely Low 1–3, Low 1–5, Moderate 1–7, High 1–8, Very High 1–9). The exact exported test inputs are not restated as a single strategy preset here. These documented defaults are not attributed to, and are unverified for, the displayed historical result."
   },
   "MT5::Gold X9 (Very high)": {
-    "summary": "Gold X9 is a nine-preset pre-breakout momentum-trap portfolio for spot gold.",
-    "thesis": "Nine independent fractal-structure presets run concurrently on XAUUSD, placing negative-offset pending stop traps before confirmed breaks and managing each position through break-even, adaptive trailing, salvage contraction and a hard catastrophe stop.",
+    "summary": "Gold X9 is a nine-preset pre-breakout momentum-trap portfolio for spot gold. The Very high trading-frequency tier enables presets 1–9.",
+    "thesis": "Nine independent fractal-structure presets are available on XAUUSD. This Very high tier runs presets 1–9 concurrently, placing negative-offset pending stop traps before confirmed breaks and managing each position through break-even, adaptive trailing, salvage contraction and a hard catastrophe stop.",
     "rules": [
       "Detect left/right fractal structure on D1, H4 and H1, then rescan for pre-breakout pending-stop placement on M15 or M5.",
-      "Each of the nine presets owns its magic, offset, stop, take-profit, trailing and salvage settings; positions are managed on M1.",
+      "Each enabled preset owns its magic, offset, stop, take-profit, trailing and salvage settings; positions are managed on M1.",
       "Break-even and adaptive trailing ratchet protection; adverse moves may contract the salvage target before the virtual or hard broker stop.",
-      "The risk tier governs the portfolio preset weighting; it does not change the recorded result attached to this row."
+      "Trading frequency selects the preset set: Extremely low 1–3, Low 1–5, Moderate 1–7, High 1–8, Very high 1–9. This row is the Very high tier."
     ],
     "parameters": [
       {
@@ -1158,8 +1174,12 @@
         "value": "XAUUSD"
       },
       {
-        "name": "Preset count",
-        "value": "9 concurrent sub-strategies"
+        "name": "Trading frequency",
+        "value": "Very High (presets 1–9 of 9)"
+      },
+      {
+        "name": "Enabled presets",
+        "value": "9 of 9"
       },
       {
         "name": "Structure timeframes",
@@ -1181,7 +1201,7 @@
     "parameter_basis": "implementation_defaults",
     "variant": "Gold X9 v6.3 · Very high risk tier",
     "source_note": "Author reference manual at strategies/mt5/1. X9/docs/README.md; the report row is the displayed historical backtest, not a live account result.",
-    "parameter_note": "The model documents nine preset slots and tiered risk weighting. The exact exported test inputs are not restated as a single strategy preset here. These documented defaults are not attributed to, and are unverified for, the displayed historical result."
+    "parameter_note": "Trading-frequency tiers and enabled preset counts are documented in the authored X9 input enum (Extremely Low 1–3, Low 1–5, Moderate 1–7, High 1–8, Very High 1–9). The exact exported test inputs are not restated as a single strategy preset here. These documented defaults are not attributed to, and are unverified for, the displayed historical result."
   },
   "MT5::FVG Duo": {
     "summary": "FVG Duo combines an opening-drive fair-value gap and a long-only trend FVG on Nasdaq under one arbitration engine.",

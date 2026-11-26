@@ -18,22 +18,42 @@ async () => {
   assert(response.ok, 'Original public research source loads');
   const records = (await response.json()).strategies;
   const byKey = new Map(records.map(s => [s.platform + '::' + s.name, s]));
+  const variantName = name => /^(.*) \((Extremely low|Low|Moderate|High|Very high)\)$/.exec(name);
+  const groupKey = s => { const v = variantName(s.name); return v ? s.platform + '::' + v[1] + '::' + (s.instrument || '') : s.platform + '::' + s.name; };
+  const groups = new Map();
+  records.forEach(s => { const key = groupKey(s); if (!groups.has(key)) groups.set(key, []); groups.get(key).push(s); });
+  const groupCount = groups.size;
+  const cardStrategy = card => { const select = card.querySelector('.lib-variant-select'); return byKey.get(select ? card.dataset.family.split('::')[0] + '::' + select.value : card.dataset.strategy); };
   nav().click();
-  await wait(() => cards().length === records.length, 'default cards');
+  await wait(() => cards().length === groupCount, 'default cards');
   assert($('#lib-view [data-lib-view="cards"]').getAttribute('aria-pressed') === 'true', 'Cards is the fresh default');
   assert($('#lib-platform [data-lib-platform="all"]').getAttribute('aria-pressed') === 'true', 'All is the fresh default');
   assert(modes.length === 2 && modes.map(b => b.dataset.libView).join(',') === 'tiles,cards', 'Exactly Tiles/Cards, no removed List or Grid');
   assert(modes.every(b => b.querySelector('svg') && b.getAttribute('aria-label') && !b.textContent.trim()), 'View controls are named icons');
   assert($('#lib-search-panel').hidden && !$('#lib-filter').getClientRects().length, 'Search starts collapsed');
-  assert(canvases().length === records.filter(s => Array.isArray(s.curve) && s.curve.length > 1).length, 'Every available card curve exists');
+  assert(canvases().length === [...groups.values()].filter(members => Array.isArray(members[0].curve) && members[0].curve.length > 1).length, 'Every available card curve exists');
   for (const card of cards()) {
-    const source = byKey.get(card.dataset.strategy);
+    const source = cardStrategy(card);
     assert(source, 'Canonical strategy/platform identity retained');
     const figures = card.querySelectorAll('.lib-fig b');
     assert(Math.abs(number(figures[0].textContent) - source.total_net_pnl_usd) < .005, 'Card net P&L equals original source');
     assert(Math.abs(number(figures[3].textContent) - Math.abs(source.max_drawdown_usd)) < .005, 'Card drawdown equals original source');
     if (source.curve.length > 1) assert(card.querySelector('figcaption').textContent.includes(source.curve[0].d) && card.querySelector('figcaption').textContent.includes(source.curve.at(-1).d), 'Card covers the complete original recorded period');
   }
+  const familyCard = cards().find(card => card.dataset.family);
+  if (familyCard) {
+    const familyKey = familyCard.dataset.family;
+    const select = familyCard.querySelector('.lib-variant-select');
+    const members = groups.get(familyKey);
+    assert(select && members && select.options.length === members.length, 'Family exposes every risk tier in one control');
+    assert([...select.options].map(option => option.textContent).join('|') === 'Extremely low|Low|Moderate|High|Very high', 'Risk tiers stay in authored risk order');
+    const low = members[1];
+    select.value = low.name; select.dispatchEvent(new Event('change', {bubbles:true}));
+    await wait(() => { const next = cards().find(card => card.dataset.family === familyKey)?.querySelector('.lib-variant-select'); return next && next.value === low.name; }, 'family selection persists');
+    const refreshed = cards().find(card => card.dataset.family === familyKey);
+    assert(Math.abs(number(refreshed.querySelector('.lib-fig b').textContent) - low.total_net_pnl_usd) < .005, 'Changing tier swaps to that tier\'s recorded values');
+  }
+
   const first = canvases().find(c => c.dataset.reveal === 'pending') || canvases()[0];
   first.parentElement.scrollIntoView({block:'center'});
   const motion = [];
@@ -71,8 +91,8 @@ async () => {
   const cardHeight = cards()[0].getBoundingClientRect().height;
   choose('view','tiles');
   const tileCanvases = all('#library-cards .lib-tile-curve canvas');
-  const availableCurves = records.filter(s => Array.isArray(s.curve) && s.curve.length > 1).length;
-  assert(cards().length === records.length && tileCanvases.length === availableCurves && !all('#library-cards .lib-curve canvas').length && !all('#library-cards .lib-tile-mark').length && $('#library-cards').classList.contains('tiles'), 'Tiles are content rows with an animated small curve in place of the file mark');
+  const availableCurves = [...groups.values()].filter(members => Array.isArray(members[0].curve) && members[0].curve.length > 1).length;
+  assert(cards().length === groupCount && tileCanvases.length === availableCurves && !all('#library-cards .lib-curve canvas').length && !all('#library-cards .lib-tile-mark').length && $('#library-cards').classList.contains('tiles'), 'Tiles are content rows with an animated small curve in place of the file mark');
   tileCanvases[0]?.parentElement.scrollIntoView({block:'center'});
   await wait(() => tileCanvases.some(c => c.dataset.reveal === 'complete'), 'a visible tile curve reveals');
   assert(tileCanvases.every(c => c.dataset.reveal), 'Tile curves use the shared reveal lifecycle rather than staying static');
@@ -82,7 +102,7 @@ async () => {
   assert(canvases()[0].dataset.reveal === 'complete' && !canvases()[0].getAnimations().length, 'Changing view retains completed reveal keys');
   for (const platform of ['MT5','NT8','all']) {
     choose('platform',platform);
-    const expected = records.filter(s => platform === 'all' || s.platform === platform).length;
+    const expected = [...groups.values()].filter(members => platform === 'all' || members[0].platform === platform).length;
     await wait(() => cards().length === expected, 'Exact ' + platform + ' card scope');
     assert(cards().length === expected, 'Exact ' + platform + ' card scope');
   }
@@ -99,7 +119,7 @@ async () => {
   await wait(() => canvases()[0]?.dataset.reveal === 'running','filter starts a new reveal');
   await wait(() => canvases()[0]?.dataset.reveal === 'complete','filtered reveal');
   $('#lib-search-toggle').click();
-  assert($('#lib-search-panel').hidden && input.value === '' && cards().length === records.length, 'Collapsing search removes an invisible query');
+  assert($('#lib-search-panel').hidden && input.value === '' && cards().length === groupCount, 'Collapsing search removes an invisible query');
   const options = $('#lib-options');
   if ($('#lib-options-toggle').getClientRects().length) {
     $('#lib-options-toggle').click();
@@ -108,23 +128,24 @@ async () => {
     assert(options.contains(document.activeElement), 'Native dialog contains initial focus');
     options.close();
   }
-  const selected = records.find(s => s.platform + '::' + s.name === cards()[0].dataset.strategy);
-  cards()[0].click();
+  const selected = cardStrategy(cards()[0]);
+  if (cards()[0].dataset.family) cards()[0].querySelector('.lib-open').click(); else cards()[0].click();
   await wait(() => $('#detail-canvas')?._equityLayout?.series?.length,'card detail');
   assert(JSON.stringify($('#detail-canvas')._equityLayout.series.map(p=>({d:p.d,v:p.v}))) === JSON.stringify(selected.curve.map(p=>({d:p.d,v:p.v}))), 'Detail keeps the full same recorded curve');
   $('#detail-close').click();
   canvases()[0]?.parentElement.scrollIntoView({block:'center'}); await frame();
   await wait(() => canvases()[0]?.dataset.reveal === 'running','Library re-entry starts a new cycle');
   await wait(() => canvases()[0]?.dataset.reveal === 'complete','re-entry completes');
-  const reentered = canvases()[0]; reentered.focus();
+  const reentered = canvases()[0];
+  if (cards()[0].dataset.family) cards()[0].querySelector('.lib-variant-select').focus(); else cards()[0].focus();
   assert(getComputedStyle(cards()[0]).clipPath === 'none', 'Only the canvas is clipped, never card focus');
   assert($('.canvas').scrollWidth <= $('.canvas').clientWidth+1, 'No page horizontal overflow');
   for (const card of cards()) {
-    const source = byKey.get(card.dataset.strategy);
+    const source = cardStrategy(card);
     assert(source && Math.abs(number(card.querySelector('.lib-fig b').textContent) - source.total_net_pnl_usd) < .005, 'Re-entry still displays original source values');
   }
   assert(!performance.getEntriesByType('resource').some(e=>/\/api\/(?:accounts|provider|connections)|\/data\/accounts\.json/.test(new URL(e.name,location.href).pathname)), 'Library made no account/provider/private-snapshot requests');
   assert(!(window.__devtoolsErrors||[]).length,'No uncaught errors');
   $('.canvas').scrollTop = 0;
-  return {passed:true,viewDefaults:'cards/all',strategies:records.length,cardHeight,tileHeight,scrolledReveal,motionSamples:motion.filter((_,i)=>i%4===0),sourceValuesVerified:true,privateRequests:0,searchContained:true,viewSwitchDoesNotReplay:true};
+  return {passed:true,viewDefaults:'cards/all',strategies:records.length,groups:groupCount,cardHeight,tileHeight,scrolledReveal,motionSamples:motion.filter((_,i)=>i%4===0),sourceValuesVerified:true,privateRequests:0,searchContained:true,viewSwitchDoesNotReplay:true};
 }

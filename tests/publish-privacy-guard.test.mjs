@@ -153,7 +153,7 @@ if (wranglerVersion.status !== 0) {
     `Wrangler semantics must be proven here, but ${wranglerBin} is unavailable; install Wrangler and set WRANGLER_BIN`);
   console.log(`publish-privacy-guard: Wrangler asset-manifest proof SKIPPED (${wranglerBin} unavailable); set WRANGLER_BIN to the installed wrangler entry point to run it.`);
 } else {
-  const EXPECTED_PUBLIC = ['index.html', 'css/app.css', 'css/design-tokens.css', 'js/app.js', 'js/attribution.js', 'sw.js', ...PUBLIC_DATA];
+  const EXPECTED_PUBLIC = ['index.html', 'css/app.css', 'css/design-tokens.css', 'js/app.js', 'js/attribution.js', 'sw.js', 'assets/logos/metatrader5.png', 'assets/logos/myfxbook.png', ...PUBLIC_DATA];
   const DECOYS = ['data/accounts.json', 'js/credentials.json', 'js/private-data.json', 'css/private.css', 'data/account-exports/2026-11.json'];
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'edgeos-wrangler-manifest-'));
   try {

@@ -25,7 +25,7 @@ function randomizeGreeting() {
   const savedRange = localStorage.getItem("edgeos:timeRange") || "all";
 const VALID_RANGES = ["all", "1y", "1q", "1m", "1w", "1d"];
 if (!VALID_RANGES.includes(savedRange)) localStorage.removeItem("edgeos:timeRange");
-const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrategy: null, sort: { key: "pnl", dir: -1 }, detail: null, detailTab: "equity", tradePage: 0, libSubTab: "library", pin: false, expanded: false, timeRange: savedRange };
+const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrategy: null, sort: { key: "pnl", dir: -1 }, detail: null, detailTab: "equity", tradePage: 0, libSubTab: "library", libFamilyChoice: {}, pin: false, expanded: false, timeRange: savedRange };
 
   /* chart resize management — per-container ResizeObserver */
   const CHART_OBSERVERS = new WeakMap();
@@ -476,6 +476,20 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
     }
   }
 
+  /* Older opening-balance saves could fall through to a native GET and leave
+     ?amount=&currency=&effective_date= on every later hash route. Only these
+     legacy keys are removed; unrelated query state is preserved. */
+  function stripLegacyAccountQuery() {
+    try {
+      const url = new URL(location.href);
+      let changed = false;
+      ["amount", "currency", "effective_date"].forEach((key) => {
+        if (url.searchParams.has(key)) { url.searchParams.delete(key); changed = true; }
+      });
+      if (changed) history.replaceState(history.state, "", url.pathname + (url.searchParams.toString() ? "?" + url.searchParams.toString() : "") + url.hash);
+    } catch (_) { /* A malformed URL must not block the app. */ }
+  }
+
   async function load() {
     const errorBox = $("#app-load-error"), errorText = $("#app-load-error-text");
     try {
@@ -516,6 +530,7 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
   }
 
   function setSection(id) {
+    stripLegacyAccountQuery();
     window.scrollTo(0, 0);
     document.documentElement.scrollTop = 0;
     document.body.scrollTop = 0;
@@ -599,7 +614,7 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
     else if (id === "builder") {
       loadChatHistory();
       if (!$("#chat").classList.contains("started")) randomizeGreeting();
-      $("#ai-input").focus();
+      // Do not pull focus (and the phone keyboard) when the Builder merely opens.
     }
   }
   /* Provider-supplied identity only: magic ID, else comment. Never inferred from the symbol. */
@@ -636,12 +651,51 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
   }
   function accTable(tbodySel, rows, emptyText) {
     const tbody = $(tbodySel);
-    const withStrategy = tbodySel === "#acc-history-table tbody";
-    const columns = withStrategy ? 6 : 5;
-    tbody.innerHTML = rows.length ? rows.map((row) => accRow(row, withStrategy)).join("")
-      : "<tr class='acc-empty-row'><td colspan='" + columns + "' class='small muted' style='text-align:center;padding:16px;'>" + emptyText + "</td></tr>";
+    if (!tbody) return;
+    tbody.innerHTML = rows.length ? rows.map((row) => accRow(row, false)).join("")
+      : "<tr class='acc-empty-row'><td colspan='5' class='small muted' style='text-align:center;padding:16px;'>" + emptyText + "</td></tr>";
     accApplyTableLabels(tbody.closest("table"));
   }
+  /* One compact trade tile feeds both account history and strategy history. */
+  function tradeTile(item) {
+    const side = String(item.side || "—");
+    const sideClass = /^(sell|short)$/i.test(side) ? "sell" : /^(buy|long)$/i.test(side) ? "buy" : "flat";
+    const meta = (item.meta || []).filter((value) => value != null && String(value).trim() !== "");
+    const title = [item.symbol || "—", side].concat(meta.map(String)).join(" · ");
+    const pnl = item.pnl == null || !Number.isFinite(item.pnl) ? "—" : fmtUsd(item.pnl);
+    return "<li class='trade-tile' data-symbol='" + esc(item.symbol || "—") + "' title='" + esc(title) + "'>" +
+      "<span class='trade-side " + sideClass + "'>" + esc(side) + "</span>" +
+      "<div class='trade-who'><strong>" + esc(item.symbol || "—") + "</strong><span class='trade-meta'>" +
+      meta.map((value) => esc(String(value))).join("<span class='trade-dot' aria-hidden='true'>·</span>") +
+      "</span></div><span class='trade-pnl " + (item.pnl == null || !Number.isFinite(item.pnl) ? "" : clsSign(item.pnl)) + "'>" + pnl + "</span></li>";
+  }
+  function renderTradeList(list, rows, emptyText, build) {
+    if (!list) return;
+    list.innerHTML = rows.length ? rows.map(build).join("") : "<li class='trade-empty'>" + esc(emptyText) + "</li>";
+    const frame = list.closest(".trade-frame");
+    if (frame) frame.hidden = !rows.length;
+  }
+  function renderAccountHistory(history) {
+    const rows = Array.isArray(history) ? history : [];
+    const empty = $("#acc-history-empty");
+    renderTradeList($("#acc-history-list"), rows, "No provider history in the last snapshot.", (row) => tradeTile({
+      symbol: row.symbol,
+      side: row.action,
+      pnl: row.profit,
+      meta: [row.timeText, row.price == null || !Number.isFinite(row.price) ? null : "@ " + money(row.price).toFixed(2), accStrategyKey(row)]
+    }));
+    if (empty) empty.hidden = rows.length > 0;
+  }
+  function shortTradeStamp(value) {
+    const raw = String(value || "").replace("T", " ");
+    return raw.length >= 16 ? raw.slice(0, 16) : raw || "—";
+  }
+  function tradeWindow(entry, exit) {
+    const a = shortTradeStamp(entry), b = shortTradeStamp(exit);
+    if (a === "—" || b === "—") return a === "—" ? b : a;
+    return a.slice(0, 10) === b.slice(0, 10) ? a + " → " + b.slice(11) : a + " → " + b;
+  }
+
   const ACC_SERIES_COLORS = ["#3b82f6", "#c49038", "#3a9b76", "#a06bd4", "#5cb8d1"];
   function accChartLabel(ms) {
     const d = new Date(ms);
@@ -1929,6 +1983,7 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
       const row = { connection_id: account.connectionId, amount, currency: currency || null, effective_at: date, source: "owner-provided" };
       ACC_OPENING.rows = ACC_OPENING.rows.filter((item) => item.connection_id !== account.connectionId).concat(row);
       ACC_OPENING.loaded = true;
+      stripLegacyAccountQuery();
       renderOpeningBalance();
       if (note) { note.hidden = false; note.textContent = "Saved. New reports use this balance."; }
     } catch (error) {
@@ -1998,7 +2053,7 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
       openEmpty.textContent = "No pending/open positions in the last snapshot";
     }
     accTable("#acc-open-table tbody", open, "No pending/open positions in the last snapshot");
-    accTable("#acc-history-table tbody", account.recentHistory || [], "No provider history in the last snapshot");
+    renderAccountHistory(account.recentHistory || []);
     renderAccountAnalytics(account);
   }
   async function submitPassphrase(event) {
@@ -2961,7 +3016,9 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
     const grid = $("#monitor-cards");
     if (!grid) return;
     grid.replaceChildren();
-    const rows = sortRows(STATE.strategies).slice(0, 8);
+    const rows = sortRows(STATE.strategies);
+    const hint = $("#monitor-hint");
+    if (hint) hint.textContent = rows.length + " · scroll";
     rows.forEach((s) => {
       const selected = STATE.overviewStrategy === s;
       const card = document.createElement("article");
@@ -3038,9 +3095,76 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
       (platform === "all" || s.platform === platform) &&
       (s.name + " " + s.platform + " " + (s.instrument || "")).toLowerCase().includes(q));
   }
+  /* A strategy family is one implementation whose parenthetical rows are parameter
+     presets on the same platform and instrument. Instrument variants such as
+     GotobiFix stay separate cards because their asset performance is not interchangeable. */
+  const RISK_VARIANT_NAMES = ["Extremely low", "Low", "Moderate", "High", "Very high"];
+  const RISK_VARIANT_RANK = new Map(RISK_VARIANT_NAMES.map((name, index) => [name, index]));
+  function strategyVariant(strategy) {
+    const match = /^(.*) \((Extremely low|Low|Moderate|High|Very high)\)$/.exec(String(strategy && strategy.name || "").trim());
+    return match ? { family: match[1].trim(), label: match[2] } : null;
+  }
+  function strategyFamilyMembers(strategy) {
+    const variant = strategyVariant(strategy);
+    if (!variant) return [];
+    return STATE.strategies.filter((candidate) => {
+      const other = strategyVariant(candidate);
+      return other && other.family === variant.family && candidate.platform === strategy.platform && String(candidate.instrument || "") === String(strategy.instrument || "");
+    }).sort((a, b) => (RISK_VARIANT_RANK.get(strategyVariant(a).label) || 0) - (RISK_VARIANT_RANK.get(strategyVariant(b).label) || 0));
+  }
+  function libraryGroups(rows) {
+    const groups = [], byKey = new Map();
+    rows.forEach((strategy) => {
+      const variant = strategyVariant(strategy);
+      const key = variant
+        ? strategy.platform + "::" + variant.family + "::" + String(strategy.instrument || "")
+        : strategy.platform + "::" + strategy.name;
+      let group = byKey.get(key);
+      if (!group) {
+        group = { key, family: variant ? variant.family : strategy.name, platform: strategy.platform, instrument: strategy.instrument || "", members: [] };
+        byKey.set(key, group);
+        groups.push(group);
+      }
+      group.members.push(strategy);
+    });
+    groups.forEach((group) => {
+      if (group.members.length < 2) return;
+      group.members.sort((a, b) => (RISK_VARIANT_RANK.get(strategyVariant(a).label) || 0) - (RISK_VARIANT_RANK.get(strategyVariant(b).label) || 0));
+    });
+    return groups;
+  }
+  function selectedFamilyStrategy(group) {
+    const chosen = STATE.libFamilyChoice && STATE.libFamilyChoice[group.key];
+    return group.members.find((strategy) => strategy.name === chosen) || group.members[0];
+  }
+
   function libraryCurve(strategy) {
     const curve = strategy && strategy.curve;
     return Array.isArray(curve) && curve.length > 1 && curve.every(p => p && typeof p.d === "string" && Number.isFinite(p.v)) ? curve : null;
+  }
+  /* Keep the visual path bounded on phones without dropping a spike: each
+     bucket contributes its true low and high, in date order. */
+  function libraryCurveSample(series, width) {
+    const limit = Math.max(120, Math.min(420, Math.round(width * 1.7)));
+    if (series.length <= limit) return series;
+    const out = [series[0]];
+    const buckets = Math.max(1, Math.floor((limit - 2) / 2));
+    const step = (series.length - 2) / buckets;
+    let start = 1;
+    while (start < series.length - 1) {
+      const end = Math.min(series.length - 1, Math.ceil(start + step));
+      let low = start, high = start;
+      for (let i = start + 1; i < end; i++) {
+        if (series[i].v < series[low].v) low = i;
+        if (series[i].v > series[high].v) high = i;
+      }
+      if (low === high) out.push(series[low]);
+      else if (low < high) out.push(series[low], series[high]);
+      else out.push(series[high], series[low]);
+      start = end;
+    }
+    out.push(series[series.length - 1]);
+    return out;
   }
   function finishLibraryReveals(completePending = true) {
     LIB_ANIMATIONS.forEach((animation, canvas) => {
@@ -3090,6 +3214,7 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
     const w = canvas.parentElement.clientWidth, h = canvas.parentElement.clientHeight || 112;
     const ctx = canvas.getContext("2d");
     if (!w || !ctx) return;
+    series = libraryCurveSample(series, w);
     const dpr = window.devicePixelRatio || 1;
     canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, w, h);
@@ -3114,6 +3239,7 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
     const w = canvas.parentElement.clientWidth, h = canvas.parentElement.clientHeight || 44;
     const ctx = canvas.getContext("2d");
     if (!w || !ctx) return;
+    series = libraryCurveSample(series, w);
     const dpr = window.devicePixelRatio || 1;
     canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, w, h);
@@ -3133,8 +3259,10 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
   }
   function redrawLibraryCurves() {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) finishLibraryReveals();
-    LIB_PLOTS.forEach((plot, canvas) => { if (canvas.isConnected) drawLibraryCurve(canvas, plot.series); });
-    LIB_TILE_PLOTS.forEach((plot, canvas) => { if (canvas.isConnected) drawLibraryTileCurve(canvas, plot.series); });
+    /* A pending offscreen plot stays blank until it is near the viewport; this
+       keeps first paint cheap on phones instead of drawing every card at once. */
+    LIB_PLOTS.forEach((plot, canvas) => { if (canvas.isConnected && canvas.dataset.reveal !== "pending") drawLibraryCurve(canvas, plot.series); });
+    LIB_TILE_PLOTS.forEach((plot, canvas) => { if (canvas.isConnected && canvas.dataset.reveal !== "pending") drawLibraryTileCurve(canvas, plot.series); });
   }
   function observeLibraryCurves() {
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -3142,26 +3270,32 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
       libraryIntersection = new IntersectionObserver(entries => entries.forEach(entry => {
         const canvas = entry.target.querySelector("canvas"), plot = LIB_PLOTS.get(canvas) || LIB_TILE_PLOTS.get(canvas);
         if (!plot || !entry.isIntersecting || STATE.active !== "strategy-library" || STATE.libSubTab !== "library") return;
+        if (LIB_PLOTS.has(canvas)) drawLibraryCurve(canvas, plot.series);
+        else drawLibraryTileCurve(canvas, plot.series);
         revealLibraryCurve(canvas, plot.key);
         libraryIntersection.unobserve(entry.target);
       }), { root: CANVAS, threshold: .15 });
     }
     libraryResize = new ResizeObserver(() => requestAnimationFrame(redrawLibraryCurves));
     LIB_PLOTS.forEach((plot, canvas) => {
-      drawLibraryCurve(canvas, plot.series);
       libraryResize.observe(canvas.parentElement);
       if (libraryIntersection && !LIB_SEEN.has(plot.key)) {
         canvas.style.clipPath = "inset(0 100% 0 0)"; canvas.dataset.reveal = "pending";
         libraryIntersection.observe(canvas.parentElement);
-      } else { canvas.style.clipPath = "none"; canvas.dataset.reveal = "complete"; LIB_SEEN.add(plot.key); }
+      } else {
+        drawLibraryCurve(canvas, plot.series);
+        canvas.style.clipPath = "none"; canvas.dataset.reveal = "complete"; LIB_SEEN.add(plot.key);
+      }
     });
     LIB_TILE_PLOTS.forEach((plot, canvas) => {
-      drawLibraryTileCurve(canvas, plot.series);
       libraryResize.observe(canvas.parentElement);
       if (libraryIntersection && !LIB_SEEN.has(plot.key)) {
         canvas.style.clipPath = "inset(0 100% 0 0)"; canvas.dataset.reveal = "pending";
         libraryIntersection.observe(canvas.parentElement);
-      } else { canvas.style.clipPath = "none"; canvas.dataset.reveal = "complete"; LIB_SEEN.add(plot.key); }
+      } else {
+        drawLibraryTileCurve(canvas, plot.series);
+        canvas.style.clipPath = "none"; canvas.dataset.reveal = "complete"; LIB_SEEN.add(plot.key);
+      }
     });
   }
   function updateLibraryControls() {
@@ -3195,26 +3329,39 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
     if (!cardsBox) return;
     clearLibraryCurves(false);
     cardsBox.replaceChildren();
-    const view = libView(), rows = libraryRows();
+    const view = libView(), rows = libraryRows(), groups = libraryGroups(rows);
     cardsBox.className = "lib-cards " + view;
     updateLibraryControls();
     const count = $("#lib-result-count"), empty = $("#lib-empty");
     const filtering = Boolean(STATE.libFilter || (STATE.libPlatform && STATE.libPlatform !== "all"));
     if (count) {
       count.hidden = !filtering;
-      count.textContent = filtering ? rows.length + " of " + STATE.strategies.length + " strategies" : "";
+      count.textContent = filtering ? groups.length + " of " + libraryGroups(STATE.strategies).length + " strategy groups" : "";
     }
-    if (empty) { empty.hidden = rows.length > 0; empty.textContent = STATE.strategies.length ? "No strategies match these filters." : "No recorded strategies are available."; }
-    rows.forEach((s) => {
+    if (empty) { empty.hidden = groups.length > 0; empty.textContent = STATE.strategies.length ? "No strategies match these filters." : "No recorded strategies are available."; }
+    groups.forEach((group) => {
+      const family = group.members.length > 1;
+      const s = family ? selectedFamilyStrategy(group) : group.members[0];
       const openDetail = () => {
         STATE.detail = s; STATE.detailTab = "equity"; STATE.tradePage = 0;
         setSection("detail"); history.pushState(null, "", "#detail");
       };
-      const card = document.createElement("article"), key = s.platform + "::" + s.name, curve = libraryCurve(s);
-      card.className = "lib-card"; card.dataset.strategy = key; card.tabIndex = 0;
-      card.setAttribute("role", "button"); card.setAttribute("aria-label", s.name + " " + s.platform + " strategy detail");
-      const identity = "<div class='lib-identity'><div class='lib-card-top'><strong>" + esc(s.name) + "</strong><span class='platform-tag'>" + esc(s.platform) + "</span></div>" +
-        "<div class='lib-card-meta'>" + esc(s.instrument) + " <span aria-hidden='true'>·</span> " + s.trades + " trades</div></div>";
+      const card = document.createElement("article"), key = group.key + "::" + s.name, curve = libraryCurve(s);
+      card.className = "lib-card" + (family ? " lib-family" : "");
+      if (family) {
+        card.dataset.family = group.key;
+        card.setAttribute("role", "group");
+        card.setAttribute("aria-label", group.family + " strategy family, " + group.members.length + " risk tiers");
+      } else {
+        card.dataset.strategy = s.platform + "::" + s.name; card.tabIndex = 0;
+        card.setAttribute("role", "button"); card.setAttribute("aria-label", s.name + " " + s.platform + " strategy detail");
+      }
+      const title = family ? group.family : s.name;
+      const meta = family
+        ? esc(s.instrument) + " <span aria-hidden='true'>·</span> " + group.members.length + " risk tiers"
+        : esc(s.instrument) + " <span aria-hidden='true'>·</span> " + s.trades + " trades";
+      const identity = "<div class='lib-identity'><div class='lib-card-top'><strong>" + esc(title) + "</strong><span class='platform-tag'>" + esc(s.platform) + "</span></div>" +
+        "<div class='lib-card-meta'>" + meta + "</div></div>";
       const figures = "<div class='lib-figs'><div class='lib-fig'><em>Net P&L</em><b class='" + clsSign(money(s.total_net_pnl_usd)) + "'>" + fmtUsd(s.total_net_pnl_usd) + "</b></div>" +
         "<div class='lib-fig'><em>Daily PF</em><b>" + fmtNum(s.daily_profit_factor) + "</b></div><div class='lib-fig'><em>Sharpe</em><b>" + fmtNum(s.daily_sharpe_252) + "</b></div>" +
         "<div class='lib-fig'><em>Max DD</em><b class='neg'>" + fmtUsd(money(s.max_drawdown_usd), false) + "</b></div></div>";
@@ -3222,12 +3369,40 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
       const plot = curve
         ? "<canvas" + (view === "cards" ? " role='img' aria-label='Recorded P&amp;L curve, " + esc(period) + "'" : "") + "></canvas>"
         : "<span class='lib-curve-missing'>Curve unavailable</span>";
-      card.innerHTML = view === "tiles"
-        ? identity + "<div class='lib-tile-curve' aria-hidden='true'>" + plot + "</div>" + figures
-        : identity + "<figure class='lib-curve'><div class='lib-curve-plot'>" + plot + "</div>" +
+      let variantControl = "";
+      if (family) {
+        variantControl = "<label class='lib-variant-label'><span>Risk tier</span><select class='lib-variant-select' data-lib-variant='" + esc(group.key) + "'>" +
+          group.members.map((member) => "<option value='" + esc(member.name) + "'" + (member === s ? " selected" : "") + ">" + esc(strategyVariant(member).label) + "</option>").join("") +
+          "</select></label>";
+      }
+      if (view === "tiles") {
+        card.innerHTML = identity + variantControl + "<div class='lib-tile-curve' aria-hidden='true'>" + plot + "</div>" + figures;
+      } else {
+        card.innerHTML = identity + variantControl + "<figure class='lib-curve'><div class='lib-curve-plot'>" + plot + "</div>" +
           (curve ? "<figcaption><span>" + esc(period) + "</span><span>Closed-trade curve</span></figcaption>" : "") + "</figure>" + figures;
-      card.addEventListener("click", openDetail);
-      card.addEventListener("keydown", event => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); openDetail(); } });
+      }
+      if (family) {
+        const open = document.createElement("button");
+        open.type = "button"; open.className = "btn ghost lib-open"; open.textContent = "Open " + group.family;
+        open.addEventListener("click", openDetail);
+        const foot = document.createElement("div");
+        foot.className = "lib-family-foot";
+        foot.innerHTML = "<span class='small muted-label'>One instrument · " + group.members.length + " parameter presets</span>";
+        foot.appendChild(open);
+        card.appendChild(foot);
+        const select = card.querySelector(".lib-variant-select");
+        select.addEventListener("change", () => {
+          STATE.libFamilyChoice[group.key] = select.value;
+          renderLibrary();
+          requestAnimationFrame(() => {
+            const next = Array.from(cardsBox.querySelectorAll(".lib-variant-select")).find((el) => el.dataset.libVariant === group.key);
+            if (next) next.focus({ preventScroll: true });
+          });
+        });
+      } else {
+        card.addEventListener("click", openDetail);
+        card.addEventListener("keydown", event => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); openDetail(); } });
+      }
       cardsBox.appendChild(card);
       const canvas = card.querySelector("canvas");
       if (!canvas || !curve) return;
@@ -3300,6 +3475,16 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
     });
   }
 
+  function renderDetailVariants(strategy) {
+    const wrap = $("#detail-variant-wrap"), select = $("#detail-variant");
+    if (!wrap || !select) return;
+    const members = strategyFamilyMembers(strategy);
+    if (members.length < 2) { wrap.hidden = true; select.innerHTML = ""; return; }
+    wrap.hidden = false;
+    select.innerHTML = members.map((member) => "<option value='" + esc(member.name) + "'>" + esc(strategyVariant(member).label) + "</option>").join("");
+    select.value = strategy.name;
+  }
+
   /* detail panel */
   function renderDetail() {
     const s = STATE.detail;
@@ -3307,6 +3492,7 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
     setDocumentTitle(s.name + " strategy");
     $("#detail-title").textContent = esc(s.name);
     $("#detail-sub").textContent = s.platform;
+    renderDetailVariants(s);
     $("#detail-equity-title").textContent = s.name + " · " + s.platform + " equity";
     renderStrategyProfile(s);
 
@@ -3411,7 +3597,7 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
     $("#profile-details").open = false;
     for (const id of ["profile-thesis", "profile-rules", "profile-source-note", "profile-parameter-note", "profile-parameters"]) $("#" + id).textContent = "";
     try {
-      if (!strategyProfilesPromise) strategyProfilesPromise = fetch("data/strategy-profiles.json?v=d5fce682307f").then(response => {
+      if (!strategyProfilesPromise) strategyProfilesPromise = fetch("data/strategy-profiles.json?v=c2ab177db47e").then(response => {
         if (!response.ok) throw new Error("Profiles unavailable");
         return response.json();
       }).catch(error => { strategyProfilesPromise = null; throw error; });
@@ -3493,7 +3679,7 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
       STATE.tradePage = Math.max(0, Math.min(STATE.tradePage, Math.ceil(rows.length / pageSize) - 1));
       const start = STATE.tradePage * pageSize, visible = rows.slice(start, start + pageSize);
       status.textContent = rows.length.toLocaleString() + " completed trades · " + (range === "all" ? "all recorded dates" : "selected period, by exit date") + ". Timestamps as exported; timezone not converted.";
-      $("#detail-trades-table tbody").innerHTML = visible.map(row => "<tr><td>" + esc(row.entry_timestamp) + "</td><td>" + esc(row.exit_timestamp) + "</td><td>" + esc(row.instrument) + "</td><td>" + esc(row.side) + "</td><td class='num'>" + esc(row.quantity) + "</td><td class='num " + clsSign(row.net_pnl) + "'>" + fmtUsd(row.net_pnl) + "</td></tr>").join("");
+      renderTradeList($("#detail-trades-list"), visible, "No completed trades in this period.", row => tradeTile({ symbol: row.instrument, side: row.side, pnl: row.net_pnl, meta: [tradeWindow(row.entry_timestamp, row.exit_timestamp), "Qty " + row.quantity] }));
       $("#detail-trades-page").textContent = rows.length ? (start + 1) + "–" + (start + visible.length) + " of " + rows.length.toLocaleString() : "No completed trades";
       $("#detail-trades-prev").disabled = STATE.tradePage === 0;
       $("#detail-trades-next").disabled = start + pageSize >= rows.length;
@@ -3609,6 +3795,13 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
   });
   $("#app-load-retry").addEventListener("click", () => load());
 
+  $("#detail-variant").addEventListener("change", (event) => {
+    const next = STATE.strategies.find((strategy) => strategy.name === event.target.value && strategy.platform === (STATE.detail && STATE.detail.platform));
+    if (!next || next === STATE.detail) return;
+    STATE.detail = next; STATE.tradePage = 0;
+    renderDetail();
+  });
+
   $("#detail-close").addEventListener("click", () => {
     STATE.detail = null;
     setSection("strategy-library");
@@ -3644,5 +3837,66 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
     if (!$("#profile-details").open) $("#profile-parameter-details").open = false;
   });
 
+  /* The page body is locked and .canvas is the actual scroller, so the native
+     browser gesture cannot reach all pages. This is a bounded pull from the very
+     top; charts, tables and trade frames keep their own gestures. */
+  (function installPullToRefresh() {
+    const scroller = $(".canvas"), indicator = $("#pull-refresh"), label = $("#pull-refresh-text");
+    if (!scroller || !indicator || !label) return;
+    const threshold = 56, maximum = 84;
+    let startX = 0, startY = 0, distance = 0, pulling = false, active = false, refreshing = false, hideTimer;
+    function hideSoon() {
+      indicator.classList.remove("is-visible", "is-ready", "is-refreshing");
+      clearTimeout(hideTimer);
+      hideTimer = setTimeout(() => { if (!indicator.classList.contains("is-visible")) indicator.hidden = true; }, 220);
+    }
+    function reset() {
+      pulling = false; active = false; distance = 0;
+      label.textContent = "Pull to refresh";
+      if (!refreshing) hideSoon();
+    }
+    function interactive(target) {
+      return target instanceof Element && !!target.closest("canvas, .tablewrap, .trade-frame, .monitor-frame, input, select, textarea, button, a, summary, [role='button'], [contenteditable='true']");
+    }
+    scroller.addEventListener("touchstart", (event) => {
+      if (!MOBILE || refreshing || event.touches.length !== 1 || scroller.scrollTop > 0 || interactive(event.target)) return;
+      const touch = event.touches[0];
+      startX = touch.clientX; startY = touch.clientY; distance = 0; pulling = true; active = false;
+    }, { passive: true });
+    scroller.addEventListener("touchmove", (event) => {
+      if (!pulling || event.touches.length !== 1) return;
+      const touch = event.touches[0], dy = touch.clientY - startY, dx = touch.clientX - startX;
+      if (!active) {
+        if (dy <= 0 || dy < 10 || Math.abs(dx) > dy * 0.8) { if (dy < 0 || Math.abs(dx) > 8) reset(); return; }
+        if (scroller.scrollTop > 0) { reset(); return; }
+        active = true;
+        indicator.hidden = false;
+        requestAnimationFrame(() => indicator.classList.add("is-visible"));
+      }
+      if (event.cancelable) event.preventDefault();
+      distance = Math.min(maximum, dy * 0.55);
+      const ready = distance >= threshold;
+      indicator.classList.toggle("is-ready", ready);
+      label.textContent = ready ? "Release to refresh" : "Pull to refresh";
+    }, { passive: false });
+    function finish() {
+      if (!pulling) return;
+      const shouldRefresh = active && distance >= threshold;
+      pulling = false; active = false;
+      if (!shouldRefresh) { reset(); return; }
+      refreshing = true;
+      indicator.classList.add("is-refreshing");
+      indicator.classList.remove("is-ready");
+      label.textContent = "Refreshing…";
+      setTimeout(() => location.reload(), 180);
+    }
+    scroller.addEventListener("touchend", finish, { passive: true });
+    scroller.addEventListener("touchcancel", reset, { passive: true });
+  })();
+
+  document.addEventListener("submit", (event) => {
+    if (event.target && event.target.id === "acc-opening-form") event.preventDefault();
+  }, true);
+  stripLegacyAccountQuery();
   load();
 })();

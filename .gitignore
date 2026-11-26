@@ -2,6 +2,7 @@ node_modules/
 *.png
 !charts/**/*.png
 !docs/**/*.png
+!assets/logos/*.png
 .herenow/
 package.json
 package-lock.json

@@ -18,7 +18,8 @@ async () => {
     history: [
       { symbol: 'EURUSD', side: 'buy', volume: 0.1, close_price: 1.1, close_at: '2026-11-21T14:00:00Z', profit: 5, comment: 'trend' },
       { symbol: 'GBPUSD', side: 'sell', volume: 0.2, close_price: 1.3, close_at: '2026-11-22T14:00:00Z', profit: -2, comment: 'mean reversion' },
-      { symbol: 'USDJPY', side: 'buy', volume: 0.1, close_price: 150, close_at: '2026-11-23T14:00:00Z', profit: 7, comment: 'carry' }
+      { symbol: 'USDJPY', side: 'buy', volume: 0.1, close_price: 150, close_at: '2026-11-23T14:00:00Z', profit: 7, comment: 'carry' },
+      ...Array.from({ length: 21 }, (_, i) => ({ symbol: 'AUDUSD', side: i % 2 ? 'sell' : 'buy', volume: 0.1, close_price: 0.65, close_at: '2026-10-' + String(28 - (i % 20)).padStart(2, '0') + 'T12:00:00Z', profit: i % 3 ? 4 : -3, comment: 'synthetic row ' + i }))
     ]
   });
   const accounts = [account('A1', 'Live A', 'login-a'), account('B1', 'Live B', 'login-b')];
@@ -75,7 +76,10 @@ async () => {
   assert($('#acc-signout').hidden, 'Sign out leaves the account detail page');
   assert($('#acc-open-table').closest('.tablewrap').hidden, 'Empty open-trades table is hidden');
   assert(!$('#acc-open-empty').hidden, 'A clean empty open-trades card is shown');
-  assert($$('#acc-history-table thead th').map(th => th.textContent.trim()).join('|') === 'Instrument|Time (broker-local)|Side|Price|Net P&L|Strategy ID / comment', 'History keeps all six requested fields');
+  const tiles = $$('#acc-history-list .trade-tile');
+  assert(tiles.length === 24, 'History renders one compact tile per provider row');
+  assert($('#acc-history-frame').clientHeight < $('#acc-history-frame').scrollHeight && getComputedStyle($('#acc-history-frame')).overflowY === 'auto', 'History scrolls inside a bounded frame');
+  assert(tiles[0].textContent.includes('EURUSD') && tiles[0].textContent.includes('Buy') && tiles[0].textContent.includes('$5.00') && tiles[0].textContent.includes('trend'), 'A history tile keeps instrument, side, price, P&L and attribution');
   $('#acc-back').click();
   await wait(() => $('#acc-provider-view').hidden === false && $$('.login-row').length === 2, 'back to provider');
   assert($('#acc-signout').hidden, 'Back to provider still hides Sign out');

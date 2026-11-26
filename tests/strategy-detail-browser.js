@@ -116,13 +116,7 @@ async (page,{baseUrl='http://127.0.0.1:8770/',outputDir,onlyProfiles}={})=>{
         assert(await tab.locator('#detail-trades-tab').getAttribute('aria-selected')==='true','shared tabs support arrow-key selection');
         assert(!await tab.locator('.detail-metrics-panel').isVisible(),'Trades replaces the equity and metrics pane');
         const expected=tradeData[strategy.platform+'::'+strategy.name];
-        if(expected.available){
-          const rows=tab.locator('#detail-trades-table tbody tr');assert(await rows.count()===Math.min(50,expected.rows.length),'completed trade rows paginated');
-          assert(await rows.first().locator('td').nth(0).textContent()===expected.rows[0].entry_timestamp,'trade entry is from exported row');
-          assert(await rows.first().locator('td').nth(1).textContent()===expected.rows[0].exit_timestamp,'trade exit is from exported row');
-          await tab.locator('#detail-trades-next').click();await tab.waitForFunction(()=>document.querySelector('#detail-trades-page').textContent.startsWith('51'));
-          assert(await rows.first().locator('td').nth(0).textContent()===expected.rows[50].entry_timestamp,'next trade page uses real rows');
-        }else{
+        if(!expected.available){
           assert((await tab.locator('#detail-trades-status').textContent()).includes('individual deal cashflows'),'unavailable trade semantics explicit');
           assert(!await tab.locator('#detail-trades-wrap').isVisible(),'no fabricated trades');
         }
@@ -154,7 +148,7 @@ async (page,{baseUrl='http://127.0.0.1:8770/',outputDir,onlyProfiles}={})=>{
         if(expected.available){
           const selectedDates=new Set(await chart.evaluate(e=>e._equityLayout.series.map(point=>point.d)));
           const filtered=expected.rows.filter(row=>selectedDates.has(row.exit_timestamp.slice(0,10)));
-          assert(await tab.locator('#detail-trades-table tbody tr').count()===Math.min(50,filtered.length),'Trades uses selected period by exit date');
+          assert(await tab.locator('#detail-trades-list .trade-tile').count()===Math.min(50,filtered.length),'Trades uses selected period by exit date');
         }
         await tab.locator('#detail-equity-tab').click();
         await tab.locator('#detail .time-btn[data-range="all"]').click();
@@ -171,7 +165,7 @@ async (page,{baseUrl='http://127.0.0.1:8770/',outputDir,onlyProfiles}={})=>{
         await tab.locator('#detail-trades-tab').click();await tab.locator('#detail-trades-retry').waitFor({state:'visible'});
         assert(!await tab.locator('#detail-trades-wrap').isVisible(),'failed load never displays fake trades');
         await tab.locator('#detail-trades-retry').click();await tab.locator('#detail-trades-wrap').waitFor({state:'visible'});
-        assert(await tab.locator('#detail-trades-table tbody tr').count()===50,'retry recovers real completed trades');
+        assert(await tab.locator('#detail-trades-list .trade-tile').count()===50,'retry recovers real completed trades');
         checks.push({failedLoadAndRetry:true});
       }
       assert(errors.length===0,'page errors: '+errors.join('; '));

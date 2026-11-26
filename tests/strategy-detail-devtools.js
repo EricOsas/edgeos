@@ -76,7 +76,8 @@ async () => {
     await wait(() => !$('#detail-trades-status').textContent.startsWith('Loading'), 'Trades');
     if (entry.available) {
       const dates = new Set(days.map(day => day.date));
-      assert(document.querySelectorAll('#detail-trades-table tbody tr').length === Math.min(50, entry.rows.filter(trade => dates.has(trade.exit_timestamp.slice(0, 10))).length), 'Trades follow selected exit dates');
+      assert(document.querySelectorAll('#detail-trades-list .trade-tile').length === Math.min(50, entry.rows.filter(trade => dates.has(trade.exit_timestamp.slice(0, 10))).length), 'Trades follow selected exit dates');
+      assert(getComputedStyle($('#detail-trades-wrap')).overflowY === 'auto', 'Completed trades stay inside a scroll frame');
     } else assert($('#detail-trades-status').textContent.includes('individual deal cashflows'), 'Unavailable completed trades are explicit');
     checked.push({strategy:strategy.platform + '::' + strategy.name, points:strategy.curve.length, completedTradesAvailable:entry.available});
     $('#detail-equity-tab').click();
