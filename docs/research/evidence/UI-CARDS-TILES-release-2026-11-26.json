@@ -1,0 +1,116 @@
+{
+  "date": "2026-11-26",
+  "author": "DeepAI",
+  "scope": "Owner-requested UI batch: strategy-library card parity for accounts; cards/tiles only (no list view); chart-forward tile redesign; two-up phone library; zero-tap options overlay; shared search/options row; rail-style selector; compressed implementation count; card typography and period cleanup; new strategies.",
+  "source": {
+    "branch": "feat/ui-light-panels-logos-curves",
+    "tests_commit": "7353eb0",
+    "merge_commit": "d4a98853d9eb0bb3cbf9597edbd5eaf895e62b37",
+    "pull_request": 50,
+    "main": "d4a9885"
+  },
+  "assets": {
+    "index_html_sha12": "eb2390bd237e",
+    "css_app_sha12": "4bb72d856130",
+    "js_app_sha12": "213ecd604551",
+    "strategies_json_sha12": "a1b56c83cd2c",
+    "strategy_trades_sha12": "014d91a181a4",
+    "strategy_profiles_sha12": "d5fce682307f"
+  },
+  "deploy": {
+    "worker": {
+      "name": "edgeos-ai",
+      "url": "https://edgeos-ai.osamwonyi10.workers.dev/",
+      "version_id": "28d79f1d-9708-4ce7-b293-1cf1f835b2f1",
+      "custom_domain": "none",
+      "schedule": "0 */6 * * *"
+    },
+    "here_now": {
+      "slug": "keen-mango-7h4k",
+      "url": "https://keen-mango-7h4k.here.now/",
+      "live_version_id": "01M8BV7RP785RC3TG0GF7X9MMM",
+      "action": "update",
+      "access": "authenticated permanent"
+    }
+  },
+  "verification": {
+    "unit": {
+      "command": "node --test tests/*.test.mjs",
+      "passed": 256,
+      "failed": 0
+    },
+    "local_layout": {
+      "chrome_101": "18/18",
+      "chrome_150": "18/18",
+      "logs": [
+        "logs/layout101-final/results.json",
+        "logs/layout150-full/results.json"
+      ]
+    },
+    "live_layout": {
+      "browser": "Chrome/150.0.7871.24",
+      "url": "https://edgeos-ai.osamwonyi10.workers.dev/",
+      "passed": 18,
+      "failed": 0,
+      "evidence": "docs/research/evidence/ui-cards-tiles-2026-11-26/live-layout150.json"
+    },
+    "strategy_browser": {
+      "profile_themes": [
+        "phone-390 light",
+        "phone-390 dark",
+        "wide-desktop light",
+        "wide-desktop dark"
+      ],
+      "passed": 4,
+      "failed": 0
+    },
+    "mobile_adaptive": {
+      "profiles": [
+        "phone-390 light",
+        "phone-390 dark"
+      ],
+      "passed": 2,
+      "failed": 0
+    },
+    "live_worker": {
+      "library_cards": 29,
+      "desktop_columns": 4,
+      "phone_columns": 2,
+      "js_errors": 0,
+      "screenshots": [
+        "logs/live-desktop-library.png",
+        "logs/live-phone-library.png"
+      ]
+    },
+    "live_here_now": {
+      "library_cards": 29,
+      "phone_columns": 2,
+      "document_scroll_width": 390,
+      "viewport_width": 390,
+      "js_errors": 0,
+      "screenshot": "logs/live-herenow-phone.png"
+    },
+    "privacy": {
+      "worker_data_accounts_json": 404,
+      "here_now_data_accounts_json": 404,
+      "worker_api_accounts_unauthenticated": 401,
+      "worker_health": {
+        "ok": true,
+        "configured": true,
+        "auth": "passphrase",
+        "schema": 1
+      }
+    },
+    "asset_refs_live": {
+      "css": "css/app.css?v=4bb72d856130",
+      "app": "js/app.js?v=213ecd604551",
+      "worker_and_here_now_match": true
+    }
+  },
+  "known_non_blocking": [
+    {
+      "check": "tests/phone-navigation-browser.js phone-390",
+      "result": "red on Chrome 150 at 'new gesture after cancellation'; the 18-profile layout matrix, mobile adaptive checks and live pages are green; no chart gesture product change was made for this assertion in this batch."
+    }
+  ]
+}

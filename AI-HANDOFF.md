@@ -1,3 +1,29 @@
+## 2026-11-26 — cards/tiles-only UI batch published to both origins
+
+Owner overrode the earlier hold and asked for the last two passes to be visible on both live URLs.
+Published, not merely merged: Worker `28d79f1d-9708-4ce7-b293-1cf1f835b2f1` and here.now version
+`01M8BV7RP785RC3TG0GF7X9MMM`. PR **#50** merged to `main` at `d4a9885`.
+
+- **No List view**: Accounts and Strategy Library expose only Tiles and Cards (Cards is the strategy
+  default); Overview stays a tile surface. The old List/Tiles/Cards three-view handoff above is
+  superseded by the owner's cards/tiles-only instruction.
+- **Parity**: Accounts cards/tiles now use the strategy-library curve treatment and spacing.
+- **Tile redesign**: the left file card is gone from library tiles; a restrained 92x44 curve occupies
+  that area and fades at its right edge into the text block. Account tiles keep their own chart card.
+- **Phone**: library grid is `minmax(min(100%,280px),1fr)` so a 390 px phone gets two cards per row;
+  library options/search sit on the Library/Live monitor row, with search expanding above it.
+- **Overlays and controls**: the library options `<dialog>` closes on an outside tap without falling
+  through to the card underneath; its buttons reuse the rail selector highlight.
+- **Card copy**: removed `Recorded research PnL`; only the available-period date remains. The
+  `10 recorded implementations` chip is compressed and moved below the primary metrics.
+- **Content**: 29 strategies, all 29 curves, 14 trade sets; Gold X9 variants, FVG Duo and GotobiFix
+  now appear from the uploaded research data.
+- **Verification**: 256/256 unit; local 18/18 on Chromium 101 and Chrome 150; live Chrome 150 18/18;
+  strategy 4/4; mobile adaptive 2/2. Evidence:
+  `docs/research/evidence/UI-CARDS-TILES-release-2026-11-26.json`.
+- **Open, non-blocking**: `phone-navigation-browser` phone-390 still asserts `new gesture after
+  cancellation`; it is outside the 18-profile gate and no gesture code changed in this batch.
+
 ## 2026-11-25 — Library presentation controls and Myfxbook login reorder
 
 Owner corrections: the Library must open on **Cards + All** on every screen; List, Tiles and Cards

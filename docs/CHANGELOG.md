@@ -1,5 +1,15 @@
 # EdgeOS changelog and evidence history
 
+## 2026-11-26 — cards/tiles-only UI published to Worker and here.now
+
+Owner overrode the UI hold and required the work to be visible, so production was deployed from the merged tree: Worker version `28d79f1d-9708-4ce7-b293-1cf1f835b2f1` and here.now version `01M8BV7RP785RC3TG0GF7X9MMM`. PR #50 merged at `d4a9885`.
+
+Removed List view from Accounts and Strategy Library (Tiles and Cards remain; Overview stays tiles); Accounts now shares the strategy-library card/curve treatment; library tiles replaced the left file card with a small right-fading curve; phone library shows two cards per row at 390 px; library options close on outside tap without fall-through; search sits on the Library/monitor row; card copy and the implementation count were tightened; 29 strategies, 29 curves and 14 trade sets are present.
+
+Verification: 256/256 unit; Chromium 101 and Chrome 150 local layout 18/18 each; live Worker Chrome 150 18/18; strategy 4/4; mobile adaptive 2/2; both live origins serve the same CSS/app and 29 cards; `data/accounts.json` is 404 on both and `/api/accounts` is 401. Evidence: `docs/research/evidence/UI-CARDS-TILES-release-2026-11-26.json`.
+
+
+
 ## 2026-11-21 — actual Free verification and closed staging boundary
 
 Selected account Workers plans explicitly reports Free/$0/current; D1 Free allowance and empty subscriptions/inventory verified. Created separate empty `edgeos-myfxbook-staging` D1 and Worker, no assets/provider secrets/Cron. New `services/myfxbook/backend/worker.mjs`, `wrangler.myfxbook-staging.jsonc` and five staging tests: RED 0 pass/5 fail; GREEN 5 pass/0 fail/0 skipped. Syntax passes; production AI tests 14/14. Deployed module readback exact to local SHA-256; actual stage health 200/unconfigured/read-only, six protected/private/mutation paths 401. Production ETag/time/source/config and here.now untouched. [Proof](research/evidence/MYFXBOOK-FREE-STAGING-2026-11-21.json).
