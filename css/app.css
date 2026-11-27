@@ -1499,6 +1499,10 @@ input, select, textarea { max-width: 100%; }
 .chat.started .chat-head { display: flex; }
 .chat.started .chat-thread { display: flex; }
 
+@media (max-width: 420px) {
+  .chat-actions .small[data-kind="advisory"] { font-size: 0; }
+  .chat-actions .small[data-kind="advisory"]::before { content: "Advisory only"; font-size: 10px; }
+}
 @media (max-width: 700px) {
   .chat-greeting { font-size: 24px; } .chat-body { max-width: 94%; }
   #lib-options .lib-radio-group { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); width: 100%; }

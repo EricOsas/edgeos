@@ -2521,9 +2521,9 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
   $("#chat-new-btn")?.addEventListener("click", startNewChat);
   $("#chat-clear-btn")?.addEventListener("click", startNewChat);
 
-  function aiNote(text) {
+  function aiNote(text, kind) {
     const note = $("#ai-note");
-    if (note) { note.textContent = text; note.title = text; }
+    if (note) { note.textContent = text; note.title = text; note.dataset.kind = kind || "advisory"; }
   }
   function aiStatus(text, ok) {
     const pill = $("#ai-status");
@@ -2561,7 +2561,7 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
   async function aiConnect() {
     if (!AI_META) {
       aiStatus("Not connected", false);
-      aiNote("AI service is not connected to this site.");
+      aiNote("AI service is not connected to this site.", "error");
       return;
     }
     try {
@@ -2578,7 +2578,7 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
 
     } catch (error) {
       aiStatus("Not connected", false);
-      aiNote("AI service not connected: " + error.message + ".");
+      aiNote("AI service not connected: " + error.message + ".", "error");
     }
   }
   $("#ai-form").addEventListener("submit", async (event) => {
