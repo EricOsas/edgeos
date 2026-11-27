@@ -1,5 +1,19 @@
 # EdgeOS deployment and rollback policy
 
+## 2026-11-27 — X9 meta alignment release / Awaiting Owner Verification
+
+Published source `3a22d07dbca073d8f7525ec988fba142ff994dc2` after [exact-source CI 46033694316](https://github.com/EricOsas/edgeos/actions/runs/46033694316) passed. The slug was updated in place to `01M8EXG5TV8A1AVQP4XZK629EK` from `01M8EV1C0GAHMK8R5N391M1779`; 12 assets, 3 uploaded (HTML/CSS/JS) and 9 unchanged. The previous version is the rollback base. The `edgeos-ai` Worker auto-updated to version `7f700e46-0822-4fb4-ae90-2ebf59654513` and serves all 12 exact files.
+
+The batch merges the selected X9 tier into the meta line for non-compact cards, so the desktop X9 meta aligns with Gold ORB/Gotobi instead of sitting 16px lower under a separate caption. The desktop meta reads "Extremely low · XAUUSD · 5 tiers"; the card is 323px high, with title and picker at y=355.5 and meta at y=378.4 (39.9px from the card top). Compact cards keep the separate tier caption and "XAUUSD · 5 tiers" meta, with the 28×28 picker and chip placement unchanged. No card expands or overlaps another.
+
+Staging and exactness: files were extracted with `git show <commit>:<path>` and all 12 staged files matched their committed blobs. Cache-bust values are `css/app.css?v=6d926ea44651` and `js/app.js?v=0f7766439345`. The publisher reported 3 uploads and 9 unchanged, then finalized the exact version.
+
+Live readback is `failures=0`: all 12 allowlisted files are byte-exact on both here.now and the Worker; site root and `/index.html` equal the committed HTML after removing only host-injected `og:`/`twitter:` metadata; the here.now manifest reports 12 exact hashes at `01M8EXG5TV8A1AVQP4XZK629EK`; `data/accounts.json`, its query variant and uppercase variant return 404; unauthenticated Worker `/api/accounts` returns 401 and response bodies were discarded.
+
+Browser gates: 265/265 Node tests and 38/38 publisher cases passed. Library controls passed locally at 1440×900 and 390×844 in both themes plus 600×900, and Chromium 101 passed at 1440 and 390. Live Library passed at 1440 light, 390 dark and Chromium 101 390 light; live Accounts passed at 1440 light and 390 dark; the live composer passed at 390 light. Zero live console errors. Physical Android, authenticated Myfxbook login and nickname persistence remain owner tests. [Changelog](CHANGELOG.md#2026-11-27--x9-meta-alignment-release-3a22d07).
+
+The AI composer was not resized. The admin recommended option D (inline tier plus a Claude-scale composer) but asked for owner confirmation; only the tier alignment was applied. Claude-scale composer geometry remains gated on explicit owner approval. [Previously inspected Claude and EdgeOS composer facts](DEPLOYMENT.md#2026-11-27--header-alignment-release--awaiting-owner-verification) are unchanged.
+
 ## 2026-11-27 — Header alignment release / Awaiting Owner Verification
 
 Published source `fc2e8e9095a98609fd0533f98139502e2b11c068` after [exact-source CI 46027721808](https://github.com/EricOsas/edgeos/actions/runs/46027721808) passed. The slug was updated in place to `01M8EV1C0GAHMK8R5N391M1779` from `01M8EPCEKZ16P4CNB55C32MFJM`; 12 assets, 3 uploaded (HTML/CSS/JS) and 9 unchanged. The previous version is the rollback base. The `edgeos-ai` Worker auto-updated to version `832548bc-c7e2-4ca7-8193-e094a55acacd` and serves all 12 exact files.

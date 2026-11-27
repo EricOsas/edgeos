@@ -1,0 +1,98 @@
+{
+  "id": "UI-X9-META-2026-11-27",
+  "source": "3a22d07dbca073d8f7525ec988fba142ff994dc2",
+  "ci": {
+    "run": 46033694316,
+    "url": "https://github.com/EricOsas/edgeos/actions/runs/46033694316",
+    "conclusion": "success"
+  },
+  "release": {
+    "site": "https://keen-mango-7h4k.here.now/",
+    "worker": "https://edgeos-ai.osamwonyi10.workers.dev/",
+    "version": "01M8EXG5TV8A1AVQP4XZK629EK",
+    "base": "01M8EV1C0GAHMK8R5N391M1779",
+    "workerVersion": "7f700e46-0822-4fb4-ae90-2ebf59654513",
+    "assetCount": 12,
+    "changed": 3,
+    "unchanged": 9,
+    "cacheBust": {
+      "css": "6d926ea44651",
+      "js": "0f7766439345"
+    }
+  },
+  "verification": {
+    "liveFailures": 0,
+    "unit": "265/265",
+    "publisher": "38/38",
+    "privatePaths404": true,
+    "unauthAccounts401": true,
+    "local": [
+      "library 1440 light/dark",
+      "library 390 light/dark",
+      "library 600 light",
+      "Chromium 101 library 1440/390",
+      "accounts 1440/390",
+      "composer 390"
+    ],
+    "live": [
+      "library 1440 light",
+      "library 390 dark",
+      "Chromium 101 library 390 light",
+      "accounts 1440 light",
+      "accounts 390 dark",
+      "composer 390 light"
+    ],
+    "consoleErrors": 0
+  },
+  "x9Desktop": {
+    "cardHeight": 323,
+    "cardTop": 338.5,
+    "titleTop": 355.5,
+    "titleOffset": 17,
+    "pickerTop": 355.5,
+    "picker": {
+      "width": 97,
+      "height": 26
+    },
+    "pickerText": "Extremely low",
+    "meta": "Extremely low · XAUUSD · 5 tiers",
+    "metaTop": 378.4,
+    "metaOffset": 39.9,
+    "siblingMetaOffset": 39.9,
+    "separateTierCaptionVisible": false
+  },
+  "x9Compact": {
+    "width": 390,
+    "cardHeight": 301.2,
+    "titleTop": 282.4,
+    "pickerTop": 282.4,
+    "picker": {
+      "width": 28,
+      "height": 28
+    },
+    "pickerText": "Extremely low",
+    "meta": "XAUUSD · 5 tiers",
+    "metaTop": 315,
+    "chipTop": 314.4,
+    "separateTierCaptionVisible": true
+  },
+  "composer": {
+    "changed": false,
+    "edgeos": {
+      "width": 386,
+      "height": 130,
+      "radius": 20,
+      "send": 36,
+      "textareaHeight": 52
+    },
+    "claude": {
+      "width": 413,
+      "height": 80,
+      "radius": 14,
+      "padding": 8,
+      "send": 28,
+      "textareaHeight": 21
+    },
+    "decision": "Admin recommended option D (inline tier + Claude-scale composer) but asked for owner confirmation. Only option B (tier alignment) was applied; composer resize remains gated on explicit owner approval."
+  }
+}
