@@ -15,7 +15,7 @@ assert.match(app, /function resetRangeButtons\(\) \{ selectRange\("all"\); \}/);
 assert.match(app, /selectRange\(btn\.dataset\.range\);[\s\S]{0,80}STATE\.timeRange = btn\.dataset\.range/);
 assert.doesNotMatch(app, /resetRangeButtons\(\);\n\s+setButtonSelected\(btn, true\)/);
 assert.match(css, /gap: 12px;\n {2}padding: 9px;\n {2}margin: 0 10px;/);
-assert.match(css, /margin-inline: 10px;\n {2}padding: 9px;/);
+assert.match(css, /margin-inline: 10px;\n {2}padding: 9px 8px;/);
 assert.match(css, /padding: 8px 14px; border-bottom: 1px solid transparent;/);
 assert.match(app, /#sidebar-backdrop"\)\.addEventListener\("pointerdown", \(e\) => \{ e\.stopPropagation\(\); \}/);
 assert.match(app, /#sidebar-backdrop"\)\.addEventListener\("click",[\s\S]{0,160}updateSidebar\(\)/);
