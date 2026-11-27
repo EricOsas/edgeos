@@ -1,10 +1,24 @@
 # EdgeOS deployment and rollback policy
 
+## 2026-11-27 — Header alignment release / Awaiting Owner Verification
+
+Published source `fc2e8e9095a98609fd0533f98139502e2b11c068` after [exact-source CI 46027721808](https://github.com/EricOsas/edgeos/actions/runs/46027721808) passed. The slug was updated in place to `01M8EV1C0GAHMK8R5N391M1779` from `01M8EPCEKZ16P4CNB55C32MFJM`; 12 assets, 3 uploaded (HTML/CSS/JS) and 9 unchanged. The previous version is the rollback base. The `edgeos-ai` Worker auto-updated to version `832548bc-c7e2-4ca7-8193-e094a55acacd` and serves all 12 exact files.
+
+The batch moves the Myfxbook/MT5 logo into the top Accounts page heading lockup, immediately left of the provider title, and takes the X9 variant picker out of the title flow so the X9 title aligns with Gold ORB/Gotobi. The desktop picker is 97×26 for "Extremely low" (max-width 100px); compact cards use a 28×28 chevron control. The platform chip stays under the picker and the meta reads "XAUUSD · 5 tiers". The X9 meta remains 16px lower because the tier caption is a third identity line.
+
+Staging and exactness: files were extracted with `git show <commit>:<path>` and every one of the 12 staged files matched its committed blob. Cache-bust values are `css/app.css?v=1bc222c16212` and `js/app.js?v=19ae1b6bc177`. The publisher reported 3 uploads and 9 unchanged, then finalized the exact version.
+
+Live readback is `failures=0`: all 12 allowlisted files are byte-exact on both here.now and the Worker; site root and `/index.html` equal the committed HTML after removing only host-injected `og:`/`twitter:` metadata; the here.now manifest reports 12 exact hashes at `01M8EV1C0GAHMK8R5N391M1779`; `data/accounts.json`, its query variant and uppercase variant return 404; unauthenticated Worker `/api/accounts` returns 401 and response bodies were discarded.
+
+Browser gates: 265/265 Node tests and 38/38 publisher cases passed. Library controls, family detail, Accounts and the AI composer passed locally at 1440×900 and 390×844 in both themes; Chromium 101 passed the same targeted cases at 390. Live Library/Accounts/X9 passed at 1440 and 390 in both themes with zero console errors. Provider logo geometry is x=91, y=38.2, 40×40 with the title starting at x=143; X9 title and picker both start at y=348.5 on desktop, and compact title and picker both start at y=282.4. Physical Android, authenticated Myfxbook login and nickname persistence remain owner tests. [Changelog](CHANGELOG.md#2026-11-27--header-alignment-and-provider-logo-correction-fc2e8e9).
+
+Claude `https://claude.ai/new` was inspected at 465×747 for the pending composer comparison: Claude is 413×80 with a 14px radius, 8px padding and 28px controls; EdgeOS is 386×130 with a 20px radius, 36px send and 52px textarea. No composer geometry change was made in this release.
+
 ## 2026-11-27 — Correction batch release / Awaiting Owner Verification
 
 Published source `294564b481f14e458b1c218e6b0cc8d3272f2669` after [exact-source CI 46015693441](https://github.com/EricOsas/edgeos/actions/runs/46015693441) passed. The slug was updated in place to `01M8EPCEKZ16P4CNB55C32MFJM` from `01M8EN6DA48D3MGYAWX0B8TQ7H`; 12 assets, 3 uploaded (HTML/CSS/JS) and 9 unchanged. The previous version is the rollback base. The `edgeos-ai` Worker auto-updated to version `aa3a23c9-2169-4616-a4c8-38f04d7ce72d` at 14:25:24Z and serves all 12 exact files.
 
-The batch publishes the Accounts provider logo left of the login heading, a white "Add login" label in dark mode, the X9/Gotobi hierarchy (platform chip under the variant picker at right, tier caption under the title), the neutral AI composer focus ring without the inner blue rectangle, and a deep light/dark contrast pass. The contrast pass raises the dark brand badge from 3.2:1 to 5.2:1 and strengthens dark chart axes, grid and labels while preserving every real value.
+The batch published the Accounts provider logo inside the provider card header (not the top page heading; superseded by `fc2e8e9`), a white "Add login" label in dark mode, the X9/Gotobi hierarchy (platform chip under the variant picker at right, tier caption under the title), the neutral AI composer focus ring without the inner blue rectangle, and a deep light/dark contrast pass. Its picker still participated in the title flow, so the X9 title sat lower; `fc2e8e9` corrects both. The contrast pass raises the dark brand badge from 3.2:1 to 5.2:1 and strengthens dark chart axes, grid and labels while preserving every real value.
 
 Staging and exactness: the first correction publish `01M8EMQZA8GCV7RZ2BE63QYED5` used a Windows `git archive` copy whose CRLF bytes made manifest hashes differ from the LF bytes served. It was replaced by `01M8EN6DA48D3MGYAWX0B8TQ7H`, staged with `git show <commit>:<path>`, and every one of the 12 files matched its committed blob. The final publish used the same LF-exact method. Cache-bust values are `css/app.css?v=7424b1eae8ac` and `js/app.js?v=81af964e8da4`.
 

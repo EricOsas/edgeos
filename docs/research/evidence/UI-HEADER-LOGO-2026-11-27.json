@@ -1,0 +1,83 @@
+{
+  "id": "UI-HEADER-LOGO-2026-11-27",
+  "source": "fc2e8e9095a98609fd0533f98139502e2b11c068",
+  "ci": {
+    "run": 46027721808,
+    "url": "https://github.com/EricOsas/edgeos/actions/runs/46027721808",
+    "conclusion": "success"
+  },
+  "release": {
+    "site": "https://keen-mango-7h4k.here.now/",
+    "worker": "https://edgeos-ai.osamwonyi10.workers.dev/",
+    "version": "01M8EV1C0GAHMK8R5N391M1779",
+    "base": "01M8EPCEKZ16P4CNB55C32MFJM",
+    "workerVersion": "832548bc-c7e2-4ca7-8193-e094a55acacd",
+    "assetCount": 12,
+    "changed": 3,
+    "unchanged": 9
+  },
+  "verification": {
+    "liveFailures": 0,
+    "unit": "265/265",
+    "publisher": "38/38",
+    "privatePaths404": true,
+    "unauthAccounts401": true
+  },
+  "providerLogo": {
+    "x": 91,
+    "y": 38.2,
+    "width": 40,
+    "height": 40,
+    "titleX": 143,
+    "titleY": 28,
+    "lockup": "Myfxbook"
+  },
+  "x9Desktop": {
+    "cardTop": 331.5,
+    "titleTop": 348.5,
+    "siblingTitleOffset": 17,
+    "picker": {
+      "width": 97,
+      "height": 26
+    },
+    "pickerText": "Extremely low",
+    "meta": "XAUUSD · 5 tiers",
+    "metaTop": 386.4,
+    "siblingMetaTop": 370,
+    "tierCaptionVisible": true
+  },
+  "x9Compact": {
+    "width": 390,
+    "cardHeight": 301.2,
+    "titleTop": 282.4,
+    "picker": {
+      "width": 28,
+      "height": 28
+    },
+    "pickerText": "Extremely low",
+    "meta": "XAUUSD · 5 tiers",
+    "metaTop": 315,
+    "chipTop": 314.4
+  },
+  "claudeInspection": {
+    "url": "https://claude.ai/new",
+    "viewport": "465x747",
+    "composer": {
+      "width": 413,
+      "height": 80,
+      "radius": 14,
+      "padding": 8,
+      "send": 28,
+      "textareaHeight": 21
+    },
+    "edgeosComposer": {
+      "width": 386,
+      "height": 130,
+      "radius": 20,
+      "send": 36,
+      "textareaHeight": 52,
+      "noteVisible": true
+    },
+    "decision": "No composer geometry change in this batch; owner options recorded in the admin report."
+  }
+}

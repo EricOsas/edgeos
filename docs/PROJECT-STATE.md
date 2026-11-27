@@ -1,10 +1,22 @@
 # EdgeOS project state
 
+## 2026-11-27 — Header alignment and provider-logo correction published; progressive-scale reveal still next
+
+Source `fc2e8e9095a98609fd0533f98139502e2b11c068` passed [exact-source CI 46027721808](https://github.com/EricOsas/edgeos/actions/runs/46027721808) and is published to the existing site at here.now `01M8EV1C0GAHMK8R5N391M1779` from `01M8EPCEKZ16P4CNB55C32MFJM`; 12 assets, 3 uploaded and 9 unchanged. Worker `edgeos-ai` auto-updated to `832548bc-c7e2-4ca7-8193-e094a55acacd` and serves the same exact public assets. Live readback is `failures=0`: 12/12 exact on both origins, root/index exact after host metadata, manifest 12/12 exact, private paths 404, unauthenticated `/api/accounts` 401. [Release proof](DEPLOYMENT.md#2026-11-27--header-alignment-release--awaiting-owner-verification); [changelog](CHANGELOG.md#2026-11-27--header-alignment-and-provider-logo-correction-fc2e8e9).
+
+The batch corrects the two owner-reported regressions. The provider logo now lives in the top Accounts page heading, immediately left of the Myfxbook/MT5 title, and only on the provider page. The X9 picker is out of the title flow and absolutely placed at the card's top-right padding corner, so the X9 title starts at the same offset as Gold ORB/Gotobi; it measures 97×26 on desktop and 28×28 in compact cards. The platform chip stays below it and the meta reads "XAUUSD · 5 tiers". The X9 meta remains one 16px line lower because the tier caption is a third identity line; the header title itself is aligned. No account data, engine, backend or trading values changed.
+
+Claude `https://claude.ai/new` was inspected at its measured 465×747 viewport: the composer is 413×80, 14px radius, 8px padding, one-line 21px input and 28px controls. EdgeOS remains 386×130 with a 20px radius and 36px send. The neutral outer ring and removed inner textarea rectangle are verified; composer geometry is unchanged in this batch, and the owner can direct the next scale adjustment.
+
+The next visible feature remains [UI-22 #36](https://github.com/EricOsas/edgeos/issues/36): animate Overview/dashboard and inner strategy/account equity charts with a frame-by-frame vertical domain covering only the data revealed so far, starting at the first balance/time and growing to the current point, then landing on the real full-history domain. It must never pre-fit early history to the final balance, invent values or replay on interaction; reduced motion ends immediately. BLS links, Myfxbook data semantics, data/engine work and evidence-backed Portfolio/Builder remain behind it as recorded in the [roadmap](ROADMAP.md#2026-11-27--proposed-execution-order) and [current queue](BACKLOG.md#2026-11-27--current-queue).
+
+Physical Android, successful authenticated Myfxbook login and nickname persistence remain owner tests, not implied by the published build. [Older and pending UI reconciliation](BACKLOG.md#2026-11-27--older-ui-reconciliation) remains open.
+
 ## 2026-11-27 — Correction batch published; progressive-scale chart reveal still next
 
 Source `294564b` passed [exact-source CI 46015693441](https://github.com/EricOsas/edgeos/actions/runs/46015693441) and is published to the existing site at here.now `01M8EPCEKZ16P4CNB55C32MFJM` from `01M8EN6DA48D3MGYAWX0B8TQ7H`; 12 assets, 3 uploaded and 9 unchanged. Worker `edgeos-ai` auto-updated to `aa3a23c9-2169-4616-a4c8-38f04d7ce72d` and serves the same exact public assets. Live readback is `failures=0`: 12/12 exact on both origins, root/index exact after host metadata, manifest 12/12 exact, private paths 404, unauthenticated `/api/accounts` 401. [Release proof](DEPLOYMENT.md#2026-11-27--correction-batch-release--awaiting-owner-verification); [changelog](CHANGELOG.md#2026-11-27--correction-batch-release-294564b).
 
-The batch delivers the Accounts provider logo, dark "Add login" label, X9/Gotobi hierarchy and asset dedup, the neutral AI composer focus boundary, and a deep light/dark contrast pass. It changes no account data, engine, backend or trading values. Physical Android, authenticated Myfxbook login and nickname persistence remain owner tests.
+The batch delivered the Accounts provider logo in the provider card header (superseded: it was not in the top page heading), dark "Add login" label, X9/Gotobi hierarchy and asset dedup, the neutral AI composer focus boundary, and a deep light/dark contrast pass. That build still placed the X9 picker in the title flow, so the title sat lower; `fc2e8e9` corrects both. It changes no account data, engine, backend or trading values. Physical Android, authenticated Myfxbook login and nickname persistence remain owner tests.
 
 ## 2026-11-27 — UI corrections published; progressive-scale chart reveal scheduled next
 
