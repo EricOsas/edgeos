@@ -68,7 +68,17 @@ async () => {
     const platformRect = platform.getBoundingClientRect();
     const captionRect = caption.getBoundingClientRect();
     const titleRect = titleEl.getBoundingClientRect();
-    assert(getComputedStyle(top).alignItems === 'center', 'Family title and tier stack stay vertically centered in both themes');
+    const titleStackRect = refreshed.querySelector('.lib-card-title').getBoundingClientRect();
+    assert(getComputedStyle(top).alignItems === 'flex-start', 'Family title starts at the top of its card in both themes');
+    assert(getComputedStyle(side).position === 'absolute', 'Variant picker is taken out of the title row flow');
+    assert(top.getBoundingClientRect().height <= titleStackRect.height + 2, 'Variant picker does not expand the title row');
+    assert(triggerRect.height <= 32, 'Variant picker stays compact at this viewport');
+    const sibling = cards().find(card => !card.dataset.family);
+    if (sibling) {
+      const siblingCard = sibling.getBoundingClientRect();
+      const siblingTitle = sibling.querySelector('.lib-card-title strong, .lib-card-title .lib-title-open').getBoundingClientRect();
+      assert(Math.abs((titleRect.top - cardRect.top) - (siblingTitle.top - siblingCard.top)) <= 1.5, 'Family title starts on the same line as single-strategy cards');
+    }
     assert(platformRect.top >= triggerRect.bottom - 1, 'Platform chip sits underneath the variant picker');
     assert(platformRect.right > cardRect.left + cardRect.width / 2, 'Platform chip stays on the card\'s right side');
     assert(captionRect.top >= titleRect.bottom - 1, 'Variant specification text sits underneath the strategy name');

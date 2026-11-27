@@ -13,7 +13,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/app.css?v=7424b1eae8ac">
+<link rel="stylesheet" href="css/app.css?v=1bc222c16212">
 <script>
   if ('serviceWorker' in navigator) {
     const hadController = !!navigator.serviceWorker.controller;
@@ -233,7 +233,7 @@
     </div>
 
     <div id="accounts" class="section" style="display:none">
-      <div class="title-row"><div><h1 id="acc-title" tabindex="-1">Accounts</h1><span class="title-sub" id="acc-subtitle">Read-only accounts from connected providers</span></div>
+      <div class="title-row"><div class="acc-heading-lockup"><img class="src-logo" id="acc-provider-logo" alt="" width="40" height="40" decoding="async" hidden><div><h1 id="acc-title" tabindex="-1">Accounts</h1><span class="title-sub" id="acc-subtitle">Read-only accounts from connected providers</span></div></div>
         <div class="title-actions"><button class="btn ghost" id="acc-signout" hidden>Sign out</button><button class="btn ghost" id="acc-back" hidden>Back</button></div>
       </div>
       <div id="acc-source-view">
@@ -252,7 +252,7 @@
       </div>
       <div id="acc-provider-view" hidden>
         <div class="card acc-provider-head">
-          <div class="card-head"><div class="acc-provider-title"><img class="src-logo" id="acc-provider-logo" alt="" width="40" height="40" decoding="async" hidden><div class="acc-provider-copy"><h2 class="acc-page-title" id="acc-provider-name">Choose a login</h2><p class="small muted-label" id="acc-provider-sub"></p></div></div><span class="pill neu" id="acc-provider-state">—</span></div>
+          <div class="card-head"><div class="acc-provider-title"><div class="acc-provider-copy"><h2 class="acc-page-title" id="acc-provider-name">Choose a login</h2><p class="small muted-label" id="acc-provider-sub"></p></div></div><span class="pill neu" id="acc-provider-state">—</span></div>
           <div id="acc-login-list" class="login-grid" role="list" aria-label="Provider logins"></div>
           <p class="small muted" id="acc-provider-note" hidden></p>
         </div>
@@ -516,6 +516,6 @@
 <div class="pull-refresh" id="pull-refresh" hidden role="status" aria-live="polite"><span class="pull-refresh-icon" aria-hidden="true"></span><span id="pull-refresh-text">Pull to refresh</span></div>
 <script src="js/attribution.js?v=0dac0e0224bb"></script>
 <script src="js/accounts-view.js?v=4532374d57c0"></script>
-<script src="js/app.js?v=81af964e8da4"></script>
+<script src="js/app.js?v=19ae1b6bc177"></script>
 </body>
 </html>

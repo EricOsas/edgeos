@@ -63,9 +63,10 @@ async () => {
   assert(!$('#acc-signout').hidden, 'Sign out is visible on the Accounts overview');
   $('.src-tile').click();
   await wait(() => $('#acc-provider-view').hidden === false && $$('.login-row').length === 2, 'provider logins');
-  const providerLogo = $('#acc-provider-logo'), providerName = $('#acc-provider-name');
+  const providerLogo = $('#acc-provider-logo'), providerName = $('#acc-title');
   await wait(() => providerLogo && !providerLogo.hidden && providerLogo.complete && providerLogo.naturalWidth > 0, 'provider logo image');
   assert(providerLogo && !providerLogo.hidden && providerLogo.complete && providerLogo.naturalWidth > 0, 'Provider logo renders in the login-page header');
+  assert(providerLogo.closest('.acc-heading-lockup') && providerLogo.closest('.acc-heading-lockup').contains(providerName), 'Provider logo lives in the page heading lockup');
   const logoRect = providerLogo.getBoundingClientRect(), nameRect = providerName.getBoundingClientRect();
   assert(logoRect.right <= nameRect.left + 1 && logoRect.top < nameRect.bottom && logoRect.bottom > nameRect.top, 'Provider logo sits left of its page heading');
   assert($('#acc-signout').hidden, 'Sign out leaves the provider page');

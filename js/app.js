@@ -1232,7 +1232,6 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
     const provider = ACC_PROVIDER;
     if (!provider) return;
     const meta = accProviderMeta(provider);
-    const logo = $("#acc-provider-logo");
     const name = $("#acc-provider-name");
     const sub = $("#acc-provider-sub");
     const state = $("#acc-provider-state");
@@ -3671,7 +3670,7 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
       }
       const title = family ? group.family : strategyDisplayName(s);
       const meta = family
-        ? esc(s.instrument) + " <span aria-hidden='true'>·</span> " + group.members.length + " frequency tiers"
+        ? esc(s.instrument) + " <span aria-hidden='true'>·</span> " + group.members.length + " tiers"
         : esc(s.instrument) + " <span aria-hidden='true'>·</span> " + s.trades + " trades";
       const platformTag = "<span class='platform-tag'>" + esc(s.platform) + "</span>";
       let variantControl = "", tierCaption = "";
