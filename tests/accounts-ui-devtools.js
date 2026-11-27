@@ -167,9 +167,11 @@ async () => {
   const originalTheme = document.documentElement.dataset.theme;
   const addLabel = '[data-int-action="add"]';
   assert(buttonContrast(addLabel) >= 4.5, 'Add login has an accessible label in the current theme');
+  assert(buttonContrast('.rail .brand-sq') >= 4.5, 'Brand badge has an accessible label in the current theme');
   $('#theme-options [data-theme-val="' + (originalTheme === 'dark' ? 'light' : 'dark') + '"]').click();
   await frame();
   assert(buttonContrast(addLabel) >= 4.5, 'Add login label remains accessible in the other theme');
+  assert(buttonContrast('.rail .brand-sq') >= 4.5, 'Brand badge remains accessible in the other theme');
   $('#theme-options [data-theme-val="' + originalTheme + '"]').click();
   await frame();
   $('[data-int-action="add"]').click();

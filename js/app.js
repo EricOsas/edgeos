@@ -2829,7 +2829,7 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
       canvas.setAttribute("aria-label", baseLabel + ". No data for the selected time range.");
       if (status) status.textContent = "No data for the selected time range.";
       ctx.clearRect(0, 0, w, h);
-      ctx.fillStyle = isLight ? "#6b6b70" : "#7a7c82";
+      ctx.fillStyle = isLight ? "#6b6b70" : "#9aa1ae";
       ctx.font = "12px IBM Plex Mono, monospace";
       ctx.textAlign = "center";
       ctx.fillText("No data for selected time range", w / 2, h / 2);
@@ -2860,9 +2860,9 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
     // Clear canvas
     ctx.clearRect(0, 0, w, h);
 
-    const gridColor = isLight ? "rgba(0, 0, 0, 0.06)" : "rgba(255, 255, 255, 0.06)";
-    const zeroLineColor = isLight ? "rgba(0, 0, 0, 0.22)" : "rgba(255, 255, 255, 0.2)";
-    const textColor = isLight ? "#6b6b70" : "#808288";
+    const gridColor = isLight ? "rgba(0, 0, 0, 0.06)" : "rgba(255, 255, 255, 0.12)";
+    const zeroLineColor = isLight ? "rgba(0, 0, 0, 0.22)" : "rgba(255, 255, 255, 0.26)";
+    const textColor = isLight ? "#6b6b70" : "#9aa1ae";
 
     let xTickCount;
     function drawAxes() {
