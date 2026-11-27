@@ -1,5 +1,11 @@
 # EdgeOS project state
 
+## 2026-11-27 — Correction batch published; progressive-scale chart reveal still next
+
+Source `294564b` passed [exact-source CI 46015693441](https://github.com/EricOsas/edgeos/actions/runs/46015693441) and is published to the existing site at here.now `01M8EPCEKZ16P4CNB55C32MFJM` from `01M8EN6DA48D3MGYAWX0B8TQ7H`; 12 assets, 3 uploaded and 9 unchanged. Worker `edgeos-ai` auto-updated to `aa3a23c9-2169-4616-a4c8-38f04d7ce72d` and serves the same exact public assets. Live readback is `failures=0`: 12/12 exact on both origins, root/index exact after host metadata, manifest 12/12 exact, private paths 404, unauthenticated `/api/accounts` 401. [Release proof](DEPLOYMENT.md#2026-11-27--correction-batch-release--awaiting-owner-verification); [changelog](CHANGELOG.md#2026-11-27--correction-batch-release-294564b).
+
+The batch delivers the Accounts provider logo, dark "Add login" label, X9/Gotobi hierarchy and asset dedup, the neutral AI composer focus boundary, and a deep light/dark contrast pass. It changes no account data, engine, backend or trading values. Physical Android, authenticated Myfxbook login and nickname persistence remain owner tests.
+
 ## 2026-11-27 — UI corrections published; progressive-scale chart reveal scheduled next
 
 Source `158b5a5` passed [exact-source CI](https://github.com/EricOsas/edgeos/actions/runs/45993233856) and is published to the existing site at here.now `01M8EDC81VPET2HBMV4SPK8PQY`; 12 assets, 9 unchanged, and the previous `01M8E4N4RFWJH6Z6RA82WNH7KV` is the rollback base. Live checks are byte-exact on both origins, the owner manifest is 12/12 exact, private account paths return 404 and unauthenticated `/api/accounts` returns 401. [Release proof](DEPLOYMENT.md#2026-11-27--ui-corrections-release--awaiting-owner-verification); [changelog](CHANGELOG.md#2026-11-27--ui-corrections-release-158b5a5-published).

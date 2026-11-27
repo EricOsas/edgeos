@@ -1,5 +1,17 @@
 # EdgeOS deployment and rollback policy
 
+## 2026-11-27 — Correction batch release / Awaiting Owner Verification
+
+Published source `294564b481f14e458b1c218e6b0cc8d3272f2669` after [exact-source CI 46015693441](https://github.com/EricOsas/edgeos/actions/runs/46015693441) passed. The slug was updated in place to `01M8EPCEKZ16P4CNB55C32MFJM` from `01M8EN6DA48D3MGYAWX0B8TQ7H`; 12 assets, 3 uploaded (HTML/CSS/JS) and 9 unchanged. The previous version is the rollback base. The `edgeos-ai` Worker auto-updated to version `aa3a23c9-2169-4616-a4c8-38f04d7ce72d` at 14:25:24Z and serves all 12 exact files.
+
+The batch publishes the Accounts provider logo left of the login heading, a white "Add login" label in dark mode, the X9/Gotobi hierarchy (platform chip under the variant picker at right, tier caption under the title), the neutral AI composer focus ring without the inner blue rectangle, and a deep light/dark contrast pass. The contrast pass raises the dark brand badge from 3.2:1 to 5.2:1 and strengthens dark chart axes, grid and labels while preserving every real value.
+
+Staging and exactness: the first correction publish `01M8EMQZA8GCV7RZ2BE63QYED5` used a Windows `git archive` copy whose CRLF bytes made manifest hashes differ from the LF bytes served. It was replaced by `01M8EN6DA48D3MGYAWX0B8TQ7H`, staged with `git show <commit>:<path>`, and every one of the 12 files matched its committed blob. The final publish used the same LF-exact method. Cache-bust values are `css/app.css?v=7424b1eae8ac` and `js/app.js?v=81af964e8da4`.
+
+Live readback is `failures=0`: all 12 allowlisted files are byte-exact on both here.now and the Worker; site root and `/index.html` equal the committed HTML after removing only host-injected `og:`/`twitter:` metadata; the here.now manifest reports 12 exact hashes at `01M8EPCEKZ16P4CNB55C32MFJM`; `data/accounts.json`, its query variant and uppercase variant return 404; unauthenticated Worker `/api/accounts` returns 401 and response bodies were discarded.
+
+Browser gates: Accounts passed at 1440×900 and 390×844 in both themes; Library passed at both widths and themes; the AI composer passed at both widths. Chromium 101.0.4950.0 passed Accounts, Library and composer at 390. Live Accounts, Library and composer runs passed with zero console errors. A computed-text contrast audit across Overview, Library and Builder at 1440 and 390 in both themes returned zero findings below 4.5:1 after the fix; before it, the dark brand badge was the only non-large-text failure. Physical Android, authenticated Myfxbook login and nickname persistence remain owner tests. [Changelog](CHANGELOG.md#2026-11-27--correction-batch-release-294564b).
+
 ## 2026-11-27 — UI corrections release / Awaiting Owner Verification
 
 Published source `158b5a50088f2a0330f67cd94f813cb03b2555ec` after [exact-source CI 45993233856](https://github.com/EricOsas/edgeos/actions/runs/45993233856) passed in 28s. The first run on `cf680c2` (`45992911106`) failed only because the test still expected the old collapsed-rail padding; `158b5a5` corrected the invariant, not the runtime. The here.now slug was updated in place to `01M8EDC81VPET2HBMV4SPK8PQY` from `01M8E4N4RFWJH6Z6RA82WNH7KV`; 12 assets, 9 unchanged. The previous version is the rollback base. No manual Worker deployment was issued; the existing `edgeos-ai` deployment serves the matching public assets.

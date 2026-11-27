@@ -1,5 +1,16 @@
 # EdgeOS changelog and evidence history
 
+## 2026-11-27 — Correction batch release (`294564b`)
+
+[Exact-source CI 46015693441](https://github.com/EricOsas/edgeos/actions/runs/46015693441) passed. Published the exact 12-asset package to the existing here.now site at `01M8EPCEKZ16P4CNB55C32MFJM` from `01M8EN6DA48D3MGYAWX0B8TQ7H`; 3 uploads, 9 unchanged. The previous version remains the rollback base. The Worker auto-updated to `aa3a23c9-2169-4616-a4c8-38f04d7ce72d` and serves the same exact public assets.
+
+- Accounts: the Myfxbook/MT5 provider logo now renders 40×40 immediately left of the login-page heading; "Add login" is white on the deep blue action in dark mode. The provider card, filtering, sign-out scope, detail and Forget behavior are unchanged.
+- Strategy Library: the platform chip sits at the right under the variant picker, the selected-tier caption sits under the strategy name, and the title/tier/side stack is vertically centered in both themes. Gotobi cards, Monitor and detail/equity headings omit the traded asset already shown in their asset slot while retaining canonical data names.
+- AI Strategy Builder: the outer neutral composer ring is retained and the inner textarea's blue focus rectangle is removed. The Claude format, position, scale and responsive layout are unchanged.
+- Dark-theme audit: the brand badge moves to a deeper blue for a 5.2:1 white-label contrast (was 3.2:1); Overview chart axes, grid and labels use stronger dark ink while keeping the same data, domains and values. A 12-view computed-text audit across Overview, Library and Builder at 1440/390 in both themes now returns zero findings below 4.5:1.
+
+Local gates: Accounts at 1440×900 and 390×844 in both themes; Library at both widths and themes; AI composer at both widths; Chromium 101.0.4950.0 Accounts/Library/composer at 390; `myfxbook`, attribution, UI-corrections, strategy-data and 38 publisher scenarios pass. Live Accounts/Library/composer runs pass with zero console errors. Live readback is `failures=0`: 12/12 assets exact on both origins, root/index exact after host metadata, manifest 12/12 exact, private account paths 404, unauthenticated Worker `/api/accounts` 401. Physical Android, authenticated Myfxbook login and nickname persistence remain owner tests. [Deployment details](DEPLOYMENT.md#2026-11-27--correction-batch-release--awaiting-owner-verification).
+
 ## 2026-11-27 — UI corrections release (`158b5a5`, published)
 
 [Exact-source CI 45993233856](https://github.com/EricOsas/edgeos/actions/runs/45993233856) passed. Published the exact 12-asset package to the existing here.now site at `01M8EDC81VPET2HBMV4SPK8PQY` from `01M8E4N4RFWJH6Z6RA82WNH7KV`; 9 assets unchanged. The previous live version remains the rollback base. No manual Worker deployment; `edgeos-ai` serves the same exact public assets.

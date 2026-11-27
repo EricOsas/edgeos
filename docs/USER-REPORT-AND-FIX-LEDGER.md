@@ -6,15 +6,16 @@ The owner re-reported or confirmed the following items; every one remains attach
 
 | ID | Report | Canonical owner | State |
 |---|---|---|---|
-| OBS-2026-11-27-001 | X9 platform chip must sit on the right under the variant picker; tier/variant text under the strategy name; mobile dark-mode label should align like light mode | #27 | Delivered in the current batch; local light/dark 390/768/1440 geometry and browser checks pass; awaits owner check |
-| OBS-2026-11-27-002 | "Add login" text is black in dark mode | #26 | Delivered with a dark-mode white label; computed contrast checked in both themes; awaits owner check |
-| OBS-2026-11-27-003 | Provider logo missing on the Myfxbook/MT5 login-page header, left of the heading | #26 | Delivered; real image load, 40×40 placement left of heading and both viewports checked; awaits owner check |
-| OBS-2026-11-27-004 | Gotobi card/detail repeats the traded asset already present in the asset slot | #27 | Delivered for Library cards, Monitor and detail/equity headings; canonical data names remain unchanged; awaits owner check |
-| OBS-2026-11-27-005 | Keep subtle AI composer ring; remove blue inner textarea highlight; preserve Claude format/position/scale | #30 | Delivered as a presentation-only focus correction; inner outline removed, one neutral boundary ring retained; awaits owner check |
+| OBS-2026-11-27-001 | X9 platform chip must sit on the right under the variant picker; tier/variant text under the strategy name; mobile dark-mode label should align like light mode | #27 | Published in `01M8EPCEKZ16P4CNB55C32MFJM`; light/dark 390/768/1440 geometry and browser checks pass; awaits owner check |
+| OBS-2026-11-27-002 | "Add login" text is black in dark mode | #26 | Published with a dark-mode white label; computed contrast checked in both themes; awaits owner check |
+| OBS-2026-11-27-003 | Provider logo missing on the Myfxbook/MT5 login-page header, left of the heading | #26 | Published; real image load, 40×40 placement left of heading and both viewports checked; awaits owner check |
+| OBS-2026-11-27-004 | Gotobi card/detail repeats the traded asset already present in the asset slot | #27 | Published for Library cards, Monitor and detail/equity headings; canonical data names remain unchanged; awaits owner check |
+| OBS-2026-11-27-005 | Keep subtle AI composer ring; remove blue inner textarea highlight; preserve Claude format/position/scale | #30 | Published as a presentation-only focus correction; inner outline removed, one neutral boundary ring retained; awaits owner check |
 | OBS-2026-11-27-006 | Overview missing Currency/R/% view buttons, All-platform-historical/Accounts split, ALL/1Y/1Q/M/W/D and related controls | #12/#21 | Previously under-specified. Both issues are now **ready** with explicit control scope; scheduled after UI-22 |
 | OBS-2026-11-27-007 | ForexFactory should feed the economic calendar and, if possible, news | #33 | Registered as FUT-063. Weekly JSON calendar feed is feasible via a Worker proxy; news remains link-only unless a supported/licensed feed exists; source terms confirmation is the gate |
+| OBS-2026-11-27-008 | Deep light-mode versus dark-mode review | #14 | Published: dark brand badge now 5.2:1 and chart axis/grid/label ink strengthened. Computed-text audit across Overview/Library/Builder at 1440/390 in both themes reports zero findings below 4.5:1; awaits owner check |
 
-Owner also confirmed the Myfxbook integration works perfectly and that the six-hour windows were already approved. #26 is unblocked; #24 remains separately blocked for private credential isolation. This batch does not close any issue.
+Owner also confirmed the Myfxbook integration works perfectly and that the six-hour windows were already approved. #26 is unblocked; #24 remains separately blocked for private credential isolation. The batch is published at `01M8EPCEKZ16P4CNB55C32MFJM` from source `294564b`; this record does not close any issue.
 
 ## 2026-11-20 — latest Free-only Myfxbook directive registered
 
