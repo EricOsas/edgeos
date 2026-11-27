@@ -1,6 +1,10 @@
 # EdgeOS project state
 
-## 2026-11-27 — local UI follow-up, separate from release and feature design gates
+## 2026-11-27 — owner accepted `26eb5e5` with two UI corrections; Android scroll is priority
+
+The verified live base is `26eb5e5`, here.now `01M8E2KVJSG6AF5BEZWCK9268D`, Worker `ddba1906-f8cb-4014-a701-921de07ce58d` ([exact CI and privacy proof](DEPLOYMENT.md)). The owner accepted the bounded visual fixes except Monitor scrollbar spacing/two-column layout and dark Connect label color. They asked to proceed now and reported Integrations scroll triggering refresh, then top/bottom Android browser chrome covering the app. The scoped candidate addresses those plus provider tiles, Forget confirmation and full-width Sync empty state. Keep physical-phone acceptance, reload/pin performance, mixed-input chart issue and calendar/engine separate. No authenticated test, scheduler proof or staging change. [Current issue index](BACKLOG.md).
+
+## 2026-11-27 — local pre-release checkpoint superseded by `26eb5e5`
 
 `main`/`origin/main` start at documentation checkpoint `b4abeb8`; previous production source `3543906` and environment evidence are below. The owner-directed Library/Gold X9, Monitor, Settings, Accounts assets and icon corrections are local only. No backend, trade data, production, staging or preview change. The admin reviewed the feature direction; [OVW-01's BLS link-only slice](ROADMAP.md#2026-11-27--first-scheduled-feature-in-design-review-official-bls-links) is next for owner review, not a synchronized calendar. Data/Python, Portfolio ranking and Builder remain separately gated. Scheduled multi-login credential isolation and three genuine six-hour production windows are unproved. The owner now requires a pushed, live candidate to validate fixes and directed pushing this batch after the admin notice. Live delivery remains subject to exact-source CI, fresh-base and package/privacy gates and is not acceptance. The admin's local-only review is historical, preceding this clarification. [Next-batch feedback](BACKLOG.md#2026-11-27--owner-additions-for-the-next-batch-queued-no-runtime-changes) stays queued.
 

@@ -1,6 +1,13 @@
 # EdgeOS issue index
 
-## 2026-11-27 — owner additions for the next batch (queued, no runtime changes)
+## 2026-11-27 — owner acceptance and active Android/Integrations corrections
+
+- [#19](https://github.com/EricOsas/edgeos/issues/19) and [#15](https://github.com/EricOsas/edgeos/issues/15): owner reports content above the browser URL bar and the bottom app row below the toolbar/system navigation. Fit the phone shell to the visible viewport and reserve an actual layout row for navigation. Preserve safe areas, five targets, More behavior, scroll return to top and desktop presentation. Verify modeled viewport changes without claiming Android hardware acceptance.
+- [#16](https://github.com/EricOsas/edgeos/issues/16): gestures inside a dialog or its backdrop cannot arm app refresh; legitimate page-top native touch reloads only on release and has a bigger, lower indicator.
+- [#26](https://github.com/EricOsas/edgeos/issues/26): provider tiles open dedicated screens; Direct MT5 remains unavailable. Confirm the named Myfxbook login before one scoped DELETE, retain it on cancel/failure, and use the full Accounts body for the unsynced Sync action. Connect is white on deeper blue in dark mode.
+- [#11](https://github.com/EricOsas/edgeos/issues/11): retain horizontal paging but keep two Monitor card columns and a visible gap above the scrollbar. All other visual fixes on `26eb5e5` are owner-accepted in scope; broader issues remain open. Reload/pin profiling and the separate [mixed-input chart issue #18](https://github.com/EricOsas/edgeos/issues/18) are still outstanding.
+
+## 2026-11-27 — owner additions for the next batch (original queue)
 
 - **[INT-02 #26](https://github.com/EricOsas/edgeos/issues/26)**: Confirm **Forget** against the chosen Myfxbook profile; cancel/Escape does not disconnect anything. Only the selected login and its linked records are in scope; a failed deletion must keep the login represented accurately and not claim a partial disconnect succeeded. A no-accounts-yet message and its Sync action use the full Accounts card body at desktop without spawning an automatic sync. Design the Settings Integrations entry as provider **tiles** leading to a dedicated platform screen with Back/Close and preserved focus. Do not display both login flows together or imply Direct MT5 works before its separately approved connector. This presentation scope does not change the scheduled-sync or staging gates.
 - **[UI-15 #16](https://github.com/EricOsas/edgeos/issues/16), linked [UI-14 #15](https://github.com/EricOsas/edgeos/issues/15)**: Dragging down/up, reversing or reaching scroll boundaries inside Integrations must never reload the page. A genuine page-top pull still works; move the indicator lower and give it a larger, readable treatment that clears safe areas and does not cover controls. Verify native touch on small phones, desktop-site emulation and on the owner's device after release.

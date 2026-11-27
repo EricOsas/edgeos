@@ -136,6 +136,31 @@ try {
       assert(ready, 'Site data and chart initialized');
       await evaluate('Promise.race([document.fonts.ready,new Promise(resolve=>setTimeout(resolve,4000))]).then(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))))');
       result.layout = await evaluate(snapshot);
+      if (profile.name === 'tecno-portrait') {
+        // Headless Chromium omits Android browser chrome; model its visible bounds
+        // independently of the layout viewport, then restore the native accessors.
+        result.visibleViewport = await evaluate(`(async () => {
+          const viewport = window.visualViewport, top = 28, height = viewport.height - 100;
+          const tick = () => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+          const bounds = () => {const r = s => document.querySelector(s).getBoundingClientRect();
+            return {shellTop:r('.shell').top, navBottom:r('#phone-nav').bottom,
+              paneBottom:r('.canvas').bottom, navTop:r('#phone-nav').top, headingTop:r('#overview h1').top};};
+          const initial = bounds();
+          Object.defineProperty(viewport,'height',{configurable:true,value:height});
+          Object.defineProperty(viewport,'offsetTop',{configurable:true,value:top});
+          viewport.dispatchEvent(new Event('resize')); viewport.dispatchEvent(new Event('scroll')); await tick();
+          const compact = bounds(), pane = document.querySelector('.canvas');
+          pane.scrollTop = 140; await tick(); const scrolled = pane.scrollTop;
+          pane.scrollTop = 0; await tick(); const returnedHeadingTop = bounds().headingTop;
+          delete viewport.height; delete viewport.offsetTop;
+          viewport.dispatchEvent(new Event('resize')); await tick();
+          return {top,height,compact,scrolled,returnedHeadingTop,initial,restored:bounds()};
+        })()`);
+        const v = result.visibleViewport;
+        assert(v.compact.shellTop >= v.top - 1 && v.returnedHeadingTop >= v.top - 1 && v.scrolled >= 100, 'Scrolling back to the top reveals the heading below the browser controls');
+        assert(v.compact.navBottom <= v.top + v.height + 1 && Math.abs(v.compact.paneBottom - v.compact.navTop) < 1, 'Bottom navigation stays inside the visible viewport and outside the scrolling content');
+        assert(Math.abs(v.initial.navBottom - v.restored.navBottom) <= 1, 'Phone bounds restore when browser chrome recedes');
+      }
       const screenshot = await send('Page.captureScreenshot', { format: 'png' });
       await fs.writeFile(path.join(outputDir, profile.name + '-' + theme + '.png'), Buffer.from(screenshot.data, 'base64'));
       if (profile.pin) assert(result.layout.columns === (profile.name === 'tiny-pinned-desktop' ? 1 : 2) && result.layout.valueFont <= 17, 'Pinned content uses compact density');
@@ -200,6 +225,15 @@ try {
       await activate('#monitor-prev');
       assert((await pageStatus()).startsWith('Page 1 of '), 'Native Previous returns to page 1');
       assert(await evaluate("(()=>{const f=document.querySelector('#monitor-frame');return f.scrollWidth>f.clientWidth&&f.scrollHeight<=f.clientHeight+1&&!document.querySelector('#monitor-hint')})()"), 'Monitor scrolls only horizontally, without the old badge');
+      const monitorLayout = await evaluate(`(() => {
+        const track = document.querySelector('#monitor-frame'), cards = [...track.querySelector('.monitor-page').children];
+        const rects = cards.map(card => card.getBoundingClientRect());
+        return {columns: rects[1].left > rects[0].right && Math.abs(rects[1].top - rects[0].top) < 1 ? 2 : 1,
+          scrollbarGap: track.getBoundingClientRect().top + track.clientTop + track.clientHeight - Math.max(...rects.map(rect => rect.bottom))};
+      })()`);
+      assert.equal(monitorLayout.columns, 2, 'Two Monitor cards remain side by side even on a narrow phone');
+      assert(monitorLayout.scrollbarGap >= 10, 'Separate the cards from the scrollbar by at least 10px');
+      result.monitorLayout = monitorLayout;
       const portfolio = await evaluate("document.querySelector('#eq-canvas')._equityLayout.series");
       result.nativeActivations = [];
       for (let activation = 0; activation < 2; activation++) {

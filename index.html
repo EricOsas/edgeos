@@ -13,7 +13,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/app.css?v=6678cd2535b7">
+<link rel="stylesheet" href="css/app.css?v=42d1786b3568">
 <script>
   if ('serviceWorker' in navigator) {
     const hadController = !!navigator.serviceWorker.controller;
@@ -374,11 +374,24 @@
           <button class="btn ghost" type="button" id="integrations-back">Back to Settings</button>
           <button class="btn ghost settings-sheet-close" type="button" id="integrations-close" aria-label="Close integrations">Close</button>
         </div>
-        <p class="title-sub">Connect providers that supply read-only account data</p>
+        <p class="title-sub" id="integrations-subtitle">Choose a provider to manage read-only account data</p>
       </div>
-      <div class="card" style="margin-bottom:16px;">
+      <div class="int-provider-tiles" id="int-provider-picker" role="group" aria-label="Integration providers">
+        <button class="int-provider-tile" type="button" data-int-provider="myfxbook">
+          <img src="assets/logos/myfxbook.png" width="24" height="24" alt="">
+          <span class="int-id"><strong>Myfxbook</strong><span class="small muted-label">EA Publisher · read-only</span></span>
+          <span aria-hidden="true">›</span>
+        </button>
+        <button class="int-provider-tile" type="button" data-int-provider="direct-mt5">
+          <img src="assets/logos/metatrader5.png" width="24" height="24" alt="">
+          <span class="int-id"><strong>Direct MT5</strong><span class="small muted-label">Unavailable</span></span>
+          <span aria-hidden="true">›</span>
+        </button>
+      </div>
+      <button class="btn ghost int-provider-back" id="int-provider-back" type="button" hidden>‹ All providers</button>
+      <div class="card" id="int-myfxbook-view" hidden>
         <div class="card-head">
-          <div><h3>Providers</h3><p class="small muted-label">Owner credentials are encrypted on the server and never shown again.</p></div>
+          <div><h3>Myfxbook logins</h3><p class="small muted-label">Owner credentials are encrypted on the server and never shown again.</p></div>
           <span class="pill neu" id="int-session-state">Checking session…</span>
         </div>
         <div id="int-list" class="int-list" aria-label="Provider integrations">
@@ -390,17 +403,14 @@
             </div>
             <div class="int-logins" id="int-myfxbook-logins" aria-label="Linked Myfxbook logins" hidden></div>
           </div>
-          <div class="int-row int-row-disabled" id="int-direct-mt5-row" data-provider="direct-mt5">
-            <div class="int-id"><strong>Direct MT5</strong><span class="small muted-label">Native MT5 connector</span></div>
-            <div class="int-meta"><span class="pill neu" id="int-direct-mt5-status">Unavailable</span></div>
-            <div class="int-actions">
-              <button class="btn ghost btn-sm" type="button" id="int-direct-mt5" disabled>Coming after Myfxbook</button>
-            </div>
-          </div>
         </div>
         <p class="small int-status-line" id="int-status" role="status" aria-live="polite"></p>
       </div>
-      <div class="card" id="int-login-view" style="margin-bottom:16px;" hidden>
+      <div class="card" id="int-mt5-view" hidden>
+        <div class="card-head"><h3>Native MT5 connector</h3><span class="pill neu">Unavailable</span></div>
+        <p class="small muted-label">Direct MT5 is not available yet. Use Myfxbook for supported read-only accounts.</p>
+      </div>
+      <div class="card" id="int-login-view" hidden>
         <div class="card-head">
           <div><h3>Myfxbook</h3><span class="small muted-label">Connect your Myfxbook site account to import read-only account observations.</span></div>
           <span class="pill neu">Provider login</span>
@@ -428,6 +438,15 @@
           <p class="small acc-form-status" id="int-login-status" role="status" aria-live="polite"></p>
         </form>
       </div>
+    </dialog>
+
+    <dialog id="int-forget" class="settings-sheet" aria-labelledby="int-forget-title" aria-describedby="int-forget-message">
+      <h1 id="int-forget-title">Forget Myfxbook login?</h1>
+      <p id="int-forget-message"></p>
+      <form method="dialog" class="int-forget-actions">
+        <button class="btn ghost" id="int-forget-cancel" type="submit" value="cancel" autofocus>Cancel</button>
+        <button class="btn ghost" id="int-forget-confirm" type="submit" value="forget">Forget login</button>
+      </form>
     </dialog>
 
     <div id="detail" class="section" style="display:none">
@@ -497,6 +516,6 @@
 <div class="pull-refresh" id="pull-refresh" hidden role="status" aria-live="polite"><span class="pull-refresh-icon" aria-hidden="true"></span><span id="pull-refresh-text">Pull to refresh</span></div>
 <script src="js/attribution.js?v=0dac0e0224bb"></script>
 <script src="js/accounts-view.js?v=4532374d57c0"></script>
-<script src="js/app.js?v=520da15f18ee"></script>
+<script src="js/app.js?v=eca02f995472"></script>
 </body>
 </html>

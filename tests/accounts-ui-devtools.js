@@ -22,7 +22,9 @@ async () => {
       ...Array.from({ length: 21 }, (_, i) => ({ symbol: 'AUDUSD', side: i % 2 ? 'sell' : 'buy', volume: 0.1, close_price: 0.65, close_at: '2026-10-' + String(28 - (i % 20)).padStart(2, '0') + 'T12:00:00Z', profit: i % 3 ? 4 : -3, comment: 'synthetic row ' + i }))
     ]
   });
-  const accounts = [account('A1', 'Live A', 'login-a'), account('B1', 'Live B', 'login-b')];
+  const accounts = [account('B1', 'Live B', 'login-b')];
+  const deletes = [];
+  let rejectDelete = false;
   const connections = [
     { id: 'login-a', label: 'Main login', email_masked: 'a***@syntheticproviderdomainwithaverylongunbrokenlabel.example.com', status: 'active', last_attempt_at: '2026-11-24T06:00:00Z', last_error_code: null },
     { id: 'login-b', label: 'Second login', email_masked: 'b***@example.com', status: 'active', last_attempt_at: '2026-11-24T06:00:00Z', last_error_code: null }
@@ -41,7 +43,11 @@ async () => {
     if (url.indexOf('/api/connections/') === 0) {
       const id = decodeURIComponent(url.slice('/api/connections/'.length));
       const index = connections.findIndex(item => item.id === id);
-      if (init && init.method === 'DELETE' && index >= 0) connections.splice(index, 1);
+      if (init && init.method === 'DELETE') {
+        deletes.push(id);
+        if (rejectDelete) return Promise.resolve(new Response(null, { status: 500 }));
+        if (index >= 0) connections.splice(index, 1);
+      }
       return Promise.resolve(new Response(null, { status: 204 }));
     }
     return realFetch(input, init);
@@ -57,6 +63,12 @@ async () => {
   await wait(() => $('#acc-provider-view').hidden === false && $$('.login-row').length === 2, 'provider logins');
   assert($('#acc-signout').hidden, 'Sign out leaves the provider page');
   assert($$('.login-row').map(row => row.dataset.connectionId).join(',') === 'login-a,login-b', 'Logins start in provider order');
+  $$('.login-row')[0].click();
+  await wait(() => !$('#acc-empty').hidden && !$('#acc-empty-sync').hidden, 'unsynced login empty state');
+  if (innerWidth >= 980) {
+    const empty = $('#acc-empty').getBoundingClientRect(), sync = $('#acc-empty-sync').getBoundingClientRect();
+    assert(empty.right - sync.right < 24, 'Unsynced login uses the card width and places the Sync action near the far edge');
+  }
   $$('.login-row')[1].click();
   await wait(() => $$('.login-row')[0].dataset.connectionId === 'login-b', 'selected login lifted');
   assert($$('.login-row')[0].getAttribute('aria-pressed') === 'true', 'Selected login exposes pressed state');
@@ -105,7 +117,14 @@ async () => {
     assert(Math.max(...heights) > Math.min(...heights), 'Settings cards in the same row have intrinsic heights');
   }
   cutout.click();
-  await wait(() => $('#integrations').open && $('[data-int-action="add"]'), 'integrations');
+  await wait(() => $('#integrations').open && $('#int-provider-picker') && !$('#int-provider-picker').hidden, 'integrations provider tiles');
+  assert($('#int-myfxbook-view').hidden && $('#int-login-view').hidden, 'Opening Integrations reveals tiles, not any credential UI');
+  $('[data-int-provider="direct-mt5"]').click();
+  assert(!$('#int-mt5-view').hidden && $('#int-mt5-view').textContent.includes('Unavailable') && $('#int-myfxbook-view').hidden, 'Direct MT5 has its own explicitly unavailable view');
+  $('#int-provider-back').click();
+  assert(document.activeElement.dataset.intProvider === 'direct-mt5', 'Back returns focus to the tile');
+  $('[data-int-provider="myfxbook"]').click();
+  await wait(() => !$('#int-myfxbook-view').hidden && $('[data-int-action="add"]'), 'dedicated Myfxbook view');
   const bounds = el => el.getBoundingClientRect();
   const overlaps = (a, b) => a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top;
   const row = $('.int-login-item');
@@ -121,9 +140,25 @@ async () => {
   await wait(() => !$('#int-login-view').hidden, 'Add login form');
   assert(document.activeElement.id === 'int-myfxbook-email', 'Add login focuses the email field');
   assert($$('#int-myfxbook-email').length === 1, 'Add login has exactly one email field');
+  const ink = getComputedStyle($('#int-myfxbook-submit'));
+  const luminance = rgb => rgb.match(/\d+/g).slice(0, 3).map(n => Number(n)/255).map(n => n <= .04045 ? n/12.92 : ((n+.055)/1.055)**2.4).reduce((sum,n,i)=>sum+n*[.2126,.7152,.0722][i],0);
+  const [dark, light] = [luminance(ink.backgroundColor),luminance(ink.color)].sort((a,b)=>a-b);
+  assert(ink.color === 'rgb(255, 255, 255)' && (light+.05)/(dark+.05)>=4.5, 'Connect has white, accessible label contrast in both themes');
   $('#int-myfxbook-back').click();
-  $('[data-int-action="remove"]').click();
-  await wait(() => $$('#int-myfxbook-logins .int-login-item').length === 1, 'Forget removes one login');
-  assert(connections.length === 1, 'Forget calls the delete route for the chosen login');
+  const forget = $('[data-int-action="remove"]');
+  forget.click();
+  await wait(() => $('#int-forget').open, 'Forget confirmation');
+  assert($('#int-forget-message').textContent.includes('Main login') && deletes.length === 0, 'Confirmation identifies the login before any request');
+  $('#int-forget-cancel').click();
+  await wait(() => !$('#int-forget').open, 'cancelled confirmation');
+  assert(deletes.length === 0 && connections.length === 2 && document.activeElement === forget, 'Cancel preserves profiles and returns focus');
+  rejectDelete = true;
+  forget.click(); $('#int-forget-confirm').click();
+  await wait(() => $('#int-status').textContent.includes('Could not remove'), 'failed delete');
+  assert(deletes.join(',') === 'login-a' && connections.length === 2 && $$('#int-myfxbook-logins .int-login-item').length === 2, 'Failed deletion only targeted the chosen profile and preserved the visible logins');
+  rejectDelete = false;
+  forget.click(); $('#int-forget-confirm').click();
+  await wait(() => $$('#int-myfxbook-logins .int-login-item').length === 1, 'Confirmed Forget removes one login');
+  assert(deletes.join(',') === 'login-a,login-a' && connections.length === 1 && connections[0].id === 'login-b', 'Confirm does not touch a different login');
   return { sources: true, filtering: true, signoutScope: true, detail: true, addLogin: true, forget: true, reducedMotion };
 }

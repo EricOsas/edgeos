@@ -1,5 +1,9 @@
 # EdgeOS changelog and evidence history
 
+## 2026-11-27 — Android visible viewport and Integrations touch/Monitor correction
+
+The phone shell follows browser-visible bounds and gives the five-item navigation its own layout row. This keeps the top content, bottom controls and More panel inside the reported display area while allowing the content pane to scroll. Integrations touch stays local to the sheet, including a gesture at its boundary and a dialog opening during a pending page refresh. A true page-top pull still reloads the route and shows a larger, lower indicator. Provider tiles lead to separate Myfxbook and explicitly unavailable Direct MT5 screens. Forget uses a named native confirmation and retains linked state on cancel/failure. Unsynced Accounts uses the full card width. Dark Myfxbook Connect uses white on deeper blue. Monitor retains two card columns and 12px above the scrollbar. No account/backtest data, engine, service worker or backend changes. Prior `26eb5e5` visual work was owner accepted except the Monitor and dark Connect items corrected here.
+
 ## 2026-11-27 — local Overview, Library and Settings follow-up (not deployed)
 
 - Overview keeps its own sort and one selected variant per family. The Monitor is now a native horizontal scroller with compact Previous/Next paging; the old vertical frame and “Scroll” badge are gone. KPI icons use the Accounts outline style.

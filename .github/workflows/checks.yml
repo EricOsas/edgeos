@@ -63,6 +63,7 @@ jobs:
           node tests/myfxbook.test.mjs
           node tests/myfxbook-attribution-check.mjs
           node tests/ui-corrections-check.mjs
+          node --test tests/pull-refresh.test.mjs
           git fetch --no-tags --depth=1 origin c60362123d3544611608ade04051ad1bbbff3dc7
           node tests/mobile-adaptive-check.mjs
           node tests/strategy-data-check.mjs

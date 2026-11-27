@@ -1,5 +1,11 @@
 # EdgeOS deployment and rollback policy
 
+## 2026-11-27 — Overview/Library/Settings candidate, source `26eb5e5`
+
+[Exact-source CI](https://github.com/EricOsas/edgeos/actions/runs/45967041995) passed before the in-place here.now update to `01M8E2KVJSG6AF5BEZWCK9268D` from `01M8DJ4TM2ZCFP2ZXGBH5JH1DX`. Owner manifest 12/12 exact; 11 public non-HTML files matched Git and root plus `/index.html` matched after removing only five host metadata tags. Worker `edgeos-ai` served all 12 files plus root exactly after the push; read-only metadata reported version `ddba1906-f8cb-4014-a701-921de07ce58d` at 100%, deployment `c03ed1fe-9d75-43fd-b58e-98d6428d25f2`. No manual Worker deploy was issued. Account snapshots and three variants returned 404 on both, and unauthenticated Worker `/api/accounts` returned 401; bodies discarded. Chrome 150 live phone/desktop and both themes passed 4/4. No successful real login, cookie persistence or physical Tecno result was established by those tests.
+
+The owner accepted the bounded visual fixes except the Monitor spacing/columns and dark-mode Integrations Connect contrast. These versions are the rollback baseline for the subsequent Integrations touch and mobile viewport correction; staging, scheduled sync, provider credentials and engine remain separate.
+
 ## 2026-11-27 — accounts/auth and UI batch on both origins
 Source `3543906fe6684667e9f7976f50b32c97942b31b4` is live on the existing slug and Worker.
 

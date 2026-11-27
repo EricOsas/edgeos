@@ -390,22 +390,39 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
   }
   updateSidebar();
 
+  /* On Android the layout viewport can outlive the visible one when the address bar,
+     bottom browser controls or keyboard take space. Keep the phone shell in the
+     visible rectangle without resetting its scroll or fighting pinch zoom. */
+  let viewportFrame = 0;
+  function fitVisualViewport() {
+    const style = document.documentElement.style;
+    if (!PHONE) {
+      style.removeProperty("--phone-visible-top");
+      style.removeProperty("--phone-visible-height");
+      return;
+    }
+    const view = window.visualViewport;
+    if (view && view.scale !== 1) return;
+    const visibleTop = Math.max(0, view?.offsetTop || 0);
+    const top = Math.ceil(visibleTop);
+    const height = Math.floor(visibleTop + (view?.height ?? window.innerHeight)) - top;
+    if (!Number.isFinite(height) || height <= 0) return;
+    for (const [property, value] of [["--phone-visible-top", top], ["--phone-visible-height", height]]) {
+      const pixels = value + "px";
+      if (style.getPropertyValue(property) !== pixels) style.setProperty(property, pixels);
+    }
+  }
+  function scheduleViewportFit() {
+    if (viewportFrame) return;
+    viewportFrame = requestAnimationFrame(() => { viewportFrame = 0; fitVisualViewport(); });
+  }
   window.addEventListener("resize", () => {
     if (drag) finishDrag({ pointerId: drag.pointerId, type: "pointercancel" });
     updateSidebar();
+    scheduleViewportFit();
   });
-  /* Browser keyboard shrink is independent of layout width and input capability. */
-  function fitVisualViewport() {
-    const typing = /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName || "");
-    if (!typing || !window.visualViewport || window.visualViewport.scale !== 1) {
-      document.documentElement.style.removeProperty("--usable-height");
-      return;
-    }
-    document.documentElement.style.setProperty("--usable-height", window.visualViewport.height + "px");
-  }
-  window.visualViewport?.addEventListener("resize", fitVisualViewport);
-  document.addEventListener("focusin", fitVisualViewport);
-  document.addEventListener("focusout", () => setTimeout(fitVisualViewport, 0));
+  window.visualViewport?.addEventListener("resize", scheduleViewportFit, { passive: true });
+  window.visualViewport?.addEventListener("scroll", scheduleViewportFit, { passive: true });
   fitVisualViewport();
 
   /* theme management (light | dark | system) */
@@ -567,6 +584,8 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
   function setSection(id) {
     stripLegacyAccountQuery();
     if (id !== "integrations" && INTEGRATIONS_DIALOG && INTEGRATIONS_DIALOG.open) {
+      const confirmation = $("#int-forget");
+      if (confirmation?.open) confirmation.close("cancel");
       INTEGRATIONS_DIALOG.dataset.skipClose = "1";
       INTEGRATIONS_DIALOG.close();
       delete INTEGRATIONS_DIALOG.dataset.skipClose;
@@ -618,6 +637,7 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
     $$(".canvas > div[id]").forEach((el) => (el.style.display = el.id === id ? "block" : "none"));
     STATE.active = id;
     if (id === "integrations" && INTEGRATIONS_DIALOG && !INTEGRATIONS_DIALOG.open) {
+      showIntegrationProvider(null, false);
       INTEGRATIONS_DIALOG.showModal();
     }
     $$(".phone-link").forEach(a => {
@@ -1010,6 +1030,7 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
   let ACC_CONNECTIONS = null;
   let ACC_CONNECTIONS_STATE = "unknown";
   let ACC_SESSION_STATE = "unknown";
+  let INT_PROVIDER = null;
   let INT_LOGIN_OPEN = false;
   const ACC_VIEW_MODE_KEY = "edgeos:accounts:view:v2";
   let ACC_VIEW_MODE = (() => {
@@ -1627,27 +1648,41 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
       button.disabled = false;
     }
   }
+  function updateIntegrationScreen() {
+    $("#int-provider-picker").hidden = Boolean(INT_PROVIDER);
+    $("#int-provider-back").hidden = !INT_PROVIDER || INT_LOGIN_OPEN;
+    $("#int-myfxbook-view").hidden = INT_PROVIDER !== "myfxbook" || INT_LOGIN_OPEN;
+    $("#int-mt5-view").hidden = INT_PROVIDER !== "direct-mt5";
+    $("#int-login-view").hidden = !INT_LOGIN_OPEN;
+    $("#integrations-title").textContent = INT_PROVIDER === "myfxbook" ? "Myfxbook" : INT_PROVIDER === "direct-mt5" ? "Direct MT5" : "Integrations";
+    $("#integrations-subtitle").textContent = INT_PROVIDER === "myfxbook"
+      ? "Manage read-only Myfxbook connections"
+      : INT_PROVIDER === "direct-mt5" ? "Native connector status" : "Choose a provider to manage read-only account data";
+    if (INTEGRATIONS_DIALOG) INTEGRATIONS_DIALOG.scrollTop = 0;
+  }
+  function showIntegrationProvider(provider, restoreFocus = true) {
+    const previous = INT_PROVIDER;
+    if (INT_LOGIN_OPEN) $("#int-myfxbook-form").reset();
+    INT_LOGIN_OPEN = false;
+    INT_PROVIDER = provider === "myfxbook" || provider === "direct-mt5" ? provider : null;
+    updateIntegrationScreen();
+    if (!restoreFocus) return;
+    const target = INT_PROVIDER ? $("#int-provider-back") : $("[data-int-provider='" + previous + "']");
+    target?.focus({ preventScroll: true });
+  }
   function closeIntegrationLogin(restoreFocus) {
     INT_LOGIN_OPEN = false;
-    const form = $("#int-myfxbook-form");
-    if (form) form.reset();
-    const view = $("#int-login-view");
-    const list = $("#int-list");
-    if (view) view.hidden = true;
-    if (list) list.hidden = false;
+    $("#int-myfxbook-form")?.reset();
+    updateIntegrationScreen();
     if (!restoreFocus) return;
     const target = $("#int-myfxbook-connect") || $("#int-myfxbook-add") || $("#int-myfxbook-row");
     if (target) target.focus();
   }
   function openIntegrationLogin() {
-    const view = $("#int-login-view");
-    const list = $("#int-list");
-    if (!view || !list) return;
-    const form = $("#int-myfxbook-form");
-    if (form) form.reset();
+    if (INT_PROVIDER !== "myfxbook") return;
+    $("#int-myfxbook-form")?.reset();
     INT_LOGIN_OPEN = true;
-    list.hidden = true;
-    view.hidden = false;
+    updateIntegrationScreen();
     const status = $("#int-login-status");
     if (status) {
       status.textContent = ACC_SESSION_STATE === "signed-out" ? "Sign in from Accounts first, then return here to connect Myfxbook." : "";
@@ -1697,55 +1732,39 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
     }
   }
   async function disconnectMyfxbook(button, targetId) {
-    if (!Array.isArray(ACC_CONNECTIONS) || !ACC_CONNECTIONS.length) return;
-    const ids = targetId
-      ? [targetId]
-      : ACC_CONNECTIONS.map((item) => item.id).filter((id) => typeof id === "string" && id);
-    if (!ids.length) return;
+    if (!targetId || !ACC_CONNECTIONS?.some(item => item.id === targetId) || button?.disabled) return;
     const original = button ? button.textContent : "";
     if (button) { button.disabled = true; button.textContent = "Removing…"; }
     setIntegrationNote("Removing Myfxbook login…");
     try {
-      let failed = false;
-      for (const id of ids) {
-        const response = await fetch(apiUrl("/api/connections/" + encodeURIComponent(id)), {
-          method: "DELETE",
-          credentials: "include",
-          cache: "no-store"
-        });
-        if (response.status === 401) {
-          ACC_CONNECTIONS = null;
-          ACC_CONNECTIONS_STATE = "signed-out";
-          setIntegrationSession("signed-out");
-          renderIntegrations();
-          setIntegrationNote("Your session expired. Sign in again.");
-          if (STATE.active === "accounts") showSignedOut(true);
-          return;
-        }
-        if (response.status !== 204 && response.status !== 404) failed = true;
+      const response = await fetch(apiUrl("/api/connections/" + encodeURIComponent(targetId)), {
+        method: "DELETE", credentials: "include", cache: "no-store"
+      });
+      if (response.status === 401) {
+        ACC_CONNECTIONS = null;
+        ACC_CONNECTIONS_STATE = "signed-out";
+        setIntegrationSession("signed-out");
+        renderIntegrations();
+        setIntegrationNote("Your session expired. Sign in again.");
+        if (STATE.active === "accounts") showSignedOut(true);
+        return;
       }
-      if (failed) {
+      if (response.status !== 204 && response.status !== 404) {
         setIntegrationNote("Could not remove this Myfxbook login. Try again.");
         return;
       }
-      if (targetId) {
-        ACC_CONNECTIONS = ACC_CONNECTIONS.filter((item) => item.id !== targetId);
-        if (ACC_SOURCE.connectionId === targetId) {
-          ACC_SOURCE = { provider: "myfxbook", connectionId: null };
-          ACC_SELECTED = null;
-        }
-        ACC_CONNECTIONS_STATE = "ok";
-        renderIntegrations();
-        setIntegrationNote("Myfxbook login removed.");
-        if (STATE.active === "accounts") accRefreshPages();
-        return;
+      const restoreFocus = document.activeElement === button;
+      ACC_CONNECTIONS = (ACC_CONNECTIONS || []).filter(item => item.id !== targetId);
+      if (ACC_SOURCE.connectionId === targetId) {
+        ACC_SOURCE = { provider: "myfxbook", connectionId: null };
+        ACC_SELECTED = null;
       }
-      await loadConnections();
-      setIntegrationNote("Myfxbook disconnected.");
-      if (STATE.active === "accounts") {
-        const listNote = $("#acc-list-note");
-        if (listNote) listNote.textContent = "";
-        renderAccountList();
+      ACC_CONNECTIONS_STATE = "ok";
+      renderIntegrations();
+      setIntegrationNote("Myfxbook login removed.");
+      if (STATE.active === "accounts") accRefreshPages();
+      if (restoreFocus && STATE.active === "integrations" && INT_PROVIDER === "myfxbook" && !INT_LOGIN_OPEN) {
+        ($("#int-myfxbook-add") || $("#int-myfxbook-connect"))?.focus({ preventScroll: true });
       }
     } catch (error) {
       setIntegrationNote(ACC_VIEW && ACC_VIEW.networkFailure ? ACC_VIEW.networkFailure() : "Network error. Check your connection and try again.");
@@ -2253,6 +2272,28 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
   if (signinElement) signinElement.addEventListener("submit", submitPassphrase);
   const signoutElement = $("#acc-signout");
   if (signoutElement) signoutElement.addEventListener("click", signOut);
+  const forgetDialog = $("#int-forget");
+  let pendingForget = null;
+  function askToForget(button) {
+    const id = button.dataset.connectionId;
+    const item = ACC_CONNECTIONS?.find(entry => entry.id === id);
+    if (!item || !forgetDialog || forgetDialog.open || pendingForget) return;
+    pendingForget = { button, id };
+    $("#int-forget-message").textContent = "Forget " + item.label + " and remove the accounts linked to this login from EdgeOS?";
+    forgetDialog.returnValue = "";
+    button.focus({ preventScroll: true });
+    forgetDialog.showModal();
+  }
+  forgetDialog?.addEventListener("close", () => {
+    const request = pendingForget, confirmed = forgetDialog.returnValue === "forget";
+    pendingForget = null;
+    forgetDialog.returnValue = "";
+    if (confirmed && request && INTEGRATIONS_DIALOG?.open && INT_PROVIDER === "myfxbook" && !INT_LOGIN_OPEN) {
+      disconnectMyfxbook(request.button, request.id);
+    }
+  });
+  $$('[data-int-provider]').forEach(button => button.addEventListener("click", () => showIntegrationProvider(button.dataset.intProvider)));
+  $("#int-provider-back")?.addEventListener("click", () => showIntegrationProvider(null));
   const integrationList = $("#int-list");
   if (integrationList) {
     integrationList.addEventListener("click", (event) => {
@@ -2260,7 +2301,7 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
       if (!button) return;
       const action = button.dataset.intAction;
       if (action === "connect" || action === "add") openIntegrationLogin();
-      else if (action === "remove") disconnectMyfxbook(button, button.getAttribute("data-connection-id"));
+      else if (action === "remove") askToForget(button);
       else if (action === "sync") syncNow(button, "#int-status");
       else if (action === "rename") beginConnectionRename(button, button.getAttribute("data-connection-id"));
       else if (action === "rename-cancel") renderIntegrations();
@@ -2291,6 +2332,11 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
   const integrationsClose = $("#integrations-close");
   if (integrationsClose) integrationsClose.addEventListener("click", leaveIntegrations);
   if (INTEGRATIONS_DIALOG) {
+    INTEGRATIONS_DIALOG.addEventListener("cancel", event => {
+      if (!INT_LOGIN_OPEN) return;
+      event.preventDefault();
+      closeIntegrationLogin(true);
+    });
     INTEGRATIONS_DIALOG.addEventListener("close", () => {
       const skipped = INTEGRATIONS_DIALOG.dataset.skipClose === "1";
       delete INTEGRATIONS_DIALOG.dataset.skipClose;
@@ -2315,10 +2361,6 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
     button.addEventListener("click", () => accSetViewMode(button.getAttribute("data-acc-view")));
   });
   accSetViewMode(ACC_VIEW_MODE);
-  document.addEventListener("keydown", (event) => {
-    if (event.defaultPrevented) return;
-    if (event.key === "Escape" && INT_LOGIN_OPEN && (STATE.active === "settings" || STATE.active === "integrations")) closeIntegrationLogin(true);
-  });
   async function renderAccounts() {
     ACC_SELECTED = null;
     ACC_ACCOUNTS = null;
@@ -4085,39 +4127,50 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
       if (!refreshing) hideSoon();
     }
     function interactive(target) {
-      return target instanceof Element && !!target.closest("canvas, .tablewrap, .trade-frame, .monitor-frame, input, select, textarea, button, a, summary, [role='button'], [contenteditable='true']");
+      return target instanceof Element && !!target.closest("dialog, canvas, .tablewrap, .trade-frame, .monitor-frame, input, select, textarea, button, a, summary, [role='button'], [contenteditable='true']");
+    }
+    function pageOwnsPull() {
+      return scroller.scrollTop <= 0 && !document.querySelector("dialog[open]");
     }
     scroller.addEventListener("touchstart", (event) => {
-      if (!MOBILE || refreshing || event.touches.length !== 1 || scroller.scrollTop > 0 || interactive(event.target)) return;
+      if (!MOBILE || refreshing) return;
+      if (event.touches.length !== 1 || !pageOwnsPull() || interactive(event.target)) {
+        if (pulling) reset();
+        return;
+      }
       const touch = event.touches[0];
       startX = touch.clientX; startY = touch.clientY; distance = 0; pulling = true; active = false;
     }, { passive: true });
     scroller.addEventListener("touchmove", (event) => {
-      if (!pulling || event.touches.length !== 1) return;
+      if (!pulling) return;
+      if (event.touches.length !== 1 || !pageOwnsPull()) { reset(); return; }
       const touch = event.touches[0], dy = touch.clientY - startY, dx = touch.clientX - startX;
       if (!active) {
         if (dy <= 0 || dy < 10 || Math.abs(dx) > dy * 0.8) { if (dy < 0 || Math.abs(dx) > 8) reset(); return; }
-        if (scroller.scrollTop > 0) { reset(); return; }
         active = true;
         indicator.hidden = false;
-        requestAnimationFrame(() => indicator.classList.add("is-visible"));
+        requestAnimationFrame(() => { if (active && pageOwnsPull()) indicator.classList.add("is-visible"); });
       }
       if (event.cancelable) event.preventDefault();
-      distance = Math.min(maximum, dy * 0.55);
+      distance = Math.max(0, Math.min(maximum, dy * 0.55));
       const ready = distance >= threshold;
       indicator.classList.toggle("is-ready", ready);
       label.textContent = ready ? "Release to refresh" : "Pull to refresh";
     }, { passive: false });
-    function finish() {
+    function finish(event) {
       if (!pulling) return;
-      const shouldRefresh = active && distance >= threshold;
+      const shouldRefresh = active && distance >= threshold && event.touches.length === 0 && pageOwnsPull();
       pulling = false; active = false;
       if (!shouldRefresh) { reset(); return; }
       refreshing = true;
       indicator.classList.add("is-refreshing");
       indicator.classList.remove("is-ready");
       label.textContent = "Refreshing…";
-      setTimeout(() => location.reload(), 180);
+      setTimeout(() => {
+        // A sheet opened between finger-up and the delayed reload still owns the screen.
+        if (pageOwnsPull()) location.reload();
+        else { refreshing = false; reset(); }
+      }, 180);
     }
     scroller.addEventListener("touchend", finish, { passive: true });
     scroller.addEventListener("touchcancel", reset, { passive: true });
