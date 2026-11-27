@@ -151,6 +151,7 @@ These are planning requirements only. Every row's `Deferred` status preserves sc
 | FUT-060 | OHLC-first data policy | U D; ENG-01 #28 | Deferred until Gate 9 | OHLC default for the initial engine; M1 and higher where justified; tick is not a dependency; no tick storage or infrastructure built | FUT-050 |
 | FUT-061 | Tick data requires separate justification, assessment and approval | U D; DATA-03 #48 | Deferred until Gate 9 | Considered only when a specific strategy or execution-parity question cannot be answered with OHLC; proposal must cover cost and storage and be explicitly approved | FUT-060 |
 | FUT-062 | Storage efficiency governs every dataset decision | U D; DATA-03 #48 | Active constraint | No unnecessarily large datasets; timeframe set follows strategy need; growth measured before expanding coverage | FUT-060 |
+| FUT-063 | ForexFactory feeds the Overview economic calendar and, if feasible, news | Owner directive 2026-11-27; OVW-01 #33 | Backlog — source design | Calendar uses the real weekly feed server-side with bounded caching, schema validation, timezone/DST conversion, source/observation time and honest stale/unavailable states; BLS remains an official cross-check. News is link-only unless a supported/licensed feed exists; no scraping around Cloudflare, copied article bodies or fabricated events | #33; source terms confirmation |
 
 ## Small UI requirements and existing acceptance boundaries
 

@@ -57,6 +57,28 @@ async () => {
     await wait(() => { const next = cards().find(card => card.dataset.family === familyKey)?.querySelector('.lib-variant-select'); return next && next.value === low.name; }, 'family selection persists');
     const refreshed = cards().find(card => card.dataset.family === familyKey);
     assert(Math.abs(number(refreshed.querySelector('.lib-fig b').textContent) - low.total_net_pnl_usd) < .005, 'Changing tier swaps to that tier\'s recorded values');
+    const top = refreshed.querySelector('.lib-card-top');
+    const side = refreshed.querySelector('.lib-card-side');
+    const trigger = side.querySelector('.lib-variant-trigger');
+    const platform = side.querySelector('.platform-tag');
+    const caption = refreshed.querySelector('.lib-card-title .lib-tier-caption');
+    const titleEl = refreshed.querySelector('.lib-card-title .lib-title-open');
+    const cardRect = refreshed.getBoundingClientRect();
+    const triggerRect = trigger.getBoundingClientRect();
+    const platformRect = platform.getBoundingClientRect();
+    const captionRect = caption.getBoundingClientRect();
+    const titleRect = titleEl.getBoundingClientRect();
+    assert(getComputedStyle(top).alignItems === 'center', 'Family title and tier stack stay vertically centered in both themes');
+    assert(platformRect.top >= triggerRect.bottom - 1, 'Platform chip sits underneath the variant picker');
+    assert(platformRect.right > cardRect.left + cardRect.width / 2, 'Platform chip stays on the card\'s right side');
+    assert(captionRect.top >= titleRect.bottom - 1, 'Variant specification text sits underneath the strategy name');
+  }
+  const gotobi = cards().find(card => /^Gotobi/i.test(cardStrategy(card)?.name || ''));
+  if (gotobi) {
+    const source = cardStrategy(gotobi);
+    const label = gotobi.querySelector('.lib-card-title strong, .lib-card-title .lib-title-open').textContent.trim();
+    assert(!label.includes(source.instrument), 'Gotobi card name omits the asset already shown in its details slot');
+    assert(gotobi.querySelector('.lib-card-meta').textContent.includes(source.instrument), 'Gotobi card still names the traded asset underneath');
   }
 
   const first = canvases().find(c => c.dataset.reveal === 'pending') || canvases()[0];
@@ -160,6 +182,15 @@ async () => {
   }
   assert(!performance.getEntriesByType('resource').some(e=>/\/api\/(?:accounts|provider|connections)|\/data\/accounts\.json/.test(new URL(e.name,location.href).pathname)), 'Library made no account/provider/private-snapshot requests');
   assert(!(window.__devtoolsErrors||[]).length,'No uncaught errors');
+  const gotobiDetail = cards().find(card => /^Gotobi/i.test(cardStrategy(card)?.name || ''));
+  if (gotobiDetail) {
+    const source = cardStrategy(gotobiDetail);
+    gotobiDetail.click();
+    await wait(() => $('#detail-title').textContent.trim() && !$('#detail').hidden, 'Gotobi detail');
+    assert(!$('#detail-title').textContent.includes(source.instrument), 'Gotobi detail heading does not repeat its asset');
+    assert($('#profile-asset').textContent.trim() === source.instrument, 'Gotobi detail still shows the traded asset in its own slot');
+    $('#detail-close').click();
+  }
   $('.canvas').scrollTop = 0;
   return {passed:true,viewDefaults:'cards/all',strategies:records.length,groups:groupCount,cardHeight,tileHeight,scrolledReveal,motionSamples:motion.filter((_,i)=>i%4===0),sourceValuesVerified:true,privateRequests:0,searchContained:true,viewSwitchDoesNotReplay:true};
 }

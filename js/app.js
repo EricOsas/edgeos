@@ -1116,6 +1116,20 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
       back.hidden = page === "source";
       back.textContent = page === "provider" ? "Back to sources" : "Back to accounts";
     }
+    const logo = $("#acc-provider-logo");
+    if (logo) {
+      const meta = accProviderMeta(provider);
+      const show = page === "provider" && Boolean(meta.logo);
+      if (show) {
+        logo.src = meta.logo;
+        logo.alt = meta.name + " logo";
+        logo.hidden = false;
+      } else {
+        logo.hidden = true;
+        logo.removeAttribute("src");
+        logo.alt = "";
+      }
+    }
     accSyncSignout();
   }
   /* Signing out is an overview action: hide it once a login or account page is open. */
@@ -3274,12 +3288,13 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
       card.setAttribute("role", "listitem");
       const status = money(s.positive_days_share) > 50 ? "neu" : "warn";
       const statusText = money(s.positive_days_share) > 50 ? "Current" : "Review";
+      const displayFamily = strategyDisplayName(group.family, s.instrument);
       const meta = family
         ? esc(s.platform) + " · " + esc(s.instrument) + " · " + group.members.length + " tiers"
         : esc(s.platform) + " · " + esc(s.instrument) + " · " + s.trades + " trades";
       card.innerHTML =
         "<button type='button' class='monitor-select' aria-pressed='" + selected + "' aria-label='Show " + esc(group.family) + " equity'>" +
-        "<span class='monitor-head'><span class='monitor-name'><strong>" + esc(group.family) + "</strong><span>" + meta + "</span></span>" +
+        "<span class='monitor-head'><span class='monitor-name'><strong>" + esc(displayFamily) + "</strong><span>" + meta + "</span></span>" +
         (family ? "" : "<span class='pill " + status + "'>" + statusText + "</span>") + "</span>" +
         "<span class='monitor-figs'><span><em>Net P&amp;L</em><b class='" + clsSign(money(s.total_net_pnl_usd)) + "'>" + fmtUsd(s.total_net_pnl_usd) + "</b></span>" +
         "<span><em>Daily PF</em><b>" + fmtNum(s.daily_profit_factor) + "</b></span>" +
@@ -3375,6 +3390,16 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
   function strategyVariant(strategy) {
     const match = /^(.*) \((Extremely low|Low|Moderate|High|Very high)\)$/.exec(String(strategy && strategy.name || "").trim());
     return match ? { family: match[1].trim(), label: match[2] } : null;
+  }
+  /* Gotobi cards already show the traded asset in their details slot; repeating it in
+     the name crowds the narrowest card without adding identity. Canonical data names
+     stay unchanged for selection, provenance and source reconciliation. */
+  function strategyDisplayName(strategy, instrument) {
+    const raw = String(typeof strategy === "string" ? strategy : (strategy && strategy.name) || "").trim();
+    const asset = String(instrument || (strategy && strategy.instrument) || "").trim();
+    if (!raw || !asset || !/^Gotobi/i.test(raw)) return raw;
+    const suffix = new RegExp("\\s+" + asset.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "$", "i");
+    return raw.replace(suffix, "").trim() || raw;
   }
   function strategyFamilyMembers(strategy) {
     const variant = strategyVariant(strategy);
@@ -3644,25 +3669,25 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
         card.dataset.strategy = s.platform + "::" + s.name; card.tabIndex = 0;
         card.setAttribute("role", "button"); card.setAttribute("aria-label", s.name + " " + s.platform + " strategy detail");
       }
-      const title = family ? group.family : s.name;
+      const title = family ? group.family : strategyDisplayName(s);
       const meta = family
         ? esc(s.instrument) + " <span aria-hidden='true'>·</span> " + group.members.length + " frequency tiers"
         : esc(s.instrument) + " <span aria-hidden='true'>·</span> " + s.trades + " trades";
       const platformTag = "<span class='platform-tag'>" + esc(s.platform) + "</span>";
-      let variantControl = "", familyBadges = "";
+      let variantControl = "", tierCaption = "";
       if (family) {
-        const tier = esc(strategyVariant(s).label);
+        const tier = strategyVariant(s).label;
         variantControl = "<span class='lib-variant-trigger'><svg class='lib-variant-chevron' viewBox='0 0 24 24' aria-hidden='true'><path d='m6 9 6 6 6-6'/></svg>" +
           "<select class='lib-variant-select' data-lib-variant='" + esc(group.key) + "' aria-label='Frequency tier for " + esc(group.family) + "'>" +
           group.members.map((member) => "<option value='" + esc(member.name) + "'" + (member === s ? " selected" : "") + ">" + esc(strategyVariant(member).label) + "</option>").join("") +
           "</select></span>";
-        familyBadges = "<div class='lib-family-badges'>" + platformTag + "<span class='lib-tier-caption'>" + tier + "</span></div>";
+        tierCaption = "<span class='lib-tier-caption' aria-hidden='true'>" + esc(tier) + "</span>";
       }
       const titleMarkup = family
         ? "<button type='button' class='lib-title-open'>" + esc(title) + "<span class='sr-only'> open family detail</span></button>"
         : "<strong>" + esc(title) + "</strong>";
-      const identity = "<div class='lib-identity'><div class='lib-card-top'>" + titleMarkup +
-        (family ? variantControl : platformTag) + "</div>" + familyBadges +
+      const identity = "<div class='lib-identity'><div class='lib-card-top'><div class='lib-card-title'>" + titleMarkup + tierCaption +
+        "</div><div class='lib-card-side'>" + (family ? variantControl + platformTag : platformTag) + "</div></div>" +
         "<div class='lib-card-meta'>" + meta + "</div></div>";
       const figures = "<div class='lib-figs'><div class='lib-fig'><em>Net P&L</em><b class='" + clsSign(money(s.total_net_pnl_usd)) + "'>" + fmtUsd(s.total_net_pnl_usd) + "</b></div>" +
         "<div class='lib-fig'><em>Daily PF</em><b>" + fmtNum(s.daily_profit_factor) + "</b></div><div class='lib-fig'><em>Sharpe</em><b>" + fmtNum(s.daily_sharpe_252) + "</b></div>" +
@@ -3779,11 +3804,12 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
   function renderDetail() {
     const s = STATE.detail;
     if (!s) { setSection("strategy-library"); return; }
-    setDocumentTitle(s.name + " strategy");
-    $("#detail-title").textContent = esc(s.name);
+    const displayName = strategyDisplayName(s);
+    setDocumentTitle(displayName + " strategy");
+    $("#detail-title").textContent = displayName;
     $("#detail-sub").textContent = s.platform;
     renderDetailVariants(s);
-    $("#detail-equity-title").textContent = s.name + " · " + s.platform + " equity";
+    $("#detail-equity-title").textContent = displayName + " · " + s.platform + " equity";
     renderStrategyProfile(s);
 
     const canvas = $("#detail-canvas");

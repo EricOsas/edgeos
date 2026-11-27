@@ -924,7 +924,7 @@ dialog:modal { overscroll-behavior: contain; }
 .lib-card:hover :is(.lib-card-top strong, .lib-title-open) { color: var(--accent); }
 .lib-card:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .lib-identity { min-width: 0; }
-.lib-card-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+.lib-card-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .lib-card-top strong { font-size: 14px; font-weight: 600; line-height: 1.35; overflow-wrap: anywhere; }
 .platform-tag { flex: none; margin-left: 0; padding: 2px 7px; border: 1px solid var(--rule); border-radius: 999px; color: var(--muted); font-size: 9px; font-weight: 600; letter-spacing: 0.04em; }
 .lib-card-meta { margin-top: 4px; font-size: 11px; color: var(--muted); font-variant-numeric: tabular-nums; }
@@ -1472,8 +1472,11 @@ input, select, textarea { max-width: 100%; }
 .chat-msg.user .chat-body { background: var(--raised); color: var(--text); }
 .chat-msg.assistant .chat-body { max-width: 100%; padding: 4px 0; background: none; }
 .chat-composer { grid-row: 4; align-self: start; width: 100%; display: flex; flex-direction: column; gap: 8px; background: var(--surface); border-radius: 18px; padding: 14px 14px 10px; box-shadow: 0 0 0 1px var(--rule); }
+.chat-composer:focus-within { outline: 2px solid var(--muted); outline-offset: 2px; }
 .chat-composer textarea { width: 100%; resize: none; min-height: 52px; max-height: 30vh; max-height: 30dvh; background: transparent; color: var(--text); font: inherit; border: 0; padding: 0; }
-.chat-composer textarea:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+/* The composer itself is the input boundary: one quiet neutral ring replaces the
+   inner blue rectangle without removing the visible keyboard-focus indicator. */
+.chat-composer textarea:focus-visible { outline: none; }
 .chat-composer textarea:disabled { opacity: 0.6; }
 .chat-actions { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-width: 0; }
 .chat-actions .small { min-width: 0; overflow-wrap: anywhere; }
@@ -1540,7 +1543,6 @@ input, select, textarea { max-width: 100%; }
   background: #fff; box-shadow: none; padding: 16px;
 }
 :root[data-theme="light"] .lib-card:hover { border-color: #b9c9e6; }
-:root[data-theme="light"] .lib-card-top { align-items: center; }
 :root[data-theme="light"] .lib-card .platform-tag {
   margin-left: 0; padding: 2px 7px; border: 1px solid var(--rule);
   border-radius: 999px; background: #f5f7fb; font-weight: 600;
@@ -1568,8 +1570,8 @@ input, select, textarea { max-width: 100%; }
   transition: border-color 160ms ease, box-shadow 160ms ease;
 }
 :root[data-theme="light"] .chat-composer:focus-within {
-  border-color: #aac2ee;
-  box-shadow: 0 0 0 4px rgb(37 99 235 / 10%), 0 26px 50px -32px rgb(16 24 40 / 30%);
+  border-color: #cfd9e8;
+  box-shadow: 0 1px 2px rgb(16 24 40 / 5%), 0 26px 50px -32px rgb(16 24 40 / 30%);
 }
 :root[data-theme="light"] .chat-composer textarea { font-size: 14px; line-height: 1.6; }
 :root[data-theme="light"] #strategy-profile,
@@ -1632,10 +1634,10 @@ dialog.settings-sheet::backdrop { background: rgb(0 0 0 / 44%); overflow: hidden
 .int-forget-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; margin-top: 16px; }
 .int-forget-actions .btn { min-height: 44px; }
 #int-forget-confirm { color: var(--negative); border-color: var(--negative); }
-:root[data-theme="dark"] #integrations :is(#int-myfxbook-connect, #int-myfxbook-submit) {
+:root[data-theme="dark"] #integrations :is(#int-myfxbook-add, #int-myfxbook-connect, #int-myfxbook-submit) {
   background: var(--accent-muted); border-color: var(--accent-muted); color: #fff;
 }
-:root[data-theme="dark"] #integrations :is(#int-myfxbook-connect, #int-myfxbook-submit):hover {
+:root[data-theme="dark"] #integrations :is(#int-myfxbook-add, #int-myfxbook-connect, #int-myfxbook-submit):hover {
   border-color: var(--accent);
 }
 dialog.settings-sheet .title-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 4px 12px; margin-bottom: 18px; }
@@ -1680,8 +1682,9 @@ dialog.settings-sheet .title-actions { width: auto; margin: 0; justify-content: 
 }
 .lib-card-top .lib-variant-select:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
 .lib-variant-trigger { display: inline-flex; flex: none; align-items: center; justify-content: center; }
-.lib-variant-chevron, .lib-tier-caption { display: none; }
-.lib-family-badges { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; margin-top: 4px; }
+.lib-card-title { display: flex; flex: 1 1 auto; flex-direction: column; align-items: flex-start; gap: 2px; min-width: 0; }
+.lib-card-side { display: flex; flex: none; flex-direction: column; align-items: flex-end; gap: 4px; }
+.lib-tier-caption { display: inline; max-width: 100%; color: var(--muted); font-size: 10px; font-weight: 500; line-height: 1.3; overflow-wrap: anywhere; }
 :where(.canvas.lib-compact) .lib-variant-trigger {
   position: relative; z-index: 2; width: 44px; height: 44px; border: 1px solid var(--rule); border-radius: 7px; background: var(--raised);
 }
@@ -1691,7 +1694,7 @@ dialog.settings-sheet .title-actions { width: auto; margin: 0; justify-content: 
 }
 :where(.canvas.lib-compact) .lib-variant-trigger:focus-within { outline: 2px solid var(--accent); outline-offset: 1px; }
 :where(.canvas.lib-compact) .lib-card-top .lib-variant-select { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; padding: 0; opacity: 0; }
-:where(.canvas.lib-compact) .lib-tier-caption { display: inline; color: var(--text); font-size: 10px; overflow-wrap: anywhere; }
+:where(.canvas.lib-compact) .lib-tier-caption { color: var(--text); font-size: 10px; }
 
 /* ── Overview monitor: tier selector occupies the card’s top-right corner ── */
 .monitor-card { position: relative; }

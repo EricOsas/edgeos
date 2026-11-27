@@ -1,5 +1,21 @@
 # EdgeOS User Report and Fix Ledger
 
+## 2026-11-27 — owner correction batch and full backlog audit
+
+The owner re-reported or confirmed the following items; every one remains attached to its canonical issue. This ledger records the report and current delivery state, not acceptance.
+
+| ID | Report | Canonical owner | State |
+|---|---|---|---|
+| OBS-2026-11-27-001 | X9 platform chip must sit on the right under the variant picker; tier/variant text under the strategy name; mobile dark-mode label should align like light mode | #27 | Delivered in the current batch; local light/dark 390/768/1440 geometry and browser checks pass; awaits owner check |
+| OBS-2026-11-27-002 | "Add login" text is black in dark mode | #26 | Delivered with a dark-mode white label; computed contrast checked in both themes; awaits owner check |
+| OBS-2026-11-27-003 | Provider logo missing on the Myfxbook/MT5 login-page header, left of the heading | #26 | Delivered; real image load, 40×40 placement left of heading and both viewports checked; awaits owner check |
+| OBS-2026-11-27-004 | Gotobi card/detail repeats the traded asset already present in the asset slot | #27 | Delivered for Library cards, Monitor and detail/equity headings; canonical data names remain unchanged; awaits owner check |
+| OBS-2026-11-27-005 | Keep subtle AI composer ring; remove blue inner textarea highlight; preserve Claude format/position/scale | #30 | Delivered as a presentation-only focus correction; inner outline removed, one neutral boundary ring retained; awaits owner check |
+| OBS-2026-11-27-006 | Overview missing Currency/R/% view buttons, All-platform-historical/Accounts split, ALL/1Y/1Q/M/W/D and related controls | #12/#21 | Previously under-specified. Both issues are now **ready** with explicit control scope; scheduled after UI-22 |
+| OBS-2026-11-27-007 | ForexFactory should feed the economic calendar and, if possible, news | #33 | Registered as FUT-063. Weekly JSON calendar feed is feasible via a Worker proxy; news remains link-only unless a supported/licensed feed exists; source terms confirmation is the gate |
+
+Owner also confirmed the Myfxbook integration works perfectly and that the six-hour windows were already approved. #26 is unblocked; #24 remains separately blocked for private credential isolation. This batch does not close any issue.
+
 ## 2026-11-20 — latest Free-only Myfxbook directive registered
 
 User authorizes dedicated Myfxbook Workers Free + D1 Free staging implementation and delegates remaining secure technical choices, with ZERO spend/no paid fallback/no production deployment. Myfxbook is immediate priority; research remains architecturally independent but starts only after monitoring works and is accepted in the current execution schedule. DeepAI is the report signature.

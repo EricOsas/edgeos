@@ -1,0 +1,45 @@
+/* Composer focus geometry: the outer field keeps one quiet ring; the inner textarea has no blue rectangle. */
+async () => {
+  const $ = selector => document.querySelector(selector);
+  const assert = (ok, message) => { if (!ok) throw Error(message); };
+  const frame = () => new Promise(resolve => requestAnimationFrame(resolve));
+  const wait = async (predicate, label) => {
+    const until = performance.now() + 10000;
+    while (!predicate()) { if (performance.now() > until) throw Error('Timed out: ' + label); await frame(); }
+    await frame();
+  };
+  const go = section => {
+    if (document.documentElement.dataset.navigation === 'phone' && !$('.shell').classList.contains('rail-open')) $('#phone-more').click();
+    $('.rail-link[data-section="' + section + '"]').click();
+  };
+  go('builder');
+  await wait(() => $('#builder').style.display !== 'none' && $('#ai-form'), 'builder composer');
+  const composer = $('#ai-form'), textarea = $('#ai-input');
+  textarea.disabled = false;
+  textarea.focus();
+  await frame();
+  const field = getComputedStyle(composer), input = getComputedStyle(textarea);
+  assert(input.outlineStyle === 'none', 'The inner textarea has no blue focus rectangle');
+  assert(field.outlineStyle === 'solid' && parseFloat(field.outlineWidth) >= 2, 'The composer keeps one visible neutral focus ring');
+  const focusPaint = [field.outlineColor, field.borderColor, field.boxShadow].join(' ');
+  assert(!/rgb\(37,\s*99,\s*235\)|#(?:2563eb|aac2ee)/i.test(focusPaint), 'No blue focus halo remains around or inside the composer');
+  const box = composer.getBoundingClientRect(), text = textarea.getBoundingClientRect();
+  const actions = $('.chat-actions').getBoundingClientRect(), send = $('.chat-send').getBoundingClientRect();
+  assert(box.left >= 0 && box.right <= innerWidth + .5 && box.width >= Math.min(280, innerWidth - 32), 'Composer stays contained and usable at this viewport');
+  assert(text.left >= box.left && text.right <= box.right && text.bottom <= actions.top + .5, 'Textarea fills the field above the action row');
+  assert(send.right <= box.right + .5 && actions.bottom <= box.bottom + .5, 'Send controls stay inside the composer at this viewport');
+  const before = field.boxShadow;
+  textarea.blur();
+  await frame();
+  assert(getComputedStyle(composer).outlineStyle === 'none', 'The neutral ring appears only while the composer holds focus');
+  assert(before !== 'none', 'The resting composer retains its subtle boundary ring');
+  textarea.focus();
+  await frame();
+  const theme = document.documentElement.dataset.theme;
+  $('#theme-options [data-theme-val="' + (theme === 'dark' ? 'light' : 'dark') + '"]').click();
+  await frame(); await frame();
+  const switched = getComputedStyle(composer);
+  assert(switched.outlineStyle === 'solid' && switched.outlineWidth !== '0px', 'Focus ring survives a live theme change in the other theme');
+  $('#theme-options [data-theme-val="' + theme + '"]').click();
+  return { passed: true, viewport: innerWidth + 'x' + innerHeight, theme, fieldWidth: Math.round(box.width), textareaHeight: Math.round(text.height), neutralRing: switched.outlineColor };
+}

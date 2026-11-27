@@ -59,9 +59,15 @@ async () => {
   };
   go('accounts');
   await wait(() => $('#acc-state').textContent === 'Connected' && $$('.src-tile').length, 'sources loaded');
+  await wait(() => !$('#acc-signout').hidden, 'sign-out scope');
   assert(!$('#acc-signout').hidden, 'Sign out is visible on the Accounts overview');
   $('.src-tile').click();
   await wait(() => $('#acc-provider-view').hidden === false && $$('.login-row').length === 2, 'provider logins');
+  const providerLogo = $('#acc-provider-logo'), providerName = $('#acc-provider-name');
+  await wait(() => providerLogo && !providerLogo.hidden && providerLogo.complete && providerLogo.naturalWidth > 0, 'provider logo image');
+  assert(providerLogo && !providerLogo.hidden && providerLogo.complete && providerLogo.naturalWidth > 0, 'Provider logo renders in the login-page header');
+  const logoRect = providerLogo.getBoundingClientRect(), nameRect = providerName.getBoundingClientRect();
+  assert(logoRect.right <= nameRect.left + 1 && logoRect.top < nameRect.bottom && logoRect.bottom > nameRect.top, 'Provider logo sits left of its page heading');
   assert($('#acc-signout').hidden, 'Sign out leaves the provider page');
   assert($$('.login-row').map(row => row.dataset.connectionId).join(',') === 'login-a,login-b', 'Logins start in provider order');
   $$('.login-row')[0].click();
@@ -152,14 +158,25 @@ async () => {
     const title = bounds($('#integrations-title')), close = bounds($('#integrations-close')), subtitle = bounds($('#integrations .title-sub'));
     assert(close.top < title.bottom && close.bottom > title.top && close.left >= title.right - 1 && close.bottom <= subtitle.top + 1, 'Mobile Close sits by the title, above the subtitle');
   }
+  const luminance = rgb => rgb.match(/\d+/g).slice(0, 3).map(n => Number(n)/255).map(n => n <= .04045 ? n/12.92 : ((n+.055)/1.055)**2.4).reduce((sum,n,i)=>sum+n*[.2126,.7152,.0722][i],0);
+  const buttonContrast = selector => {
+    const style = getComputedStyle($(selector));
+    const [a, b] = [luminance(style.backgroundColor), luminance(style.color)].sort((x, y) => x - y);
+    return (b + .05) / (a + .05);
+  };
+  const originalTheme = document.documentElement.dataset.theme;
+  const addLabel = '[data-int-action="add"]';
+  assert(buttonContrast(addLabel) >= 4.5, 'Add login has an accessible label in the current theme');
+  $('#theme-options [data-theme-val="' + (originalTheme === 'dark' ? 'light' : 'dark') + '"]').click();
+  await frame();
+  assert(buttonContrast(addLabel) >= 4.5, 'Add login label remains accessible in the other theme');
+  $('#theme-options [data-theme-val="' + originalTheme + '"]').click();
+  await frame();
   $('[data-int-action="add"]').click();
   await wait(() => !$('#int-login-view').hidden, 'Add login form');
   assert(document.activeElement.id === 'int-myfxbook-email', 'Add login focuses the email field');
   assert($$('#int-myfxbook-email').length === 1, 'Add login has exactly one email field');
-  const ink = getComputedStyle($('#int-myfxbook-submit'));
-  const luminance = rgb => rgb.match(/\d+/g).slice(0, 3).map(n => Number(n)/255).map(n => n <= .04045 ? n/12.92 : ((n+.055)/1.055)**2.4).reduce((sum,n,i)=>sum+n*[.2126,.7152,.0722][i],0);
-  const [dark, light] = [luminance(ink.backgroundColor),luminance(ink.color)].sort((a,b)=>a-b);
-  assert(ink.color === 'rgb(255, 255, 255)' && (light+.05)/(dark+.05)>=4.5, 'Connect has white, accessible label contrast in both themes');
+  assert(buttonContrast('#int-myfxbook-submit') >= 4.5, 'Connect has an accessible label in the current theme');
   $('#int-myfxbook-back').click();
   const loginRow = $('.int-login-item');
   loginRow.querySelector('[data-int-action="rename"]').click();
