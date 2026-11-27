@@ -23,6 +23,12 @@ async () => {
   assert($$('#library-cards .lib-family').length === 1 && $$('#library-cards .lib-card').length === 1, 'X9 is one library row, not five open variants');
   let card = $('#library-cards .lib-family');
   assert(card.querySelectorAll('.lib-variant-select option').length === 5 && !card.querySelector('.lib-family-foot'), 'Family card exposes five presets without an extra footer row');
+  assert(card.querySelector('.platform-tag')?.textContent.trim() === 'MT5', 'The family retains its visible platform chip');
+  const compact = $('.canvas').classList.contains('lib-compact');
+  if (compact) {
+    assert(card.querySelector('.lib-variant-chevron')?.getBoundingClientRect().width >= 14, 'Compact picker shows a chevron');
+    assert(card.querySelector('.lib-variant-select').getBoundingClientRect().width <= 44, 'Compact picker does not take a full text field width');
+  }
   const plotSelector = card.querySelector('.lib-curve-plot') ? '.lib-curve-plot' : '.lib-tile-curve';
   for (const selector of [plotSelector, '.lib-figs', '.lib-variant-select']) {
     const target = card.querySelector(selector);
@@ -30,7 +36,7 @@ async () => {
     await frame();
     const bounds = target.getBoundingClientRect();
     const hit = document.elementFromPoint(bounds.x + bounds.width / 2, bounds.y + bounds.height / 2);
-    assert(hit?.closest(selector === '.lib-variant-select' ? selector : '.lib-title-open'), selector + ' hits the intended native control');
+    assert(hit?.closest(selector === '.lib-variant-select' ? selector : '.lib-title-open'), selector + ' hits the intended native control (hit ' + (hit?.className || hit?.tagName || 'none') + ', rail ' + $('.rail').className + ')');
   }
   assert(card.getAttribute('aria-label').includes('5 frequency tiers'), 'Frequency tiers are not labeled as risk');
   const counts = new Map([['Extremely low', 3], ['Low', 5], ['Moderate', 7], ['High', 8], ['Very high', 9]]);
@@ -40,6 +46,7 @@ async () => {
     select.value = byTier.get(tier).name; select.dispatchEvent(new Event('change', {bubbles:true}));
     await wait(() => $('#library-cards .lib-family .lib-variant-select')?.value === byTier.get(tier).name, 'library tier ' + tier);
     card = $('#library-cards .lib-family');
+    if (compact) assert(card.querySelector('.lib-tier-caption')?.textContent.trim() === tier, 'Separate label updates with selected preset');
     const figure = Number(card.querySelector('.lib-fig b').textContent.replace(/[^0-9.-]/g, ''));
     assert(Math.abs(figure - byTier.get(tier).total_net_pnl_usd) < .005, 'Library values follow ' + tier);
   }

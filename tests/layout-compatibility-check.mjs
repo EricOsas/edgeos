@@ -205,6 +205,9 @@ try {
         };
         await press(inside);assert(await evaluate("document.querySelector('#lib-options').open"), 'Dialog padding never light-dismisses');
         await press({x:1,y:1});assert(await evaluate("!document.querySelector('#lib-options').open"), 'Native outside press/release light-dismisses, including Chrome 101');
+        // The outside press leaves the pointer at the top-left, over the collapsed rail.
+        // Move it back over the page so hover expansion cannot cover the next fixture's card.
+        if (!profile.mobile && !profile.touch) await send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: profile.width - 24, y: Math.floor(profile.height / 2) });
         result.library.nativeControls = 'chooser activation, radio arrows, Escape/focus return, inside/outside pointer';
       } else {
         await activate('#lib-view [data-lib-view="tiles"]');
@@ -228,11 +231,17 @@ try {
       const monitorLayout = await evaluate(`(() => {
         const track = document.querySelector('#monitor-frame'), cards = [...track.querySelector('.monitor-page').children];
         const rects = cards.map(card => card.getBoundingClientRect());
-        return {columns: rects[1].left > rects[0].right && Math.abs(rects[1].top - rects[0].top) < 1 ? 2 : 1,
+        const all = [...track.querySelectorAll('.monitor-card')].map(card => card.dataset.strategy);
+        return {columns: new Set(rects.map(rect => Math.round(rect.left))).size,
+          rows: new Set(rects.map(rect => Math.round(rect.top))).size, capacity: cards.length,
+          unique: new Set(all).size === all.length, total: all.length,
           scrollbarGap: track.getBoundingClientRect().top + track.clientTop + track.clientHeight - Math.max(...rects.map(rect => rect.bottom))};
       })()`);
-      assert.equal(monitorLayout.columns, 2, 'Two Monitor cards remain side by side even on a narrow phone');
-      assert(monitorLayout.scrollbarGap >= 10, 'Separate the cards from the scrollbar by at least 10px');
+      assert.equal(monitorLayout.columns, result.layout.phone ? 1 : 2, 'Monitor uses the appropriate phone or desktop column count');
+      assert.equal(monitorLayout.rows, 2, 'Monitor displays two populated rows');
+      assert.equal(monitorLayout.capacity, result.layout.phone ? 2 : 4, 'A complete page shows two phone or four desktop cards');
+      assert(monitorLayout.unique && monitorLayout.total > monitorLayout.capacity, 'Paging keeps recorded strategies distinct');
+      assert(monitorLayout.scrollbarGap >= 18, 'Separate the cards clearly from the scrollbar');
       result.monitorLayout = monitorLayout;
       const portfolio = await evaluate("document.querySelector('#eq-canvas')._equityLayout.series");
       result.nativeActivations = [];
@@ -252,7 +261,7 @@ try {
       }
       assert.deepEqual(await evaluate("document.querySelector('#eq-canvas')._equityLayout.series"), portfolio, 'Native deselection restores the same portfolio curve');
       result.nativeInput = profile.mobile || profile.touch ? 'two native taps' : 'two native Enter activations';
-      if (['wide-desktop', 'tecno-portrait'].includes(profile.name)) {
+      if (['wide-desktop', 'tecno-portrait', 'narrow-desktop'].includes(profile.name)) {
         result.family = await evaluate('(' + familyFixture + ')()');
         await send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
         result.accounts = await evaluate('(' + accountsFixture + ')()');

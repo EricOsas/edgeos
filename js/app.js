@@ -2737,9 +2737,15 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
     return byDate;
   }
 
+  let overviewPlotSource = [];
   function renderEquityCurve(hoverPt = null) {
     const scope = STATE.overviewStrategy ? [STATE.overviewStrategy] : portfolioStrategies();
-    renderEquityChart($("#eq-canvas"), scope, STATE.timeRange, overviewEquityCurve, hoverPt);
+    // Chart geometry changes during pinning, but the selected strategy members usually do not.
+    // Keep the cache key stable until a member, order, or data revision actually changes.
+    if (scope.length !== overviewPlotSource.length || scope.some((strategy, index) => strategy !== overviewPlotSource[index])) {
+      overviewPlotSource = scope;
+    }
+    renderEquityChart($("#eq-canvas"), overviewPlotSource, STATE.timeRange, () => equityCurve(scope), hoverPt);
   }
 
   function overviewEquityCurve() {
@@ -3065,7 +3071,7 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
       wrap.appendChild(eqTooltipEl);
       canvas._tooltip = eqTooltipEl;
 
-      let touchPointer = null;
+      let touchPointer = null, touchOwnsTooltip = false;
       function showPointAtIndex(idx, clientY = null) {
         const layout = canvas._equityLayout;
         if (!layout || !layout.series.length) return;
@@ -3139,6 +3145,7 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
 
       canvas.addEventListener("mousemove", (e) => {
         if (touchPointer !== null || e.sourceCapabilities?.firesTouchEvents) return;
+        touchOwnsTooltip = false;
         showPoint(e);
       });
       canvas.addEventListener("pointerdown", (e) => {
@@ -3149,6 +3156,7 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
         const layout = canvas._equityLayout;
         if (mx < layout.leftPad || mx > wrap.clientWidth - layout.rightPad || my < layout.topPad || my > wrap.clientHeight - layout.bottomPad) return;
         touchPointer = e.pointerId;
+        touchOwnsTooltip = true;
         canvas.setPointerCapture(e.pointerId);
         showPoint(e, true);
       });
@@ -3174,7 +3182,8 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
       });
 
       canvas.addEventListener("mouseleave", (e) => {
-        if (touchPointer !== null || e.sourceCapabilities?.firesTouchEvents) return;
+        // A delayed legacy mouseleave must not clear details retained by touch.
+        if (touchOwnsTooltip || touchPointer !== null || e.sourceCapabilities?.firesTouchEvents) return;
         if (eqTooltipEl) eqTooltipEl.style.display = "none";
         canvas._redraw();
       });
@@ -3182,7 +3191,7 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
   }
 
   const monitorFrame = $("#monitor-frame");
-  const MONITOR_PAGE_SIZE = 2;
+  const monitorPageSize = () => PHONE ? 2 : 4;
 
   function monitorPageOffset(pages, index) {
     return pages[index] ? pages[index].offsetLeft - pages[0].offsetLeft : 0;
@@ -3221,23 +3230,41 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
       settled = setTimeout(syncMonitorPages, 120);
     }, { passive: true });
   }
-  new ResizeObserver(syncMonitorPages).observe(monitorFrame);
+  function placeMonitorCards(grid, cards, firstVisible = 0) {
+    const capacity = monitorPageSize();
+    const pages = document.createDocumentFragment();
+    for (let first = 0; first < cards.length; first += capacity) {
+      const page = document.createElement("div");
+      page.className = "monitor-page";
+      page.setAttribute("role", "presentation");
+      page.append(...cards.slice(first, first + capacity));
+      pages.appendChild(page);
+    }
+    grid.dataset.pageSize = String(capacity);
+    grid.replaceChildren(pages);
+    const page = Math.min(Math.floor(firstVisible / capacity), grid.children.length - 1);
+    monitorFrame.scrollLeft = monitorPageOffset(grid.children, page);
+    syncMonitorPages();
+  }
+  new ResizeObserver(() => {
+    const grid = $("#monitor-cards"), capacity = Number(grid.dataset.pageSize);
+    if (capacity && capacity !== monitorPageSize() && monitorFrame.clientWidth) {
+      const first = currentMonitorPage(grid.children) * capacity;
+      const focus = grid.contains(document.activeElement) ? document.activeElement : null;
+      placeMonitorCards(grid, $$(".monitor-card", grid), first);
+      focus?.focus({ preventScroll: true });
+      return;
+    }
+    syncMonitorPages();
+  }).observe(monitorFrame);
   $("#monitor-prev").addEventListener("click", () => stepMonitorPage(-1));
   $("#monitor-next").addEventListener("click", () => stepMonitorPage(1));
 
   function renderMonitorTable(resetPage = false) {
     const grid = $("#monitor-cards");
-    const current = resetPage ? 0 : currentMonitorPage(grid.children);
-    grid.replaceChildren();
-    const groups = overviewGroups();
-    let page;
-    groups.forEach((group, index) => {
-      if (index % MONITOR_PAGE_SIZE === 0) {
-        page = document.createElement("div");
-        page.className = "monitor-page";
-        page.setAttribute("role", "presentation");
-        grid.appendChild(page);
-      }
+    const capacity = Number(grid.dataset.pageSize) || monitorPageSize();
+    const first = resetPage ? 0 : currentMonitorPage(grid.children) * capacity;
+    const cards = overviewGroups().map((group) => {
       const family = group.members.length > 1;
       const s = selectedOverviewStrategy(group);
       const selected = STATE.overviewStrategy === s;
@@ -3279,10 +3306,9 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
         card.appendChild(select);
       }
       card.querySelector("button").addEventListener("click", () => toggleOverviewStrategy(s));
-      page.appendChild(card);
+      return card;
     });
-    monitorFrame.scrollLeft = monitorPageOffset(grid.children, Math.min(current, grid.children.length - 1));
-    syncMonitorPages();
+    placeMonitorCards(grid, cards, first);
     syncMonitorSort();
   }
 
@@ -3622,17 +3648,21 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
       const meta = family
         ? esc(s.instrument) + " <span aria-hidden='true'>·</span> " + group.members.length + " frequency tiers"
         : esc(s.instrument) + " <span aria-hidden='true'>·</span> " + s.trades + " trades";
-      let variantControl = "";
+      const platformTag = "<span class='platform-tag'>" + esc(s.platform) + "</span>";
+      let variantControl = "", familyBadges = "";
       if (family) {
-        variantControl = "<select class='lib-variant-select' data-lib-variant='" + esc(group.key) + "' aria-label='Frequency tier for " + esc(group.family) + "'>" +
+        const tier = esc(strategyVariant(s).label);
+        variantControl = "<span class='lib-variant-trigger'><svg class='lib-variant-chevron' viewBox='0 0 24 24' aria-hidden='true'><path d='m6 9 6 6 6-6'/></svg>" +
+          "<select class='lib-variant-select' data-lib-variant='" + esc(group.key) + "' aria-label='Frequency tier for " + esc(group.family) + "'>" +
           group.members.map((member) => "<option value='" + esc(member.name) + "'" + (member === s ? " selected" : "") + ">" + esc(strategyVariant(member).label) + "</option>").join("") +
-          "</select>";
+          "</select></span>";
+        familyBadges = "<div class='lib-family-badges'>" + platformTag + "<span class='lib-tier-caption'>" + tier + "</span></div>";
       }
       const titleMarkup = family
         ? "<button type='button' class='lib-title-open'>" + esc(title) + "<span class='sr-only'> open family detail</span></button>"
         : "<strong>" + esc(title) + "</strong>";
       const identity = "<div class='lib-identity'><div class='lib-card-top'>" + titleMarkup +
-        (family ? variantControl : "<span class='platform-tag'>" + esc(s.platform) + "</span>") + "</div>" +
+        (family ? variantControl : platformTag) + "</div>" + familyBadges +
         "<div class='lib-card-meta'>" + meta + "</div></div>";
       const figures = "<div class='lib-figs'><div class='lib-fig'><em>Net P&L</em><b class='" + clsSign(money(s.total_net_pnl_usd)) + "'>" + fmtUsd(s.total_net_pnl_usd) + "</b></div>" +
         "<div class='lib-fig'><em>Daily PF</em><b>" + fmtNum(s.daily_profit_factor) + "</b></div><div class='lib-fig'><em>Sharpe</em><b>" + fmtNum(s.daily_sharpe_252) + "</b></div>" +

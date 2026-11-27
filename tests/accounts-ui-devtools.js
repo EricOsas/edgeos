@@ -86,10 +86,12 @@ async () => {
   $('#acc-cards-wrap .acc-card').click();
   await wait(() => $('#acc-detail-body').hidden === false && $('#acc-title').textContent === 'Live B', 'account detail');
   assert($('#acc-signout').hidden, 'Sign out leaves the account detail page');
-  if (innerWidth >= 1200) {
+  {
     const assetBody = $('#accounts .acc-assets-body'), assetCard = assetBody.closest('.card');
     const padding = getComputedStyle(assetCard);
-    assert(assetCard.clientWidth - parseFloat(padding.paddingLeft) - parseFloat(padding.paddingRight) - assetBody.clientWidth < 2, 'The desktop assets chart and legend use the full card body');
+    assert(assetCard.clientWidth - parseFloat(padding.paddingLeft) - parseFloat(padding.paddingRight) - assetBody.clientWidth < 2, 'Assets chart and legend use the full card body, including half-width Windows');
+    const legend = $('#acc-assets-legend').getBoundingClientRect();
+    assert(assetBody.getBoundingClientRect().right - legend.right < 2, 'Assets text extends to the available card edge');
   }
   assert($('#acc-open-table').closest('.tablewrap').hidden, 'Empty open-trades table is hidden');
   assert(!$('#acc-open-empty').hidden, 'A clean empty open-trades card is shown');
@@ -128,6 +130,19 @@ async () => {
   const bounds = el => el.getBoundingClientRect();
   const overlaps = (a, b) => a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top;
   const row = $('.int-login-item');
+  const arrow = $('#int-provider-back svg');
+  assert(arrow?.getAttribute('aria-hidden') === 'true' && bounds(arrow).width >= 16, 'All providers has a decorative, legible back icon');
+  const back = bounds($('#int-provider-back')), icon = bounds(arrow);
+  assert(Math.abs(icon.top + icon.height / 2 - back.top - back.height / 2) <= 1, 'Back icon is vertically aligned');
+  const rail = row.querySelector('.int-login-actions'), buttons = [...rail.querySelectorAll('button')].map(bounds);
+  const railRect = bounds(rail), rowRect = bounds(row), body = bounds(row.querySelector('.int-login-id'));
+  const compact = innerWidth <= 820;
+  if (compact) {
+    assert(railRect.left - rowRect.left < 15 && rowRect.right - railRect.right < 15 && railRect.top > body.bottom, 'Compact login actions span the card below the text');
+  } else {
+    assert(railRect.left > bounds(row.querySelector('.pill')).right && Math.abs(railRect.top + railRect.height / 2 - rowRect.top - rowRect.height / 2) < 2, 'Desktop login actions stay in the original right column');
+  }
+  assert(buttons.length === 2 && Math.abs(buttons[0].width - buttons[1].width) < 2 && buttons.every(b => b.height >= (compact ? 44 : 36)), 'Both layouts use equal padded buttons');
   const emailText = document.createRange();
   emailText.selectNodeContents(row.querySelector('.int-login-id .muted-label'));
   const badge = bounds(row.querySelector('.pill'));
@@ -145,6 +160,12 @@ async () => {
   const [dark, light] = [luminance(ink.backgroundColor),luminance(ink.color)].sort((a,b)=>a-b);
   assert(ink.color === 'rgb(255, 255, 255)' && (light+.05)/(dark+.05)>=4.5, 'Connect has white, accessible label contrast in both themes');
   $('#int-myfxbook-back').click();
+  const loginRow = $('.int-login-item');
+  loginRow.querySelector('[data-int-action="rename"]').click();
+  assert(loginRow.querySelector('.int-login-id input') === document.activeElement, 'Rename keeps focus in the login text area');
+  assert(loginRow.querySelector('.int-login-edit [data-int-action="rename-save"]') && loginRow.querySelector('.int-login-edit [data-int-action="rename-cancel"]'), 'Existing inline nickname editor is retained');
+  loginRow.querySelector('[data-int-action="rename-cancel"]').click();
+  assert($('.int-login-item strong').textContent === 'Main login' && deletes.length === 0, 'Cancelling rename leaves the linked login unchanged');
   const forget = $('[data-int-action="remove"]');
   forget.click();
   await wait(() => $('#int-forget').open, 'Forget confirmation');
