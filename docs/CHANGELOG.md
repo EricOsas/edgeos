@@ -1,5 +1,19 @@
 # EdgeOS changelog and evidence history
 
+## 2026-11-27 — Live accounts login, nicknames, settings theme, Library toolbar and variant integrity
+
+Published source `3543906` to the existing site at version `01M8DJ4TM2ZCFP2ZXGBH5JH1DX` (base `01M8BV7RP785RC3TG0GF7X9MMM`, 12 assets, 5 uploaded) and deployed Worker `edgeos-ai` version `2b185486-b810-4df3-8038-47852c164cb5`.
+
+- Accounts: the Worker now returns credentialed CORS for the here.now origin, and the HttpOnly session cookie is `SameSite=None; Secure; Partitioned` cross-site while same-origin stays `Lax`; logout mirrors the attributes. The live sign-in reaches `/api/session`, rejects a wrong passphrase with 401 and has no CORS console error.
+- Myfxbook labels: login accepts an optional 64-character nickname and persists it; a validated `PATCH /api/connections/:id` renames an existing connection without touching ciphertext.
+- Layout: the OS lockup is optically centered in its square in both themes; the wide Library row places the search between the view/platform selectors and the magnifier, while narrower desktop keeps it above the command row.
+- Settings: Integrations opens as a floating 16px-radius sheet with elevation; primary “Add login”/“Connect” text uses `--on-accent` (white in light mode, dark ink in dark mode).
+- Navigation: the unpinned sidebar outside-tap guard ignores pointer events inside an open dialog, and a phone backdrop tap closes More without activating the item beneath it.
+- Variants: Overview keeps one Gold X9 family card; portfolio KPIs, equity and monitor statistics count one selected risk tier per family instead of summing same-asset variants. Library family cards use a native tier selector and no longer inherit the tallest member’s layout.
+- Publishing: the allowlist now matches the 12 runtime assets, including `js/accounts-view.js` and both platform logos; private account snapshots and obsolete chart files are refused.
+
+Verification: 259/259 unit tests; 38/38 publisher scenarios; 9/9 privacy paths; local Chrome 150 and Chromium 101 focused/accounts/library/family/theme checks; live Chrome 150 and Chromium 101 desktop, live 390px mobile emulation and light/dark integrations checks. Owner manifest 12/12 exact, 11 non-HTML public assets byte-identical, served HTML equal after removing only the nine here.now OG/Twitter tags, and `data/accounts.json` plus query/case/slash variants 404. Full proof: [UI-BATCH-2026-11-27.json](research/evidence/UI-BATCH-2026-11-27.json). Successful authenticated login and nickname rename remain **Awaiting User Verification** because no owner passphrase was entered.
+
 ## 2026-11-27 — Strategy variants, mobile gestures, dark/light parity, and control harmonization
 
 User directives and corrections:

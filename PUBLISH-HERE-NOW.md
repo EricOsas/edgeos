@@ -4,7 +4,7 @@ Canonical policy: [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md). Latest 2026-11-07 au
 
 Update only [keen-mango-7h4k.here.now](https://keen-mango-7h4k.here.now/). The Node publisher rejects other slugs. Node.js 18+ is sufficient; no build step or jq dependency.
 
-Prepare a temporary asset folder from committed files: `index.html`, `css/app.css`, `css/design-tokens.css`, `js/app.js`, `data/strategies.json` and exactly the `chart_png` paths in strategy records. Current package has 24 files. Copy existing bytes without regenerating or transforming trading data. Publisher rejects extra/missing files, unlisted local HTML references, unsafe chart paths and symbolic links before contacting the API. Keep engines, development documents, tests, logs and credentials outside this folder.
+Prepare a temporary asset folder from committed files: `index.html`, `css/app.css`, `css/design-tokens.css`, `js/app.js`, `js/accounts-view.js`, `js/attribution.js`, `sw.js`, `data/strategies.json`, `data/strategy-trades.json`, `data/strategy-profiles.json`, `assets/logos/metatrader5.png` and `assets/logos/myfxbook.png`. The current package has 12 files; chart PNGs are no longer runtime assets and are refused. Copy existing bytes without regenerating or transforming trading data. Publisher rejects extra/missing files, private paths, unlisted local HTML references and symbolic links before contacting the API. Keep engines, development documents, tests, logs and credentials outside this folder.
 
 On Windows, build archive with `git -c core.autocrlf=false archive` and verify every extracted file against its commit blob. Dataset Git attributes retain original CRLF; default archive conversion must not change reviewed CSS/JS hashes.
 

@@ -1,5 +1,13 @@
 # EdgeOS deployment and rollback policy
 
+## 2026-11-27 — accounts/auth and UI batch on both origins
+Source `3543906fe6684667e9f7976f50b32c97942b31b4` is live on the existing slug and Worker.
+
+- **here.now**: version `01M8DJ4TM2ZCFP2ZXGBH5JH1DX` (base `01M8BV7RP785RC3TG0GF7X9MMM`), 12 assets, 5 uploaded and 7 unchanged. The allowlist now includes `js/accounts-view.js` and both platform logos; obsolete chart assets are no longer published. Owner manifest is 12/12 exact; 11 non-HTML public assets are byte-identical; served HTML equals local after removing only the nine host OG/Twitter tags. `data/accounts.json` and its query/case/double-slash variants return 404.
+- **Worker `edgeos-ai`**: version `2b185486-b810-4df3-8038-47852c164cb5` (deployment `f3a27b50-3798-46ab-a19c-2354442400db`). Live preflight is 204 with exact origin, credentials, `Vary: Origin`, and GET/POST/PATCH/DELETE/OPTIONS; a wrong passphrase returns 401 with CORS. The session cookie is partitioned cross-site and `Lax` same-origin. `/api/ai/health` is 200.
+- **Verification**: 259/259 unit, 38/38 publisher, 9/9 privacy, local Chrome 150/Chromium 101, and live desktop, mobile, light/dark and manifest checks. Successful authenticated login and nickname rename remain **Awaiting User Verification**.
+- **Evidence**: [UI-BATCH-2026-11-27.json](research/evidence/UI-BATCH-2026-11-27.json).
+
 ## 2026-11-19 — containment released on both origins
 PRIV-01 containment is live. Source `870d752` merged as `58ef33d07f51466344950bd3cca51b46f1d34d23` (PR #41).
 

@@ -1,5 +1,13 @@
 # EdgeOS project state
 
+## 2026-11-27 — accounts/auth and UI batch live; awaiting user verification
+
+Source `3543906fe6684667e9f7976f50b32c97942b31b4` is published to the existing here.now site at `01M8DJ4TM2ZCFP2ZXGBH5JH1DX` (12 assets) and Worker `edgeos-ai` at `2b185486-b810-4df3-8038-47852c164cb5`. The batch restores cross-site credentialed login, partitioned session cookies, optional Myfxbook nicknames and rename, the wide Library toolbar, floating/on-accent Settings controls, sidebar/phone outside-tap behavior, and one-per-family Overview variant accounting.
+
+Verification: 259/259 unit, 38/38 publisher, 9/9 privacy, local Chrome 150/Chromium 101, live desktop Chrome 150/101 and 390px mobile emulation. A live wrong passphrase reaches `/api/session`, returns 401 and shows no CORS error. Owner manifest is 12/12 exact; `data/accounts.json` and variants are 404. Successful authenticated login and nickname rename remain **Awaiting User Verification** because no owner passphrase was entered. [Evidence](research/evidence/UI-BATCH-2026-11-27.json).
+
+The separate Myfxbook staging security hold below is unchanged; this release did not deploy staging, enter provider credentials or apply the staging D1 schema.
+
 ## 2026-11-21 — owner-auth draft: SECURITY HOLD before deployment
 
 User-added `GITHUB_CLIENT_SECRET` was verified by binding name/type only; value not read. A separate random versioned `EDGEOS_ROOT_KEY_V1` was generated directly in Cloudflare and stored without returning its value. Current authenticated metadata confirms both secret bindings. No paid service/upgrade, production write or private account JSON read.

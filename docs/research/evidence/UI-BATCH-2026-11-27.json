@@ -1,0 +1,76 @@
+{
+  "id": "UI-BATCH-2026-11-27",
+  "title": "Cross-site accounts login, integrations theme, sidebar dismissal, library toolbar, nicknames and strategy variants",
+  "status": "Published / Awaiting User Verification",
+  "generatedAt": "2026-11-27T04:09:37.722Z",
+  "source": {
+    "commit": "3543906fe6684667e9f7976f50b32c97942b31b4",
+    "branch": "main"
+  },
+  "release": {
+    "hereNow": {
+      "siteUrl": "https://keen-mango-7h4k.here.now/",
+      "versionId": "01M8DJ4TM2ZCFP2ZXGBH5JH1DX",
+      "baseVersionId": "01M8BV7RP785RC3TG0GF7X9MMM",
+      "assetCount": 12,
+      "uploaded": 5,
+      "unchanged": 7
+    },
+    "worker": {
+      "name": "edgeos-ai",
+      "versionId": "2b185486-b810-4df3-8038-47852c164cb5",
+      "deploymentId": "f3a27b50-3798-46ab-a19c-2354442400db",
+      "createdAt": "2026-11-27T03:45:03.697362Z",
+      "url": "https://edgeos-ai.osamwonyi10.workers.dev/"
+    }
+  },
+  "reports": [
+    "Published EdgeOS could not log in to Myfxbook and the Accounts page was lifeless; the here.now publish was behind.",
+    "The OS lockup sat low in its square in both themes.",
+    "An unpinned sidebar outside tap no longer closed without activating the item beneath it.",
+    "Library view/platform controls, search and magnifier should share one desktop row, with search between the selectors and the magnifier.",
+    "Add login and Connect text was black in light mode; settings sub-pages should float like the mobile Library options card.",
+    "After the first Myfxbook account, nicknames were unavailable and later accounts all read Myfxbook.",
+    "Same-asset strategy variants must not be merged into Overview totals; one family card with a subtle tier selector, and variants must not lengthen every Library card."
+  ],
+  "changes": {
+    "accountsAuth": "Cross-site credentialed CORS in the Worker; HttpOnly session cookie uses SameSite=None; Secure; Partitioned on here.now and SameSite=Lax same-origin; logout mirrors the attributes.",
+    "nicknames": "Optional 64-character nickname on login, persisted as the connection label; rename PATCH /api/connections/:id with validation, 400 on blank and 404 on missing.",
+    "library": "Wide desktop search sits between the platform/view selectors and the magnifier; narrower widths keep the search above the command row. One X9 family card with a native risk-tier select.",
+    "overview": "One X9 family card and per-family variant selection. Portfolio KPIs, equity and monitor statistics count one selected tier per family rather than merging same-asset variants.",
+    "ui": "Brand lockup optically centered; settings sub-page floats at 16px radius with shadow; primary button ink uses --on-accent; sidebar outside-tap guard ignores open dialogs.",
+    "publish": "Publisher allowlist now matches the 12 runtime assets, adds js/accounts-view.js and platform logos, and refuses account snapshots and chart files."
+  },
+  "verification": {
+    "local": {
+      "unit": "259/259 pass (node --test tests/*.test.mjs)",
+      "publisher": "38/38 publish scenarios pass; 9/9 privacy forbidden-path cases pass",
+      "chrome150": "Focused batch, accounts/library/family, theme and responsive checks pass",
+      "chrome101": "Focused batch and accounts/library/family checks pass; vh fallbacks keep the trade frame bounded",
+      "toolbar": "Measured 1180/1200/1280/1440/1600: one row; at 1280 search is 340px wide between selectors ending at x=840 and the magnifier starting at x=1200",
+      "logo": "OS text centered within 0.5px in both themes",
+      "responsive": "Narrow 1024 keeps search above the command row; phone dialog 374px wide with 14px radius and close visible"
+    },
+    "live": {
+      "chrome150": "Sign-in visible; wrong passphrase returns 401 Passphrase rejected with zero CORS errors; 25 cards, one X9 family, 340px search; one default Moderate X9 card and KPI +$73,470,724.90; integrations dialog 880px/16px",
+      "chrome101": "Same live acceptance passes with zero CORS errors",
+      "mobile390": "Phone navigation selected; 25 grouped cards; options card 320x269 inside 390; zero-tap outside closes More on Overview; integrations sheet 374px, 14px radius, 65.5px close; no page errors",
+      "theme": "Light Connect controls are white on rgb(37,99,235); dark controls are rgb(7,16,31) on rgb(75,143,247); light sheet has 16px radius and rgba(0,0,0,0.15) 0 8px 24px shadow",
+      "cors": "OPTIONS 204 with exact ACAO, credentials true, methods GET POST PATCH DELETE OPTIONS and Vary Origin; wrong login 401 with exact ACAO and JSON invalid-passphrase",
+      "health": "Worker /api/ai/health 200 configured true",
+      "manifest": "Owner manifest 12/12 hashes and sizes equal local; 11 non-HTML public assets byte-identical; served index equals local after removing only the nine host OG/Twitter metadata tags",
+      "privacy": "data/accounts.json plus query, case and double-slash variants return 404"
+    }
+  },
+  "privacy": {
+    "accountSnapshot": "data/accounts.json is excluded from CORE_FILES, is absent from the new manifest and returns 404 on all tested variants",
+    "workerAssets": "Worker static asset privacy remains covered by .assetsignore and the publish privacy guard",
+    "credentials": "No passphrase, account data or session value is recorded in this evidence"
+  },
+  "limits": [
+    "Successful production login, cookie persistence and nickname rename were not exercised with the owner passphrase; the live test proves the cross-site request reaches the Worker and rejects a wrong passphrase, while backend and mocked UI tests cover the successful path.",
+    "Physical Android/Tecno acceptance was not repeated; the 390px path used mobile emulation with a Chrome 150 engine.",
+    "The here.now host injects nine public OG/Twitter tags; index byte equality therefore applies after removing those documented tags only."
+  ],
+  "nextGate": "User signs in to Accounts, adds/renames Myfxbook accounts and confirms the Library/Overview/Settings changes live."
+}
