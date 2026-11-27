@@ -25,7 +25,23 @@ function randomizeGreeting() {
   const savedRange = localStorage.getItem("edgeos:timeRange") || "all";
 const VALID_RANGES = ["all", "1y", "1q", "1m", "1w", "1d"];
 if (!VALID_RANGES.includes(savedRange)) localStorage.removeItem("edgeos:timeRange");
-const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrategy: null, sort: { key: "pnl", dir: -1 }, detail: null, detailTab: "equity", tradePage: 0, libSubTab: "library", libFamilyChoice: {}, pin: false, expanded: false, timeRange: savedRange };
+const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrategy: null, overviewFamilyChoice: {}, sort: { key: "pnl", dir: -1 }, detail: null, detailTab: "equity", tradePage: 0, libSubTab: "library", libFamilyChoice: {}, pin: false, expanded: false, timeRange: savedRange };
+
+  /* One endpoint meta drives AI and the accounts Worker. On a static host such as here.now,
+     relative /api/* would 404, so account calls use the Worker origin and cross-site credentials. */
+  const AI_META = document.querySelector('meta[name="edgeos-ai-endpoint"]')?.content || "";
+  const AI_ENDPOINT = AI_META === "same-origin" ? "" : AI_META.replace(/\/$/, "");
+  const API_ROOT = (() => {
+    if (!AI_ENDPOINT) return "";
+    try {
+      const origin = new URL(AI_ENDPOINT).origin;
+      if (origin === location.origin) return "";
+      /* Local browser suites stub relative /api/* paths; keep them working. */
+      if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname) && (location.port === "8126" || location.port === "8791")) return "";
+      return origin;
+    } catch (_) { return ""; }
+  })();
+  function apiUrl(path) { return API_ROOT + path; }
 
   /* chart resize management — per-container ResizeObserver */
   const CHART_OBSERVERS = new WeakMap();
@@ -84,6 +100,7 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
   const $ = (s, root = document) => root.querySelector(s);
   const $$ = (s, root = document) => Array.from(root.querySelectorAll(s));
   const CANVAS = $(".canvas");
+  const INTEGRATIONS_DIALOG = $("#integrations");
   // Chrome 101 lacks container queries; share the same content-width rules across browsers.
   new ResizeObserver(([entry]) => {
     requestAnimationFrame(() => {
@@ -138,6 +155,7 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
     || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
   document.documentElement.dataset.presentation = MOBILE ? "mobile" : "desktop";
   const widerMobile = window.matchMedia("(min-width: 600px)");
+  const LIB_WIDE = window.matchMedia("(min-width: 1180px)");
   const PHONE_NAV = $("#phone-nav"), MORE_BTN = $("#phone-more");
   let PHONE = false;
   let isHovered = false;
@@ -145,6 +163,8 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
   let drag = null;
   let emptyTap = null;
   let dragAwaitingReentry = false;
+  let suppressOutsideClick = false;
+  let suppressOutsideTimer = 0;
   let railWidth = 55;
   let expandedWidth = 220;
   const brand = $("#brand");
@@ -242,10 +262,25 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
     updateSidebar();
   });
   document.addEventListener("pointerdown", (e) => {
+    if (e.button === 0 && !PHONE && !MOBILE && !STATE.pin && STATE.expanded && !RAIL.contains(e.target)
+      && !RAIL_EDGE.contains(e.target) && !e.target.closest("dialog[open]")) {
+      /* The first outside press only dismisses the open sidebar; it must not also
+         activate the control that happened to be underneath the pointer. */
+      suppressOutsideClick = true;
+      clearTimeout(suppressOutsideTimer);
+      suppressOutsideTimer = setTimeout(() => { suppressOutsideClick = false; }, 700);
+    }
     cancelHover();
     if (e.pointerType === "touch") RAIL.classList.add("rail-touch");
     if (!RAIL.contains(e.target) && !MORE_BTN.contains(e.target)) { dragAwaitingReentry = false; isHovered = false; updateSidebar(); }
   }, { passive: true });
+  document.addEventListener("click", (e) => {
+    if (!suppressOutsideClick) return;
+    suppressOutsideClick = false;
+    clearTimeout(suppressOutsideTimer);
+    e.preventDefault();
+    e.stopPropagation();
+  }, true);
   /* Phone only: the backdrop owns the first tap, so nothing under the open panel is activated.
      Close on click, not pointerdown: hiding the backdrop before the tap resolves lets the
      synthesized click land on the content revealed underneath. */
@@ -531,6 +566,11 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
 
   function setSection(id) {
     stripLegacyAccountQuery();
+    if (id !== "integrations" && INTEGRATIONS_DIALOG && INTEGRATIONS_DIALOG.open) {
+      INTEGRATIONS_DIALOG.dataset.skipClose = "1";
+      INTEGRATIONS_DIALOG.close();
+      delete INTEGRATIONS_DIALOG.dataset.skipClose;
+    }
     window.scrollTo(0, 0);
     document.documentElement.scrollTop = 0;
     document.body.scrollTop = 0;
@@ -577,6 +617,9 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
 
     $$(".canvas > div[id]").forEach((el) => (el.style.display = el.id === id ? "block" : "none"));
     STATE.active = id;
+    if (id === "integrations" && INTEGRATIONS_DIALOG && !INTEGRATIONS_DIALOG.open) {
+      INTEGRATIONS_DIALOG.showModal();
+    }
     $$(".phone-link").forEach(a => {
       const active = a.dataset.section === id || (id === "detail" && a.dataset.section === "strategy-library");
       a.classList.toggle("active", active);
@@ -1525,12 +1568,59 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
       const rows = Array.isArray(ACC_CONNECTIONS) ? ACC_CONNECTIONS : [];
       logins.hidden = !rows.length;
       logins.innerHTML = rows.map((item) =>
-        "<div class=\"int-login-item\">" +
+        "<div class=\"int-login-item\" data-connection-row=\"" + esc(item.id) + "\">" +
           "<span class=\"int-login-id\"><strong>" + esc(item.label) + "</strong><span class=\"small muted-label\">" + esc(item.emailMasked) + "</span></span>" +
           "<span class=\"pill " + esc(item.statusClass || "neu") + "\">" + esc(item.statusText || "Unknown") + "</span>" +
+          "<span class=\"int-login-actions\">" +
+          "<button class=\"btn ghost btn-sm\" type=\"button\" data-int-action=\"rename\" data-connection-id=\"" + esc(item.id) + "\">Rename</button>" +
           "<button class=\"btn ghost btn-sm\" type=\"button\" data-int-action=\"remove\" data-connection-id=\"" + esc(item.id) + "\">Forget</button>" +
+          "</span>" +
         "</div>"
       ).join("");
+    }
+  }
+  function beginConnectionRename(button, id) {
+    const row = button.closest(".int-login-item");
+    const item = Array.isArray(ACC_CONNECTIONS) ? ACC_CONNECTIONS.find((entry) => entry.id === id) : null;
+    const holder = row && row.querySelector(".int-login-id");
+    if (!row || !holder || !item) return;
+    holder.innerHTML =
+      "<span class=\"int-login-edit\">" +
+        "<label class=\"sr-only\" for=\"int-login-rename-" + esc(id) + "\">Nickname</label>" +
+        "<input class=\"int-login-rename\" id=\"int-login-rename-" + esc(id) + "\" type=\"text\" maxlength=\"64\" autocomplete=\"off\" value=\"" + esc(item.label) + "\">" +
+        "<button class=\"btn primary\" type=\"button\" data-int-action=\"rename-save\" data-connection-id=\"" + esc(id) + "\">Save</button>" +
+        "<button class=\"btn ghost\" type=\"button\" data-int-action=\"rename-cancel\">Cancel</button>" +
+      "</span>";
+    const input = holder.querySelector(".int-login-rename");
+    if (input) { input.focus(); input.select(); }
+  }
+  async function saveConnectionRename(button, id) {
+    const row = button.closest(".int-login-item");
+    const input = row && row.querySelector(".int-login-rename");
+    const item = Array.isArray(ACC_CONNECTIONS) ? ACC_CONNECTIONS.find((entry) => entry.id === id) : null;
+    if (!input || !item) return;
+    const label = input.value.trim();
+    if (!label) { input.focus(); input.setAttribute("aria-invalid", "true"); return; }
+    button.disabled = true;
+    try {
+      const response = await fetch(apiUrl("/api/connections/" + encodeURIComponent(id)), {
+        method: "PATCH",
+        credentials: "include",
+        cache: "no-store",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ label })
+      });
+      if (!response.ok) {
+        setIntegrationNote(response.status === 401 ? "Sign in to Accounts first, then rename this login." : "Could not rename this login. Try again.");
+        button.disabled = false;
+        return;
+      }
+      item.label = label;
+      renderIntegrations();
+      setIntegrationNote("Nickname updated.");
+    } catch (_) {
+      setIntegrationNote(ACC_VIEW && ACC_VIEW.networkFailure ? ACC_VIEW.networkFailure() : "Network error. Check your connection and try again.");
+      button.disabled = false;
     }
   }
   function closeIntegrationLogin(restoreFocus) {
@@ -1567,7 +1657,7 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
     ACC_CONNECTIONS_STATE = "unknown";
     renderIntegrations();
     try {
-      const response = await fetch("/api/connections", { credentials: "same-origin", cache: "no-store" });
+      const response = await fetch(apiUrl("/api/connections"), { credentials: "include", cache: "no-store" });
       if (response.status === 401) {
         ACC_CONNECTIONS = null;
         ACC_CONNECTIONS_STATE = "signed-out";
@@ -1614,9 +1704,9 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
     try {
       let failed = false;
       for (const id of ids) {
-        const response = await fetch("/api/connections/" + encodeURIComponent(id), {
+        const response = await fetch(apiUrl("/api/connections/" + encodeURIComponent(id)), {
           method: "DELETE",
-          credentials: "same-origin",
+          credentials: "include",
           cache: "no-store"
         });
         if (response.status === 401) {
@@ -1664,11 +1754,13 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
     const form = $("#int-myfxbook-form");
     const emailInput = $("#int-myfxbook-email");
     const passwordInput = $("#int-myfxbook-password");
+    const nicknameInput = $("#int-myfxbook-nickname");
     const button = $("#int-myfxbook-submit");
     const status = $("#int-login-status");
     if (!form || !emailInput || !passwordInput || !button || !status) return;
     const email = emailInput.value.trim();
     const password = passwordInput.value;
+    const nickname = nicknameInput ? nicknameInput.value.trim() : "";
     if (!email || !password) {
       status.textContent = "Enter your Myfxbook email and password.";
       return;
@@ -1677,12 +1769,12 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
     status.textContent = "Connecting Myfxbook…";
     delete status.dataset.errorCode;
     try {
-      const response = await fetch("/api/connections", {
+      const response = await fetch(apiUrl("/api/connections"), {
         method: "POST",
-        credentials: "same-origin",
+        credentials: "include",
         cache: "no-store",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ label: "Myfxbook", email, password })
+        body: JSON.stringify({ label: nickname || "Myfxbook", email, password })
       });
       if (response.status === 201) {
         const created = await accReadJson(response);
@@ -1728,7 +1820,7 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
   async function refreshAccountsSnapshot() {
     if (!ACC_VIEW) return null;
     try {
-      const response = await fetch("/api/accounts", { credentials: "same-origin", cache: "no-store" });
+      const response = await fetch(apiUrl("/api/accounts"), { credentials: "include", cache: "no-store" });
       if (response.status === 401) { showSignedOut(true); return null; }
       if (!response.ok) return null;
       const payload = await response.json();
@@ -1752,9 +1844,9 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
     if (button) { button.disabled = true; button.textContent = "Syncing…"; }
     if (output) output.textContent = "Syncing Myfxbook accounts…";
     try {
-      const response = await fetch("/api/accounts/sync", {
+      const response = await fetch(apiUrl("/api/accounts/sync"), {
         method: "POST",
-        credentials: "same-origin",
+        credentials: "include",
         cache: "no-store",
         headers: { "content-type": "application/json" },
         body: JSON.stringify({})
@@ -1894,8 +1986,8 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
   async function loadAccountDetail(account) {
     if (!account || !account.id) return;
     try {
-      const response = await fetch("/api/accounts/" + encodeURIComponent(account.id), {
-        credentials: "same-origin",
+      const response = await fetch(apiUrl("/api/accounts/" + encodeURIComponent(account.id)), {
+        credentials: "include",
         cache: "no-store"
       });
       if (response.status === 401) { showSignedOut(true); return; }
@@ -1935,7 +2027,7 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
   async function loadOpeningBalances(force) {
     if (ACC_OPENING.loaded && !force) { renderOpeningBalance(); return; }
     try {
-      const response = await fetch("/api/accounts/opening-balances", { credentials: "same-origin", cache: "no-store" });
+      const response = await fetch(apiUrl("/api/accounts/opening-balances"), { credentials: "include", cache: "no-store" });
       if (response.status === 401) { showSignedOut(true); return; }
       if (!response.ok) return;
       const payload = await response.json();
@@ -1967,9 +2059,9 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
     if (button) button.disabled = true;
     if (note) { note.hidden = false; note.textContent = "Saving…"; }
     try {
-      const response = await fetch("/api/accounts/opening-balances", {
+      const response = await fetch(apiUrl("/api/accounts/opening-balances"), {
         method: "POST",
-        credentials: "same-origin",
+        credentials: "include",
         cache: "no-store",
         headers: { "content-type": "application/json" },
         body: JSON.stringify({ connection_id: account.connectionId, amount, currency: currency || null, effective_at: date })
@@ -2070,9 +2162,9 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
     button.disabled = true;
     note.textContent = "Signing in…";
     try {
-      const response = await fetch("/api/session", {
+      const response = await fetch(apiUrl("/api/session"), {
         method: "POST",
-        credentials: "same-origin",
+        credentials: "include",
         cache: "no-store",
         headers: { "content-type": "application/json" },
         body: JSON.stringify({ passphrase })
@@ -2135,9 +2227,9 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
     const button = $("#acc-signout");
     if (button) button.disabled = true;
     try {
-      const response = await fetch("/api/session", {
+      const response = await fetch(apiUrl("/api/session"), {
         method: "DELETE",
-        credentials: "same-origin",
+        credentials: "include",
         cache: "no-store"
       });
       if (!response.ok) {
@@ -2166,6 +2258,15 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
       if (action === "connect" || action === "add") openIntegrationLogin();
       else if (action === "remove") disconnectMyfxbook(button, button.getAttribute("data-connection-id"));
       else if (action === "sync") syncNow(button, "#int-status");
+      else if (action === "rename") beginConnectionRename(button, button.getAttribute("data-connection-id"));
+      else if (action === "rename-cancel") renderIntegrations();
+      else if (action === "rename-save") saveConnectionRename(button, button.getAttribute("data-connection-id"));
+    });
+    integrationList.addEventListener("keydown", (event) => {
+      if (event.key !== "Enter" || !event.target.matches(".int-login-rename")) return;
+      event.preventDefault();
+      const save = event.target.closest(".int-login-item")?.querySelector("[data-int-action='rename-save']");
+      if (save) saveConnectionRename(save, save.getAttribute("data-connection-id"));
     });
   }
   const integrationBack = $("#int-myfxbook-back");
@@ -2175,11 +2276,33 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
     setSection("integrations");
     history.pushState(null, "", "#integrations");
   });
-  const integrationsBack = $("#integrations-back");
-  if (integrationsBack) integrationsBack.addEventListener("click", () => {
+  function leaveIntegrations() {
     setSection("settings");
-    history.pushState(null, "", "#settings");
-  });
+    history.replaceState(null, "", "#settings");
+    const opener = $("#open-integrations");
+    if (opener) opener.focus({ preventScroll: true });
+  }
+  const integrationsBack = $("#integrations-back");
+  if (integrationsBack) integrationsBack.addEventListener("click", leaveIntegrations);
+  const integrationsClose = $("#integrations-close");
+  if (integrationsClose) integrationsClose.addEventListener("click", leaveIntegrations);
+  if (INTEGRATIONS_DIALOG) {
+    INTEGRATIONS_DIALOG.addEventListener("close", () => {
+      const skipped = INTEGRATIONS_DIALOG.dataset.skipClose === "1";
+      delete INTEGRATIONS_DIALOG.dataset.skipClose;
+      if (skipped || STATE.active !== "integrations") return;
+      leaveIntegrations();
+    });
+    /* Chrome 101 lacks closedby; delegate the backdrop tap to the same close path. */
+    if (!("closedBy" in HTMLDialogElement.prototype)) {
+      INTEGRATIONS_DIALOG.addEventListener("pointerdown", (event) => {
+        if (event.target !== INTEGRATIONS_DIALOG) return;
+        const rect = INTEGRATIONS_DIALOG.getBoundingClientRect();
+        if (event.clientX >= rect.left && event.clientX <= rect.right && event.clientY >= rect.top && event.clientY <= rect.bottom) return;
+        INTEGRATIONS_DIALOG.close();
+      });
+    }
+  }
   const integrationForm = $("#int-myfxbook-form");
   if (integrationForm) integrationForm.addEventListener("submit", submitIntegrationLogin);
   const emptySync = $("#acc-empty-sync");
@@ -2226,7 +2349,7 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
       return;
     }
     try {
-      const response = await fetch("/api/accounts", { credentials: "same-origin", cache: "no-store" });
+      const response = await fetch(apiUrl("/api/accounts"), { credentials: "include", cache: "no-store" });
       const state = ACC_VIEW.stateFor(response.status);
       if (state === "signed-out") {
         showSignedOut(response.status === 401 && ACC_HAD_SESSION);
@@ -2270,8 +2393,6 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
   $("#acc-opening-form").addEventListener("submit", submitOpeningBalance);
 
   /* builder — chat thesis review via the local AI proxy; no engine run and no invented results. */
-  const AI_META = document.querySelector('meta[name="edgeos-ai-endpoint"]')?.content || "";
-  const AI_ENDPOINT = AI_META === "same-origin" ? "" : AI_META.replace(/\/$/, "");
   let chatHistory = [];
 
   function saveChatHistory() {
@@ -2572,16 +2693,19 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
   }
 
   function renderEquityCurve(hoverPt = null) {
-    renderEquityChart($("#eq-canvas"), STATE.overviewStrategy || STATE.strategies, STATE.timeRange, overviewEquityCurve, hoverPt);
+    const scope = STATE.overviewStrategy ? [STATE.overviewStrategy] : portfolioStrategies();
+    renderEquityChart($("#eq-canvas"), scope, STATE.timeRange, overviewEquityCurve, hoverPt);
   }
 
   function overviewEquityCurve() {
-    const portfolio = equityCurve();
-    return STATE.overviewStrategy ? equityCurve([STATE.overviewStrategy], portfolio.map(point => point.d)) : portfolio;
+    return equityCurve(STATE.overviewStrategy ? [STATE.overviewStrategy] : portfolioStrategies());
   }
   function updateOverviewSelection() {
     const strategy = STATE.overviewStrategy;
-    $("#overview-equity-title").textContent = strategy ? strategy.name + " · " + strategy.platform + " equity" : "Portfolio equity";
+    const variant = strategyVariant(strategy);
+    $("#overview-equity-title").textContent = strategy
+      ? (variant ? variant.family + " · " + variant.label : strategy.name) + " · " + strategy.platform + " equity"
+      : "Portfolio equity";
     updateRangeLabel();
   }
   function toggleOverviewStrategy(strategy) {
@@ -3016,24 +3140,50 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
     const grid = $("#monitor-cards");
     if (!grid) return;
     grid.replaceChildren();
-    const rows = sortRows(STATE.strategies);
+    const groups = overviewGroups();
     const hint = $("#monitor-hint");
-    if (hint) hint.textContent = rows.length + " · scroll";
-    rows.forEach((s) => {
+    if (hint) hint.textContent = groups.length + " · scroll";
+    groups.forEach((group) => {
+      const family = group.members.length > 1;
+      const s = selectedOverviewStrategy(group);
       const selected = STATE.overviewStrategy === s;
       const card = document.createElement("article");
-      card.className = "monitor-card" + (selected ? " selected" : "");
+      card.className = "monitor-card" + (family ? " has-variant" : "") + (selected ? " selected" : "");
       card.dataset.strategy = s.platform + "::" + s.name;
       card.setAttribute("role", "listitem");
       const status = money(s.positive_days_share) > 50 ? "neu" : "warn";
       const statusText = money(s.positive_days_share) > 50 ? "Current" : "Review";
+      const meta = family
+        ? esc(s.platform) + " · " + esc(s.instrument) + " · " + group.members.length + " tiers"
+        : esc(s.platform) + " · " + esc(s.instrument) + " · " + s.trades + " trades";
       card.innerHTML =
-        "<button type='button' class='monitor-select' aria-pressed='" + selected + "' aria-label='Show " + esc(s.name) + " equity'>" +
-        "<span class='monitor-head'><span class='monitor-name'><strong>" + esc(s.name) + "</strong><span>" + esc(s.platform) + " · " + esc(s.instrument) + " · " + s.trades + " trades</span></span>" +
-        "<span class='pill " + status + "'>" + statusText + "</span></span>" +
+        "<button type='button' class='monitor-select' aria-pressed='" + selected + "' aria-label='Show " + esc(group.family) + " equity'>" +
+        "<span class='monitor-head'><span class='monitor-name'><strong>" + esc(group.family) + "</strong><span>" + meta + "</span></span>" +
+        (family ? "" : "<span class='pill " + status + "'>" + statusText + "</span>") + "</span>" +
         "<span class='monitor-figs'><span><em>Net P&amp;L</em><b class='" + clsSign(money(s.total_net_pnl_usd)) + "'>" + fmtUsd(s.total_net_pnl_usd) + "</b></span>" +
         "<span><em>Daily PF</em><b>" + fmtNum(s.daily_profit_factor) + "</b></span>" +
         "<span><em>Max DD</em><b class='neg'>" + fmtUsd(money(s.max_drawdown_usd), false) + "</b></span></span></button>";
+      if (family) {
+        const select = document.createElement("select");
+        select.className = "monitor-variant";
+        select.setAttribute("aria-label", "Risk tier for " + group.family);
+        select.innerHTML = group.members.map((member) => "<option value='" + esc(member.name) + "'" + (member === s ? " selected" : "") + ">" + esc(strategyVariant(member).label) + "</option>").join("");
+        select.addEventListener("change", () => {
+          const member = group.members.find((candidate) => candidate.name === select.value);
+          if (!member) return;
+          STATE.overviewFamilyChoice[group.key] = member.name;
+          if (STATE.overviewStrategy && group.members.includes(STATE.overviewStrategy)) STATE.overviewStrategy = member;
+          renderOverview();
+          requestAnimationFrame(() => {
+            const next = Array.from(grid.querySelectorAll(".monitor-variant")).find((el) => {
+              const row = el.closest(".monitor-card");
+              return row && row.dataset.strategy === member.platform + "::" + member.name;
+            });
+            if (next) next.focus({ preventScroll: true });
+          });
+        });
+        card.appendChild(select);
+      }
       card.querySelector("button").addEventListener("click", () => toggleOverviewStrategy(s));
       grid.appendChild(card);
     });
@@ -3136,6 +3286,19 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
   function selectedFamilyStrategy(group) {
     const chosen = STATE.libFamilyChoice && STATE.libFamilyChoice[group.key];
     return group.members.find((strategy) => strategy.name === chosen) || group.members[0];
+  }
+
+  function overviewGroups() {
+    return libraryGroups(sortRows(STATE.strategies));
+  }
+  function selectedOverviewStrategy(group) {
+    const chosen = STATE.overviewFamilyChoice && STATE.overviewFamilyChoice[group.key];
+    return group.members.find((strategy) => strategy.name === chosen)
+      || group.members.find((strategy) => strategyVariant(strategy)?.label === "Moderate")
+      || group.members[0];
+  }
+  function portfolioStrategies() {
+    return overviewGroups().map((group) => selectedOverviewStrategy(group));
   }
 
   function libraryCurve(strategy) {
@@ -3315,13 +3478,16 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
   function setLibrarySearch(open, updateResults = true) {
     const panel = $("#lib-search-panel"), toggle = $("#lib-search-toggle"), input = $("#lib-filter");
     if (!panel || !toggle || !input) return;
-    panel.hidden = !open; toggle.setAttribute("aria-expanded", String(open));
-    toggle.setAttribute("aria-label", open ? "Close strategy search" : "Search strategies");
+    /* Wide desktop keeps the field in the command row, so the magnifier focuses it instead of toggling. */
+    const wide = LIB_WIDE.matches;
+    panel.hidden = wide ? false : !open;
+    toggle.setAttribute("aria-expanded", String(wide || open));
+    toggle.setAttribute("aria-label", wide ? "Focus strategy search" : open ? "Close strategy search" : "Search strategies");
     if (open) input.focus({ preventScroll: true });
     else {
       const changed = Boolean(STATE.libFilter); STATE.libFilter = ""; input.value = "";
       if (changed && updateResults) { clearLibraryCurves(true); renderLibrary(); }
-      if (panel.contains(document.activeElement)) toggle.focus({ preventScroll: true });
+      if (!wide && panel.contains(document.activeElement)) toggle.focus({ preventScroll: true });
     }
   }
   function renderLibrary() {
@@ -3360,7 +3526,17 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
       const meta = family
         ? esc(s.instrument) + " <span aria-hidden='true'>·</span> " + group.members.length + " risk tiers"
         : esc(s.instrument) + " <span aria-hidden='true'>·</span> " + s.trades + " trades";
-      const identity = "<div class='lib-identity'><div class='lib-card-top'><strong>" + esc(title) + "</strong><span class='platform-tag'>" + esc(s.platform) + "</span></div>" +
+      let variantControl = "";
+      if (family) {
+        variantControl = "<select class='lib-variant-select' data-lib-variant='" + esc(group.key) + "' aria-label='Risk tier for " + esc(group.family) + "'>" +
+          group.members.map((member) => "<option value='" + esc(member.name) + "'" + (member === s ? " selected" : "") + ">" + esc(strategyVariant(member).label) + "</option>").join("") +
+          "</select>";
+      }
+      const titleMarkup = family
+        ? "<button type='button' class='lib-title-open'>" + esc(title) + "<span class='sr-only'> open family detail</span></button>"
+        : "<strong>" + esc(title) + "</strong>";
+      const identity = "<div class='lib-identity'><div class='lib-card-top'>" + titleMarkup +
+        (family ? variantControl : "<span class='platform-tag'>" + esc(s.platform) + "</span>") + "</div>" +
         "<div class='lib-card-meta'>" + meta + "</div></div>";
       const figures = "<div class='lib-figs'><div class='lib-fig'><em>Net P&L</em><b class='" + clsSign(money(s.total_net_pnl_usd)) + "'>" + fmtUsd(s.total_net_pnl_usd) + "</b></div>" +
         "<div class='lib-fig'><em>Daily PF</em><b>" + fmtNum(s.daily_profit_factor) + "</b></div><div class='lib-fig'><em>Sharpe</em><b>" + fmtNum(s.daily_sharpe_252) + "</b></div>" +
@@ -3369,27 +3545,14 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
       const plot = curve
         ? "<canvas" + (view === "cards" ? " role='img' aria-label='Recorded P&amp;L curve, " + esc(period) + "'" : "") + "></canvas>"
         : "<span class='lib-curve-missing'>Curve unavailable</span>";
-      let variantControl = "";
-      if (family) {
-        variantControl = "<label class='lib-variant-label'><span>Risk tier</span><select class='lib-variant-select' data-lib-variant='" + esc(group.key) + "'>" +
-          group.members.map((member) => "<option value='" + esc(member.name) + "'" + (member === s ? " selected" : "") + ">" + esc(strategyVariant(member).label) + "</option>").join("") +
-          "</select></label>";
-      }
       if (view === "tiles") {
-        card.innerHTML = identity + variantControl + "<div class='lib-tile-curve' aria-hidden='true'>" + plot + "</div>" + figures;
+        card.innerHTML = identity + "<div class='lib-tile-curve' aria-hidden='true'>" + plot + "</div>" + figures;
       } else {
-        card.innerHTML = identity + variantControl + "<figure class='lib-curve'><div class='lib-curve-plot'>" + plot + "</div>" +
+        card.innerHTML = identity + "<figure class='lib-curve'><div class='lib-curve-plot'>" + plot + "</div>" +
           (curve ? "<figcaption><span>" + esc(period) + "</span><span>Closed-trade curve</span></figcaption>" : "") + "</figure>" + figures;
       }
       if (family) {
-        const open = document.createElement("button");
-        open.type = "button"; open.className = "btn ghost lib-open"; open.textContent = "Open " + group.family;
-        open.addEventListener("click", openDetail);
-        const foot = document.createElement("div");
-        foot.className = "lib-family-foot";
-        foot.innerHTML = "<span class='small muted-label'>One instrument · " + group.members.length + " parameter presets</span>";
-        foot.appendChild(open);
-        card.appendChild(foot);
+        card.querySelector(".lib-title-open").addEventListener("click", openDetail);
         const select = card.querySelector(".lib-variant-select");
         select.addEventListener("change", () => {
           STATE.libFamilyChoice[group.key] = select.value;
@@ -3423,10 +3586,11 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
     if (!tbody) return;
     tbody.replaceChildren();
 
-    const all = STATE.strategies;
+    const all = STATE.overviewStrategy ? [STATE.overviewStrategy] : portfolioStrategies();
+    const curve = equityCurve(all);
     const totalPnl = all.reduce((s, x) => s + money(x.total_net_pnl_usd), 0);
-    const last30Net = equityCurve().length ? money(equityCurve()[equityCurve().length - 1].v) : 0;
-    const maxDD = Math.max(...all.map((x) => money(x.max_drawdown_usd)));
+    const last30Net = curve.length ? money(curve[curve.length - 1].v) : 0;
+    const maxDD = all.length ? Math.max(...all.map((x) => money(x.max_drawdown_usd))) : 0;
     const avgWinDays = all.reduce((s, x) => s + money(x.positive_days_share), 0) / (all.length || 1);
 
     const summaryGrid = document.getElementById("live-summary");
@@ -3753,7 +3917,19 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
     STATE.libFilter = event.target.value; clearLibraryCurves(true);
     if (STATE.active === "strategy-library" && STATE.libSubTab === "library") renderLibrary();
   });
-  $("#lib-search-toggle").addEventListener("click", () => setLibrarySearch($("#lib-search-toggle").getAttribute("aria-expanded") !== "true"));
+  $("#lib-search-toggle").addEventListener("click", () => {
+    if (LIB_WIDE.matches) { setLibrarySearch(true, false); return; }
+    setLibrarySearch($("#lib-search-toggle").getAttribute("aria-expanded") !== "true");
+  });
+  const syncLibrarySearchMode = () => {
+    const panel = $("#lib-search-panel"), toggle = $("#lib-search-toggle");
+    if (!panel || !toggle) return;
+    if (LIB_WIDE.matches) { panel.hidden = false; toggle.setAttribute("aria-expanded", "true"); toggle.setAttribute("aria-label", "Focus strategy search"); }
+    else setLibrarySearch(false, false);
+  };
+  syncLibrarySearchMode();
+  if (LIB_WIDE.addEventListener) LIB_WIDE.addEventListener("change", syncLibrarySearchMode);
+  else if (LIB_WIDE.addListener) LIB_WIDE.addListener(syncLibrarySearchMode);
   $("#lib-filter").addEventListener("keydown", event => {
     if (event.key === "Escape" && !event.isComposing) { event.preventDefault(); setLibrarySearch(false); }
   });

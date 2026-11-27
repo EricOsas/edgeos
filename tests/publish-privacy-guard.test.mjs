@@ -81,16 +81,18 @@ const fixture = (files) => {
   return dir;
 };
 const publicFixture = () => ({
-  'index.html': '<link rel="stylesheet" href="css/app.css"><script src="js/app.js"></script>',
+  'index.html': '<link rel="stylesheet" href="css/app.css"><img src="assets/logos/myfxbook.png"><img src="assets/logos/metatrader5.png"><script src="js/accounts-view.js"></script><script src="js/app.js"></script>',
   'css/app.css': '@import "design-tokens.css";',
   'css/design-tokens.css': ':root { color-scheme: dark light; }',
   'js/app.js': 'console.log("fixture");',
+  'js/accounts-view.js': 'globalThis.EdgeOSAccountsView = {};',
   'js/attribution.js': 'globalThis.EdgeOSAttribution = {};',
   'sw.js': "self.addEventListener('install', () => {});",
-  'data/strategies.json': JSON.stringify({ strategies: [{ chart_png: 'charts/MT5/example.png' }] }),
+  'data/strategies.json': JSON.stringify({ strategies: [{}] }),
   'data/strategy-trades.json': '{}',
   'data/strategy-profiles.json': '{}',
-  'charts/MT5/example.png': Buffer.from([137, 80, 78, 71])
+  'assets/logos/myfxbook.png': Buffer.from([137, 80, 78, 71]),
+  'assets/logos/metatrader5.png': Buffer.from([137, 80, 78, 71])
 });
 const run = (dir) => {
   const trace = path.join(dir, 'requests.trace');

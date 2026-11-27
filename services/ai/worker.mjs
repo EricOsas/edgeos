@@ -17,7 +17,11 @@ const ORIGINS = [
   'https://keen-mango-7h4k.here.now',
   'https://edgeos-ai.osamwonyi10.workers.dev',
   'http://127.0.0.1:8771',
-  'http://localhost:8771'
+  'http://localhost:8771',
+  'http://127.0.0.1:8126',
+  'http://localhost:8126',
+  'http://127.0.0.1:8127',
+  'http://localhost:8127'
 ];
 const SYSTEM = 'You review a trading strategy thesis. Be concise. Name the main risks and what evidence would falsify it. Do not invent results or trades.';
 
@@ -29,14 +33,25 @@ class AiError extends Error {
   }
 }
 
+function corsHeaders(origin) {
+  if (!origin) return {};
+  return {
+    'Access-Control-Allow-Origin': origin,
+    'Access-Control-Allow-Credentials': 'true',
+    'Access-Control-Allow-Methods': 'GET, POST, PATCH, DELETE, OPTIONS',
+    'Access-Control-Allow-Headers': 'Content-Type',
+    'Access-Control-Max-Age': '600',
+    Vary: 'Origin'
+  };
+}
+function withCors(response, origin) {
+  if (!origin) return response;
+  const headers = new Headers(response.headers);
+  for (const [name, value] of Object.entries(corsHeaders(origin))) headers.set(name, value);
+  return new Response(response.body, { status: response.status, statusText: response.statusText, headers });
+}
 function send(payload, status, origin) {
-  const headers = { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' };
-  if (origin) {
-    headers['Access-Control-Allow-Origin'] = origin;
-    headers['Access-Control-Allow-Methods'] = 'GET, POST, OPTIONS';
-    headers['Access-Control-Allow-Headers'] = 'Content-Type';
-    headers.Vary = 'Origin';
-  }
+  const headers = { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', ...corsHeaders(origin) };
   return new Response(JSON.stringify(payload), { status, headers });
 }
 
@@ -89,10 +104,10 @@ export default {
     }
     try {
       if (request.method === 'OPTIONS') {
-        return new Response(null, { status: 204, headers: { 'Access-Control-Allow-Origin': origin || '', 'Access-Control-Allow-Methods': 'GET, POST, OPTIONS', 'Access-Control-Allow-Headers': 'Content-Type', Vary: 'Origin' } });
+        return new Response(null, { status: 204, headers: corsHeaders(origin) });
       }
       const accounts = await handleAccountsRequest(request, env);
-      if (accounts) return accounts;
+      if (accounts) return withCors(accounts, origin);
       if (request.method === 'GET' && url.pathname === '/api/ai/health') {
         return send({ configured: Boolean(getApiKey(env)), models: ALLOWED_MODELS }, 200, origin);
       }

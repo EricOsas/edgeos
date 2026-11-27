@@ -44,11 +44,16 @@ export async function credentialKey(env) {
   return crypto.subtle.importKey('raw', bytes, { name: 'AES-GCM' }, false, ['encrypt', 'decrypt']);
 }
 
+export function validateConnectionLabel(value) {
+  const label = typeof value === 'string' ? value.trim() : '';
+  return label.length > 0 && label.length <= MAX_LABEL ? label : null;
+}
+
 export function validateConnectionInput(body) {
-  const label = typeof body?.label === 'string' ? body.label.trim() : '';
+  const label = validateConnectionLabel(body?.label);
   const email = typeof body?.email === 'string' ? body.email.trim() : '';
   const password = typeof body?.password === 'string' ? body.password : '';
-  if (label.length === 0 || label.length > MAX_LABEL) return { ok: false, field: 'label' };
+  if (label === null) return { ok: false, field: 'label' };
   if (email.length === 0 || email.length > MAX_EMAIL || !email.includes('@')) return { ok: false, field: 'email' };
   if (password.length === 0 || password.length > MAX_PASSWORD) return { ok: false, field: 'password' };
   return { ok: true, label, email, password };

@@ -22,8 +22,8 @@ function storage() {
   };
 }
 
-async function session(passphrase, env = ENV, url = URL_HTTPS, now = NOW) {
-  return startSession(passphrase, env, url, now);
+async function session(passphrase, env = ENV, url = URL_HTTPS, now = NOW, crossSite = false) {
+  return startSession(passphrase, env, url, now, crossSite);
 }
 
 test('the right passphrase issues an HttpOnly, SameSite, Secure cookie', async () => {
@@ -118,4 +118,37 @@ test('DELETE /api/session clears the cookie', async () => {
   const response = await handleAccountsRequest(new Request('https://edgeos.test/api/session', { method: 'DELETE' }), ENV, { now: NOW });
   assert.equal(response.status, 200);
   assert.match(response.headers.get('set-cookie'), /Max-Age=0/);
+});
+
+test('a cross-site request gets a partitioned SameSite=None cookie', async () => {
+  const result = await session(PASSPHRASE, ENV, URL_HTTPS, NOW, true);
+  assert.equal(result.ok, true);
+  assert.match(result.cookie, /SameSite=None/);
+  assert.match(result.cookie, /Partitioned/);
+  assert.match(result.cookie, /Secure/);
+  const cleared = await handleAccountsRequest(
+    new Request('https://edgeos.test/api/session', { method: 'DELETE', headers: { Origin: 'https://keen-mango-7h4k.here.now' } }),
+    ENV,
+    { now: NOW }
+  );
+  assert.match(cleared.headers.get('set-cookie'), /SameSite=None/);
+  assert.match(cleared.headers.get('set-cookie'), /Partitioned/);
+  assert.match(cleared.headers.get('set-cookie'), /Max-Age=0/);
+});
+
+test('the Worker adds credentialed CORS for accounts and preflight', async () => {
+  const worker = (await import('../services/ai/worker.mjs')).default;
+  const origin = 'https://keen-mango-7h4k.here.now';
+  const health = await worker.fetch(new Request('https://edgeos.test/api/accounts/health', { headers: { Origin: origin } }), {});
+  assert.equal(health.status, 200);
+  assert.equal(health.headers.get('access-control-allow-origin'), origin);
+  assert.equal(health.headers.get('access-control-allow-credentials'), 'true');
+  const preflight = await worker.fetch(new Request('https://edgeos.test/api/connections', { method: 'OPTIONS', headers: { Origin: origin } }), {});
+  assert.equal(preflight.status, 204);
+  assert.equal(preflight.headers.get('access-control-allow-origin'), origin);
+  assert.equal(preflight.headers.get('access-control-allow-credentials'), 'true');
+  assert.match(preflight.headers.get('access-control-allow-methods'), /DELETE/);
+  const blocked = await worker.fetch(new Request('https://edgeos.test/api/accounts/health', { headers: { Origin: 'https://evil.test' } }), {});
+  assert.equal(blocked.status, 403);
+  assert.equal(blocked.headers.get('access-control-allow-origin'), null);
 });

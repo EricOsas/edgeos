@@ -10,16 +10,18 @@ const publisher = fileURLToPath(new URL('../publish-here-now.mjs', import.meta.u
 const endpoint = 'https://here.now/api/v1/publish/keen-mango-7h4k';
 const siteUrl = 'https://keen-mango-7h4k.here.now/';
 const fixtureFiles = {
-  'index.html': '<link rel="stylesheet" href="css/app.css"><script src="js/app.js"></script>',
+  'index.html': '<link rel="stylesheet" href="css/app.css"><img src="assets/logos/myfxbook.png"><img src="assets/logos/metatrader5.png"><script src="js/accounts-view.js"></script><script src="js/app.js"></script>',
   'css/app.css': '@import "design-tokens.css";',
   'css/design-tokens.css': ':root { color-scheme: dark light; }',
   'js/app.js': 'console.log("fixture");',
+  'js/accounts-view.js': 'globalThis.EdgeOSAccountsView = {};',
   'data/strategies.json': JSON.stringify({ strategies: [{ chart_png: 'charts/MT5/example.png' }] }),
   'data/strategy-trades.json': '{}',
   'data/strategy-profiles.json': '{}',
   'js/attribution.js': 'globalThis.EdgeOSAttribution = {};',
   'sw.js': "self.addEventListener('install', event => event.waitUntil(self.skipWaiting()));",
-  'charts/MT5/example.png': Buffer.from([137, 80, 78, 71])
+  'assets/logos/myfxbook.png': Buffer.from([137, 80, 78, 71]),
+  'assets/logos/metatrader5.png': Buffer.from([137, 80, 78, 71])
 };
 
 if (process.env.EDGEOS_PUBLISH_CHECK) {
@@ -58,7 +60,7 @@ if (process.env.EDGEOS_PUBLISH_CHECK) {
       assert.equal(body.baseVersionId, 'verified-base');
       assert.equal(body.slug, 'keen-mango-7h4k');
       if (scenario === 'live-obsolete-account-asset') {
-        assert.ok(!body.files.some(file => /accounts/.test(file.path)), 'withdrawn account asset must not be republished');
+        assert.ok(!body.files.some(file => /(^|\/)accounts?\.json$/i.test(file.path)), 'withdrawn account asset must not be republished');
       }
       if (scenario === 'stale-write') return response({ error: 'version_conflict' }, 409);
       submitted = body.files;
@@ -100,8 +102,8 @@ if (process.env.EDGEOS_PUBLISH_CHECK) {
     ['missing-css', /Missing asset.*css\/app\.css/],
     ['missing-trades', /Missing asset.*strategy-trades\.json/],
     ['missing-profiles', /Missing asset.*strategy-profiles\.json/],
-    ['missing-chart', /Missing asset.*example\.png/],
-    ['unsafe-chart-path', /Invalid chart path/],
+    ['missing-accounts-view', /Missing asset.*accounts-view\.js/],
+    ['unexpected-chart', /Unexpected asset directory: charts/],
     ['missing-html-reference', /Unlisted HTML asset/],
     ['symlink', /Symbolic link/],
     ['stale-base', /stale base version/],
@@ -143,8 +145,8 @@ if (process.env.EDGEOS_PUBLISH_CHECK) {
       if (scenario === 'missing-css') fs.unlinkSync(path.join(fixture, 'css/app.css'));
       if (scenario === 'missing-trades') fs.unlinkSync(path.join(fixture, 'data/strategy-trades.json'));
       if (scenario === 'missing-profiles') fs.unlinkSync(path.join(fixture, 'data/strategy-profiles.json'));
-      if (scenario === 'missing-chart') fs.unlinkSync(path.join(fixture, 'charts/MT5/example.png'));
-      if (scenario === 'unsafe-chart-path') fs.writeFileSync(path.join(fixture, 'data/strategies.json'), JSON.stringify({ strategies: [{ chart_png: '../secret.txt' }] }));
+      if (scenario === 'unexpected-chart') { fs.mkdirSync(path.join(fixture, 'charts/MT5'), { recursive: true }); fs.writeFileSync(path.join(fixture, 'charts/MT5/example.png'), Buffer.from([137, 80, 78, 71])); }
+      if (scenario === 'missing-accounts-view') fs.unlinkSync(path.join(fixture, 'js/accounts-view.js'));
       if (scenario === 'missing-html-reference') fs.appendFileSync(path.join(fixture, 'index.html'), '<script src="js/missing.js"></script>');
       if (scenario === 'symlink') fs.symlinkSync(temp, path.join(fixture, 'linked'), 'junction');
       const trace = path.join(temp, scenario + '.trace');
@@ -166,7 +168,7 @@ if (process.env.EDGEOS_PUBLISH_CHECK) {
         if (!['finalize-fails', 'wrong-final-version', 'live-mismatch', 'incomplete-final-manifest'].includes(scenario)) {
           assert(!calls.includes('/finalize'), `${scenario}: finalized unsafe release`);
         }
-        if (['unexpected-file','private-account-asset','missing-index','missing-css','missing-trades','missing-profiles','missing-chart','unsafe-chart-path','missing-html-reference','symlink'].includes(scenario) ||
+        if (['unexpected-file','private-account-asset','missing-index','missing-css','missing-trades','missing-profiles','missing-accounts-view','unexpected-chart','missing-html-reference','symlink'].includes(scenario) ||
           ['missing-base', 'missing-key', 'password-change', 'wrong-argument'].includes(scenario)) assert.equal(calls, '', `${scenario}: contacted API before local validation`);
         if (['stale-base', 'invalid-key'].includes(scenario)) assert(!calls.includes('PUT '), `${scenario}: updated after failed preflight`);
       } else {

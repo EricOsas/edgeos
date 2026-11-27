@@ -30,7 +30,9 @@ async () => {
   assert($('#lib-platform [data-lib-platform="all"]').getAttribute('aria-pressed') === 'true', 'All is the fresh default');
   assert(modes.length === 2 && modes.map(b => b.dataset.libView).join(',') === 'tiles,cards', 'Exactly Tiles/Cards, no removed List or Grid');
   assert(modes.every(b => b.querySelector('svg') && b.getAttribute('aria-label') && !b.textContent.trim()), 'View controls are named icons');
-  assert($('#lib-search-panel').hidden && !$('#lib-filter').getClientRects().length, 'Search starts collapsed');
+  const wideSearch = innerWidth >= 1180;
+  if (wideSearch) assert(!$('#lib-search-panel').hidden && $('#lib-search-toggle').getAttribute('aria-expanded') === 'true', 'Search starts open on wide desktop');
+  else assert($('#lib-search-panel').hidden && !$('#lib-filter').getClientRects().length, 'Search starts collapsed below the wide desktop breakpoint');
   assert(canvases().length === [...groups.values()].filter(members => Array.isArray(members[0].curve) && members[0].curve.length > 1).length, 'Every available card curve exists');
   for (const card of cards()) {
     const source = cardStrategy(card);
@@ -118,8 +120,15 @@ async () => {
   canvases()[0]?.parentElement.scrollIntoView({block:'center'}); await frame();
   await wait(() => canvases()[0]?.dataset.reveal === 'running','filter starts a new reveal');
   await wait(() => canvases()[0]?.dataset.reveal === 'complete','filtered reveal');
-  $('#lib-search-toggle').click();
-  assert($('#lib-search-panel').hidden && input.value === '' && cards().length === groupCount, 'Collapsing search removes an invisible query');
+  if (wideSearch) {
+    $('#lib-search-toggle').click();
+    assert(!$('#lib-search-panel').hidden && document.activeElement === input, 'Wide magnifier focuses the always-visible search field');
+    input.value = ''; input.dispatchEvent(new Event('input',{bubbles:true}));
+    assert(input.value === '' && cards().length === groupCount, 'Clearing the wide query restores every card');
+  } else {
+    $('#lib-search-toggle').click();
+    assert($('#lib-search-panel').hidden && input.value === '' && cards().length === groupCount, 'Collapsing search removes an invisible query');
+  }
   const options = $('#lib-options');
   if ($('#lib-options-toggle').getClientRects().length) {
     $('#lib-options-toggle').click();
@@ -129,7 +138,7 @@ async () => {
     options.close();
   }
   const selected = cardStrategy(cards()[0]);
-  if (cards()[0].dataset.family) cards()[0].querySelector('.lib-open').click(); else cards()[0].click();
+  if (cards()[0].dataset.family) cards()[0].querySelector('.lib-title-open').click(); else cards()[0].click();
   await wait(() => $('#detail-canvas')?._equityLayout?.series?.length,'card detail');
   assert(JSON.stringify($('#detail-canvas')._equityLayout.series.map(p=>({d:p.d,v:p.v}))) === JSON.stringify(selected.curve.map(p=>({d:p.d,v:p.v}))), 'Detail keeps the full same recorded curve');
   $('#detail-close').click();

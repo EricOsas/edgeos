@@ -13,7 +13,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/app.css?v=2398510d6a9e">
+<link rel="stylesheet" href="css/app.css?v=edf7f8eeabba">
 <script>
   if ('serviceWorker' in navigator) {
     const hadController = !!navigator.serviceWorker.controller;
@@ -144,19 +144,8 @@
       <div class="title-row lib-header" id="lib-header">
         <div><h1>Strategy Library</h1><span class="title-sub">Recorded NT8 and MT5 research · export-reconciled</span></div>
       </div>
-      <div class="lib-search-panel" id="lib-search-panel" hidden>
-        <label for="lib-filter" class="sr-only">Search strategies by name, platform or instrument</label>
-        <input id="lib-filter" name="strategy-search" type="search" placeholder="Search strategies…" maxlength="120" autocomplete="off" autocapitalize="none" spellcheck="false">
-      </div>
       <div class="lib-commandbar">
         <div class="tabs" id="library-tabs" role="group" aria-label="Library section"></div>
-        <div class="lib-actions">
-          <button type="button" class="lib-icon" id="lib-options-toggle" aria-label="Library view and platform options" aria-controls="lib-options" aria-expanded="false" aria-haspopup="dialog" title="View and platform options"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 17h16"/><circle cx="9" cy="7" r="2.5"/><circle cx="15" cy="17" r="2.5"/></svg></button>
-          <button type="button" class="lib-icon" id="lib-search-toggle" aria-label="Search strategies" aria-controls="lib-search-panel" aria-expanded="false" title="Search strategies"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg></button>
-        </div>
-      </div>
-      <div class="lib-tools">
-        <p class="lib-filter-count" id="lib-result-count" role="status" aria-live="polite" hidden></p>
         <div class="lib-selectors">
           <div class="lib-choice" id="lib-platform" role="group" aria-label="Strategy platform">
             <button type="button" data-lib-platform="all" aria-pressed="true">All</button>
@@ -168,6 +157,17 @@
             <button type="button" data-lib-view="cards" aria-label="Card view" title="Card view" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="8" height="16" rx="1.5"/><rect x="13" y="4" width="8" height="16" rx="1.5"/><path d="m5 13 2-3 2 1m6 4 2-3 2 1"/></svg></button>
           </div>
         </div>
+        <div class="lib-search-panel" id="lib-search-panel" hidden>
+          <label for="lib-filter" class="sr-only">Search strategies by name, platform or instrument</label>
+          <input id="lib-filter" name="strategy-search" type="search" placeholder="Search strategies…" maxlength="120" autocomplete="off" autocapitalize="none" spellcheck="false">
+        </div>
+        <div class="lib-actions">
+          <button type="button" class="lib-icon" id="lib-options-toggle" aria-label="Library view and platform options" aria-controls="lib-options" aria-expanded="false" aria-haspopup="dialog" title="View and platform options"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 17h16"/><circle cx="9" cy="7" r="2.5"/><circle cx="15" cy="17" r="2.5"/></svg></button>
+          <button type="button" class="lib-icon" id="lib-search-toggle" aria-label="Search strategies" aria-controls="lib-search-panel" aria-expanded="false" title="Search strategies"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg></button>
+        </div>
+      </div>
+      <div class="lib-tools">
+        <p class="lib-filter-count" id="lib-result-count" role="status" aria-live="polite" hidden></p>
       </div>
       <dialog id="lib-options" aria-labelledby="lib-options-title">
         <div class="lib-options-head"><h1 id="lib-options-title">Library options</h1><form method="dialog"><button type="submit" value="close" class="lib-icon" aria-label="Close Library options"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg></button></form></div>
@@ -362,10 +362,13 @@
       </div>
     </div>
 
-    <div id="integrations" class="section" style="display:none">
+    <dialog id="integrations" class="settings-sheet" aria-labelledby="integrations-title" closedby="any">
       <div class="title-row">
-        <div><h1>Integrations</h1><span class="title-sub">Connect providers that supply read-only account data</span></div>
-        <div class="title-actions"><button class="btn ghost" type="button" id="integrations-back">Back to Settings</button></div>
+        <div><h1 id="integrations-title">Integrations</h1><span class="title-sub">Connect providers that supply read-only account data</span></div>
+        <div class="title-actions">
+          <button class="btn ghost" type="button" id="integrations-back">Back to Settings</button>
+          <button class="btn ghost settings-sheet-close" type="button" id="integrations-close" aria-label="Close integrations">Close</button>
+        </div>
       </div>
       <div class="card" style="margin-bottom:16px;">
         <div class="card-head">
@@ -406,6 +409,10 @@
               <label for="int-myfxbook-password">Password</label>
               <input id="int-myfxbook-password" name="password" type="password" maxlength="512" autocomplete="current-password" required>
             </div>
+            <div class="acc-field">
+              <label for="int-myfxbook-nickname">Nickname <span class="muted-label">(optional)</span></label>
+              <input id="int-myfxbook-nickname" name="nickname" type="text" maxlength="64" autocomplete="off" placeholder="e.g. Live prop account">
+            </div>
           </div>
           <div class="acc-form-actions">
             <button class="btn primary" id="int-myfxbook-submit" type="submit">Connect</button>
@@ -415,7 +422,7 @@
           <p class="small acc-form-status" id="int-login-status" role="status" aria-live="polite"></p>
         </form>
       </div>
-    </div>
+    </dialog>
 
     <div id="detail" class="section" style="display:none">
       <div class="title-row">
@@ -484,6 +491,6 @@
 <div class="pull-refresh" id="pull-refresh" hidden role="status" aria-live="polite"><span class="pull-refresh-icon" aria-hidden="true"></span><span id="pull-refresh-text">Pull to refresh</span></div>
 <script src="js/attribution.js?v=0dac0e0224bb"></script>
 <script src="js/accounts-view.js?v=4532374d57c0"></script>
-<script src="js/app.js?v=6260e657ad20"></script>
+<script src="js/app.js?v=8d2f422040f4"></script>
 </body>
 </html>

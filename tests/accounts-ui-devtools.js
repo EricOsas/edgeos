@@ -78,7 +78,8 @@ async () => {
   assert(!$('#acc-open-empty').hidden, 'A clean empty open-trades card is shown');
   const tiles = $$('#acc-history-list .trade-tile');
   assert(tiles.length === 24, 'History renders one compact tile per provider row');
-  assert($('#acc-history-frame').clientHeight < $('#acc-history-frame').scrollHeight && getComputedStyle($('#acc-history-frame')).overflowY === 'auto', 'History scrolls inside a bounded frame');
+  const historyFrame = $('#acc-history-frame');
+  assert(historyFrame.clientHeight < historyFrame.scrollHeight && getComputedStyle(historyFrame).overflowY === 'auto', 'History scrolls inside a bounded frame (' + historyFrame.clientHeight + '/' + historyFrame.scrollHeight + '/' + getComputedStyle(historyFrame).overflowY + ')');
   assert(tiles[0].textContent.includes('EURUSD') && tiles[0].textContent.includes('Buy') && tiles[0].textContent.includes('$5.00') && tiles[0].textContent.includes('trend'), 'A history tile keeps instrument, side, price, P&L and attribution');
   $('#acc-back').click();
   await wait(() => $('#acc-provider-view').hidden === false && $$('.login-row').length === 2, 'back to provider');

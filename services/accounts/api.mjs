@@ -1,6 +1,6 @@
 import { authMode, ownerGate, startSession, clearSessionCookie } from './auth.mjs';
 import { readAccount, readSnapshot } from './store.mjs';
-import { credentialKey, maskEmail, sealCredential, validateConnectionInput } from './credentials.mjs';
+import { credentialKey, maskEmail, sealCredential, validateConnectionInput, validateConnectionLabel } from './credentials.mjs';
 import { buildAnalyticsReport } from './report.mjs';
 import { normalizeCode, syncCredential } from './link.mjs';
 
@@ -35,6 +35,11 @@ export async function handleAccountsRequest(request, env, deps = {}) {
   const dbOf = () => deps.db ?? env?.ACCOUNTS_DB;
   const keyOf = deps.credentialKey ?? (() => credentialKey(env));
   const now = deps.now ?? Date.now();
+  const crossSite = (() => {
+    const origin = request.headers.get('Origin');
+    if (!origin) return false;
+    try { return new URL(origin).origin !== url.origin; } catch { return false; }
+  })();
 
   if (url.pathname === '/api/accounts/health') {
     if (request.method !== 'GET') return json(405, { error: 'method-not-allowed' });
@@ -43,7 +48,7 @@ export async function handleAccountsRequest(request, env, deps = {}) {
 
   if (url.pathname === '/api/session') {
     if (request.method === 'DELETE') {
-      return json(200, { ok: true }, { 'Set-Cookie': clearSessionCookie(url) });
+      return json(200, { ok: true }, { 'Set-Cookie': clearSessionCookie(url, crossSite) });
     }
     if (request.method !== 'POST') return json(405, { error: 'method-not-allowed' });
     if (authMode(env) !== 'passphrase') {
@@ -56,7 +61,7 @@ export async function handleAccountsRequest(request, env, deps = {}) {
     } catch {
       return json(400, { error: 'invalid-json', message: 'A JSON body with a passphrase is required' });
     }
-    const started = await startSession(body?.passphrase, env, url, now);
+    const started = await startSession(body?.passphrase, env, url, now, crossSite);
     if (!started.ok) return json(started.status, { error: started.code, message: started.message });
     return json(200, { ok: true, expires_at: started.expiresAt }, { 'Set-Cookie': started.cookie });
   }
@@ -113,8 +118,24 @@ export async function handleAccountsRequest(request, env, deps = {}) {
 
       const match = /^\/api\/connections\/([^/]+)$/.exec(url.pathname);
       if (match) {
-        if (request.method !== 'DELETE') return json(405, { error: 'method-not-allowed' });
         const id = decodeURIComponent(match[1]);
+        if (request.method === 'PATCH') {
+          let body;
+          try {
+            body = await request.json();
+          } catch {
+            return json(400, { error: 'invalid-json', message: 'A JSON body with a label is required' });
+          }
+          const label = validateConnectionLabel(body?.label);
+          if (label === null) return json(400, { error: 'invalid_label', message: 'Invalid label' });
+          const result = await db
+            .prepare('UPDATE myfxbook_credentials SET label = ?, updated_at = ? WHERE id = ? AND owner_id = ?')
+            .bind(label, new Date(now).toISOString(), id, ownerId)
+            .run();
+          const changes = result?.meta?.changes ?? result?.changes ?? 0;
+          return changes > 0 ? json(200, { id, label }) : json(404, { error: 'not-found' });
+        }
+        if (request.method !== 'DELETE') return json(405, { error: 'method-not-allowed' });
         const result = await db
           .prepare('DELETE FROM myfxbook_credentials WHERE id = ? AND owner_id = ?')
           .bind(id, ownerId)

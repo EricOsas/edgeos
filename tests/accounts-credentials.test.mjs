@@ -27,6 +27,13 @@ function fakeDb() {
             rows.push({ id, owner_id, label, email_masked, credential_ciphertext, credential_version, status, created_at, updated_at });
             return { success: true, meta: { changes: 1 } };
           }
+          if (sql.startsWith('UPDATE myfxbook_credentials SET label')) {
+            const [label, updated_at, id, owner] = state.args;
+            const row = rows.find((candidate) => candidate.id === id && candidate.owner_id === owner);
+            if (!row) return { success: true, meta: { changes: 0 } };
+            row.label = label; row.updated_at = updated_at;
+            return { success: true, meta: { changes: 1 } };
+          }
           if (sql.startsWith('DELETE FROM myfxbook_credentials')) {
             const [id, owner] = state.args;
             const before = rows.length;
@@ -138,4 +145,20 @@ test('invalid input is rejected and unauthenticated writes never touch storage',
 test('maskEmail hides the local part and keeps the domain', () => {
   assert.equal(maskEmail('trader@example.com'), 't***@example.com');
   assert.equal(maskEmail('nope'), '***');
+});
+
+test('PATCH renames one connection without touching its sealed credential', async () => {
+  const db = fakeDb();
+  const env = { ACCOUNTS_DB: db, ACCOUNTS_CREDENTIAL_KEY: makeKey() };
+  const created = await (await handleAccountsRequest(jsonRequest('/api/connections', 'POST', { label: 'Myfxbook', email: 'one@example.com', password: 'p1' }), env, { gate: openGate })).json();
+  const before = db.rows[0].credential_ciphertext;
+  const renamed = await handleAccountsRequest(jsonRequest('/api/connections/' + created.id, 'PATCH', { label: '  Funded account  ' }), env, { gate: openGate });
+  assert.equal(renamed.status, 200);
+  assert.deepEqual(await renamed.json(), { id: created.id, label: 'Funded account' });
+  assert.equal(db.rows[0].label, 'Funded account');
+  assert.equal(db.rows[0].credential_ciphertext, before);
+  const blank = await handleAccountsRequest(jsonRequest('/api/connections/' + created.id, 'PATCH', { label: '   ' }), env, { gate: openGate });
+  assert.equal(blank.status, 400);
+  const missing = await handleAccountsRequest(jsonRequest('/api/connections/nope', 'PATCH', { label: 'Nope' }), env, { gate: openGate });
+  assert.equal(missing.status, 404);
 });

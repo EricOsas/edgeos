@@ -14,8 +14,9 @@ const API_KEY = process.env.HERENOW_API_KEY;
 const BASE_VERSION_ID = process.env.HERENOW_BASE_VERSION_ID;
 // Public asset allowlist. Default deny: a file is public only if it is listed here.
 // Private account observations, exports, credentials and session data must never appear.
-const CORE_FILES = ["index.html", "css/app.css", "css/design-tokens.css", "js/app.js", "js/attribution.js", "sw.js",
-  "data/strategies.json", "data/strategy-trades.json", "data/strategy-profiles.json"];
+const CORE_FILES = ["index.html", "css/app.css", "css/design-tokens.css", "js/app.js", "js/accounts-view.js",
+  "js/attribution.js", "sw.js", "data/strategies.json", "data/strategy-trades.json", "data/strategy-profiles.json",
+  "assets/logos/metatrader5.png", "assets/logos/myfxbook.png"];
 // Assets an earlier release shipped by mistake. They may still appear in the live manifest as the
 // baseline for this update, but are never part of a new release and must be gone after finalize.
 const OBSOLETE_LIVE_FILES = ["data/accounts.json"];
@@ -26,6 +27,8 @@ const PRIVATE_PATTERNS = [
   /(^|\/)tokens?(\/|$|\.)/i, /\.(sqlite|db|pem|key|p12|pfx)$/i
 ];
 function privatePath(file) {
+  // The Accounts view module is reviewed runtime code, not a private account snapshot.
+  if (file === "js/accounts-view.js") return false;
   return PRIVATE_PATTERNS.some(pattern => pattern.test(file));
 }
 for (const file of CORE_FILES) if (privatePath(file)) throw new Error(`Private data path must not be published: ${file}`);
@@ -54,7 +57,7 @@ function mime(file) {
 
 function collectFiles(dir) {
   const out = [];
-  const directories = new Set(["css", "js", "data", "charts", "charts/MT5", "charts/NT8"]);
+  const directories = new Set(["css", "js", "data", "assets", "assets/logos"]);
   function walk(d) {
     for (const entry of fs.readdirSync(d, { withFileTypes: true })) {
       const full = path.join(d, entry.name);
@@ -103,12 +106,6 @@ async function main() {
   const strategies = Array.isArray(data) ? data : data.strategies;
   if (!Array.isArray(strategies) || !strategies.length) throw new Error("Invalid strategy asset list");
   const required = new Set(CORE_FILES);
-  for (const strategy of strategies) {
-    if (typeof strategy?.chart_png !== "string" || !/^charts\/(MT5|NT8)\/[a-z0-9-]+\.png$/.test(strategy.chart_png)) {
-      throw new Error("Invalid chart path");
-    }
-    required.add(strategy.chart_png);
-  }
   for (const file of files) if (privatePath(file) || !required.has(file)) throw new Error(`Unexpected asset: ${file}`);
   for (const file of required) if (!files.includes(file)) throw new Error(`Missing asset: ${file}`);
   for (const match of bytes.get("index.html").toString("utf8").matchAll(/<(?:link|script|img|source)\b[^>]*\b(?:href|src)=["']([^"']+)["']/gi)) {

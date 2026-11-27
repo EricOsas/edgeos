@@ -57,7 +57,7 @@ function readCookie(request, name) {
   return null;
 }
 
-export async function startSession(passphrase, env, url, now = Date.now()) {
+export async function startSession(passphrase, env, url, now = Date.now(), crossSite = false) {
   if (!authConfigured(env)) {
     return { ok: false, status: 501, code: 'auth-not-configured', message: 'Owner passphrase is not configured' };
   }
@@ -72,16 +72,22 @@ export async function startSession(passphrase, env, url, now = Date.now()) {
     SESSION_COOKIE + '=' + exp + '.' + signature,
     'Path=/',
     'HttpOnly',
-    'SameSite=Lax',
+    'SameSite=' + (crossSite && cookieSecure(url) ? 'None' : 'Lax'),
     'Max-Age=' + SESSION_SECONDS
   ];
-  if (cookieSecure(url)) parts.push('Secure');
+  if (cookieSecure(url)) {
+    parts.push('Secure');
+    if (crossSite) parts.push('Partitioned');
+  }
   return { ok: true, expiresAt: new Date(exp * 1000).toISOString(), cookie: parts.join('; ') };
 }
 
-export function clearSessionCookie(url) {
-  const parts = [SESSION_COOKIE + '=', 'Path=/', 'HttpOnly', 'SameSite=Lax', 'Max-Age=0'];
-  if (url && cookieSecure(url)) parts.push('Secure');
+export function clearSessionCookie(url, crossSite = false) {
+  const parts = [SESSION_COOKIE + '=', 'Path=/', 'HttpOnly', 'SameSite=' + (crossSite && url && cookieSecure(url) ? 'None' : 'Lax'), 'Max-Age=0'];
+  if (url && cookieSecure(url)) {
+    parts.push('Secure');
+    if (crossSite) parts.push('Partitioned');
+  }
   return parts.join('; ');
 }
 

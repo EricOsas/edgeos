@@ -22,7 +22,7 @@ async () => {
   await wait(() => $('#library-cards .lib-family'), 'one X9 family card');
   assert($$('#library-cards .lib-family').length === 1 && $$('#library-cards .lib-card').length === 1, 'X9 is one library row, not five open variants');
   let card = $('#library-cards .lib-family');
-  assert(card.getAttribute('role') === 'group' && card.querySelector('.lib-family-foot').textContent.includes('5 parameter presets'), 'Family card explains its five presets');
+  assert(card.getAttribute('aria-label').includes('5 risk tiers') && card.querySelectorAll('.lib-variant-select option').length === 5 && !card.querySelector('.lib-family-foot'), 'Family card exposes five presets without an extra footer row');
   const counts = new Map([['Extremely low', 3], ['Low', 5], ['Moderate', 7], ['High', 8], ['Very high', 9]]);
   for (const tier of order) {
     card = $('#library-cards .lib-family');
@@ -34,7 +34,7 @@ async () => {
     assert(Math.abs(figure - byTier.get(tier).total_net_pnl_usd) < .005, 'Library values follow ' + tier);
   }
   card = $('#library-cards .lib-family');
-  card.querySelector('.lib-open').click();
+  card.querySelector('.lib-title-open').click();
   await wait(() => $('#detail-canvas')?._equityLayout?.series?.length && !$('#profile-summary').textContent.startsWith('Loading'), 'X9 detail');
   assert(!$('#detail-variant-wrap').hidden && $('#detail-variant').options.length === 5, 'Detail exposes the same five tiers');
   $('#profile-details').open = true; $('#profile-parameter-details').open = true;
