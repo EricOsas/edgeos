@@ -94,5 +94,10 @@
       "textareaHeight": 21
     },
     "decision": "Admin recommended option D (inline tier + Claude-scale composer) but asked for owner confirmation. Only option B (tier alignment) was applied; composer resize remains gated on explicit owner approval."
+  },
+  "supersededBy": {
+    "source": "662b27c0d15910d4bdb88229457532a7f9e7d936",
+    "hereNowVersion": "01M8EZWC14M6PAKBDH62F4VPSP",
+    "scope": "Claude-scale composer geometry"
   }
 }

@@ -1,0 +1,111 @@
+{
+  "schema": "edgeos.evidence.ui-composer.v1",
+  "capturedAt": "2026-11-27",
+  "release": {
+    "source": "662b27c0d15910d4bdb88229457532a7f9e7d936",
+    "hereNowVersion": "01M8EZWC14M6PAKBDH62F4VPSP",
+    "baseVersion": "01M8EZA40QBSDAEVD5FS1KJD73",
+    "workerVersion": "2224f0ea-1850-4f10-9159-1c9b0689bb67",
+    "ciRun": "46039805447",
+    "assets": 12,
+    "uploaded": 3,
+    "unchanged": 9,
+    "exactLiveFailures": 0,
+    "previousRelease": "3a22d07 / 01M8EXG5TV8A1AVQP4XZK629EK"
+  },
+  "decision": {
+    "adminReply": "D approved",
+    "interpretation": "Owner direction under the standing relay instruction because the reply listed every required dimension and directed immediate publication.",
+    "implementedOption": "D",
+    "preserved": "X9 tier alignment published in 3a22d07; no reopening of B."
+  },
+  "geometryAtRest": {
+    "390-rail-live": {
+      "width": 311,
+      "height": 80,
+      "radius": 14,
+      "padding": "8px 10px"
+    },
+    "390-test-live": {
+      "width": 366,
+      "height": 80,
+      "radius": 14,
+      "padding": 8
+    },
+    "465-live": {
+      "width": 386,
+      "height": 80,
+      "radius": 14,
+      "padding": 8
+    },
+    "1440-live": {
+      "width": 760,
+      "height": 80,
+      "radius": 14,
+      "padding": 8
+    },
+    "textareaHeight": 21,
+    "send": {
+      "width": 28,
+      "height": 28
+    },
+    "focusRing": {
+      "light": "rgb(90, 104, 124) solid 2px",
+      "dark": "rgb(154, 161, 174) solid 2px",
+      "innerTextareaOutline": "none"
+    }
+  },
+  "behavior": {
+    "autoGrow": "At 390, a typed three-line hypothesis expanded the composer to 138px with an 84px textarea; clearing it returned to 80px/21px. Maximum is 30dvh.",
+    "horizontalContainment": "document.scrollWidth equals innerWidth at 390, 465 and 1440; composer right edge stays inside the viewport.",
+    "advisoryNote": {
+      "narrow": "At 420px and below the note renders the 10px pseudo-content 'Advisory only' while the element text remains the full sentence.",
+      "fullText": "Advisory review only. No backtests, no invented results.",
+      "accessibility": "Full sentence remains in title and in the send button's aria-describedby=ai-note target.",
+      "errors": "Service errors are not shortened."
+    }
+  },
+  "files": [
+    "index.html",
+    "css/app.css",
+    "js/app.js",
+    "tests/ai-composer-devtools.js"
+  ],
+  "cacheBust": {
+    "css": "2059af171f70",
+    "js": "6b3fdba034bf"
+  },
+  "verification": {
+    "node": "265/265",
+    "ci": "46039805447 success",
+    "localMatrix": [
+      "390x844 light",
+      "390x844 dark",
+      "465x747 light",
+      "1440x900 light",
+      "1440x900 dark",
+      "Chromium 101 390x844 light",
+      "Chromium 101 390x844 dark"
+    ],
+    "liveMatrix": [
+      "390x844 light",
+      "390x844 dark",
+      "465x747 light",
+      "1440x900 light",
+      "1440x900 dark",
+      "Chromium 101 390x844 light",
+      "Chromium 101 390x844 dark",
+      "Library 1440x900 light",
+      "Library 390x844 dark",
+      "Accounts 390x844 dark"
+    ],
+    "liveConsoleErrors": 0,
+    "exactLive": "12/12 exact on site and Worker; root/index exact after host metadata; manifest 12/12; private paths 404; unauthenticated /api/accounts 401."
+  },
+  "screenshots": [
+    "logs/live-composer-662b27c-390-light.png",
+    "logs/live-composer-662b27c-390-dark.png",
+    "logs/live-composer-662b27c-465-light.png",
+    "logs/live-composer-662b27c-1440-light.png"
+  ]
+}

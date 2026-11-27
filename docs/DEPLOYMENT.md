@@ -1,5 +1,19 @@
 # EdgeOS deployment and rollback policy
 
+## 2026-11-27 — Claude-scale composer release / Awaiting Owner Verification
+
+Published source `662b27c0d15910d4bdb88229457532a7f9e7d936` after [exact-source CI 46039805447](https://github.com/EricOsas/edgeos/actions/runs/46039805447) passed. The slug was updated in place to `01M8EZWC14M6PAKBDH62F4VPSP` from `01M8EZA40QBSDAEVD5FS1KJD73`; 12 assets, 3 uploaded and 9 unchanged. The previous version is the rollback base. The `edgeos-ai` Worker auto-updated to `2224f0ea-1850-4f10-9159-1c9b0689bb67` and serves all 12 exact files.
+
+The AI composer now uses the approved Claude-scale geometry: 80px high, 14px radius, 8px padding, a one-line 21px textarea, a 28×28 send button and an 11px model control. The textarea grows up to 30dvh as text is entered and returns to one line when cleared. The outer neutral 2px focus ring remains; the inner blue textarea rectangle is absent. The advisory note remains visible: at 420px and below it renders "Advisory only" while the full sentence stays in the title and the send button's `aria-describedby` target; service errors stay in full. A `minmax(0, 1fr)` chat grid and zero-width flexible note prevent the action row's min-content width from expanding the composer.
+
+Staging and exactness: files were extracted with `git show <commit>:<path>` and all 12 staged files matched their committed blobs. Cache-bust values are `css/app.css?v=2059af171f70` and `js/app.js?v=6b3fdba034bf`. The publisher reported 3 uploads and 9 unchanged, then finalized the exact version.
+
+Live readback is `failures=0`: all 12 allowlisted files are byte-exact on both here.now and the Worker; site root and `/index.html` equal the committed HTML after removing only host-injected `og:`/`twitter:` metadata; the here.now manifest reports 12 exact hashes at `01M8EZWC14M6PAKBDH62F4VPSP`; `data/accounts.json`, its query variant and uppercase variant return 404; unauthenticated Worker `/api/accounts` returns 401 and response bodies were discarded.
+
+Browser gates: 265/265 Node tests passed. The composer passed locally and live at 390×844 light/dark, 465×747 light, 1440×900 light/dark, and Chromium 101 at 390 light/dark: 80px high, 14px radius, 8px padding, 21px textarea and 28px send, with the neutral ring and no inner outline. Live Library passed at 1440 light and 390 dark; live Accounts passed at 390 dark; local Library passed at 1440 light and 390 dark; local Accounts passed at 390 dark. Zero live console errors. Physical Android remains an owner test. [Changelog](CHANGELOG.md#2026-11-27--claude-scale-composer-release-662b27c).
+
+Decision: the admin replied "D approved" with every required dimension and directed immediate publication. Under the standing relay instruction that reply was treated as the owner direction. This implements option C and completes D while preserving the X9 tier alignment from `3a22d07`. [X9 release proof](DEPLOYMENT.md#2026-11-27--x9-meta-alignment-release--awaiting-owner-verification).
+
 ## 2026-11-27 — X9 meta alignment release / Awaiting Owner Verification
 
 Published source `3a22d07dbca073d8f7525ec988fba142ff994dc2` after [exact-source CI 46033694316](https://github.com/EricOsas/edgeos/actions/runs/46033694316) passed. The slug was updated in place to `01M8EXG5TV8A1AVQP4XZK629EK` from `01M8EV1C0GAHMK8R5N391M1779`; 12 assets, 3 uploaded (HTML/CSS/JS) and 9 unchanged. The previous version is the rollback base. The `edgeos-ai` Worker auto-updated to version `7f700e46-0822-4fb4-ae90-2ebf59654513` and serves all 12 exact files.
@@ -12,7 +26,7 @@ Live readback is `failures=0`: all 12 allowlisted files are byte-exact on both h
 
 Browser gates: 265/265 Node tests and 38/38 publisher cases passed. Library controls passed locally at 1440×900 and 390×844 in both themes plus 600×900, and Chromium 101 passed at 1440 and 390. Live Library passed at 1440 light, 390 dark and Chromium 101 390 light; live Accounts passed at 1440 light and 390 dark; the live composer passed at 390 light. Zero live console errors. Physical Android, authenticated Myfxbook login and nickname persistence remain owner tests. [Changelog](CHANGELOG.md#2026-11-27--x9-meta-alignment-release-3a22d07).
 
-The AI composer was not resized. The admin recommended option D (inline tier plus a Claude-scale composer) but asked for owner confirmation; only the tier alignment was applied. Claude-scale composer geometry remains gated on explicit owner approval. [Previously inspected Claude and EdgeOS composer facts](DEPLOYMENT.md#2026-11-27--header-alignment-release--awaiting-owner-verification) are unchanged.
+The AI composer was not resized in this release. The admin recommended option D (inline tier plus a Claude-scale composer) but asked for owner confirmation; only the tier alignment was applied. The later `662b27c` release implements the approved Claude-scale composer; see the section above.
 
 ## 2026-11-27 — Header alignment release / Awaiting Owner Verification
 
@@ -26,7 +40,7 @@ Live readback is `failures=0`: all 12 allowlisted files are byte-exact on both h
 
 Browser gates: 265/265 Node tests and 38/38 publisher cases passed. Library controls, family detail, Accounts and the AI composer passed locally at 1440×900 and 390×844 in both themes; Chromium 101 passed the same targeted cases at 390. Live Library/Accounts/X9 passed at 1440 and 390 in both themes with zero console errors. Provider logo geometry is x=91, y=38.2, 40×40 with the title starting at x=143; X9 title and picker both start at y=348.5 on desktop, and compact title and picker both start at y=282.4. Physical Android, authenticated Myfxbook login and nickname persistence remain owner tests. [Changelog](CHANGELOG.md#2026-11-27--header-alignment-and-provider-logo-correction-fc2e8e9).
 
-Claude `https://claude.ai/new` was inspected at 465×747 for the pending composer comparison: Claude is 413×80 with a 14px radius, 8px padding and 28px controls; EdgeOS is 386×130 with a 20px radius, 36px send and 52px textarea. No composer geometry change was made in this release.
+Claude `https://claude.ai/new` was inspected at 465×747 for the pending composer comparison: Claude is 413×80 with a 14px radius, 8px padding and 28px controls; EdgeOS is 386×130 with a 20px radius, 36px send and 52px textarea. No composer geometry change was made in this release; the later `662b27c` release applies the approved Claude-scale geometry.
 
 ## 2026-11-27 — Correction batch release / Awaiting Owner Verification
 
