@@ -1693,7 +1693,10 @@ dialog.settings-sheet .title-actions { width: auto; margin: 0; justify-content: 
 .lib-family .lib-card-top { padding-right: 112px; }
 .lib-card-side { position: absolute; top: var(--lib-pad); right: var(--lib-pad); z-index: 3; display: flex; flex-direction: column; align-items: flex-end; gap: 4px; pointer-events: none; }
 .lib-tier-caption { display: inline; max-width: 100%; color: var(--muted); font-size: 10px; font-weight: 500; line-height: 1.3; overflow-wrap: anywhere; }
+.lib-meta-tier { display: none; }
 .lib-family .lib-card-meta { padding-right: 44px; }
+:where(.canvas:not(.lib-compact)) .lib-family .lib-tier-caption { display: none; }
+:where(.canvas:not(.lib-compact)) .lib-family .lib-meta-tier { display: inline; }
 :where(.canvas.lib-compact) .lib-family .lib-card-top { padding-right: 44px; }
 :where(.canvas.lib-compact) .lib-card:not(.lib-family) .lib-card-top { padding-right: 40px; }
 :where(.canvas.lib-compact) .lib-variant-trigger {

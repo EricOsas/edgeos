@@ -3669,9 +3669,7 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
         card.setAttribute("role", "button"); card.setAttribute("aria-label", s.name + " " + s.platform + " strategy detail");
       }
       const title = family ? group.family : strategyDisplayName(s);
-      const meta = family
-        ? esc(s.instrument) + " <span aria-hidden='true'>·</span> " + group.members.length + " tiers"
-        : esc(s.instrument) + " <span aria-hidden='true'>·</span> " + s.trades + " trades";
+      let meta = esc(s.instrument) + " <span aria-hidden='true'>·</span> " + s.trades + " trades";
       const platformTag = "<span class='platform-tag'>" + esc(s.platform) + "</span>";
       let variantControl = "", tierCaption = "";
       if (family) {
@@ -3681,6 +3679,8 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
           group.members.map((member) => "<option value='" + esc(member.name) + "'" + (member === s ? " selected" : "") + ">" + esc(strategyVariant(member).label) + "</option>").join("") +
           "</select></span>";
         tierCaption = "<span class='lib-tier-caption' aria-hidden='true'>" + esc(tier) + "</span>";
+        meta = "<span class='lib-meta-tier'>" + esc(tier) + " <span aria-hidden='true'>·</span> </span>" +
+          esc(s.instrument) + " <span aria-hidden='true'>·</span> " + group.members.length + " tiers";
       }
       const titleMarkup = family
         ? "<button type='button' class='lib-title-open'>" + esc(title) + "<span class='sr-only'> open family detail</span></button>"
