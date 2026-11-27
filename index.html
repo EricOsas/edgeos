@@ -13,7 +13,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/app.css?v=6d926ea44651">
+<link rel="stylesheet" href="css/app.css?v=17222cb8eef6">
 <script>
   if ('serviceWorker' in navigator) {
     const hadController = !!navigator.serviceWorker.controller;
@@ -206,12 +206,12 @@
         <div class="chat-gap"></div>
         <div class="chat-thread" id="ai-thread" role="log" aria-live="polite"></div>
         <form class="chat-composer" id="ai-form">
-          <textarea id="ai-input" rows="2" placeholder="Describe a strategy hypothesis and its regime…" aria-label="Strategy thesis" disabled></textarea>
+          <textarea id="ai-input" rows="1" placeholder="Describe a strategy hypothesis and its regime…" aria-label="Strategy thesis" disabled></textarea>
           <div class="chat-actions">
-            <span class="small muted" id="ai-note">Advisory review only. No backtests, no invented results.</span>
+            <span class="small muted" id="ai-note" title="Advisory review only. No backtests, no invented results.">Advisory review only. No backtests, no invented results.</span>
             <span class="chat-send">
               <select id="ai-model" aria-label="Model" disabled><option>Not connected</option></select>
-              <button class="chat-go" id="ai-run-btn" type="submit" aria-label="Send" disabled><svg viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
+              <button class="chat-go" id="ai-run-btn" type="submit" aria-label="Send" aria-describedby="ai-note" disabled><svg viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
             </span>
           </div>
         </form>
@@ -516,6 +516,6 @@
 <div class="pull-refresh" id="pull-refresh" hidden role="status" aria-live="polite"><span class="pull-refresh-icon" aria-hidden="true"></span><span id="pull-refresh-text">Pull to refresh</span></div>
 <script src="js/attribution.js?v=0dac0e0224bb"></script>
 <script src="js/accounts-view.js?v=4532374d57c0"></script>
-<script src="js/app.js?v=0f7766439345"></script>
+<script src="js/app.js?v=b6d64e5f604e"></script>
 </body>
 </html>

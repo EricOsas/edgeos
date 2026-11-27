@@ -2495,6 +2495,14 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
     if (!words) return "Strategy Review";
     return words.charAt(0).toUpperCase() + words.slice(1);
   }
+  function fitChatInput() {
+    const input = $("#ai-input");
+    if (!input) return;
+    input.style.height = "21px";
+    const limit = Math.max(21, Math.round(innerHeight * 0.3));
+    input.style.height = Math.min(Math.max(input.scrollHeight, 21), limit) + "px";
+  }
+  $("#ai-input")?.addEventListener("input", fitChatInput);
   function startNewChat() {
     chatHistory = [];
     localStorage.removeItem("edgeos:builder:chat:history");
@@ -2507,11 +2515,16 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
     if ($("#chat-title")) $("#chat-title").textContent = "Strategy Review";
     randomizeGreeting();
     $("#ai-input").value = "";
+    fitChatInput();
     $("#ai-input").focus();
   }
   $("#chat-new-btn")?.addEventListener("click", startNewChat);
   $("#chat-clear-btn")?.addEventListener("click", startNewChat);
 
+  function aiNote(text) {
+    const note = $("#ai-note");
+    if (note) { note.textContent = text; note.title = text; }
+  }
   function aiStatus(text, ok) {
     const pill = $("#ai-status");
     if (pill) {
@@ -2548,7 +2561,7 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
   async function aiConnect() {
     if (!AI_META) {
       aiStatus("Not connected", false);
-      $("#ai-note").textContent = "AI service is not connected to this site.";
+      aiNote("AI service is not connected to this site.");
       return;
     }
     try {
@@ -2565,7 +2578,7 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
 
     } catch (error) {
       aiStatus("Not connected", false);
-      $("#ai-note").textContent = "AI service not connected: " + error.message + ".";
+      aiNote("AI service not connected: " + error.message + ".");
     }
   }
   $("#ai-form").addEventListener("submit", async (event) => {
@@ -2574,6 +2587,7 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
     if (!text) return;
     chatAdd("user", text);
     $("#ai-input").value = "";
+    fitChatInput();
     chatSetInput(false);
     const pending = chatAdd("assistant", "Reviewing with " + $("#ai-model").value + "…");
     try {

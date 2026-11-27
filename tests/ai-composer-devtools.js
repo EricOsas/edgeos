@@ -25,7 +25,20 @@ async () => {
   assert(!/rgb\(37,\s*99,\s*235\)|#(?:2563eb|aac2ee)/i.test(focusPaint), 'No blue focus halo remains around or inside the composer');
   const box = composer.getBoundingClientRect(), text = textarea.getBoundingClientRect();
   const actions = $('.chat-actions').getBoundingClientRect(), send = $('.chat-send').getBoundingClientRect();
+  const sendButton = $('#ai-run-btn').getBoundingClientRect();
   assert(box.left >= 0 && box.right <= innerWidth + .5 && box.width >= Math.min(280, innerWidth - 32), 'Composer stays contained and usable at this viewport');
+  assert(box.height >= 76 && box.height <= 86, 'Composer lands at the requested approximately 80px height');
+  assert(parseFloat(field.borderRadius) === 14 && parseFloat(field.paddingTop) === 8, 'Composer uses the requested 14px radius and 8px padding');
+  assert(text.height <= 24, 'Composer starts as a one-line input');
+  assert(Math.round(sendButton.width) === 28 && Math.round(sendButton.height) === 28, 'Send control is 28x28');
+  textarea.value = "First line\nSecond line\nThird line";
+  textarea.dispatchEvent(new Event('input', { bubbles: true }));
+  await frame();
+  assert(textarea.getBoundingClientRect().height > 24, 'The one-line input expands as the thesis grows');
+  textarea.value = "";
+  textarea.dispatchEvent(new Event('input', { bubbles: true }));
+  await frame();
+  assert(textarea.getBoundingClientRect().height <= 24, 'The input returns to one line after clearing');
   assert(text.left >= box.left && text.right <= box.right && text.bottom <= actions.top + .5, 'Textarea fills the field above the action row');
   assert(send.right <= box.right + .5 && actions.bottom <= box.bottom + .5, 'Send controls stay inside the composer at this viewport');
   const before = field.boxShadow;
@@ -41,5 +54,5 @@ async () => {
   const switched = getComputedStyle(composer);
   assert(switched.outlineStyle === 'solid' && switched.outlineWidth !== '0px', 'Focus ring survives a live theme change in the other theme');
   $('#theme-options [data-theme-val="' + theme + '"]').click();
-  return { passed: true, viewport: innerWidth + 'x' + innerHeight, theme, fieldWidth: Math.round(box.width), textareaHeight: Math.round(text.height), neutralRing: switched.outlineColor };
+  return { passed: true, viewport: innerWidth + 'x' + innerHeight, theme, fieldWidth: Math.round(box.width), fieldHeight: Math.round(box.height), radius: parseFloat(field.borderRadius), padding: parseFloat(field.paddingTop), textareaHeight: Math.round(text.height), send: Math.round(sendButton.width), neutralRing: switched.outlineColor };
 }
