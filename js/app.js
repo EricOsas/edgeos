@@ -2825,9 +2825,11 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
     if ((!sameData || !hoverPt) && canvas._tooltip) canvas._tooltip.style.display = "none";
     if (sameData && previous.isLight === isLight &&
         ((previous.width === wrap.clientWidth && previous.height === wrap.clientHeight) || shellEl?.getAnimations().some(animation => animation.transitionProperty === "grid-template-columns"))) {
-      previous.resize(hoverPt);
+      if (!canvas._equityRAF) previous.resize(hoverPt);
       return;
     }
+    if (canvas._equityRAF) { cancelAnimationFrame(canvas._equityRAF); canvas._equityRAF = 0; }
+    canvas._equityFinish = null;
     let w = wrap.clientWidth || 700;
     let h = wrap.clientHeight || 260;
     canvas.width = w * dpr;
@@ -2878,75 +2880,78 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
     const textColor = isLight ? "#6b6b70" : "#9aa1ae";
 
     let xTickCount;
-    function drawAxes() {
-      ctx.lineWidth = 1;
-      ctx.font = "10px IBM Plex Mono, monospace";
+    function drawAxes(targetCtx = ctx, domainTop = top, domainBot = bot, visibleCount = series.length) {
+      const yAt = (value) => topPad + (1 - (value - domainBot) / (domainTop - domainBot)) * plotH;
+      targetCtx.lineWidth = 1;
+      targetCtx.font = "10px IBM Plex Mono, monospace";
 
       // Horizontal grid lines and Y-axis labels
       yTicks.forEach((f) => {
-        const v = bot + (top - bot) * f;
-        const yy = Math.round(y(v)) + 0.5;
-        ctx.strokeStyle = gridColor;
-        ctx.beginPath();
-        ctx.moveTo(leftPad, yy);
-        ctx.lineTo(w - rightPad, yy);
-        ctx.stroke();
+        const v = domainBot + (domainTop - domainBot) * f;
+        const yy = Math.round(yAt(v)) + 0.5;
+        targetCtx.strokeStyle = gridColor;
+        targetCtx.beginPath();
+        targetCtx.moveTo(leftPad, yy);
+        targetCtx.lineTo(w - rightPad, yy);
+        targetCtx.stroke();
 
-        ctx.fillStyle = textColor;
-        ctx.textAlign = "right";
-        ctx.textBaseline = "middle";
-        ctx.fillText(fmtUsd(v, false), leftPad - 8, yy);
+        targetCtx.fillStyle = textColor;
+        targetCtx.textAlign = "right";
+        targetCtx.textBaseline = "middle";
+        targetCtx.fillText(fmtUsd(v, false), leftPad - 8, yy);
       });
 
       // Zero baseline
-      if (0 >= bot && 0 <= top) {
-        const zy = Math.round(y(0)) + 0.5;
-        ctx.strokeStyle = zeroLineColor;
-        ctx.lineWidth = 1.2;
-        ctx.beginPath();
-        ctx.moveTo(leftPad, zy);
-        ctx.lineTo(w - rightPad, zy);
-        ctx.stroke();
+      if (0 >= domainBot && 0 <= domainTop) {
+        const zy = Math.round(yAt(0)) + 0.5;
+        targetCtx.strokeStyle = zeroLineColor;
+        targetCtx.lineWidth = 1.2;
+        targetCtx.beginPath();
+        targetCtx.moveTo(leftPad, zy);
+        targetCtx.lineTo(w - rightPad, zy);
+        targetCtx.stroke();
       }
 
       // Vertical grid lines and X-axis date labels
-      const dateWidth = Math.max(ctx.measureText(series[0].d).width, ctx.measureText(series.at(-1).d).width);
-      xTickCount = Math.min(series.length, Math.max(1, Math.floor(plotW / (dateWidth * 1.5 + 12)) + 1));
+      const lastIdx = Math.max(0, visibleCount - 1);
+      const dateWidth = Math.max(targetCtx.measureText(series[0].d).width, targetCtx.measureText(series[lastIdx].d).width);
+      xTickCount = Math.min(visibleCount, Math.max(1, Math.floor(plotW / (dateWidth * 1.5 + 12)) + 1));
       let dateTicks;
       // Rounded observation indices can crowd labels even when the average gap fits.
       do {
         dateTicks = Array.from({ length: xTickCount }, (_, i) => {
-          const idx = xTickCount === 1 ? series.length - 1 : Math.round(i * (series.length - 1) / (xTickCount - 1));
-          const width = ctx.measureText(series[idx].d).width;
-          const align = i === xTickCount - 1 ? "right" : i === 0 ? "left" : "center";
-          const anchor = align === "right" ? w - rightPad : align === "left" ? leftPad : Math.round(x(idx)) + 0.5;
+          const idx = xTickCount === 1 ? lastIdx : Math.round(i * lastIdx / (xTickCount - 1));
+          const width = targetCtx.measureText(series[idx].d).width;
+          const isLast = i === xTickCount - 1;
+          const align = isLast ? "right" : i === 0 ? "left" : "center";
+          const anchor = isLast ? (idx === series.length - 1 ? w - rightPad : Math.round(x(idx)) + 0.5) : align === "left" ? leftPad : Math.round(x(idx)) + 0.5;
           const left = anchor - (align === "right" ? width : align === "center" ? width / 2 : 0);
           return { idx, align, anchor, left, right: left + width };
         });
         if (dateTicks.every((tick, i) => i === 0 || tick.left >= dateTicks[i - 1].right + 12)) break;
         xTickCount--;
       } while (xTickCount > 0);
-      ctx.textBaseline = "top";
+      targetCtx.textBaseline = "top";
       let previousLabel = null;
       for (const { idx, align, anchor } of dateTicks) {
         const xx = Math.round(x(idx)) + 0.5;
-        ctx.strokeStyle = gridColor;
-        ctx.lineWidth = 1;
-        ctx.beginPath();
-        ctx.moveTo(xx, topPad);
-        ctx.lineTo(xx, topPad + plotH);
-        ctx.stroke();
+        targetCtx.strokeStyle = gridColor;
+        targetCtx.lineWidth = 1;
+        targetCtx.beginPath();
+        targetCtx.moveTo(xx, topPad);
+        targetCtx.lineTo(xx, topPad + plotH);
+        targetCtx.stroke();
 
         /* Several trades can share a day; draw each date once so the axis stays readable. */
         const label = series[idx].d;
         if (label === previousLabel) continue;
         previousLabel = label;
-        ctx.fillStyle = textColor;
-        ctx.textAlign = align;
-        ctx.fillText(label, anchor, topPad + plotH + 8);
+        targetCtx.fillStyle = textColor;
+        targetCtx.textAlign = align;
+        targetCtx.fillText(label, anchor, topPad + plotH + 8);
       }
     }
-    drawAxes();
+    drawAxes(ctx);
 
     // ponytail: One plot bitmap; rebuild at final size, use cached paths if larger plots show resize artifacts.
     const plot = document.createElement("canvas");
@@ -2965,56 +2970,11 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
       if (vals[i] > rPeak) rPeak = vals[i];
       runningPeaks[i] = rPeak;
     }
-    ctx.save();
-    ctx.beginPath();
-    ctx.moveTo(x(0), y(vals[0]));
-    series.forEach((pt, i) => ctx.lineTo(x(i), y(vals[i])));
-    for (let i = series.length - 1; i >= 0; i--) {
-      ctx.lineTo(x(i), y(runningPeaks[i]));
-    }
-    ctx.closePath();
-    ctx.fillStyle = isLight ? "rgba(209, 77, 92, 0.08)" : "rgba(209, 77, 92, 0.12)";
-    ctx.fill();
-    ctx.restore();
-
-    // Equity curve area gradient
-    const grad = ctx.createLinearGradient(0, topPad, 0, topPad + plotH);
-    grad.addColorStop(0, isLight ? "rgba(59, 130, 246, 0.2)" : "rgba(59, 130, 246, 0.25)");
-    grad.addColorStop(1, isLight ? "rgba(59, 130, 246, 0.01)" : "rgba(59, 130, 246, 0.0)");
-    ctx.beginPath();
-    ctx.moveTo(x(0), y(vals[0]));
-    series.forEach((pt, i) => ctx.lineTo(x(i), y(vals[i])));
-    ctx.lineTo(x(series.length - 1), topPad + plotH);
-    ctx.lineTo(x(0), topPad + plotH);
-    ctx.closePath();
-    ctx.fillStyle = grad;
-    ctx.fill();
-
-    // Main equity curve line
-    ctx.beginPath();
-    ctx.moveTo(x(0), y(vals[0]));
-    series.forEach((pt, i) => ctx.lineTo(x(i), y(vals[i])));
-    ctx.strokeStyle = "#3b82f6";
-    ctx.lineWidth = 2;
-    ctx.lineJoin = "round";
-    ctx.stroke();
-
-    // 5-period Moving Average
-    if (series.length >= 5) {
-      const ma = series.map((_, i) => {
-        const start = Math.max(0, i - 4);
-        const slice = series.slice(start, i + 1);
-        return slice.reduce((s, p) => s + money(p.v), 0) / slice.length;
-      });
-      ctx.beginPath();
-      ctx.moveTo(x(0), y(ma[0]));
-      ma.forEach((v, i) => ctx.lineTo(x(i), y(v)));
-      ctx.strokeStyle = isLight ? "#d97706" : "#eab308";
-      ctx.lineWidth = 1.2;
-      ctx.setLineDash([4, 4]);
-      ctx.stroke();
-      ctx.setLineDash([]);
-    }
+    const ma = series.length >= 5 ? series.map((_, i) => {
+      const start = Math.max(0, i - 4);
+      const slice = series.slice(start, i + 1);
+      return slice.reduce((s, p) => s + money(p.v), 0) / slice.length;
+    }) : null;
 
     // Record-high membership follows data; resizing moves markers, never filters them.
     const dotRadius = series.length > 200 ? 1.5 : series.length > 80 ? 2 : 3;
@@ -3031,12 +2991,62 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
         }
       });
     }
-    ctx.fillStyle = "#c49038";
-    peakIndices.forEach((i) => {
-      ctx.beginPath();
-      ctx.arc(x(i), y(vals[i]), dotRadius, 0, Math.PI * 2);
-      ctx.fill();
-    });
+
+    /* Draw the recorded path under any domain. Reveal frames call this directly so line width and
+       anti-aliasing stay native instead of stretching a rasterized full chart vertically. */
+    function drawSeriesPlot(targetCtx, domainTop, domainBot, count) {
+      const yAt = (value) => topPad + (1 - (value - domainBot) / (domainTop - domainBot)) * plotH;
+      const last = Math.max(0, Math.min(series.length - 1, count - 1));
+      targetCtx.save();
+      targetCtx.beginPath();
+      targetCtx.moveTo(x(0), yAt(vals[0]));
+      for (let i = 1; i <= last; i++) targetCtx.lineTo(x(i), yAt(vals[i]));
+      for (let i = last; i >= 0; i--) targetCtx.lineTo(x(i), yAt(runningPeaks[i]));
+      targetCtx.closePath();
+      targetCtx.fillStyle = isLight ? "rgba(209, 77, 92, 0.08)" : "rgba(209, 77, 92, 0.12)";
+      targetCtx.fill();
+      targetCtx.restore();
+
+      const grad = targetCtx.createLinearGradient(0, topPad, 0, topPad + plotH);
+      grad.addColorStop(0, isLight ? "rgba(59, 130, 246, 0.2)" : "rgba(59, 130, 246, 0.25)");
+      grad.addColorStop(1, isLight ? "rgba(59, 130, 246, 0.01)" : "rgba(59, 130, 246, 0.0)");
+      targetCtx.beginPath();
+      targetCtx.moveTo(x(0), yAt(vals[0]));
+      for (let i = 1; i <= last; i++) targetCtx.lineTo(x(i), yAt(vals[i]));
+      targetCtx.lineTo(x(last), topPad + plotH);
+      targetCtx.lineTo(x(0), topPad + plotH);
+      targetCtx.closePath();
+      targetCtx.fillStyle = grad;
+      targetCtx.fill();
+
+      targetCtx.beginPath();
+      targetCtx.moveTo(x(0), yAt(vals[0]));
+      for (let i = 1; i <= last; i++) targetCtx.lineTo(x(i), yAt(vals[i]));
+      targetCtx.strokeStyle = "#3b82f6";
+      targetCtx.lineWidth = 2;
+      targetCtx.lineJoin = "round";
+      targetCtx.stroke();
+
+      if (ma) {
+        targetCtx.beginPath();
+        targetCtx.moveTo(x(0), yAt(ma[0]));
+        for (let i = 1; i <= last; i++) targetCtx.lineTo(x(i), yAt(ma[i]));
+        targetCtx.strokeStyle = isLight ? "#d97706" : "#eab308";
+        targetCtx.lineWidth = 1.2;
+        targetCtx.setLineDash([4, 4]);
+        targetCtx.stroke();
+        targetCtx.setLineDash([]);
+      }
+
+      targetCtx.fillStyle = "#c49038";
+      for (const i of peakIndices) {
+        if (i > last) break;
+        targetCtx.beginPath();
+        targetCtx.arc(x(i), yAt(vals[i]), dotRadius, 0, Math.PI * 2);
+        targetCtx.fill();
+      }
+    }
+    drawSeriesPlot(ctx, top, bot, series.length);
 
     ctx = screenCtx;
     ctx.drawImage(plot, 0, 0, w, h);
@@ -3088,6 +3098,92 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
         drawHover(hoverPt);
       }
     };
+
+    const reveal = canvas._equityReveal || (canvas._equityReveal = { starts: 0, running: false, index: 0, top, bot });
+    reveal.running = false;
+    reveal.index = series.length - 1;
+    reveal.top = top;
+    reveal.bot = bot;
+    if (!canvas._equityAnimated && series.length > 1) {
+      canvas._equityAnimated = true;
+      const reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      if (!reduced && typeof requestAnimationFrame === "function") {
+        /* One bitmap, one prefix-domain transform per frame. The full series is never rebuilt. */
+        const prefixTop = new Float64Array(series.length);
+        const prefixBot = new Float64Array(series.length);
+        let pMin = 0, pMax = 0;
+        for (let i = 0; i < series.length; i++) {
+          if (vals[i] < pMin) pMin = vals[i];
+          if (vals[i] > pMax) pMax = vals[i];
+          prefixBot[i] = pMin;
+          prefixTop[i] = pMax;
+        }
+        const domainAt = (index) => {
+          const span = prefixTop[index] - prefixBot[index] || 1;
+          const domainPad = span * 0.15;
+          return { top: prefixTop[index] + domainPad, bot: prefixBot[index] - domainPad };
+        };
+        const drawPrefix = (index) => {
+          const domain = domainAt(index);
+          screenCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+          screenCtx.clearRect(0, 0, w, h);
+          drawAxes(screenCtx, domain.top, domain.bot, index + 1);
+          drawSeriesPlot(screenCtx, domain.top, domain.bot, index + 1);
+          const cy = topPad + (1 - (vals[index] - domain.bot) / (domain.top - domain.bot)) * plotH;
+          screenCtx.beginPath();
+          screenCtx.arc(x(index), cy, 3, 0, Math.PI * 2);
+          screenCtx.fillStyle = "#3b82f6";
+          screenCtx.fill();
+          screenCtx.lineWidth = 1.5;
+          screenCtx.strokeStyle = isLight ? "#ffffff" : "#151a22";
+          screenCtx.stroke();
+          reveal.index = index;
+          reveal.top = domain.top;
+          reveal.bot = domain.bot;
+        };
+        let raf = 0;
+        function finishReveal() {
+          if (raf) cancelAnimationFrame(raf);
+          raf = 0;
+          canvas._equityRAF = 0;
+          try {
+            screenCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            screenCtx.clearRect(0, 0, w, h);
+            drawAxes(screenCtx, top, bot, series.length);
+            screenCtx.drawImage(plot, 0, 0, plot.width / dpr, plot.height / dpr);
+            drawHover(hoverPt);
+          } finally {
+            reveal.running = false;
+            reveal.index = series.length - 1;
+            reveal.top = top;
+            reveal.bot = bot;
+            canvas._equityFinish = null;
+          }
+        }
+        reveal.starts++;
+        reveal.running = true;
+        reveal.index = 0;
+        try { drawPrefix(0); } catch (error) { canvas._equityRevealError = error.stack || String(error); }
+        const started = performance.now();
+        const duration = 1200;
+        canvas._equityFinish = finishReveal;
+        function tick(now) {
+          try {
+            const progress = Math.max(0, Math.min(1, (now - started) / duration));
+            if (progress >= 1) { finishReveal(); return; }
+            const eased = 1 - Math.pow(1 - progress, 3);
+            drawPrefix(Math.min(series.length - 1, Math.max(0, Math.round(eased * (series.length - 1)))));
+            raf = requestAnimationFrame(tick);
+            canvas._equityRAF = raf;
+          } catch (error) {
+            canvas._equityRevealError = error.stack || String(error);
+            try { finishReveal(); } catch (finishError) { canvas._equityRevealError += "\n" + (finishError.stack || finishError); }
+          }
+        }
+        raf = requestAnimationFrame(tick);
+        canvas._equityRAF = raf;
+      }
+    }
 
     // Set up hover and tooltip listeners once per canvas
     if (!canvas._listenersAttached) {
@@ -3738,8 +3834,13 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
     });
     observeLibraryCurves();
   }
+  function finishEquityReveals() {
+    $$("canvas").forEach((canvas) => {
+      if (canvas._equityFinish) canvas._equityFinish();
+    });
+  }
   window.matchMedia("(prefers-reduced-motion: reduce)").addEventListener("change", event => {
-    if (event.matches) { finishLibraryReveals(); accFinishCurveReveals(); }
+    if (event.matches) { finishLibraryReveals(); accFinishCurveReveals(); finishEquityReveals(); }
   });
 
   /* live monitor */
