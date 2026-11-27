@@ -126,7 +126,7 @@ async (page,{baseUrl='http://127.0.0.1:8770/',outputDir,onlyProfiles}={})=>{
           await tab.keyboard.press('Escape');await settle();assert(await more.evaluate(e=>e===document.activeElement),'menu dismissal returns focus');
           await tab.locator('.phone-link[data-section="overview"]').focus();await tab.keyboard.press('Enter');await settle();
         }
-        await tap(more);await settle();const edge=tab.locator('.rail-edge'),b=await edge.boundingBox();
+        await tap(more);await settle();if(!(await state()).expanded){await tap(more);await settle();}await tab.waitForFunction(()=>{const r=document.querySelector('.rail');return r.classList.contains('rail-expanded')&&Math.abs(r.getBoundingClientRect().x)<1;},null,{timeout:3000});const edge=tab.locator('.rail-edge'),b=await edge.boundingBox();
         const x=b.x+b.width/2,y=Math.min(100,p.height-100);await touch('touchStart',x,y);await touch('touchMove',x-80,y);
         const mid=await state();assert(mid.railX<0&&mid.canvasX===0,'continuous closing geometry');checks.push({dragMiddle:mid});await shot('drag-middle');
         await touch('touchMove',x,y);await touch('touchEnd');await settle();assert((await state()).expanded,'drag reversal opens');

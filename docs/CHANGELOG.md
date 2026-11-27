@@ -1,5 +1,20 @@
 # EdgeOS changelog and evidence history
 
+## 2026-11-27 — UI corrections release (`158b5a5`, published)
+
+[Exact-source CI 45993233856](https://github.com/EricOsas/edgeos/actions/runs/45993233856) passed. Published the exact 12-asset package to the existing here.now site at `01M8EDC81VPET2HBMV4SPK8PQY` from `01M8E4N4RFWJH6Z6RA82WNH7KV`; 9 assets unchanged. The previous live version remains the rollback base. No manual Worker deployment; `edgeos-ai` serves the same exact public assets.
+
+- Accounts: the Assets traded legend fills its card at Windows half-width; the provider back arrow aligns with the title; compact Myfxbook Rename/Forget actions sit in a padded bottom row while full desktop keeps the right-column placement. Existing account data and rename/forget behavior are unchanged.
+- Strategy Library: Gold X9 and the other card titles share the established hover treatment; the compact mobile X9 picker keeps a separate selected-preset label and remains independently keyboard/touch operable.
+- Monitor: phone pages keep one column with at least two card rows, desktop keeps the 2 × 2 arrangement, the scrollbar gap remains visible, and the tiny-width pager wraps without squeezing its buttons. Existing horizontal paging, selection and one-family accounting are unchanged.
+- Charts and navigation: the post-cancellation chart tooltip recovers correctly; pin/unpin reuses cached chart geometry; collapsed-rail icons are centered and the brand home has no stray border.
+- Tests and CI: the Accounts fixture now matches API paths across local and live origins; the phone drag check waits for the opened panel before measuring its edge. CI's stale collapsed-rail CSS expectation was corrected in `158b5a5`; the first run `45992911106` failed only on that invariant.
+
+Local verification: 265/265 Node tests with Wrangler 4.168.0 collecting 12 public assets and rejecting 9 private paths; 18/18 layout/theme cases on Chrome 150.0.7871.24 and Chromium 101.0.4950.0; 30/30 native Chrome 150 phone-navigation cases. The 12 staged files were byte-equal to the commit. Live readback: 12/12 assets exact on both origins, site root and `/index.html` exact after removing only host-injected OG/Twitter metadata, here.now manifest 12/12 exact, private account paths 404, unauthenticated Worker `/api/accounts` 401. The live native Chrome 150 phone matrix passed 30/30 after the drag-check stabilization; live synthetic Accounts passed at desktop and 390px, and the live X9 fixture passed at both widths. Physical Android, successful authenticated Myfxbook login and nickname persistence remain owner tests. [Deployment details](DEPLOYMENT.md#2026-11-27--ui-corrections-release--awaiting-owner-verification).
+
+
+# EdgeOS changelog and evidence history
+
 ## 2026-11-27 — Android visible viewport and Integrations touch/Monitor correction (`8a028a1`, published)
 
 [Exact-source CI 45972028008](https://github.com/EricOsas/edgeos/actions/runs/45972028008) passed. Published here.now `01M8E4N4RFWJH6Z6RA82WNH7KV` from `01M8E2KVJSG6AF5BEZWCK9268D`; Worker `bdfa6ee7-d8df-4010-b24f-66f8a913c16c` from `ddba1906-f8cb-4014-a701-921de07ce58d`. [Deployment proof](DEPLOYMENT.md): DeepAI reported exact 12-asset owner/public coverage and private endpoint denials. Local 265/265; the CI Wrangler fixture independently counted 11 because its expected list omitted `js/accounts-view.js`, not because the deployment omitted it. Owner confirmed delivery of the fixes; no separate physical Android or authenticated-account verification is recorded. Later Monitor and Library feedback is indexed in [BACKLOG](BACKLOG.md#2026-11-27--current-queue).

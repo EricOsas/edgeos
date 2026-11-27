@@ -31,7 +31,8 @@ async () => {
   ];
   const realFetch = window.fetch.bind(window);
   window.fetch = (input, init) => {
-    const url = typeof input === 'string' ? input : input.url;
+    const raw = typeof input === 'string' ? input : input.url;
+    const url = new URL(raw, location.href).pathname;
     if (url === '/api/accounts') return Promise.resolve(json({ generated_at: '2026-11-24T12:00:00.000Z', accounts }));
     if (url === '/api/connections') return Promise.resolve(json({ connections }));
     if (url.indexOf('/api/accounts/opening-balances') === 0) return Promise.resolve(json({ opening_balances: [] }));

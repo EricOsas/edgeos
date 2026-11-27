@@ -1,5 +1,15 @@
 # EdgeOS deployment and rollback policy
 
+## 2026-11-27 — UI corrections release / Awaiting Owner Verification
+
+Published source `158b5a50088f2a0330f67cd94f813cb03b2555ec` after [exact-source CI 45993233856](https://github.com/EricOsas/edgeos/actions/runs/45993233856) passed in 28s. The first run on `cf680c2` (`45992911106`) failed only because the test still expected the old collapsed-rail padding; `158b5a5` corrected the invariant, not the runtime. The here.now slug was updated in place to `01M8EDC81VPET2HBMV4SPK8PQY` from `01M8E4N4RFWJH6Z6RA82WNH7KV`; 12 assets, 9 unchanged. The previous version is the rollback base. No manual Worker deployment was issued; the existing `edgeos-ai` deployment serves the matching public assets.
+
+Live readback is `failures=0`: all 12 allowlisted files are byte-exact on both here.now and the Worker; site root and `/index.html` equal the committed HTML after removing only host-injected `og:`/`twitter:` metadata; the here.now manifest reports 12 exact hashes; `data/accounts.json`, its query variant and uppercase variant return 404; unauthenticated Worker `/api/accounts` returns 401 and response bodies were discarded. The staged package was built from `git archive` of `158b5a5` and every one of the 12 files matched its committed blob.
+
+Local gates before publication: 265/265 Node tests with Wrangler 4.168.0 collecting exactly 12 public assets and rejecting 9 excluded paths; 18/18 layout/theme cases on each of Chrome 150.0.7871.24 and Chromium 101.0.4950.0; 30/30 native Chrome 150 phone-navigation cases. The live native Chrome 150 phone matrix passed 30/30 across its 15 profiles and both themes after the drag check waited for the opened panel; live synthetic Accounts passed at 1440px and 390px in both themes with no console errors, and the live X9 fixture passed at both widths. Physical Android, successful authenticated Myfxbook login and nickname persistence remain separate owner tests. [Changelog](CHANGELOG.md#2026-11-27--ui-corrections-release-158b5a5-published).
+
+# EdgeOS deployment and rollback policy
+
 ## 2026-11-27 — Android viewport and Integrations gesture release / Awaiting Owner Verification
 
 Pushed `8a028a113c2e21ba757a2344b16d8bacdfdb245a` with [passing exact-source CI](https://github.com/EricOsas/edgeos/actions/runs/45972028008). Existing here.now slug updated to `01M8E4N4RFWJH6Z6RA82WNH7KV` from exact baseline `01M8E2KVJSG6AF5BEZWCK9268D`; 3 uploads, 9 unchanged. Owner manifest 12/12 exact; public non-HTML 11/11 exact; root and index exact after removing only `og:title`, `og:description`, `og:url`, `og:type`, `twitter:card`. Existing Worker `edgeos-ai` returned 12/12 exact plus root; version `bdfa6ee7-d8df-4010-b24f-66f8a913c16c` at 100% (deployment `d742e685-27ed-4b56-b80a-0513040f0104`) by read-only metadata. No manual Worker deployment. Four private account asset paths return 404 on both origins; Worker `/api/accounts` unauthenticated is 401; all private-route bodies discarded.
