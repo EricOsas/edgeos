@@ -38,7 +38,7 @@ async (page,{baseUrl='http://127.0.0.1:8770/',outputDir,onlyProfiles}={})=>{
       if(metrics.phone){assert(metrics.columns===2,'phone must keep two KPI columns');assert(metrics.rangeRows===1,'phone range controls must stay on one row');assert(metrics.kpiFont<=17,'phone values use compact scaling');}
       assert(metrics.tableWidth>=metrics.tableWrapWidth-1,'monitor must fill the available card width');
       assert(metrics.canvasScroll<=metrics.canvasWidth+1,'no page-level horizontal overflow');
-      assert(await tab.locator('.settings-icon').evaluate(e=>getComputedStyle(e).stroke==='none'&&getComputedStyle(e).fill!=='none'),'conventional filled Settings gear');
+      assert(await tab.locator('.settings-icon').evaluate(e=>getComputedStyle(e).stroke!=='none'&&getComputedStyle(e).fill==='none'),'inactive Settings gear is outlined and hollow');
       await tab.locator('#overview .time-btn[data-range="1m"]').click();
       const portfolioPeriod=await tab.locator('#eq-canvas').evaluate(e=>e._equityLayout.series);
       const monitorKeys=await tab.locator('#monitor-cards .monitor-card').evaluateAll(rows=>rows.map(row=>row.dataset.strategy));
@@ -51,7 +51,8 @@ async (page,{baseUrl='http://127.0.0.1:8770/',outputDir,onlyProfiles}={})=>{
         assert(await tab.locator('#overview').isVisible(),'monitor selection stays on Overview');
         assert(equalSeries(await tab.locator('#eq-canvas').evaluate(e=>e._equityLayout.series),expected),'overview curve uses exact selected strategy/platform and existing period');
         assert(await tab.locator('#kpis .kpi-value').first().textContent()===usd(total),'overview KPI follows selected strategy');
-        assert((await tab.locator('#overview-equity-title').textContent()).includes(strategy.name+' · '+strategy.platform),'chart title identifies the selected strategy and platform');
+        const displayName=strategy.name.replace(/ \((Extremely low|Low|Moderate|High|Very high)\)$/, ' · $1');
+        assert((await tab.locator('#overview-equity-title').textContent())===displayName+' · '+strategy.platform+' equity','chart title identifies the selected strategy, frequency tier and platform');
         assert(await row.locator('.monitor-select').getAttribute('aria-pressed')==='true','selected monitor tile is accessible');
       }
       if(outputDir)await tab.screenshot({path:`${outputDir}/${p.name}-${theme}-selection.png`});

@@ -60,7 +60,7 @@ return {page:color('body').backgroundColor,card:color('#overview .card').backgro
           const unpinned=await checkpoint('unpinned'); check(!unpinned.pinned && Math.abs(unpinned.width-55)<1,'Unpin must restore compact sidebar');
           check(await fingerprint()===originalData,'Pin/unpin must preserve curve values and peak identities');
           check(states.filter(s=>!s.pinned).every(s=>s.nav===compact.nav && s.navInk===compact.navInk && s.navIcon===compact.navIcon),'Accepted unpinned navigation colors must remain constant');
-          check(pinned.nav!==pinned.rail && pinned.navMarker!=='none','Pinned selected navigation must have a distinct surface and marker');
+          check(pinned.nav!==pinned.rail && pinned.navMarker==='none','Pinned selected navigation uses a distinct surface without a redundant left marker');
           check(contrast(pinned.navIcon,pinned.nav)>=3,'Pinned navigation blue indicator must remain distinguishable');
           check(pinned.pinFill!==hover.pinFill && pinned.pinFill!=='none','Pinned icon must visibly fill the sidebar pane');
           check(pinned.pinPressed==='true' && hover.pinPressed==='false' && unpinned.pinPressed==='false','Pin pressed state must track pin/unpin');

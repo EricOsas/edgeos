@@ -1,5 +1,13 @@
 # EdgeOS changelog and evidence history
 
+## 2026-11-27 — local Overview, Library and Settings follow-up (not deployed)
+
+- Overview keeps its own sort and one selected variant per family. The Monitor is now a native horizontal scroller with compact Previous/Next paging; the old vertical frame and “Scroll” badge are gone. KPI icons use the Accounts outline style.
+- Strategy Library is always A–Z. Clicking the Gold X9 card body, curve or metrics opens the selected tier while its native picker remains independent. Copy now says **Frequency tier** for `TradeFrequency`; only ten display labels changed across five profiles. All tier values, curves and trading records are unchanged.
+- Settings cards keep intrinsic heights; the Accounts entry separates the provider marks from both text lines. The Integrations header keeps Close on the title row; mobile login rows keep Active away from long masked emails. Sidebar retains the selected surface but not the left marker; the inactive gear is hollow. The Accounts Assets traded card uses the full desktop width without changing account tiles or calculations.
+
+Local verification: 260/260 Node tests with Wrangler 4.168.0 manifest proof, 38/38 publisher scenarios, cloud coverage and UI invariants. Twelve exact local asset bytes matched; 18/18 viewport/theme cases per installed Chromium 101.0.4950.0 and Chrome 150.0.7871.24 including targeted reruns, with synthetic account fixtures. Eight focused native Chrome 150 cases exercised Monitor touch/wheel/keyboard, X9 hit area and Desktop-site Builder focus; 390px curve reveal sampled at 4× CPU slowdown in both themes. The longer mixed-input Chrome 150 chart path still fails on base and candidate: a late `mouseleave` clears the post-cancel tooltip; the isolated touch path passes on both. No CI, push, deployment or physical-device acceptance for this follow-up. See [AI-HANDOFF](../AI-HANDOFF.md) and [backlog](BACKLOG.md) for release and feature gates.
+
 ## 2026-11-27 — Live accounts login, nicknames, settings theme, Library toolbar and variant integrity
 
 Published source `3543906` to the existing site at version `01M8DJ4TM2ZCFP2ZXGBH5JH1DX` (base `01M8BV7RP785RC3TG0GF7X9MMM`, 12 assets, 5 uploaded) and deployed Worker `edgeos-ai` version `2b185486-b810-4df3-8038-47852c164cb5`.

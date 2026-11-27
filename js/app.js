@@ -901,6 +901,10 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
     if (!account || !canvas) return;
     renderEquityChart(canvas, account, "account", () => accEquitySeries(account));
   }
+  function kpiIcon(shape) {
+    return '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + shape + '</svg>';
+  }
+  const KPI_WALLET = kpiIcon('<path d="M3 7h18v12H3z"/><path d="M3 7l3-3h12l3 3"/><path d="M16 13h2"/>');
   function renderAccountKpis(account) {
     const box = $("#acc-kpis");
     if (!box) return;
@@ -913,10 +917,10 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
     const gainText = gain == null ? "—" : (gain > 0 ? "+" : "") + gain.toFixed(2) + "%";
     const float = account.floatingPl;
     const icons = {
-      wallet: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h18v12H3z"/><path d="M3 7l3-3h12l3 3"/><path d="M16 13h2"/></svg>',
-      curve: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l5-5 4 3 6-8"/><path d="M3 21h18"/></svg>',
-      float: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5"/><path d="M5 12l7-7 7 7"/></svg>',
-      percent: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 5 5 19"/><circle cx="6.5" cy="6.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/></svg>'
+      wallet: KPI_WALLET,
+      curve: kpiIcon('<path d="M3 17l5-5 4 3 6-8"/><path d="M3 21h18"/>'),
+      float: kpiIcon('<path d="M12 19V5"/><path d="M5 12l7-7 7 7"/>'),
+      percent: kpiIcon('<path d="M19 5 5 19"/><circle cx="6.5" cy="6.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/>')
     };
     const cells = [
       { label: "Balance", value: account.balance == null ? "—" : fmtUsd(account.balance, false), sub: account.currency || "Account currency", icon: icons.wallet },
@@ -2651,13 +2655,12 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
       ddText = "No drawdown in selected period";
     }
 
-    const iconPnl = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12l2-2m0 0l7-7 7 7M3 12v12"/></svg>';
-    const iconCal = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>';
-    const iconCheck = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 12c0-4.97-4.03-9-9-9s-9 4.03-9 9 4.03 9 9 9 9-4.03 9-9zm0 16c-3.87 0-7-3.13-7-7s3.13-7 7-7 7 3.13 7 7-3.13 7-7 7z"/><path d="M9 12l2 2 4-4"/></svg>';
-    const iconDd = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12l-2 2m0 0l7-7 7 7M21 12v12"/></svg>';
+    const iconCal = kpiIcon('<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18m-12 5h6m-3-3v6"/>');
+    const iconCheck = kpiIcon('<circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-5"/>');
+    const iconDd = kpiIcon('<path d="m3 5 6 6 4-3 8 8m0-5v5h-5"/><path d="M3 21h18"/>');
 
     const kpis = [
-      { label: "TOTAL P&L", value: fmtUsd(net), icon: iconPnl, cls: clsSign(net) },
+      { label: "TOTAL P&L", value: fmtUsd(net), icon: KPI_WALLET, cls: clsSign(net) },
       { label: "POSITIVE-DAY P&L", value: fmtUsd(posSum), icon: iconCal, cls: clsSign(posSum) },
       { label: "WINNING DAYS", value: winPct + "%", icon: iconCheck },
       { label: "MAX DRAWDOWN", value: fmtUsd(maxDD, false), sub: ddText, cls: "neg", icon: iconDd },
@@ -3136,14 +3139,63 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
     }
   }
 
-  function renderMonitorTable() {
+  const monitorFrame = $("#monitor-frame");
+  const MONITOR_PAGE_SIZE = 2;
+
+  function monitorPageOffset(pages, index) {
+    return pages[index] ? pages[index].offsetLeft - pages[0].offsetLeft : 0;
+  }
+  function currentMonitorPage(pages) {
+    const left = monitorFrame.scrollLeft;
+    let page = 0;
+    for (let i = 1; i < pages.length; i++) {
+      if (Math.abs(monitorPageOffset(pages, i) - left) < Math.abs(monitorPageOffset(pages, page) - left)) page = i;
+    }
+    return page;
+  }
+  function syncMonitorPages() {
+    const pages = $("#monitor-cards").children;
+    const pager = $("#monitor-pages");
+    pager.hidden = pages.length < 2;
+    if (pager.hidden || !monitorFrame.clientWidth) return;
+    const index = currentMonitorPage(pages);
+    const status = $("#monitor-page"), text = "Page " + (index + 1) + " of " + pages.length;
+    if (status.textContent !== text) status.textContent = text;
+    $("#monitor-prev").setAttribute("aria-disabled", String(index === 0));
+    $("#monitor-next").setAttribute("aria-disabled", String(index === pages.length - 1));
+  }
+  function stepMonitorPage(direction) {
+    const pages = $("#monitor-cards").children;
+    const next = currentMonitorPage(pages) + direction;
+    if (!pages[next]) return;
+    monitorFrame.scrollLeft = monitorPageOffset(pages, next);
+    syncMonitorPages();
+  }
+  if ("onscrollend" in monitorFrame) monitorFrame.addEventListener("scrollend", syncMonitorPages);
+  else {
+    let settled;
+    monitorFrame.addEventListener("scroll", () => {
+      clearTimeout(settled);
+      settled = setTimeout(syncMonitorPages, 120);
+    }, { passive: true });
+  }
+  new ResizeObserver(syncMonitorPages).observe(monitorFrame);
+  $("#monitor-prev").addEventListener("click", () => stepMonitorPage(-1));
+  $("#monitor-next").addEventListener("click", () => stepMonitorPage(1));
+
+  function renderMonitorTable(resetPage = false) {
     const grid = $("#monitor-cards");
-    if (!grid) return;
+    const current = resetPage ? 0 : currentMonitorPage(grid.children);
     grid.replaceChildren();
     const groups = overviewGroups();
-    const hint = $("#monitor-hint");
-    if (hint) hint.textContent = groups.length + " · scroll";
-    groups.forEach((group) => {
+    let page;
+    groups.forEach((group, index) => {
+      if (index % MONITOR_PAGE_SIZE === 0) {
+        page = document.createElement("div");
+        page.className = "monitor-page";
+        page.setAttribute("role", "presentation");
+        grid.appendChild(page);
+      }
       const family = group.members.length > 1;
       const s = selectedOverviewStrategy(group);
       const selected = STATE.overviewStrategy === s;
@@ -3166,7 +3218,7 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
       if (family) {
         const select = document.createElement("select");
         select.className = "monitor-variant";
-        select.setAttribute("aria-label", "Risk tier for " + group.family);
+        select.setAttribute("aria-label", "Frequency tier for " + group.family);
         select.innerHTML = group.members.map((member) => "<option value='" + esc(member.name) + "'" + (member === s ? " selected" : "") + ">" + esc(strategyVariant(member).label) + "</option>").join("");
         select.addEventListener("change", () => {
           const member = group.members.find((candidate) => candidate.name === select.value);
@@ -3185,10 +3237,11 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
         card.appendChild(select);
       }
       card.querySelector("button").addEventListener("click", () => toggleOverviewStrategy(s));
-      grid.appendChild(card);
+      page.appendChild(card);
     });
-    const sort = $("#monitor-sort");
-    if (sort) sort.value = STATE.sort.key;
+    monitorFrame.scrollLeft = monitorPageOffset(grid.children, Math.min(current, grid.children.length - 1));
+    syncMonitorPages();
+    syncMonitorSort();
   }
 
   function renderAlerts() {
@@ -3241,15 +3294,16 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
   }
   function libraryRows() {
     const q = (STATE.libFilter || "").toLowerCase(), platform = STATE.libPlatform || "all";
-    return sortRows(STATE.strategies).filter((s) =>
+    return STATE.strategies.filter((s) =>
       (platform === "all" || s.platform === platform) &&
-      (s.name + " " + s.platform + " " + (s.instrument || "")).toLowerCase().includes(q));
+      (s.name + " " + s.platform + " " + (s.instrument || "")).toLowerCase().includes(q))
+      .sort((a, b) => rowCollator.compare(strategyVariant(a)?.family || a.name, strategyVariant(b)?.family || b.name));
   }
   /* A strategy family is one implementation whose parenthetical rows are parameter
      presets on the same platform and instrument. Instrument variants such as
      GotobiFix stay separate cards because their asset performance is not interchangeable. */
-  const RISK_VARIANT_NAMES = ["Extremely low", "Low", "Moderate", "High", "Very high"];
-  const RISK_VARIANT_RANK = new Map(RISK_VARIANT_NAMES.map((name, index) => [name, index]));
+  const FREQUENCY_VARIANT_NAMES = ["Extremely low", "Low", "Moderate", "High", "Very high"];
+  const FREQUENCY_VARIANT_RANK = new Map(FREQUENCY_VARIANT_NAMES.map((name, index) => [name, index]));
   function strategyVariant(strategy) {
     const match = /^(.*) \((Extremely low|Low|Moderate|High|Very high)\)$/.exec(String(strategy && strategy.name || "").trim());
     return match ? { family: match[1].trim(), label: match[2] } : null;
@@ -3260,7 +3314,7 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
     return STATE.strategies.filter((candidate) => {
       const other = strategyVariant(candidate);
       return other && other.family === variant.family && candidate.platform === strategy.platform && String(candidate.instrument || "") === String(strategy.instrument || "");
-    }).sort((a, b) => (RISK_VARIANT_RANK.get(strategyVariant(a).label) || 0) - (RISK_VARIANT_RANK.get(strategyVariant(b).label) || 0));
+    }).sort((a, b) => FREQUENCY_VARIANT_RANK.get(strategyVariant(a).label) - FREQUENCY_VARIANT_RANK.get(strategyVariant(b).label));
   }
   function libraryGroups(rows) {
     const groups = [], byKey = new Map();
@@ -3279,7 +3333,7 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
     });
     groups.forEach((group) => {
       if (group.members.length < 2) return;
-      group.members.sort((a, b) => (RISK_VARIANT_RANK.get(strategyVariant(a).label) || 0) - (RISK_VARIANT_RANK.get(strategyVariant(b).label) || 0));
+      group.members.sort((a, b) => FREQUENCY_VARIANT_RANK.get(strategyVariant(a).label) - FREQUENCY_VARIANT_RANK.get(strategyVariant(b).label));
     });
     return groups;
   }
@@ -3517,18 +3571,18 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
       if (family) {
         card.dataset.family = group.key;
         card.setAttribute("role", "group");
-        card.setAttribute("aria-label", group.family + " strategy family, " + group.members.length + " risk tiers");
+        card.setAttribute("aria-label", group.family + " strategy family, " + group.members.length + " frequency tiers");
       } else {
         card.dataset.strategy = s.platform + "::" + s.name; card.tabIndex = 0;
         card.setAttribute("role", "button"); card.setAttribute("aria-label", s.name + " " + s.platform + " strategy detail");
       }
       const title = family ? group.family : s.name;
       const meta = family
-        ? esc(s.instrument) + " <span aria-hidden='true'>·</span> " + group.members.length + " risk tiers"
+        ? esc(s.instrument) + " <span aria-hidden='true'>·</span> " + group.members.length + " frequency tiers"
         : esc(s.instrument) + " <span aria-hidden='true'>·</span> " + s.trades + " trades";
       let variantControl = "";
       if (family) {
-        variantControl = "<select class='lib-variant-select' data-lib-variant='" + esc(group.key) + "' aria-label='Risk tier for " + esc(group.family) + "'>" +
+        variantControl = "<select class='lib-variant-select' data-lib-variant='" + esc(group.key) + "' aria-label='Frequency tier for " + esc(group.family) + "'>" +
           group.members.map((member) => "<option value='" + esc(member.name) + "'" + (member === s ? " selected" : "") + ">" + esc(strategyVariant(member).label) + "</option>").join("") +
           "</select>";
       }
@@ -3761,7 +3815,7 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
     $("#profile-details").open = false;
     for (const id of ["profile-thesis", "profile-rules", "profile-source-note", "profile-parameter-note", "profile-parameters"]) $("#" + id).textContent = "";
     try {
-      if (!strategyProfilesPromise) strategyProfilesPromise = fetch("data/strategy-profiles.json?v=c2ab177db47e").then(response => {
+      if (!strategyProfilesPromise) strategyProfilesPromise = fetch("data/strategy-profiles.json?v=61e88761b181").then(response => {
         if (!response.ok) throw new Error("Profiles unavailable");
         return response.json();
       }).catch(error => { strategyProfilesPromise = null; throw error; });
@@ -3873,8 +3927,7 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
     syncMonitorSort();
     const status = $("#monitor-sort-status");
     if (status) status.textContent = "Sorted by " + monitorSort.options[monitorSort.selectedIndex].text + (STATE.sort.dir === 1 ? ", ascending." : ", descending.");
-    if (STATE.active === "overview") renderMonitorTable();
-    else if (STATE.active === "library") renderLibrary();
+    if (STATE.active === "overview") renderMonitorTable(true);
     else if (STATE.active === "live-monitor") renderLiveMonitor();
   });
   syncMonitorSort();

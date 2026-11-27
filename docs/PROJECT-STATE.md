@@ -1,5 +1,9 @@
 # EdgeOS project state
 
+## 2026-11-27 — local UI follow-up, separate from release and feature design gates
+
+`main`/`origin/main` start at documentation checkpoint `b4abeb8`; previous production source `3543906` and environment evidence are below. The owner-directed Library/Gold X9, Monitor, Settings, Accounts assets and icon corrections are local only. No backend, trade data, production, staging or preview change. The admin reviewed the feature direction; [OVW-01's BLS link-only slice](ROADMAP.md#2026-11-27--first-scheduled-feature-in-design-review-official-bls-links) is next for owner review, not a synchronized calendar. Data/Python, Portfolio ranking and Builder remain separately gated. Scheduled multi-login credential isolation and three genuine six-hour production windows are unproved. The owner now requires a pushed, live candidate to validate fixes and directed pushing this batch after the admin notice. Live delivery remains subject to exact-source CI, fresh-base and package/privacy gates and is not acceptance. The admin's local-only review is historical, preceding this clarification. [Next-batch feedback](BACKLOG.md#2026-11-27--owner-additions-for-the-next-batch-queued-no-runtime-changes) stays queued.
+
 ## 2026-11-27 — accounts/auth and UI batch live; awaiting user verification
 
 Source `3543906fe6684667e9f7976f50b32c97942b31b4` is published to the existing here.now site at `01M8DJ4TM2ZCFP2ZXGBH5JH1DX` (12 assets) and Worker `edgeos-ai` at `2b185486-b810-4df3-8038-47852c164cb5`. The batch restores cross-site credentialed login, partitioned session cookies, optional Myfxbook nicknames and rename, the wide Library toolbar, floating/on-accent Settings controls, sidebar/phone outside-tap behavior, and one-per-family Overview variant accounting.

@@ -13,7 +13,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/app.css?v=edf7f8eeabba">
+<link rel="stylesheet" href="css/app.css?v=6678cd2535b7">
 <script>
   if ('serviceWorker' in navigator) {
     const hadController = !!navigator.serviceWorker.controller;
@@ -117,7 +117,6 @@
         <div class="card" style="grid-column: 1 / span 2;">
           <div class="card-head">
             <h3>Strategy monitor</h3>
-            <div class="monitor-tools"><span class="monitor-hint" id="monitor-hint" aria-hidden="true"></span>
             <label class="monitor-sort">Sort
               <select id="monitor-sort">
                 <option value="pnl">Net P&amp;L</option>
@@ -125,10 +124,15 @@
                 <option value="dd">Max DD</option>
                 <option value="strategy">Name</option>
               </select>
-            </label></div>
+            </label>
           </div>
           <div class="monitor-frame" id="monitor-frame" role="region" aria-label="Strategy performance monitor" tabindex="0">
             <div class="monitor-grid" id="monitor-cards" role="list"></div>
+          </div>
+          <div class="trade-pagination monitor-pagination" id="monitor-pages" role="group" aria-label="Strategy monitor pages" hidden>
+            <button class="btn ghost" id="monitor-prev" type="button" aria-controls="monitor-frame" aria-disabled="true">Previous</button>
+            <span id="monitor-page" role="status"></span>
+            <button class="btn ghost" id="monitor-next" type="button" aria-controls="monitor-frame">Next</button>
           </div>
           <p class="sr-only" id="monitor-sort-status" role="status" aria-live="polite"></p>
         </div>
@@ -322,8 +326,9 @@
           <span class="pill neu" id="int-summary">Not connected</span>
         </div>
         <button class="int-entry" type="button" id="open-integrations">
+          <span class="int-logos" aria-hidden="true"><img src="assets/logos/myfxbook.png" width="24" height="24" alt=""><img src="assets/logos/metatrader5.png" width="24" height="24" alt=""></span>
           <span class="int-id">
-            <span class="int-id-title"><span class="int-logos" aria-hidden="true"><img src="assets/logos/myfxbook.png" width="22" height="22" alt=""><img src="assets/logos/metatrader5.png" width="22" height="22" alt=""></span><strong>Accounts integrations</strong></span>
+            <strong>Accounts integrations</strong>
             <span class="small muted-label">Myfxbook, Direct MT5</span>
           </span>
           <span class="int-entry-go" aria-hidden="true">Open →</span>
@@ -364,11 +369,12 @@
 
     <dialog id="integrations" class="settings-sheet" aria-labelledby="integrations-title" closedby="any">
       <div class="title-row">
-        <div><h1 id="integrations-title">Integrations</h1><span class="title-sub">Connect providers that supply read-only account data</span></div>
+        <h1 id="integrations-title">Integrations</h1>
         <div class="title-actions">
           <button class="btn ghost" type="button" id="integrations-back">Back to Settings</button>
           <button class="btn ghost settings-sheet-close" type="button" id="integrations-close" aria-label="Close integrations">Close</button>
         </div>
+        <p class="title-sub">Connect providers that supply read-only account data</p>
       </div>
       <div class="card" style="margin-bottom:16px;">
         <div class="card-head">
@@ -427,7 +433,7 @@
     <div id="detail" class="section" style="display:none">
       <div class="title-row">
         <div><h1 id="detail-title">Strategy</h1><span id="detail-sub"></span></div>
-        <div class="title-actions"><label class="detail-variant" id="detail-variant-wrap" hidden><span>Risk tier</span><select id="detail-variant"></select></label><button class="btn ghost" id="detail-close">Close</button></div>
+        <div class="title-actions"><label class="detail-variant" id="detail-variant-wrap" hidden><span>Frequency tier</span><select id="detail-variant" aria-label="Frequency tier"></select></label><button class="btn ghost" id="detail-close">Close</button></div>
       </div>
       <div class="detail-grid" id="detail-grid">
         <div class="card" id="strategy-profile">
@@ -491,6 +497,6 @@
 <div class="pull-refresh" id="pull-refresh" hidden role="status" aria-live="polite"><span class="pull-refresh-icon" aria-hidden="true"></span><span id="pull-refresh-text">Pull to refresh</span></div>
 <script src="js/attribution.js?v=0dac0e0224bb"></script>
 <script src="js/accounts-view.js?v=4532374d57c0"></script>
-<script src="js/app.js?v=8d2f422040f4"></script>
+<script src="js/app.js?v=520da15f18ee"></script>
 </body>
 </html>

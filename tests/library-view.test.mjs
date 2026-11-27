@@ -12,7 +12,7 @@ const generated=[
 ];
 function runtime(failingStorage=false){
  const stored=new Map([['edgeos:library:view:v2','list']]);
- const sandbox={STATE:{active:'strategy-library',libSubTab:'library',strategies:structuredClone(generated),sort:{key:'pnl',dir:-1}},localStorage:{getItem:key=>{if(failingStorage)throw Error('storage unavailable');return stored.get(key)||null;},setItem:(key,value)=>{if(failingStorage)throw Error('storage unavailable');stored.set(key,value);}},Map,Set,window:{matchMedia:()=>({matches:false,addEventListener(){}})},document:{},$:()=>null,$$:()=>[],sortRows:rows=>rows.slice(),requestAnimationFrame:()=>{},cancelAnimationFrame(){}};
+ const sandbox={STATE:{active:'strategy-library',libSubTab:'library',strategies:structuredClone(generated),sort:{key:'pnl',dir:-1}},localStorage:{getItem:key=>{if(failingStorage)throw Error('storage unavailable');return stored.get(key)||null;},setItem:(key,value)=>{if(failingStorage)throw Error('storage unavailable');stored.set(key,value);}},Map,Set,window:{matchMedia:()=>({matches:false,addEventListener(){}})},document:{},$:()=>null,$$:()=>[],rowCollator:new Intl.Collator(undefined,{numeric:true,sensitivity:'base'}),sortRows:rows=>rows.slice().sort((a,b)=>(a.total_net_pnl_usd-b.total_net_pnl_usd)*sandbox.STATE.sort.dir),requestAnimationFrame:()=>{},cancelAnimationFrame(){}};
  vm.createContext(sandbox);vm.runInContext(block,sandbox);
  // Selection tests isolate rendering; full DOM/motion behavior has a browser gate.
  sandbox.renderLibrary=()=>{};
@@ -29,9 +29,15 @@ test('only Tiles and Cards remain selectable; the removed List mode falls back t
 test('view selection still works when harmless preference storage is unavailable',()=>{
  const r=runtime(true);r.setLibView('tiles');assert.equal(r.libView(),'tiles');r.setLibView('cards');assert.equal(r.libView(),'cards');
 });
+test('Library orders names A–Z independently of the Monitor sort and direction',()=>{
+ const r=runtime();const order=['Other strategy','Same strategy','Same strategy'];
+ for(const sort of [{key:'pnl',dir:-1},{key:'pf',dir:-1},{key:'strategy',dir:1}]){
+  r.STATE.sort=sort;assert.deepEqual(plain(r.libraryRows().map(row=>row.name)),order);
+ }
+});
 test('platform and text filtering preserve exact strategy identities, metrics and curves',()=>{
  const r=runtime();assert.equal(typeof r.libraryRows,'function','shared Library filter must exist');
- const before=plain(r.STATE.strategies);assert.deepEqual(plain(r.libraryRows()),before);
+ const before=plain(r.STATE.strategies);assert.deepEqual(plain(r.libraryRows()),[before[2],before[0],before[1]]);
  r.STATE.libPlatform='MT5';assert.deepEqual(plain(r.libraryRows()),[before[0]]);
  r.STATE.libPlatform='all';r.STATE.libFilter='same strategy nt8';assert.deepEqual(plain(r.libraryRows()),[before[1]]);
  r.STATE.libFilter='missing strategy';assert.deepEqual(plain(r.libraryRows()),[]);

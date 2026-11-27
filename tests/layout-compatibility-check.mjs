@@ -6,8 +6,9 @@ import { spawn, execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import assert from 'node:assert/strict';
 
-const [executable, baseUrl, outputDir, profileFilter, expectedFileVersion] = process.argv.slice(2);
-assert(executable && baseUrl && outputDir, 'Usage: node layout-compatibility-check.mjs <chrome> <site-url> <evidence-directory> [profile-filter] [expected-file-version]');
+const [executable, baseUrl, outputDir, profileFilter, expectedFileVersion, sourceRef = 'HEAD'] = process.argv.slice(2);
+assert(executable && baseUrl && outputDir, 'Usage: node layout-compatibility-check.mjs <chrome> <site-url> <evidence-directory> [profile-filter] [expected-file-version] [source-ref|worktree]');
+assert(sourceRef !== 'worktree' || ['127.0.0.1', 'localhost', '[::1]'].includes(new URL(baseUrl).hostname), 'Worktree byte checks are for loopback only');
 if (expectedFileVersion) {
   const fileVersion = execFileSync('powershell', ['-NoProfile', '-Command', `(Get-Item -LiteralPath '${executable.replace(/'/g, "''")}').VersionInfo.FileVersion`], { encoding: 'utf8' }).trim();
   assert.equal(fileVersion, expectedFileVersion, 'browser executable FileVersion must match the claimed engine');
@@ -28,23 +29,28 @@ const allProfiles = [
 ];
 const profiles = profileFilter && profileFilter !== '*' ? allProfiles.filter(profile => profile.name.includes(profileFilter)) : allProfiles;
 assert(profiles.length > 0, 'profile filter matches at least one profile: ' + profileFilter);
-const evidence = { siteUrl: baseUrl, browser: null, assets: {}, results: [] };
-for (const asset of ['css/app.css', 'js/app.js', 'data/strategies.json', 'data/strategy-profiles.json', 'data/strategy-trades.json']) {
+const evidence = { siteUrl: baseUrl, sourceRef, browser: null, assets: {}, servedAssetHashes: {}, results: [] };
+const assets = ['css/app.css', 'js/app.js', 'js/accounts-view.js', 'data/strategies.json', 'data/strategy-profiles.json', 'data/strategy-trades.json', 'assets/logos/myfxbook.png', 'assets/logos/metatrader5.png'];
+if (sourceRef === 'worktree') assets.push('index.html', 'css/design-tokens.css', 'js/attribution.js', 'sw.js');
+for (const asset of assets) {
   const response = await fetch(new URL(asset, baseUrl), { signal: AbortSignal.timeout(15000) });
   assert(response.ok, asset + ' loads');
   let bytes = Buffer.from(await response.arrayBuffer());
-  let expected = execFileSync('git', ['show', 'HEAD:' + asset], { cwd: root, maxBuffer: 64 * 1024 * 1024 });
-  if (/\.(?:css|js|json|html)$/.test(asset)) {
-    bytes = Buffer.from(bytes.toString('utf8').replace(/\r\n/g, "\n"));
-    expected = Buffer.from(expected.toString('utf8').replace(/\r\n/g, "\n"));
+  evidence.servedAssetHashes[asset] = hash(bytes);
+  let expected = sourceRef === 'worktree' ? await fs.readFile(path.join(root, asset))
+    : execFileSync('git', ['show', sourceRef + ':' + asset], { cwd: root, maxBuffer: 64 * 1024 * 1024 });
+  if (sourceRef !== 'worktree' && /\.(?:css|js|json|html)$/.test(asset)) {
+    bytes = Buffer.from(bytes.toString('utf8').replace(/\r\n/g, '\n'));
+    expected = Buffer.from(expected.toString('utf8').replace(/\r\n/g, '\n'));
   }
-  assert.equal(hash(bytes), hash(expected), asset + ': live bytes match the committed source');
+  assert.equal(hash(bytes), hash(expected), asset + ': matches ' + (sourceRef === 'worktree' ? 'the exact worktree bytes' : 'committed source ' + sourceRef + ' (line endings normalized for text)'));
   evidence.assets[asset] = hash(bytes);
 }
 await fs.mkdir(outputDir, { recursive: true });
 const fixture = await fs.readFile(path.join(root, 'tests/strategy-detail-devtools.js'), 'utf8');
 const libraryFixture = await fs.readFile(path.join(root, 'tests/library-controls-devtools.js'), 'utf8');
 const accountsFixture = await fs.readFile(path.join(root, 'tests/accounts-ui-devtools.js'), 'utf8');
+const familyFixture = await fs.readFile(path.join(root, 'tests/strategy-family-devtools.js'), 'utf8');
 const profileDir = await fs.mkdtemp(path.join(os.tmpdir(), 'edgeos-layout-cdp-'));
 const browser = spawn(executable, ['--headless', '--disable-gpu', '--no-sandbox', '--enable-logging=stderr', '--no-first-run', '--no-default-browser-check',
   '--disable-background-timer-throttling', '--disable-renderer-backgrounding', '--remote-debugging-address=127.0.0.1',
@@ -188,6 +194,12 @@ try {
       assert(Number.isFinite(maxHeight) && maxHeight <= 480, 'Trade pane keeps a bounded scroll height');
       result.tradeMaxHeight = maxHeight;
       await evaluate("document.querySelector(document.documentElement.dataset.navigation === 'phone' ? '.phone-link[data-section=\"overview\"]' : '.rail-link[data-section=\"overview\"]').click()");
+      const pageStatus = () => evaluate("document.querySelector('#monitor-page').textContent");
+      await activate('#monitor-next');
+      assert((await pageStatus()).startsWith('Page 2 of '), 'Native Next reaches page 2');
+      await activate('#monitor-prev');
+      assert((await pageStatus()).startsWith('Page 1 of '), 'Native Previous returns to page 1');
+      assert(await evaluate("(()=>{const f=document.querySelector('#monitor-frame');return f.scrollWidth>f.clientWidth&&f.scrollHeight<=f.clientHeight+1&&!document.querySelector('#monitor-hint')})()"), 'Monitor scrolls only horizontally, without the old badge');
       const portfolio = await evaluate("document.querySelector('#eq-canvas')._equityLayout.series");
       result.nativeActivations = [];
       for (let activation = 0; activation < 2; activation++) {
@@ -206,7 +218,8 @@ try {
       }
       assert.deepEqual(await evaluate("document.querySelector('#eq-canvas')._equityLayout.series"), portfolio, 'Native deselection restores the same portfolio curve');
       result.nativeInput = profile.mobile || profile.touch ? 'two native taps' : 'two native Enter activations';
-      if (profile.name === 'wide-desktop' && theme === 'dark') {
+      if (['wide-desktop', 'tecno-portrait'].includes(profile.name)) {
+        result.family = await evaluate('(' + familyFixture + ')()');
         await send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
         result.accounts = await evaluate('(' + accountsFixture + ')()');
         await send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'no-preference' }] });

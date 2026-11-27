@@ -1,5 +1,11 @@
 # EdgeOS decisions
 
+## 2026-11-27 — owner UI refinements and scheduled-feature review
+
+Library name order is independent of Monitor sort. The local Monitor correction uses horizontal paging (not the prior vertical inset), and the sidebar selected surface replaces the earlier left pill; the phone bottom bar's icon highlight is unchanged. Gold X9 keeps one family and its five authored `TradeFrequency` presets, not five implementations or risk tiers. Provider branding and login layout corrections do not authorize any Accounts/workflow redesign or scheduler change.
+
+The first scheduled feature design is [external BLS-only links](ROADMAP.md#2026-11-27--first-scheduled-feature-in-design-review-official-bls-links), not a complete calendar or automatic feed. The admin review recommended the design, not implementation or deployment. Release approval, per-login scheduled-sync isolation/three six-hour windows, staging security hold and Gate 9 remain separate.
+
 ## 2026-11-20 — Myfxbook Free-only implementation authorization
 
 Latest direct user instruction supersedes the Paid/VPS recommendations below, not Task 0 or historical acceptance. Dedicated Myfxbook **Workers Free + D1 Free** staging is approved; remaining technical choices are delegated to DeepAI. ZERO additional spending: no paid upgrade, database, VPS, domain, API/auth subscription, overage or paid fallback. Verify the selected account's actual Workers/D1 plan before provisioning; if not Free, stop without changing it. Production Worker `edgeos-ai` and the here.now site are untouched; production deployment still requires explicit approval.

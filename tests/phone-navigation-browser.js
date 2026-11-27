@@ -103,9 +103,9 @@ async (page,{baseUrl='http://127.0.0.1:8770/',outputDir,onlyProfiles}={})=>{
         checks.push({range,axis});if(range==='1m')await shot('monthly-chart');
       }
       assert(await fingerprint()===original,'range roundtrip preserves values and peaks');
-      const monitor=await tab.locator('#monitor-cards').evaluate(e=>{const card=e.querySelector('.monitor-card'),r=card.getBoundingClientRect();return {columns:getComputedStyle(e).gridTemplateColumns.split(' ').length,cardWidth:r.width,scroll:card.scrollWidth,width:card.clientWidth};});
-      if(metrics.canvasWidth<560){assert(monitor.columns===2,'monitor uses two compact tiles per phone row');assert(monitor.cardWidth<metrics.canvasWidth/2,'phone monitor tiles stay compact');}
-      assert(monitor.scroll<=monitor.width+1,'monitor tile content fits without clipping');
+      const monitor=await tab.locator('#monitor-cards .monitor-page').first().evaluate(e=>{const card=e.querySelector('.monitor-card'),frame=e.closest('#monitor-frame'),r=card.getBoundingClientRect();return {cards:e.children.length,width:card.clientWidth,scroll:card.scrollWidth,cardWidth:r.width,pageWidth:frame.clientWidth,stripWidth:frame.scrollWidth,stripHeight:frame.scrollHeight,frameHeight:frame.clientHeight};});
+      assert(monitor.cards===2&&monitor.stripWidth>monitor.pageWidth&&monitor.stripHeight<=monitor.frameHeight+1,'monitor pages two strategies at a time horizontally');
+      assert(monitor.scroll<=monitor.width+1&&monitor.cardWidth<=monitor.pageWidth,'monitor tile content fits without clipping');
       checks.push({monitor});
       if(p.phone){
         const more=tab.locator('#phone-more');await tap(more);await settle();

@@ -1018,12 +1018,12 @@
         "value": "M1"
       },
       {
-        "name": "Risk tier",
+        "name": "Frequency tier",
         "value": "Extremely low"
       }
     ],
     "parameter_basis": "implementation_defaults",
-    "variant": "Gold X9 v6.3 · Extremely low risk tier",
+    "variant": "Gold X9 v6.3 · Extremely low frequency tier",
     "source_note": "Author reference manual at strategies/mt5/1. X9/docs/README.md; the report row is the displayed historical backtest, not a live account result.",
     "parameter_note": "Trading-frequency tiers and enabled preset counts are documented in the authored X9 input enum (Extremely Low 1–3, Low 1–5, Moderate 1–7, High 1–8, Very High 1–9). The exact exported test inputs are not restated as a single strategy preset here. These documented defaults are not attributed to, and are unverified for, the displayed historical result."
   },
@@ -1062,12 +1062,12 @@
         "value": "M1"
       },
       {
-        "name": "Risk tier",
+        "name": "Frequency tier",
         "value": "Low"
       }
     ],
     "parameter_basis": "implementation_defaults",
-    "variant": "Gold X9 v6.3 · Low risk tier",
+    "variant": "Gold X9 v6.3 · Low frequency tier",
     "source_note": "Author reference manual at strategies/mt5/1. X9/docs/README.md; the report row is the displayed historical backtest, not a live account result.",
     "parameter_note": "Trading-frequency tiers and enabled preset counts are documented in the authored X9 input enum (Extremely Low 1–3, Low 1–5, Moderate 1–7, High 1–8, Very High 1–9). The exact exported test inputs are not restated as a single strategy preset here. These documented defaults are not attributed to, and are unverified for, the displayed historical result."
   },
@@ -1106,12 +1106,12 @@
         "value": "M1"
       },
       {
-        "name": "Risk tier",
+        "name": "Frequency tier",
         "value": "Moderate"
       }
     ],
     "parameter_basis": "implementation_defaults",
-    "variant": "Gold X9 v6.3 · Moderate risk tier",
+    "variant": "Gold X9 v6.3 · Moderate frequency tier",
     "source_note": "Author reference manual at strategies/mt5/1. X9/docs/README.md; the report row is the displayed historical backtest, not a live account result.",
     "parameter_note": "Trading-frequency tiers and enabled preset counts are documented in the authored X9 input enum (Extremely Low 1–3, Low 1–5, Moderate 1–7, High 1–8, Very High 1–9). The exact exported test inputs are not restated as a single strategy preset here. These documented defaults are not attributed to, and are unverified for, the displayed historical result."
   },
@@ -1150,12 +1150,12 @@
         "value": "M1"
       },
       {
-        "name": "Risk tier",
+        "name": "Frequency tier",
         "value": "High"
       }
     ],
     "parameter_basis": "implementation_defaults",
-    "variant": "Gold X9 v6.3 · High risk tier",
+    "variant": "Gold X9 v6.3 · High frequency tier",
     "source_note": "Author reference manual at strategies/mt5/1. X9/docs/README.md; the report row is the displayed historical backtest, not a live account result.",
     "parameter_note": "Trading-frequency tiers and enabled preset counts are documented in the authored X9 input enum (Extremely Low 1–3, Low 1–5, Moderate 1–7, High 1–8, Very High 1–9). The exact exported test inputs are not restated as a single strategy preset here. These documented defaults are not attributed to, and are unverified for, the displayed historical result."
   },
@@ -1194,12 +1194,12 @@
         "value": "M1"
       },
       {
-        "name": "Risk tier",
+        "name": "Frequency tier",
         "value": "Very high"
       }
     ],
     "parameter_basis": "implementation_defaults",
-    "variant": "Gold X9 v6.3 · Very high risk tier",
+    "variant": "Gold X9 v6.3 · Very high frequency tier",
     "source_note": "Author reference manual at strategies/mt5/1. X9/docs/README.md; the report row is the displayed historical backtest, not a live account result.",
     "parameter_note": "Trading-frequency tiers and enabled preset counts are documented in the authored X9 input enum (Extremely Low 1–3, Low 1–5, Moderate 1–7, High 1–8, Very High 1–9). The exact exported test inputs are not restated as a single strategy preset here. These documented defaults are not attributed to, and are unverified for, the displayed historical result."
   },

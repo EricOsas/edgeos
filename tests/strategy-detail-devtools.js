@@ -31,7 +31,7 @@ async () => {
   assert($('#monitor-cards').getBoundingClientRect().width >= monitorAvailable - 1, 'Monitor tiles fill the panel');
   assert(!$('#overview-sub') && $('.rail-link[data-section="builder"]'), 'Overview period removed and sidebar Builder present');
   for (const section of ['overview', 'portfolio']) assert($('.rail-link[data-section="' + section + '"] svg').innerHTML === $('.phone-link[data-section="' + section + '"] svg').innerHTML, 'Shared ' + section + ' icon');
-  assert(getComputedStyle($('.settings-icon')).stroke === 'none' && getComputedStyle($('.settings-icon')).fill !== 'none', 'Filled Settings gear');
+  assert(getComputedStyle($('.settings-icon')).stroke !== 'none' && getComputedStyle($('.settings-icon')).fill === 'none', 'Inactive Settings gear is outlined and hollow');
   $('#overview .time-btn[data-range="1m"]').click();
   const portfolio = $('#eq-canvas')._equityLayout.series.map(point => ({...point}));
   const row = $('#monitor-cards .monitor-card'), selected = source.strategies.find(strategy => strategy.platform + '::' + strategy.name === row.dataset.strategy);
@@ -41,7 +41,8 @@ async () => {
   const expected = portfolio.map(point => ({d:point.d, v:total += daily[point.d] || 0}));
   assert(equal($('#eq-canvas')._equityLayout.series, expected), 'Selected Overview curve matches source and period');
   assert(Math.abs(number($('#kpis .kpi-value').textContent) - total) < .005, 'Selected Overview KPI');
-  assert($('#overview-equity-title').textContent.includes(selected.name + ' · ' + selected.platform), 'Selected chart identifies strategy/platform');
+  const shownName = row.classList.contains('has-variant') ? selected.name.replace(/ \(([^()]+)\)$/, ' · $1') : selected.name;
+  assert($('#overview-equity-title').textContent === shownName + ' · ' + selected.platform + ' equity', 'Selected chart identifies strategy, frequency tier and platform');
   row.querySelector('.monitor-select').click();
   assert(row.querySelector('.monitor-select').getAttribute('aria-pressed') === 'false' && $('#overview-equity-title').textContent === 'Portfolio equity' && equal($('#eq-canvas')._equityLayout.series, portfolio), 'Second tap clears selection and restores portfolio');
   $('#overview .time-btn[data-range="all"]').click();

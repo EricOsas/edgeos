@@ -24,7 +24,7 @@ async () => {
   });
   const accounts = [account('A1', 'Live A', 'login-a'), account('B1', 'Live B', 'login-b')];
   const connections = [
-    { id: 'login-a', label: 'Main login', email_masked: 'a***@example.com', status: 'active', last_attempt_at: '2026-11-24T06:00:00Z', last_error_code: null },
+    { id: 'login-a', label: 'Main login', email_masked: 'a***@syntheticproviderdomainwithaverylongunbrokenlabel.example.com', status: 'active', last_attempt_at: '2026-11-24T06:00:00Z', last_error_code: null },
     { id: 'login-b', label: 'Second login', email_masked: 'b***@example.com', status: 'active', last_attempt_at: '2026-11-24T06:00:00Z', last_error_code: null }
   ];
   const realFetch = window.fetch.bind(window);
@@ -74,6 +74,11 @@ async () => {
   $('#acc-cards-wrap .acc-card').click();
   await wait(() => $('#acc-detail-body').hidden === false && $('#acc-title').textContent === 'Live B', 'account detail');
   assert($('#acc-signout').hidden, 'Sign out leaves the account detail page');
+  if (innerWidth >= 1200) {
+    const assetBody = $('#accounts .acc-assets-body'), assetCard = assetBody.closest('.card');
+    const padding = getComputedStyle(assetCard);
+    assert(assetCard.clientWidth - parseFloat(padding.paddingLeft) - parseFloat(padding.paddingRight) - assetBody.clientWidth < 2, 'The desktop assets chart and legend use the full card body');
+  }
   assert($('#acc-open-table').closest('.tablewrap').hidden, 'Empty open-trades table is hidden');
   assert(!$('#acc-open-empty').hidden, 'A clean empty open-trades card is shown');
   const tiles = $$('#acc-history-list .trade-tile');
@@ -89,8 +94,29 @@ async () => {
   assert(!$('#acc-signout').hidden, 'Sign out returns on the Accounts overview');
   go('settings');
   await wait(() => $('#settings').style.display !== 'none', 'settings');
-  $('#open-integrations').click();
-  await wait(() => $('#integrations').style.display !== 'none' && $('[data-int-action="add"]'), 'integrations');
+  const cutout = $('#open-integrations');
+  const logos = [...cutout.querySelectorAll('img')];
+  assert(logos.length === 2 && logos.every(img => img.complete && img.naturalWidth > 0), 'Both platform marks render in Settings');
+  const activeRail = $('.rail-link[data-section="settings"]');
+  assert(getComputedStyle(activeRail, '::before').content === 'none', 'The sidebar highlight has no auxiliary left marker');
+  assert(getComputedStyle(activeRail.querySelector('svg')).fill === getComputedStyle(activeRail.querySelector('svg')).stroke, 'The selected gear uses the accent fill');
+  if (innerWidth >= 1200) {
+    const heights = $$('#settings > .grid > .card').slice(0, 3).map(card => card.offsetHeight);
+    assert(Math.max(...heights) > Math.min(...heights), 'Settings cards in the same row have intrinsic heights');
+  }
+  cutout.click();
+  await wait(() => $('#integrations').open && $('[data-int-action="add"]'), 'integrations');
+  const bounds = el => el.getBoundingClientRect();
+  const overlaps = (a, b) => a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top;
+  const row = $('.int-login-item');
+  const emailText = document.createRange();
+  emailText.selectNodeContents(row.querySelector('.int-login-id .muted-label'));
+  const badge = bounds(row.querySelector('.pill'));
+  assert([...emailText.getClientRects()].every(rect => !overlaps(rect, badge) && rect.right <= bounds(row).right), 'Long masked emails stay readable without intersecting Active');
+  if (innerWidth <= 720) {
+    const title = bounds($('#integrations-title')), close = bounds($('#integrations-close')), subtitle = bounds($('#integrations .title-sub'));
+    assert(close.top < title.bottom && close.bottom > title.top && close.left >= title.right - 1 && close.bottom <= subtitle.top + 1, 'Mobile Close sits by the title, above the subtitle');
+  }
   $('[data-int-action="add"]').click();
   await wait(() => !$('#int-login-view').hidden, 'Add login form');
   assert(document.activeElement.id === 'int-myfxbook-email', 'Add login focuses the email field');

@@ -6,10 +6,17 @@ const source = fs.readFileSync(new URL('../js/app.js',import.meta.url),'utf8').r
 const old = execFileSync('git',['show','c603621:js/app.js'],{encoding:'utf8'}).replace(/\r\n/g, '\n');
 const between=(text,start,end)=>{const from=text.indexOf(start),to=text.indexOf(end,from);assert(from>=0&&to>from);return text.slice(from,to);};
 assert.equal(between(source,'  function equityCurve(','  /* overview */').replace('function equityCurve(strategies = STATE.strategies, selectedDates = null)', 'function equityCurve()').replace('strategies.forEach', 'STATE.strategies.forEach').replace('selectedDates || ', ''), between(old,'  function equityCurve()','  /* overview */'),'Original equity/range calculation is preserved with explicit input selection');
-assert.equal(between(source,'  function renderKpis()','  /* cached daily aggregate').replace('overviewEquityCurve()', 'equityCurve()').replace('box.replaceChildren();', 'box.innerHTML = "";'), between(old,'  function renderKpis()','  /* cached daily aggregate'),'KPI formulas unchanged');
+const routine=(text,name)=>{
+  const from=text.indexOf('  function '+name+'('),to=text.indexOf('\n  }\n',from);
+  assert(from>=0&&to>from,'Expected top-level routine: '+name);
+  return text.slice(from,to+4);
+};
+assert.equal(between(source,'  function renderKpis()','    const icon').replace('overviewEquityCurve()', 'equityCurve()').replace('box.replaceChildren();', 'box.innerHTML = "";'), between(old,'  function renderKpis()','    const icon'),'KPI formulas unchanged');
+const kpiValues=text=>between(text,'    const kpis = [','    kpis.forEach').replace(/, icon: \w+/g,'');
+assert.equal(kpiValues(source),kpiValues(old),'KPI values, labels and formatting unchanged apart from icon references');
 assert.equal(between(source,'  function money(','  const SECTION_TITLES').trimEnd(),between(old,'  function money(','  function fmtDate(').trimEnd(),'Currency and numerical formatting unchanged');
-assert.equal(between(source,'  function fmtDate(','  async function load('),between(old,'  function fmtDate(','  async function load('),'Date formatting unchanged');
-const monitor=between(source,'  function renderMonitorTable()','  function renderAlerts()');
+assert.equal(routine(source,'fmtDate'),routine(old,'fmtDate'),'Date formatter unchanged');
+const monitor=routine(source,'renderMonitorTable');
 assert.match(monitor,/const status = money\(s\.positive_days_share\) > 50 \? "neu" : "warn"/,'Monitor status threshold unchanged');
 assert.match(monitor,/fmtUsd\(s\.total_net_pnl_usd\)/,'Monitor net P&L keeps the source total');
 assert.match(monitor,/fmtNum\(s\.daily_profit_factor\)/,'Monitor daily PF keeps the source metric');

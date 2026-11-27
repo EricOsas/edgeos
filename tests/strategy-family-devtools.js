@@ -22,7 +22,17 @@ async () => {
   await wait(() => $('#library-cards .lib-family'), 'one X9 family card');
   assert($$('#library-cards .lib-family').length === 1 && $$('#library-cards .lib-card').length === 1, 'X9 is one library row, not five open variants');
   let card = $('#library-cards .lib-family');
-  assert(card.getAttribute('aria-label').includes('5 risk tiers') && card.querySelectorAll('.lib-variant-select option').length === 5 && !card.querySelector('.lib-family-foot'), 'Family card exposes five presets without an extra footer row');
+  assert(card.querySelectorAll('.lib-variant-select option').length === 5 && !card.querySelector('.lib-family-foot'), 'Family card exposes five presets without an extra footer row');
+  const plotSelector = card.querySelector('.lib-curve-plot') ? '.lib-curve-plot' : '.lib-tile-curve';
+  for (const selector of [plotSelector, '.lib-figs', '.lib-variant-select']) {
+    const target = card.querySelector(selector);
+    target.scrollIntoView({block:'center'});
+    await frame();
+    const bounds = target.getBoundingClientRect();
+    const hit = document.elementFromPoint(bounds.x + bounds.width / 2, bounds.y + bounds.height / 2);
+    assert(hit?.closest(selector === '.lib-variant-select' ? selector : '.lib-title-open'), selector + ' hits the intended native control');
+  }
+  assert(card.getAttribute('aria-label').includes('5 frequency tiers'), 'Frequency tiers are not labeled as risk');
   const counts = new Map([['Extremely low', 3], ['Low', 5], ['Moderate', 7], ['High', 8], ['Very high', 9]]);
   for (const tier of order) {
     card = $('#library-cards .lib-family');
@@ -48,6 +58,7 @@ async () => {
     const params = new Map($$('#profile-parameters dt').map(dt => [dt.textContent, dt.nextElementSibling.textContent]));
     const profile = profiles['MT5::' + member.name];
     assert(summary === profile.summary && summary.includes(tier + ' trading-frequency tier enables presets 1–' + counts.get(tier)), 'Read more documents the selected tier');
+    assert(params.get('Frequency tier') === tier && !params.has('Risk tier'), 'Parameters name the frequency tier, not a risk setting');
     assert(params.get('Enabled presets') === counts.get(tier) + ' of 9', 'Parameters expose the exact enabled preset count for ' + tier);
     assert(params.get('Trading frequency').includes('(presets 1–' + counts.get(tier) + ' of 9)'), 'Parameters name the exact tier preset range');
     assert($$('#profile-rules li').some(rule => rule.textContent.includes('This row is the ' + tier + ' tier.')), 'Rules bind the row to its tier');

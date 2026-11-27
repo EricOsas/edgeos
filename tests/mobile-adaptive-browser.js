@@ -123,8 +123,8 @@ async (page, { baseUrl = 'http://127.0.0.1:8770/', outputDir, onlyProfiles } = {
           return {visible:e.matches(':focus-visible'),outline:c.outlineStyle,clips};
         });
         assert(focus.visible&&focus.outline==='solid'&&!focus.clips.length,'complete pin keyboard outline '+JSON.stringify(focus));
-        const marker=await tab.locator('.rail-link.active').evaluate(e=>{const s=getComputedStyle(e,'::before');return {height:s.height,width:s.width,radius:s.borderRadius,top:s.top,itemHeight:e.getBoundingClientRect().height};});
-        assert(marker.height==='18px'&&marker.width==='3px'&&marker.radius==='999px'&&Math.abs(parseFloat(marker.top)-marker.itemHeight/2)<0.1,'centered pin marker '+JSON.stringify(marker));
+        const marker=await tab.locator('.rail-link.active').evaluate(e=>({content:getComputedStyle(e,'::before').content,highlight:getComputedStyle(e).backgroundColor}));
+        assert(marker.content==='none'&&marker.highlight!=='rgba(0, 0, 0, 0)','pinned navigation keeps its highlight without a left marker');
         checks.push({focus,marker});await fit('Pinned desktop');await screenshot('pin-focus');
       }
       if(p.name==='desktop-site'||p.name==='hybrid') {

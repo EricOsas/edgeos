@@ -26,6 +26,9 @@ async () => {
   const cardStrategy = card => { const select = card.querySelector('.lib-variant-select'); return byKey.get(select ? card.dataset.family.split('::')[0] + '::' + select.value : card.dataset.strategy); };
   nav().click();
   await wait(() => cards().length === groupCount, 'default cards');
+  const title = card => card.querySelector('.lib-card-top > :first-child').firstChild.textContent.trim();
+  const isAlphabetical = () => cards().every((card, i, list) => !i || title(list[i - 1]).localeCompare(title(card), undefined, {numeric:true,sensitivity:'base'}) <= 0);
+  assert(isAlphabetical(), 'Library starts A–Z even when the Monitor is sorted by P&L');
   assert($('#lib-view [data-lib-view="cards"]').getAttribute('aria-pressed') === 'true', 'Cards is the fresh default');
   assert($('#lib-platform [data-lib-platform="all"]').getAttribute('aria-pressed') === 'true', 'All is the fresh default');
   assert(modes.length === 2 && modes.map(b => b.dataset.libView).join(',') === 'tiles,cards', 'Exactly Tiles/Cards, no removed List or Grid');
@@ -47,8 +50,8 @@ async () => {
     const familyKey = familyCard.dataset.family;
     const select = familyCard.querySelector('.lib-variant-select');
     const members = groups.get(familyKey);
-    assert(select && members && select.options.length === members.length, 'Family exposes every risk tier in one control');
-    assert([...select.options].map(option => option.textContent).join('|') === 'Extremely low|Low|Moderate|High|Very high', 'Risk tiers stay in authored risk order');
+    assert(select && members && select.options.length === members.length, 'Family exposes every frequency tier in one control');
+    assert([...select.options].map(option => option.textContent).join('|') === 'Extremely low|Low|Moderate|High|Very high', 'Frequency tiers stay in authored order');
     const low = members[1];
     select.value = low.name; select.dispatchEvent(new Event('change', {bubbles:true}));
     await wait(() => { const next = cards().find(card => card.dataset.family === familyKey)?.querySelector('.lib-variant-select'); return next && next.value === low.name; }, 'family selection persists');
@@ -98,6 +101,8 @@ async () => {
   tileCanvases[0]?.parentElement.scrollIntoView({block:'center'});
   await wait(() => tileCanvases.some(c => c.dataset.reveal === 'complete'), 'a visible tile curve reveals');
   assert(tileCanvases.every(c => c.dataset.reveal), 'Tile curves use the shared reveal lifecycle rather than staying static');
+  assert(getComputedStyle(tileCanvases[0].parentElement).getPropertyValue('-webkit-mask-image') === 'none', 'The tile curve has no edge fade');
+  assert(isAlphabetical(), 'Tiles retain A–Z order');
   const tileHeight = cards()[0].getBoundingClientRect().height;
   assert(tileHeight < cardHeight - 20, 'Tiles remain visibly denser than Cards, including two-up phone screens');
   choose('view','cards');
