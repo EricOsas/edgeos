@@ -16,9 +16,9 @@ async () => {
     latest: { observed_at: '2026-11-24T06:00:00Z', balance: 1000, equity: 1010, floating_pl: 10, currency: 'USD', positions_count: 0 },
     freshness: { state: 'fresh', age_minutes: 30 }, last_trade_at: '2026-11-23T15:00:00Z', open_positions: [],
     history: [
-      { symbol: 'EURUSD', side: 'buy', volume: 0.1, close_price: 1.1, close_at: '2026-11-21T14:00:00Z', profit: 5, comment: 'trend' },
-      { symbol: 'GBPUSD', side: 'sell', volume: 0.2, close_price: 1.3, close_at: '2026-11-22T14:00:00Z', profit: -2, comment: 'mean reversion' },
-      { symbol: 'USDJPY', side: 'buy', volume: 0.1, close_price: 150, close_at: '2026-11-23T14:00:00Z', profit: 7, comment: 'carry' },
+      { symbol: 'EURUSD', side: 'buy', volume: 0.1, close_price: 1.1, close_at: '2026-11-21T14:00:00Z', timeText: '2026-11-21 14:00', price: 1.1, profit: 5, comment: 'trend' },
+      { symbol: 'GBPUSD', side: 'sell', volume: 0.2, close_price: 1.3, close_at: '2026-11-22T14:00:00Z', timeText: '2026-11-22 14:00', price: 1.3, profit: -2, comment: 'mean reversion' },
+      { symbol: 'USDJPY', side: 'buy', volume: 0.1, close_price: 150, close_at: '2026-11-23T14:00:00Z', timeText: '2026-11-23 14:00', price: 150, profit: 7, comment: 'carry' },
       ...Array.from({ length: 21 }, (_, i) => ({ symbol: 'AUDUSD', side: i % 2 ? 'sell' : 'buy', volume: 0.1, close_price: 0.65, close_at: '2026-10-' + String(28 - (i % 20)).padStart(2, '0') + 'T12:00:00Z', profit: i % 3 ? 4 : -3, comment: 'synthetic row ' + i }))
     ]
   });
@@ -57,13 +57,24 @@ async () => {
     if (document.documentElement.dataset.navigation === 'phone' && !document.querySelector('.shell').classList.contains('rail-open')) $('#phone-more').click();
     $('.rail-link[data-section="' + section + '"]').click();
   };
+  const headerActionAligned = (action, label) => {
+    const a = action.getBoundingClientRect(), t = $('#acc-title').getBoundingClientRect(), s = $('#acc-subtitle').getBoundingClientRect();
+    assert(Math.abs((a.top + a.height / 2) - (t.top + t.height / 2)) <= 10, label + ' shares the page-title row');
+    assert(a.bottom <= s.top + 4, label + ' stays above the page subtitle');
+    assert(t.bottom <= s.top + 2, 'The page subtitle sits below the page title');
+  };
   go('accounts');
   await wait(() => $('#acc-state').textContent === 'Connected' && $$('.src-tile').length, 'sources loaded');
   await wait(() => !$('#acc-signout').hidden, 'sign-out scope');
   assert(!$('#acc-signout').hidden, 'Sign out is visible on the Accounts overview');
+  headerActionAligned($('#acc-signout'), 'Sign out');
   $('.src-tile').click();
   await wait(() => $('#acc-provider-view').hidden === false && $$('.login-row').length === 2, 'provider logins');
+  headerActionAligned($('#acc-back'), 'Back to sources');
   const providerLogo = $('#acc-provider-logo'), providerName = $('#acc-title');
+  assert(providerLogo && providerName, 'Provider heading exposes its logo and name');
+  providerLogo.loading = 'eager';
+  try { await providerLogo.decode(); } catch { /* The wait below reports a genuinely broken image. */ }
   await wait(() => providerLogo && !providerLogo.hidden && providerLogo.complete && providerLogo.naturalWidth > 0, 'provider logo image');
   assert(providerLogo && !providerLogo.hidden && providerLogo.complete && providerLogo.naturalWidth > 0, 'Provider logo renders in the login-page header');
   assert(providerLogo.closest('.acc-heading-lockup') && providerLogo.closest('.acc-heading-lockup').contains(providerName), 'Provider logo lives in the page heading lockup');
@@ -93,6 +104,7 @@ async () => {
   await wait(() => $('#acc-cards-wrap').classList.contains('cards'), 'account cards');
   $('#acc-cards-wrap .acc-card').click();
   await wait(() => $('#acc-detail-body').hidden === false && $('#acc-title').textContent === 'Live B', 'account detail');
+  headerActionAligned($('#acc-back'), 'Back to login');
   assert($('#acc-signout').hidden, 'Sign out leaves the account detail page');
   {
     const assetBody = $('#accounts .acc-assets-body'), assetCard = assetBody.closest('.card');
@@ -108,6 +120,21 @@ async () => {
   const historyFrame = $('#acc-history-frame');
   assert(historyFrame.clientHeight < historyFrame.scrollHeight && getComputedStyle(historyFrame).overflowY === 'auto', 'History scrolls inside a bounded frame (' + historyFrame.clientHeight + '/' + historyFrame.scrollHeight + '/' + getComputedStyle(historyFrame).overflowY + ')');
   assert(tiles[0].textContent.includes('EURUSD') && tiles[0].textContent.includes('Buy') && tiles[0].textContent.includes('$5.00') && tiles[0].textContent.includes('trend'), 'A history tile keeps instrument, side, price, P&L and attribution');
+  {
+    const frameRect = historyFrame.getBoundingClientRect();
+    assert(tiles.every(tile => {
+      const rect = tile.getBoundingClientRect();
+      return rect.width <= frameRect.width + 1 && rect.right <= frameRect.right + 1 && tile.scrollWidth <= tile.clientWidth + 1;
+    }), 'History tiles never widen the scroll frame');
+    const firstMeta = tiles[0].querySelector('.trade-meta');
+    const items = [...firstMeta.querySelectorAll('.trade-meta-item')];
+    assert(items.length === 3 && firstMeta.scrollWidth <= firstMeta.clientWidth + 1, 'Time, price and comment fit without horizontal clipping');
+    if (innerWidth <= 560) {
+      const time = items[0].getBoundingClientRect(), price = items[1].getBoundingClientRect();
+      assert(price.top >= time.bottom - 1, 'Price and comment fall below the time row on a phone');
+      assert(firstMeta.getBoundingClientRect().right <= tiles[0].getBoundingClientRect().right + 1, 'Wrapped metadata stays inside the card');
+    }
+  }
   $('#acc-back').click();
   await wait(() => $('#acc-provider-view').hidden === false && $$('.login-row').length === 2, 'back to provider');
   assert($('#acc-signout').hidden, 'Back to provider still hides Sign out');
@@ -138,6 +165,18 @@ async () => {
     return !mark?.hidden && mark?.naturalWidth > 0 && mark.getAttribute('src').endsWith(file) && image.width >= 24 && image.right <= text.left && image.top < text.bottom && image.bottom > text.top;
   };
   await wait(() => hasProviderMark('metatrader5.png'), 'Direct MT5 logo in the top Settings dialog header');
+  {
+    const surfaceProbe = document.createElement('span');
+    surfaceProbe.style.background = 'var(--raised)';
+    document.body.append(surfaceProbe);
+    const surface = getComputedStyle(surfaceProbe).backgroundColor;
+    surfaceProbe.remove();
+    const marks = [$('#integrations-logo'), $('[data-int-provider="direct-mt5"] img')];
+    assert(marks.every(mark => {
+      const paint = getComputedStyle(mark);
+      return paint.backgroundColor === surface && parseFloat(paint.borderRadius) >= 8;
+    }), 'MT5 marks sit in theme-aware rounded tiles, never a hard-coded white square');
+  }
   $('#int-provider-back').click();
   assert(document.activeElement.dataset.intProvider === 'direct-mt5' && $('#integrations-logo').hidden, 'Back returns focus to the tile and hides the heading logo');
   $('[data-int-provider="myfxbook"]').click();

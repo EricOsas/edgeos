@@ -1,4 +1,4 @@
-/* Composer focus geometry: the outer field keeps one quiet ring; the inner textarea has no blue rectangle. */
+/* Composer geometry: a permanent 2px accent frame sits flush to the field; focus adds a quiet outer glow only. */
 async () => {
   const $ = selector => document.querySelector(selector);
   const assert = (ok, message) => { if (!ok) throw Error(message); };
@@ -25,13 +25,22 @@ async () => {
   assert(!$('#chat-tools-panel').open && $('.chat-greeting').textContent !== initialGreeting, 'Only explicit New chat selects a fresh greeting');
   const composer = $('#ai-form'), textarea = $('#ai-input');
   textarea.disabled = false;
-  textarea.focus();
-  await frame();
+  for (let attempt = 0; attempt < 10 && !composer.matches(':focus-within'); attempt += 1) {
+    textarea.focus();
+    await frame();
+  }
+  assert(composer.matches(':focus-within'), 'The composer accepts focus before measuring its frame');
   const field = getComputedStyle(composer), input = getComputedStyle(textarea);
-  assert(input.outlineStyle === 'none', 'The inner textarea has no blue focus rectangle');
-  assert(field.outlineStyle === 'solid' && parseFloat(field.outlineWidth) >= 2, 'The composer keeps one visible neutral focus ring');
-  const focusPaint = [field.outlineColor, field.borderColor, field.boxShadow].join(' ');
-  assert(!/rgb\(37,\s*99,\s*235\)|#(?:2563eb|aac2ee)/i.test(focusPaint), 'No blue focus halo remains around or inside the composer');
+  const probe = document.createElement('span');
+  probe.style.color = 'var(--accent)';
+  document.body.append(probe);
+  const accent = getComputedStyle(probe).color;
+  probe.remove();
+  assert(input.outlineStyle === 'none', 'The inner textarea has no separate focus rectangle');
+  assert(field.borderStyle === 'solid' && parseFloat(field.borderWidth) === 2, 'The composer keeps a permanent 2px frame');
+  assert(field.borderColor === accent, 'The composer frame follows the site accent');
+  const accentTriplet = accent.slice(accent.indexOf('(') + 1, -1);
+  assert(field.boxShadow.includes(accentTriplet), 'Focus adds the accent glow outside the frame');
   const box = composer.getBoundingClientRect(), text = textarea.getBoundingClientRect();
   const actions = $('.chat-actions').getBoundingClientRect(), send = $('.chat-send').getBoundingClientRect();
   const sendButton = $('#ai-run-btn').getBoundingClientRect();
@@ -51,18 +60,20 @@ async () => {
   assert(textarea.getBoundingClientRect().height <= 24, 'The input returns to one line after clearing');
   assert(text.left >= box.left && text.right <= box.right && text.bottom <= actions.top + .5, 'Textarea fills the field above the action row');
   assert(send.right <= box.right + .5 && actions.bottom <= box.bottom + .5, 'Send controls stay inside the composer at this viewport');
-  const before = field.boxShadow;
   textarea.blur();
   await frame();
-  assert(getComputedStyle(composer).outlineStyle === 'none', 'The neutral ring appears only while the composer holds focus');
-  assert(before !== 'none', 'The resting composer retains its subtle boundary ring');
+  const resting = getComputedStyle(composer);
+  assert(resting.outlineStyle === 'none', 'No separate outline is drawn outside the accent frame');
+  assert(resting.borderColor === accent && parseFloat(resting.borderWidth) === 2, 'The resting composer keeps the permanent accent frame');
+  assert(!resting.boxShadow.includes(accentTriplet), 'The accent glow appears only while the composer holds focus');
   textarea.focus();
   await frame();
   const theme = document.documentElement.dataset.theme;
   $('#theme-options [data-theme-val="' + (theme === 'dark' ? 'light' : 'dark') + '"]').click();
   await frame(); await frame();
   const switched = getComputedStyle(composer);
-  assert(switched.outlineStyle === 'solid' && switched.outlineWidth !== '0px', 'Focus ring survives a live theme change in the other theme');
+  const switchedAccent = (() => { const p = document.createElement('span'); p.style.color = 'var(--accent)'; document.body.append(p); const value = getComputedStyle(p).color; p.remove(); return value; })();
+  assert(switched.borderColor === switchedAccent && parseFloat(switched.borderWidth) === 2, 'The accent frame survives a live theme change');
   $('#theme-options [data-theme-val="' + theme + '"]').click();
-  return { passed: true, viewport: innerWidth + 'x' + innerHeight, theme, fieldWidth: Math.round(box.width), fieldHeight: Math.round(box.height), radius: parseFloat(field.borderRadius), padding: parseFloat(field.paddingTop), textareaHeight: Math.round(text.height), send: Math.round(sendButton.width), neutralRing: switched.outlineColor };
+  return { passed: true, viewport: innerWidth + 'x' + innerHeight, theme, fieldWidth: Math.round(box.width), fieldHeight: Math.round(box.height), radius: parseFloat(field.borderRadius), padding: parseFloat(field.paddingTop), textareaHeight: Math.round(text.height), send: Math.round(sendButton.width), accentRing: switchedAccent };
 }

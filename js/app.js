@@ -756,10 +756,14 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
     const meta = (item.meta || []).filter((value) => value != null && String(value).trim() !== "");
     const title = [item.symbol || "—", side].concat(meta.map(String)).join(" · ");
     const pnl = item.pnl == null || !Number.isFinite(item.pnl) ? "—" : fmtUsd(item.pnl);
+    const metaHtml = meta.map((value, index) =>
+      (index ? "<span class='trade-dot' aria-hidden='true'>·</span>" : "") +
+      "<span class='trade-meta-item'>" + esc(String(value)) + "</span>"
+    ).join("");
     return "<li class='trade-tile' data-symbol='" + esc(item.symbol || "—") + "' title='" + esc(title) + "'>" +
       "<span class='trade-side " + sideClass + "'>" + esc(side) + "</span>" +
       "<div class='trade-who'><strong>" + esc(item.symbol || "—") + "</strong><span class='trade-meta'>" +
-      meta.map((value) => esc(String(value))).join("<span class='trade-dot' aria-hidden='true'>·</span>") +
+      metaHtml +
       "</span></div><span class='trade-pnl " + (item.pnl == null || !Number.isFinite(item.pnl) ? "" : clsSign(item.pnl)) + "'>" + pnl + "</span></li>";
   }
   function renderTradeList(list, rows, emptyText, build) {
@@ -4376,7 +4380,10 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
     }
     scroller.addEventListener("touchstart", (event) => {
       if (!MOBILE || refreshing) return;
-      if (event.touches.length !== 1 || !pageOwnsPull() || interactive(event.target)) {
+      // A gesture that begins below the top may fling through the top; it must
+      // never turn into a refresh halfway through. Only a gesture that starts
+      // at the extreme top can arm the pull.
+      if (event.touches.length !== 1 || scroller.scrollTop > 0 || !pageOwnsPull() || interactive(event.target)) {
         if (pulling) reset();
         return;
       }
@@ -4416,6 +4423,9 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
     }
     scroller.addEventListener("touchend", finish, { passive: true });
     scroller.addEventListener("touchcancel", reset, { passive: true });
+    // Disarm immediately if anything moves the pane away from the top, even
+    // before the next touchmove arrives.
+    scroller.addEventListener("scroll", () => { if (pulling && scroller.scrollTop > 0) reset(); }, { passive: true });
   })();
 
   document.addEventListener("submit", (event) => {

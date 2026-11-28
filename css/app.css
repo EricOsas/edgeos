@@ -3,6 +3,7 @@
 :root {
   color-scheme: dark;
   --ground: #0b0d12;
+  --accent-glow: rgb(75 143 247 / 18%);
   --surface: #12151b;
   --raised: #1a1e26;
   --recessed: #171b22;
@@ -54,6 +55,7 @@ body {
   font-size: 13px;
   line-height: 1.55;
   overflow: hidden;
+  overscroll-behavior-y: none;
 }
 a { color: var(--accent); text-decoration: none; }
 .skip-link { position: fixed; top: 8px; left: 8px; z-index: 500; padding: 10px 14px; border-radius: 6px; background: var(--accent); color: #fff; font-weight: 600; transform: translateY(-160%); transition: transform 150ms ease; }
@@ -113,6 +115,7 @@ td.num, th.num { text-align: right; }
   --muted: #5a687c;
   --secondary: #273447;
   --accent: #2563eb;
+  --accent-glow: rgb(37 99 235 / 14%);
   --on-accent: #ffffff;
   --positive: #15803d;
   --negative: #b91c1c;
@@ -412,6 +415,7 @@ td.num, th.num { text-align: right; }
   background: var(--ground);
   overflow-y: auto;
   overflow-x: auto;
+  overscroll-behavior-y: contain;
   min-height: 0;
   scroll-padding-block: 20px;
   padding: 28px 36px 48px 36px;
@@ -657,6 +661,25 @@ tr.clickable td:first-child { font-weight: 500; color: var(--text); }
 }
 .int-provider-tile:hover { border-color: var(--nav-active-line); background: var(--hover-surface); }
 .int-provider-tile img { width: 24px; height: 24px; object-fit: contain; }
+/* Accounts header: the page action shares the title row; the subtitle sits below it. */
+#accounts > .title-row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-areas:
+    "logo title actions"
+    "logo sub sub";
+  align-items: center;
+  column-gap: 0;
+  row-gap: 2px;
+}
+#accounts .acc-heading-lockup,
+#accounts .acc-heading-lockup > div { display: contents; }
+#accounts #acc-provider-logo { grid-area: logo; align-self: center; margin-right: 12px; }
+#accounts #acc-title { grid-area: title; min-width: 0; }
+#accounts #acc-subtitle { grid-area: sub; min-width: 0; margin-left: 0; }
+#accounts .title-actions { grid-area: actions; width: auto; margin-left: 12px; justify-content: flex-end; justify-self: end; align-self: center; }
+/* The MT5 mark is transparent; its squircle follows the active theme. */
+img[src$="metatrader5.png"] { border-radius: 8px; corner-shape: squircle; background: var(--raised); }
 .int-provider-tile > :last-child { color: var(--muted); font-size: 20px; }
 .int-provider-back { align-items: center; gap: 8px; margin-bottom: 10px; min-height: 40px; }
 .int-provider-back svg { display: block; flex: none; width: 18px; height: 18px; }
@@ -799,7 +822,9 @@ button.int-row.acc-provider:disabled { cursor: not-allowed; opacity: 0.72; }
 .trade-side.sell { background: var(--pill-negative-bg); color: var(--pill-negative-ink); }
 .trade-who { min-width: 0; }
 .trade-who strong { display: block; font-size: 12px; line-height: 1.35; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.trade-meta { display: block; min-width: 0; overflow: hidden; color: var(--muted); font-size: 10.5px; line-height: 1.45; text-overflow: ellipsis; white-space: nowrap; }
+.trade-meta { display: flex; flex-wrap: wrap; align-items: baseline; min-width: 0; overflow: visible; color: var(--muted); font-size: 10.5px; line-height: 1.45; white-space: normal; }
+.trade-meta-item { min-width: 0; overflow-wrap: anywhere; white-space: normal; }
+.trade-meta-item:first-child { white-space: nowrap; }
 .trade-dot { margin: 0 5px; opacity: .55; }
 .trade-pnl { align-self: start; padding-top: 1px; font-size: 12px; font-weight: 600; white-space: nowrap; }
 .trade-empty { padding: 14px 10px; color: var(--muted); font-size: 12px; text-align: center; }
@@ -808,8 +833,10 @@ button.int-row.acc-provider:disabled { cursor: not-allowed; opacity: 0.72; }
 }
 @media (max-width: 560px) {
   .trade-frame { max-height: min(42vh, 330px); max-height: min(42dvh, 330px); }
-  .trade-tile { grid-template-columns: 48px minmax(0, 1fr) auto; padding: 7px 8px; }
-  .trade-meta { font-size: 10px; }
+  .trade-tile { grid-template-columns: 48px minmax(0, 1fr) auto; align-items: start; padding: 8px; }
+  .trade-meta { display: grid; grid-template-columns: minmax(0, 1fr); font-size: 10px; row-gap: 1px; }
+  .trade-meta .trade-dot { display: none; }
+  .trade-pnl { padding-top: 2px; }
 }
 .acc-source-card .card-head { margin-bottom: 12px; }
 .acc-page-title { font-size: 16px; line-height: 1.3; }
@@ -1486,11 +1513,11 @@ input, select, textarea { max-width: 100%; }
 .chat-body { max-width: 85%; padding: 10px 14px; border-radius: 16px; white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.6; }
 .chat-msg.user .chat-body { background: var(--raised); color: var(--text); }
 .chat-msg.assistant .chat-body { max-width: 100%; padding: 4px 0; background: none; }
-.chat-composer { grid-row: 4; align-self: start; width: 100%; min-width: 0; display: flex; flex-direction: column; gap: 8px; min-height: 80px; background: var(--surface); border-radius: 14px; padding: 8px 10px; box-shadow: 0 0 0 1px var(--rule); }
-.chat-composer:focus-within { outline: 2px solid var(--muted); outline-offset: 2px; }
+.chat-composer { grid-row: 4; align-self: start; width: 100%; min-width: 0; display: flex; flex-direction: column; gap: 8px; min-height: 80px; background: var(--surface); border: 2px solid var(--accent); border-radius: 14px; padding: 8px 10px; box-shadow: none; }
+.chat-composer:focus-within { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-glow); }
 .chat-composer textarea { width: 100%; height: 21px; min-height: 21px; max-height: 30vh; max-height: 30dvh; resize: none; overflow-y: auto; background: transparent; color: var(--text); font: inherit; line-height: 1.5; border: 0; padding: 0; }
-/* The composer itself is the input boundary: one quiet neutral ring replaces the
-   inner blue rectangle without removing the visible keyboard-focus indicator. */
+/* The composer itself is the input boundary: the permanent accent border is
+   flush to the frame, with a quiet outer glow only while focus is inside. */
 .chat-composer textarea:focus-visible { outline: none; }
 .chat-composer textarea:disabled { opacity: 0.6; }
 .chat-actions { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-width: 0; min-height: 28px; }
@@ -1588,20 +1615,22 @@ input, select, textarea { max-width: 100%; }
 :root[data-theme="light"] .acc-card-curve { background: transparent; border-color: transparent; }
 :root[data-theme="light"] .chat-greeting { color: #101a2d; }
 :root[data-theme="light"] .chat-composer {
-  padding: 8px 10px; border: 1px solid #dfe6f1; border-radius: 14px;
+  padding: 8px 10px; border: 2px solid var(--accent); border-radius: 14px;
   background: #fff;
   box-shadow: 0 1px 2px rgb(16 24 40 / 5%), 0 26px 50px -32px rgb(16 24 40 / 30%);
-  transition: border-color 160ms ease, box-shadow 160ms ease;
 }
 :root[data-theme="light"] .chat-composer:focus-within {
-  border-color: #cfd9e8;
-  box-shadow: 0 1px 2px rgb(16 24 40 / 5%), 0 26px 50px -32px rgb(16 24 40 / 30%);
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-glow), 0 1px 2px rgb(16 24 40 / 5%), 0 26px 50px -32px rgb(16 24 40 / 30%);
 }
 :root[data-theme="light"] .chat-composer textarea { font-size: 14px; line-height: 1.5; }
 :root[data-theme="light"] #strategy-profile,
 :root[data-theme="light"] .detail-metrics-panel { --raised: #f4f7fb; }
 @media (prefers-reduced-motion: reduce) {
   :root[data-theme="light"] .chat-composer { transition: none; }
+}
+@media (forced-colors: active) {
+  .chat-composer:focus-within { outline: 2px solid Highlight; outline-offset: 2px; }
 }
 
 @media (max-width: 360px) {
