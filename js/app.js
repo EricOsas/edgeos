@@ -124,6 +124,18 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
 
   const $ = (s, root = document) => root.querySelector(s);
   const $$ = (s, root = document) => Array.from(root.querySelectorAll(s));
+  /* Outside-click dismissal for every native dialog. Clicking inside the
+     dialog's own box keeps it open; clicking the backdrop or page closes it. */
+  document.addEventListener("click", (event) => {
+    const dialog = event.target instanceof HTMLDialogElement && event.target.open ? event.target : null;
+    if (!dialog || dialog.hasAttribute("data-backdrop-static")) return;
+    if (event.detail > 0) {
+      const box = dialog.getBoundingClientRect();
+      const inside = event.clientX >= box.left && event.clientX <= box.right && event.clientY >= box.top && event.clientY <= box.bottom;
+      if (inside) return;
+    }
+    dialog.close();
+  });
   const CANVAS = $(".canvas");
   const INTEGRATIONS_DIALOG = $("#integrations");
   // Chrome 101 lacks container queries; share the same content-width rules across browsers.
@@ -2496,40 +2508,181 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
     ["gpt-6-luna", "GPT Luna"], ["deepseek-v4-1-flash-1017", "DeepSeek V4.1 Flash"], ["gemini-3-8-flash", "Gemini 3.8 Flash"]
   ]);
 
-  function saveChatHistory() {
+  const CHAT_STORE_KEY = "edgeos:builder:chats:v1";
+  const CHAT_ACTIVE_KEY = "edgeos:builder:active";
+  const CHAT_LEGACY_HISTORY_KEY = "edgeos:builder:chat:history";
+  const CHAT_LEGACY_TITLE_KEY = "edgeos:builder:chat:title";
+  const CHAT_MAX_SESSIONS = 30;
+  const CHAT_MAX_MESSAGES = 80;
+  let chatSessions = [], activeChatId = null, chatLoaded = false;
+
+  function chatId() {
+    try { if (crypto?.randomUUID) return crypto.randomUUID(); } catch {}
+    return "chat-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 8);
+  }
+  function normalizeChatMessages(messages) {
+    return (Array.isArray(messages) ? messages : [])
+      .filter((msg) => msg && (msg.role === "user" || msg.role === "assistant") && typeof msg.text === "string")
+      .slice(-CHAT_MAX_MESSAGES)
+      .map((msg) => ({ role: msg.role, text: msg.text }));
+  }
+  function normalizeChatSessions(sessions) {
+    return (Array.isArray(sessions) ? sessions : [])
+      .filter((session) => session && typeof session.id === "string" && Array.isArray(session.messages))
+      .map((session) => ({
+        id: session.id,
+        title: String(session.title || "Strategy Review").slice(0, 80),
+        messages: normalizeChatMessages(session.messages),
+        updatedAt: Number(session.updatedAt) || Date.now()
+      }))
+      .filter((session) => session.messages.length)
+      .sort((a, b) => b.updatedAt - a.updatedAt)
+      .slice(0, CHAT_MAX_SESSIONS);
+  }
+  function activeChatSession() {
+    return chatSessions.find((session) => session.id === activeChatId) || null;
+  }
+  function persistChatSessions() {
+    chatSessions.sort((a, b) => b.updatedAt - a.updatedAt);
+    if (chatSessions.length > CHAT_MAX_SESSIONS) chatSessions.length = CHAT_MAX_SESSIONS;
+    if (activeChatId && !chatSessions.some((session) => session.id === activeChatId)) activeChatId = null;
     try {
-      localStorage.setItem("edgeos:builder:chat:history", JSON.stringify(chatHistory));
-      const title = $("#chat-title")?.textContent || "Strategy Review";
-      localStorage.setItem("edgeos:builder:chat:title", title);
+      localStorage.setItem(CHAT_STORE_KEY, JSON.stringify({ version: 1, sessions: chatSessions }));
+      if (activeChatId) localStorage.setItem(CHAT_ACTIVE_KEY, activeChatId);
+      else localStorage.removeItem(CHAT_ACTIVE_KEY);
     } catch {}
   }
+  function saveChatHistory() {
+    const session = activeChatSession();
+    if (session) {
+      session.messages = normalizeChatMessages(chatHistory);
+      chatHistory = session.messages;
+      session.updatedAt = Date.now();
+    }
+    persistChatSessions();
+    renderChatHistory();
+  }
+  function chatTimeLabel(updatedAt) {
+    const then = new Date(Number(updatedAt) || 0);
+    if (!Number.isFinite(then.getTime())) return "";
+    const now = new Date();
+    const sameDay = then.toDateString() === now.toDateString();
+    if (sameDay) return "Today";
+    const yesterday = new Date(now);
+    yesterday.setDate(now.getDate() - 1);
+    if (then.toDateString() === yesterday.toDateString()) return "Yesterday";
+    return then.toLocaleDateString(undefined, { month: "short", day: "numeric" });
+  }
+  function renderChatHistory() {
+    const list = $("#chat-history-list");
+    const empty = $("#chat-history-empty");
+    if (!list) return;
+    list.replaceChildren();
+    const sessions = [...chatSessions].sort((a, b) => b.updatedAt - a.updatedAt);
+    sessions.forEach((session) => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "chat-history-item";
+      button.dataset.chatId = session.id;
+      button.setAttribute("aria-current", session.id === activeChatId ? "true" : "false");
+      button.disabled = chatBusy;
+      button.title = session.title;
+      const title = document.createElement("span");
+      title.className = "chat-history-title";
+      title.textContent = session.title;
+      const when = document.createElement("span");
+      when.className = "chat-history-when";
+      when.textContent = chatTimeLabel(session.updatedAt);
+      button.append(title, when);
+      button.addEventListener("click", () => openChatSession(session.id));
+      list.appendChild(button);
+    });
+    if (empty) empty.hidden = sessions.length > 0;
+  }
+  function setChatStarted(started) {
+    $("#chat").classList.toggle("started", started);
+    const head = $("#chat-head");
+    if (head) head.hidden = !started;
+  }
+  function appendChatMessage(message) {
+    const thread = $("#ai-thread");
+    if (!thread) return null;
+    const row = document.createElement("div");
+    row.className = "chat-msg " + message.role;
+    const role = document.createElement("span");
+    role.className = "chat-role";
+    role.textContent = message.role === "assistant" ? "Advisory" : "You";
+    const body = document.createElement("div");
+    body.className = "chat-body";
+    body.textContent = message.text;
+    row.append(role, body);
+    thread.appendChild(row);
+    thread.scrollTop = thread.scrollHeight;
+    return body;
+  }
+  function renderChatMessages(messages) {
+    const thread = $("#ai-thread");
+    if (!thread) return;
+    thread.replaceChildren();
+    messages.forEach(appendChatMessage);
+    thread.scrollTop = thread.scrollHeight;
+  }
+  function openChatSession(id) {
+    if (chatBusy) return;
+    const session = chatSessions.find((entry) => entry.id === id);
+    if (!session) return;
+    activeChatId = session.id;
+    chatHistory = session.messages;
+    persistChatSessions();
+    renderChatMessages(chatHistory);
+    setChatStarted(chatHistory.length > 0);
+    if ($("#chat-title")) $("#chat-title").textContent = session.title || "Strategy Review";
+    renderChatHistory();
+    closeChatHistory();
+    $("#ai-input")?.focus({ preventScroll: true });
+  }
   function loadChatHistory() {
+    if (chatLoaded) { renderChatHistory(); return; }
+    chatLoaded = true;
     try {
-      const saved = localStorage.getItem("edgeos:builder:chat:history");
-      const title = localStorage.getItem("edgeos:builder:chat:title");
-      if (saved) {
-        chatHistory = JSON.parse(saved);
-        if (Array.isArray(chatHistory) && chatHistory.length) {
-          const thread = $("#ai-thread");
-          thread.replaceChildren();
-          chatHistory.forEach((msg) => {
-            const row = document.createElement("div");
-            row.className = "chat-msg " + msg.role;
-            const body = document.createElement("div");
-            body.className = "chat-body";
-            body.textContent = msg.text;
-            row.appendChild(body);
-            thread.appendChild(row);
-          });
-          $("#chat").classList.add("started");
-          const head = $("#chat-head");
-          if (head) head.hidden = false;
-          if (title && $("#chat-title")) $("#chat-title").textContent = title;
-          thread.scrollTop = thread.scrollHeight;
-          return;
+      const stored = JSON.parse(localStorage.getItem(CHAT_STORE_KEY) || "null");
+      if (stored && Array.isArray(stored.sessions)) chatSessions = normalizeChatSessions(stored.sessions);
+      if (!chatSessions.length) {
+        const legacy = JSON.parse(localStorage.getItem(CHAT_LEGACY_HISTORY_KEY) || "null");
+        if (Array.isArray(legacy) && legacy.length) {
+          const firstUser = legacy.find((msg) => msg && msg.role === "user" && msg.text);
+          chatSessions = normalizeChatSessions([{
+            id: chatId(),
+            title: localStorage.getItem(CHAT_LEGACY_TITLE_KEY) || (firstUser ? generateChatTitle(firstUser.text) : "Strategy Review"),
+            messages: legacy,
+            updatedAt: Date.now()
+          }]);
+          activeChatId = chatSessions[0]?.id || null;
+          persistChatSessions();
+          localStorage.removeItem(CHAT_LEGACY_HISTORY_KEY);
+          localStorage.removeItem(CHAT_LEGACY_TITLE_KEY);
         }
       }
-    } catch {}
+      activeChatId = localStorage.getItem(CHAT_ACTIVE_KEY) || activeChatId;
+      if (!chatSessions.some((session) => session.id === activeChatId)) activeChatId = null;
+      const session = activeChatSession();
+      if (session && session.messages.length) {
+        chatHistory = session.messages;
+        renderChatMessages(chatHistory);
+        setChatStarted(true);
+        if ($("#chat-title")) $("#chat-title").textContent = session.title || "Strategy Review";
+      } else {
+        chatHistory = [];
+        setChatStarted(false);
+      }
+      renderChatHistory();
+    } catch {
+      chatSessions = [];
+      activeChatId = null;
+      chatHistory = [];
+      setChatStarted(false);
+      renderChatHistory();
+    }
   }
   function generateChatTitle(userText) {
     const clean = userText.replace(/[^\w\s]/g, "").trim();
@@ -2550,27 +2703,44 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
     event.preventDefault();
     if (!event.repeat && !$("#ai-run-btn").disabled) $("#ai-form").requestSubmit();
   });
-  const chatTools = $("#chat-tools-panel");
-  $("#chat-tools").addEventListener("click", () => chatTools.showModal());
-  $("#chat-tools-close").addEventListener("click", () => chatTools.close());
+  function openChatHistory() {
+    const shell = $("#chat-shell");
+    if (!shell) return;
+    shell.classList.add("history-open");
+    const backdrop = $("#chat-side-backdrop");
+    if (backdrop) backdrop.hidden = false;
+    $("#chat-history-toggle")?.setAttribute("aria-expanded", "true");
+  }
+  function closeChatHistory() {
+    $("#chat-shell")?.classList.remove("history-open");
+    const backdrop = $("#chat-side-backdrop");
+    if (backdrop) backdrop.hidden = true;
+    $("#chat-history-toggle")?.setAttribute("aria-expanded", "false");
+  }
+  $("#chat-history-toggle")?.addEventListener("click", openChatHistory);
+  $("#chat-side-backdrop")?.addEventListener("click", closeChatHistory);
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && $("#chat-shell")?.classList.contains("history-open")) closeChatHistory();
+  });
+  addEventListener("resize", () => { if (innerWidth > 900) closeChatHistory(); });
   function startNewChat() {
     if (chatBusy) return;
-    chatTools.close();
+    activeChatId = null;
     chatHistory = [];
-    localStorage.removeItem("edgeos:builder:chat:history");
-    localStorage.removeItem("edgeos:builder:chat:title");
+    persistChatSessions();
     const thread = $("#ai-thread");
     if (thread) thread.replaceChildren();
-    $("#chat").classList.remove("started");
-    const head = $("#chat-head");
-    if (head) head.hidden = true;
+    setChatStarted(false);
     if ($("#chat-title")) $("#chat-title").textContent = "Strategy Review";
     updateChatGreeting(true);
     $("#ai-input").value = "";
     fitChatInput();
+    renderChatHistory();
+    closeChatHistory();
+    $("#ai-input")?.focus({ preventScroll: true });
   }
   $("#chat-new-btn")?.addEventListener("click", startNewChat);
-
+  $("#chat-new-mobile")?.addEventListener("click", startNewChat);
   function aiNote(text, kind) {
     const note = $("#ai-note");
     if (note) { note.textContent = text; note.title = text; note.dataset.kind = kind || "advisory"; }
@@ -2582,26 +2752,29 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
       pill.className = "pill " + (ok ? "pos" : "neu");
     }
   }
-  function chatAdd(role, text) {
-    const thread = $("#ai-thread");
-    const isFirst = !chatHistory.length;
-    chatHistory.push({ role, text });
-    if (isFirst && role === "user") {
-      const newTitle = generateChatTitle(text);
-      if ($("#chat-title")) $("#chat-title").textContent = newTitle;
+  function ensureChatSession() {
+    const existing = activeChatSession();
+    if (existing) {
+      chatHistory = existing.messages;
+      return existing;
     }
-    $("#chat").classList.add("started");
-    const head = $("#chat-head");
-    if (head) head.hidden = false;
+    const session = { id: chatId(), title: "Strategy Review", messages: [], updatedAt: Date.now() };
+    chatSessions.unshift(session);
+    activeChatId = session.id;
+    chatHistory = session.messages;
+    persistChatSessions();
+    return session;
+  }
+  function chatAdd(role, text) {
+    const session = ensureChatSession();
+    const firstUser = role === "user" && !chatHistory.some((msg) => msg.role === "user");
+    chatHistory.push({ role, text });
+    if (firstUser) session.title = generateChatTitle(text);
+    if (chatHistory.length > CHAT_MAX_MESSAGES) chatHistory.splice(0, chatHistory.length - CHAT_MAX_MESSAGES);
+    setChatStarted(true);
+    if (firstUser && $("#chat-title")) $("#chat-title").textContent = session.title;
     saveChatHistory();
-    const row = document.createElement("div");
-    row.className = "chat-msg " + role;
-    const body = document.createElement("div");
-    body.className = "chat-body";
-    body.textContent = text;
-    row.appendChild(body);
-    thread.appendChild(row);
-    thread.scrollTop = thread.scrollHeight;
+    const body = appendChatMessage({ role, text });
     return body;
   }
   function chatSetInput(enabled) {
@@ -2639,6 +2812,8 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
     if (chatBusy || !text || !BUILDER_MODELS.has(model)) return;
     chatBusy = true;
     $("#chat-new-btn").disabled = true;
+    $("#chat-new-mobile").disabled = true;
+    renderChatHistory();
     chatAdd("user", text);
     $("#ai-input").value = "";
     fitChatInput();
@@ -2661,6 +2836,8 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
     } finally {
       chatBusy = false;
       $("#chat-new-btn").disabled = false;
+      $("#chat-new-mobile").disabled = false;
+      renderChatHistory();
       chatSetInput(true);
       if (STATE.active === "builder") $("#ai-input").focus();
     }

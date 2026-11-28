@@ -121,6 +121,14 @@ async () => {
   assert(historyFrame.clientHeight < historyFrame.scrollHeight && getComputedStyle(historyFrame).overflowY === 'auto', 'History scrolls inside a bounded frame (' + historyFrame.clientHeight + '/' + historyFrame.scrollHeight + '/' + getComputedStyle(historyFrame).overflowY + ')');
   assert(tiles[0].textContent.includes('EURUSD') && tiles[0].textContent.includes('Buy') && tiles[0].textContent.includes('$5.00') && tiles[0].textContent.includes('trend'), 'A history tile keeps instrument, side, price, P&L and attribution');
   {
+    const chips = tiles.map(tile => tile.querySelector('.trade-side')).filter(Boolean);
+    assert(chips.length === tiles.length, 'Every history tile keeps its Buy/Sell chip');
+    assert(chips.every(chip => {
+      const card = chip.closest('.trade-tile').getBoundingClientRect(), box = chip.getBoundingClientRect();
+      return Math.abs((box.top + box.height / 2) - (card.top + card.height / 2)) <= 2;
+    }), 'Buy/Sell chips stay vertically centred in every history card');
+  }
+  {
     const frameRect = historyFrame.getBoundingClientRect();
     assert(tiles.every(tile => {
       const rect = tile.getBoundingClientRect();

@@ -1,4 +1,4 @@
-/* Composer geometry: a permanent 2px accent frame sits flush to the field; focus adds a quiet outer glow only. */
+/* Builder: local history, standalone New chat, two-level quiet frame, editorial reading column. */
 async () => {
   const $ = selector => document.querySelector(selector);
   const assert = (ok, message) => { if (!ok) throw Error(message); };
@@ -12,44 +12,69 @@ async () => {
     if (document.documentElement.dataset.navigation === 'phone' && !$('.shell').classList.contains('rail-open')) $('#phone-more').click();
     $('.rail-link[data-section="' + section + '"]').click();
   };
+  const tokenColor = (name, root) => {
+    const probe = document.createElement('span');
+    probe.style.color = 'var(' + name + ')';
+    (root || document.body).append(probe);
+    const value = getComputedStyle(probe).color;
+    probe.remove();
+    return value;
+  };
   go('builder');
   await wait(() => $('#builder').style.display !== 'none' && $('#ai-form'), 'builder composer');
+  assert($('#chat-shell') && $('#chat-history-list') && $('#chat-side'), 'Builder exposes its history rail');
+  assert(document.documentElement.scrollWidth <= innerWidth + 1, 'Builder does not create horizontal page overflow');
+  assert($('#chat').scrollWidth <= $('#chat').clientWidth + 1, 'Builder reading column never widens its container');
+  assert(!$('#chat-tools') && !$('#chat-tools-panel'), 'New chat is not hidden inside a chat-options/attachments popup');
+  const phone = document.documentElement.dataset.navigation === 'phone';
+  const compact = $('#chat-history-toggle').offsetWidth > 0;
+  const newControl = compact ? $('#chat-new-mobile') : $('#chat-new-btn');
+  assert(newControl && newControl.offsetWidth > 0 && newControl.offsetHeight > 0, 'A visible New chat control sits outside the options menu');
   const initialGreeting = $('.chat-greeting').textContent;
   const bank = Object.values(CHAT_GREETINGS).flat();
   assert(bank.length === 100 && new Set(bank).size === 100, 'Builder has 100 distinct purposeful greetings');
   go('builder'); go('overview'); go('builder');
-  assert($('.chat-greeting').textContent === initialGreeting, 'Repeat navigation and re-entry must preserve the welcome');
-  $('#chat-tools').click();
-  assert($('#chat-tools-panel').open, 'Chat tools open independently of model selection');
-  $('#chat-new-btn').click();
-  assert(!$('#chat-tools-panel').open && $('.chat-greeting').textContent !== initialGreeting, 'Only explicit New chat selects a fresh greeting');
-  const composer = $('#ai-form'), textarea = $('#ai-input');
+  assert($('.chat-greeting').textContent === initialGreeting, 'Repeat navigation and re-entry preserve the welcome');
+  newControl.click();
+  await frame();
+  assert($('.chat-greeting').textContent !== initialGreeting, 'Only explicit New chat selects a fresh greeting');
+  assert(!$('#chat').classList.contains('started'), 'New chat returns the composer to its unstarted state');
+  const composer = $('#ai-form'), textarea = $('#ai-input'), shell = $('#chat-shell');
+  const idleBorder = getComputedStyle(composer).borderColor;
+  assert(parseFloat(getComputedStyle(composer).borderWidth) === 1, 'The composer uses a single quiet 1px frame');
+  assert(idleBorder === tokenColor('--builder-rule', shell), 'An unstarted chat uses the faint builder rule');
+  $('#chat').classList.add('started');
+  await frame();
+  const startedBorder = getComputedStyle(composer).borderColor;
+  assert(startedBorder === tokenColor('--builder-rule-strong', shell) && startedBorder !== idleBorder, 'A started chat uses the stronger navigation-line frame');
+  $('#chat').classList.remove('started');
+  await frame();
   textarea.disabled = false;
+  $('#ai-run-btn').disabled = false;
+  await new Promise(resolve => setTimeout(resolve, 220));
   for (let attempt = 0; attempt < 10 && !composer.matches(':focus-within'); attempt += 1) {
     textarea.focus();
     await frame();
   }
   assert(composer.matches(':focus-within'), 'The composer accepts focus before measuring its frame');
   const field = getComputedStyle(composer), input = getComputedStyle(textarea);
-  const probe = document.createElement('span');
-  probe.style.color = 'var(--accent)';
-  document.body.append(probe);
-  const accent = getComputedStyle(probe).color;
-  probe.remove();
+  const accent = tokenColor('--accent');
   assert(input.outlineStyle === 'none', 'The inner textarea has no separate focus rectangle');
-  assert(field.borderStyle === 'solid' && parseFloat(field.borderWidth) === 2, 'The composer keeps a permanent 2px frame');
-  assert(field.borderColor === accent, 'The composer frame follows the site accent');
+  assert(field.borderStyle === 'solid' && parseFloat(field.borderWidth) === 1, 'The composer keeps a permanent quiet frame');
   const accentTriplet = accent.slice(accent.indexOf('(') + 1, -1);
-  assert(field.boxShadow.includes(accentTriplet), 'Focus adds the accent glow outside the frame');
+  assert(field.boxShadow.includes(accentTriplet), 'Focus adds only the low-opacity accent glow outside the frame');
   const box = composer.getBoundingClientRect(), text = textarea.getBoundingClientRect();
   const actions = $('.chat-actions').getBoundingClientRect(), send = $('.chat-send').getBoundingClientRect();
   const sendButton = $('#ai-run-btn').getBoundingClientRect();
   assert(box.left >= 0 && box.right <= innerWidth + .5 && box.width >= Math.min(280, innerWidth - 32), 'Composer stays contained and usable at this viewport');
   assert(innerWidth <= 340 ? box.height >= 80 && box.height <= 124 : box.height >= 76 && box.height <= 86, 'Composer stays compact and may wrap at the narrowest viewport');
-  if (document.documentElement.dataset.navigation === 'phone') assert(box.bottom >= $('.canvas').getBoundingClientRect().bottom - 54, 'Phone composer docks near the bottom of the content area');
-  assert(parseFloat(field.borderRadius) === 14 && parseFloat(field.paddingTop) === 8, 'Composer uses the requested 14px radius and 8px padding');
+  if (phone) assert(box.bottom >= $('.canvas').getBoundingClientRect().bottom - 54, 'Phone composer docks near the bottom of the content area');
+  assert(parseFloat(field.borderRadius) === 14 && parseFloat(field.paddingTop) === 8, 'Composer uses the approved 14px radius and 8px padding');
   assert(text.height <= 24, 'Composer starts as a one-line input');
   assert(Math.round(sendButton.width) === 28 && Math.round(sendButton.height) === 28, 'Send control is 28x28');
+  const sendStyle = getComputedStyle($('#ai-run-btn'));
+  assert(sendStyle.color === accent, 'Send icon follows the site accent');
+  assert(sendStyle.backgroundColor !== accent, 'Send is a quiet accent surface, not a brighter solid fill');
   textarea.value = "First line\nSecond line\nThird line";
   textarea.dispatchEvent(new Event('input', { bubbles: true }));
   await frame();
@@ -63,8 +88,8 @@ async () => {
   textarea.blur();
   await frame();
   const resting = getComputedStyle(composer);
-  assert(resting.outlineStyle === 'none', 'No separate outline is drawn outside the accent frame');
-  assert(resting.borderColor === accent && parseFloat(resting.borderWidth) === 2, 'The resting composer keeps the permanent accent frame');
+  assert(resting.outlineStyle === 'none', 'No separate outline is drawn outside the frame');
+  assert(resting.borderColor === tokenColor('--builder-rule', shell) && parseFloat(resting.borderWidth) === 1, 'The resting unstarted composer keeps the faint frame');
   assert(!resting.boxShadow.includes(accentTriplet), 'The accent glow appears only while the composer holds focus');
   textarea.focus();
   await frame();
@@ -72,8 +97,62 @@ async () => {
   $('#theme-options [data-theme-val="' + (theme === 'dark' ? 'light' : 'dark') + '"]').click();
   await frame(); await frame();
   const switched = getComputedStyle(composer);
-  const switchedAccent = (() => { const p = document.createElement('span'); p.style.color = 'var(--accent)'; document.body.append(p); const value = getComputedStyle(p).color; p.remove(); return value; })();
-  assert(switched.borderColor === switchedAccent && parseFloat(switched.borderWidth) === 2, 'The accent frame survives a live theme change');
+  assert(switched.borderColor === tokenColor('--builder-rule-strong', shell) && parseFloat(switched.borderWidth) === 1, 'The quiet frame survives a live theme change');
   $('#theme-options [data-theme-val="' + theme + '"]').click();
-  return { passed: true, viewport: innerWidth + 'x' + innerHeight, theme, fieldWidth: Math.round(box.width), fieldHeight: Math.round(box.height), radius: parseFloat(field.borderRadius), padding: parseFloat(field.paddingTop), textareaHeight: Math.round(text.height), send: Math.round(sendButton.width), accentRing: switchedAccent };
+  if (compact) {
+    assert($('#chat-history-toggle').offsetWidth > 0, 'Compact widths expose a visible History control');
+    $('#chat-history-toggle').click();
+    await frame();
+    assert(shell.classList.contains('history-open') && !$('#chat-side-backdrop').hidden, 'History opens as a dismissible drawer');
+    $('#chat-side-backdrop').click();
+    await frame();
+    assert(!shell.classList.contains('history-open') && $('#chat-side-backdrop').hidden, 'Tapping outside the history drawer closes it');
+  }
+  const realFetch = window.fetch.bind(window);
+  window.fetch = (input, init) => {
+    const raw = typeof input === 'string' ? input : input.url;
+    if (new URL(raw, location.href).pathname === '/api/ai/thesis') {
+      return Promise.resolve(new Response(JSON.stringify({ text: 'A local session reply about the opening range.', truncated: false }), { status: 200, headers: { 'content-type': 'application/json' } }));
+    }
+    return realFetch(input, init);
+  };
+  const model = $('#ai-model');
+  model.append(new Option('GPT Luna', 'gpt-6-luna'));
+  model.disabled = false;
+  model.value = 'gpt-6-luna';
+  textarea.disabled = false;
+  $('#ai-run-btn').disabled = false;
+  textarea.value = 'Test the opening range with a defined invalidation.';
+  textarea.dispatchEvent(new Event('input', { bubbles: true }));
+  $('#ai-form').requestSubmit();
+  await wait(() => $('#ai-thread').textContent.includes('local session reply'), 'mocked thesis reply');
+  const items = () => [...document.querySelectorAll('#chat-history-list .chat-history-item')];
+  assert(items().length === 1 && items()[0].textContent.includes('Test the opening range'), 'A submitted thesis appears in local history');
+  const stored = JSON.parse(localStorage.getItem('edgeos:builder:chats:v1'));
+  assert(stored && stored.sessions.length === 1 && stored.sessions[0].messages.length === 2, 'Local history stores the session and both messages');
+  assert(localStorage.getItem('edgeos:builder:active') === stored.sessions[0].id, 'The active session is recorded separately');
+  newControl.click();
+  await wait(() => $('#ai-thread').children.length === 0 && !$('#chat').classList.contains('started'), 'New chat after a session');
+  assert(items().length === 1, 'New chat keeps the previous local session in history');
+  if (compact) {
+    $('#chat-history-toggle').click();
+    await frame();
+  }
+  items()[0].click();
+  await wait(() => $('#chat').classList.contains('started') && $('#ai-thread').textContent.includes('local session reply'), 'Reopening a local session');
+  assert(items()[0].getAttribute('aria-current') === 'true', 'The reopened session is marked current in history');
+  const probeDialog = document.createElement('dialog');
+  probeDialog.innerHTML = '<button type="button">Inside</button>';
+  document.body.append(probeDialog);
+  probeDialog.showModal();
+  await frame();
+  probeDialog.dispatchEvent(new MouseEvent('click', { bubbles: true, clientX: innerWidth - 2, clientY: innerHeight - 2, detail: 1 }));
+  assert(!probeDialog.open, 'Clicking outside a native dialog closes it');
+  probeDialog.showModal();
+  await frame();
+  probeDialog.querySelector('button').click();
+  assert(probeDialog.open, 'Clicking inside a native dialog keeps it open');
+  probeDialog.close();
+  probeDialog.remove();
+  return { passed: true, viewport: innerWidth + 'x' + innerHeight, theme, phone, compact, fieldWidth: Math.round(box.width), fieldHeight: Math.round(box.height), radius: parseFloat(field.borderRadius), padding: parseFloat(field.paddingTop), textareaHeight: Math.round(text.height), send: Math.round(sendButton.width), idleBorder, startedBorder, accent };
 }
