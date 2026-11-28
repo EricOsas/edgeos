@@ -40,13 +40,11 @@ async () => {
   assert($('.chat-greeting').textContent !== initialGreeting, 'Only explicit New chat selects a fresh greeting');
   assert(!$('#chat').classList.contains('started'), 'New chat returns the composer to its unstarted state');
   const composer = $('#ai-form'), textarea = $('#ai-input'), shell = $('#chat-shell');
-  const idleBorder = getComputedStyle(composer).borderColor;
   assert(parseFloat(getComputedStyle(composer).borderWidth) === 1, 'The composer uses a single quiet 1px frame');
-  assert(idleBorder === tokenColor('--builder-rule', shell), 'An unstarted chat uses the faint builder rule');
   $('#chat').classList.add('started');
   await frame();
   const startedBorder = getComputedStyle(composer).borderColor;
-  assert(startedBorder === tokenColor('--builder-rule-strong', shell) && startedBorder !== idleBorder, 'A started chat uses the stronger navigation-line frame');
+  assert(startedBorder === tokenColor('--builder-rule-strong', shell), 'A started chat uses the stronger navigation-line frame');
   $('#chat').classList.remove('started');
   await frame();
   textarea.disabled = false;
@@ -57,6 +55,9 @@ async () => {
     await frame();
   }
   assert(composer.matches(':focus-within'), 'The composer accepts focus before measuring its frame');
+  const idleBorder = getComputedStyle(composer).borderColor;
+  assert(idleBorder === tokenColor('--builder-rule', shell), 'A focused unstarted chat keeps the faint builder rule');
+  assert(idleBorder !== startedBorder, 'Unstarted and started frames remain visibly distinct');
   const field = getComputedStyle(composer), input = getComputedStyle(textarea);
   const accent = tokenColor('--accent');
   assert(input.outlineStyle === 'none', 'The inner textarea has no separate focus rectangle');
@@ -97,7 +98,9 @@ async () => {
   $('#theme-options [data-theme-val="' + (theme === 'dark' ? 'light' : 'dark') + '"]').click();
   await frame(); await frame();
   const switched = getComputedStyle(composer);
-  assert(switched.borderColor === tokenColor('--builder-rule-strong', shell) && parseFloat(switched.borderWidth) === 1, 'The quiet frame survives a live theme change');
+  assert(switched.borderColor === tokenColor('--builder-rule', shell) && parseFloat(switched.borderWidth) === 1, 'The faint unstarted frame survives a live theme change');
+  const switchedAccent = tokenColor('--accent');
+  assert(switched.boxShadow.includes(switchedAccent.slice(switchedAccent.indexOf('(') + 1, -1)), 'The focus glow survives a live theme change');
   $('#theme-options [data-theme-val="' + theme + '"]').click();
   if (compact) {
     assert($('#chat-history-toggle').offsetWidth > 0, 'Compact widths expose a visible History control');

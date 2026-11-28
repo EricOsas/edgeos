@@ -1585,7 +1585,7 @@ input, select, textarea { max-width: 100%; }
 .chat-msg.assistant .chat-body { max-width: 100%; font-family: var(--builder-serif); font-size: 17px; line-height: 1.68; }
 .chat-composer { grid-row: 4; align-self: start; width: 100%; min-width: 0; display: flex; flex-direction: column; gap: 8px; min-height: 80px; background: var(--builder-surface); border: 1px solid var(--builder-rule); border-radius: 14px; padding: 8px 10px; box-shadow: none; }
 .chat.started .chat-composer { border-color: var(--builder-rule-strong); }
-.chat-composer:focus-within { outline: none; border-color: var(--builder-rule-strong); box-shadow: 0 0 0 2px var(--accent-glow); }
+.chat-composer:focus-within { outline: none; box-shadow: 0 0 0 2px var(--accent-glow); }
 .chat-composer textarea { width: 100%; height: 21px; min-height: 21px; max-height: 30vh; max-height: 30dvh; resize: none; overflow-y: auto; background: transparent; color: var(--builder-ink); font: 400 14px/1.5 "Public Sans", Inter, system-ui, sans-serif; border: 0; padding: 0; }
 .chat-composer textarea::placeholder { color: var(--builder-muted); }
 .chat-composer textarea:focus-visible { outline: none; }
