@@ -49,6 +49,8 @@ async () => {
   assert(!$('#chat').classList.contains('started'), 'New chat returns the composer to its unstarted state');
   const composer = $('#ai-form'), textarea = $('#ai-input'), shell = $('#chat-shell');
   assert(parseFloat(getComputedStyle(composer).borderWidth) === 1, 'The composer uses a single quiet 1px frame');
+  textarea.blur();
+  await frame();
   $('#chat').classList.add('started');
   await frame();
   const startedBorder = getComputedStyle(composer).borderColor;

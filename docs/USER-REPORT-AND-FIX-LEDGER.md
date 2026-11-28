@@ -1,8 +1,18 @@
 # EdgeOS User Report and Fix Ledger
 
+## 2026-11-28 — Owner composer frame/spacing corrections and Hybrid choice
+
+Published from runtime `18e01b8` at here.now `01M8HHF5J3EZ203ST8M18CB6EC` and Worker `29e02ce2-2fae-49a1-9c45-dabd450aabe1` with [exact CI 46167372123](https://github.com/EricOsas/edgeos/actions/runs/46167372123). This is **Awaiting Owner Verification**; it does not close #31 or imply design acceptance. [Release evidence](DEPLOYMENT.md#2026-11-28--floating-composer-inner-hairline-and-locked-hybrid-18e01b8).
+
+| ID | Report | Canonical owner | State |
+|---|---|---|---|
+| OBS-2026-11-28-025 | The composer border is cool but not padded; it needs a subtle ring inside, about half the outer ring's opacity, dimmer in-session | #30/#31 | Published: a 1px accent `::before` at `inset: 6px` sits at 50% opacity; a started session uses 20%. The outer frame remains the focus frame at full accent; no outline, glow, shadow or geometry shift. Awaits owner check |
+| OBS-2026-11-28-026 | The gap above the phone bottom navigation is too wide, while the gap between the composer and the last transcript row is too narrow | #30/#31 | Published: phone composer-to-navigation gap is 8px; transcript-to-composer is 22px phone and 18px desktop, enforced by the reserved bottom padding and browser assertions. Awaits owner check |
+| OBS-2026-11-28-027 | In-session the area behind the composer should be transparent like glass so scrolling text passes beneath and the composer appears to float | #30/#31 | Published: the started transcript spans behind the composer, the surround is transparent, the composer surface stays opaque, and the measured `--chat-composer-height` keeps the final row clear. The live phone screenshot shows text passing beneath the floating edge. Awaits owner check |
+| OBS-2026-11-28-028 | Owner selected Hybrid from the temporary typeface audition | #30/#31 | Published: the card, pre-paint script, JS state and audition test are removed; Public Sans is fixed for UI and Source Serif 4 for reading; stale `edgeos:typeface` has no effect. Both fonts loaded live. Awaits owner check |
 ## 2026-11-28 — Owner correction: Builder design language, affordances, trade metadata and reconciliation
 
-The owner rejected the warm Builder palette and reported 15 corrections across typography, navigation, composer behaviour, mobile refresh, Markdown, conversational replies, first paint, trade history and per-strategy attribution. The written response is the [next-slice plan](superpowers/plans/2026-11-28-builder-affordances-next-slice.md). Source `ae0cf46` publishes the explicit temporary typeface audition and the border-only composer focus; the other corrections remain planned, not accepted. [Two-origin release](DEPLOYMENT.md#2026-11-28--typeface-audition-and-border-only-focus-release-ae0cf46).
+The owner rejected the warm Builder palette and reported 15 corrections across typography, navigation, composer behaviour, mobile refresh, Markdown, conversational replies, first paint, trade history and per-strategy attribution. The written response is the [next-slice plan](superpowers/plans/2026-11-28-builder-affordances-next-slice.md). Source `ae0cf46` published the explicit temporary typeface audition and the border-only composer focus; the other corrections remain planned, not accepted. That audition is now superseded by the owner's Hybrid choice in `18e01b8`. [Two-origin release](DEPLOYMENT.md#2026-11-28--typeface-audition-and-border-only-focus-release-ae0cf46-superseded).
 
 | ID | Report | Canonical owner | State |
 |---|---|---|---|

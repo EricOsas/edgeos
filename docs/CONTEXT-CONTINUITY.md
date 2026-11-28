@@ -13,7 +13,7 @@ If the site or preview changes either control, stop on ambiguity and report the 
 
 ## Current product release — 2026-11-28
 
-Builder first slice is **Published / Awaiting Owner Verification** at source `7d10932f15da77f79ba918a3ba79c64e56245cda`, here.now `01M8GVAKM4XHXFE2DF6KSBW94N` and Worker `bb46ac80-0d12-4afa-9cce-617cf48c1071`. It adds local history/New chat, the quiet two-level composer frame, outside-click dialog dismissal and centered trade chips. Exact CI is [46135468825](https://github.com/EricOsas/edgeos/actions/runs/46135468825); [release evidence](DEPLOYMENT.md#2026-11-28--claude-informed-builder-first-slice-7d10932). No backend, credential, allowance or account-data bytes are included. The Myfxbook gate below is unchanged.
+The floating composer and locked Hybrid typeface are **Published / Awaiting Owner Verification** at runtime source `18e01b82eb6d549b08df958b67e12525c0bd6402`, here.now `01M8HHF5J3EZ203ST8M18CB6EC` and Worker `29e02ce2-2fae-49a1-9c45-dabd450aabe1`. Exact CI is [46167372123](https://github.com/EricOsas/edgeos/actions/runs/46167372123); [release evidence](DEPLOYMENT.md#2026-11-28--floating-composer-inner-hairline-and-locked-hybrid-18e01b8). The temporary typeface card is gone; Public Sans and Source Serif 4 are fixed. The composer has a 50%/20% inset hairline, transparent surround, opaque surface, 18/22px transcript gap and 8px phone navigation gap. No backend, credential, allowance or account-data bytes are included. The Myfxbook gate below is unchanged; #31 stays open.
 
 ## Current gate — 2026-11-21: Free plan verified; staging boundary only, owner OAuth next
 

@@ -1,8 +1,18 @@
 # EdgeOS changelog and evidence history
 
-## 2026-11-28 — Temporary typeface audition and border-only focus (`ae0cf46`)
+## 2026-11-28 — Floating composer, inset hairline and locked hybrid (`18e01b8`)
 
-Source `ae0cf4664ea620819cafbcbe24ec050760a1c040` is published to both origins after [exact-source CI 46154370883](https://github.com/EricOsas/edgeos/actions/runs/46154370883). here.now `01M8H6X9DNA7AAQB97AFZR1BR4` (from `01M8GVAKM4XHXFE2DF6KSBW94N`; 12 assets, 3 uploaded, 9 unchanged) and Worker `c4febef3-060d-457a-bab1-fbebeac2aa88` serve the exact source. [Release evidence](DEPLOYMENT.md#2026-11-28--typeface-audition-and-border-only-focus-release-ae0cf46).
+Runtime source `18e01b82eb6d549b08df958b67e12525c0bd6402` is published to both origins after [exact-source CI 46167372123](https://github.com/EricOsas/edgeos/actions/runs/46167372123). here.now `01M8HHF5J3EZ203ST8M18CB6EC` (from `01M8H6X9DNA7AAQB97AFZR1BR4`; 12 assets, 3 uploaded, 9 unchanged) and Worker `29e02ce2-2fae-49a1-9c45-dabd450aabe1` serve the exact source. [Release evidence and rollback](DEPLOYMENT.md#2026-11-28--floating-composer-inner-hairline-and-locked-hybrid-18e01b8).
+
+- Locked the owner-selected **Hybrid** typeface: Public Sans for controls/UI and Source Serif 4 for reading. Removed the temporary Settings card, the pre-paint `data-typeface` script, the JS audition state and the typeface-switch test. A stale `edgeos:typeface` value no longer changes the page.
+- Added a quiet inset hairline inside the composer's fixed 1px outer frame: 1px accent at 50% opacity at rest, 20% in a started session. Focus still changes only the outer border to accent, with no outline, glow, shadow or layout shift. Forced colors and reduced motion have explicit fallbacks.
+- Floated the composer in the started session: the transcript spans behind it with a measured bottom reserve, the surrounding space is transparent while the composer surface stays opaque, the transcript gap is 18px desktop / 22px phone, and the phone composer-to-navigation gap is 8px. A `ResizeObserver` keeps the reserve current as the textarea grows or collapses.
+- Cache-bust values are `css/app.css?v=4ed702fee185` and `js/app.js?v=817b312aa86e`.
+- Verification: 265/265 Node tests; Wrangler 4.169.0 privacy guard with 12 exact assets and 9 rejected private paths; live Chrome 150 at desktop, phone, 320 and 280 across both origins and themes; Chromium 101 live; live typeface lock; both fonts loaded; 12/12 exact readback; private paths 404 and unauthenticated `/api/accounts` 401.
+- No backend, allowance, credential, scheduler, API, prompt, transport, account or dataset bytes changed. No design-gate acceptance is implied. Rollback is `ae0cf46`, here.now `01M8H6X9DNA7AAQB97AFZR1BR4` and Worker `c4febef3-060d-457a-bab1-fbebeac2aa88`.
+## 2026-11-28 — Temporary typeface audition and border-only focus (`ae0cf46`, superseded)
+
+Source `ae0cf4664ea620819cafbcbe24ec050760a1c040` was published to both origins after [exact-source CI 46154370883](https://github.com/EricOsas/edgeos/actions/runs/46154370883). here.now `01M8H6X9DNA7AAQB97AFZR1BR4` (from `01M8GVAKM4XHXFE2DF6KSBW94N`; 12 assets, 3 uploaded, 9 unchanged) and Worker `c4febef3-060d-457a-bab1-fbebeac2aa88` served the exact source. [Release evidence](DEPLOYMENT.md#2026-11-28--typeface-audition-and-border-only-focus-release-ae0cf46-superseded).
 
 - Added the owner-requested temporary **Typeface** card in Settings with three choices: Hybrid (Public Sans controls, Source Serif 4 reading; default), Public Sans everywhere, and Source Serif 4 everywhere. The selection is stored as `edgeos:typeface`, restored synchronously before paint, and exercised in a fresh iframe. The card says it is temporary and will be removed after the owner chooses.
 - Removed the separate composer focus glow/outline. Focus now raises only the composer's existing fixed 1px padded border to the site accent, with no box shadow, inset ring or layout shift; forced colors keep the border alone.

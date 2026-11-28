@@ -1,5 +1,10 @@
 # EdgeOS issue index
 
+## 2026-11-28 — floating composer and hybrid lock live
+
+Runtime source `18e01b8` is live on both origins at here.now `01M8HHF5J3EZ203ST8M18CB6EC` and Worker `29e02ce2-2fae-49a1-9c45-dabd450aabe1`; [release evidence](DEPLOYMENT.md#2026-11-28--floating-composer-inner-hairline-and-locked-hybrid-18e01b8). The owner-selected Hybrid pair is locked (Public Sans UI, Source Serif 4 reading) and the temporary Settings card is gone. The composer now floats over the transcript with a 50% inset hairline (20% in-session), an 18px desktop / 22px phone transcript gap, an 8px phone navigation gap, a transparent surround and an opaque surface.
+
+This batch is **Awaiting Owner Verification**; [#31](https://github.com/EricOsas/edgeos/issues/31) stays open and no design-gate acceptance is implied. The next queued UI batch remains the Gold X9 whole-card click, narrow-desktop rail overlay at 480×850, half-width Assets-traded legend, X9 MT5 chip above the picker, compact `< All providers` action row, Myfxbook compact action row/button styling and the mixed-input chart-tooltip review. The narrow-desktop gate still fails independently because the expanded hover rail overlays the X9 tile; do not claim that fix in this release.
 ## 2026-11-28 — owner corrections and release scope
 
 The scoped UI release is [live on both origins](DEPLOYMENT.md#2026-11-28--scoped-public-ui-published-to-both-origins) at `3a5c26a`; here.now is `01M8GH3NT96BNWJZKKF2WXAFEB` from base `01M8FDNC7Q2RHE41VDA7JWNCRA` (3 uploads, 9 unchanged). The UI slice includes the previous local corrections plus the 1.3-second chart reveal, MT5 directly above/right-aligned with the X9 picker, provider marks in the **top title row** of Settings → Accounts Integrations, less prominent range controls, a responsive Builder presentation, and 100 daypart-aware greetings stable during repeated navigation. The owner-only email-mask and Coarena allowance candidates remain local and were excluded from that release.
