@@ -1,5 +1,19 @@
 # EdgeOS User Report and Fix Ledger
 
+## 2026-11-28 — Builder first slice, frame levels and popup/trade-chip corrections
+
+This batch is published from `7d10932f15da77f79ba918a3ba79c64e56245cda` at here.now `01M8GVAKM4XHXFE2DF6KSBW94N` with [exact CI 46135468825](https://github.com/EricOsas/edgeos/actions/runs/46135468825). It does not close any issue; every row awaits owner verification. [Release evidence](DEPLOYMENT.md#2026-11-28--claude-informed-builder-first-slice-7d10932).
+
+| ID | Report | Canonical owner | State |
+|---|---|---|---|
+| OBS-2026-11-28-016 | Sell/Buy chips on recent-history trade cards sit at the top instead of centered vertically | #26 | Published: `.trade-side` uses `align-self: center`, while phone metadata keeps its wrapped stack. Assertions require every chip center within 2px of the card center at 390, 768 and 1440. Awaits owner check |
+| OBS-2026-11-28-017 | No history is visible, and New chat is wrongly nested inside the chat options/attachments button | #30/#31 | Published: standalone **New chat**, visible Recent rail and local sessions (30 sessions/80 messages), legacy migration, reload restore and a mobile History drawer. The old `#chat-tools` popup is removed. History is local and empty until the first message; cloud sync, delete and rename are not included. Awaits owner check |
+| OBS-2026-11-28-018 | Owner asked to confirm that all Claude-like restructure/history/sidebar behavior is specified | #30/#31 | **Specified in the approved first-slice plan and implemented for that slice.** The plan defines the local session model, history rail/drawer, New chat, message presentation, two-level frame, typography, dialog dismissal and acceptance. Exact Claude branding, cloud history, rename/delete and a global retheme are explicitly out of scope, not silently missing. The remainder is a separate design gate |
+| OBS-2026-11-28-019 | The AI composer accent frame is too heavy/bright; it should be as thin and quiet as navigation/sidebar borders | #30 | Published: permanent 1px frame, faint `#e3dbce`/`#3a342c` unstarted and stronger `#cfc3b2`/`#4a4237` started; focus adds only the low-opacity accent glow. No bright 2px border remains. Both themes, live theme switch and Chromium 101 pass. Awaits owner check |
+| OBS-2026-11-28-020 | The send button looks brighter than the site-wide accent theme | #30 | Published: quiet selected surface with the site accent icon; it fills with the site accent on hover/focus instead of using an independent bright blue. Awaits owner check |
+| OBS-2026-11-28-021 | Tapping outside **New chat** or another popup must close it | #30 | Published: native dialogs close when the pointer lands outside their bounds; clicks inside and Escape remain; an explicit `data-backdrop-static` opt-out remains available. Tested on the Builder, Library options and generic dialog path. Awaits owner check |
+| OBS-2026-11-28-022 | A new/unstarted session needs an even dimmer frame, while a started session keeps the stronger frame | #30 | Published: unstarted keeps the faint 1px line **even while focused**; started uses the stronger navigation line. The live screenshot confirms the distinction. Awaits owner check |
+
 ## 2026-11-28 — owner correction batch: accent frame, Accounts header and refresh boundary
 
 The owner's latest instruction supersedes OBS-2026-11-27-005's neutral-ring request for the AI composer; the old row remains as history. This batch is published from `10c1743` at here.now `01M8GPAH77FT5T3WPS5AP0TR38` with exact CI `46128395404`; it does not close any issue. [Release evidence](DEPLOYMENT.md#2026-11-28--accentheader-scroll-refresh-release-10c1743).

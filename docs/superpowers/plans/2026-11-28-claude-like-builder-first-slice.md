@@ -1,6 +1,6 @@
 # Claude-informed Builder first slice — implementation plan
 
-**Status:** approved by direct owner instruction (option A, 2026-11-28). This plan precedes code.
+**Status:** approved by direct owner instruction (option A, 2026-11-28); first slice implemented and published in `7d10932` (2026-11-28). This plan preceded code.
 
 ## Goal
 
@@ -76,4 +76,16 @@ Replace the single stored conversation with a versioned local list:
 ## Rollback
 
 Revert the implementation commit, restore the previous 12 assets and republish. Never force-push. The previous live release remains `10c1743` / here.now `01M8GPAH77FT5T3WPS5AP0TR38`.
+
+## Implementation record — 2026-11-28
+
+Delivered in source `7d10932f15da77f79ba918a3ba79c64e56245cda` and published to both origins as `01M8GVAKM4XHXFE2DF6KSBW94N` / Worker `bb46ac80-0d12-4afa-9cce-617cf48c1071`. [Release record](../DEPLOYMENT.md#2026-11-28--claude-informed-builder-first-slice-7d10932).
+
+Implemented: local session model with caps/migration, New chat, desktop Recent rail, mobile History drawer, message roles and serif prose, two-level 1px composer frame, quiet send, outside-click dialog dismissal, centered trade chips, and scoped warm-paper tokens/typography.
+
+Verification: 265/265 Node tests; Chrome 150 at 390/465/768/1440; Chromium 101 at 390/1440; live Builder and Accounts at 390/1440 on both origins; exact 12-asset readback on here.now and exact 11-asset-plus-root readback on the Worker. One Worker Accounts 390 provider-logo wait passed on immediate rerun.
+
+Deferred as planned: cloud-synced history, delete/rename, exact Claude branding, global retheme, API/prompt/transport changes, and any credential/allowance/backend work.
+
+Rollback remains source `10c1743` / here.now `01M8GPAH77FT5T3WPS5AP0TR38`, with a scoped revert and exact republish; never force-push.
 

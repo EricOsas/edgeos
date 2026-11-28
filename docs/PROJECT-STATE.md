@@ -1,5 +1,17 @@
 # EdgeOS project state
 
+## 2026-11-28 — Claude-informed Builder first slice published to both origins
+
+[Two-origin release](DEPLOYMENT.md#2026-11-28--claude-informed-builder-first-slice-7d10932): source `7d10932f15da77f79ba918a3ba79c64e56245cda`, [exact CI 46135468825](https://github.com/EricOsas/edgeos/actions/runs/46135468825), here.now `01M8GVAKM4XHXFE2DF6KSBW94N`, Worker `bb46ac80-0d12-4afa-9cce-617cf48c1071`. Exact readback is 12/12 here.now assets after its nine host metadata tags, and 11/11 Worker non-index assets plus byte-identical root/index. The private path is 404 at both origins and unauthenticated Worker `/api/accounts` is 401. This is **Published / Awaiting Owner Verification**.
+
+The live Builder now has a visible **New chat** and local Recent rail, 30-session/80-message caps, legacy single-chat migration, active-thread restore after reload, and a mobile History drawer. History is stored only in this browser and appears after the first message; cloud sync, delete and rename are not delivered. The composer is a 1px two-level frame: faint for unstarted, stronger for started; focus adds only the accent glow, so the requested even dimmer unstarted state is visible while typing. The send control is quiet with an accent icon. The old chat-options/attachments popup is removed, and native dialogs now dismiss on outside taps.
+
+Recent-history Buy/Sell chips are vertically centered at every width while phone trade metadata stays wrapped. The warm paper/serif reading column, Source Serif 4 and both themes are part of this slice. There is no Claude branding copy or exact clone, and no global retheme.
+
+The written [first-slice plan](superpowers/plans/2026-11-28-claude-like-builder-first-slice.md) is the approved specification for these behaviors. The rest of a full Claude-like product remains explicitly outside this slice. No allowance, credential, scheduler, API, prompt, transport, account observation, D1 or backend code changed. Rollback is source `10c1743` / here.now `01M8GPAH77FT5T3WPS5AP0TR38`, with a Worker redeploy from that exact reverted source, using a scoped revert and exact republish, never force-push.
+
+Next gate: the owner's live test of Builder history/New chat, frame states, send, popup dismissal and trade-chip centering. Do not claim acceptance until they reply.
+
 ## 2026-11-28 — accent/header/refresh correction published to both origins
 
 [Two-origin release](DEPLOYMENT.md#2026-11-28--accentheader-scroll-refresh-release-10c1743): source `10c1743`, [exact CI 46128395404](https://github.com/EricOsas/edgeos/actions/runs/46128395404), here.now `01M8GPAH77FT5T3WPS5AP0TR38`. Both origins serve the 12-asset UI; the public readback found every allowlisted asset exact (here.now index after its five host metadata tags), manifest 12/12, `data/accounts.json` 404, and unauthenticated Worker `/api/accounts` 401. The local #24 credential/scheduler and Coarena allowance work remains unshipped.

@@ -11,6 +11,10 @@ Use this workflow only on the owner-authorized admin conversation; the historica
 
 If the site or preview changes either control, stop on ambiguity and report the actual tool error. This workflow adds no integration, credential access, or background posting.
 
+## Current product release — 2026-11-28
+
+Builder first slice is **Published / Awaiting Owner Verification** at source `7d10932f15da77f79ba918a3ba79c64e56245cda`, here.now `01M8GVAKM4XHXFE2DF6KSBW94N` and Worker `bb46ac80-0d12-4afa-9cce-617cf48c1071`. It adds local history/New chat, the quiet two-level composer frame, outside-click dialog dismissal and centered trade chips. Exact CI is [46135468825](https://github.com/EricOsas/edgeos/actions/runs/46135468825); [release evidence](DEPLOYMENT.md#2026-11-28--claude-informed-builder-first-slice-7d10932). No backend, credential, allowance or account-data bytes are included. The Myfxbook gate below is unchanged.
+
 ## Current gate — 2026-11-21: Free plan verified; staging boundary only, owner OAuth next
 
 Read [PROJECT-STATE](PROJECT-STATE.md) and [staging proof](research/evidence/MYFXBOOK-FREE-STAGING-2026-11-21.json). Actual selected Workers/D1 Free plan is verified; dedicated empty D1 and closed staging Worker are provisioned/deployed. Health/private-denial proof is not authenticated Myfxbook connectivity, monitoring, CPU/D1 row measurement, CI or acceptance. GitHub staging OAuth app registration is complete (4040723); actual OAuth flow, user authorization and client-secret installation are not. Next is direct staging Worker secret setup, thin owner-authenticated credential entry, then real same-invocation provider proof. Production Worker/site, disabled preview, untracked proposal and zero-spend ceiling remain unchanged. Do not restart architecture questions or unrelated work.

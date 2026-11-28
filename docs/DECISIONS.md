@@ -1,5 +1,17 @@
 # EdgeOS decisions
 
+## 2026-11-28 — approved Builder first slice, local history and two-level frame
+
+The owner approved option A and the written [Builder first-slice plan](superpowers/plans/2026-11-28-claude-like-builder-first-slice.md), then required immediate publication of each fix batch. The plan is the design authority for this slice. It does not authorize exact Claude branding, a global retheme, cloud history, delete/rename, or changes to the three-model allowlist, API, prompts, transport or account data.
+
+Builder conversations are local, versioned sessions with a history rail. The keys are `edgeos:builder:chats:v1` and `edgeos:builder:active`; the caps are 30 sessions and 80 messages. Legacy single-chat values migrate once and are removed. New chat clears the active view without creating an empty session; a session is created on the first message. History is never described as cloud-synced. This is deliberately a first slice, not a completed Claude-equivalent product.
+
+The composer frame is two-level and permanent: 1px faint `--builder-rule` for an unstarted chat, 1px stronger `--builder-rule-strong` once started. Focus adds only the low-opacity accent glow and never promotes an unstarted frame to the started line. This supersedes the 2026-11-28 permanent 2px accent-frame decision for the composer; the previous owner-directed correction remains historical, not current. The send control stays a quiet selected surface with an accent icon and fills with the site accent on hover/focus.
+
+New chat is a standalone visible control at every width and is never nested in a chat-options or attachments popup. Mobile History is an off-canvas drawer with a backdrop and closes on selection, New chat, outside tap, Escape and desktop resize. All native dialogs dismiss on a pointer landing outside their bounds unless explicitly marked static; clicks inside and native Escape remain. This is the owner's explicit popup rule, not a blanket dialog redesign.
+
+The trade-chip correction is part of the same batch: `.trade-side` is centered against the full recent-history card at every width, while phone metadata keeps its wrapped single-column stack. No trading values, calculations, engines or data change.
+
 ## 2026-11-28 — owner-directed accent composer frame, account header and refresh boundary
 
 The owner's latest instruction supersedes the 2026-11-27 neutral-ring decision for the AI composer. The composer keeps a permanent 2px accent frame at rest, with the same accent color and a quiet outer accent glow only on focus. Light and dark use their own accent token and switch immediately (no border/shadow transition). This is a presentation correction only: it does not authorize a Claude-brand imitation, copied branding, or a broader Builder restructure, which still needs a written spec and explicit approval.
