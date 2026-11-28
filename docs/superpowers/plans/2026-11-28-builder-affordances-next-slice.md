@@ -32,12 +32,12 @@ Three decisions remain with the owner before implementation: direction for the s
 | 6 | "Hi" receives a strategy caution instead of a reasonable reply. | Conversational contract | A greeting is answered as a greeting; strategy turns still receive risk/falsification review. |
 | 7 | Collapsed rail icons and logo are not truly centred; the edge gap is too wide; icons shift on hover. | Shared navigation geometry | Icon centres are identical at rest, hover and expansion within 0.5 CSS px; rail edge gap is reduced; no horizontal shift. |
 | 8 | Builder needs a hamburger at top-left on both sizes; desktop pin/unpin; exact shared width; mobile drawer stops above the bottom bar. | One sidebar | Builder uses the shared rail geometry, replaces the normal rail while open, and never covers the phone bar. |
-| 9 | Composer focus reads as a keyboard highlighter; new-chat border should match navigation item borders; active border should be quieter. | Composer states | No outer glow; focus is shown inside the composer box; new and active borders use named shared tokens. |
+| 9 | Composer focus reads as a keyboard highlighter; new-chat border should match navigation item borders; active border should be quieter. | Composer states | No outer glow, outline or inset ring; only the composer's own padded border changes on focus; new and active borders use named shared tokens. |
 | 10 | Composer and on-screen text should adapt across viewport sizes like Claude. | Responsive composition | Empty and started states hold at 320/390/465/768/1024/1440 without clipping, horizontal scroll or wrong vertical placement. |
 | 11 | Remove prominent New chat and History labels. | Sidebar information architecture | No topbar labels; one sidebar menu exposes new chat and quiet recents. |
 | 12 | Expanded Builder sidebar must be the normal sidebar width and temporarily replace it. | One sidebar | No second rail; the same grid track changes from 52 to 220 and back; width equality is asserted. |
 | 13 | Overview cards flash on other routes during load or reload. | Route-correct boot | No Overview card is visible before the selected route is known; a neutral skeleton occupies the selected route only. |
-| 14 | Recent trade comments need separation from exit reason; comments and price share a row; show entry price, not redundant exit. | Trade metadata audit | Entry provenance is verified; entry price is labelled; comment and price share a row; exit reason is separate only when provider data separates it. |
+| 14 | Remove the exit price from the comment and add a dedicated exit price beside entry on the same row, detailed but quiet. | Trade metadata audit | Entry and exit come from `open_price` and `close_price`; both are labelled on one row; the comment no longer repeats the exit price; provenance is tested. |
 | 15 | Need per-strategy auto magic/comment reconciliation and per-account performance. | Python reconciliation engine | A read-only deterministic engine resolves rules, reports ambiguity and produces account/deployment performance without inventing attribution. |
 
 ---
@@ -48,15 +48,15 @@ Three decisions remain with the owner before implementation: direction for the s
 
 Source Serif 4 is the serif used in the current Builder. It is an open font, not Claude's proprietary face. The site UI currently uses Public Sans. The question is whether the editorial serif should become the site-wide voice, stay confined to long-form AI prose, or disappear from reading text.
 
-Build one non-production audition page and inspect it in Chrome at 390, 768 and 1440 CSS px, both themes, at 100% and 200% browser zoom:
+Ship the audition as one temporary Settings card with three choices, not as a separate mock page. The owner compares the real product at 390, 768 and 1440 CSS px, both themes, at 100% and 200% browser zoom:
 
-- **A — Keep Public Sans site-wide.** Public Sans remains UI and reading face; Builder stops using Source Serif 4. Most conservative, least typographic contrast.
-- **B — Source Serif 4 site-wide.** Public Sans remains for controls and tabular data; Source Serif 4 becomes the display and reading face across all sections. Warm, editorial, closer to the current Builder.
-- **C — Hybrid.** Public Sans for navigation, controls, labels, tables and user text; Source Serif 4 only for page titles, the greeting and assistant prose. Recommended starting point for the audition, not a final decision.
+- **A — Public Sans everywhere.** Public Sans remains UI and reading face; Builder stops using Source Serif 4. Most conservative, least typographic contrast.
+- **B — Source Serif 4 everywhere.** Source Serif 4 becomes both control and reading face across all sections. Warm and editorial, and the clearest test of a full swap.
+- **C — Hybrid.** Public Sans for navigation, controls, labels, tables and user text; Source Serif 4 only for page titles, the greeting and assistant prose. Current default and the recommended starting point, not a final decision.
 
-Use identical copy and the same content width in all three columns. Measure line length, cap height and wrapping at the same viewport. The owner picks the direction from the rendered page before any font token is changed.
+The choice persists locally under `edgeos:typeface` and is restored before first paint. It changes only the two font-family tokens; no size, spacing or colour changes ride along. After the owner chooses, remove the Settings card, its two script branches and the unused font tokens.
 
-Until that decision, no site-wide font swap occurs. Regardless of direction, the current assistant scale is corrected because 17px serif in a 700px column is too large:
+Until that decision, the default remains Hybrid; no global font swap occurs without the owner's selection. Regardless of direction, the current assistant scale is corrected because 17px serif in a 700px column is too large:
 
 - Assistant prose: `0.9375rem` (15px) at widths up to 465px, `0.96875rem` (15.5px) above, line-height `1.62`; maximum measure `68ch`.
 - User message text: `0.8125rem` Public Sans, line-height `1.55`.
@@ -79,7 +79,7 @@ The Builder-local `--builder-*` palette and its dark-theme block are removed. Ma
 | `--builder-muted` | `--muted` |
 | `--builder-rule` | `--rule` |
 | `--builder-rule-strong` | `--control` |
-| `--builder-serif` | `--font-serif` (new shared token, if the audition keeps a serif) |
+| `--builder-serif` | `--font-reading` (temporary audition token) |
 | `--builder-mono` | `--font-mono` |
 
 Builder accent, focus, active and hover states use `--accent`, `--accent-muted`, `--accent-glow` and `--on-accent`. No colour literal is permitted in Builder selectors. Removing the local palette makes the future dynamic-accent work possible without a second Builder override.
@@ -92,8 +92,8 @@ The previous `:focus-within` outer glow is removed. Focus must not read as a key
 
 - **New/empty session:** `1px solid var(--control)`, the same border family as a navigation item; `--surface` background; 14px radius.
 - **Active session:** `1px solid var(--rule)`, deliberately quieter than the new-chat border.
-- **Focus:** the composer's own border darkens to `var(--muted)` and an inset `1px` line of the same colour completes a 2px interior focus indicator. No outer `box-shadow`, no offset ring, no layout shift.
-- **Forced colours:** retain a 2px `Highlight` outline inside the composer.
+- **Focus:** only the composer's existing fixed padded border changes colour to `var(--accent)`. There is no second line, inset ring, outline, halo, offset or layout shift.
+- **Forced colours:** the same border becomes `Highlight`; no separate outline is added.
 - **Disabled:** unchanged opacity, no accent border.
 
 The state is derived from composer ownership, not from `chat.started`; starting a session must not make the frame louder. A single helper sets `data-composer-state="new|active"`.
@@ -203,17 +203,18 @@ Keep the existing Settings refresh as the visible non-gesture alternative requir
 
 ## 7. Trade metadata
 
-The public snapshot maps `price` from `openPrice`/`sOpenPrice`, not from `closePrice`. The UI should therefore label it `Entry`, not a generic `@`, and must not replace it with the exit value. `services/accounts/providers/myfxbook.mjs` already preserves both `open_price` and `close_price` in history.
+The provider preserves both `open_price` and `close_price` in history, but the current view maps only one field to a generic `price` and renders the exit value under that name. Entry and exit must be carried separately from source to presentation. Do not infer either from the comment.
 
 Card layout:
 
 - Symbol and side remain the primary line.
-- A single metadata row contains `Entry <price>` and the provider comment, with the price first and non-wrapping; the comment truncates with an accessible full value.
+- One quiet metadata row carries `Entry <open_price>` and `Exit <close_price>` beside each other. Both labels are explicit, the values use tabular numerals, and neither becomes the visual headline.
+- The provider comment no longer repeats an exit price. Strip only a redundant exit-price fragment at render time when it is present; preserve the source comment unchanged.
 - Closing time and strategy key remain secondary information.
-- Exit reason appears separately only when provider data supplies a distinct field. Do not parse free-text comments to invent one. If the comment contains the exit reason, show it once as the comment; do not duplicate it in an exit slot.
-- If entry price is unavailable, show `Entry —`; never substitute the close price.
+- Do not parse free-text comments to invent an entry, exit or exit reason.
+- If either price is unavailable, show `Entry —` or `Exit —`; never substitute one for the other.
 
-Audit one sanitized authorized history fixture before coding: confirm `price` provenance, comment shape, and whether `close_price` is populated. No raw account data is committed.
+Audit one sanitized authorized history fixture before coding: confirm both fields survive the provider, store, report and view mapping, and capture representative comment shapes. No raw account data is committed.
 
 ---
 
@@ -278,7 +279,7 @@ Rollback is normal `git revert` of the phase commit; never force-push. The curre
 ## 11. Decisions requested
 
 1. **Type direction:** A (Public Sans site-wide), B (Source Serif 4 site-wide) or C (hybrid). The audition is built before implementation; no global swap precedes the choice.
-2. **Composer hierarchy:** accept new = `--control`, active = quieter `--rule`, focus = 2px interior line, no outer halo.
+2. **Composer hierarchy:** accept new = `--control`, active = quieter `--rule`, focus = the same padded border in `--accent`; no second line, outline or halo.
 3. **Reconciliation surface:** offline Python package and JSON contract first, or integrate into the Worker only after the dry-run gate.
 
 Approval of this document authorizes Phase 1 and Phase 2 only after the type decision; Phase 3 and Phase 4 remain separately gated.

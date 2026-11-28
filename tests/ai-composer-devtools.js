@@ -8,6 +8,13 @@ async () => {
     while (!predicate()) { if (performance.now() > until) throw Error('Timed out: ' + label); await frame(); }
     await frame();
   };
+  const untilReady = async () => {
+    const until = performance.now() + 15000;
+    while (document.readyState !== 'complete' || !$('#builder')) {
+      if (performance.now() > until) throw Error('Timed out: document did not finish parsing');
+      await new Promise(resolve => setTimeout(resolve, 50));
+    }
+  };
   const go = section => {
     if (document.documentElement.dataset.navigation === 'phone' && !$('.shell').classList.contains('rail-open')) $('#phone-more').click();
     $('.rail-link[data-section="' + section + '"]').click();
@@ -20,6 +27,7 @@ async () => {
     probe.remove();
     return value;
   };
+  await untilReady();
   go('builder');
   await wait(() => $('#builder').style.display !== 'none' && $('#ai-form'), 'builder composer');
   assert($('#chat-shell') && $('#chat-history-list') && $('#chat-side'), 'Builder exposes its history rail');
@@ -56,14 +64,13 @@ async () => {
   }
   assert(composer.matches(':focus-within'), 'The composer accepts focus before measuring its frame');
   const idleBorder = getComputedStyle(composer).borderColor;
-  assert(idleBorder === tokenColor('--builder-rule', shell), 'A focused unstarted chat keeps the faint builder rule');
+  assert(idleBorder === tokenColor('--accent'), 'Focus highlights the composer frame with the site accent');
   assert(idleBorder !== startedBorder, 'Unstarted and started frames remain visibly distinct');
   const field = getComputedStyle(composer), input = getComputedStyle(textarea);
   const accent = tokenColor('--accent');
   assert(input.outlineStyle === 'none', 'The inner textarea has no separate focus rectangle');
   assert(field.borderStyle === 'solid' && parseFloat(field.borderWidth) === 1, 'The composer keeps a permanent quiet frame');
-  const accentTriplet = accent.slice(accent.indexOf('(') + 1, -1);
-  assert(field.boxShadow.includes(accentTriplet), 'Focus adds only the low-opacity accent glow outside the frame');
+  assert(field.boxShadow === 'none', 'Focus adds no separate glow, halo or inset ring');
   const box = composer.getBoundingClientRect(), text = textarea.getBoundingClientRect();
   const actions = $('.chat-actions').getBoundingClientRect(), send = $('.chat-send').getBoundingClientRect();
   const sendButton = $('#ai-run-btn').getBoundingClientRect();
@@ -91,16 +98,15 @@ async () => {
   const resting = getComputedStyle(composer);
   assert(resting.outlineStyle === 'none', 'No separate outline is drawn outside the frame');
   assert(resting.borderColor === tokenColor('--builder-rule', shell) && parseFloat(resting.borderWidth) === 1, 'The resting unstarted composer keeps the faint frame');
-  assert(!resting.boxShadow.includes(accentTriplet), 'The accent glow appears only while the composer holds focus');
+  assert(resting.boxShadow === 'none', 'The frame highlight appears only while the composer holds focus');
   textarea.focus();
   await frame();
   const theme = document.documentElement.dataset.theme;
   $('#theme-options [data-theme-val="' + (theme === 'dark' ? 'light' : 'dark') + '"]').click();
   await frame(); await frame();
   const switched = getComputedStyle(composer);
-  assert(switched.borderColor === tokenColor('--builder-rule', shell) && parseFloat(switched.borderWidth) === 1, 'The faint unstarted frame survives a live theme change');
-  const switchedAccent = tokenColor('--accent');
-  assert(switched.boxShadow.includes(switchedAccent.slice(switchedAccent.indexOf('(') + 1, -1)), 'The focus glow survives a live theme change');
+  assert(switched.borderColor === tokenColor('--accent') && parseFloat(switched.borderWidth) === 1, 'The focused frame follows the live theme accent');
+  assert(switched.boxShadow === 'none', 'The frame highlight never becomes a separate ring');
   $('#theme-options [data-theme-val="' + theme + '"]').click();
   if (compact) {
     assert($('#chat-history-toggle').offsetWidth > 0, 'Compact widths expose a visible History control');

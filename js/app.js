@@ -522,6 +522,42 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
     });
   });
 
+  /* temporary typeface audition (hybrid | Public Sans | Source Serif 4) */
+  const TYPEFACE_KEY = "edgeos:typeface";
+  const TYPEFACE_META = {
+    hybrid: "Hybrid: Public Sans for controls, Source Serif 4 for reading.",
+    sans: "Public Sans across controls and reading.",
+    serif: "Source Serif 4 across controls and reading."
+  };
+  function getSavedTypeface() {
+    try {
+      const saved = localStorage.getItem(TYPEFACE_KEY);
+      if (saved && Object.prototype.hasOwnProperty.call(TYPEFACE_META, saved)) return saved;
+    } catch (error) {}
+    return "hybrid";
+  }
+  let currentTypeface = getSavedTypeface();
+
+  function applyTypeface(choice) {
+    if (!Object.prototype.hasOwnProperty.call(TYPEFACE_META, choice)) choice = "hybrid";
+    currentTypeface = choice;
+    document.documentElement.setAttribute("data-typeface", choice);
+    try { localStorage.setItem(TYPEFACE_KEY, choice); } catch (error) {}
+    $$("#typeface-options button").forEach((btn) => {
+      setButtonSelected(btn, btn.getAttribute("data-typeface-val") === choice);
+    });
+    const note = $("#typeface-note");
+    if (note) note.textContent = TYPEFACE_META[choice];
+  }
+
+  applyTypeface(currentTypeface);
+  $$("#typeface-options button").forEach((btn) => {
+    btn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      applyTypeface(btn.getAttribute("data-typeface-val"));
+    });
+  });
+
   /* helpers */
   const SORT_KEYS = {
     "overview": ["strategy", "trades", "pnl", "pf", "dd", "status"],
@@ -708,6 +744,7 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
       renderIntegrations();
       loadConnections();
       $$("#theme-options button").forEach((b) => setButtonSelected(b, b.getAttribute("data-theme-val") === currentThemeChoice));
+      $$("#typeface-options button").forEach((b) => setButtonSelected(b, b.getAttribute("data-typeface-val") === currentTypeface));
     }
     else if (id === "integrations") {
       renderIntegrations();
