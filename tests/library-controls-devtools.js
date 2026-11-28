@@ -84,7 +84,9 @@ async () => {
       assert(Math.abs((titleRect.top - cardRect.top) - (siblingTitle.top - siblingCard.top)) <= 1.5, 'Family title starts on the same line as single-strategy cards');
       if (!captionVisible) assert(Math.abs((metaRect.top - cardRect.top) - (siblingMeta.top - siblingCard.top)) <= 1.5, 'Family meta starts on the same line as single-strategy cards when the tier is inline');
     }
-    assert(platformRect.top >= triggerRect.bottom - 1, 'Platform chip sits underneath the variant picker');
+    assert(platformRect.bottom <= triggerRect.top + 1 && triggerRect.top - platformRect.bottom <= 6 && Math.abs(platformRect.right - triggerRect.right) <= 2, 'Platform chip is right-aligned directly above the variant picker');
+    const available = parseFloat(getComputedStyle($('.canvas')).getPropertyValue('--content-width'));
+    assert((Number(getComputedStyle(refreshed.querySelector('.lib-variant-select')).opacity) === 0) === (available <= 400), 'Only genuinely tight Library capacity uses the chevron-only picker');
     assert(platformRect.right > cardRect.left + cardRect.width / 2, 'Platform chip stays on the card\'s right side');
     if (captionVisible) assert(captionRect.top >= titleRect.bottom - 1, 'Variant specification text sits underneath the strategy name');
     else assert(metaEl.textContent.includes(select.selectedOptions[0].textContent) && metaEl.textContent.includes('XAUUSD'), 'Inline tier and asset stay visible when the separate caption is hidden');

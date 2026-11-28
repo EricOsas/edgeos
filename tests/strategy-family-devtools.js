@@ -15,6 +15,13 @@ async () => {
   const members = strategies.filter(item => item.platform === 'MT5' && /^Gold X9 \((Extremely low|Low|Moderate|High|Very high)\)$/.test(item.name));
   assert(members.length === 5, 'X9 keeps five authored risk tiers');
   const byTier = new Map(members.map(item => [order.find(label => item.name.endsWith('(' + label + ')')), item]));
+  const monitor = $('.monitor-card.has-variant');
+  if (monitor && document.documentElement.dataset.navigation === 'phone') {
+    const picker = monitor.querySelector('.monitor-variant').getBoundingClientRect();
+    const header = monitor.querySelector('.monitor-head').getBoundingClientRect();
+    const name = monitor.querySelector('.monitor-name').getBoundingClientRect();
+    assert(picker.top < header.bottom && picker.bottom > header.top && picker.left >= name.right, 'Phone Monitor picker fits on the same header row without covering the name');
+  }
   $(document.documentElement.dataset.navigation === 'phone' ? '.phone-link[data-section="strategy-library"]' : '.rail-link[data-section="strategy-library"]').click();
   await wait(() => $('#library-cards .lib-card'), 'library');
   if ($('#lib-search-panel').hidden) $('#lib-search-toggle').click();
@@ -24,7 +31,7 @@ async () => {
   let card = $('#library-cards .lib-family');
   assert(card.querySelectorAll('.lib-variant-select option').length === 5 && !card.querySelector('.lib-family-foot'), 'Family card exposes five presets without an extra footer row');
   assert(card.querySelector('.platform-tag')?.textContent.trim() === 'MT5', 'The family retains its visible platform chip');
-  const compact = $('.canvas').classList.contains('lib-compact');
+  const compact = $('.canvas').classList.contains('lib-picker-compact');
   if (compact) {
     assert(card.querySelector('.lib-variant-chevron')?.getBoundingClientRect().width >= 14, 'Compact picker shows a chevron');
     assert(card.querySelector('.lib-variant-select').getBoundingClientRect().width <= 44, 'Compact picker does not take a full text field width');

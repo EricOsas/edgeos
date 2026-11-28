@@ -14,6 +14,15 @@ async () => {
   };
   go('builder');
   await wait(() => $('#builder').style.display !== 'none' && $('#ai-form'), 'builder composer');
+  const initialGreeting = $('.chat-greeting').textContent;
+  const bank = Object.values(CHAT_GREETINGS).flat();
+  assert(bank.length === 100 && new Set(bank).size === 100, 'Builder has 100 distinct purposeful greetings');
+  go('builder'); go('overview'); go('builder');
+  assert($('.chat-greeting').textContent === initialGreeting, 'Repeat navigation and re-entry must preserve the welcome');
+  $('#chat-tools').click();
+  assert($('#chat-tools-panel').open, 'Chat tools open independently of model selection');
+  $('#chat-new-btn').click();
+  assert(!$('#chat-tools-panel').open && $('.chat-greeting').textContent !== initialGreeting, 'Only explicit New chat selects a fresh greeting');
   const composer = $('#ai-form'), textarea = $('#ai-input');
   textarea.disabled = false;
   textarea.focus();
@@ -27,7 +36,8 @@ async () => {
   const actions = $('.chat-actions').getBoundingClientRect(), send = $('.chat-send').getBoundingClientRect();
   const sendButton = $('#ai-run-btn').getBoundingClientRect();
   assert(box.left >= 0 && box.right <= innerWidth + .5 && box.width >= Math.min(280, innerWidth - 32), 'Composer stays contained and usable at this viewport');
-  assert(box.height >= 76 && box.height <= 86, 'Composer lands at the requested approximately 80px height');
+  assert(innerWidth <= 340 ? box.height >= 80 && box.height <= 124 : box.height >= 76 && box.height <= 86, 'Composer stays compact and may wrap at the narrowest viewport');
+  if (document.documentElement.dataset.navigation === 'phone') assert(box.bottom >= $('.canvas').getBoundingClientRect().bottom - 54, 'Phone composer docks near the bottom of the content area');
   assert(parseFloat(field.borderRadius) === 14 && parseFloat(field.paddingTop) === 8, 'Composer uses the requested 14px radius and 8px padding');
   assert(text.height <= 24, 'Composer starts as a one-line input');
   assert(Math.round(sendButton.width) === 28 && Math.round(sendButton.height) === 28, 'Send control is 28x28');

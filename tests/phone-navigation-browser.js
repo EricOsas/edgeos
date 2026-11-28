@@ -94,10 +94,14 @@ async (page,{baseUrl='http://127.0.0.1:8770/',outputDir,onlyProfiles}={})=>{
       if(metrics.canvasWidth<560){assert(metrics.columns===2,'two compact KPI columns');assert(new Set(metrics.range.map(r=>Math.round(r.y))).size===1,'range controls remain on one line');assert(Math.max(...metrics.kpiHeights)<115,'compact KPI height');}
       assert(await tab.locator('.kpi-value').evaluateAll(elements=>elements.every(e=>{const r=document.createRange();r.selectNodeContents(e);return r.getClientRects().length===1&&r.getBoundingClientRect().width<=e.clientWidth+1;})),'KPI amounts fit on one line');
       checks.push({metrics});await shot('overview');
+      const rangeWidth = await tab.locator('#overview .time-range').evaluate(e=>e.getBoundingClientRect().width);
+      assert(rangeWidth <= 270, 'Range controls do not fill or dominate the chart header');
       const chart=tab.locator('#eq-canvas'),fingerprint=()=>chart.evaluate(e=>JSON.stringify({values:e._equityLayout.vals,peaks:e._equityLayout.peakIndices}));
       const original=await fingerprint();
       for(const range of ['1m','all']){
         await tab.locator(`#overview .time-btn[data-range="${range}"]`).click();await settle();await chart.scrollIntoViewIfNeeded();
+        // This checks the final axis. A reveal paints a different number of labels per frame.
+        await tab.waitForFunction(value=>{const c=document.querySelector('#eq-canvas');return c?._equityLayout?.range===value&&!c._equityReveal?.running;},range);
         const axis=await chart.evaluate(e=>({dates:e.__dates.slice(-e._equityLayout.ticks),width:e._equityLayout.width,left:e._equityLayout.leftPad}));
         for(let i=0;i<axis.dates.length;i++){assert(axis.dates[i].left>=-1&&axis.dates[i].right<=axis.width+1,'date stays in canvas');if(i)assert(axis.dates[i].left-axis.dates[i-1].right>=5,'date labels do not overlap');}
         checks.push({range,axis});if(range==='1m')await shot('monthly-chart');

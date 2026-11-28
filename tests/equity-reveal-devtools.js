@@ -69,6 +69,7 @@ async () => {
   const canvas = $('#eq-canvas');
   await wait(() => canvas?._equityLayout, 'Overview chart');
   const overview = await collect(canvas);
+  assert(performance.now() - canvas._equityReveal.startedAt >= 1260, 'The completed reveal is slightly slower than the former 1.2s cadence');
   const n = overview.layout.vals.length;
   assert(overview.frames.length >= 4, 'The reveal is observable across several frames, not a single jump');
   assert(overview.frames.some(f => f.index > 0 && f.index < n - 1), 'The chart shows an intermediate historical prefix');
@@ -94,7 +95,14 @@ async () => {
   await frame();
   assert(canvas.toDataURL() === finalPixels, 'The final reveal frame is pixel-identical to the ordinary static chart');
 
-  const starts = canvas._equityReveal.starts;
+  let starts = canvas._equityReveal.starts;
+  const replay = async (chart, action, label) => {
+    const previous = chart._equityReveal.starts;
+    action();
+    await wait(() => chart._equityReveal.starts === previous + 1, label + ' starts once');
+    await wait(() => !chart._equityReveal.running, label + ' completes');
+    assert(chart._equityReveal.starts === previous + 1, label + ' does not double-start');
+  };
   canvas.dispatchEvent(new PointerEvent('pointermove', { bubbles: true, clientX: canvas.getBoundingClientRect().left + 120, clientY: canvas.getBoundingClientRect().top + 80 }));
   await frame();
   assert(canvas._equityReveal.starts === starts, 'Hover does not replay the reveal');
@@ -105,15 +113,19 @@ async () => {
   $('#theme-options [data-theme-val="' + theme + '"]').click();
   await wait(() => canvas._equityLayout && canvas._equityLayout.isLight === (theme === 'light'), 'Theme restore');
 
-  const allTime = Array.from(document.querySelectorAll('#overview .time-btn')).find(b => /All time/i.test(b.textContent));
-  const lastYear = Array.from(document.querySelectorAll('#overview .time-btn')).find(b => /Last year/i.test(b.textContent));
-  if (allTime && lastYear) {
-    lastYear.click();
-    await wait(() => canvas._equityLayout && canvas._equityLayout.range !== 'all', 'Range change');
-    assert(canvas._equityReveal.starts === starts, 'Range selection does not replay the reveal');
-    allTime.click();
-    await wait(() => canvas._equityLayout && canvas._equityLayout.range === 'all', 'Range restore');
-  }
+  const allTime = $('#overview .time-btn[data-range="all"]');
+  const lastYear = $('#overview .time-btn[data-range="1y"]');
+  await replay(canvas, () => lastYear.click(), 'Overview range change');
+  const sameRange = canvas._equityReveal.starts;
+  lastYear.click(); await frame();
+  assert(canvas._equityReveal.starts === sameRange, 'Re-selecting the same range does not replay');
+  await replay(canvas, () => allTime.click(), 'Overview range restore');
+  const card = $('#monitor-grid .monitor-select') || $('.monitor-select');
+  await replay(canvas, () => card.click(), 'Overview strategy selection');
+  await replay(canvas, () => $('.monitor-card.selected .monitor-select').click(), 'Overview portfolio restore');
+  $('.rail-link[data-section="settings"]').click();
+  await replay(canvas, () => $('.rail-link[data-section="overview"]').click(), 'Overview route re-entry');
+  starts = canvas._equityReveal.starts;
 
   const pin = $('#pin-toggle');
   if (pin && pin.offsetParent) {
@@ -157,7 +169,18 @@ async () => {
   watching = false;
   assert(detailFrames.length >= 2, 'The strategy detail chart also reveals progressively');
   assert(detailFrames.some(f => f.index > 0 && f.index < detailCanvas._equityLayout.vals.length - 1), 'The detail reveal shows an intermediate historical prefix');
-  assert(detailCanvas._equityReveal.starts === 1, 'The detail chart reveals once');
+  assert(detailCanvas._equityReveal.starts === 1, 'The initial detail chart reveals once');
+  $('#detail-trades-tab').click();
+  await replay(detailCanvas, () => $('#detail-equity-tab').click(), 'Detail Equity tab return');
+  await replay(detailCanvas, () => $('#detail .time-btn[data-range="1y"]').click(), 'Detail range change');
+  const nextDetail = () => {
+    $('#detail-close').click();
+    const cards = [...document.querySelectorAll('#library-cards .lib-card[data-strategy]')];
+    const next = cards.find(card => card.querySelector('canvas') && card.dataset.strategy !== cards[0].dataset.strategy);
+    assert(next, 'Another strategy has a recorded curve');
+    next.click();
+  };
+  await replay(detailCanvas, nextDetail, 'Different strategy detail');
   return {
     passed: true,
     overviewFrames: overview.frames.length,

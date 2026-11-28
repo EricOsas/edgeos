@@ -46,16 +46,17 @@ async () => {
   await wait(() => !canvas._equityReveal.running, 'account reveal');
   assert(canvas._equityReveal.starts >= 1, 'Opening the account starts its chart reveal');
   const initialStarts = canvas._equityReveal.starts;
-  canvas._equityAnimated = false;
-  canvas._equityLayout = null;
-  canvas._redraw();
+  $('#acc-back').click();
+  await wait(() => $('#acc-cards-wrap .acc-card') && $('#acc-detail-body').hidden, 'return to account list');
+  $('#acc-cards-wrap .acc-card').click();
+  await wait(() => canvas._equityReveal.starts === initialStarts + 1, 'reopening the same account replays');
   const frames = [];
   const n = canvas._equityLayout.vals.length;
   while (canvas._equityReveal.running) {
     await frame();
     if (canvas._equityReveal.running) frames.push({ index: canvas._equityReveal.index, top: canvas._equityReveal.top, bot: canvas._equityReveal.bot });
   }
-  assert(canvas._equityReveal.starts === initialStarts + 1, 'The account equity chart reveal starts once per forced fresh render');
+  assert(canvas._equityReveal.starts === initialStarts + 1, 'The account equity chart reveal starts once per account opening');
   assert(frames.length >= 2, 'The account equity chart reveals across multiple frames');
   assert(frames.some(f => f.index > 0 && f.index < n - 1), 'The account reveal shows an intermediate recorded balance path');
   const final = { top: canvas._equityReveal.top, bot: canvas._equityReveal.bot };

@@ -13,7 +13,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/app.css?v=2059af171f70">
+<link rel="stylesheet" href="css/app.css?v=3e86b5b4db5a">
 <script>
   if ('serviceWorker' in navigator) {
     const hadController = !!navigator.serviceWorker.controller;
@@ -104,7 +104,7 @@
         <div class="card" style="grid-column: 1 / -1;">
           <div class="card-head"><div class="equity-heading"><h3 id="overview-equity-title">Portfolio equity</h3><p id="equity-note"></p></div></div>
           <div class="chart-wrap"><canvas id="eq-canvas" role="img" tabindex="0" data-chart-label="Portfolio cumulative equity curve" aria-label="Portfolio cumulative equity curve. Use arrow keys to inspect daily values."></canvas></div>
-          <div class="time-range" role="group" aria-label="Equity time range" style="margin-top:10px;">
+          <div class="time-range range-segments" role="group" aria-label="Equity time range" style="margin-top:10px;">
             <button class="time-btn active" data-range="all" aria-label="All time" title="All time"><span class="range-full">All time</span><span class="range-short" aria-hidden="true">All</span></button>
             <button class="time-btn" data-range="1y" aria-label="Last year" title="Last year"><span class="range-full">Last year</span><span class="range-short" aria-hidden="true">1Y</span></button>
             <button class="time-btn" data-range="1q" aria-label="Last quarter" title="Last quarter"><span class="range-full">Last quarter</span><span class="range-short" aria-hidden="true">1Q</span></button>
@@ -194,27 +194,33 @@
       <div class="chat" id="chat">
         <div class="chat-head" id="chat-head" hidden>
           <span class="chat-title" id="chat-title">Strategy Review</span>
-          <div class="chat-head-actions">
-            <button class="btn ghost btn-sm" id="chat-new-btn">New chat</button>
-            <button class="btn ghost btn-sm" id="chat-clear-btn">Clear history</button>
-          </div>
+          <span class="small muted-label">Strategy review</span>
         </div>
         <div class="chat-hero" id="chat-hero">
           <span class="pill neu" id="ai-status">Checking AI…</span>
-          <p class="chat-greeting">What strategy are we testing today?</p>
+          <p class="chat-greeting">What would you like to work through?</p>
         </div>
         <div class="chat-gap"></div>
         <div class="chat-thread" id="ai-thread" role="log" aria-live="polite"></div>
         <form class="chat-composer" id="ai-form">
           <textarea id="ai-input" rows="1" placeholder="Describe a strategy hypothesis…" aria-label="Strategy thesis" disabled></textarea>
           <div class="chat-actions">
+            <button class="chat-tool" type="button" id="chat-tools" aria-haspopup="dialog" aria-label="Chat options" title="Chat options"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
             <span class="small muted" id="ai-note" data-kind="advisory" title="Advisory review only. No backtests, no invented results.">Advisory review only. No backtests, no invented results.</span>
             <span class="chat-send">
-              <select id="ai-model" aria-label="Model" disabled><option>Not connected</option></select>
+              <select id="ai-model" name="model" aria-label="Model" disabled><option>Not connected</option></select>
               <button class="chat-go" id="ai-run-btn" type="submit" aria-label="Send" aria-describedby="ai-note" disabled><svg viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
             </span>
           </div>
         </form>
+        <dialog id="chat-tools-panel" aria-labelledby="chat-tools-title">
+          <h2 id="chat-tools-title">Chat options</h2>
+          <p class="small muted-label">Starting a new chat clears the current conversation on this browser.</p>
+          <div class="chat-tools-actions">
+            <button class="btn ghost" type="button" id="chat-tools-close" autofocus>Keep working</button>
+            <button class="btn primary" type="button" id="chat-new-btn">New chat</button>
+          </div>
+        </dialog>
       </div>
     </div>
     <div id="portfolio" class="section" style="display:none">
@@ -369,7 +375,7 @@
 
     <dialog id="integrations" class="settings-sheet" aria-labelledby="integrations-title" closedby="any">
       <div class="title-row">
-        <h1 id="integrations-title">Integrations</h1>
+        <div class="acc-heading-lockup int-provider-heading"><img id="integrations-logo" class="src-logo" alt="" width="32" height="32" hidden><h1 id="integrations-title">Integrations</h1></div>
         <div class="title-actions">
           <button class="btn ghost" type="button" id="integrations-back">Back to Settings</button>
           <button class="btn ghost settings-sheet-close" type="button" id="integrations-close" aria-label="Close integrations">Close</button>
@@ -412,7 +418,7 @@
       </div>
       <div class="card" id="int-login-view" hidden>
         <div class="card-head">
-          <div><h3>Myfxbook</h3><span class="small muted-label">Connect your Myfxbook site account to import read-only account observations.</span></div>
+          <div><h3>Connection details</h3><span class="small muted-label">Connect your Myfxbook site account to import read-only account observations.</span></div>
           <span class="pill neu">Provider login</span>
         </div>
         <form id="int-myfxbook-form" autocomplete="on" aria-describedby="int-login-status">
@@ -490,7 +496,7 @@
               <div class="detail-equity-main">
                 <div class="card-head"><div class="equity-heading"><h3 id="detail-equity-title">Strategy equity</h3><p id="detail-equity-note"></p></div></div>
                 <div class="chart-wrap"><canvas id="detail-canvas" role="img" tabindex="0" data-chart-label="Strategy cumulative daily net P&amp;L chart" aria-label="Strategy cumulative daily net P&amp;L chart. Use arrow keys to inspect daily values."></canvas></div>
-                <div id="detail-time-range" class="time-range" role="group" aria-label="Strategy equity time range" style="margin-top:10px;"></div>
+                <div id="detail-time-range" class="time-range range-segments" role="group" aria-label="Strategy equity time range" style="margin-top:10px;"></div>
               </div>
               <div class="profile-subcard detail-metrics-panel">
                 <div class="card-head"><h3>Metrics</h3></div>
@@ -516,6 +522,6 @@
 <div class="pull-refresh" id="pull-refresh" hidden role="status" aria-live="polite"><span class="pull-refresh-icon" aria-hidden="true"></span><span id="pull-refresh-text">Pull to refresh</span></div>
 <script src="js/attribution.js?v=0dac0e0224bb"></script>
 <script src="js/accounts-view.js?v=4532374d57c0"></script>
-<script src="js/app.js?v=097921531317"></script>
+<script src="js/app.js?v=69de35bdf275"></script>
 </body>
 </html>

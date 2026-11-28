@@ -131,10 +131,18 @@ async () => {
   assert($('#int-myfxbook-view').hidden && $('#int-login-view').hidden, 'Opening Integrations reveals tiles, not any credential UI');
   $('[data-int-provider="direct-mt5"]').click();
   assert(!$('#int-mt5-view').hidden && $('#int-mt5-view').textContent.includes('Unavailable') && $('#int-myfxbook-view').hidden, 'Direct MT5 has its own explicitly unavailable view');
+  const hasProviderMark = file => {
+    const mark = $('#integrations > .title-row #integrations-logo');
+    const title = $('#integrations-title');
+    const image = mark?.getBoundingClientRect(), text = title?.getBoundingClientRect();
+    return !mark?.hidden && mark?.naturalWidth > 0 && mark.getAttribute('src').endsWith(file) && image.width >= 24 && image.right <= text.left && image.top < text.bottom && image.bottom > text.top;
+  };
+  await wait(() => hasProviderMark('metatrader5.png'), 'Direct MT5 logo in the top Settings dialog header');
   $('#int-provider-back').click();
-  assert(document.activeElement.dataset.intProvider === 'direct-mt5', 'Back returns focus to the tile');
+  assert(document.activeElement.dataset.intProvider === 'direct-mt5' && $('#integrations-logo').hidden, 'Back returns focus to the tile and hides the heading logo');
   $('[data-int-provider="myfxbook"]').click();
   await wait(() => !$('#int-myfxbook-view').hidden && $('[data-int-action="add"]'), 'dedicated Myfxbook view');
+  await wait(() => hasProviderMark('myfxbook.png'), 'Myfxbook logo in the top Settings dialog header');
   const bounds = el => el.getBoundingClientRect();
   const overlaps = (a, b) => a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top;
   const row = $('.int-login-item');
@@ -175,8 +183,11 @@ async () => {
   assert(buttonContrast('.rail .brand-sq') >= 4.5, 'Brand badge remains accessible in the other theme');
   $('#theme-options [data-theme-val="' + originalTheme + '"]').click();
   await frame();
+  if (document.documentElement.dataset.theme === 'dark') {
+    assert(getComputedStyle($('[data-int-action="add"]')).color === 'rgb(255, 255, 255)', 'Dark Add login label is white');
+  }
   $('[data-int-action="add"]').click();
-  await wait(() => !$('#int-login-view').hidden, 'Add login form');
+  await wait(() => !$('#int-login-view').hidden && hasProviderMark('myfxbook.png'), 'Add login and matching provider mark');
   assert(document.activeElement.id === 'int-myfxbook-email', 'Add login focuses the email field');
   assert($$('#int-myfxbook-email').length === 1, 'Add login has exactly one email field');
   assert(buttonContrast('#int-myfxbook-submit') >= 4.5, 'Connect has an accessible label in the current theme');

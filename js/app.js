@@ -1,24 +1,49 @@
-const CHAT_GREETINGS = [
-  "What strategy are we testing today?",
-  "Describe your hypothesis or paste setup rules.",
-  "What edge are we examining right now?",
-  "Bring a thesis, let us test its assumptions.",
-  "What market regime are you targeting?",
-  "Let us inspect the edge, risks, and failure modes.",
-  "Describe your setup. I will find the flaws.",
-  "What parameters or rules should we evaluate?",
-  "Ready to audit a strategy? State your premise.",
-  "What trading thesis are we challenging?",
-  "Let us break down your entry and exit rules.",
-  "What is the regime and what invalidates it?",
-  "Describe your setup and expected conditions.",
-  "Ready to review your strategy hypothesis?",
-  "What mechanics are we analyzing today?"
-];
-function getRandomGreeting() { return CHAT_GREETINGS[Math.floor(Math.random()*CHAT_GREETINGS.length)]; }
-function randomizeGreeting() {
+const CHAT_GREETINGS = {
+  any: [
+    "What would you like to work through?", "Where should we begin?", "What’s on your mind today?", "What would you like to understand better?",
+    "What question keeps coming back?", "What are you trying to decide?", "Where would a second perspective help?", "What would make this session useful?",
+    "What are you building toward?", "Have a rough idea to untangle?", "What would you like to make clearer?", "What’s the first thing worth checking?",
+    "What’s the next decision on your list?", "What evidence would help you decide?", "What’s one idea you want to pressure-test?", "Where are you seeing a gap?",
+    "What’s worth a closer look?", "What’s the smallest useful next step?", "What should we compare first?", "What assumption should we challenge?",
+    "What’s the part that isn’t adding up?", "What are you curious about?", "What’s one thing to simplify?", "What problem would you like to frame?",
+    "What are you trying to improve?", "What’s a useful starting question?", "What did you notice that surprised you?", "What would you change if you started again?",
+    "What’s blocking the next step?", "Which detail matters most here?", "What would you like to check together?", "What trade-off do we need to understand?",
+    "What’s the one claim worth testing?", "What are the options on the table?", "What is the question behind the question?", "What would a good answer look like?",
+    "What’s ready for a careful review?", "What do we know, and what’s still uncertain?", "What would you like to turn into a plan?", "Pick a question and we’ll take it from there."
+  ],
+  morning: [
+    "Good morning. What’s first on your list?", "What are you hoping to figure out this morning?", "What’s worth starting before the day gets busy?", "A new day. Which idea gets your first look?",
+    "What are you planning to test today?", "What would make this morning productive?", "What’s one useful thing to settle before noon?", "Which assumption needs a fresh look today?",
+    "What did you want to pick up this morning?", "What’s one decision to get out of the way early?", "What question belongs at the top of today’s notes?", "What’s the clearest place to start today?",
+    "How would you like to spend this first session?", "Is there an idea you’ve been waiting to revisit?", "What would you like to have figured out by noon?"
+  ],
+  afternoon: [
+    "Good afternoon. What are you working on?", "What changed since this morning?", "What needs another look this afternoon?", "What’s the most useful thing to tackle now?",
+    "Where can we make some headway today?", "What’s one thing you’d like to finish before the day ends?", "Is there a midday decision you want to think through?", "What have you learned so far today?",
+    "What would you like to refine this afternoon?", "Which part of today’s plan needs adjusting?", "What should we focus on next?", "What would turn today’s notes into a decision?",
+    "Have you found anything worth investigating today?", "What’s one open question we can narrow down now?", "What would make the rest of the day easier?"
+  ],
+  evening: [
+    "Good evening. What’s worth reviewing?", "What did today leave unresolved?", "What’s one insight from today to follow up on?", "What would you like to finish this evening?",
+    "What should go on tomorrow’s short list?", "Where did today’s plan meet reality?", "Is there an idea you’d like to revisit with a little distance?", "What did you learn that’s worth writing down?",
+    "What are you preparing for tomorrow?", "What changed your mind today?", "What would you like to leave clearer than you found it?", "What’s worth checking before you call it a day?",
+    "Which result deserves a second look?", "What’s one loose end to tie up tonight?", "What would make tomorrow’s work easier to start?"
+  ],
+  late: [
+    "Still thinking something through?", "What’s the question keeping you up?", "What would you like to get down before you forget?", "Have a late idea you want to capture?",
+    "What’s worth one more look tonight?", "Want to make a note for your next session?", "What would you like to untangle before taking a break?", "Which part can we make clearer tonight?",
+    "What needs a little quiet thinking?", "What will you want to remember tomorrow?", "What’s the simplest way to record that idea?", "What would help you leave this in a good place?",
+    "What’s one question you don’t want to lose?", "Want to put a difficult decision into words?", "What can we outline now and revisit later?"
+  ]
+};
+function updateChatGreeting(fresh = false) {
   const el = document.querySelector(".chat-greeting");
-  if (el) el.textContent = getRandomGreeting();
+  if (!el || (el.dataset.set === "true" && !fresh)) return;
+  const hour = new Date().getHours();
+  const period = hour < 5 || hour >= 22 ? "late" : hour < 12 ? "morning" : hour < 18 ? "afternoon" : "evening";
+  const pool = [...CHAT_GREETINGS[period], ...CHAT_GREETINGS.any].filter(text => text !== el.textContent);
+  el.textContent = pool[Math.floor(Math.random() * pool.length)];
+  el.dataset.set = "true";
 }
 /* EdgeOS — data-terminal app (dark). Real data from portfolio-research export reports. */
 (function () {
@@ -109,7 +134,9 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
       CANVAS.classList.toggle("narrow", width <= 420);
       CANVAS.classList.toggle("tiny", width <= 240);
       CANVAS.classList.toggle("lib-compact", width <= 560);
+      CANVAS.classList.toggle("lib-picker-compact", width <= 400);
       CANVAS.style.setProperty("--content-width", width + "px");
+      CANVAS.style.setProperty("--content-height", entry.contentRect.height + "px");
     });
   }).observe(CANVAS);
   function setButtonSelected(button, selected) {
@@ -605,6 +632,9 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
     if (id === "strategy-library" && STATE.active !== id) clearLibraryCurves(true);
 
     if (STATE.active !== id) {
+      if (STATE.active === "overview") resetEquityReveal($("#eq-canvas"));
+      else if (STATE.active === "detail") resetEquityReveal($("#detail-canvas"));
+      else if (STATE.active === "accounts") resetEquityReveal($("#acc-equity-canvas"));
       if (id !== "overview") STATE.overviewStrategy = null;
       STATE.timeRange = "all";
       localStorage.setItem("edgeos:timeRange", "all");
@@ -676,7 +706,7 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
     }
     else if (id === "builder") {
       loadChatHistory();
-      if (!$("#chat").classList.contains("started")) randomizeGreeting();
+      if (!$("#chat").classList.contains("started")) updateChatGreeting();
       // Do not pull focus (and the phone keyboard) when the Builder merely opens.
     }
   }
@@ -919,7 +949,7 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
     const account = ACC_SELECTED;
     const canvas = $("#acc-equity-canvas");
     if (!account || !canvas) return;
-    renderEquityChart(canvas, account, "account", () => accEquitySeries(account));
+    renderEquityChart(canvas, account, "account", () => accEquitySeries(account), null, accCurveKey(account));
   }
   function kpiIcon(shape) {
     return '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + shape + '</svg>';
@@ -1667,7 +1697,11 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
     $("#int-myfxbook-view").hidden = INT_PROVIDER !== "myfxbook" || INT_LOGIN_OPEN;
     $("#int-mt5-view").hidden = INT_PROVIDER !== "direct-mt5";
     $("#int-login-view").hidden = !INT_LOGIN_OPEN;
-    $("#integrations-title").textContent = INT_PROVIDER === "myfxbook" ? "Myfxbook" : INT_PROVIDER === "direct-mt5" ? "Direct MT5" : "Integrations";
+    const logo = $("#integrations-logo");
+    const logoSrc = INT_PROVIDER === "myfxbook" ? "assets/logos/myfxbook.png" : INT_PROVIDER === "direct-mt5" ? "assets/logos/metatrader5.png" : "";
+    if (logoSrc) { logo.src = logoSrc; logo.hidden = false; }
+    else { logo.hidden = true; logo.removeAttribute("src"); }
+    $("#integrations-title").textContent = INT_LOGIN_OPEN ? "Connect Myfxbook" : INT_PROVIDER === "myfxbook" ? "Myfxbook" : INT_PROVIDER === "direct-mt5" ? "Direct MT5" : "Integrations";
     $("#integrations-subtitle").textContent = INT_PROVIDER === "myfxbook"
       ? "Manage read-only Myfxbook connections"
       : INT_PROVIDER === "direct-mt5" ? "Native connector status" : "Choose a provider to manage read-only account data";
@@ -1986,6 +2020,7 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
     const morph = options && options.source && options.source.classList.contains("acc-card") && !reduceMotion
       ? accCloneCard(options.source)
       : null;
+    if (ACC_PAGE !== "detail" || ACC_SELECTED?.id !== account.id) resetEquityReveal($("#acc-equity-canvas"));
     ACC_PAGE = "detail";
     ACC_SELECTED = account;
     accSyncSignout();
@@ -2451,8 +2486,11 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
   $("#acc-back").addEventListener("click", accBack);
   $("#acc-opening-form").addEventListener("submit", submitOpeningBalance);
 
-  /* builder — chat thesis review via the local AI proxy; no engine run and no invented results. */
-  let chatHistory = [];
+  /* Builder — advisory chat through the hosted Worker, with no engine or trade actions. */
+  let chatHistory = [], chatBusy = false;
+  const BUILDER_MODELS = new Map([
+    ["gpt-6-luna", "GPT Luna"], ["deepseek-v4-1-flash-1017", "DeepSeek V4.1 Flash"], ["gemini-3-8-flash", "Gemini 3.8 Flash"]
+  ]);
 
   function saveChatHistory() {
     try {
@@ -2503,7 +2541,17 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
     input.style.height = Math.min(Math.max(input.scrollHeight, 21), limit) + "px";
   }
   $("#ai-input")?.addEventListener("input", fitChatInput);
+  $("#ai-input")?.addEventListener("keydown", event => {
+    if (event.key !== "Enter" || event.shiftKey || event.altKey || event.ctrlKey || event.metaKey || event.isComposing || event.keyCode === 229) return;
+    event.preventDefault();
+    if (!event.repeat && !$("#ai-run-btn").disabled) $("#ai-form").requestSubmit();
+  });
+  const chatTools = $("#chat-tools-panel");
+  $("#chat-tools").addEventListener("click", () => chatTools.showModal());
+  $("#chat-tools-close").addEventListener("click", () => chatTools.close());
   function startNewChat() {
+    if (chatBusy) return;
+    chatTools.close();
     chatHistory = [];
     localStorage.removeItem("edgeos:builder:chat:history");
     localStorage.removeItem("edgeos:builder:chat:title");
@@ -2513,13 +2561,11 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
     const head = $("#chat-head");
     if (head) head.hidden = true;
     if ($("#chat-title")) $("#chat-title").textContent = "Strategy Review";
-    randomizeGreeting();
+    updateChatGreeting(true);
     $("#ai-input").value = "";
     fitChatInput();
-    $("#ai-input").focus();
   }
   $("#chat-new-btn")?.addEventListener("click", startNewChat);
-  $("#chat-clear-btn")?.addEventListener("click", startNewChat);
 
   function aiNote(text, kind) {
     const note = $("#ai-note");
@@ -2568,10 +2614,11 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
       const response = await fetch(AI_ENDPOINT + "/api/ai/models", { cache: "no-store" });
       if (!response.ok) throw new Error("HTTP " + response.status);
       const { models } = await response.json();
-      if (!models.length) throw new Error("no allowlisted models available");
+      const listed = new Set(Array.isArray(models) ? models.map(model => model?.id) : []);
       const select = $("#ai-model");
-      select.innerHTML = models.map(m => "<option value='" + esc(m.id) + "'>" + esc(m.id) + "</option>").join("");
-      select.value = "gpt-6-luna";
+      const options = [...BUILDER_MODELS].filter(([id]) => listed.has(id)).map(([id, name]) => new Option(name, id));
+      if (!options.length) throw new Error("no allowlisted models available");
+      select.replaceChildren(...options);
       select.disabled = false;
       chatSetInput(true);
       aiStatus("Connected", true);
@@ -2584,16 +2631,19 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
   $("#ai-form").addEventListener("submit", async (event) => {
     event.preventDefault();
     const text = $("#ai-input").value.trim();
-    if (!text) return;
+    const model = $("#ai-model").value;
+    if (chatBusy || !text || !BUILDER_MODELS.has(model)) return;
+    chatBusy = true;
+    $("#chat-new-btn").disabled = true;
     chatAdd("user", text);
     $("#ai-input").value = "";
     fitChatInput();
     chatSetInput(false);
-    const pending = chatAdd("assistant", "Reviewing with " + $("#ai-model").value + "…");
+    const pending = chatAdd("assistant", "Reviewing with " + BUILDER_MODELS.get(model) + "…");
     try {
       const response = await fetch(AI_ENDPOINT + "/api/ai/thesis", {
         method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ model: $("#ai-model").value, hypothesis: text, regime: text })
+        body: JSON.stringify({ model, hypothesis: text, regime: text })
       });
       const body = await response.json();
       if (!response.ok) throw new Error(body.message || "HTTP " + response.status);
@@ -2605,8 +2655,10 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
       pending.textContent = errText;
       if (chatHistory.length) { chatHistory[chatHistory.length - 1].text = errText; saveChatHistory(); }
     } finally {
+      chatBusy = false;
+      $("#chat-new-btn").disabled = false;
       chatSetInput(true);
-      $("#ai-input").focus();
+      if (STATE.active === "builder") $("#ai-input").focus();
     }
   });
   aiConnect();
@@ -2772,7 +2824,7 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
     if (scope.length !== overviewPlotSource.length || scope.some((strategy, index) => strategy !== overviewPlotSource[index])) {
       overviewPlotSource = scope;
     }
-    renderEquityChart($("#eq-canvas"), overviewPlotSource, STATE.timeRange, () => equityCurve(scope), hoverPt);
+    renderEquityChart($("#eq-canvas"), overviewPlotSource, STATE.timeRange, () => equityCurve(scope), hoverPt, STATE.overviewStrategy);
   }
 
   function overviewEquityCurve() {
@@ -2799,10 +2851,23 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
     renderEquityCurve();
   }
 
-  function renderEquityChart(canvas, dataSource, selectedRange, getSeries, hoverPt = null) {
+  function resetEquityReveal(canvas) {
+    if (!canvas) return;
+    if (canvas._equityRAF) cancelAnimationFrame(canvas._equityRAF);
+    canvas._equityRAF = 0;
+    canvas._equityFinish = null;
+    if (canvas._equityReveal) canvas._equityReveal.running = false;
+    canvas._equityAnimated = false;
+  }
+
+  function renderEquityChart(canvas, dataSource, selectedRange, getSeries, hoverPt = null, revealScope = dataSource) {
     if (!canvas) return;
     if (!canvas.parentElement.clientWidth || !canvas.parentElement.clientHeight) return;
-    canvas._redraw = (point = null) => renderEquityChart(canvas, dataSource, selectedRange, getSeries, point);
+    canvas._redraw = (point = null) => renderEquityChart(canvas, dataSource, selectedRange, getSeries, point, revealScope);
+    const replay = !canvas._equityAnimated || canvas._equityScope !== revealScope || canvas._equityRange !== selectedRange;
+    // A read-only refresh may replace the chart's source object mid-reveal. Continue
+    // the same presentation instead of ending it early or counting a second start.
+    const resumeFrom = !replay && canvas._equityReveal?.running ? canvas._equityReveal.startedAt : null;
     let ctx = canvas.getContext("2d");
     const dpr = window.devicePixelRatio || 1;
     const wrap = canvas.parentElement;
@@ -2823,7 +2888,7 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
     const previous = canvas._equityLayout;
     const sameData = previous && previous.viewport === viewport && previous.range === selectedRange && previous.dataSource === dataSource;
     if ((!sameData || !hoverPt) && canvas._tooltip) canvas._tooltip.style.display = "none";
-    if (sameData && previous.isLight === isLight &&
+    if (!replay && sameData && previous.isLight === isLight &&
         ((previous.width === wrap.clientWidth && previous.height === wrap.clientHeight) || shellEl?.getAnimations().some(animation => animation.transitionProperty === "grid-template-columns"))) {
       if (!canvas._equityRAF) previous.resize(hoverPt);
       return;
@@ -3104,7 +3169,11 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
     reveal.index = series.length - 1;
     reveal.top = top;
     reveal.bot = bot;
-    if (!canvas._equityAnimated && series.length > 1) {
+    if (replay) {
+      canvas._equityScope = revealScope;
+      canvas._equityRange = selectedRange;
+    }
+    if ((replay || resumeFrom != null) && series.length > 1) {
       canvas._equityAnimated = true;
       const reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
       if (!reduced && typeof requestAnimationFrame === "function") {
@@ -3160,19 +3229,21 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
             canvas._equityFinish = null;
           }
         }
-        reveal.starts++;
+        const started = resumeFrom ?? performance.now();
+        const duration = 1300;
+        const progressAt = now => Math.max(0, Math.min(1, (now - started) / duration));
+        const indexAt = progress => Math.round((1 - Math.pow(1 - progress, 3)) * (series.length - 1));
+        if (replay) reveal.starts++;
         reveal.running = true;
-        reveal.index = 0;
-        try { drawPrefix(0); } catch (error) { canvas._equityRevealError = error.stack || String(error); }
-        const started = performance.now();
-        const duration = 1200;
+        reveal.startedAt = started;
+        try { drawPrefix(indexAt(progressAt(performance.now()))); } catch (error) { canvas._equityRevealError = error.stack || String(error); }
         canvas._equityFinish = finishReveal;
         function tick(now) {
           try {
-            const progress = Math.max(0, Math.min(1, (now - started) / duration));
+            const progress = progressAt(now);
             if (progress >= 1) { finishReveal(); return; }
-            const eased = 1 - Math.pow(1 - progress, 3);
-            drawPrefix(Math.min(series.length - 1, Math.max(0, Math.round(eased * (series.length - 1)))));
+            const index = indexAt(progress);
+            if (index !== reveal.index) drawPrefix(index);
             raf = requestAnimationFrame(tick);
             canvas._equityRAF = raf;
           } catch (error) {
@@ -3796,7 +3867,7 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
         ? "<button type='button' class='lib-title-open'>" + esc(title) + "<span class='sr-only'> open family detail</span></button>"
         : "<strong>" + esc(title) + "</strong>";
       const identity = "<div class='lib-identity'><div class='lib-card-top'><div class='lib-card-title'>" + titleMarkup + tierCaption +
-        "</div><div class='lib-card-side'>" + (family ? variantControl + platformTag : platformTag) + "</div></div>" +
+        "</div><div class='lib-card-side'>" + (family ? platformTag + variantControl : platformTag) + "</div></div>" +
         "<div class='lib-card-meta'>" + meta + "</div></div>";
       const figures = "<div class='lib-figs'><div class='lib-fig'><em>Net P&L</em><b class='" + clsSign(money(s.total_net_pnl_usd)) + "'>" + fmtUsd(s.total_net_pnl_usd) + "</b></div>" +
         "<div class='lib-fig'><em>Daily PF</em><b>" + fmtNum(s.daily_profit_factor) + "</b></div><div class='lib-fig'><em>Sharpe</em><b>" + fmtNum(s.daily_sharpe_252) + "</b></div>" +
@@ -4010,7 +4081,7 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
     const series = detailSeries(s);
     $("#detail-equity-note").textContent = (series.length ? series[0].d + " to " + series.at(-1).d : "No dated observations") + " · daily net P&L";
     const dataSource = STATE.timeRange === "all" ? s : strategyTradesData?.[s.platform + "::" + s.name]?.daily_activity || s;
-    renderEquityChart($("#detail-canvas"), dataSource, STATE.timeRange, () => series);
+    renderEquityChart($("#detail-canvas"), dataSource, STATE.timeRange, () => series, null, s);
   }
   let strategyProfilesPromise;
   async function renderStrategyProfile(strategy) {
@@ -4064,6 +4135,7 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
     }
   }
   function setDetailTab(tab) {
+    if (STATE.detailTab !== tab) resetEquityReveal($("#detail-canvas"));
     STATE.detailTab = tab;
     $$("#detail-tabs button").forEach(button => {
       const selected = button.dataset.detailTab === tab;

@@ -204,7 +204,9 @@ try {
           await evaluate('new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))');
         };
         await press(inside);assert(await evaluate("document.querySelector('#lib-options').open"), 'Dialog padding never light-dismisses');
-        await press({x:1,y:1});assert(await evaluate("!document.querySelector('#lib-options').open"), 'Native outside press/release light-dismisses, including Chrome 101');
+        // Press the backdrop away from the desktop rail; its intentional hover overlay
+        // would otherwise cover the next card hit-test on a half-width window.
+        await press({x:profile.width-3,y:1});assert(await evaluate("!document.querySelector('#lib-options').open"), 'Native outside press/release light-dismisses, including Chrome 101');
         // The outside press leaves the pointer at the top-left, over the collapsed rail.
         // Move it back over the page so hover expansion cannot cover the next fixture's card.
         if (!profile.mobile && !profile.touch) await send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: profile.width - 24, y: Math.floor(profile.height / 2) });
