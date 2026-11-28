@@ -1,5 +1,13 @@
 # EdgeOS decisions
 
+## 2026-11-28 — owner-directed accent composer frame, account header and refresh boundary
+
+The owner's latest instruction supersedes the 2026-11-27 neutral-ring decision for the AI composer. The composer keeps a permanent 2px accent frame at rest, with the same accent color and a quiet outer accent glow only on focus. Light and dark use their own accent token and switch immediately (no border/shadow transition). This is a presentation correction only: it does not authorize a Claude-brand imitation, copied branding, or a broader Builder restructure, which still needs a written spec and explicit approval.
+
+Accounts page actions share the page-title row at every width: Sign out on the overview, Back to sources on a provider page, and Back to login on account detail. The subtitle occupies its own row below. Mobile no longer stacks the action under the subtitle. This is the approved provider-branding/header correction, not a broader Accounts workflow redesign.
+
+Pull-to-refresh is available only when the mobile content scroller is at the extreme top. A gesture that begins below the top never arms it, and scrolling away from the top after arming resets it. The scroller contains native overscroll, so a downward gesture at the bottom cannot become a refresh or trap the following upward scroll. The existing 56px threshold, 84px maximum and damping remain unchanged.
+
 ## 2026-11-27 — owner UI refinements and scheduled-feature review
 
 Library name order is independent of Monitor sort. The local Monitor correction uses horizontal paging (not the prior vertical inset), and the sidebar selected surface replaces the earlier left pill; the phone bottom bar's icon highlight is unchanged. Gold X9 keeps one family and its five authored `TradeFrequency` presets, not five implementations or risk tiers. Provider branding and login layout corrections do not authorize any Accounts/workflow redesign or scheduler change.

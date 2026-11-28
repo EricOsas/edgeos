@@ -16,9 +16,9 @@ async () => {
     const active = type === 'touchend' || type === 'touchcancel' ? [] : [point];
     scroller.dispatchEvent(new TouchEvent(type, { bubbles: true, cancelable: true, composed: true, touches: active, targetTouches: active, changedTouches: [point] }));
   };
+  await wait(() => scroller.scrollHeight > scroller.clientHeight + 100, 'scrollable page');
   scroller.scrollTop = scroller.scrollHeight;
-  await frame();
-  assert(scroller.scrollTop > 0, 'Fixture starts at the bottom');
+  await wait(() => scroller.scrollTop > 0, 'Fixture starts at the bottom');
   touch('touchstart', 700); touch('touchmove', 200); touch('touchend', 200);
   await frame();
   assert(indicator.hidden && !indicator.classList.contains('is-visible'), 'A gesture that begins at the bottom never arms refresh');

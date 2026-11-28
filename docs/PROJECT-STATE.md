@@ -1,5 +1,13 @@
 # EdgeOS project state
 
+## 2026-11-28 — accent/header/refresh correction published to both origins
+
+[Two-origin release](DEPLOYMENT.md#2026-11-28--accentheader-scroll-refresh-release-10c1743): source `10c1743`, [exact CI 46128395404](https://github.com/EricOsas/edgeos/actions/runs/46128395404), here.now `01M8GPAH77FT5T3WPS5AP0TR38`. Both origins serve the 12-asset UI; the public readback found every allowlisted asset exact (here.now index after its five host metadata tags), manifest 12/12, `data/accounts.json` 404, and unauthenticated Worker `/api/accounts` 401. The local #24 credential/scheduler and Coarena allowance work remains unshipped.
+
+The owner's latest corrections are live: a permanent accent composer frame with a focus-only glow; Account actions (Sign out, Back to sources, Back to login) on the page-title row at mobile and desktop with the subtitle below; pull-to-refresh only at the extreme top; wrapped phone trade metadata; a theme-aware MT5 squircle; and no white box surfaces in dark mode. The owner's report that the Claude resemblance still feels absent is only partially addressed by the composer frame and existing type/layout; a structural Claude-like Builder redesign remains behind the written-spec and explicit-approval gate and must not be claimed as delivered.
+
+Next product work remains #12/#21 Overview currency/R/percentage and historical-versus-Accounts scope, then the rest of the current queue. Rollback is the previous live source `3a5c26a` / here.now `01M8GH3NT96BNWJZKKF2WXAFEB`; use a scoped revert, never force-push.
+
 ## 2026-11-28 — scoped UI published to both origins
 
 [Two-origin release](DEPLOYMENT.md#2026-11-28--scoped-public-ui-published-to-both-origins): `3a5c26a`, exact CI [`46119956925`](https://github.com/EricOsas/edgeos/actions/runs/46119956925), 12 allowed assets plus root byte-exact on both origins. here.now is `01M8GH3NT96BNWJZKKF2WXAFEB` from base `01M8FDNC7Q2RHE41VDA7JWNCRA`; 3 uploads, 9 unchanged. The earlier "pending owner access" claim was wrong and is corrected here. Neither the local #24 scheduler changes nor the more informative owner-only email masks are in the published commit.

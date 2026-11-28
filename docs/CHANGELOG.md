@@ -1,5 +1,16 @@
 # EdgeOS changelog and evidence history
 
+## 2026-11-28 — accent composer, account header and scroll-refresh correction (`10c1743`)
+
+[Two-origin release](DEPLOYMENT.md#2026-11-28--accentheader-scroll-refresh-release-10c1743); [exact-source Static checks 46128395404](https://github.com/EricOsas/edgeos/actions/runs/46128395404). The final here.now version is `01M8GPAH77FT5T3WPS5AP0TR38` from base `01M8GH3NT96BNWJZKKF2WXAFEB`; 12 assets, 9 uploaded and 3 unchanged. A first publish at `01M8GP7XNYB1VQQ8DYGZF5M209` used CRLF checkout bytes; it was immediately superseded by a republish of the exact Git blobs at `01M8GPAH77FT5T3WPS5AP0TR38`. No code or data changed between those two versions.
+
+- The Builder composer now has a permanent thin `2px` accent frame at rest; focus adds only a quiet outer accent glow. The inner blue textarea outline stays removed. Both themes and live theme switches were checked, with a forced-colors outline fallback. This supersedes the old neutral-ring treatment, but not the design gate on a structural Claude-like Builder redesign.
+- Accounts actions now share the page-title row: Sign out on the overview, Back to sources on a provider page and Back to login on account detail. The subtitle is on its own row below, on phones and desktop. The change is layout-only, with a geometry assertion at 390 and 1440.
+- Pull-to-refresh now requires the extreme top. A bottom-origin downward gesture no longer arms refresh, and any movement away from the top disarms a pending pull. `.canvas` uses `overscroll-behavior-y: contain`, so the native page cannot take over the gesture. The native probe ended a bottom down-swipe at `top=14` with no refresh and then scrolled back up to the bottom normally.
+- Trade-history metadata wraps instead of clipping: on phones time, price and comment stack in one column, price and comment sit below the time, dots are removed and the cards keep their width. The fixture asserts no horizontal overflow at 390, 768 and 1440.
+- The MT5 mark is transparent and sits in a theme-aware `var(--raised)` squircle (`border-radius: 8px`, progressive `corner-shape: squircle`), not a hard-coded white square. Dark and light computed surfaces are `rgb(26, 30, 38)` and `rgb(241, 244, 249)`.
+- No allowance, credential, scheduler, API, account-data or backend change is in this release. Cache-bust values are `css/app.css?v=3b5e832aca90` and `js/app.js?v=3dda88b931e5`.
+
 ## 2026-11-28 — public Builder, Settings and chart corrections (`3a5c26a`)
 
 [Two-origin verified release](DEPLOYMENT.md#2026-11-28--scoped-public-ui-published-to-both-origins), [exact-source CI 46119956925](https://github.com/EricOsas/edgeos/actions/runs/46119956925). Both origins serve the same 12 exact allowlisted assets plus root. here.now was updated in place to `01M8GH3NT96BNWJZKKF2WXAFEB` from `01M8FDNC7Q2RHE41VDA7JWNCRA`; 3 uploads, 9 unchanged. The earlier "here.now pending owner access" record was incorrect: the saved publisher credential worked unattended.

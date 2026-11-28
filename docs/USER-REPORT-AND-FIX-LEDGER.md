@@ -1,5 +1,19 @@
 # EdgeOS User Report and Fix Ledger
 
+## 2026-11-28 — owner correction batch: accent frame, Accounts header and refresh boundary
+
+The owner's latest instruction supersedes OBS-2026-11-27-005's neutral-ring request for the AI composer; the old row remains as history. This batch is published from `10c1743` at here.now `01M8GPAH77FT5T3WPS5AP0TR38` with exact CI `46128395404`; it does not close any issue. [Release evidence](DEPLOYMENT.md#2026-11-28--accentheader-scroll-refresh-release-10c1743).
+
+| ID | Report | Canonical owner | State |
+|---|---|---|---|
+| OBS-2026-11-28-009 | Pull-to-refresh fires after scrolling to the bottom and traps the following upward scroll; refresh should exist only at the extreme top | #30/#31 | Published: touchstart below top is rejected, scrolling away from top resets a pending pull, and `.canvas` uses `overscroll-behavior-y: contain`. Native bottom down-swipe stopped at `top=14` with no refresh; the next up-swipe scrolled normally. Awaits owner check |
+| OBS-2026-11-28-010 | AI chat box needs a permanent thin accent ring, like padding around door frames | #30 | Published as a permanent `2px` accent frame at rest with a focus-only accent glow; inner outline stays removed; both themes, live theme switch, forced-colors fallback and Chromium 101 pass. Awaits owner check |
+| OBS-2026-11-28-011 | Claude rebrand still feels absent; the pages only share a chat box | #30/#31 | **Partially addressed, not a structural redesign.** The permanent accent frame and existing typography/workspace are live; a Claude-like structure remains behind the written-spec and explicit-approval gate. No Claude branding was copied and no redesign is claimed |
+| OBS-2026-11-28-012 | Mobile account trade-history cards clip comments and price below the time row | #26 | Published: phone metadata is a single-column grid, time/price/comment stack, dots are removed and cards keep their width. 390/768/1440 no-overflow assertions pass; awaits owner check |
+| OBS-2026-11-28-013 | MT5 card in the Accounts integrations popup is square while other MT5 logos are a squircle | #26 | Published: transparent mark, `8px` radius with progressive `corner-shape: squircle`, `var(--raised)` surface in both themes; awaits owner check |
+| OBS-2026-11-28-014 | Site-wide box surfaces must follow light/dark mode; there must be no white box in dark mode | #14 | Published for the reported surfaces: MT5 no longer paints white and a dark-mode scan of Overview, Builder, Accounts and Settings found no visible pure-white boxes. Awaits owner check |
+| OBS-2026-11-28-015 | Mobile Sign out should share the page-title row, not the subtitle; Back to sources and Back to login should share the title row on mobile and desktop | #26 | Published: all three actions are in the title-row grid; the subtitle is on its own row. Geometry assertions pass at 390 and 1440; awaits owner check |
+
 ## 2026-11-28 — owner feedback and two-origin delivery
 
 - The owner correctly observed the prior corrections had not landed. `3a5c26a` is now verified on both origins, with here.now at `01M8GH3NT96BNWJZKKF2WXAFEB` (3 uploads, 9 unchanged). The right-aligned platform chip is above the Gold X9 picker, Settings provider logos sit in the top title row, chart pacing is 1.3 seconds, and shared ranges are more compact. [Release evidence](DEPLOYMENT.md#2026-11-28--scoped-public-ui-published-to-both-origins).
