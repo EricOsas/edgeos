@@ -522,42 +522,6 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
     });
   });
 
-  /* temporary typeface audition (hybrid | Public Sans | Source Serif 4) */
-  const TYPEFACE_KEY = "edgeos:typeface";
-  const TYPEFACE_META = {
-    hybrid: "Hybrid: Public Sans for controls, Source Serif 4 for reading.",
-    sans: "Public Sans across controls and reading.",
-    serif: "Source Serif 4 across controls and reading."
-  };
-  function getSavedTypeface() {
-    try {
-      const saved = localStorage.getItem(TYPEFACE_KEY);
-      if (saved && Object.prototype.hasOwnProperty.call(TYPEFACE_META, saved)) return saved;
-    } catch (error) {}
-    return "hybrid";
-  }
-  let currentTypeface = getSavedTypeface();
-
-  function applyTypeface(choice) {
-    if (!Object.prototype.hasOwnProperty.call(TYPEFACE_META, choice)) choice = "hybrid";
-    currentTypeface = choice;
-    document.documentElement.setAttribute("data-typeface", choice);
-    try { localStorage.setItem(TYPEFACE_KEY, choice); } catch (error) {}
-    $$("#typeface-options button").forEach((btn) => {
-      setButtonSelected(btn, btn.getAttribute("data-typeface-val") === choice);
-    });
-    const note = $("#typeface-note");
-    if (note) note.textContent = TYPEFACE_META[choice];
-  }
-
-  applyTypeface(currentTypeface);
-  $$("#typeface-options button").forEach((btn) => {
-    btn.addEventListener("click", (e) => {
-      e.stopPropagation();
-      applyTypeface(btn.getAttribute("data-typeface-val"));
-    });
-  });
-
   /* helpers */
   const SORT_KEYS = {
     "overview": ["strategy", "trades", "pnl", "pf", "dd", "status"],
@@ -714,6 +678,15 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
 
     $$(".canvas > div[id]").forEach((el) => (el.style.display = el.id === id ? "block" : "none"));
     STATE.active = id;
+    if (CANVAS) CANVAS.dataset.section = id;
+    if (id === "builder") {
+      requestAnimationFrame(() => {
+        const chat = $("#chat"), form = $("#ai-form");
+        if (!chat || !form) return;
+        const height = Math.ceil(form.getBoundingClientRect().height);
+        if (height > 0) chat.style.setProperty("--chat-composer-height", height + "px");
+      });
+    }
     if (id === "integrations" && INTEGRATIONS_DIALOG && !INTEGRATIONS_DIALOG.open) {
       showIntegrationProvider(null, false);
       INTEGRATIONS_DIALOG.showModal();
@@ -744,7 +717,6 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
       renderIntegrations();
       loadConnections();
       $$("#theme-options button").forEach((b) => setButtonSelected(b, b.getAttribute("data-theme-val") === currentThemeChoice));
-      $$("#typeface-options button").forEach((b) => setButtonSelected(b, b.getAttribute("data-typeface-val") === currentTypeface));
     }
     else if (id === "integrations") {
       renderIntegrations();
@@ -2735,6 +2707,18 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
     input.style.height = Math.min(Math.max(input.scrollHeight, 21), limit) + "px";
   }
   $("#ai-input")?.addEventListener("input", fitChatInput);
+  const chatComposer = $("#ai-form");
+  const chatLayout = $("#chat");
+  function syncChatComposerHeight() {
+    if (!chatComposer || !chatLayout) return;
+    const height = Math.ceil(chatComposer.getBoundingClientRect().height);
+    if (height > 0) chatLayout.style.setProperty("--chat-composer-height", height + "px");
+  }
+  if (chatComposer && chatLayout) {
+    new ResizeObserver(syncChatComposerHeight).observe(chatComposer);
+    addEventListener("resize", syncChatComposerHeight);
+    syncChatComposerHeight();
+  }
   $("#ai-input")?.addEventListener("keydown", event => {
     if (event.key !== "Enter" || event.shiftKey || event.altKey || event.ctrlKey || event.metaKey || event.isComposing || event.keyCode === 229) return;
     event.preventDefault();

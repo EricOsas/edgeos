@@ -63,6 +63,7 @@ async () => {
     await frame();
   }
   assert(composer.matches(':focus-within'), 'The composer accepts focus before measuring its frame');
+  await new Promise(resolve => setTimeout(resolve, 220));
   const idleBorder = getComputedStyle(composer).borderColor;
   assert(idleBorder === tokenColor('--accent'), 'Focus highlights the composer frame with the site accent');
   assert(idleBorder !== startedBorder, 'Unstarted and started frames remain visibly distinct');
@@ -70,27 +71,48 @@ async () => {
   const accent = tokenColor('--accent');
   assert(input.outlineStyle === 'none', 'The inner textarea has no separate focus rectangle');
   assert(field.borderStyle === 'solid' && parseFloat(field.borderWidth) === 1, 'The composer keeps a permanent quiet frame');
-  assert(field.boxShadow === 'none', 'Focus adds no separate glow, halo or inset ring');
+  assert(field.boxShadow === 'none', 'Focus adds no box-shadow halo');
+  const ring = getComputedStyle(composer, '::before');
+  assert(ring.borderStyle === 'solid' && parseFloat(ring.borderTopWidth) === 1, 'A one-pixel hairline sits inside the fixed frame');
+  assert(parseFloat(ring.top) === 6 && parseFloat(ring.left) === 6, 'The hairline is inset far enough to read as padding');
+  assert(parseFloat(ring.opacity) >= .49 && parseFloat(ring.opacity) <= .51, 'The hairline starts at about half the outer ring opacity');
   const box = composer.getBoundingClientRect(), text = textarea.getBoundingClientRect();
   const actions = $('.chat-actions').getBoundingClientRect(), send = $('.chat-send').getBoundingClientRect();
   const sendButton = $('#ai-run-btn').getBoundingClientRect();
-  assert(box.left >= 0 && box.right <= innerWidth + .5 && box.width >= Math.min(280, innerWidth - 32), 'Composer stays contained and usable at this viewport');
+  assert(box.left >= 0 && box.right <= innerWidth + .5 && box.width >= Math.min(280, innerWidth - 44), 'Composer stays contained and usable at this viewport');
   assert(innerWidth <= 340 ? box.height >= 80 && box.height <= 124 : box.height >= 76 && box.height <= 86, 'Composer stays compact and may wrap at the narrowest viewport');
-  if (phone) assert(box.bottom >= $('.canvas').getBoundingClientRect().bottom - 54, 'Phone composer docks near the bottom of the content area');
+  if (phone) {
+    const navGap = $('.phone-nav').getBoundingClientRect().top - box.bottom;
+    assert(navGap >= 6 && navGap <= 10, 'Phone composer leaves one quiet 8px gap above the bottom navigation');
+  }
   assert(parseFloat(field.borderRadius) === 14 && parseFloat(field.paddingTop) === 8, 'Composer uses the approved 14px radius and 8px padding');
   assert(text.height <= 24, 'Composer starts as a one-line input');
   assert(Math.round(sendButton.width) === 28 && Math.round(sendButton.height) === 28, 'Send control is 28x28');
   const sendStyle = getComputedStyle($('#ai-run-btn'));
   assert(sendStyle.color === accent, 'Send icon follows the site accent');
   assert(sendStyle.backgroundColor !== accent, 'Send is a quiet accent surface, not a brighter solid fill');
+  await new Promise(resolve => setTimeout(resolve, 220));
+  $('#chat').classList.add('started');
+  await new Promise(resolve => setTimeout(resolve, 220));
+  const inSessionRing = parseFloat(getComputedStyle(composer, '::before').opacity);
+  assert(inSessionRing > 0 && inSessionRing < .25, 'Inside a session the inset hairline dims below a quarter of the outer ring');
+  assert(getComputedStyle(composer).borderColor === tokenColor('--accent'), 'The outer focus border stays at full accent in a session');
+  $('#chat').classList.remove('started');
+  await new Promise(resolve => setTimeout(resolve, 220));
   textarea.value = "First line\nSecond line\nThird line";
   textarea.dispatchEvent(new Event('input', { bubbles: true }));
   await frame();
+  await new Promise(resolve => setTimeout(resolve, 80));
   assert(textarea.getBoundingClientRect().height > 24, 'The one-line input expands as the thesis grows');
+  const expandedComposer = composer.getBoundingClientRect().height;
+  const reservedHeight = parseFloat(getComputedStyle($('#chat')).getPropertyValue('--chat-composer-height'));
+  assert(reservedHeight >= expandedComposer - 1 && reservedHeight <= expandedComposer + 1, 'The transcript reserves the live height of an expanded composer');
   textarea.value = "";
   textarea.dispatchEvent(new Event('input', { bubbles: true }));
   await frame();
+  await new Promise(resolve => setTimeout(resolve, 80));
   assert(textarea.getBoundingClientRect().height <= 24, 'The input returns to one line after clearing');
+  assert(parseFloat(getComputedStyle($('#chat')).getPropertyValue('--chat-composer-height')) <= composer.getBoundingClientRect().height + 1, 'The reserved transcript height follows the composer back down');
   assert(text.left >= box.left && text.right <= box.right && text.bottom <= actions.top + .5, 'Textarea fills the field above the action row');
   assert(send.right <= box.right + .5 && actions.bottom <= box.bottom + .5, 'Send controls stay inside the composer at this viewport');
   textarea.blur();
@@ -150,6 +172,28 @@ async () => {
   items()[0].click();
   await wait(() => $('#chat').classList.contains('started') && $('#ai-thread').textContent.includes('local session reply'), 'Reopening a local session');
   assert(items()[0].getAttribute('aria-current') === 'true', 'The reopened session is marked current in history');
+  const thread = $('#ai-thread');
+  const savedRows = [...thread.children];
+  for (let index = 0; index < 12; index += 1) {
+    const row = document.createElement('div');
+    row.className = 'chat-msg assistant';
+    row.innerHTML = '<span class="chat-role">Advisory</span><div class="chat-body">Scroll row ' + index + '</div>';
+    thread.append(row);
+  }
+  thread.scrollTop = thread.scrollHeight;
+  await frame();
+  const threadBox = thread.getBoundingClientRect();
+  const composerBox = composer.getBoundingClientRect();
+  const lastRow = thread.lastElementChild.getBoundingClientRect();
+  const transcriptGap = composerBox.top - lastRow.bottom;
+  const expectedGap = phone ? 22 : 18;
+  assert(Math.abs(transcriptGap - expectedGap) <= 1.5, 'The last transcript row stops one designed gap above the composer');
+  assert(threadBox.bottom >= composerBox.bottom - .5, 'The transcript scrolls underneath the composer');
+  assert(getComputedStyle(thread).backgroundColor === 'rgba(0, 0, 0, 0)', 'The area around the composer is transparent, not a second panel');
+  assert(getComputedStyle(composer).backgroundColor !== 'rgba(0, 0, 0, 0)', 'The composer itself keeps its own legible surface');
+  thread.replaceChildren(...savedRows);
+  thread.scrollTop = thread.scrollHeight;
+  await frame();
   const probeDialog = document.createElement('dialog');
   probeDialog.innerHTML = '<button type="button">Inside</button>';
   document.body.append(probeDialog);

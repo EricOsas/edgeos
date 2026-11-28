@@ -47,19 +47,6 @@
   --font-ui: "Public Sans", Inter, system-ui, sans-serif;
   --font-reading: "Source Serif 4", Georgia, "Times New Roman", serif;
 }
-:root[data-typeface="hybrid"] {
-  --font-ui: "Public Sans", Inter, system-ui, sans-serif;
-  --font-reading: "Source Serif 4", Georgia, "Times New Roman", serif;
-}
-:root[data-typeface="sans"] {
-  --font-ui: "Public Sans", Inter, system-ui, sans-serif;
-  --font-reading: "Public Sans", Inter, system-ui, sans-serif;
-}
-:root[data-typeface="serif"] {
-  --font-ui: "Source Serif 4", Georgia, "Times New Roman", serif;
-  --font-reading: "Source Serif 4", Georgia, "Times New Roman", serif;
-}
-
 * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
 html, body { height: 100%; }
 body {
@@ -1409,6 +1396,7 @@ input, select, textarea { max-width: 100%; }
   padding-bottom: 0;
 }
 [data-navigation="phone"] .canvas { grid-row: 1; }
+[data-navigation="phone"] .canvas[data-section="builder"] { padding-bottom: 8px; }
 [data-navigation="phone"] .phone-nav {
   --phone-label-size: clamp(10px, 2.8vw, 12px);
   display: grid; grid-template-columns: repeat(5, minmax(44px, 1fr));
@@ -1573,6 +1561,7 @@ input, select, textarea { max-width: 100%; }
 .chat-main { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
 .chat-topbar { display: none; }
 .chat {
+  --chat-composer-gap: 18px;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   grid-template-rows: minmax(28px, 1fr) auto 18px auto minmax(20px, 1.35fr);
@@ -1580,6 +1569,7 @@ input, select, textarea { max-width: 100%; }
   height: 100%; min-height: 280px;
 }
 [data-navigation="phone"] .chat {
+  --chat-composer-gap: 22px;
   grid-template-rows: minmax(16px, 1fr) auto minmax(18px, 1.25fr) auto 0;
   min-height: 218px;
 }
@@ -1597,9 +1587,20 @@ input, select, textarea { max-width: 100%; }
 .chat-body { max-width: 100%; padding: 0; color: var(--builder-ink); background: none; border-radius: 0; white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.7; }
 .chat-msg.user .chat-body { max-width: 88%; padding: 9px 13px; background: var(--builder-surface); border: 1px solid var(--builder-rule); border-radius: 12px; font-size: 13px; line-height: 1.6; }
 .chat-msg.assistant .chat-body { max-width: 100%; font-family: var(--builder-serif); font-size: 17px; line-height: 1.68; }
-.chat-composer { grid-row: 4; align-self: start; width: 100%; min-width: 0; display: flex; flex-direction: column; gap: 8px; min-height: 80px; background: var(--builder-surface); border: 1px solid var(--builder-rule); border-radius: 14px; padding: 8px 10px; box-shadow: none; }
+.chat-composer { position: relative; grid-column: 1; grid-row: 4; align-self: start; width: 100%; min-width: 0; display: flex; flex-direction: column; gap: 8px; min-height: 80px; background: var(--builder-surface); border: 1px solid var(--builder-rule); border-radius: 14px; padding: 8px 10px; box-shadow: none; }
 .chat.started .chat-composer { border-color: var(--builder-rule-strong); }
-.chat-composer:focus-within { outline: none; box-shadow: none; border-color: var(--accent); }
+.chat-composer:focus-within,
+.chat.started .chat-composer:focus-within { outline: none; box-shadow: none; border-color: var(--accent); }
+/* A second, inset hairline gives the fixed border a padded read without adding
+   a separate focus halo. It is half the accent at rest and dims inside a session. */
+.chat-composer::before {
+  content: ""; position: absolute; inset: 6px;
+  border: 1px solid var(--accent); border-radius: 8px;
+  opacity: 0; pointer-events: none;
+  transition: opacity 160ms ease;
+}
+.chat-composer:focus-within::before { opacity: .5; }
+.chat.started .chat-composer:focus-within::before { opacity: .2; }
 .chat-composer textarea { width: 100%; height: 21px; min-height: 21px; max-height: 30vh; max-height: 30dvh; resize: none; overflow-y: auto; background: transparent; color: var(--builder-ink); font-weight: 400; font-size: 14px; line-height: 1.5; font-family: var(--font-ui); border: 0; padding: 0; }
 .chat-composer textarea::placeholder { color: var(--builder-muted); }
 .chat-composer textarea:focus-visible { outline: none; }
@@ -1614,16 +1615,24 @@ input, select, textarea { max-width: 100%; }
 .chat-go:disabled { background: transparent; border-color: var(--builder-rule); color: var(--builder-muted); cursor: default; }
 .chat-go:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .chat-go svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-.chat.started { grid-template-rows: auto minmax(0, 1fr) 0 auto 0; }
+.chat.started { grid-template-rows: auto minmax(0, 1fr) var(--chat-composer-gap) auto 0; }
 .chat.started .chat-hero { display: none; }
 .chat.started .chat-head { display: flex; }
-.chat.started .chat-thread { display: flex; }
+/* The transcript scrolls underneath the opaque composer, so its transparent
+   surround reads as the actual page rather than a second panel. */
+.chat.started .chat-thread {
+  display: flex; grid-column: 1; grid-row: 2 / 5;
+  padding-bottom: calc(var(--chat-composer-height, 96px) + var(--chat-composer-gap));
+  scroll-padding-bottom: calc(var(--chat-composer-height, 96px) + var(--chat-composer-gap));
+}
+.chat.started .chat-composer { z-index: 1; }
 @media (forced-colors: active) {
   .chat-composer:focus-within { border-color: Highlight; }
+  .chat-composer:focus-within::before { border-color: Highlight; opacity: 1; }
   .chat-new:focus-visible, .chat-history-item:focus-visible, .chat-go:focus-visible { outline: 2px solid Highlight; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .chat-new, .chat-go, .chat-side { transition: none; }
+  .chat-new, .chat-go, .chat-side, .chat-composer::before { transition: none; }
 }
 @media (max-width: 900px) {
   .chat-shell { display: block; height: auto; min-height: 0; padding: 0; overflow: visible; background: transparent; border: 0; border-radius: 0; }
