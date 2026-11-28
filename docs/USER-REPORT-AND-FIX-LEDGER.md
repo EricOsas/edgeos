@@ -1,5 +1,13 @@
 # EdgeOS User Report and Fix Ledger
 
+## 2026-11-28 — Owner correction: Builder design language, affordances, trade metadata and reconciliation
+
+The owner rejected the warm Builder palette and reported 15 corrections across typography, navigation, composer behaviour, mobile refresh, Markdown, conversational replies, first paint, trade history and per-strategy attribution. This is a **planning report only**; no runtime or Worker bytes changed. The written response is the [next-slice plan](superpowers/plans/2026-11-28-builder-affordances-next-slice.md).
+
+| ID | Report | Canonical owner | State |
+|---|---|---|---|
+| OBS-2026-11-28-023 | Fifteen-point correction: font audition and oversized AI prose; pull-to-refresh arms inside the Builder scroller; remove Claude colours; move the AI warning; render Markdown; answer greetings normally; centre rail icons without hover shift; one shared-width sidebar with hamburger and pin; composer focus/border states; responsive composer positioning; remove New chat/History chrome; replace the normal rail while open; stop the Overview flash; separate trade comment/exit reason and show entry price; add Python magic/comment reconciliation | #30/#31/#26 | **Proposed.** Scope, design decisions and gates are written; owner approval and the type choice are required before implementation. No acceptance is implied |
+
 ## 2026-11-28 — Builder first slice, frame levels and popup/trade-chip corrections
 
 This batch is published from `7d10932f15da77f79ba918a3ba79c64e56245cda` at here.now `01M8GVAKM4XHXFE2DF6KSBW94N` with [exact CI 46135468825](https://github.com/EricOsas/edgeos/actions/runs/46135468825). It does not close any issue; every row awaits owner verification. [Release evidence](DEPLOYMENT.md#2026-11-28--claude-informed-builder-first-slice-7d10932).
