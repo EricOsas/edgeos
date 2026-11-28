@@ -1,5 +1,19 @@
 # EdgeOS changelog and evidence history
 
+## 2026-11-28 — public Builder, Settings and chart corrections (`3a5c26a`)
+
+[Two-origin verified release](DEPLOYMENT.md#2026-11-28--scoped-public-ui-published-to-both-origins), [exact-source CI 46119956925](https://github.com/EricOsas/edgeos/actions/runs/46119956925). Both origins serve the same 12 exact allowlisted assets plus root. here.now was updated in place to `01M8GH3NT96BNWJZKKF2WXAFEB` from `01M8FDNC7Q2RHE41VDA7JWNCRA`; 3 uploads, 9 unchanged. The earlier "here.now pending owner access" record was incorrect: the saved publisher credential worked unattended.
+
+- The approved Builder workspace docks the quiet composer on phones and centers a bounded workspace on desktop, retaining the neutral ring and only the three approved models. The options dialog is separate from the native model picker. There are 100 time-aware greetings; tab repetition and route re-entry do not reshuffle them, while New chat does. Keyboard Enter/Shift+Enter and composing text are handled without losing focus on route entry.
+- The 1.3-second progressive reveal, compact range treatment, right-above X9 chip and Settings provider title-row marks are present without dataset, calculations, secrets, scheduled-credential or cron changes. Synthetic browser fixtures verify those visible paths; real account acceptance is unchanged.
+- Separate local follow-ups: owner-only partial email masks for existing/new logins, and read-only Coarena allowance near the model picker. No new Coarena keys were installed, no paid use, and no automatic Free-account switching. The user’s PC is not required for the live Coarena service.
+
+## 2026-11-27 — progressive-scale equity release (`9ea7cdd`) and owner follow-up
+
+`9ea7cdd` passed [source CI 46068183266](https://github.com/EricOsas/edgeos/actions/runs/46068183266). The recovered [release record](DEPLOYMENT.md#2026-11-27--progressive-scale-equity-release-9ea7cdd) identifies `01M8FDNC7Q2RHE41VDA7JWNCRA` and exact public assets at both origins. The owner liked the progressive reveal and requested repeats on meaningful chart changes, not just browser reload. They also confirmed physical Android, authenticated Myfxbook sign-in, and nickname persistence; #26 was closed User Accepted. #24's already-approved six-hour cadence is unchanged.
+
+Local follow-up (not published): Overview/strategy/account reveal replays on actual re-entry/scope changes, range changes where offered, and the detail Equity tab return. Same-scope refresh can continue a running reveal instead of restarting or truncating it; reduced motion is static. The Library now shows MT5 above the chooser and uses the full picker and distinct denser Tiles only when they fit; the narrow-phone Monitor picker occupies the title row. Settings provider headings show existing logos; dark Add login uses the verified white label. The private scheduler candidate uses only the referenced encrypted login and denies missing/foreign/retired/unreadable bindings; repeat outcomes do not duplicate audit IDs. No new data, backend deployment or billing change.
+
 ## 2026-11-27 — Claude-scale composer release (`662b27c`)
 
 [Exact-source CI 46039805447](https://github.com/EricOsas/edgeos/actions/runs/46039805447) passed. Published the exact 12-asset package to the existing here.now site at `01M8EZWC14M6PAKBDH62F4VPSP` from `01M8EZA40QBSDAEVD5FS1KJD73`; 3 uploads, 9 unchanged. The Worker auto-updated to `2224f0ea-1850-4f10-9159-1c9b0689bb67` and serves the same exact public assets. Live readback is `failures=0`: 12/12 exact on both origins, root/index exact after host metadata, manifest 12/12 exact, private account paths 404, unauthenticated `/api/accounts` 401.

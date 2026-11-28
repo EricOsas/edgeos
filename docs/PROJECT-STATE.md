@@ -1,6 +1,18 @@
 # EdgeOS project state
 
-## 2026-11-27 — Claude-scale composer published; progressive-scale reveal next
+## 2026-11-28 — scoped UI published to both origins
+
+[Two-origin release](DEPLOYMENT.md#2026-11-28--scoped-public-ui-published-to-both-origins): `3a5c26a`, exact CI [`46119956925`](https://github.com/EricOsas/edgeos/actions/runs/46119956925), 12 allowed assets plus root byte-exact on both origins. here.now is `01M8GH3NT96BNWJZKKF2WXAFEB` from base `01M8FDNC7Q2RHE41VDA7JWNCRA`; 3 uploads, 9 unchanged. The earlier "pending owner access" claim was wrong and is corrected here. Neither the local #24 scheduler changes nor the more informative owner-only email masks are in the published commit.
+
+The owner approved the responsive Builder redesign and restricted it to GPT Luna (`gpt-6-luna`), DeepSeek V4.1 Flash and Gemini 3.8 Flash. Its deployed Cloudflare-hosted AI configuration returns healthy without a local process; no completion, paid model, key installation or hosting purchase was exercised. [Current requirements and verified Coarena contracts](research/AI-BUILDER-COARENA-PLAN-2026-11-13.md#current-hosting-and-owner-approval--2026-11-28). The remaining [owner corrections and older-item audit](BACKLOG.md#2026-11-28--owner-corrections-and-release-scope) preserve chart data, distinguish FX from R/percentage bases and do not requeue already shipped standard scrollbar/icon/input work.
+
+## 2026-11-27 — current owner feedback and interrupted release reconciled (historical)
+
+`9ea7cdd` is the current [progressive-scale release](DEPLOYMENT.md#2026-11-27--progressive-scale-equity-release-9ea7cdd), here.now `01M8FDNC7Q2RHE41VDA7JWNCRA`, exact CI `46068183266`. Fresh public asset/read-protection proof passed. The owner specifically confirms physical Android behavior, successful Myfxbook sign-in, nickname persistence and the look of the equity reveal; they requested replay on different chart presentations. Do not ask for those same confirmations again.
+
+Local follow-up: chart re-entry/tab/scope/range replay with quiet same-scope refresh and reduced-motion behavior, content-width Library layout/MT5 ordering, phone Monitor picker in its header, and Settings provider title marks. Separately, locally tested encrypted scheduler binding per login with the already-approved six-hour cadence. No production/plan/credential mutation, no backend rollout or isolated-window completion claim. [Current queue](BACKLOG.md#2026-11-27--current-queue) and [owner order](ROADMAP.md#2026-11-27--current-owner-order-and-open-gates) supersede the predecessor sequence. The Builder renovation follows remaining UI/minimal functionality; the authenticated Claude reference was inspected at five widths without sending a prompt and has a written, unapproved design checklist.
+
+## 2026-11-27 — Claude-scale composer published; progressive-scale reveal next (historical)
 
 Source `662b27c0d15910d4bdb88229457532a7f9e7d936` passed [exact-source CI 46039805447](https://github.com/EricOsas/edgeos/actions/runs/46039805447) and is published to the existing site at here.now `01M8EZWC14M6PAKBDH62F4VPSP` from `01M8EZA40QBSDAEVD5FS1KJD73`; 12 assets, 3 uploaded and 9 unchanged. Worker `edgeos-ai` auto-updated to `2224f0ea-1850-4f10-9159-1c9b0689bb67` and serves the same exact public assets. Live readback is `failures=0`: 12/12 exact on both origins, root/index exact after host metadata, manifest 12/12 exact, private paths 404, unauthenticated `/api/accounts` 401. [Release proof](DEPLOYMENT.md#2026-11-27--claude-scale-composer-release--awaiting-owner-verification); [changelog](CHANGELOG.md#2026-11-27--claude-scale-composer-release-662b27c).
 

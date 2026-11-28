@@ -1,6 +1,21 @@
 # EdgeOS roadmap
 
-## 2026-11-27 — proposed execution order
+## 2026-11-28 — current release and follow-up gates
+
+- Scoped UI release delivery is complete: `3a5c26a` is verified on both origins at here.now `01M8GH3NT96BNWJZKKF2WXAFEB`, with 12/12 assets plus root exact. Do not mix the unchanged live frontend with local private-service drafts.
+- Verify the separate owner-only email mask and Coarena daily allowance drafts before rollout. The current three-model, Cloudflare-hosted Builder is unaffected. No automatic cross-account Free quota switching. Continue the approved Builder plan with General chat, empirically bounded provider-sized context and real file-support contracts; dictation remains opt-in feasibility.
+- Reuse the live compact range style for #12/#21. Dukascopy provides the separately validated FX input (current quotes within a day or an explicit stale/unsupported state); R/percentage and ledger provenance still require their own basis. Preserve the remaining #24 staging and genuine production-window evidence without revisiting its approved cadence.
+
+## 2026-11-27 — current owner order and open gates (historical)
+
+1. Finish the bounded UI corrections and #36 replay triggers. Verify against the live baseline and both browser engines/themes. Release a scoped UI package only through the existing origins and gates; never bundle private backend work in an automatic production push.
+2. Finish the approved six-hour Myfxbook path: #26 interactive flow accepted, #24 per-login scheduler isolation implemented locally, then independent Free-only review/staging, separate production scope and genuine isolated-window evidence. Do not ask the owner to reapprove six hours. Retain unknown provider fields, the recent-history bound, and trustworthy freshness.
+3. Minimal Overview controls (#12/#21/#23): Currency/R/% and NGN with traceable unit bases, All-platform historical/Accounts split with explicit provenance, ALL/1Y/1Q/M/W/D and responsive tooltips, shared chart/readout/trades scope. No Python or provider substitutions needed to design the existing-data slice.
+4. **Move the complete desktop/mobile Builder redesign (#30/#31) immediately after remaining UI and minimal functionality.** [Reference measurements and design checklist](research/AI-BUILDER-COARENA-PLAN-2026-11-13.md#2026-11-27--responsive-builder-design--review-required). Preserve the neutral outer ring. Research gates, licensed private source, deterministic native builds and human promotion approval survive the reordering. UI design can be reviewed before engine/native capabilities; do not claim those capabilities in the first redesign.
+5. Keep #9 Material-style capability prototype and #33 ForexFactory events/news on the explicit queue. Calendar GET is reachable but redistribution/terms and quota have not been verified; BLS links are corroboration, not a replacement. No news ingestion without a supported/licensed source, no scrape-around or extra spending.
+6. Retain the data → one reproducible Python run → recorded event chart/automation → native port/parity → reporting/Portfolio/live-rank progression (#23/#25/#28/#29/#32/#37/#45/#48/#49). See [requirements](requirements/REQUIREMENT-REGISTER.md) for the complete historical scope and the [issue index](BACKLOG.md#2026-11-27--current-queue) for current status.
+
+## 2026-11-27 — proposed execution order (historical)
 
 The owner asked for an audit and admin replanning before further implementation, then directed that every fix be published for live review and added a concrete equity-chart animation requirement. This is the recommended dependency order, not dates or new permission. [Current open items and verification gates](BACKLOG.md#2026-11-27--current-queue); [deployed base and CI](DEPLOYMENT.md#2026-11-27--header-alignment-release--awaiting-owner-verification).
 

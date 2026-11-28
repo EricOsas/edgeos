@@ -1,5 +1,17 @@
 # EdgeOS deployment and rollback policy
 
+## 2026-11-28 — scoped public UI published to both origins
+
+Both production origins now serve exact UI source `3a5c26a914fd2fc5e76ad71862d632ac6a09edb4`; [exact-source Static checks 46119956925](https://github.com/EricOsas/edgeos/actions/runs/46119956925) passed. The existing [Cloudflare Worker](https://edgeos-ai.osamwonyi10.workers.dev/) serves the 12-asset package and root. The [here.now](https://keen-mango-7h4k.here.now/) slug was updated in place from base `01M8FDNC7Q2RHE41VDA7JWNCRA` to `01M8GH3NT96BNWJZKKF2WXAFEB`; 12 assets, 3 uploaded (`index.html`, `css/app.css`, `js/app.js`) and 9 unchanged. Fresh public readback verified 12/12 allowlisted assets plus root on both origins, manifest 12/12 exact, private snapshot `404` and unauthenticated Accounts API `401`. The Worker version UUID was not freshly queried; the public asset bytes identify the deployed source.
+
+The earlier split record was wrong: the saved publisher credential was valid and the existing-slug publication was completed unattended without the owner dashboard. No old credential was printed or committed. Cache-bust values are `css/app.css?v=3e86b5b4db5a` and `js/app.js?v=69de35bdf275`; the root HTML is `8dc74d41aeb1` before here.now host metadata. The shipped commit contains only HTML/CSS/JS and fixtures; no account/AI gateway, key, cron, data, or billing change. Previous source `9ea7cdd` is the rollback base; use scoped `git revert`, not history rewrite.
+
+## 2026-11-27 — progressive-scale equity release (`9ea7cdd`)
+
+Historical publisher success recorded the existing slug at `01M8FDNC7Q2RHE41VDA7JWNCRA`, up from rollback version `01M8EZWC14M6PAKBDH62F4VPSP`, with 12 assets/10 unchanged. Source `9ea7cddbb5237d4d103a4b68ac1f93af7dfd6b59` passed [exact-source CI 46068183266](https://github.com/EricOsas/edgeos/actions/runs/46068183266), including the 12-asset Wrangler fixture. The release animated the real visible-prefix scale in Overview, inner strategy and inner account curves without changing the underlying observations or metrics. Owner accepted the animation appearance; the replay on returning/changing scopes was requested separately.
+
+Fresh public readback matches all 12 allowlisted assets plus root on both origins. The here.now HTML is exact after removing the single nine-tag `og:`/`twitter:` metadata block; Worker `/index.html` redirects to the byte-exact root. `data/accounts.json` is 404 at both origins, unauthenticated Worker `/api/accounts` is 401; bodies discarded. No authenticated owner manifest or Worker version was freshly queried. The following replay, responsive-card and scheduler corrections are local and are not part of this release.
+
 ## 2026-11-27 — Claude-scale composer release / Awaiting Owner Verification
 
 Published source `662b27c0d15910d4bdb88229457532a7f9e7d936` after [exact-source CI 46039805447](https://github.com/EricOsas/edgeos/actions/runs/46039805447) passed. The slug was updated in place to `01M8EZWC14M6PAKBDH62F4VPSP` from `01M8EZA40QBSDAEVD5FS1KJD73`; 12 assets, 3 uploaded and 9 unchanged. The previous version is the rollback base. The `edgeos-ai` Worker auto-updated to `2224f0ea-1850-4f10-9159-1c9b0689bb67` and serves all 12 exact files.

@@ -1,6 +1,19 @@
 # EdgeOS User Report and Fix Ledger
 
-## 2026-11-27 — owner correction batch and full backlog audit
+## 2026-11-28 — owner feedback and two-origin delivery
+
+- The owner correctly observed the prior corrections had not landed. `3a5c26a` is now verified on both origins, with here.now at `01M8GH3NT96BNWJZKKF2WXAFEB` (3 uploads, 9 unchanged). The right-aligned platform chip is above the Gold X9 picker, Settings provider logos sit in the top title row, chart pacing is 1.3 seconds, and shared ranges are more compact. [Release evidence](DEPLOYMENT.md#2026-11-28--scoped-public-ui-published-to-both-origins).
+- #14 retains the request to distinguish masked logins; the tested owner-only masking draft is not live. #12/#21 use the same compact treatment, with #48 Dukascopy FX freshness kept distinct from the risk/percentage basis.
+- #30/#31 Builder design approval is recorded. The responsive shell and 100 stable greetings are live on both origins. The Owner clarified the three-model allowlist, requested separately owned Coarena allowance aggregation, provider-sized context and General chat, and expressed interest in optional dictation. Account keys remain private; the allowance candidate is local, no automatic quota switching or microphone feature was deployed. The obsolete PC-dependent proxy wording is corrected. [Current plan](research/AI-BUILDER-COARENA-PLAN-2026-11-13.md#current-hosting-and-owner-approval--2026-11-28).
+- The older icon, input, scrollbar and pin fixes are preserved as shipped or bounded verification; no blanket rework is scheduled. Interactive table sorting remains distinct from an internal sort and must not be assumed incomplete on surfaces not inspected.
+
+## 2026-11-27 — latest owner acceptance, design scope and local corrections
+
+- **Accepted by the owner:** physical Android, successful Myfxbook authentication, and nickname persistence. Six-hour cadence already approved; observed isolated windows are a separate #24 evidence item, not permission to re-ask for the cadence.
+- **Current correction IDs:** #27 X9 MT5 above native picker and tier below name; compact selector only at tight content widths; Cards and Tiles fit half-width desktop and roomy phones. #11 phone Monitor picker in the header without discarding the existing desktop placement. #14 Settings provider marks and dark Add login contrast. #36 initial progressive scale accepted; replay on re-entry, real strategy/account/range changes and Equity tab return. Local code and live baseline are distinct.
+- **Recovered and prioritized:** #12/#21 chart display/scope (Currency/R/%, NGN, All-platform historical/Accounts, segmented ranges and matching trades); #9 OS/browser accent capability with contrast-safe fallback; #30/#31 complete Claude-informed Builder redesign after remaining UI/minimal work, neutral focus ring mandatory; #33 ForexFactory calendar and licensed/supported-only news. See the [current queue](BACKLOG.md#2026-11-27--current-queue) and existing [full requirements](requirements/REQUIREMENT-REGISTER.md). Coverage is the available owner/admin, issue and repository history, not all possible lost sessions.
+
+## 2026-11-27 — owner correction batch and full backlog audit (historical)
 
 The owner re-reported or confirmed the following items; every one remains attached to its canonical issue. This ledger records the report and current delivery state, not acceptance.
 
