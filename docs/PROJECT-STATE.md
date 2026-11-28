@@ -1,5 +1,17 @@
 # EdgeOS project state
 
+## 2026-11-28 — Typeface audition and border-only focus published to both origins
+
+[Two-origin release](DEPLOYMENT.md#2026-11-28--typeface-audition-and-border-only-focus-release-ae0cf46): source `ae0cf4664ea620819cafbcbe24ec050760a1c040`, [exact CI 46154370883](https://github.com/EricOsas/edgeos/actions/runs/46154370883), here.now `01M8H6X9DNA7AAQB97AFZR1BR4`, Worker `c4febef3-060d-457a-bab1-fbebeac2aa88`. The here.now slug moved from `01M8GVAKM4XHXFE2DF6KSBW94N` with 12 assets, 3 uploaded and 9 unchanged. Both origins read back 12/12 exact; here.now's root is exact after its nine `og:`/`twitter:` metadata tags, and the Worker root and `/index.html` are exact.
+
+The Settings screen now carries a temporary **Typeface** card with three choices: **Hybrid** (Public Sans controls, Source Serif 4 reading, default), **Public Sans** everywhere, and **Source Serif 4** everywhere. The choice persists as `edgeos:typeface` and is applied by a pre-paint head script, so a reload does not flash the previous face. At 390 and 1280 the card has three labelled buttons, `aria-pressed` state, no horizontal overflow, and both webfonts report loaded. The card is explicitly temporary and is removed after the owner chooses.
+
+The composer now has no separate focus ring. Focus changes only the existing fixed 1px padded frame to the site accent; there is no outline, box shadow, inset ring or layout shift. The same border-only rule survives both themes, a live theme switch and forced colors. This supersedes the earlier focus-glow treatment recorded under OBS-2026-11-28-019.
+
+This does **not** close the design gate. The remaining corrections from the fifteen-point report stay open: shared 52→220px sidebar with a top-left hamburger at both sizes, mobile drawer that stops above the bottom bar, pin/unpin, removal of the New chat/History chrome, EdgeOS palette, warning placement, safe Markdown, greeting-aware replies, first-paint routing, nested-scroller pull-to-refresh, and the dedicated trade entry/exit row with `open_price`/`close_price`. No acceptance is implied.
+
+Next gate: the owner chooses Hybrid, Public Sans or Source Serif 4 and checks the focus frame live. Rollback is source `7d10932`, here.now `01M8GVAKM4XHXFE2DF6KSBW94N`, with the Worker redeployed from that exact archive (previous Worker version `bb46ac80-0d12-4afa-9cce-617cf48c1071`); use a scoped revert, never force-push.
+
 ## 2026-11-28 — Claude-informed Builder first slice published to both origins
 
 [Two-origin release](DEPLOYMENT.md#2026-11-28--claude-informed-builder-first-slice-7d10932): source `7d10932f15da77f79ba918a3ba79c64e56245cda`, [exact CI 46135468825](https://github.com/EricOsas/edgeos/actions/runs/46135468825), here.now `01M8GVAKM4XHXFE2DF6KSBW94N`, Worker `bb46ac80-0d12-4afa-9cce-617cf48c1071`. Exact readback is 12/12 here.now assets after its nine host metadata tags, and 11/11 Worker non-index assets plus byte-identical root/index. The private path is 404 at both origins and unauthenticated Worker `/api/accounts` is 401. This is **Published / Awaiting Owner Verification**.

@@ -1,5 +1,14 @@
 # EdgeOS changelog and evidence history
 
+## 2026-11-28 — Temporary typeface audition and border-only focus (`ae0cf46`)
+
+Source `ae0cf4664ea620819cafbcbe24ec050760a1c040` is published to both origins after [exact-source CI 46154370883](https://github.com/EricOsas/edgeos/actions/runs/46154370883). here.now `01M8H6X9DNA7AAQB97AFZR1BR4` (from `01M8GVAKM4XHXFE2DF6KSBW94N`; 12 assets, 3 uploaded, 9 unchanged) and Worker `c4febef3-060d-457a-bab1-fbebeac2aa88` serve the exact source. [Release evidence](DEPLOYMENT.md#2026-11-28--typeface-audition-and-border-only-focus-release-ae0cf46).
+
+- Added the owner-requested temporary **Typeface** card in Settings with three choices: Hybrid (Public Sans controls, Source Serif 4 reading; default), Public Sans everywhere, and Source Serif 4 everywhere. The selection is stored as `edgeos:typeface`, restored synchronously before paint, and exercised in a fresh iframe. The card says it is temporary and will be removed after the owner chooses.
+- Removed the separate composer focus glow/outline. Focus now raises only the composer's existing fixed 1px padded border to the site accent, with no box shadow, inset ring or layout shift; forced colors keep the border alone.
+- Added `tests/typeface-switch-devtools.js`; updated the composer gate for border-only focus and added a parse-readiness wait that makes Chromium 101 desktop reliable.
+- No backend, allowance, credential, scheduler, API, prompt, transport, account or dataset bytes changed. This does not close the rejected design gate or imply acceptance. Rollback is `7d10932` / here.now `01M8GVAKM4XHXFE2DF6KSBW94N`.
+
 ## 2026-11-28 — Claude-informed Builder first slice and quiet two-level frame (`7d10932`)
 
 [Two-origin release](DEPLOYMENT.md#2026-11-28--claude-informed-builder-first-slice-7d10932); [exact-source Static checks 46135468825](https://github.com/EricOsas/edgeos/actions/runs/46135468825). Source `7d10932f15da77f79ba918a3ba79c64e56245cda`. here.now is `01M8GVAKM4XHXFE2DF6KSBW94N` from base `01M8GTE7HKQX61CSCR982JHC6W`; 12 assets, 2 uploaded and 10 unchanged. The Worker `edgeos-ai` is version `bb46ac80-0d12-4afa-9cce-617cf48c1071`, deployed from an exact Git archive rather than the Windows CRLF checkout.

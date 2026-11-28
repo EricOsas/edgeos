@@ -1,5 +1,19 @@
 # EdgeOS deployment and rollback policy
 
+## 2026-11-28 — Typeface audition and border-only focus release (`ae0cf46`)
+
+Both production origins now serve source `ae0cf4664ea620819cafbcbe24ec050760a1c040`; [exact-source Static checks 46154370883](https://github.com/EricOsas/edgeos/actions/runs/46154370883) passed. Only `index.html`, `css/app.css` and `js/app.js` changed at runtime. [here.now](https://keen-mango-7h4k.here.now/) was updated in place from base `01M8GVAKM4XHXFE2DF6KSBW94N` to final `01M8H6X9DNA7AAQB97AFZR1BR4`: 12 assets, 3 uploaded and 9 unchanged. Cache-bust values are `css/app.css?v=0a87e180fa39` and `js/app.js?v=6674148aac4b`.
+
+The [Cloudflare Worker](https://edgeos-ai.osamwonyi10.workers.dev/) final version is `c4febef3-060d-457a-bab1-fbebeac2aa88`. The first deploy from the Windows checkout, version `3ed5659b-92a9-41f8-8298-fbe4d9b83c3a`, served CRLF code assets and did not satisfy exact-byte readback. It was replaced by deploying an exact `git archive` of `ae0cf46`; the final upload found 2 new assets (10 already present from the discarded exact upload attempt) and finalized only after all 12 staged blobs matched the commit. Future Worker releases must deploy that exact archive, not the CRLF worktree.
+
+Fresh public readback: both origins 12/12 exact; here.now root exact after removing its nine documented `og:`/`twitter:` metadata tags; Worker root and `/index.html` exact. `data/accounts.json` is 404 at both origins; unauthenticated Worker `/api/accounts` is 401 and here.now `/api/accounts` is 404 because it is not an API origin. No response body from the private path or authenticated route was read. `document.fonts.check` reports both Public Sans and Source Serif 4 loaded live.
+
+The temporary Settings **Typeface** card defaults to Hybrid, offers Public Sans and Source Serif 4, writes `localStorage["edgeos:typeface"]`, and a synchronous head script applies the saved value before first paint. The composer focus correction removes the separate glow/outline: focus changes only the fixed 1px padded border to `--accent`, with no box shadow, inset ring or geometry change. Forced colors keep only the border.
+
+Verification: 265/265 Node tests passed. Chrome 150 passed the typeface and composer gates at 1280×900 and 390×844 locally and live on both origins. Chromium 101 passed the same gates at 1280×900 and 390×844 locally. The typeface gate covers all three choices, `aria-pressed`, body and greeting font families, persistence and restore in a fresh iframe, and no horizontal overflow. The composer gate covers focus and live-theme border accent, no shadow/outline, fixed geometry and the two quiet frame levels.
+
+This is a UI-only release: no allowance, credential, scheduler, API, prompt, transport, account-observation, D1 or dataset bytes changed. The typeface card is explicitly temporary and is removed after the owner chooses; the remaining corrections from the fifteen-point report are not included and no acceptance is implied. Rollback is source `7d10932`, here.now `01M8GVAKM4XHXFE2DF6KSBW94N`, and a Worker redeploy from that exact archive; use a scoped `git revert`, never force-push.
+
 ## 2026-11-28 — Claude-informed Builder first slice (`7d10932`)
 
 Both production origins now serve source `7d10932f15da77f79ba918a3ba79c64e56245cda`; [exact-source Static checks 46135468825](https://github.com/EricOsas/edgeos/actions/runs/46135468825) passed. The [Cloudflare Worker](https://edgeos-ai.osamwonyi10.workers.dev/) is version `bb46ac80-0d12-4afa-9cce-617cf48c1071`; it serves the exact committed root, the 11 non-index allowlisted assets, and an `/index.html` that resolves to the byte-identical root. The [here.now](https://keen-mango-7h4k.here.now/) slug was updated in place from base `01M8GTE7HKQX61CSCR982JHC6W` to final `01M8GVAKM4XHXFE2DF6KSBW94N`; 12 assets, 2 uploaded and 10 unchanged.
