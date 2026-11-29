@@ -1,4 +1,4 @@
-/* Builder: local history, standalone New chat, two-level quiet frame, editorial reading column. */
+/* Builder: shared EdgeOS surfaces, neutral focus, distinct inset, safe replies and floating dock. */
 async () => {
   const $ = selector => document.querySelector(selector);
   const assert = (ok, message) => { if (!ok) throw Error(message); };
@@ -48,6 +48,8 @@ async () => {
   assert($('.chat-greeting').textContent !== initialGreeting, 'Only explicit New chat selects a fresh greeting');
   assert(!$('#chat').classList.contains('started'), 'New chat returns the composer to its unstarted state');
   const composer = $('#ai-form'), textarea = $('#ai-input'), shell = $('#chat-shell');
+  assert(getComputedStyle(compact ? $('.chat-main') : shell).backgroundColor === tokenColor('--ground'), 'Builder uses the shared EdgeOS ground, not a separate warm palette');
+  assert(!$('#ai-form').contains($('#ai-note')), 'Advisory and error feedback sits outside the composer control row');
   assert(parseFloat(getComputedStyle(composer).borderWidth) === 1, 'The composer uses a single quiet 1px frame');
   textarea.blur();
   await frame();
@@ -67,7 +69,7 @@ async () => {
   assert(composer.matches(':focus-within'), 'The composer accepts focus before measuring its frame');
   await new Promise(resolve => setTimeout(resolve, 220));
   const idleBorder = getComputedStyle(composer).borderColor;
-  assert(idleBorder === tokenColor('--accent'), 'Focus highlights the composer frame with the site accent');
+  assert(idleBorder === tokenColor('--muted'), 'Focus uses a visible neutral composer boundary');
   assert(idleBorder !== startedBorder, 'Unstarted and started frames remain visibly distinct');
   const field = getComputedStyle(composer), input = getComputedStyle(textarea);
   const accent = tokenColor('--accent');
@@ -84,7 +86,7 @@ async () => {
   assert(box.left >= 0 && box.right <= innerWidth + .5 && box.width >= Math.min(280, innerWidth - 44), 'Composer stays contained and usable at this viewport');
   assert(innerWidth <= 340 ? box.height >= 80 && box.height <= 124 : box.height >= 76 && box.height <= 86, 'Composer stays compact and may wrap at the narrowest viewport');
   if (phone) {
-    const navGap = $('.phone-nav').getBoundingClientRect().top - box.bottom;
+    const navGap = $('.phone-nav').getBoundingClientRect().top - $('.chat-dock').getBoundingClientRect().bottom;
     assert(navGap >= 6 && navGap <= 10, 'Phone composer leaves one quiet 8px gap above the bottom navigation');
   }
   assert(parseFloat(field.borderRadius) === 14 && parseFloat(field.paddingTop) === 8, 'Composer uses the approved 14px radius and 8px padding');
@@ -98,7 +100,7 @@ async () => {
   await new Promise(resolve => setTimeout(resolve, 220));
   const inSessionRing = parseFloat(getComputedStyle(composer, '::before').opacity);
   assert(inSessionRing > 0 && inSessionRing < .25, 'Inside a session the inset hairline dims below a quarter of the outer ring');
-  assert(getComputedStyle(composer).borderColor === tokenColor('--accent'), 'The outer focus border stays at full accent in a session');
+  assert(getComputedStyle(composer).borderColor === tokenColor('--muted'), 'The outer focus boundary stays neutral in a session');
   $('#chat').classList.remove('started');
   await new Promise(resolve => setTimeout(resolve, 220));
   textarea.value = "First line\nSecond line\nThird line";
@@ -106,7 +108,7 @@ async () => {
   await frame();
   await new Promise(resolve => setTimeout(resolve, 80));
   assert(textarea.getBoundingClientRect().height > 24, 'The one-line input expands as the thesis grows');
-  const expandedComposer = composer.getBoundingClientRect().height;
+  const expandedComposer = $('.chat-dock').getBoundingClientRect().height;
   const reservedHeight = parseFloat(getComputedStyle($('#chat')).getPropertyValue('--chat-composer-height'));
   assert(reservedHeight >= expandedComposer - 1 && reservedHeight <= expandedComposer + 1, 'The transcript reserves the live height of an expanded composer');
   textarea.value = "";
@@ -114,7 +116,7 @@ async () => {
   await frame();
   await new Promise(resolve => setTimeout(resolve, 80));
   assert(textarea.getBoundingClientRect().height <= 24, 'The input returns to one line after clearing');
-  assert(parseFloat(getComputedStyle($('#chat')).getPropertyValue('--chat-composer-height')) <= composer.getBoundingClientRect().height + 1, 'The reserved transcript height follows the composer back down');
+  assert(parseFloat(getComputedStyle($('#chat')).getPropertyValue('--chat-composer-height')) <= $('.chat-dock').getBoundingClientRect().height + 1, 'The reserved transcript height follows the dock back down');
   assert(text.left >= box.left && text.right <= box.right && text.bottom <= actions.top + .5, 'Textarea fills the field above the action row');
   assert(send.right <= box.right + .5 && actions.bottom <= box.bottom + .5, 'Send controls stay inside the composer at this viewport');
   textarea.blur();
@@ -129,7 +131,7 @@ async () => {
   $('#theme-options [data-theme-val="' + (theme === 'dark' ? 'light' : 'dark') + '"]').click();
   await frame(); await frame();
   const switched = getComputedStyle(composer);
-  assert(switched.borderColor === tokenColor('--accent') && parseFloat(switched.borderWidth) === 1, 'The focused frame follows the live theme accent');
+  assert(switched.borderColor === tokenColor('--muted') && parseFloat(switched.borderWidth) === 1, 'The focused neutral boundary follows the live theme');
   assert(switched.boxShadow === 'none', 'The frame highlight never becomes a separate ring');
   $('#theme-options [data-theme-val="' + theme + '"]').click();
   if (compact) {
@@ -142,10 +144,12 @@ async () => {
     assert(!shell.classList.contains('history-open') && $('#chat-side-backdrop').hidden, 'Tapping outside the history drawer closes it');
   }
   const realFetch = window.fetch.bind(window);
+  let failOnce = false;
   window.fetch = (input, init) => {
     const raw = typeof input === 'string' ? input : input.url;
     if (new URL(raw, location.href).pathname === '/api/ai/thesis') {
-      return Promise.resolve(new Response(JSON.stringify({ text: 'A local session reply about the opening range.', truncated: false }), { status: 200, headers: { 'content-type': 'application/json' } }));
+      if (failOnce) { failOnce = false; return Promise.resolve(new Response(JSON.stringify({ error: 'synthetic service failure' }), { status: 503, headers: { 'content-type': 'application/json' } })); }
+      return Promise.resolve(new Response(JSON.stringify({ text: 'A local session reply about the opening range.\n\n**Evidence** and *uncertainty* with `risk`.\n\n- First check\n- Second check\n\n```text\n<script>window.__unsafeReply = true</script>\n```\n\n[Safe link](https://example.com) [Unsafe link](javascript:alert(1)) <img src=x onerror=alert(1)>', truncated: false }), { status: 200, headers: { 'content-type': 'application/json' } }));
     }
     return realFetch(input, init);
   };
@@ -159,6 +163,11 @@ async () => {
   textarea.dispatchEvent(new Event('input', { bubbles: true }));
   $('#ai-form').requestSubmit();
   await wait(() => $('#ai-thread').textContent.includes('local session reply'), 'mocked thesis reply');
+  const reply = $('#ai-thread .assistant .chat-body');
+  assert(reply.querySelector('strong')?.textContent === 'Evidence' && reply.querySelector('em')?.textContent === 'uncertainty', 'Assistant Markdown renders emphasis, not literal delimiters');
+  assert(reply.querySelectorAll('li').length === 2 && reply.querySelector('pre code')?.textContent.includes('<script>'), 'Lists and fenced code retain their content');
+  assert(reply.querySelectorAll('a').length === 1 && reply.querySelector('a').rel.includes('noopener'), 'Only allowlisted link protocols become navigable');
+  assert(!reply.querySelector('script, img') && !window.__unsafeReply, 'Raw HTML is text and never an executable DOM sink');
   const items = () => [...document.querySelectorAll('#chat-history-list .chat-history-item')];
   assert(items().length === 1 && items()[0].textContent.includes('Test the opening range'), 'A submitted thesis appears in local history');
   const stored = JSON.parse(localStorage.getItem('edgeos:builder:chats:v1'));
@@ -185,29 +194,34 @@ async () => {
   thread.scrollTop = thread.scrollHeight;
   await frame();
   const threadBox = thread.getBoundingClientRect();
-  const composerBox = composer.getBoundingClientRect();
+  const composerBox = $('.chat-dock').getBoundingClientRect();
   const lastRow = thread.lastElementChild.getBoundingClientRect();
   const transcriptGap = composerBox.top - lastRow.bottom;
   const expectedGap = phone ? 22 : 18;
   assert(Math.abs(transcriptGap - expectedGap) <= 1.5, 'The last transcript row stops one designed gap above the composer');
   assert(threadBox.bottom >= composerBox.bottom - .5, 'The transcript scrolls underneath the composer');
-  assert(getComputedStyle(thread).backgroundColor === 'rgba(0, 0, 0, 0)', 'The area around the composer is transparent, not a second panel');
+  const glass = getComputedStyle($('.chat-dock'), '::before');
+  if (CSS.supports('backdrop-filter', 'blur(5px)')) assert(glass.backdropFilter === 'blur(5px)', 'The actual dock surround blurs the transcript beneath it');
+  assert(glass.pointerEvents === 'none', 'The surround cannot intercept transcript or navigation input');
+  assert(getComputedStyle(thread).backgroundColor === 'rgba(0, 0, 0, 0)', 'The transcript retains its transparent surface');
   assert(getComputedStyle(composer).backgroundColor !== 'rgba(0, 0, 0, 0)', 'The composer itself keeps its own legible surface');
   thread.replaceChildren(...savedRows);
   thread.scrollTop = thread.scrollHeight;
   await frame();
-  const probeDialog = document.createElement('dialog');
-  probeDialog.innerHTML = '<button type="button">Inside</button>';
-  document.body.append(probeDialog);
-  probeDialog.showModal();
+  // Mocked failure/retry: no external completion or paid request is made.
+  failOnce = true;
+  textarea.value = 'Synthetic failure check';
+  $('#ai-form').requestSubmit();
+  await wait(() => !$('#ai-run-btn').disabled && $('#ai-status').textContent === 'Service error', 'failed-request controls restored');
+  assert($('#ai-note').dataset.kind === 'error' && !textarea.disabled && !model.disabled, 'Failure is visible and all composer controls recover');
+  textarea.value = 'Synthetic retry check';
+  $('#ai-form').requestSubmit();
+  await wait(() => !$('#ai-run-btn').disabled && $('#ai-status').textContent === 'Connected', 'successful retry');
+  assert($('#ai-note').dataset.kind === 'advisory' && !$('#ai-note').textContent.includes('failed'), 'Success clears the previous error feedback');
+  window.fetch = realFetch;
+  thread.replaceChildren(...savedRows);
+  thread.scrollTop = thread.scrollHeight;
   await frame();
-  probeDialog.dispatchEvent(new MouseEvent('click', { bubbles: true, clientX: innerWidth - 2, clientY: innerHeight - 2, detail: 1 }));
-  assert(!probeDialog.open, 'Clicking outside a native dialog closes it');
-  probeDialog.showModal();
-  await frame();
-  probeDialog.querySelector('button').click();
-  assert(probeDialog.open, 'Clicking inside a native dialog keeps it open');
-  probeDialog.close();
-  probeDialog.remove();
+  // Native popup and backdrop gestures are covered by layout-compatibility-check.mjs.
   return { passed: true, viewport: innerWidth + 'x' + innerHeight, theme, phone, compact, fieldWidth: Math.round(box.width), fieldHeight: Math.round(box.height), radius: parseFloat(field.borderRadius), padding: parseFloat(field.paddingTop), textareaHeight: Math.round(text.height), send: Math.round(sendButton.width), idleBorder, startedBorder, accent };
 }

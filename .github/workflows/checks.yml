@@ -48,6 +48,8 @@ jobs:
           node --check tests/ai-coarena.test.mjs
           node --check tests/ai-worker.test.mjs
           node --test tests/ai-coarena.test.mjs tests/ai-worker.test.mjs
+      - name: Check safe chat Markdown and malformed-input responsiveness
+        run: node --test tests/chat-renderer.test.mjs
       - name: Check context continuity tooling
         run: |
           node --check plugins/edgeos-continuity/snapshot.mjs

@@ -6,8 +6,9 @@ import { spawn, execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import assert from 'node:assert/strict';
 
-const [executable, baseUrl, outputDir, profileFilter, expectedFileVersion, sourceRef = 'HEAD'] = process.argv.slice(2);
-assert(executable && baseUrl && outputDir, 'Usage: node layout-compatibility-check.mjs <chrome> <site-url> <evidence-directory> [profile-filter] [expected-file-version] [source-ref|worktree]');
+const [executable, baseUrl, outputDir, profileFilter, expectedFileVersion, sourceRef = 'HEAD', suite = 'full'] = process.argv.slice(2);
+assert(executable && baseUrl && outputDir, 'Usage: node layout-compatibility-check.mjs <chrome> <site-url> <evidence-directory> [profile-filter] [expected-file-version] [source-ref|worktree] [full|navigation]');
+assert(['full', 'navigation'].includes(suite), 'Select full or navigation browser suite');
 assert(sourceRef !== 'worktree' || ['127.0.0.1', 'localhost', '[::1]'].includes(new URL(baseUrl).hostname), 'Worktree byte checks are for loopback only');
 if (expectedFileVersion) {
   const fileVersion = execFileSync('powershell', ['-NoProfile', '-Command', `(Get-Item -LiteralPath '${executable.replace(/'/g, "''")}').VersionInfo.FileVersion`], { encoding: 'utf8' }).trim();
@@ -20,6 +21,7 @@ const allProfiles = [
   { name: 'tecno-portrait', width: 360, height: 800, mobile: true },
   { name: 'android-display-scale', width: 384, height: 800, mobile: true },
   { name: 'wide-phone', width: 414, height: 896, mobile: true },
+  { name: 'roomier-phone', width: 465, height: 850, mobile: true },
   { name: 'tecno-landscape', width: 800, height: 360, mobile: true },
   { name: 'pinned-desktop', width: 980, height: 850, mobile: false, pin: true },
   { name: 'narrow-desktop', width: 480, height: 850, mobile: false },
@@ -27,9 +29,16 @@ const allProfiles = [
   { name: 'tiny-pinned-desktop', width: 480, height: 850, mobile: false, pin: true },
   { name: 'wide-desktop', width: 1440, height: 900, mobile: false }
 ];
-const profiles = profileFilter && profileFilter !== '*' ? allProfiles.filter(profile => profile.name.includes(profileFilter)) : allProfiles;
+const requestedProfiles = profileFilter && profileFilter !== '*' ? profileFilter.split(',') : [];
+const navigationProfiles = ['narrow-desktop', 'tecno-portrait', 'roomier-phone'];
+const profiles = allProfiles.filter(profile => (!requestedProfiles.length || requestedProfiles.some(name => profile.name.includes(name)))
+  && (suite === 'full' || navigationProfiles.includes(profile.name)));
 assert(profiles.length > 0, 'profile filter matches at least one profile: ' + profileFilter);
-const evidence = { siteUrl: baseUrl, sourceRef, browser: null, assets: {}, servedAssetHashes: {}, results: [] };
+const evidence = { siteUrl: baseUrl, sourceRef, suite, browser: null, assets: {}, servedAssetHashes: {}, results: [] };
+function record(result) {
+  evidence.results.push(result);
+  console.log(JSON.stringify({ browser: evidence.browser, profile: result.profile, theme: result.theme, passed: result.passed, error: result.error, layout: result.layout }));
+}
 const assets = ['css/app.css', 'js/app.js', 'js/accounts-view.js', 'data/strategies.json', 'data/strategy-profiles.json', 'data/strategy-trades.json', 'assets/logos/myfxbook.png', 'assets/logos/metatrader5.png'];
 if (sourceRef === 'worktree') assets.push('index.html', 'css/design-tokens.css', 'js/attribution.js', 'sw.js');
 for (const asset of assets) {
@@ -164,6 +173,117 @@ try {
       const screenshot = await send('Page.captureScreenshot', { format: 'png' });
       await fs.writeFile(path.join(outputDir, profile.name + '-' + theme + '.png'), Buffer.from(screenshot.data, 'base64'));
       if (profile.pin) assert(result.layout.columns === (profile.name === 'tiny-pinned-desktop' ? 1 : 2) && result.layout.valueFont <= 17, 'Pinned content uses compact density');
+      if (profile.name === 'narrow-desktop') {
+        const point = selector => evaluate(`(() => { const {x,y,width,height}=document.querySelector(${JSON.stringify(selector)}).getBoundingClientRect(); return {x:x+width/2,y:y+height/2}; })()`);
+        const move = (x, y) => send('Input.dispatchMouseEvent', {type:'mouseMoved', x, y, pointerType:'mouse'});
+        const click = async p => {
+          await move(p.x, p.y);
+          await send('Input.dispatchMouseEvent', {type:'mousePressed', ...p, button:'left', buttons:1, clickCount:1});
+          await send('Input.dispatchMouseEvent', {type:'mouseReleased', ...p, button:'left', clickCount:1});
+        };
+        await move(440, 450);
+        await click(await point('.rail-link[data-section="strategy-library"]'));
+        await click(await point('#lib-search-toggle'));
+        assert(await evaluate("document.activeElement.id==='lib-filter'"), 'Native search activation');
+        await send('Input.insertText', {text:'Gold X9'});
+        await move(27, 460);
+        const frames = await evaluate(`new Promise(resolve => {
+          const samples=[], start=performance.now(), rail=document.querySelector('.rail'), pane=document.querySelector('.canvas');
+          function frame() {
+            const r=rail.getBoundingClientRect(), p=pane.getBoundingClientRect();
+            samples.push([r.width, p.left, p.width]);
+            if (r.width>=219.5 || performance.now()-start>1500) resolve(samples);
+            else requestAnimationFrame(frame);
+          }
+          requestAnimationFrame(frame);
+        })`);
+        const [rail, left, pane] = frames.at(-1);
+        result.narrowRail = {rail, left, pane, intermediate:frames.filter(([width])=>width>56&&width<219).length};
+        assert(rail >= 219.5 && left >= rail - 1, '480px native hover reserves the rail track: ' + JSON.stringify(result.narrowRail));
+        assert(frames.every(([width,x])=>x>=width-1) && result.narrowRail.intermediate > 0, 'Rail never paints across the canvas during the expansion');
+        assert(pane >= 250 && await evaluate("document.querySelector('.canvas').scrollWidth<=document.querySelector('.canvas').clientWidth+1"), 'Remaining Library fits without a horizontal canvas scrollbar');
+        const x9 = '#library-cards .lib-family';
+        for (const control of ['.lib-title-open', '.lib-variant-select']) {
+          const p = await point(x9 + ' ' + control);
+          assert(await evaluate(`!!document.elementFromPoint(${p.x},${p.y})?.closest(${JSON.stringify(control)})`), 'Expanded rail leaves ' + control + ' hittable');
+        }
+        const expandedShot = await send('Page.captureScreenshot', {format:'png'});
+        await fs.writeFile(path.join(outputDir, profile.name + '-' + theme + '-hover.png'), Buffer.from(expandedShot.data,'base64'));
+        result.narrowRail.boundaries = [];
+        for (const width of [459, 460, 550, 551, profile.width]) {
+          await send('Emulation.setDeviceMetricsOverride', {width, height:profile.height, deviceScaleFactor:2, mobile:false, screenWidth:width, screenHeight:profile.height});
+          await delay(400);
+          const edge = await evaluate(`(() => {const r=document.querySelector('.rail').getBoundingClientRect(), p=document.querySelector('.canvas').getBoundingClientRect(); return {width:innerWidth, rail:r.right, canvas:p.left, available:p.width};})()`);
+          const reserved = width >= 460 && width <= 550;
+          assert(edge.width===width && edge.rail>=219.5 && Math.abs(edge.canvas-(reserved?edge.rail:55))<1, 'Narrow desktop track applies only inside its measured width band: ' + JSON.stringify(edge));
+          if (reserved) assert(edge.available>=240, 'The track leaves at least 240px of desktop canvas');
+          result.narrowRail.boundaries.push(edge);
+        }
+        await move(450, 450);
+        assert(await evaluate(`new Promise(resolve => { const start=performance.now(); function frame(){const w=document.querySelector('.rail').getBoundingClientRect().width;if(w<=55.5||performance.now()-start>1000)resolve(w<=55.5);else requestAnimationFrame(frame);} requestAnimationFrame(frame); })`), 'Moving off the rail restores the collapsed track');
+        await click(await point(x9 + ' .lib-title-open'));
+        assert(await evaluate("document.querySelector('.canvas').dataset.section==='detail' && /^Gold X9/.test(document.querySelector('#detail-title').textContent)"), 'Trusted left-card click still opens X9');
+        await click(await point('#detail-close'));
+        await click(await point('.rail-link[data-section="overview"]'));
+        await move(450, 450);
+      }
+      if (profile.name === 'tecno-portrait' || profile.name === 'roomier-phone') {
+        const more = await evaluate("(()=>{const r=document.querySelector('#phone-more').getBoundingClientRect();return {x:r.x+r.width/2,y:r.y+r.height/2};})()");
+        const tap = async p => {
+          await send('Input.dispatchTouchEvent', {type:'touchStart',touchPoints:[{...p,id:1}]});
+          await send('Input.dispatchTouchEvent', {type:'touchEnd',touchPoints:[]});
+        };
+        const waitFor = async (condition, label) => {
+          for (let i=0; i<64; i++) {
+            if (await evaluate(condition)) return;
+            await delay(25);
+          }
+          throw new Error(label);
+        };
+        await tap(more);
+        await waitFor("!document.querySelector('#sidebar-backdrop').hidden", 'Trusted More tap opens the sidebar backdrop');
+        const paint = await evaluate(`(() => {
+          const backdrop=document.querySelector('#sidebar-backdrop'), style=getComputedStyle(backdrop);
+          return {visible: !backdrop.hidden, color:style.backgroundColor, blur:style.backdropFilter || 'none', supports:CSS.supports('backdrop-filter','blur(8px)')};
+        })()`);
+        result.phoneBackdrop = paint;
+        assert(paint.visible, 'Trusted More tap opens the sidebar backdrop');
+        if (profile.name === 'tecno-portrait') {
+          const [red,green,blue] = paint.color.match(/[\d.]+/g).map(Number);
+          assert(blue>red && blue>green && (!paint.supports || paint.blur.startsWith('blur(')), 'Small-phone sidebar uses blue tint and supported blur: ' + JSON.stringify(paint));
+        } else assert(paint.blur==='none' && paint.color==='rgba(0, 0, 0, 0.28)', 'Roomier phone keeps the original scrim: ' + JSON.stringify(paint));
+        await delay(375); // Capture the painted panel after the independent slide-in.
+        const moreShot = await send('Page.captureScreenshot', {format:'png'});
+        await fs.writeFile(path.join(outputDir, profile.name + '-' + theme + '-more.png'), Buffer.from(moreShot.data,'base64'));
+        await tap({x:profile.width-18,y:160});
+        await waitFor("document.querySelector('#sidebar-backdrop').hidden && document.querySelector('.canvas').dataset.section==='overview'", 'Sidebar backdrop tap dismisses without routing');
+        result.phoneBackdrop.dismissedWithoutRouting = true;
+        const point = selector => evaluate(`(() => {const r=document.querySelector(${JSON.stringify(selector)}).getBoundingClientRect();return {x:Math.round(r.x+r.width/2),y:Math.round(r.y+r.height/2)};})()`);
+        await tap(more);
+        await waitFor("document.querySelector('.rail.rail-expanded')?.getBoundingClientRect().left>=-1", 'More panel enters the viewport');
+        await tap(await point('.rail-link[data-section="settings"]'));
+        await waitFor("document.querySelector('.canvas').dataset.section==='settings' && getComputedStyle(document.querySelector('.rail')).visibility==='hidden'", 'More routes to Settings and clears the canvas');
+        await tap(await point('#open-integrations'));
+        await waitFor("document.querySelector('#integrations').open", 'Native touch opens Integrations');
+        const nav = await point('.phone-link[data-section="strategy-library"]');
+        const initialTime = await evaluate('performance.timeOrigin');
+        assert(await evaluate(`document.elementFromPoint(${nav.x},${nav.y})===document.querySelector('#integrations')`), 'The tap over phone navigation is on the modal backdrop');
+        await send('Input.dispatchTouchEvent', {type:'touchStart',touchPoints:[{...nav,id:1}]});
+        assert(await evaluate("document.querySelector('#integrations').open"), 'The modal stays active after backdrop pointerdown');
+        await send('Input.dispatchTouchEvent', {type:'touchEnd',touchPoints:[]});
+        await waitFor("!document.querySelector('#integrations').open && location.hash==='#settings' && document.activeElement.id==='open-integrations'", 'The same tap dismisses, restores focus, and never routes to Library');
+        await tap(nav);
+        await waitFor("location.hash==='#strategy-library'", 'The next intentional tap routes normally');
+        assert.equal(await evaluate('performance.timeOrigin'), initialTime, 'Modal tap and next navigation never reload the document');
+        result.integrationDismissal = {point:nav, firstTap:'settings', nextTap:'strategy-library', focusReturned:true};
+        await tap(await point('.phone-link[data-section="overview"]'));
+        await waitFor("location.hash==='#overview'", 'Restore Overview for later fixtures');
+      }
+      if (suite === 'navigation') {
+        result.passed = true;
+        record(result);
+        continue;
+      }
       result.library = await evaluate('(' + libraryFixture + ')()');
       const libraryShot = await send('Page.captureScreenshot', { format: 'png' });
       await fs.writeFile(path.join(outputDir, profile.name + '-' + theme + '-library.png'), Buffer.from(libraryShot.data, 'base64'));
@@ -272,8 +392,7 @@ try {
       result.passed = true;
     } catch (error) { result.error = error.message.split('\n')[0]; }
     finally { await send('Page.removeScriptToEvaluateOnNewDocument', { identifier: bootstrap.identifier }); }
-    evidence.results.push(result);
-    console.log(JSON.stringify({ browser: evidence.browser, profile: result.profile, theme, passed: result.passed, error: result.error, layout: result.layout }));
+    record(result);
   }
 } finally {
   if (socket?.readyState === WebSocket.OPEN) await send('Browser.close', {}, null).catch(() => {});

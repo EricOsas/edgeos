@@ -142,6 +142,11 @@ td.num, th.num { text-align: right; }
   --rail-width: var(--rail-expanded-width);
 }
 .shell.mobile-shift { --rail-width: var(--rail-expanded-width); }
+/* A 220px rail takes at least 40% of these desktop windows, while leaving
+   at least 240px for the canvas. Follow the actual rail through hover and drag. */
+@media (min-width: 460px) and (max-width: 550px) {
+  [data-navigation="sidebar"] .shell { grid-template-columns: max-content minmax(0, 1fr); }
+}
 
 /* icon rail */
 .rail {
@@ -187,7 +192,7 @@ td.num, th.num { text-align: right; }
   max-width: var(--rail-expanded-width);
   background: var(--surface);
 }
-/* unpinned hover expands over the canvas without changing the grid track */
+/* Outside the narrow desktop width band, the unpinned rail overlays the canvas. */
 .shell:not(.rail-pinned) .rail.rail-expanded,
 .shell:not(.rail-pinned) .rail-hover,
 .shell:not(.rail-pinned) .rail:hover:not(.rail-collapsed) {
@@ -943,7 +948,21 @@ button.int-row.acc-provider:disabled { cursor: not-allowed; opacity: 0.72; }
 #lib-options { position: fixed; top: 50%; left: 50%; margin: 0; transform: translate(-50%, -50%); width: min(320px, calc(100% - 32px)); max-height: 80vh; padding: 20px; border: 1px solid var(--panel-line); border-radius: 14px; background: var(--surface); color: var(--text); box-shadow: var(--shadow); }
 #lib-options[open] { overflow: auto; overscroll-behavior: contain; }
 dialog:modal { overscroll-behavior: contain; }
-#lib-options::backdrop { background: rgb(0 0 0 / 40%); overflow: hidden; overscroll-behavior: contain; }
+/* Older Chromium backdrops do not inherit custom properties from the dialog. */
+:root, :is(#lib-options, dialog.settings-sheet)::backdrop {
+  --overlay-glass-tint: rgb(11 27 51 / 55%);
+  --overlay-glass-blur: blur(5px);
+}
+:root[data-theme="light"], [data-theme="light"] :is(#lib-options, dialog.settings-sheet)::backdrop {
+  --overlay-glass-tint: rgb(35 72 128 / 34%);
+}
+:is(#lib-options, dialog.settings-sheet)::backdrop {
+  background-color: var(--overlay-glass-tint);
+  -webkit-backdrop-filter: var(--overlay-glass-blur);
+  backdrop-filter: var(--overlay-glass-blur);
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
 .lib-options-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
 #lib-options-title { margin: 0; font-size: 18px; font-weight: 600; }
 #lib-options form { margin: 0; }
@@ -1375,6 +1394,13 @@ input, select, textarea { max-width: 100%; }
 .builder-preview p { color: var(--muted); line-height: 1.6; }
 #sidebar-backdrop { position: fixed; inset: 0; z-index: 99; background: rgb(0 0 0 / 28%); }
 #sidebar-backdrop[hidden] { display: none; }
+@media (max-width: 420px) {
+  [data-navigation="phone"] #sidebar-backdrop {
+    background-color: var(--overlay-glass-tint);
+    -webkit-backdrop-filter: var(--overlay-glass-blur);
+    backdrop-filter: var(--overlay-glass-blur);
+  }
+}
 /* Account strategy curves: key above the chart, values in tabular figures. */
 .acc-analytics-card { margin-bottom: 16px; }
 .acc-chart-wrap { height: 260px; }
@@ -1492,16 +1518,16 @@ input, select, textarea { max-width: 100%; }
 .btn-sm { padding: 4px 10px; font-size: 11px; min-height: 28px; }
 /* ── builder chat (ChatGPT/Claude-style thread + composer) ── */
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-/* ── Builder: warm editorial workspace, local history, quiet composer ── */
+/* ── Builder: shared EdgeOS surfaces, local history, quiet composer ── */
 .chat-section { margin-bottom: 0; }
 .chat-shell {
-  --builder-paper: #f7f4ee;
-  --builder-surface: #fffdf8;
-  --builder-selected: #efe8dc;
-  --builder-ink: #24211d;
-  --builder-muted: #6f675d;
-  --builder-rule: #e3dbce;
-  --builder-rule-strong: #cfc3b2;
+  --builder-paper: var(--ground);
+  --builder-surface: var(--surface);
+  --builder-selected: var(--raised);
+  --builder-ink: var(--text);
+  --builder-muted: var(--muted);
+  --builder-rule: var(--rule);
+  --builder-rule-strong: var(--control);
   --builder-serif: var(--font-reading);
   --builder-mono: "IBM Plex Mono", "Public Sans", monospace;
   display: grid;
@@ -1515,15 +1541,6 @@ input, select, textarea { max-width: 100%; }
   border: 1px solid var(--builder-rule);
   border-radius: 18px;
   color: var(--builder-ink);
-}
-:root[data-theme="dark"] .chat-shell {
-  --builder-paper: #1b1916;
-  --builder-surface: #23201c;
-  --builder-selected: #2b2721;
-  --builder-ink: #f1e9dd;
-  --builder-muted: #b0a596;
-  --builder-rule: #3a342c;
-  --builder-rule-strong: #4a4237;
 }
 .chat-side { display: flex; flex-direction: column; min-height: 0; padding-right: 22px; border-right: 1px solid var(--builder-rule); }
 .chat-side-head { display: flex; flex-direction: column; gap: 2px; margin-bottom: 14px; }
@@ -1586,27 +1603,37 @@ input, select, textarea { max-width: 100%; }
 .chat-role { color: var(--builder-muted); font: 500 9.5px/1.3 var(--builder-mono); letter-spacing: .1em; text-transform: uppercase; }
 .chat-body { max-width: 100%; padding: 0; color: var(--builder-ink); background: none; border-radius: 0; white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.7; }
 .chat-msg.user .chat-body { max-width: 88%; padding: 9px 13px; background: var(--builder-surface); border: 1px solid var(--builder-rule); border-radius: 12px; font-size: 13px; line-height: 1.6; }
-.chat-msg.assistant .chat-body { max-width: 100%; font-family: var(--builder-serif); font-size: 17px; line-height: 1.68; }
-.chat-composer { position: relative; grid-column: 1; grid-row: 4; align-self: start; width: 100%; min-width: 0; display: flex; flex-direction: column; gap: 8px; min-height: 80px; background: var(--builder-surface); border: 1px solid var(--builder-rule); border-radius: 14px; padding: 8px 10px; box-shadow: none; }
+.chat-msg.assistant .chat-body { max-width: 100%; font-family: var(--builder-serif); font-size: .96875rem; line-height: 1.62; white-space: normal; }
+.chat-msg.assistant .chat-body > * + * { margin-top: .875rem; }
+.chat-body :is(p, li, blockquote) { white-space: pre-wrap; }
+.chat-body :is(ul, ol) { padding-inline-start: 1.5em; }
+.chat-body li + li { margin-top: .25em; }
+.chat-body :is(h2, h3, h4) { font: 600 1em/1.4 var(--font-ui); }
+.chat-body blockquote { border-inline-start: 2px solid var(--control); padding-inline-start: .875em; color: var(--muted); }
+.chat-body code { font-family: var(--builder-mono); font-size: .85em; overflow-wrap: anywhere; }
+.chat-body pre { max-width: 100%; padding: .875rem; background: var(--raised); border: 1px solid var(--rule); border-radius: 8px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.chat-body a { text-decoration: underline; text-underline-offset: .15em; overflow-wrap: anywhere; }
+.chat-dock { position: relative; grid-column: 1; grid-row: 4; align-self: start; z-index: 1; min-width: 0; }
+.chat-dock::before { content: none; }
+.chat-note { display: block; margin: 8px auto 0; max-width: 58ch; color: var(--muted); font-size: .6875rem; line-height: 1.45; text-align: center; overflow-wrap: anywhere; }
+.chat-note[data-kind="error"] { color: var(--negative); }
+.chat-composer { position: relative; width: 100%; min-width: 0; display: flex; flex-direction: column; gap: 8px; min-height: 80px; background: var(--builder-surface); border: 1px solid var(--builder-rule); border-radius: 14px; padding: 8px 10px; box-shadow: none; }
 .chat.started .chat-composer { border-color: var(--builder-rule-strong); }
 .chat-composer:focus-within,
-.chat.started .chat-composer:focus-within { outline: none; box-shadow: none; border-color: var(--accent); }
-/* A second, inset hairline gives the fixed border a padded read without adding
-   a separate focus halo. It is half the accent at rest and dims inside a session. */
+.chat.started .chat-composer:focus-within { outline: none; box-shadow: none; border-color: var(--muted); }
+/* This is a resting inset, not an extra focus rectangle. */
 .chat-composer::before {
   content: ""; position: absolute; inset: 6px;
-  border: 1px solid var(--accent); border-radius: 8px;
-  opacity: 0; pointer-events: none;
+  border: 1px solid var(--control); border-radius: 8px;
+  opacity: .5; pointer-events: none;
   transition: opacity 160ms ease;
 }
-.chat-composer:focus-within::before { opacity: .5; }
-.chat.started .chat-composer:focus-within::before { opacity: .2; }
+.chat.started .chat-composer::before { opacity: .2; }
 .chat-composer textarea { width: 100%; height: 21px; min-height: 21px; max-height: 30vh; max-height: 30dvh; resize: none; overflow-y: auto; background: transparent; color: var(--builder-ink); font-weight: 400; font-size: 14px; line-height: 1.5; font-family: var(--font-ui); border: 0; padding: 0; }
 .chat-composer textarea::placeholder { color: var(--builder-muted); }
 .chat-composer textarea:focus-visible { outline: none; }
 .chat-composer textarea:disabled { opacity: .6; }
-.chat-actions { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-width: 0; min-height: 28px; }
-.chat-actions .small { flex: 1 1 auto; width: 0; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; color: var(--builder-muted); }
+.chat-actions { display: flex; align-items: center; justify-content: flex-end; gap: 8px; min-width: 0; min-height: 28px; }
 .chat-send { display: flex; align-items: center; gap: 8px; flex: none; }
 .chat-send select { min-height: 28px; padding: 2px 4px; background: var(--builder-surface); border: 1px solid var(--builder-rule); border-radius: 6px; color: var(--builder-ink); font: inherit; font-size: 11px; max-width: 138px; }
 .chat-send select:not(:disabled) { cursor: pointer; }
@@ -1618,14 +1645,24 @@ input, select, textarea { max-width: 100%; }
 .chat.started { grid-template-rows: auto minmax(0, 1fr) var(--chat-composer-gap) auto 0; }
 .chat.started .chat-hero { display: none; }
 .chat.started .chat-head { display: flex; }
-/* The transcript scrolls underneath the opaque composer, so its transparent
-   surround reads as the actual page rather than a second panel. */
+/* Reserve the complete dock, including readable feedback, as the transcript
+   passes below the opaque composer and its non-interactive blurred surround. */
 .chat.started .chat-thread {
   display: flex; grid-column: 1; grid-row: 2 / 5;
   padding-bottom: calc(var(--chat-composer-height, 96px) + var(--chat-composer-gap));
   scroll-padding-bottom: calc(var(--chat-composer-height, 96px) + var(--chat-composer-gap));
 }
-.chat.started .chat-composer { z-index: 1; }
+.chat.started .chat-dock::before {
+  content: ""; position: absolute; inset: -8px 0 0; z-index: -1;
+  border-radius: 18px; background: var(--ground); pointer-events: none;
+}
+@supports (backdrop-filter: blur(5px)) {
+  .chat.started .chat-dock::before { background: transparent; backdrop-filter: blur(5px); }
+}
+@media (max-width: 465px) {
+  .chat-msg.assistant .chat-body { font-size: .9375rem; }
+  .chat-composer textarea { font-size: 1rem; }
+}
 @media (forced-colors: active) {
   .chat-composer:focus-within { border-color: Highlight; }
   .chat-composer:focus-within::before { border-color: Highlight; opacity: 1; }
@@ -1661,10 +1698,6 @@ input, select, textarea { max-width: 100%; }
 }
 
 
-@media (max-width: 420px) {
-  .chat-actions .small[data-kind="advisory"] { font-size: 0; }
-  .chat-actions .small[data-kind="advisory"]::before { content: "Advisory only"; font-size: 10px; }
-}
 @media (max-width: 700px) {
   #lib-options .lib-radio-group { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); width: 100%; }
   #lib-options fieldset:nth-of-type(2) .lib-radio-group { grid-template-columns: repeat(3, minmax(0, 1fr)); }
@@ -1782,7 +1815,6 @@ dialog.settings-sheet {
   background: var(--surface); color: var(--text); box-shadow: var(--shadow);
   overflow: auto; overscroll-behavior: contain;
 }
-dialog.settings-sheet::backdrop { background: rgb(0 0 0 / 44%); overflow: hidden; overscroll-behavior: contain; }
 #int-forget { max-width: 392px; }
 #int-forget h1 { font-size: 19px; margin: 0 0 8px; }
 #int-forget p { color: var(--muted); overflow-wrap: anywhere; }
