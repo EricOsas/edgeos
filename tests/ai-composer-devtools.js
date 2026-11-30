@@ -28,6 +28,15 @@ async () => {
     return value;
   };
   await untilReady();
+  for (const section of ['overview', 'strategy-library', 'builder', 'portfolio', 'research', 'prop-firms', 'accounts', 'settings']) {
+    go(section);
+    await frame(); await frame(); await frame();
+    const page = $('.canvas').getBoundingClientRect(), content = $('#' + section).getBoundingClientRect();
+    assert(Math.abs((page.left + page.right - content.left - content.right) / 2) <= 1,
+      section + ': native scrollbar does not shift the page centerline');
+    assert($('.canvas').scrollWidth <= $('.canvas').clientWidth + 1,
+      section + ': scrollbar compensation does not create horizontal overflow');
+  }
   go('builder');
   await wait(() => $('#builder').style.display !== 'none' && $('#ai-form'), 'builder composer');
   assert($('#chat-shell') && $('#chat-history-list') && $('#chat-side'), 'Builder exposes its history rail');
@@ -62,6 +71,14 @@ async () => {
   textarea.disabled = false;
   $('#ai-run-btn').disabled = false;
   await new Promise(resolve => setTimeout(resolve, 220));
+  /* Pointer entry must not inherit text-input :focus-visible heuristics. */
+  const restingBorder = getComputedStyle(composer).borderColor;
+  document.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, pointerType: 'touch' }));
+  textarea.focus();
+  await frame();
+  assert(getComputedStyle(composer).borderColor === restingBorder, 'Touch focus leaves the composer boundary unchanged');
+  assert(getComputedStyle(textarea).outlineStyle === 'none', 'Touch focus does not outline the inner textarea');
+  document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Tab', bubbles: true }));
   for (let attempt = 0; attempt < 10 && !composer.matches(':focus-within'); attempt += 1) {
     textarea.focus();
     await frame();
@@ -78,12 +95,14 @@ async () => {
   assert(field.boxShadow === 'none', 'Focus adds no box-shadow halo');
   const ring = getComputedStyle(composer, '::before');
   assert(ring.borderStyle === 'solid' && parseFloat(ring.borderTopWidth) === 1, 'A one-pixel hairline sits inside the fixed frame');
-  assert(parseFloat(ring.top) === 6 && parseFloat(ring.left) === 6, 'The hairline is inset far enough to read as padding');
+  assert(parseFloat(ring.top) === 3 && parseFloat(ring.left) === 3 && parseFloat(ring.borderRadius) === 11, 'The inner hairline follows the outer boundary at a tighter 3px inset');
   assert(parseFloat(ring.opacity) >= .49 && parseFloat(ring.opacity) <= .51, 'The hairline starts at about half the outer ring opacity');
   const box = composer.getBoundingClientRect(), text = textarea.getBoundingClientRect();
   const actions = $('.chat-actions').getBoundingClientRect(), send = $('.chat-send').getBoundingClientRect();
   const sendButton = $('#ai-run-btn').getBoundingClientRect();
-  assert(box.left >= 0 && box.right <= innerWidth + .5 && box.width >= Math.min(280, innerWidth - 44), 'Composer stays contained and usable at this viewport');
+  assert(box.left >= 0 && box.right <= innerWidth + .5 && box.width >= Math.min(240, innerWidth - 64), 'Composer stays contained and usable at this viewport');
+  const readingFrame = $('#chat').getBoundingClientRect();
+  assert(Math.abs((box.left + box.right - readingFrame.left - readingFrame.right) / 2) <= 1, 'Native scrollbar never shifts the composer centerline');
   assert(innerWidth <= 340 ? box.height >= 80 && box.height <= 124 : box.height >= 76 && box.height <= 86, 'Composer stays compact and may wrap at the narrowest viewport');
   if (phone) {
     const navGap = $('.phone-nav').getBoundingClientRect().top - $('.chat-dock').getBoundingClientRect().bottom;
@@ -125,6 +144,7 @@ async () => {
   assert(resting.outlineStyle === 'none', 'No separate outline is drawn outside the frame');
   assert(resting.borderColor === tokenColor('--builder-rule', shell) && parseFloat(resting.borderWidth) === 1, 'The resting unstarted composer keeps the faint frame');
   assert(resting.boxShadow === 'none', 'The frame highlight appears only while the composer holds focus');
+  document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Tab', bubbles: true }));
   textarea.focus();
   await frame();
   const theme = document.documentElement.dataset.theme;
@@ -196,12 +216,18 @@ async () => {
   const threadBox = thread.getBoundingClientRect();
   const composerBox = $('.chat-dock').getBoundingClientRect();
   const lastRow = thread.lastElementChild.getBoundingClientRect();
+  assert(thread.offsetHeight - thread.clientHeight <= 1, 'The vertical transcript never acquires an extra horizontal scrollbar');
   const transcriptGap = composerBox.top - lastRow.bottom;
   const expectedGap = phone ? 22 : 18;
-  assert(Math.abs(transcriptGap - expectedGap) <= 1.5, 'The last transcript row stops one designed gap above the composer');
+  assert(Math.abs(transcriptGap - expectedGap) <= 1.5, 'The last transcript row stops one designed gap above the composer: ' + JSON.stringify({ transcriptGap, expectedGap, dockHeight: composerBox.height, reserve: getComputedStyle($('#chat')).getPropertyValue('--chat-composer-height'), scrollTop: thread.scrollTop, scrollHeight: thread.scrollHeight, clientHeight: thread.clientHeight }));
   assert(threadBox.bottom >= composerBox.bottom - .5, 'The transcript scrolls underneath the composer');
   const glass = getComputedStyle($('.chat-dock'), '::before');
-  if (CSS.supports('backdrop-filter', 'blur(5px)')) assert(glass.backdropFilter === 'blur(5px)', 'The actual dock surround blurs the transcript beneath it');
+  if (CSS.supports('backdrop-filter', 'blur(8px)')) assert(glass.backdropFilter === 'blur(8px)', 'The actual dock surround blurs the transcript beneath it');
+  assert(parseFloat(glass.top) === 0 && glass.backgroundImage.includes('70%'), 'Glass has no top cap and conceals text toward its opaque bottom');
+  const lastBox = thread.lastElementChild.getBoundingClientRect();
+  assert(Math.abs((lastBox.left + lastBox.right - composerBox.left - composerBox.right) / 2) <= 1, 'Prose and composer share a centerline independently of the native gutter');
+  const gutter = thread.offsetWidth - thread.clientWidth;
+  assert(composerBox.right - parseFloat(glass.right) <= threadBox.right - gutter + 1, 'Glass stays clear of the native scrollbar');
   assert(glass.pointerEvents === 'none', 'The surround cannot intercept transcript or navigation input');
   assert(getComputedStyle(thread).backgroundColor === 'rgba(0, 0, 0, 0)', 'The transcript retains its transparent surface');
   assert(getComputedStyle(composer).backgroundColor !== 'rgba(0, 0, 0, 0)', 'The composer itself keeps its own legible surface');

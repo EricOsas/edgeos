@@ -21,7 +21,9 @@ assert.match(app, /#sidebar-backdrop"\)\.addEventListener\("pointerdown", \(e\) 
 assert.match(app, /#sidebar-backdrop"\)\.addEventListener\("click",[\s\S]{0,160}updateSidebar\(\)/);
 assert.doesNotMatch(app, /#sidebar-backdrop[\s\S]{0,200}?pointerdown[\s\S]{0,200}?updateSidebar\(\)/);
 assert.match(app, /STATE\.timeRange = "all";[\s\S]{0,120}resetRangeButtons\(\)/);
-assert.match(app, /id !== "accounts" && ACC_SELECTED\) closeAccount\(\)/);
+// Leaving Accounts clears its detail without restoring the old list scroll over the new route.
+assert.match(app, /STATE\.active === "accounts" && id !== "accounts" && ACC_SELECTED\) closeAccount\(false\)/);
+assert.match(app, /function closeAccount\(restore = true\)[\s\S]{0,160}accRestoreProvider\(ACC_PROVIDER, restore \? accountListReturn : null\)/);
 assert.match(app, /#sidebar-backdrop/);
 assert.match(app, /strategyKey: accStrategyKey, realizedCurves/);
 assert.match(app, /function accEquitySeries\(account\)/);

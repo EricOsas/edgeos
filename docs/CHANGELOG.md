@@ -1,5 +1,12 @@
 # EdgeOS changelog and evidence history
 
+## 2026-11-30 — verified substantial UI candidate (publication pending)
+
+- Exact Library/Accounts list scroll and filter/view/family/login/sort restoration on in-page and browser Back/Close/Forward; responsive native Sort by controls, stable in-place cards/rows, missing values last and broker-local/UTC time groups kept distinct. Actual Library endpoint months sit above Cards curves with original full dates accessible.
+- Builder-local history dismissal/focus, route-correct startup, neutral Integrations with Settings visible, actual-pane top-only refresh, measured native-gutter centering/glass clearance, 3px inset and keyboard-only input/composer focus. No trading values/formulas, Worker/config/D1/backend bytes changed.
+- Verification: final Chrome150/Chromium101258/258 each; Node271/271, no skips/failures; Wrangler4.16912 public/9 rejected; publisher38/38; adaptive/data/attribution checks pass. Browser consistency both engines retains571 peak markers and chart widths1271→1106→1271, zero theme mismatch frames. Source-pattern assertion updated for intentional route-exit `closeAccount(false)`; initial browser-driver warm-up errors corrected without runtime edits.
+- Latest owner authority requires Cloudflare after each completed verified batch, superseding all-four-batches hold. Fresh dashboard confirms current Free/$0 plan and D1 Free limits; API subscription403 remains an access limitation. Feature/main baselinef3c1447; exact candidate commit/CI/live readback pending. here.now stays separately gated. Unsupported ownership/artifacts and remaining Parameters/batch4 work are not completed or accepted. Admin update delivered once after resolving unsent composer. **DeepAI**.
+
 ## 2026-11-29 — Builder batch 1 candidate (not yet published)
 
 - Owner now directs admin reports and push/deploy after each of the approved four batches; zero spend, exact-source CI, privacy, fresh base and live verification still apply. Admin checkpoint verified once with empty composer; later acknowledgement is advice, not additional user authority.

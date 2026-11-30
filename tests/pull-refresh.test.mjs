@@ -17,12 +17,12 @@ function scenario() {
   const label = { textContent: '' }, state = { modal: false, reloads: 0, blocked: 0 };
   let serial = 0;
   class Element {
-    constructor(kind = '') { this.kind = kind; }
+    constructor(kind = '') { this.kind = kind; this.parentElement = scroller; this.scrollTop = 0; this.scrollHeight = 0; this.clientHeight = 0; this.overflowY = 'visible'; }
     closest(selector) { return this.kind && selector.split(',').some(s => s.trim().startsWith(this.kind)) ? this : null; }
   }
   const root = new Element(), sheet = new Element('dialog');
   vm.runInNewContext(install, {
-    MOBILE: true, Element, document: { querySelector: () => state.modal ? sheet : null },
+    MOBILE: true, Element, getComputedStyle: node => ({ overflowY: node.overflowY }), document: { querySelector: () => state.modal ? sheet : null },
     $: key => ({ '.canvas': scroller, '#pull-refresh': indicator, '#pull-refresh-text': label }[key]),
     location: { reload: () => state.reloads++ }, requestAnimationFrame: f => frames.push(f),
     setTimeout: f => { timers.set(++serial, f); return serial; }, clearTimeout: id => timers.delete(id)
@@ -33,8 +33,33 @@ function scenario() {
     frames.splice(0).forEach(f => f());
   };
   const flush = () => { for (const [id, f] of timers) { timers.delete(id); f(); } };
-  return { scroller, indicator, label, state, classes, sheet, fire, flush };
+  const pane = new Element(); pane.scrollHeight = 1200; pane.clientHeight = 400; pane.overflowY = 'auto';
+  const text = new Element(); text.parentElement = pane;
+  return { scroller, indicator, label, state, classes, sheet, pane, text, fire, flush };
 }
+
+test('a reading pane at its top reveals refresh from its text, not just the page margins', () => {
+  const s = scenario();
+  s.fire('touchstart', 80, { target: s.text });
+  s.fire('touchmove', 220, { target: s.text });
+  assert.equal(s.label.textContent, 'Release to refresh');
+  assert(s.classes.has('is-ready'));
+  s.fire('touchend', 220, { target: s.text }); s.flush();
+  assert.equal(s.state.reloads, 1);
+});
+
+test('a gesture starting inside a scrolled pane cannot arm when that pane later reaches its top', () => {
+  const s = scenario(); s.pane.scrollTop = 50;
+  s.fire('touchstart', 80, { target: s.text }); s.pane.scrollTop = 0;
+  s.fire('touchmove', 220, { target: s.text }); s.fire('touchend', 220, { target: s.text }); s.flush();
+  assert.equal(s.state.reloads, 0); assert.equal(s.state.blocked, 0);
+});
+
+test('a nested pane moving away from its top disarms an already visible refresh hint', () => {
+  const s = scenario(); s.fire('touchstart', 80, { target: s.text }); s.fire('touchmove', 220, { target: s.text });
+  assert(s.classes.has('is-ready')); s.pane.scrollTop = 8; s.fire('scroll', 220, { target: s.pane });
+  s.fire('touchend', 220, { target: s.text }); s.flush(); assert.equal(s.state.reloads, 0);
+});
 
 test('scrolling or reversing inside the open Integrations dialog never arms the page refresh', () => {
   const s = scenario(); s.state.modal = true;

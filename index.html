@@ -13,8 +13,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&family=Source+Serif+4:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/app.css?v=16755cb10684">
+<link rel="stylesheet" href="css/app.css?v=dae0f787e5da">
 <script>
+  document.documentElement.classList.add('app-loading');
   if ('serviceWorker' in navigator) {
     const hadController = !!navigator.serviceWorker.controller;
     navigator.serviceWorker.addEventListener('controllerchange', () => {
@@ -166,7 +167,7 @@
           <input id="lib-filter" name="strategy-search" type="search" placeholder="Search strategies…" maxlength="120" autocomplete="off" autocapitalize="none" spellcheck="false">
         </div>
         <div class="lib-actions">
-          <button type="button" class="lib-icon" id="lib-options-toggle" aria-label="Library view and platform options" aria-controls="lib-options" aria-expanded="false" aria-haspopup="dialog" title="View and platform options"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 17h16"/><circle cx="9" cy="7" r="2.5"/><circle cx="15" cy="17" r="2.5"/></svg></button>
+          <button type="button" class="lib-icon" id="lib-options-toggle" aria-label="Library options" aria-controls="lib-options" aria-expanded="false" aria-haspopup="dialog" title="Library options"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 17h16"/><circle cx="9" cy="7" r="2.5"/><circle cx="15" cy="17" r="2.5"/></svg></button>
           <button type="button" class="lib-icon" id="lib-search-toggle" aria-label="Search strategies" aria-controls="lib-search-panel" aria-expanded="false" title="Search strategies"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg></button>
         </div>
       </div>
@@ -175,11 +176,19 @@
       </div>
       <dialog id="lib-options" aria-labelledby="lib-options-title" data-light-dismiss>
         <div class="lib-options-head"><h1 id="lib-options-title">Library options</h1><form method="dialog"><button type="submit" value="close" class="lib-icon" aria-label="Close Library options"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg></button></form></div>
-        <fieldset><legend>View</legend><div class="lib-radio-group">
+        <label class="list-sort-field" for="lib-sort">Sort by
+          <select id="lib-sort">
+            <option value="name-asc">Name · A–Z</option><option value="name-desc">Name · Z–A</option>
+            <option value="pnl-desc">Recorded net P&amp;L · high to low</option><option value="pnl-asc">Recorded net P&amp;L · low to high</option>
+            <option value="trades-desc">Trade count · high to low</option><option value="trades-asc">Trade count · low to high</option>
+          </select>
+        </label>
+        <p id="lib-sort-status" class="sr-only" role="status"></p>
+        <fieldset data-lib-compact-option><legend>View</legend><div class="lib-radio-group">
           <input type="radio" id="lib-option-tiles" name="lib-option-view" value="tiles" data-lib-view="tiles"><label for="lib-option-tiles" title="Tiles view"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="5" height="6" rx="1"/><rect x="3" y="14" width="5" height="6" rx="1"/><path d="M12 5h9M12 9h6M12 15h9M12 19h6"/></svg><span class="sr-only">Tiles view</span></label>
           <input type="radio" id="lib-option-cards" name="lib-option-view" value="cards" data-lib-view="cards" checked autofocus><label for="lib-option-cards" title="Card view"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="8" height="16" rx="1.5"/><rect x="13" y="4" width="8" height="16" rx="1.5"/><path d="m5 13 2-3 2 1m6 4 2-3 2 1"/></svg><span class="sr-only">Card view</span></label>
         </div></fieldset>
-        <fieldset><legend>Platform</legend><div class="lib-radio-group">
+        <fieldset data-lib-compact-option><legend>Platform</legend><div class="lib-radio-group">
           <input type="radio" id="lib-option-all" name="lib-option-platform" value="all" data-lib-platform="all" checked><label for="lib-option-all">All</label>
           <input type="radio" id="lib-option-mt5" name="lib-option-platform" value="MT5" data-lib-platform="MT5"><label for="lib-option-mt5">MT5</label>
           <input type="radio" id="lib-option-nt8" name="lib-option-platform" value="NT8" data-lib-platform="NT8"><label for="lib-option-nt8">NT8</label>
@@ -194,6 +203,7 @@
       <div class="chat-shell" id="chat-shell">
         <aside class="chat-side" id="chat-side" aria-label="Builder chat history">
           <div class="chat-side-head">
+            <button class="chat-side-close" id="chat-history-close" type="button" aria-label="Close Builder history">Close</button>
             <span class="chat-side-eyebrow">Builder</span>
             <span class="chat-side-note">Advisory workspace</span>
           </div>
@@ -227,7 +237,7 @@
               <p class="chat-greeting">What would you like to work through?</p>
             </div>
             <div class="chat-gap"></div>
-            <div class="chat-thread" id="ai-thread" role="log" aria-live="polite" data-pull="off"></div>
+            <div class="chat-thread" id="ai-thread" role="log" aria-live="polite"></div>
             <div class="chat-dock" id="chat-dock">
             <form class="chat-composer" id="ai-form">
               <textarea id="ai-input" rows="1" placeholder="Describe a strategy hypothesis…" aria-label="Strategy thesis" aria-describedby="ai-note" disabled></textarea>
@@ -286,12 +296,27 @@
         <div class="card" id="acc-linked-card" hidden>
           <div class="card-head">
             <div><h3 id="acc-accounts-heading">Accounts</h3><p class="small muted-label" id="acc-accounts-caption"></p></div>
-            <div class="acc-view-switch" role="group" aria-label="Account view">
+            <div class="acc-list-tools">
+              <span class="pill neu" id="acc-list-count">—</span>
+              <button type="button" class="lib-icon" id="acc-options-toggle" aria-label="Accounts options" aria-controls="acc-options" aria-expanded="false" aria-haspopup="dialog" title="Accounts options"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 17h16"/><circle cx="9" cy="7" r="2.5"/><circle cx="15" cy="17" r="2.5"/></svg></button>
+            </div>
+          </div>
+          <dialog id="acc-options" aria-labelledby="acc-options-title" data-light-dismiss>
+            <div class="lib-options-head"><h1 id="acc-options-title">Accounts options</h1><form method="dialog"><button type="submit" value="close" class="lib-icon" aria-label="Close Accounts options"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg></button></form></div>
+            <label class="list-sort-field" for="acc-sort">Sort by
+              <select id="acc-sort" autofocus>
+                <option value="provider">Provider order</option>
+                <option value="name-asc">Name · A–Z</option><option value="name-desc">Name · Z–A</option>
+                <option value="sync-desc">Successful sync · newest first</option><option value="sync-asc">Successful sync · oldest first</option>
+                <option value="positions-desc">Open positions · high to low</option><option value="positions-asc">Open positions · low to high</option>
+              </select>
+            </label>
+            <p id="acc-sort-status" class="sr-only" role="status"></p>
+            <fieldset><legend>View</legend><div class="acc-view-switch" role="group" aria-label="Account view">
               <button type="button" data-acc-view="tiles" aria-pressed="false" aria-label="Tiles view" title="Tiles view"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><rect x="3" y="4" width="7" height="6" rx="1"/><rect x="14" y="4" width="7" height="6" rx="1"/><rect x="3" y="14" width="7" height="6" rx="1"/><rect x="14" y="14" width="7" height="6" rx="1"/></svg></button>
               <button type="button" data-acc-view="cards" aria-pressed="true" aria-label="Card view" title="Card view"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="8" height="16" rx="1.5"/><rect x="13" y="4" width="8" height="16" rx="1.5"/></svg></button>
-            </div>
-            <span class="pill neu" id="acc-list-count">—</span>
-          </div>
+            </div></fieldset>
+          </dialog>
           <div class="acc-empty" id="acc-empty" role="status" aria-live="polite" hidden>
             <p class="small" id="acc-empty-message"></p>
             <button class="btn primary" type="button" id="acc-empty-sync" hidden>Sync now</button>
@@ -319,7 +344,19 @@
         <div class="grid">
           <div class="card">
             <div class="card-head"><h3>Open trades and orders</h3><span class="pill neu" id="acc-open-count">0</span></div>
-            <div class="tablewrap" tabindex="0" role="region" aria-label="Open trades and orders"><table id="acc-open-table" class="acc-table-stack"><caption class="sr-only">Open trades and pending orders</caption><thead><tr><th scope="col">Instrument</th><th scope="col">Side</th><th scope="col" class="num">Price</th><th scope="col" class="num">Profit</th><th scope="col">Time (broker-local)</th></tr></thead><tbody><tr><td colspan="5" class="small muted" style="text-align:center;padding:16px;">No pending/open positions in the last snapshot</td></tr></tbody></table></div>
+            <label class="open-table-sort list-sort-field" for="acc-open-sort" hidden>Sort by
+              <select id="acc-open-sort">
+                <option value="snapshot">Snapshot order</option>
+                <option value="symbol-asc">Instrument · A–Z</option><option value="symbol-desc">Instrument · Z–A</option>
+                <option value="side-asc">Side · A–Z</option><option value="side-desc">Side · Z–A</option>
+                <option value="price-asc">Price · low to high</option><option value="price-desc">Price · high to low</option>
+                <option value="profit-asc">Profit · low to high</option><option value="profit-desc">Profit · high to low</option>
+                <option value="time-asc">Time within each clock · oldest first</option><option value="time-desc">Time within each clock · newest first</option>
+              </select>
+            </label>
+            <p class="small muted-label" id="acc-open-clock-note" hidden>Positions use broker-local time; pending orders use UTC. Time sorting stays within each clock.</p>
+            <p class="sr-only" role="status" id="acc-open-sort-status"></p>
+            <div class="tablewrap" tabindex="0" role="region" aria-label="Open trades and orders"><table id="acc-open-table" class="acc-table-stack" aria-describedby="acc-open-clock-note"><caption class="sr-only">Open trades and pending orders</caption><thead><tr><th scope="col" data-open-column="symbol">Instrument</th><th scope="col" data-open-column="side">Side</th><th scope="col" data-open-column="price" class="num">Price</th><th scope="col" data-open-column="profit" class="num">Profit</th><th scope="col" data-open-column="time">Time</th></tr></thead><tbody><tr><td colspan="5" class="small muted" style="text-align:center;padding:16px;">No pending/open positions in the last snapshot</td></tr></tbody></table></div>
             <p class="small muted acc-open-empty" id="acc-open-empty" hidden>No pending/open positions in the last snapshot</p>
           </div>
           <div class="card">
@@ -543,6 +580,6 @@
 <div class="pull-refresh" id="pull-refresh" hidden role="status" aria-live="polite"><span class="pull-refresh-icon" aria-hidden="true"></span><span id="pull-refresh-text">Pull to refresh</span></div>
 <script src="js/attribution.js?v=0dac0e0224bb"></script>
 <script src="js/accounts-view.js?v=4532374d57c0"></script>
-<script src="js/app.js?v=c38fd4bc4696"></script>
+<script src="js/app.js?v=aa202b6b04c4"></script>
 </body>
 </html>

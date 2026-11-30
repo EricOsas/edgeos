@@ -37,13 +37,24 @@ async () => {
   if (wideSearch) assert(!$('#lib-search-panel').hidden && $('#lib-search-toggle').getAttribute('aria-expanded') === 'true', 'Search starts open on wide desktop');
   else assert($('#lib-search-panel').hidden && !$('#lib-filter').getClientRects().length, 'Search starts collapsed below the wide desktop breakpoint');
   assert(canvases().length === [...groups.values()].filter(members => Array.isArray(members[0].curve) && members[0].curve.length > 1).length, 'Every available card curve exists');
+  const checkPeriod = (card, source) => {
+    if (!source.curve || source.curve.length < 2) return;
+    const first = source.curve[0].d, last = source.curve.at(-1).d;
+    const period = card.querySelector('.lib-card-period');
+    assert(period?.querySelector('[aria-hidden="true"]')?.textContent === first.slice(0, 7) + ' - ' + last.slice(0, 7), 'Card shows the actual endpoint months');
+    const full = period.querySelector('.sr-only')?.textContent || '';
+    assert(full.includes(first) && full.includes(last), 'Complete recorded dates remain accessible');
+    const meta = card.querySelector('.lib-card-meta').getBoundingClientRect(), p = period.getBoundingClientRect();
+    assert(Math.abs(p.left - meta.left) <= 1 && p.top >= meta.bottom && p.bottom <= card.querySelector('.lib-curve-plot').getBoundingClientRect().top, 'Period sits below the asset and above the curve, left-aligned');
+    assert(!card.querySelector('figcaption')?.textContent.includes(first), 'The former below-curve date is not duplicated');
+  };
   for (const card of cards()) {
     const source = cardStrategy(card);
     assert(source, 'Canonical strategy/platform identity retained');
     const figures = card.querySelectorAll('.lib-fig b');
     assert(Math.abs(number(figures[0].textContent) - source.total_net_pnl_usd) < .005, 'Card net P&L equals original source');
     assert(Math.abs(number(figures[3].textContent) - Math.abs(source.max_drawdown_usd)) < .005, 'Card drawdown equals original source');
-    if (source.curve.length > 1) assert(card.querySelector('figcaption').textContent.includes(source.curve[0].d) && card.querySelector('figcaption').textContent.includes(source.curve.at(-1).d), 'Card covers the complete original recorded period');
+    checkPeriod(card, source);
   }
   const familyCard = cards().find(card => card.dataset.family);
   if (familyCard) {
@@ -56,6 +67,7 @@ async () => {
     select.value = low.name; select.dispatchEvent(new Event('change', {bubbles:true}));
     await wait(() => { const next = cards().find(card => card.dataset.family === familyKey)?.querySelector('.lib-variant-select'); return next && next.value === low.name; }, 'family selection persists');
     const refreshed = cards().find(card => card.dataset.family === familyKey);
+    checkPeriod(refreshed, low);
     assert(Math.abs(number(refreshed.querySelector('.lib-fig b').textContent) - low.total_net_pnl_usd) < .005, 'Changing tier swaps to that tier\'s recorded values');
     const top = refreshed.querySelector('.lib-card-top');
     const side = refreshed.querySelector('.lib-card-side');

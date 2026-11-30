@@ -1,5 +1,23 @@
 # EdgeOS roadmap
 
+## 2026-11-30 — per-batch Cloudflare publication restored
+
+Latest owner direction supersedes the all-four-batches hold: deploy each completed, verified batch to the existing Cloudflare site. here.now retains its separate gate. Finish exact candidate/CI and fresh-base/private-path/live-byte checks before promoting main; all main commits trigger Workers Builds.
+
+Current substantial UI slice is locally verified: list restoration/sorting/open-table interaction, actual Cards curve dates, Builder history/neutral modal/nested refresh/centering, tighter inset and keyboard-only focus. Final Chrome150/Chromium101 matrices each258/258, Node271/271, publisher38/38 and Wrangler12/9; pin/geometry/theme browser checks pass both engines. Fresh dashboard establishes current Free/$0 plan. Release is pending, not accepted. Explicit ownership/artifact/backend capabilities and remaining Parameters/accessibility/reliability leaves remain next bounded work, not completed by this slice. Preserve inherited research and production config.
+
+## 2026-11-29 — current four-batch sequence and release hold
+
+The [owner-directed four-batch schedule](BACKLOG.md#2026-11-29--owner-expands-the-overnight-schedule-to-four-substantial-batches) supersedes the three-batch entry below. Batch 1 is the verified/pushed candidate `f3c1447`, with [exact-source CI SUCCESS](https://github.com/EricOsas/edgeos/actions/runs/46326058191), not a deployed or accepted release. here.now regional denial/secure replacement authentication and current Free-plan verification block publication; do not bypass them or push production-affecting main while unresolved.
+
+Resume publication from the exact batch 1 package after secure access/current owner base and zero-spend gates pass, then verify both existing origins and report delivery. Batch 2 follows with explicit local chat/strategy ownership and Cards curve dates; batches 3–4 require supported substantial fixes, not repeated accepted polish. [Bounded source/issue crosswalk](BACKLOG.md#bounded-sourceissue-crosswalk--continuation-at-f3c1447) distinguishes existing local history and native navigation from missing associations, conversational backend and real table sorting. It does not claim a complete later-batch audit or authorize unsupported engine/storage work.
+
+## 2026-11-29 — owner-directed three-batch continuation
+
+Keep **three batches, one completed**. The navigation/overlay batch has completed local integrated and native verification, but exact candidate, committed-byte/privacy proof, release approval and owner acceptance remain distinct pending gates; see [handoff](../AI-HANDOFF.md#2026-11-29--navigationoverlay-verification-checkpoint-local-only).
+
+The next bounded work is fresh read-only Claude/RoboQuant investigation (#22/#30/#31/#27), especially AI top-bar history/folders/artifacts, responsive composition and strategy discovery/detail. Preserve findings in the existing feature matrix, reconcile backlog and written design, then implement only the applicable approved slice. Record the owner's #27 date-label request (`YYYY-MM - YYYY-MM`, beneath asset text/above curve/top-left) without changing source dates or adding it to unrelated surfaces. Use only one child at a time; do not prolong the completed navigation verification with speculative rework or requeue owner-accepted fixes. Structural Builder/sidebar replacement still needs explicit design approval. All remaining data/engine/Accounts/Overview issues and zero-spend/release safeguards survive this scheduling change.
+
 ## 2026-11-28 — current release and follow-up gates
 
 - **Current live UI:** runtime `18e01b8` on both origins after [exact CI 46167372123](https://github.com/EricOsas/edgeos/actions/runs/46167372123), with here.now `01M8HHF5J3EZ203ST8M18CB6EC` and Worker `29e02ce2-2fae-49a1-9c45-dabd450aabe1`. The owner-selected Hybrid pair is locked; the composer now floats with an inset 50%/20% hairline, 18/22px transcript gap, 8px phone navigation gap and transparent surround. [Release and rollback](DEPLOYMENT.md#2026-11-28--floating-composer-inner-hairline-and-locked-hybrid-18e01b8). Awaiting owner check; the design gate remains open.

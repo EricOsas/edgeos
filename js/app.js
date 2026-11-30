@@ -47,6 +47,16 @@ function updateChatGreeting(fresh = false) {
 }
 /* EdgeOS — data-terminal app (dark). Real data from portfolio-research export reports. */
 (function () {
+  /* Text inputs may match :focus-visible after a tap. Track navigation origin
+     without intercepting editing, native controls, or the browser's Tab order. */
+  document.documentElement.dataset.inputFocus = "pointer";
+  document.addEventListener("pointerdown", () => {
+    document.documentElement.dataset.inputFocus = "pointer";
+  }, { capture: true, passive: true });
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Tab") document.documentElement.dataset.inputFocus = "keyboard";
+  }, true);
+
   const savedRange = localStorage.getItem("edgeos:timeRange") || "all";
 const VALID_RANGES = ["all", "1y", "1q", "1m", "1w", "1d"];
 if (!VALID_RANGES.includes(savedRange)) localStorage.removeItem("edgeos:timeRange");
@@ -156,8 +166,15 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
   }
   const CANVAS = $(".canvas");
   const INTEGRATIONS_DIALOG = $("#integrations");
+  function syncPageScrollbar() {
+    // Reserve no extra layout lane: keep the native track in the page's inset.
+    const value = Math.max(0, CANVAS.offsetWidth - CANVAS.clientWidth) + "px";
+    if (CANVAS.style.getPropertyValue("--native-scrollbar-width") !== value) CANVAS.style.setProperty("--native-scrollbar-width", value);
+  }
+  syncPageScrollbar();
   // Chrome 101 lacks container queries; share the same content-width rules across browsers.
   new ResizeObserver(([entry]) => {
+    syncPageScrollbar();
     requestAnimationFrame(() => {
       const width = entry.contentRect.width;
       CANVAS.classList.toggle("compact", width <= 780);
@@ -616,6 +633,7 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
       setSection(Object.prototype.hasOwnProperty.call(SECTION_TITLES, initial) || initial === "detail" ? initial : "overview");
       updateRangeLabel();
       if (errorBox) errorBox.hidden = true;
+      document.documentElement.classList.remove("app-loading");
       return true;
     } catch (err) {
       console.error("EdgeOS data load failed:", err);
@@ -638,6 +656,60 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
     });
   }
 
+  const listSortValues = new WeakMap();
+  const librarySortModes = {
+    "name-asc": ["name", 1], "name-desc": ["name", -1], "pnl-asc": ["pnl", 1], "pnl-desc": ["pnl", -1],
+    "trades-asc": ["trades", 1], "trades-desc": ["trades", -1]
+  };
+  const accountSortModes = {
+    provider: ["original", 1], "name-asc": ["name", 1], "name-desc": ["name", -1],
+    "sync-asc": ["sync", 1], "sync-desc": ["sync", -1], "positions-asc": ["positions", 1], "positions-desc": ["positions", -1]
+  };
+  let librarySort = "name-asc", accountListSort = "provider";
+  function listSortMode(modes, value, fallback) {
+    return Object.prototype.hasOwnProperty.call(modes, value) ? value : fallback;
+  }
+  function reorderListNodes(container, [key, direction], groupKey = null) {
+    if (!container) return 0;
+    const original = Array.from(container.children).filter((node) => listSortValues.has(node));
+    const ordered = original.slice().sort((a, b) => {
+      const av = listSortValues.get(a), bv = listSortValues.get(b), left = av[key], right = bv[key];
+      if (left == null || right == null) return Number(left == null) - Number(right == null) || av.original - bv.original;
+      if (groupKey && av[groupKey] !== bv[groupKey]) return av[groupKey] - bv[groupKey];
+      const difference = typeof left === "number" ? left - right : rowCollator.compare(left, right);
+      return direction * difference || av.original - bv.original;
+    });
+    if (ordered.some((node, index) => node !== original[index])) {
+      for (const node of ordered) {
+        if (typeof container.moveBefore === "function") container.moveBefore(node, null);
+        else container.append(node);
+      }
+    }
+    return ordered.length;
+  }
+  function announceListSort(control, status, count, noun) {
+    if (status && control.selectedOptions[0]) status.textContent = "Sorted by " + control.selectedOptions[0].textContent.trim() + ", " + count + " " + noun + ".";
+  }
+
+  function saveDrillDownParent(state) {
+    try { history.replaceState(state, ""); return true; }
+    catch (_) { return false; }
+  }
+
+  function restoreListPosition(top, opener) {
+    if (opener) opener.focus({ preventScroll: true });
+    if (!CANVAS) return;
+    const target = Number.isFinite(top) ? Math.max(0, top) : 0;
+    CANVAS.scrollTop = target;
+    if (target === 0) return;
+    // Native history restoration may run just after popstate; apply our list offset last.
+    const entry = history.state;
+    const section = STATE.active;
+    requestAnimationFrame(() => {
+      if (history.state === entry && STATE.active === section) CANVAS.scrollTop = target;
+    });
+  }
+
   function setSection(id) {
     stripLegacyAccountQuery();
     if (id !== "integrations" && INTEGRATIONS_DIALOG && INTEGRATIONS_DIALOG.open) {
@@ -647,6 +719,8 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
       INTEGRATIONS_DIALOG.close();
       delete INTEGRATIONS_DIALOG.dataset.skipClose;
     }
+    const accountOptions = $("#acc-options");
+    if (id !== "accounts" && accountOptions?.open) accountOptions.close();
     window.scrollTo(0, 0);
     document.documentElement.scrollTop = 0;
     document.body.scrollTop = 0;
@@ -669,7 +743,7 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
       STATE.timeRange = "all";
       localStorage.setItem("edgeos:timeRange", "all");
       resetRangeButtons();
-      if (STATE.active === "accounts" && id !== "accounts" && ACC_SELECTED) closeAccount();
+      if (STATE.active === "accounts" && id !== "accounts" && ACC_SELECTED) closeAccount(false);
       if ((STATE.active === "settings" || STATE.active === "integrations") && id !== "settings" && id !== "integrations" && INT_LOGIN_OPEN) closeIntegrationLogin(false);
     }
 
@@ -694,7 +768,9 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
       });
     }
 
-    $$(".canvas > div[id]").forEach((el) => (el.style.display = el.id === id ? "block" : "none"));
+    const visibleSection = id === "integrations" ? "settings" : id;
+    $$(".canvas > .section").forEach((el) => (el.style.display = el.id === visibleSection ? "block" : "none"));
+    if (id !== "builder") closeChatHistory(false);
     STATE.active = id;
     if (CANVAS) CANVAS.dataset.section = id;
     if (id === "builder") {
@@ -731,17 +807,15 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
       if (STATE.libSubTab === "library") renderLibrary();
       else renderLiveMonitor();
     }
-    else if (id === "settings") {
+    else if (id === "settings" || id === "integrations") {
       renderIntegrations();
       loadConnections();
       $$("#theme-options button").forEach((b) => setButtonSelected(b, b.getAttribute("data-theme-val") === currentThemeChoice));
     }
-    else if (id === "integrations") {
-      renderIntegrations();
-      loadConnections();
-    }
     else if (id === "accounts") {
-      renderAccounts();
+      const load = renderAccounts();
+      accountPageLoad = load;
+      load.finally(() => { if (accountPageLoad === load) accountPageLoad = null; });
     }
     else if (id === "builder") {
       loadChatHistory();
@@ -781,12 +855,54 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
       });
     });
   }
-  function accTable(tbodySel, rows, emptyText) {
+  let openTableOrder = "snapshot";
+  function applyOpenTableOrder(announce = false) {
+    const table = $("#acc-open-table"), control = $("#acc-open-sort");
+    const mode = /^(symbol|side|price|profit|time)-(asc|desc)$/.exec(openTableOrder);
+    const key = mode ? mode[1] : "original", descending = mode?.[2] === "desc";
+    const body = table.tBodies[0];
+    const count = reorderListNodes(body, [key, descending ? -1 : 1], key === "time" ? "clock" : null);
+    const clocks = new Set(Array.from(body.rows, (row) => listSortValues.get(row)?.clock).filter((clock) => clock != null));
+    table.querySelectorAll("th[data-open-column]").forEach((header) => {
+      const active = key === header.dataset.openColumn;
+      if (active) header.setAttribute("aria-sort", key === "time" && clocks.size > 1 ? "other" : descending ? "descending" : "ascending");
+      else header.removeAttribute("aria-sort");
+      header.querySelector(".open-sort-arrow").textContent = active ? descending ? "↓" : "↑" : "↕";
+    });
+    control.value = openTableOrder;
+    control.closest("label").hidden = !count;
+    $("#acc-open-clock-note").hidden = !count;
+    if (announce) announceListSort(control, $("#acc-open-sort-status"), count, "positions and orders");
+  }
+  function setupOpenTableOrder() {
+    $("#acc-open-table").querySelectorAll("th[data-open-column]").forEach((header) => {
+      const label = header.textContent.trim(), key = header.dataset.openColumn;
+      const button = document.createElement("button"), arrow = document.createElement("span");
+      button.type = "button"; button.dataset.openSort = key; button.textContent = label;
+      button.setAttribute("aria-description", key === "time" ? "Sortable within each clock" : "Sortable");
+      arrow.className = "open-sort-arrow"; arrow.setAttribute("aria-hidden", "true"); arrow.textContent = "↕";
+      button.append(arrow); header.replaceChildren(button);
+      button.addEventListener("click", () => {
+        openTableOrder = key + (openTableOrder === key + "-asc" ? "-desc" : "-asc");
+        applyOpenTableOrder(true);
+      });
+    });
+    $("#acc-open-sort").addEventListener("change", (event) => { openTableOrder = event.target.value; applyOpenTableOrder(true); });
+  }
+  function accTable(tbodySel, rows, positionCount, emptyText) {
     const tbody = $(tbodySel);
     if (!tbody) return;
     tbody.innerHTML = rows.length ? rows.map((row) => accRow(row, false)).join("")
       : "<tr class='acc-empty-row'><td colspan='5' class='small muted' style='text-align:center;padding:16px;'>" + emptyText + "</td></tr>";
     accApplyTableLabels(tbody.closest("table"));
+    rows.forEach((row, index) => {
+      // Compare the displayed wall-clock minute only within its actual clock, never as invented UTC.
+      const minute = /^(\d{4}-\d{2}-\d{2} \d{2}:\d{2}) (?:broker|UTC)$/.exec(row.timeText || "");
+      listSortValues.set(tbody.rows[index], { original: index, clock: index < positionCount ? 0 : 1, time: minute?.[1],
+        symbol: row.symbol && row.symbol !== "—" ? row.symbol : null, side: row.action && row.action !== "—" ? row.action : null,
+        price: Number.isFinite(row.price) ? row.price : null, profit: Number.isFinite(row.profit) ? row.profit : null });
+    });
+    applyOpenTableOrder();
   }
   /* One compact trade tile feeds both account history and strategy history. */
   function tradeTile(item) {
@@ -1168,6 +1284,8 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
   };
   let ACC_PAGE = "source";
   let ACC_PROVIDER = null;
+  let accountPageLoad = null;
+  let accountListReturn = null;
   function accProviderMeta(provider) {
     return ACC_PROVIDER_META[provider] || { name: "Provider", logo: "", blurb: "" };
   }
@@ -1228,8 +1346,10 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
   function accPushHistory(kind, data) {
     try {
       history.pushState(Object.assign({ edgeosAccounts: kind }, data || {}), "", "#accounts");
+      return true;
     } catch (error) {
       /* History is an enhancement; the in-page Back control still works. */
+      return false;
     }
   }
   function accOpenProvider(provider, options) {
@@ -1409,6 +1529,12 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
       const index = Number(node.getAttribute("data-acc"));
       const account = accounts[index];
       if (!account) return;
+      node.dataset.listAccount = account.id;
+      // Successful sync is comparable only with an explicit timezone, unlike last-trade clocks.
+      const sync = typeof account.lastSuccessAt === "string" && /(?:Z|[+-]\d{2}:\d{2})$/i.test(account.lastSuccessAt)
+        ? Date.parse(account.lastSuccessAt) : NaN;
+      listSortValues.set(node, { original: index, name: account.maskedBrokerId,
+        sync: Number.isFinite(sync) ? sync : null, positions: Number.isInteger(account.positionsCount) ? account.positionsCount : null });
       const open = () => openAccount(account, { source: node });
       node.addEventListener("click", open);
       node.addEventListener("keydown", (event) => {
@@ -1624,6 +1750,7 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
           "</button>";
       }).join("");
       accBindAccountButtons(cards, accounts);
+      reorderListNodes(cards, accountSortModes[accountListSort]);
     }
     accShowView(ACC_VIEW_MODE);
     if (cards) accDrawCardSparks(cards, accounts);
@@ -2058,7 +2185,15 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
     setTimeout(remove, 600);
   }
   function openAccount(account, options) {
-    if (!options || options.push !== false) accPushHistory("detail", { accountId: account.id });
+    if ((!options || options.push !== false) && ACC_PAGE === "provider" && ACC_PROVIDER) {
+      accountListReturn = {
+        top: CANVAS ? CANVAS.scrollTop : 0,
+        connectionId: ACC_SOURCE.connectionId, view: ACC_VIEW_MODE, sort: accountListSort, opener: account.id
+      };
+      if (saveDrillDownParent({ edgeosAccounts: "provider", provider: ACC_PROVIDER, list: accountListReturn })) {
+        accPushHistory("detail", { provider: ACC_PROVIDER, accountId: account.id, list: accountListReturn });
+      }
+    }
     const reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const morph = options && options.source && options.source.classList.contains("acc-card") && !reduceMotion
       ? accCloneCard(options.source)
@@ -2199,34 +2334,29 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
     }
   }
 
-  function closeAccount() {
-    ACC_PAGE = ACC_PROVIDER ? "provider" : "source";
-    ACC_SELECTED = null;
-    const detail = $("#acc-detail-body");
-    if (detail) detail.hidden = true;
-    const providerView = $("#acc-provider-view");
-    const sourceView = $("#acc-source-view");
-    if (ACC_PROVIDER) {
-      if (sourceView) sourceView.hidden = true;
-      if (providerView) providerView.hidden = false;
-      accSetChrome("provider", ACC_PROVIDER);
-      accRenderProviderPage();
-    } else {
-      accShowSourcePage();
-    }
-    if (CANVAS) CANVAS.scrollTop = 0;
+  function closeAccount(restore = true) {
+    if (ACC_PROVIDER) accRestoreProvider(ACC_PROVIDER, restore ? accountListReturn : null);
+    else accShowSourcePage();
   }
   function accBack() {
     const state = history.state;
-    if (state && state.edgeosAccounts) { history.back(); return; }
+    if (state?.edgeosAccounts === ACC_PAGE && ACC_PAGE !== "source") { history.back(); return; }
     if (ACC_SELECTED) { closeAccount(); return; }
     if (ACC_PAGE === "provider") accShowSourcePage();
   }
-  function accRestoreProvider(provider) {
+  function accRestoreProvider(provider, list = null) {
     if (!ACC_PROVIDER_META[provider]) { accShowSourcePage(); return; }
     ACC_PAGE = "provider";
     ACC_PROVIDER = provider;
     ACC_SELECTED = null;
+    if (list) {
+      const connection = provider === "myfxbook" && ACC_CONNECTIONS?.some((item) => item.id === list.connectionId);
+      ACC_SOURCE = { provider: connection ? provider : null, connectionId: connection ? list.connectionId : null };
+      ACC_VIEW_MODE = list.view === "tiles" ? "tiles" : "cards";
+      accountListSort = listSortMode(accountSortModes, list.sort, "provider");
+    } else if (ACC_SOURCE.provider !== provider) {
+      ACC_SOURCE = { provider: null, connectionId: null };
+    }
     const source = $("#acc-source-view");
     const providerView = $("#acc-provider-view");
     const detail = $("#acc-detail-body");
@@ -2235,7 +2365,23 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
     if (detail) detail.hidden = true;
     accSetChrome("provider", provider);
     accRenderProviderPage();
-    if (CANVAS) CANVAS.scrollTop = 0;
+    const opener = list && $$("#acc-provider-view [data-list-account]").find((node) =>
+      node.dataset.listAccount === list.opener && node.getClientRects().length > 0);
+    restoreListPosition(list?.top, opener);
+  }
+  function restoreAccountEntry(state) {
+    if ($("#acc-options")?.open) $("#acc-options").close();
+    if (state?.edgeosAccounts === "detail" && state.provider) {
+      if (ACC_PROVIDER !== state.provider || ACC_SOURCE.connectionId !== state.list?.connectionId) {
+        accRestoreProvider(state.provider, state.list);
+      }
+      accRestoreDetail(state.accountId);
+    } else if (state?.edgeosAccounts === "provider") {
+      accRestoreProvider(state.provider, state.list);
+    } else {
+      accShowSourcePage();
+      restoreListPosition(0);
+    }
   }
   function accRestoreDetail(accountId) {
     const accounts = accSourceAccounts() || [];
@@ -2258,7 +2404,7 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
       openEmpty.hidden = Boolean(open.length);
       openEmpty.textContent = "No pending/open positions in the last snapshot";
     }
-    accTable("#acc-open-table tbody", open, "No pending/open positions in the last snapshot");
+    accTable("#acc-open-table tbody", open, (account.openTrades || []).length, "No pending/open positions in the last snapshot");
     renderAccountHistory(account.recentHistory || []);
     renderAccountAnalytics(account);
   }
@@ -2442,6 +2588,19 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
   $$("[data-acc-view]").forEach((button) => {
     button.addEventListener("click", () => accSetViewMode(button.getAttribute("data-acc-view")));
   });
+  const accountOptions = $("#acc-options"), accountOptionsToggle = $("#acc-options-toggle"), accountSortControl = $("#acc-sort");
+  accountOptionsToggle.addEventListener("click", () => {
+    accountSortControl.value = accountListSort;
+    accountOptions.showModal();
+    accountOptionsToggle.setAttribute("aria-expanded", "true");
+  });
+  accountSortControl.addEventListener("change", () => {
+    accountListSort = listSortMode(accountSortModes, accountSortControl.value, "provider");
+    const count = reorderListNodes($("#acc-cards-wrap"), accountSortModes[accountListSort]);
+    announceListSort(accountSortControl, $("#acc-sort-status"), count, "accounts");
+  });
+  accountOptions.addEventListener("close", () => { accountOptions.returnValue = ""; accountOptionsToggle.setAttribute("aria-expanded", "false"); });
+  setupOpenTableOrder();
   accSetViewMode(ACC_VIEW_MODE);
   async function renderAccounts() {
     ACC_SELECTED = null;
@@ -2787,11 +2946,15 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
   const chatLayout = $("#chat");
   function syncChatComposerHeight() {
     if (!chatComposer || !chatLayout) return;
+    const thread = $("#ai-thread");
+    if (thread) chatLayout.style.setProperty("--chat-native-gutter", Math.max(0, thread.offsetWidth - thread.clientWidth) + "px");
     const height = Math.ceil(chatComposer.getBoundingClientRect().height);
     if (height > 0) chatLayout.style.setProperty("--chat-composer-height", height + "px");
   }
   if (chatComposer && chatLayout) {
-    new ResizeObserver(syncChatComposerHeight).observe(chatComposer);
+    const observer = new ResizeObserver(syncChatComposerHeight);
+    observer.observe(chatComposer);
+    if ($("#ai-thread")) observer.observe($("#ai-thread"));
     addEventListener("resize", syncChatComposerHeight);
     syncChatComposerHeight();
   }
@@ -2807,19 +2970,23 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
     const backdrop = $("#chat-side-backdrop");
     if (backdrop) backdrop.hidden = false;
     $("#chat-history-toggle")?.setAttribute("aria-expanded", "true");
+    $("#chat-history-close")?.focus({ preventScroll: true });
   }
-  function closeChatHistory() {
+  function closeChatHistory(restoreFocus = true) {
+    const focusedInside = $("#chat-side")?.contains(document.activeElement);
     $("#chat-shell")?.classList.remove("history-open");
     const backdrop = $("#chat-side-backdrop");
     if (backdrop) backdrop.hidden = true;
     $("#chat-history-toggle")?.setAttribute("aria-expanded", "false");
+    if (restoreFocus && focusedInside) $("#chat-history-toggle")?.focus({ preventScroll: true });
   }
   $("#chat-history-toggle")?.addEventListener("click", openChatHistory);
-  $("#chat-side-backdrop")?.addEventListener("click", closeChatHistory);
+  $("#chat-history-close")?.addEventListener("click", () => closeChatHistory());
+  $("#chat-side-backdrop")?.addEventListener("click", () => closeChatHistory());
   document.addEventListener("keydown", (event) => {
     if (event.key === "Escape" && $("#chat-shell")?.classList.contains("history-open")) closeChatHistory();
   });
-  addEventListener("resize", () => { if (innerWidth > 900) closeChatHistory(); });
+  addEventListener("resize", () => { if (innerWidth > 900) closeChatHistory(false); });
   function startNewChat() {
     if (chatBusy) return;
     activeChatId = null;
@@ -2956,24 +3123,27 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
     });
   });
   window.addEventListener("popstate", (event) => {
-    const accountState = event.state && event.state.edgeosAccounts ? event.state : null;
-    if (accountState || (STATE.active === "accounts" && location.hash === "#accounts")) {
-      if (accountState && accountState.edgeosAccounts === "detail") {
-        if (STATE.active !== "accounts") setSection("accounts");
-        accRestoreDetail(accountState.accountId);
-        return;
-      }
-      if (accountState && accountState.edgeosAccounts === "provider") {
-        if (STATE.active !== "accounts") setSection("accounts");
-        accRestoreProvider(accountState.provider);
-        return;
-      }
-      accShowSourcePage();
-      if (CANVAS) CANVAS.scrollTop = 0;
+    const state = event.state;
+    const id = location.hash.replace("#", "") || "overview";
+    if (id === "accounts") {
+      if (STATE.active !== "accounts") setSection("accounts");
+      if (accountPageLoad) {
+        const entry = history.state;
+        accountPageLoad.then(() => {
+          if (STATE.active === "accounts" && history.state === entry && location.hash === "#accounts") restoreAccountEntry(state);
+        });
+      } else restoreAccountEntry(state);
       return;
     }
-    const id = location.hash.replace("#", "") || "overview";
-    if (id === "detail") { setSection("detail"); return; }
+    if (state?.edgeosLibraryList && ["strategy-library", "library"].includes(id)) {
+      restoreLibraryList(state.edgeosLibraryList);
+      return;
+    }
+    if (id === "detail") {
+      if (restoreLibraryDetail(state?.edgeosLibraryDetail)) return;
+      setSection("strategy-library");
+      return;
+    }
     if (["library", "live-monitor"].includes(id)) {
       STATE.libSubTab = id;
       setSection("strategy-library");
@@ -4075,17 +4245,18 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
     const view = libView(), platform = STATE.libPlatform || "all";
     $$("button[data-lib-view]").forEach(b => setButtonSelected(b, b.dataset.libView === view));
     $$("button[data-lib-platform]").forEach(b => setButtonSelected(b, b.dataset.libPlatform === platform));
-    $$("#lib-options input[data-lib-view]").forEach(input => { input.checked = input.dataset.libView === view; input.autofocus = input.checked; });
+    const compact = CANVAS.classList.contains("lib-compact");
+    $$("#lib-options input[data-lib-view]").forEach(input => { input.checked = input.dataset.libView === view; input.autofocus = compact && input.checked; });
     $$("#lib-options input[data-lib-platform]").forEach(input => { input.checked = input.dataset.libPlatform === platform; });
-    const toggle = $("#lib-options-toggle");
-    if (toggle) toggle.setAttribute("aria-label", "Library view and platform options: " + view + ", " + (platform === "all" ? "All platforms" : platform));
+    const sort = $("#lib-sort");
+    if (sort) { sort.value = librarySort; sort.autofocus = !compact; }
   }
   function setLibPlatform(platform) {
     const next = platform === "MT5" || platform === "NT8" ? platform : "all";
     if (next === (STATE.libPlatform || "all")) return;
     STATE.libPlatform = next; clearLibraryCurves(true); renderLibrary();
   }
-  function setLibrarySearch(open, updateResults = true) {
+  function setLibrarySearch(open, updateResults = true, focusInput = true) {
     const panel = $("#lib-search-panel"), toggle = $("#lib-search-toggle"), input = $("#lib-filter");
     if (!panel || !toggle || !input) return;
     /* Wide desktop keeps the field in the command row, so the magnifier focuses it instead of toggling. */
@@ -4093,12 +4264,48 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
     panel.hidden = wide ? false : !open;
     toggle.setAttribute("aria-expanded", String(wide || open));
     toggle.setAttribute("aria-label", wide ? "Focus strategy search" : open ? "Close strategy search" : "Search strategies");
-    if (open) input.focus({ preventScroll: true });
-    else {
+    if (open) {
+      if (focusInput) input.focus({ preventScroll: true });
+    } else {
       const changed = Boolean(STATE.libFilter); STATE.libFilter = ""; input.value = "";
       if (changed && updateResults) { clearLibraryCurves(true); renderLibrary(); }
       if (!wide && panel.contains(document.activeElement)) toggle.focus({ preventScroll: true });
     }
+  }
+  let libraryListReturn = null;
+  function openLibraryDetail(strategy, groupKey) {
+    libraryListReturn = {
+      top: CANVAS ? CANVAS.scrollTop : 0, view: libView(), platform: STATE.libPlatform || "all",
+      filter: STATE.libFilter || "", searchOpen: !$("#lib-search-panel").hidden,
+      sort: librarySort, choices: { ...STATE.libFamilyChoice }, opener: groupKey
+    };
+    const fromList = saveDrillDownParent({ edgeosLibraryList: libraryListReturn });
+    const detail = { platform: strategy.platform, name: strategy.name, fromList };
+    try { history.pushState({ edgeosLibraryDetail: detail }, "", "#detail"); } catch (_) { /* in-page Close still works */ }
+    restoreLibraryDetail(detail);
+  }
+  function restoreLibraryDetail(detail) {
+    const strategy = detail && STATE.strategies.find((s) => s.platform === detail.platform && s.name === detail.name);
+    if (!strategy) return false;
+    STATE.detail = strategy; STATE.detailTab = "equity"; STATE.tradePage = 0;
+    setSection("detail");
+    return true;
+  }
+  function restoreLibraryList(list = null) {
+    STATE.detail = null;
+    STATE.libSubTab = "library";
+    if (list) {
+      STATE.libView = list.view === "tiles" ? "tiles" : "cards";
+      STATE.libPlatform = ["MT5", "NT8"].includes(list.platform) ? list.platform : "all";
+      STATE.libFamilyChoice = { ...list.choices };
+      librarySort = listSortMode(librarySortModes, list.sort, "name-asc");
+      setLibrarySearch(Boolean(list.searchOpen), false, false);
+      STATE.libFilter = typeof list.filter === "string" ? list.filter : "";
+      $("#lib-filter").value = STATE.libFilter;
+    }
+    setSection("strategy-library");
+    const card = list && $$("#library-cards .lib-card").find((el) => (el.dataset.family || el.dataset.strategy) === list.opener);
+    restoreListPosition(list?.top, card && (card.querySelector(".lib-title-open") || card));
   }
   function renderLibrary() {
     const cardsBox = $("#library-cards");
@@ -4115,13 +4322,10 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
       count.textContent = filtering ? groups.length + " of " + libraryGroups(STATE.strategies).length + " strategy groups" : "";
     }
     if (empty) { empty.hidden = groups.length > 0; empty.textContent = STATE.strategies.length ? "No strategies match these filters." : "No recorded strategies are available."; }
-    groups.forEach((group) => {
+    groups.forEach((group, index) => {
       const family = group.members.length > 1;
       const s = family ? selectedFamilyStrategy(group) : group.members[0];
-      const openDetail = () => {
-        STATE.detail = s; STATE.detailTab = "equity"; STATE.tradePage = 0;
-        setSection("detail"); history.pushState(null, "", "#detail");
-      };
+      const openDetail = () => openLibraryDetail(s, group.key);
       const card = document.createElement("article"), key = group.key + "::" + s.name, curve = libraryCurve(s);
       card.className = "lib-card" + (family ? " lib-family" : "");
       if (family) {
@@ -4133,6 +4337,9 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
         card.setAttribute("role", "button"); card.setAttribute("aria-label", s.name + " " + s.platform + " strategy detail");
       }
       const title = family ? group.family : strategyDisplayName(s);
+      listSortValues.set(card, { original: index, name: title,
+        pnl: Number.isFinite(s.total_net_pnl_usd) ? s.total_net_pnl_usd : null,
+        trades: Number.isFinite(s.trades) ? s.trades : null });
       let meta = esc(s.instrument) + " <span aria-hidden='true'>·</span> " + s.trades + " trades";
       const platformTag = "<span class='platform-tag'>" + esc(s.platform) + "</span>";
       let variantControl = "", tierCaption = "";
@@ -4149,13 +4356,14 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
       const titleMarkup = family
         ? "<button type='button' class='lib-title-open'>" + esc(title) + "<span class='sr-only'> open family detail</span></button>"
         : "<strong>" + esc(title) + "</strong>";
+      const period = curve ? (curve[0].d === curve[curve.length - 1].d ? curve[0].d : curve[0].d + " – " + curve[curve.length - 1].d) : "";
+      const periodMarkup = curve ? "<div class='lib-card-period'><span aria-hidden='true'>" + esc(curve[0].d.slice(0, 7) + " - " + curve[curve.length - 1].d.slice(0, 7)) + "</span><span class='sr-only'>Recorded period: " + esc(period) + "</span></div>" : "";
       const identity = "<div class='lib-identity'><div class='lib-card-top'><div class='lib-card-title'>" + titleMarkup + tierCaption +
         "</div><div class='lib-card-side'>" + (family ? platformTag + variantControl : platformTag) + "</div></div>" +
-        "<div class='lib-card-meta'>" + meta + "</div></div>";
+        "<div class='lib-card-meta'>" + meta + "</div>" + periodMarkup + "</div>";
       const figures = "<div class='lib-figs'><div class='lib-fig'><em>Net P&L</em><b class='" + clsSign(money(s.total_net_pnl_usd)) + "'>" + fmtUsd(s.total_net_pnl_usd) + "</b></div>" +
         "<div class='lib-fig'><em>Daily PF</em><b>" + fmtNum(s.daily_profit_factor) + "</b></div><div class='lib-fig'><em>Sharpe</em><b>" + fmtNum(s.daily_sharpe_252) + "</b></div>" +
         "<div class='lib-fig'><em>Max DD</em><b class='neg'>" + fmtUsd(money(s.max_drawdown_usd), false) + "</b></div></div>";
-      const period = curve ? (curve[0].d === curve[curve.length - 1].d ? curve[0].d : curve[0].d + " – " + curve[curve.length - 1].d) : "";
       const plot = curve
         ? "<canvas" + (view === "cards" ? " role='img' aria-label='Recorded P&amp;L curve, " + esc(period) + "'" : "") + "></canvas>"
         : "<span class='lib-curve-missing'>Curve unavailable</span>";
@@ -4163,7 +4371,7 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
         card.innerHTML = identity + "<div class='lib-tile-curve' aria-hidden='true'>" + plot + "</div>" + figures;
       } else {
         card.innerHTML = identity + "<figure class='lib-curve'><div class='lib-curve-plot'>" + plot + "</div>" +
-          (curve ? "<figcaption><span>" + esc(period) + "</span><span>Closed-trade curve</span></figcaption>" : "") + "</figure>" + figures;
+          (curve ? "<figcaption><span>Closed-trade curve</span></figcaption>" : "") + "</figure>" + figures;
       }
       if (family) {
         card.querySelector(".lib-title-open").addEventListener("click", openDetail);
@@ -4186,6 +4394,7 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
       if (view === "cards") LIB_PLOTS.set(canvas, { key: "cards:" + key, series: curve });
       else LIB_TILE_PLOTS.set(canvas, { key: "tiles:" + key, series: curve });
     });
+    reorderListNodes(cardsBox, librarySortModes[librarySort]);
     observeLibraryCurves();
   }
   function finishEquityReveals() {
@@ -4560,6 +4769,11 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
   libraryOptions.addEventListener("change", event => {
     if (event.target.dataset.libView) setLibView(event.target.dataset.libView);
     if (event.target.dataset.libPlatform) setLibPlatform(event.target.dataset.libPlatform);
+    if (event.target.id === "lib-sort") {
+      librarySort = listSortMode(librarySortModes, event.target.value, "name-asc");
+      const count = reorderListNodes($("#library-cards"), librarySortModes[librarySort]);
+      announceListSort(event.target, $("#lib-sort-status"), count, "strategy groups");
+    }
   });
   libraryOptions.addEventListener("close", () => { libraryOptions.returnValue = ""; libraryOptionsToggle.setAttribute("aria-expanded", "false"); });
 
@@ -4578,13 +4792,15 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
     const next = STATE.strategies.find((strategy) => strategy.name === event.target.value && strategy.platform === (STATE.detail && STATE.detail.platform));
     if (!next || next === STATE.detail) return;
     STATE.detail = next; STATE.tradePage = 0;
+    const entry = history.state?.edgeosLibraryDetail;
+    if (entry) saveDrillDownParent({ edgeosLibraryDetail: { ...entry, platform: next.platform, name: next.name } });
     renderDetail();
   });
 
   $("#detail-close").addEventListener("click", () => {
-    STATE.detail = null;
-    setSection("strategy-library");
-    history.pushState(null, "", "#strategy-library");
+    if (history.state?.edgeosLibraryDetail?.fromList) { history.back(); return; }
+    restoreLibraryList(libraryListReturn);
+    try { history.replaceState({ edgeosLibraryList: libraryListReturn }, "", "#strategy-library"); } catch (_) { /* in-page Close still works */ }
   });
 
   function updateRangeLabel() {
@@ -4624,36 +4840,39 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
     if (!scroller || !indicator || !label) return;
     const threshold = 56, maximum = 84;
     let startX = 0, startY = 0, distance = 0, pulling = false, active = false, refreshing = false, hideTimer;
+    let readingPanes = [];
     function hideSoon() {
       indicator.classList.remove("is-visible", "is-ready", "is-refreshing");
       clearTimeout(hideTimer);
       hideTimer = setTimeout(() => { if (!indicator.classList.contains("is-visible")) indicator.hidden = true; }, 220);
     }
     function reset() {
-      pulling = false; active = false; distance = 0;
+      pulling = false; active = false; distance = 0; readingPanes = [];
       label.textContent = "Pull to refresh";
       if (!refreshing) hideSoon();
     }
     function interactive(target) {
       if (!(target instanceof Element)) return false;
-      if (target.closest("dialog, canvas, .tablewrap, .trade-frame, .monitor-frame, [data-pull='off'], input, select, textarea, button, a, summary, [role='button'], [contenteditable='true']")) return true;
-      // The canvas may be at zero while the user's actual reading pane is not.
-      // Nested scrollports own their gestures even when they reach a boundary.
-      for (let node = target; node && node !== scroller; node = node.parentElement) {
-        if (node.scrollHeight > node.clientHeight + 1 && /^(auto|scroll)$/.test(getComputedStyle(node).overflowY)) return true;
+      return !!target.closest("dialog, canvas, .tablewrap, .trade-frame, .monitor-frame, [data-pull='off'], input, select, textarea, button, a, summary, [role='button'], [contenteditable='true']");
+    }
+    function scrollOwners(target) {
+      const panes = [];
+      for (let node = target instanceof Element ? target : null; node && node !== scroller; node = node.parentElement) {
+        if (node.scrollHeight > node.clientHeight + 1 && /^(auto|scroll)$/.test(getComputedStyle(node).overflowY)) panes.push(node);
       }
-      return false;
+      return panes;
     }
     function pageOwnsPull() {
-      return scroller.scrollTop <= 0 && !document.querySelector("dialog[open]");
+      return scroller.scrollTop <= 0 && readingPanes.every(pane => pane.scrollTop <= 0) && !document.querySelector("dialog[open]");
     }
     scroller.addEventListener("touchstart", (event) => {
       if (!MOBILE || refreshing) return;
-      // A gesture that begins below the top may fling through the top; it must
-      // never turn into a refresh halfway through. Only a gesture that starts
-      // at the extreme top can arm the pull.
-      if (event.touches.length !== 1 || scroller.scrollTop > 0 || !pageOwnsPull() || interactive(event.target)) {
+      // Snapshot the reading scrollports at gesture start. Reaching the top
+      // halfway through a normal scroll must not turn it into a refresh.
+      readingPanes = scrollOwners(event.target);
+      if (event.touches.length !== 1 || !pageOwnsPull() || interactive(event.target)) {
         if (pulling) reset();
+        else readingPanes = [];
         return;
       }
       const touch = event.touches[0];
@@ -4694,7 +4913,7 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
     scroller.addEventListener("touchcancel", reset, { passive: true });
     // Disarm immediately if anything moves the pane away from the top, even
     // before the next touchmove arrives.
-    scroller.addEventListener("scroll", () => { if (pulling && scroller.scrollTop > 0) reset(); }, { passive: true });
+    scroller.addEventListener("scroll", () => { if (pulling && !pageOwnsPull()) reset(); }, { passive: true, capture: true });
   })();
 
   document.addEventListener("submit", (event) => {

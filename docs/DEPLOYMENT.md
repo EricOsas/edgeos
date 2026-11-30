@@ -1,5 +1,13 @@
 # EdgeOS deployment and rollback policy
 
+## 2026-11-30 — per-batch Cloudflare release gate (candidate, not deployed)
+
+Owner explicitly requires publication to the **existing Cloudflare site after each completed, verified batch**, superseding the earlier four-batch hold. here.now remains unchanged and separately gated. Never promote main before exact-source CI: Workers Builds deploys every main commit, including docs.
+
+Fresh account dashboard `/workers/plans`, 2026-11-30T21:14:38Z, shows **Free / $0 / Current plan** and D1 Free limits. Read-only inspection changes no subscription, resource or credential. OAuth subscription GET403 and `standard` usage-model metadata alone were insufficient; the dashboard now supplies current-plan evidence. UI release changes only existing public HTML/CSS/JS and tests/records, not Worker/D1/bindings/cron/backend/trading data. Baseline remote main/featuref3c1447; deployment3385cb27-0f4a-416d-9174-fcbbcdc21e6b/version1c045f4f-f56c-4bb8-90f5-5afbf8e86e46100%, before candidate promotion.
+
+Required sequence: scope/review/feature commit, exact-SHA non-deploying CI, freshly reconcile main/deployment, then normal main promotion. Verify all12 allowlisted committed assets/root, private paths404 and unauthenticated API401 without reading private payloads; run live browser regression and record resulting deployment/rollback. Use exact LF blobs/archive rather than the Windows CRLF checkout for any manual deploy. Local271/271 Node, two-engine258/258 matrices each,38 publisher cases and Wrangler12/9 are not live verification or owner acceptance. No new deployment in this checkpoint.
+
 ## 2026-11-28 — Floating composer, inner hairline and locked hybrid (`18e01b8`)
 
 Both production origins serve runtime source `18e01b82eb6d549b08df958b67e12525c0bd6402` after [exact-source Static checks 46167372123](https://github.com/EricOsas/edgeos/actions/runs/46167372123) passed. Only `index.html`, `css/app.css` and `js/app.js` changed at runtime. [here.now](https://keen-mango-7h4k.here.now/) moved in place from base `01M8H6X9DNA7AAQB97AFZR1BR4` to `01M8HHF5J3EZ203ST8M18CB6EC`: 12 assets, 3 uploaded and 9 unchanged. Cache-bust values are `css/app.css?v=4ed702fee185` and `js/app.js?v=817b312aa86e`.
