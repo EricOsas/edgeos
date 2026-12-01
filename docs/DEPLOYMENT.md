@@ -1,5 +1,16 @@
 # EdgeOS deployment and rollback policy
 
+## 2026-12-01 — batch 2 released to the Worker (`7372649`)
+
+Owner authority: keep releasing verified batches to the existing Cloudflare Worker; here.now publishing stays deferred until batches 2–4 are complete. No production backend, D1 or scheduler change was made.
+
+**Runtime release.** `7372649` (rail frame 52px/36px/8px with a constant icon centre, symmetric composer-note margins, Library view folded into the options card, platform kept in the toolbar, dead preview caption removed) passed static checks [46619977253](https://github.com/EricOsas/edgeos/actions/runs/46619977253) and the local gates recorded in the changelog, then deployed through Workers Builds (`2026-12-01T09:48:30Z`, version `d49c31a4-a959-42f3-b6ed-02db9362b1de`) on a plain fast-forward of `main`.
+
+**Live verification of `7372649`.** Allowlisted assets `index.html`, `css/app.css`, `js/app.js`, `js/attribution.js`, `js/accounts-view.js` fetched from the Worker are byte-identical to the commit (CRLF→LF normalised). A live browser check reports `fails: []`: rail 52 wide with a 36px link at 8px inset, icon centre 26px and right gap 8px at 0/150/350ms; advisory-note gaps 8/8 at 1440 and at 320/390/465 with a 9px nav gap; the Library toolbar exposes platform, search and options but no view control; the options card exposes Sort and View only with no platform radios; card figures hold only their plot.
+
+**Rollback.** `git revert 7372649` on `main`; no force-push and no history rewrite. No new site, DNS or secret change.
+
+
 ## 2026-12-01 — batch 1 and the neutral popup-glass follow-up released to the Worker (`c6934ae`)
 
 Owner authority: publish to the existing Cloudflare site after each completed, verified batch; here.now stays separate and was not touched. Workers Builds deploys every `main` commit, so the normal fast-forward promotion below is the production release; exact-source CI ran on the feature branch before it.

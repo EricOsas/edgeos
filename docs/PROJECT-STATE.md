@@ -1,5 +1,14 @@
 # EdgeOS project state
 
+## 2026-12-01 — batch 2 released: sidebar frame, composer note, Library options card and preview frame
+
+**Production.** The existing Worker `https://edgeos-ai.osamwonyi10.workers.dev/` serves `7372649b79705e40ffd9c3ad7f36729923d33c57` (fast-forward `main`; Workers Builds deployment `2026-12-01T09:48:30Z`, version `d49c31a4-a959-42f3-b6ed-02db9362b1de`). Fresh readback matches `index.html`, `css/app.css`, `js/app.js` and `js/accounts-view.js` byte-for-byte; a live Playwright run reports `fails: []` for the four fixes and the Library options change.
+
+**Ownership.** DeepAI (DeepSeek V4.1) continues batches 2–4 in worktree `e6f8d7/accent-release`. Batch 2 is delivered and awaits owner verification; batch 3 (Accounts options parity) and batch 4 (remaining queued corrections) are next. The Builder AI capability and the Claude/RoboQuant workspace merge stay behind a written-scope/design approval gate and are not claimed working.
+
+**Gates recorded.** Node **271/271**; Chrome 150 layout matrix **20/20**; Chromium 101 layout matrix **20/20**; static checks [46619977253](https://github.com/EricOsas/edgeos/actions/runs/46619977253) passed. The older phone adaptive fixture keeps eight pre-existing failures that reproduce on the pre-change commit; its rail constants were updated to 52px.
+
+
 ## 2026-12-01 — batch 1 released; neutral glass corrected; transfer to the next DeepAI session
 
 **Production.** The existing Worker `https://edgeos-ai.osamwonyi10.workers.dev/` serves `c6934ae3ef4cc81e8c431376c4dad7709942e383` (normal fast-forward `main`; Workers Builds deployed it). here.now was left untouched and stays deferred. Exact-source CI [46587777596](https://github.com/EricOsas/edgeos/actions/runs/46587777596) passed; live readback is 12/12 byte-exact assets, root equivalent, four private paths 404 and unauthenticated `/api/accounts` 401. Live navigation passed Chrome 150 6/6 and Chromium 101 6/6 at 480/360/465 in both themes. The owner's correction removed the blue tint: popup glass is neutral `rgb(18 18 18 / 36%)` dark / `rgb(18 18 18 / 26%)` light with `blur(5px)`; the sidebar blurs only at ≤420px; the Integrations sheet leaves a visible, blurred frame of Settings behind it (`calc(100% - 24px)` wide, capped to 80% of the phone viewport).
