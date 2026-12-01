@@ -10,7 +10,7 @@ Owner authority: publish to the existing Cloudflare site after each completed, v
 
 **Deployment IDs.** The saved Wrangler OAuth token returned `401 Authentication error` for the deployments/versions API during this release, so a fresh deployment/version ID could not be read; live exact bytes plus browser behaviour are the release proof. The last recorded rollback pair remains deployment `3385cb27-0f4a-416d-9174-fcbbcdc21e6b` / version `1c045f4f-f56c-4bb8-90f5-5afbf8e86e46`. Roll back with a scoped `git revert` and a normal push, never a force-push.
 
-**Follow-up record.** Docs/tests-only commits after `c6934ae` (`53c49bc`, `7c1a0a7`) record this release, the owner's Builder AI/workspace direction, the session handoff and the live-readback helper, and make the rail sampler timing-robust. They change no asset, data, Worker or config byte, so the served runtime remains `c6934ae` while `main` head is `7c1a0a7`; live readback against `7c1a0a7` is still 12/12 exact with the same 404/401 results. here.now remains at its last published release and is deferred until batches 2–4 are done.
+**Follow-up record.** Docs/tests-only commits after `c6934ae` record this release, the owner's Builder AI/workspace direction, the session handoff and the live-readback helper, and make the rail sampler timing-robust. They change no asset, data, Worker or config byte, so the served runtime remains `c6934ae`; live readback against the records commit is still 12/12 exact with the same 404/401 results. here.now remains at its last published release and is deferred until batches 2–4 are done.
 
 ## 2026-11-30 — per-batch Cloudflare release gate (candidate, not deployed)
 
