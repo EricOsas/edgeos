@@ -10,7 +10,7 @@ Owner authority: keep releasing each completed, verified batch to the existing C
 
 **Live browser proof (Chrome 150).** Library fixture passed 4/4 at 1440/390 × dark/light (collapsed search, in-field clear, Platform placement, chart gap, tile period). Composer parity passed 4/4 at 1440/390 × both themes. At 900px, hovering the rail expanded it to 220px over the canvas with the canvas left at 52px, width 848px and scroll width 900 unchanged (dark and light; the first dark hover sample fired before the 500ms intent timer and passed on retry). Live Parameters boundaries measure 1px `rgb(195, 206, 223)` light and `rgb(39, 44, 54)` dark with the 44px summary unchanged.
 
-**Rollback.** `git revert e33abb5` on `main`, or roll the Worker back to batch-2 version `d49c31a4-a959-42f3-b6ed-02db9362b1de`. No force-push, new site, DNS or secret change.
+**Records build.** The docs-only `64ffb4c` build can own the current deployment slot after this record; it serves the same verified runtime bytes, so `e71e27b3` remains the runtime release version. **Rollback.** `git revert e33abb5` on `main`, or roll the Worker back to batch-2 version `d49c31a4-a959-42f3-b6ed-02db9362b1de`. No force-push, new site, DNS or secret change.
 
 ## 2026-12-01 — batch 2 released to the Worker (`7372649`)
 
