@@ -1,5 +1,14 @@
 # EdgeOS project state
 
+## 2026-12-01 — batch 1 released; neutral glass corrected; transfer to the next DeepAI session
+
+**Production.** The existing Worker `https://edgeos-ai.osamwonyi10.workers.dev/` serves `c6934ae3ef4cc81e8c431376c4dad7709942e383` (normal fast-forward `main`; Workers Builds deployed it). here.now was left untouched and stays deferred. Exact-source CI [46587777596](https://github.com/EricOsas/edgeos/actions/runs/46587777596) passed; live readback is 12/12 byte-exact assets, root equivalent, four private paths 404 and unauthenticated `/api/accounts` 401. Live navigation passed Chrome 150 6/6 and Chromium 101 6/6 at 480/360/465 in both themes. The owner's correction removed the blue tint: popup glass is neutral `rgb(18 18 18 / 36%)` dark / `rgb(18 18 18 / 26%)` light with `blur(5px)`; the sidebar blurs only at ≤420px; the Integrations sheet leaves a visible, blurred frame of Settings behind it (`calc(100% - 24px)` wide, capped to 80% of the phone viewport).
+
+**Ownership.** Batch 1 is finished. This session is transferring to a new DeepAI session, which continues batches 2–4 with the same repository/worktree (`fix/accent-ring-mobile-meta`). The full handoff is [HANDOFF-2026-12-01](HANDOFF-2026-12-01.md). The owner additionally directs that the Builder gain real AI capability (normal conversation, scoped strategy/account/research access, web search, image generation, Python) and that sidebar/folders/projects/artefacts merge Claude and RoboQuant **design and functionality** without mixing their design notes; both are design/back-end gated and are not claimed working. here.now publishing waits until batches 2–4 are done.
+
+**Follow-up.** A docs/tests-only commit after the release records this state and makes the 480px rail sampler arm before pointer movement (a Chromium 101 run missed the intermediate frame once; end state reserved correctly and two live reruns passed). It changes no runtime asset. Rollback reference remains deployment `3385cb27-0f4a-416d-9174-fcbbcdc21e6b` / version `1c045f4f-f56c-4bb8-90f5-5afbf8e86e46`; use a scoped revert, never force-push. Owner live acceptance is still pending; delivered work stays `status:awaiting-user-verification`.
+
+**DeepAI**
 ## 2026-11-30 — verified local UI candidate; per-batch Cloudflare authority
 
 Owner's latest instruction is to deploy **each completed, verified batch to the existing Cloudflare site**, superseding the all-four-batches hold. here.now remains separate. No main push until exact-source CI, privacy and fresh-base gates pass; every main commit triggers Workers Builds.

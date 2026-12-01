@@ -186,17 +186,29 @@ try {
         await click(await point('#lib-search-toggle'));
         assert(await evaluate("document.activeElement.id==='lib-filter'"), 'Native search activation');
         await send('Input.insertText', {text:'Gold X9'});
-        await move(27, 460);
-        const frames = await evaluate(`new Promise(resolve => {
-          const samples=[], start=performance.now(), rail=document.querySelector('.rail'), pane=document.querySelector('.canvas');
-          function frame() {
-            const r=rail.getBoundingClientRect(), p=pane.getBoundingClientRect();
-            samples.push([r.width, p.left, p.width]);
-            if (r.width>=219.5 || performance.now()-start>1500) resolve(samples);
-            else requestAnimationFrame(frame);
-          }
-          requestAnimationFrame(frame);
-        })`);
+        const sampleRail = async () => {
+          // Arm the sampler before the pointer moves: a fast engine can finish the
+          // width transition while the CDP evaluate round-trip is still in flight.
+          const framesPromise = evaluate(`new Promise(resolve => {
+            const samples=[], start=performance.now(), rail=document.querySelector('.rail'), pane=document.querySelector('.canvas');
+            function frame() {
+              const r=rail.getBoundingClientRect(), p=pane.getBoundingClientRect();
+              samples.push([r.width, p.left, p.width]);
+              if (r.width>=219.5 || performance.now()-start>1500) resolve(samples);
+              else requestAnimationFrame(frame);
+            }
+            requestAnimationFrame(frame);
+          })`);
+          await move(27, 460);
+          return framesPromise;
+        };
+        let frames = [];
+        for (let attempt = 0; attempt < 3; attempt++) {
+          await move(440, 450);
+          await delay(350);
+          frames = await sampleRail();
+          if (frames.some(([width]) => width > 56 && width < 219)) break;
+        }
         const [rail, left, pane] = frames.at(-1);
         result.narrowRail = {rail, left, pane, intermediate:frames.filter(([width])=>width>56&&width<219).length};
         assert(rail >= 219.5 && left >= rail - 1, '480px native hover reserves the rail track: ' + JSON.stringify(result.narrowRail));

@@ -1,5 +1,17 @@
 # EdgeOS deployment and rollback policy
 
+## 2026-12-01 — batch 1 and the neutral popup-glass follow-up released to the Worker (`c6934ae`)
+
+Owner authority: publish to the existing Cloudflare site after each completed, verified batch; here.now stays separate and was not touched. Workers Builds deploys every `main` commit, so the normal fast-forward promotion below is the production release; exact-source CI ran on the feature branch before it.
+
+**Runtime release.** `ac992e0` (batch 1: list context/restoration, responsive stable sorting, rail guard, dialog isolation, composer focus) passed exact-source CI [46520362584](https://github.com/EricOsas/edgeos/actions/runs/46520362584) and was promoted to `main`. The follow-up `c6934ae` (neutral untinted popup glass, small-phone sidebar blur, roomier-phone plain scrim, phone sheet frame keeping Settings visible behind Integrations) passed exact-source CI [46587777596](https://github.com/EricOsas/edgeos/actions/runs/46587777596) and was then promoted with `git push origin HEAD:main`. Both promotions were normal fast-forwards; no force-push, no second site, no Worker/D1/config/binding/cron/backend changes.
+
+**Live verification of `c6934ae`.** Fresh readback against the commit: **12/12** allowlisted assets byte-exact, root equivalent to the committed HTML, `/data/accounts.json`, `/data/accounts-snapshot.json`, `/wrangler.jsonc` and `/.assetsignore` all **404**, unauthenticated `/api/accounts` **401**. Live browser navigation: Chrome 150.0.7871.24 **6/6** and Chromium 101.0.4950.0 **6/6** at 480 narrow desktop, 360 tecno portrait and 465 roomier phone, dark and light. A first 101 run missed only the rail's intermediate transition frame (end state had `left == rail == 220`, i.e. content reserved, no overlap); the harness now arms the sampler before the pointer move and retries, and two fresh live 101 runs passed 2/2 each. Runtime assets were not changed by that harness correction.
+
+**Deployment IDs.** The saved Wrangler OAuth token returned `401 Authentication error` for the deployments/versions API during this release, so a fresh deployment/version ID could not be read; live exact bytes plus browser behaviour are the release proof. The last recorded rollback pair remains deployment `3385cb27-0f4a-416d-9174-fcbbcdc21e6b` / version `1c045f4f-f56c-4bb8-90f5-5afbf8e86e46`. Roll back with a scoped `git revert` and a normal push, never a force-push.
+
+**Follow-up record.** A docs/tests-only commit after `c6934ae` records this release, the owner's Builder AI/workspace direction and the session handoff, and makes the rail sampler timing-robust. It changes no asset, data, Worker or config byte, so the served runtime remains `c6934ae`. here.now remains at its last published release and is deferred until batches 2–4 are done.
+
 ## 2026-11-30 — per-batch Cloudflare release gate (candidate, not deployed)
 
 Owner explicitly requires publication to the **existing Cloudflare site after each completed, verified batch**, superseding the earlier four-batch hold. here.now remains unchanged and separately gated. Never promote main before exact-source CI: Workers Builds deploys every main commit, including docs.
