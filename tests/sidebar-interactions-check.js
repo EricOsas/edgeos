@@ -31,7 +31,7 @@ async (page) => {
           const width = async () => (await rail.boundingBox()).width;
           const settle = () => tab.waitForTimeout(400);
           const compact = async message => assert(
-            !await rail.evaluate(el => el.classList.contains('rail-expanded')) && Math.abs(await width() - 55) < 1, message);
+            !await rail.evaluate(el => el.classList.contains('rail-expanded')) && Math.abs(await width() - 52) < 1, message);
           await compact(`${mode}: compact rail must remain available`);
           const badge = await rail.locator('.brand-sq').boundingBox();
           const railBox = await rail.boundingBox();
@@ -111,7 +111,7 @@ async (page) => {
             grid: parseFloat(getComputedStyle(document.querySelector('.shell')).gridTemplateColumns),
             logos: ['.brand-word', '.brand-sq'].filter(selector => getComputedStyle(document.querySelector(selector)).display !== 'none').length
           }));
-          assert(frame.grid === 55 && frame.logos === 1, 'Drag overlay must preserve the canvas track and one logo');
+          assert(frame.grid === 52 && frame.logos === 1, 'Drag overlay must preserve the canvas track and one logo');
           await pointer('move', 176);
           assert(Math.abs(await width() - 180) < 2, `Drag width must follow the pointer at its second position; got ${await width()}`);
           const word = await rail.locator('.brand-word').boundingBox();

@@ -144,6 +144,18 @@ try {
       }
       assert(ready, 'Site data and chart initialized');
       await evaluate('Promise.race([document.fonts.ready,new Promise(resolve=>setTimeout(resolve,4000))]).then(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))))');
+      /* Rail and viewport settle before density is read, so a mid-transition width cannot change the measured band. */
+      await evaluate(`new Promise(resolve => {
+        const pane = document.querySelector('.canvas');
+        let last = -1, stable = 0, frames = 0;
+        function step() {
+          const width = pane.clientWidth;
+          stable = width === last ? stable + 1 : 0; last = width; frames++;
+          if (stable >= 3 || frames > 180) return resolve();
+          requestAnimationFrame(step);
+        }
+        requestAnimationFrame(step);
+      })`);
       result.layout = await evaluate(snapshot);
       if (profile.name === 'tecno-portrait') {
         // Headless Chromium omits Android browser chrome; model its visible bounds
@@ -227,12 +239,12 @@ try {
           await delay(400);
           const edge = await evaluate(`(() => {const r=document.querySelector('.rail').getBoundingClientRect(), p=document.querySelector('.canvas').getBoundingClientRect(); return {width:innerWidth, rail:r.right, canvas:p.left, available:p.width};})()`);
           const reserved = width >= 460 && width <= 550;
-          assert(edge.width===width && edge.rail>=219.5 && Math.abs(edge.canvas-(reserved?edge.rail:55))<1, 'Narrow desktop track applies only inside its measured width band: ' + JSON.stringify(edge));
+          assert(edge.width===width && edge.rail>=219.5 && Math.abs(edge.canvas-(reserved?edge.rail:52))<1, 'Narrow desktop track applies only inside its measured width band: ' + JSON.stringify(edge));
           if (reserved) assert(edge.available>=240, 'The track leaves at least 240px of desktop canvas');
           result.narrowRail.boundaries.push(edge);
         }
         await move(450, 450);
-        assert(await evaluate(`new Promise(resolve => { const start=performance.now(); function frame(){const w=document.querySelector('.rail').getBoundingClientRect().width;if(w<=55.5||performance.now()-start>1000)resolve(w<=55.5);else requestAnimationFrame(frame);} requestAnimationFrame(frame); })`), 'Moving off the rail restores the collapsed track');
+        assert(await evaluate(`new Promise(resolve => { const start=performance.now(); function frame(){const w=document.querySelector('.rail').getBoundingClientRect().width;if(w<=52.5||performance.now()-start>1000)resolve(w<=52.5);else requestAnimationFrame(frame);} requestAnimationFrame(frame); })`), 'Moving off the rail restores the collapsed track');
         await click(await point(x9 + ' .lib-title-open'));
         assert(await evaluate("document.querySelector('.canvas').dataset.section==='detail' && /^Gold X9/.test(document.querySelector('#detail-title').textContent)"), 'Trusted left-card click still opens X9');
         await click(await point('#detail-close'));
@@ -323,6 +335,7 @@ try {
       if (compactChooser) {
         await activate('#lib-options-toggle');
         assert(await evaluate("document.querySelector('#lib-options').open"), 'Native activation opens the compact chooser');
+        await evaluate("document.querySelector('#lib-option-cards').focus()");
         await send('Input.dispatchKeyEvent', { type:'keyDown', key:'ArrowLeft', code:'ArrowLeft', windowsVirtualKeyCode:37 });
         await send('Input.dispatchKeyEvent', { type:'keyUp', key:'ArrowLeft', code:'ArrowLeft', windowsVirtualKeyCode:37 });
         assert(await evaluate("document.querySelector('#lib-option-tiles').checked&&document.querySelector('#library-cards').classList.contains('tiles')"), 'Native radio keyboard selection switches to Tiles');
@@ -345,10 +358,12 @@ try {
         if (!profile.mobile && !profile.touch) await send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: profile.width - 24, y: Math.floor(profile.height / 2) });
         result.library.nativeControls = 'chooser activation, radio arrows, Escape/focus return, inside/outside pointer';
       } else {
-        await activate('#lib-view [data-lib-view="tiles"]');
+        await activate('#lib-options-toggle');
+        await activate('label[for="lib-option-tiles"]');
         assert(await evaluate("document.querySelector('#library-cards').classList.contains('tiles')"), 'Native activation selects Tiles');
-        await activate('#lib-view [data-lib-view="cards"]');
+        await activate('label[for="lib-option-cards"]');
         assert(await evaluate("document.querySelector('#library-cards').classList.contains('cards')"), 'Native activation restores Cards');
+        await evaluate("document.querySelector('#lib-options').close()");
         result.library.nativeControls = 'Tiles and Cards native activations';
       }
       await evaluate("document.querySelector(document.documentElement.dataset.navigation==='phone'?'.phone-link[data-section=overview]':'.rail-link[data-section=overview]').click()");

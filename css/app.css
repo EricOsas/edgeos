@@ -79,7 +79,7 @@ tr[tabindex]:focus-visible, [tabindex]:focus-visible {
 td.num, th.num { text-align: right; }
 
 :root {
-  --rail-width: 55px;
+  --rail-width: 52px;
   --rail-expanded-width: 220px;
   --card: #12151b;
   --ground: #0b0d12;
@@ -216,7 +216,7 @@ td.num, th.num { text-align: right; }
   box-shadow: none !important;
 }
 .rail .brand {
-  padding: 0 10px 16px 10px;
+  padding: 0 8px 16px;
   margin-bottom: 12px;
   border-bottom: 1px solid var(--border);
   flex-shrink: 0;
@@ -256,8 +256,8 @@ td.num, th.num { text-align: right; }
   display: flex;
   justify-content: center;
   align-items: center;
-  width: 34px;
-  height: 34px;
+  width: 36px;
+  height: 36px;
   border-radius: 6px;
   background: var(--accent);
   color: #ffffff !important;
@@ -337,7 +337,7 @@ td.num, th.num { text-align: right; }
   align-items: center;
   gap: 12px;
   padding: 9px;
-  margin: 0 10px;
+  margin: 0 8px;
   color: var(--muted);
   border-radius: 9px;
   text-decoration: none;
@@ -351,9 +351,9 @@ td.num, th.num { text-align: right; }
   transition: background var(--theme-color-duration, 150ms) ease, color var(--theme-color-duration, 150ms) ease;
 }
 .shell:not(.rail-pinned) .rail:not(.rail-expanded):not(.rail-hover):is(.rail-collapsed, :not(:hover)):not(.rail-dragging) .rail-link {
-  width: 34px;
-  margin-inline: 10px;
-  padding: 9px 8px;
+  width: 36px;
+  margin-inline: 8px;
+  padding: 9px;
   gap: 0;
   justify-content: flex-start;
 }
@@ -964,7 +964,6 @@ button.int-row.acc-provider:disabled { cursor: not-allowed; opacity: 0.72; }
 .lib-choice svg, .lib-icon svg, .lib-radio-group svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
 :is(#lib-options, #acc-options) { position: fixed; top: 50%; left: 50%; margin: 0; transform: translate(-50%, -50%); width: min(320px, calc(100% - 32px)); max-height: 80vh; padding: 20px; border: 1px solid var(--panel-line); border-radius: 14px; background: var(--surface); color: var(--text); box-shadow: var(--shadow); }
 :is(#lib-options, #acc-options)[open] { overflow: auto; overscroll-behavior: contain; }
-.canvas:not(.lib-compact) #lib-options > [data-lib-compact-option] { display: none; }
 .list-sort-field { display: grid; gap: 8px; margin-bottom: 16px; font-size: 12px; color: var(--muted); }
 .list-sort-field select { width: 100%; min-width: 0; min-height: 44px; padding: 6px 8px; border: 1px solid var(--panel-line); border-radius: 6px; background: var(--recessed); color: var(--text); font: inherit; }
 dialog:modal { overscroll-behavior: contain; }
@@ -1012,8 +1011,6 @@ dialog:modal { overscroll-behavior: contain; }
 .lib-curve { display: flex; flex: 1; flex-direction: column; min-width: 0; margin: 0; }
 .lib-curve-plot { height: 112px; min-height: 112px; }
 .lib-curve canvas { display: block; width: 100%; height: 112px; }
-.lib-curve figcaption { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-top: 5px; font-size: 10px; line-height: 1.5; color: var(--muted); font-variant-numeric: tabular-nums; }
-.lib-curve figcaption span:last-child { flex: none; }
 .lib-curve-missing { display: flex; align-items: center; justify-content: center; height: 100%; margin: 0; font-size: 11px; color: var(--muted); }
 .lib-cards.tiles .lib-card {
   display: grid; grid-template-columns: 92px minmax(0, 1fr);
@@ -1046,7 +1043,6 @@ dialog:modal { overscroll-behavior: contain; }
 :where(.canvas.lib-compact) .lib-family-foot .lib-open { width: 100%; min-height: 32px; font-size: 10.5px; }
 :where(.canvas.lib-compact) .lib-cards.tiles .lib-family { grid-template-columns: minmax(0, 1fr); grid-template-areas: "identity" "variant" "curve" "figs" "foot"; }
 .lib-cards.tiles .lib-fig b { font-size: 12px; white-space: nowrap; overflow-wrap: normal; }
-:where(.canvas.lib-compact) .lib-selectors { display: none; }
 :where(.canvas.lib-compact) .lib-commandbar { gap: 4px; margin-bottom: 10px; }
 :where(.canvas.lib-compact) .lib-commandbar .tabs button { padding: 9px 7px; font-size: 11px; }
 :where(.canvas.lib-compact) .lib-actions { gap: 2px; padding-bottom: 3px; }
@@ -1066,8 +1062,6 @@ dialog:modal { overscroll-behavior: contain; }
 :where(.canvas.lib-compact) .lib-fig em { font-size: 9px; white-space: nowrap; }
 :where(.canvas.lib-compact) .lib-fig b { font-size: 10.5px; white-space: nowrap; overflow-wrap: normal; }
 :where(.canvas.lib-compact) .lib-curve-plot, :where(.canvas.lib-compact) .lib-curve canvas { height: 84px; min-height: 84px; }
-:where(.canvas.lib-compact) .lib-curve figcaption { font-size: 9px; }
-:where(.canvas.lib-compact) .lib-curve figcaption span:last-child { display: none; }
 :where(.canvas.lib-compact) .lib-cards.tiles .lib-card { grid-template-columns: minmax(0, 1fr); grid-template-areas: "identity" "curve" "figs"; gap: 7px; }
 :where(.canvas.lib-compact) .lib-tile-curve { width: 100%; height: 40px; align-self: stretch; }
 :where(.canvas.lib-compact) .lib-tile-curve canvas { height: 40px; }
@@ -1483,7 +1477,7 @@ input, select, textarea { max-width: 100%; }
 }
 [data-navigation="phone"] .rail #brand .brand-sq { display: none !important; }
 [data-navigation="phone"] .rail #brand .brand-word { display: flex !important; opacity: 1 !important; width: auto !important; }
-[data-navigation="phone"] .rail .rail-link { width: auto !important; margin-inline: 8px !important; padding: 9px 12px !important; gap: 12px !important; }
+[data-navigation="phone"] .rail .rail-link { width: auto !important; margin-inline: 8px !important; padding: 9px !important; gap: 12px !important; }
 [data-navigation="phone"] .rail .rail-link span { opacity: 1 !important; width: auto !important; }
 [data-navigation="phone"] .rail .rail-link:focus-visible { outline: 2px solid var(--accent-muted); outline-offset: -2px; }
 
@@ -1647,7 +1641,7 @@ input, select, textarea { max-width: 100%; }
 
 .chat-dock { position: relative; grid-column: 1; grid-row: 4; align-self: start; z-index: 1; min-width: 0; }
 .chat-dock::before { content: none; }
-.chat-note { display: block; margin: 8px auto 0; max-width: 58ch; color: var(--muted); font-size: .6875rem; line-height: 1.45; text-align: center; overflow-wrap: anywhere; }
+.chat-note { display: block; margin: 8px auto; max-width: 58ch; color: var(--muted); font-size: .6875rem; line-height: 1.45; text-align: center; overflow-wrap: anywhere; }
 .chat-note[data-kind="error"] { color: var(--negative); }
 .chat-composer { position: relative; width: 100%; min-width: 0; display: flex; flex-direction: column; gap: 8px; min-height: 80px; background: var(--builder-surface); border: 1px solid var(--builder-rule); border-radius: 14px; padding: 8px 10px; box-shadow: none; }
 .chat.started .chat-composer { border-color: var(--builder-rule-strong); }

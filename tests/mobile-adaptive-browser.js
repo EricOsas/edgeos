@@ -60,7 +60,7 @@ async (page, { baseUrl = 'http://127.0.0.1:8770/', outputDir, onlyProfiles } = {
         return {buttons:getComputedStyle(el,'::-webkit-scrollbar-button').display,standard:CSS.supports('scrollbar-color','auto'),badgeLeft:badge.left,linkLeft:link.left,linkWidth:link.width,iconCenter:icon.left+icon.width/2,badgeCenter:badge.left+badge.width/2,linkRight:link.right,contentRight:el.getBoundingClientRect().left+el.clientWidth};
       });
       assert(railLayout.buttons==='none'||railLayout.standard,'no duplicated scrollbar arrow buttons');
-      if(!p.pin&&!p.mobile)assert(railLayout.linkWidth===34&&railLayout.linkLeft===railLayout.badgeLeft&&Math.abs(railLayout.iconCenter-railLayout.badgeCenter)<0.1&&railLayout.linkRight<=railLayout.contentRight,'collapsed rail alignment '+JSON.stringify(railLayout));
+      if(!p.pin&&!p.mobile)assert(railLayout.linkWidth===36&&railLayout.linkLeft===railLayout.badgeLeft&&Math.abs(railLayout.iconCenter-railLayout.badgeCenter)<0.1&&Math.abs(railLayout.contentRight-railLayout.linkRight-8)<0.1,'collapsed rail alignment '+JSON.stringify(railLayout));
       checks.push({railLayout});
       await fit('Overview initial');
       if ([320,390,430,600,768,1024,1440].includes(p.width)) await screenshot('overview');
@@ -81,7 +81,7 @@ async (page, { baseUrl = 'http://127.0.0.1:8770/', outputDir, onlyProfiles } = {
         await edge.focus();await tab.keyboard.press('ArrowRight');await wait();
         const open=await state();
         assert(open.expanded,'keyboard edge expansion');
-        assert(Math.abs(open.canvasX-((p.mobile&&p.width>=600)||p.pin?220:55))<1,'overlay versus shift');
+        assert(Math.abs(open.canvasX-((p.mobile&&p.width>=600)||p.pin?220:52))<1,'overlay versus shift');
       }
       if(p.mobile) assert(!await tab.locator('#pin-toggle').isVisible(),'no mobile pin');
       if(p.name==='mobile-390'||p.name==='mobile-768') await screenshot('expanded');
@@ -137,7 +137,7 @@ async (page, { baseUrl = 'http://127.0.0.1:8770/', outputDir, onlyProfiles } = {
         await tab.mouse.move(p.width-10,10);await wait();assert(!(await state()).expanded,'mouse leave dismisses');
         let b=await edge.boundingBox();const x=b.x+b.width/2,y=Math.min(b.y+90,p.height-20);
         await tab.mouse.move(x,y);await tab.mouse.down();await tab.mouse.move(x+75,y);await tab.waitForTimeout(60);
-        const middle=await state();assert(middle.rail>55&&middle.rail<220,'continuous intermediate drag geometry');checks.push({dragMiddle:middle});
+        const middle=await state();assert(middle.rail>52&&middle.rail<220,'continuous intermediate drag geometry');checks.push({dragMiddle:middle});
         await screenshot('drag-middle');await tab.mouse.move(x+190,y);await tab.mouse.up();await wait();assert((await state()).expanded,'full drag hold');
         await tab.mouse.move(p.width-10,10);await wait();assert((await state()).expanded,'hold before mouse re-entry');
         await tab.mouse.move(20,120);await tab.mouse.move(p.width-10,10);await wait();assert(!(await state()).expanded,'fresh entry then leave releases hold');

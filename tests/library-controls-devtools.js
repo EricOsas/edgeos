@@ -13,7 +13,7 @@ async () => {
   const nav = () => $(document.documentElement.dataset.navigation === 'phone' ? '.phone-link[data-section="strategy-library"]' : '.rail-link[data-section="strategy-library"]');
   const cards = () => all('#library-cards .lib-card');
   const canvases = () => all('#library-cards canvas');
-  const modes = all('#lib-view button');
+  const modes = all('#lib-options input[data-lib-view]');
   const response = await fetch('data/strategies.json');
   assert(response.ok, 'Original public research source loads');
   const records = (await response.json()).strategies;
@@ -24,15 +24,19 @@ async () => {
   records.forEach(s => { const key = groupKey(s); if (!groups.has(key)) groups.set(key, []); groups.get(key).push(s); });
   const groupCount = groups.size;
   const cardStrategy = card => { const select = card.querySelector('.lib-variant-select'); return byKey.get(select ? card.dataset.family.split('::')[0] + '::' + select.value : card.dataset.strategy); };
+  /* Account/provider traffic from earlier Settings taps in this page must not be attributed to the Library. */
+  let resourceStart = performance.getEntriesByType('resource').length;
   nav().click();
   await wait(() => cards().length === groupCount, 'default cards');
   const title = card => card.querySelector('.lib-card-top > :first-child').firstChild.textContent.trim();
   const isAlphabetical = () => cards().every((card, i, list) => !i || title(list[i - 1]).localeCompare(title(card), undefined, {numeric:true,sensitivity:'base'}) <= 0);
   assert(isAlphabetical(), 'Library starts A–Z even when the Monitor is sorted by P&L');
-  assert($('#lib-view [data-lib-view="cards"]').getAttribute('aria-pressed') === 'true', 'Cards is the fresh default');
+  assert($('#lib-options input[data-lib-view="cards"]').checked, 'Cards is the fresh default');
   assert($('#lib-platform [data-lib-platform="all"]').getAttribute('aria-pressed') === 'true', 'All is the fresh default');
   assert(modes.length === 2 && modes.map(b => b.dataset.libView).join(',') === 'tiles,cards', 'Exactly Tiles/Cards, no removed List or Grid');
-  assert(modes.every(b => b.querySelector('svg') && b.getAttribute('aria-label') && !b.textContent.trim()), 'View controls are named icons');
+  assert(modes.every(input => !input.getClientRects().length && input.labels[0]?.querySelector('svg') && input.labels[0].title), 'View controls stay inside the options card as named icons');
+  assert(!$('#lib-view') && !$('#lib-platform [data-lib-view]'), 'The toolbar exposes only search and platform beside the options card');
+  assert($('#lib-platform').getClientRects().length > 0 && $('#lib-options-toggle').getClientRects().length > 0, 'Platform and options controls remain outside the card');
   const wideSearch = innerWidth >= 1180;
   if (wideSearch) assert(!$('#lib-search-panel').hidden && $('#lib-search-toggle').getAttribute('aria-expanded') === 'true', 'Search starts open on wide desktop');
   else assert($('#lib-search-panel').hidden && !$('#lib-filter').getClientRects().length, 'Search starts collapsed below the wide desktop breakpoint');
@@ -46,7 +50,9 @@ async () => {
     assert(full.includes(first) && full.includes(last), 'Complete recorded dates remain accessible');
     const meta = card.querySelector('.lib-card-meta').getBoundingClientRect(), p = period.getBoundingClientRect();
     assert(Math.abs(p.left - meta.left) <= 1 && p.top >= meta.bottom && p.bottom <= card.querySelector('.lib-curve-plot').getBoundingClientRect().top, 'Period sits below the asset and above the curve, left-aligned');
-    assert(!card.querySelector('figcaption')?.textContent.includes(first), 'The former below-curve date is not duplicated');
+    assert(!card.querySelector('figcaption'), 'The card keeps no dead below-curve caption');
+    const figure = card.querySelector('.lib-curve');
+    if (figure) assert(figure.children.length === 1 && figure.firstElementChild.classList.contains('lib-curve-plot'), 'The curve figure holds only its plot, with no empty bottom frame');
   };
   for (const card of cards()) {
     const source = cardStrategy(card);
@@ -111,13 +117,43 @@ async () => {
     assert(gotobi.querySelector('.lib-card-meta').textContent.includes(source.instrument), 'Gotobi card still names the traded asset underneath');
   }
 
-  const first = canvases().find(c => c.dataset.reveal === 'pending') || canvases()[0];
+  let first = canvases().find(c => c.dataset.reveal === 'pending');
+  if (!first) {
+    /* Every curve here may already have revealed; a Library re-entry starts a fresh cycle that can be sampled. */
+    const away = document.documentElement.dataset.navigation === 'phone' ? $('.phone-link[data-section="overview"]') : $('.rail-link[data-section="overview"]');
+    away.click();
+    await wait(() => document.querySelector('.canvas').dataset.section === 'overview', 'Overview before a fresh reveal cycle');
+    nav().click();
+    await wait(() => cards().length > 0, 'Library cards after a fresh reveal cycle');
+    /* The deliberate Overview visit above may load Overview's own data; privacy is asserted from the Library return. */
+    resourceStart = performance.getEntriesByType('resource').length;
+    first = canvases().find(c => c.dataset.reveal === 'pending');
+  }
+  assert(first, 'A pending curve is available for the intermediate-frame check');
+  const sampleReveal = async canvas => {
+    const frames = [], limit = performance.now() + 3000;
+    while (performance.now() < limit) {
+      frames.push({clip:getComputedStyle(canvas).clipPath,state:canvas.dataset.reveal});
+      if (canvas.dataset.reveal === 'complete' && frames.length > 2) break;
+      await frame();
+    }
+    return frames;
+  };
   first.parentElement.scrollIntoView({block:'center'});
-  const motion = [];
-  await wait(() => first.dataset.reveal !== 'pending', 'first visible curve');
-  const start = performance.now();
-  while (performance.now() - start < 300) { motion.push({ms:Math.round(performance.now()-start),clip:getComputedStyle(first).clipPath,state:first.dataset.reveal}); await frame(); }
-  assert(new Set(motion.map(s=>s.clip)).size > 3, 'Intermediate native reveal frames actually change');
+  let motion = await sampleReveal(first);
+  if (!motion.some(f => f.state === 'running')) {
+    /* The reveal can finish between frames on a slow engine; a fresh cycle restarts the native clip animation. */
+    const away = document.documentElement.dataset.navigation === 'phone' ? $('.phone-link[data-section="overview"]') : $('.rail-link[data-section="overview"]');
+    away.click();
+    await wait(() => document.querySelector('.canvas').dataset.section === 'overview', 'Overview before the motion sample');
+    nav().click();
+    await wait(() => cards().length > 0, 'Library cards before the motion sample');
+    resourceStart = performance.getEntriesByType('resource').length;
+    first = canvases().find(c => c.dataset.reveal === 'pending') || first;
+    first.parentElement.scrollIntoView({block:'center'});
+    motion = await sampleReveal(first);
+  }
+  assert(motion.some(f => f.state === 'running') && new Set(motion.map(s=>s.clip)).size > 3, 'Intermediate native reveal frames actually change');
   await wait(() => first.dataset.reveal === 'complete', 'first reveal completion');
   const candidate = canvases().find(c => c.dataset.reveal === 'pending');
   let scrolledReveal = false;
@@ -135,14 +171,11 @@ async () => {
   $('#theme-options [data-theme-val="' + theme + '"]').click();
 
   const choose = (kind, value) => {
-    const selector = '#lib-' + kind + ' button[data-lib-' + (kind === 'platform' ? 'platform' : 'view') + '="' + value + '"]';
-    const button = $(selector);
-    if (button.getClientRects().length) button.click();
-    else {
-      $('#lib-options-toggle').click();
-      $('#lib-options input[data-lib-' + (kind === 'platform' ? 'platform' : 'view') + '="' + value + '"]').click();
-      $('#lib-options').close();
-    }
+    if (kind === 'platform') { $('#lib-platform button[data-lib-platform="' + value + '"]').click(); return; }
+    /* View lives only in the options card, mirroring Accounts. */
+    $('#lib-options-toggle').click();
+    $('#lib-options input[data-lib-view="' + value + '"]').click();
+    $('#lib-options').close();
   };
   $('.canvas').scrollTop = 0;
   const cardHeight = cards()[0].getBoundingClientRect().height;
@@ -210,7 +243,8 @@ async () => {
     const source = cardStrategy(card);
     assert(source && Math.abs(number(card.querySelector('.lib-fig b').textContent) - source.total_net_pnl_usd) < .005, 'Re-entry still displays original source values');
   }
-  assert(!performance.getEntriesByType('resource').some(e=>/\/api\/(?:accounts|provider|connections)|\/data\/accounts\.json/.test(new URL(e.name,location.href).pathname)), 'Library made no account/provider/private-snapshot requests');
+  const leaked = performance.getEntriesByType('resource').slice(resourceStart).map(e=>new URL(e.name,location.href).pathname).filter(path=>/\/api\/(?:accounts|provider|connections)|\/data\/accounts\.json/.test(path));
+  assert(!leaked.length, 'Library made no account/provider/private-snapshot requests: ' + leaked.slice(0,4).join(', '));
   assert(!(window.__devtoolsErrors||[]).length,'No uncaught errors');
   const gotobiDetail = cards().find(card => /^Gotobi/i.test(cardStrategy(card)?.name || ''));
   if (gotobiDetail) {

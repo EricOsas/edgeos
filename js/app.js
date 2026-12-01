@@ -239,7 +239,7 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
   let dragAwaitingReentry = false;
   let suppressOutsideClick = false;
   let suppressOutsideTimer = 0;
-  let railWidth = 55;
+  let railWidth = 52;
   let expandedWidth = 220;
   const brand = $("#brand");
   function measureLogoWidth() {
@@ -275,7 +275,7 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
   }
   function updateSidebar() {
     PHONE = MOBILE && (innerWidth < 768 || Math.min(screen.width || innerWidth, screen.height || innerHeight) < 768);
-    railWidth = PHONE ? 0 : 55;
+    railWidth = PHONE ? 0 : 52;
     expandedWidth = PHONE ? Math.min(280, Math.floor(innerWidth * .75)) : 220;
     document.documentElement.dataset.navigation = PHONE ? "phone" : "sidebar";
     document.documentElement.dataset.presentation = PHONE ? "mobile" : "desktop";
@@ -4243,11 +4243,9 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
   }
   function updateLibraryControls() {
     const view = libView(), platform = STATE.libPlatform || "all";
-    $$("button[data-lib-view]").forEach(b => setButtonSelected(b, b.dataset.libView === view));
     $$("button[data-lib-platform]").forEach(b => setButtonSelected(b, b.dataset.libPlatform === platform));
     const compact = CANVAS.classList.contains("lib-compact");
     $$("#lib-options input[data-lib-view]").forEach(input => { input.checked = input.dataset.libView === view; input.autofocus = compact && input.checked; });
-    $$("#lib-options input[data-lib-platform]").forEach(input => { input.checked = input.dataset.libPlatform === platform; });
     const sort = $("#lib-sort");
     if (sort) { sort.value = librarySort; sort.autofocus = !compact; }
   }
@@ -4370,8 +4368,7 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
       if (view === "tiles") {
         card.innerHTML = identity + "<div class='lib-tile-curve' aria-hidden='true'>" + plot + "</div>" + figures;
       } else {
-        card.innerHTML = identity + "<figure class='lib-curve'><div class='lib-curve-plot'>" + plot + "</div>" +
-          (curve ? "<figcaption><span>Closed-trade curve</span></figcaption>" : "") + "</figure>" + figures;
+        card.innerHTML = identity + "<figure class='lib-curve'><div class='lib-curve-plot'>" + plot + "</div></figure>" + figures;
       }
       if (family) {
         card.querySelector(".lib-title-open").addEventListener("click", openDetail);
@@ -4731,11 +4728,6 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
       return av < bv ? -STATE.sort.dir : STATE.sort.dir;
     });
   }
-
-  $("#lib-view").addEventListener("click", (e) => {
-    const btn = e.target.closest("button[data-lib-view]");
-    if (btn) setLibView(btn.dataset.libView);
-  });
 
   $("#lib-platform").addEventListener("click", event => {
     const button = event.target.closest("button[data-lib-platform]");

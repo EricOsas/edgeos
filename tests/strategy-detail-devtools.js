@@ -50,8 +50,21 @@ async () => {
   const checked = [];
   for (const strategy of source.strategies.filter(item => item.name === 'NQ Precision Bot' || item.platform === 'MT5' && item.name === 'Tokyo Coil')) {
     if ($('#lib-search-toggle').getAttribute('aria-expanded') !== 'true') $('#lib-search-toggle').click();
-    $('#lib-filter').value = strategy.name + ' ' + strategy.platform;
-    $('#lib-filter').dispatchEvent(new Event('input', {bubbles:true}));
+    /* Closing the detail re-renders the Library and restores its previous query, so re-apply the filter on the live input until this strategy's card exists. */
+    let ready = false;
+    for (let attempt = 0; attempt < 6 && !ready; attempt++) {
+      const input = $('#lib-filter');
+      input.value = strategy.name + ' ' + strategy.platform;
+      input.dispatchEvent(new Event('input', {bubbles:true}));
+      const until = performance.now() + 1200;
+      while (performance.now() < until) {
+        const card = $('#library-cards .lib-card');
+        const key = card ? card.dataset.strategy || card.dataset.family || '' : '';
+        if (key.includes(strategy.platform) && key.includes(strategy.name)) { ready = true; break; }
+        await new Promise(resolve => setTimeout(resolve, 50));
+      }
+    }
+    assert(ready, 'Filtered card ' + strategy.platform + ' ' + strategy.name + ' appears');
     $('#library-cards .lib-card').click();
     await wait(() => $('#detail-canvas')?._equityLayout && !$('#profile-summary').textContent.startsWith('Loading'), 'Strategy profile and chart');
     const header = $('#detail > .title-row').getBoundingClientRect(), close = $('#detail-close').getBoundingClientRect();
@@ -60,7 +73,7 @@ async () => {
     $('#profile-details').open = true;
     assert($('#profile-thesis').textContent.length > 20 && !$('#strategy-profile input'), 'Read-only thesis and parameters');
     $('#profile-details').open = false;
-    assert(equal($('#detail-canvas')._equityLayout.series, strategy.curve), 'Original real strategy curve');
+    await wait(() => { const series = $('#detail-canvas')._equityLayout?.series; return series && equal(series, strategy.curve); }, 'Detail chart shows the ' + strategy.platform + ' ' + strategy.name + ' curve');
     assert($('#detail-equity').contains($('#detail-metrics')) && $('#detail-equity').contains($('#detail-canvas')), 'Equity above metrics in shared card');
     const note = $('#detail-equity-note'), title = note.previousElementSibling;
     assert(note.getBoundingClientRect().y >= title.getBoundingClientRect().bottom && parseFloat(getComputedStyle(note).fontSize) < parseFloat(getComputedStyle(title).fontSize), 'Date is smaller text beneath title');
@@ -84,6 +97,7 @@ async () => {
     $('#detail-equity-tab').click();
     $('#detail .time-btn[data-range="all"]').click();
     $('#detail-close').click();
+    await wait(() => document.querySelector('.canvas').dataset.section !== 'detail', 'Library returns after closing detail');
   }
   assert(!(window.__devtoolsErrors || []).length, 'No page errors');
   return {passed:true, viewport:{width:innerWidth,height:innerHeight}, phone, columns, rangeRows, strategies:checked, nativeInput:'checked separately'};

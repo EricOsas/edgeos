@@ -102,8 +102,8 @@
         if (!run.reduced) {
           assert(closing.length >= 2, 'Touch collapse: intermediate panel widths not captured');
           assert(closing.every(f => f.labelWidth > 0 && f.opacity > 0), 'Touch collapse: labels blank while rail still expanded');
-          assert(closing.every(f => Math.abs(f.opacity - (f.railWidth - 55) / 165) < .15), 'Touch collapse: label fade not synchronized with rail');
-        } else assert(run.frames.filter(f => f.railWidth < 56).every(f => f.opacity === 0), 'Reduced-motion touch collapse: label fade remained active');
+          assert(closing.every(f => Math.abs(f.opacity - (f.railWidth - 52) / 168) < .15), 'Touch collapse: label fade not synchronized with rail');
+        } else assert(run.frames.filter(f => f.railWidth < 53).every(f => f.opacity === 0), 'Reduced-motion touch collapse: label fade remained active');
         assert(last.railWidth < 56 && last.opacity === 0, 'Touch collapse: final labels/rail state incorrect');
       }
       if (run.action === 'collapse') {
