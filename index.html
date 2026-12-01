@@ -13,7 +13,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&family=Source+Serif+4:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/app.css?v=5cfcccaa1432">
+<link rel="stylesheet" href="css/app.css?v=5e7a96770c2f">
 <script>
   document.documentElement.classList.add('app-loading');
   if ('serviceWorker' in navigator) {
@@ -159,8 +159,11 @@
           </div>
         </div>
         <div class="lib-search-panel" id="lib-search-panel" hidden>
-          <label for="lib-filter" class="sr-only">Search strategies by name, platform or instrument</label>
-          <input id="lib-filter" name="strategy-search" type="search" placeholder="Search strategies…" maxlength="120" autocomplete="off" autocapitalize="none" spellcheck="false">
+          <div class="lib-search-field">
+            <label for="lib-filter" class="sr-only">Search strategies by name, platform or instrument</label>
+            <input id="lib-filter" name="strategy-search" type="search" placeholder="Search strategies…" maxlength="120" autocomplete="off" autocapitalize="none" spellcheck="false">
+            <button type="button" class="lib-search-clear" id="lib-search-clear" aria-label="Clear search" title="Clear search" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg></button>
+          </div>
         </div>
         <div class="lib-actions">
           <button type="button" class="lib-icon" id="lib-options-toggle" aria-label="Library options" aria-controls="lib-options" aria-expanded="false" aria-haspopup="dialog" title="Library options"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 17h16"/><circle cx="9" cy="7" r="2.5"/><circle cx="15" cy="17" r="2.5"/></svg></button>
@@ -180,6 +183,7 @@
           </select>
         </label>
         <p id="lib-sort-status" class="sr-only" role="status"></p>
+        <fieldset id="lib-options-platform" hidden><legend>Platform</legend><div class="lib-options-platform" id="lib-options-platform-slot"></div></fieldset>
         <fieldset><legend>View</legend><div class="lib-radio-group">
           <input type="radio" id="lib-option-tiles" name="lib-option-view" value="tiles" data-lib-view="tiles"><label for="lib-option-tiles" title="Tiles view"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="5" height="6" rx="1"/><rect x="3" y="14" width="5" height="6" rx="1"/><path d="M12 5h9M12 9h6M12 15h9M12 19h6"/></svg><span class="sr-only">Tiles view</span></label>
           <input type="radio" id="lib-option-cards" name="lib-option-view" value="cards" data-lib-view="cards" checked autofocus><label for="lib-option-cards" title="Card view"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="8" height="16" rx="1.5"/><rect x="13" y="4" width="8" height="16" rx="1.5"/><path d="m5 13 2-3 2 1m6 4 2-3 2 1"/></svg><span class="sr-only">Card view</span></label>
@@ -303,9 +307,9 @@
               </select>
             </label>
             <p id="acc-sort-status" class="sr-only" role="status"></p>
-            <fieldset><legend>View</legend><div class="acc-view-switch" role="group" aria-label="Account view">
-              <button type="button" data-acc-view="tiles" aria-pressed="false" aria-label="Tiles view" title="Tiles view"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><rect x="3" y="4" width="7" height="6" rx="1"/><rect x="14" y="4" width="7" height="6" rx="1"/><rect x="3" y="14" width="7" height="6" rx="1"/><rect x="14" y="14" width="7" height="6" rx="1"/></svg></button>
-              <button type="button" data-acc-view="cards" aria-pressed="true" aria-label="Card view" title="Card view"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="8" height="16" rx="1.5"/><rect x="13" y="4" width="8" height="16" rx="1.5"/></svg></button>
+            <fieldset><legend>View</legend><div class="lib-radio-group">
+              <input type="radio" id="acc-option-tiles" name="acc-option-view" value="tiles" data-acc-view="tiles"><label for="acc-option-tiles" title="Tiles view"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="5" height="6" rx="1"/><rect x="3" y="14" width="5" height="6" rx="1"/><path d="M12 5h9M12 9h6M12 15h9M12 19h6"/></svg><span class="sr-only">Tiles view</span></label>
+              <input type="radio" id="acc-option-cards" name="acc-option-view" value="cards" data-acc-view="cards" checked><label for="acc-option-cards" title="Card view"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="8" height="16" rx="1.5"/><rect x="13" y="4" width="8" height="16" rx="1.5"/><path d="m5 13 2-3 2 1m6 4 2-3 2 1"/></svg><span class="sr-only">Card view</span></label>
             </div></fieldset>
           </dialog>
           <div class="acc-empty" id="acc-empty" role="status" aria-live="polite" hidden>
@@ -571,6 +575,6 @@
 <div class="pull-refresh" id="pull-refresh" hidden role="status" aria-live="polite"><span class="pull-refresh-icon" aria-hidden="true"></span><span id="pull-refresh-text">Pull to refresh</span></div>
 <script src="js/attribution.js?v=0dac0e0224bb"></script>
 <script src="js/accounts-view.js?v=4532374d57c0"></script>
-<script src="js/app.js?v=b5c0d3d21e6a"></script>
+<script src="js/app.js?v=367bab346913"></script>
 </body>
 </html>

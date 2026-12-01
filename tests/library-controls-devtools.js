@@ -36,10 +36,10 @@ async () => {
   assert(modes.length === 2 && modes.map(b => b.dataset.libView).join(',') === 'tiles,cards', 'Exactly Tiles/Cards, no removed List or Grid');
   assert(modes.every(input => !input.getClientRects().length && input.labels[0]?.querySelector('svg') && input.labels[0].title), 'View controls stay inside the options card as named icons');
   assert(!$('#lib-view') && !$('#lib-platform [data-lib-view]'), 'The toolbar exposes only search and platform beside the options card');
-  assert($('#lib-platform').getClientRects().length > 0 && $('#lib-options-toggle').getClientRects().length > 0, 'Platform and options controls remain outside the card');
-  const wideSearch = innerWidth >= 1180;
-  if (wideSearch) assert(!$('#lib-search-panel').hidden && $('#lib-search-toggle').getAttribute('aria-expanded') === 'true', 'Search starts open on wide desktop');
-  else assert($('#lib-search-panel').hidden && !$('#lib-filter').getClientRects().length, 'Search starts collapsed below the wide desktop breakpoint');
+  assert($('#lib-options-toggle').getClientRects().length > 0, 'The options control stays in the toolbar');
+  if (innerWidth > 600) assert($('#lib-platform').getClientRects().length > 0, 'Platform stays in the toolbar above the small-phone breakpoint');
+  else assert($('#lib-options-platform').contains($('#lib-platform')), 'Small phones keep the single platform filter inside the options card');
+  assert($('#lib-search-panel').hidden && !$('#lib-filter').getClientRects().length && $('#lib-search-toggle').getAttribute('aria-expanded') === 'false', 'Search starts collapsed at every width');
   assert(canvases().length === [...groups.values()].filter(members => Array.isArray(members[0].curve) && members[0].curve.length > 1).length, 'Every available card curve exists');
   const checkPeriod = (card, source) => {
     if (!source.curve || source.curve.length < 2) return;
@@ -53,6 +53,13 @@ async () => {
     assert(!card.querySelector('figcaption'), 'The card keeps no dead below-curve caption');
     const figure = card.querySelector('.lib-curve');
     if (figure) assert(figure.children.length === 1 && figure.firstElementChild.classList.contains('lib-curve-plot'), 'The curve figure holds only its plot, with no empty bottom frame');
+    const figs = card.querySelector('.lib-figs'), plot = card.querySelector('.lib-curve-plot');
+    if (figs && plot && !card.closest('#library-cards').classList.contains('tiles')) {
+      assert(parseFloat(getComputedStyle(figs).borderTopWidth) === 0, 'Metrics carry no second separator under the chart');
+      const metricGap = parseFloat(getComputedStyle(card).rowGap);
+      const measuredGap = figs.getBoundingClientRect().top - plot.getBoundingClientRect().bottom;
+      assert(Math.abs(measuredGap - metricGap) <= 2, 'The chart x-axis and metrics keep one quiet shared gap (' + metricGap + ' vs ' + measuredGap + ')');
+    }
   };
   for (const card of cards()) {
     const source = cardStrategy(card);
@@ -190,6 +197,22 @@ async () => {
   assert(isAlphabetical(), 'Tiles retain A–Z order');
   const tileHeight = cards()[0].getBoundingClientRect().height;
   assert(tileHeight < cardHeight - 20, 'Tiles remain visibly denser than Cards, including two-up phone screens');
+  for (const card of cards()) {
+    const source = cardStrategy(card);
+    if (!source?.curve || source.curve.length < 2) continue;
+    const first = source.curve[0].d, last = source.curve.at(-1).d;
+    const identity = card.querySelector('.lib-identity'), meta = card.querySelector('.lib-card-meta');
+    const period = card.querySelector('.lib-card-period'), tileCurve = card.querySelector('.lib-tile-curve');
+    assert(period && identity?.contains(period) && card.querySelectorAll('.lib-card-period').length === 1, 'Tile period lives once inside the tile identity');
+    assert(period.querySelector('[aria-hidden="true"]')?.textContent === first.slice(0, 7) + ' - ' + last.slice(0, 7), 'Tile shows the actual endpoint months');
+    const full = period.querySelector('.sr-only')?.textContent || '';
+    assert(full.includes(first) && full.includes(last), 'Tile keeps complete recorded dates accessible');
+    const identityRect = identity.getBoundingClientRect(), metaRect = meta.getBoundingClientRect();
+    const periodRect = period.getBoundingClientRect(), curveRect = tileCurve.getBoundingClientRect();
+    assert(periodRect.top >= identityRect.top - 1 && periodRect.bottom <= identityRect.bottom + 1 && periodRect.left >= identityRect.left - 1 && periodRect.right <= identityRect.right + 1, 'Tile period stays inside the identity block');
+    assert(periodRect.top >= metaRect.bottom - 1 && periodRect.bottom <= curveRect.top + 1, 'Tile period sits under the asset text and above the curve');
+    assert(!card.querySelector('figcaption'), 'The tile keeps no duplicate period caption');
+  }
   choose('view','cards');
   assert(canvases()[0].dataset.reveal === 'complete' && !canvases()[0].getAnimations().length, 'Changing view retains completed reveal keys');
   for (const platform of ['MT5','NT8','all']) {
@@ -210,15 +233,12 @@ async () => {
   canvases()[0]?.parentElement.scrollIntoView({block:'center'}); await frame();
   await wait(() => canvases()[0]?.dataset.reveal === 'running','filter starts a new reveal');
   await wait(() => canvases()[0]?.dataset.reveal === 'complete','filtered reveal');
-  if (wideSearch) {
-    $('#lib-search-toggle').click();
-    assert(!$('#lib-search-panel').hidden && document.activeElement === input, 'Wide magnifier focuses the always-visible search field');
-    input.value = ''; input.dispatchEvent(new Event('input',{bubbles:true}));
-    assert(input.value === '' && cards().length === groupCount, 'Clearing the wide query restores every card');
-  } else {
-    $('#lib-search-toggle').click();
-    assert($('#lib-search-panel').hidden && input.value === '' && cards().length === groupCount, 'Collapsing search removes an invisible query');
-  }
+  input.value = 'gold'; input.dispatchEvent(new Event('input',{bubbles:true})); await frame();
+  assert(!$('#lib-search-clear').hidden, 'Typing reveals the in-field clear control');
+  $('#lib-search-clear').click(); await frame();
+  assert(input.value === '' && !$('#lib-search-panel').hidden && cards().length === groupCount && $('#lib-search-clear').hidden, 'Clear empties the query without closing the open field');
+  $('#lib-search-toggle').click();
+  assert($('#lib-search-panel').hidden && input.value === '' && cards().length === groupCount, 'Collapsing search removes an invisible query');
   const options = $('#lib-options');
   if ($('#lib-options-toggle').getClientRects().length) {
     $('#lib-options-toggle').click();

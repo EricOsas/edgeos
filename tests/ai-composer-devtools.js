@@ -119,6 +119,10 @@ async () => {
   await new Promise(resolve => setTimeout(resolve, 220));
   const inSessionRing = parseFloat(getComputedStyle(composer, '::before').opacity);
   assert(inSessionRing > 0 && inSessionRing < .25, 'Inside a session the inset hairline dims below a quarter of the outer ring');
+  const sessionBox = composer.getBoundingClientRect();
+  assert(Math.abs(sessionBox.width - box.width) <= 1 && Math.abs(sessionBox.left - box.left) <= 1, 'New-chat and in-session composers share the same page margins');
+  const frameInset = parseFloat(getComputedStyle($('#chat')).getPropertyValue('--chat-frame-inset'));
+  assert(Math.abs((readingFrame.width - box.width) / 2 - frameInset) <= 1, 'Composer width is inset by the shared frame margin, not the viewport');
   assert(getComputedStyle(composer).borderColor === tokenColor('--muted'), 'The outer focus boundary stays neutral in a session');
   $('#chat').classList.remove('started');
   await new Promise(resolve => setTimeout(resolve, 220));

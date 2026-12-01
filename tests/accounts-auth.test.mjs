@@ -81,23 +81,26 @@ test('passphrase mode without secrets is not configured and denies', async () =>
 
 test('the API issues the cookie and then serves the snapshot with it', async () => {
   const store = storage();
+  /* The gate compares the cookie against its own clock; bind both to the test clock
+     so this proof cannot expire a week after NOW and stay green only briefly. */
+  const gate = (request, env) => ownerGate(request, env, NOW);
   const login = await handleAccountsRequest(
     new Request('https://edgeos.test/api/session', { method: 'POST', body: JSON.stringify({ passphrase: PASSPHRASE }) }),
     ENV,
-    { db: store.db, now: NOW }
+    { db: store.db, now: NOW, gate }
   );
   assert.equal(login.status, 200);
   const cookie = login.headers.get('set-cookie').split(';')[0];
   assert.equal((await login.json()).ok, true);
 
-  const denied = await handleAccountsRequest(new Request('https://edgeos.test/api/accounts'), ENV, { db: store.db, now: NOW });
+  const denied = await handleAccountsRequest(new Request('https://edgeos.test/api/accounts'), ENV, { db: store.db, now: NOW, gate });
   assert.equal(denied.status, 401);
   assert.equal(store.reads(), 0, 'an unauthenticated request must never touch storage');
 
   const served = await handleAccountsRequest(
     new Request('https://edgeos.test/api/accounts', { headers: { cookie } }),
     ENV,
-    { db: store.db, now: NOW }
+    { db: store.db, now: NOW, gate }
   );
   assert.equal(served.status, 200);
   assert.ok(store.reads() > 0);

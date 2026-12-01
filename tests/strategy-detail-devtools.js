@@ -72,6 +72,21 @@ async () => {
     assert(!$('#profile-details').open && $('#profile-summary').textContent.length > 20, 'Capped source-backed profile');
     $('#profile-details').open = true;
     assert($('#profile-thesis').textContent.length > 20 && !$('#strategy-profile input'), 'Read-only thesis and parameters');
+    const parameterCard = $('#profile-details .profile-parameter-details');
+    assert(parameterCard, 'Parameters card is present');
+    parameterCard.open = true;
+    if (document.documentElement.dataset.theme === 'light') {
+      const rgb = value => (value.match(/[\d.]+/g) || []).slice(0, 3).map(Number);
+      const lum = value => rgb(value).map(c => { const v = c / 255; return v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; })
+        .reduce((sum, v, i) => sum + v * [.2126, .7152, .0722][i], 0);
+      const ratio = (a, b) => { const [hi, lo] = [lum(a), lum(b)].sort((x, y) => y - x); return (hi + .05) / (lo + .05); };
+      const frame = getComputedStyle(parameterCard).borderTopColor;
+      const divider = getComputedStyle(parameterCard.querySelector('summary')).borderBottomColor;
+      assert(parseFloat(getComputedStyle(parameterCard).borderTopWidth) === 1, 'Parameters frame stays a one-pixel rule');
+      assert(ratio(frame, 'rgb(255, 255, 255)') >= 1.5, 'Light Parameters frame is visible on white (' + ratio(frame, 'rgb(255, 255, 255)').toFixed(2) + ':1)');
+      assert(ratio(divider, 'rgb(255, 255, 255)') >= 1.5, 'Light Parameters header divider is visible (' + ratio(divider, 'rgb(255, 255, 255)').toFixed(2) + ':1)');
+    }
+    parameterCard.open = false;
     $('#profile-details').open = false;
     await wait(() => { const series = $('#detail-canvas')._equityLayout?.series; return series && equal(series, strategy.curve); }, 'Detail chart shows the ' + strategy.platform + ' ' + strategy.name + ' curve');
     assert($('#detail-equity').contains($('#detail-metrics')) && $('#detail-equity').contains($('#detail-canvas')), 'Equity above metrics in shared card');

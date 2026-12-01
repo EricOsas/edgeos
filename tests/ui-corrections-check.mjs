@@ -46,4 +46,19 @@ assert.match(css, /:is\(#lib-options, #acc-options, dialog\.settings-sheet\)::ba
 assert.match(css, /width: calc\(100% - 24px\); max-height: min\(84dvh, calc\(100dvh - 104px\)\)/);
 assert.match(css, /max-height: calc\(var\(--phone-viewport-height\) \* \.8 - env\(safe-area-inset-top, 0px\) - env\(safe-area-inset-bottom, 0px\)\)/);
 assert.match(css, /\.profile-detail-body \{\n {2}margin-top: 12px;\n {2}padding: 16px 18px;/);
-console.log('UI corrections: cache update, range reset, account reset, mobile backdrop and detail layout invariants pass.');
+// Batch 3: single search entry point, one platform control, one view language.
+assert.match(html, /id="lib-search-clear"[^>]*aria-label="Clear search"/);
+assert.match(html, /id="lib-search-panel" hidden/);
+assert.match(html, /id="lib-options-platform"[^>]*hidden/);
+assert.match(html, /id="acc-option-tiles"[^>]*data-acc-view="tiles"/);
+assert.match(html, /id="acc-option-cards"[^>]*checked/);
+assert.match(app, /function syncLibraryPlatformHome\(\)/);
+assert.match(app, /LIB_PLATFORM_IN_CARD = window\.matchMedia\("\(max-width: 600px\)"\)/);
+assert.match(app, /#lib-search-clear"\).addEventListener\("click"/);
+assert.doesNotMatch(css, /\.lib-search-panel\[hidden\] \{ display: block !important; \}/);
+assert.doesNotMatch(css, /@media \(min-width: 460px\) and \(max-width: 550px\)/);
+assert.doesNotMatch(css, /\.acc-view-switch/);
+assert.match(css, /\.chat-dock \{[^}]*margin-inline: var\(--chat-frame-inset\)/);
+assert.match(css, /\.lib-figs \{[^}]*border-top: 0/);
+assert.match(app, /input\.addEventListener\("change", \(\) => \{ if \(input\.checked\) accSetViewMode\(input\.dataset\.accView\); \}\)/);
+console.log('UI corrections: cache update, range reset, account reset, mobile backdrop, detail layout and batch 3 control invariants pass.');

@@ -229,7 +229,6 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
     || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
   document.documentElement.dataset.presentation = MOBILE ? "mobile" : "desktop";
   const widerMobile = window.matchMedia("(min-width: 600px)");
-  const LIB_WIDE = window.matchMedia("(min-width: 1180px)");
   const PHONE_NAV = $("#phone-nav"), MORE_BTN = $("#phone-more");
   let PHONE = false;
   let isHovered = false;
@@ -1230,14 +1229,13 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
   })();
   let ACC_SOURCE = { provider: null, connectionId: null };
   const ACC_OPENING = { rows: [], loaded: false };
+  function syncAccViewRadios() {
+    $$("input[data-acc-view]").forEach((input) => { input.checked = input.dataset.accView === ACC_VIEW_MODE; });
+  }
   function accSetViewMode(mode) {
     ACC_VIEW_MODE = mode === "tiles" ? "tiles" : "cards";
     try { localStorage.setItem(ACC_VIEW_MODE_KEY, ACC_VIEW_MODE); } catch {}
-    $$("[data-acc-view]").forEach((button) => {
-      const on = button.getAttribute("data-acc-view") === ACC_VIEW_MODE;
-      button.classList.toggle("active", on);
-      button.setAttribute("aria-pressed", on ? "true" : "false");
-    });
+    syncAccViewRadios();
     renderAccountList();
   }
   function accSourceConnection() {
@@ -1707,11 +1705,7 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
     const count = $("#acc-list-count");
     const connection = accSourceConnection();
     const accounts = accSourceAccounts();
-    $$("[data-acc-view]").forEach((button) => {
-      const on = button.getAttribute("data-acc-view") === ACC_VIEW_MODE;
-      button.classList.toggle("active", on);
-      button.setAttribute("aria-pressed", on ? "true" : "false");
-    });
+    syncAccViewRadios();
     if (!connection) {
       if (count) count.textContent = "—";
       accHideViews();
@@ -2585,12 +2579,13 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
   if (integrationForm) integrationForm.addEventListener("submit", submitIntegrationLogin);
   const emptySync = $("#acc-empty-sync");
   if (emptySync) emptySync.addEventListener("click", () => syncNow(emptySync, "#acc-list-note"));
-  $$("[data-acc-view]").forEach((button) => {
-    button.addEventListener("click", () => accSetViewMode(button.getAttribute("data-acc-view")));
+  $$("input[data-acc-view]").forEach((input) => {
+    input.addEventListener("change", () => { if (input.checked) accSetViewMode(input.dataset.accView); });
   });
   const accountOptions = $("#acc-options"), accountOptionsToggle = $("#acc-options-toggle"), accountSortControl = $("#acc-sort");
   accountOptionsToggle.addEventListener("click", () => {
     accountSortControl.value = accountListSort;
+    syncAccViewRadios();
     accountOptions.showModal();
     accountOptionsToggle.setAttribute("aria-expanded", "true");
   });
@@ -4249,25 +4244,39 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
     const sort = $("#lib-sort");
     if (sort) { sort.value = librarySort; sort.autofocus = !compact; }
   }
+  /* Small phones keep the platform filter inside the options card; wider
+     screens keep the single group in the command row. One node moves, never duplicates. */
+  const LIB_PLATFORM_IN_CARD = window.matchMedia("(max-width: 600px)");
+  function syncLibraryPlatformHome() {
+    const group = $("#lib-platform"), slot = $("#lib-options-platform-slot"), field = $("#lib-options-platform"), bar = $(".lib-selectors");
+    if (!group || !slot || !field || !bar) return;
+    const home = LIB_PLATFORM_IN_CARD.matches ? slot : bar;
+    if (group.parentElement !== home) home.appendChild(group);
+    field.hidden = !LIB_PLATFORM_IN_CARD.matches;
+  }
   function setLibPlatform(platform) {
     const next = platform === "MT5" || platform === "NT8" ? platform : "all";
     if (next === (STATE.libPlatform || "all")) return;
     STATE.libPlatform = next; clearLibraryCurves(true); renderLibrary();
   }
+  function updateLibrarySearchClear() {
+    const input = $("#lib-filter"), clear = $("#lib-search-clear");
+    if (input && clear) clear.hidden = !input.value;
+  }
   function setLibrarySearch(open, updateResults = true, focusInput = true) {
     const panel = $("#lib-search-panel"), toggle = $("#lib-search-toggle"), input = $("#lib-filter");
     if (!panel || !toggle || !input) return;
-    /* Wide desktop keeps the field in the command row, so the magnifier focuses it instead of toggling. */
-    const wide = LIB_WIDE.matches;
-    panel.hidden = wide ? false : !open;
-    toggle.setAttribute("aria-expanded", String(wide || open));
-    toggle.setAttribute("aria-label", wide ? "Focus strategy search" : open ? "Close strategy search" : "Search strategies");
+    panel.hidden = !open;
+    toggle.setAttribute("aria-expanded", String(open));
+    toggle.setAttribute("aria-label", open ? "Close strategy search" : "Search strategies");
     if (open) {
+      updateLibrarySearchClear();
       if (focusInput) input.focus({ preventScroll: true });
     } else {
       const changed = Boolean(STATE.libFilter); STATE.libFilter = ""; input.value = "";
+      updateLibrarySearchClear();
       if (changed && updateResults) { clearLibraryCurves(true); renderLibrary(); }
-      if (!wide && panel.contains(document.activeElement)) toggle.focus({ preventScroll: true });
+      if (panel.contains(document.activeElement)) toggle.focus({ preventScroll: true });
     }
   }
   let libraryListReturn = null;
@@ -4734,23 +4743,26 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
     if (button) setLibPlatform(button.dataset.libPlatform);
   });
   $("#lib-filter").addEventListener("input", event => {
+    updateLibrarySearchClear();
     if (event.target.value === (STATE.libFilter || "")) return;
     STATE.libFilter = event.target.value; clearLibraryCurves(true);
     if (STATE.active === "strategy-library" && STATE.libSubTab === "library") renderLibrary();
   });
+  $("#lib-search-clear").addEventListener("click", () => {
+    const input = $("#lib-filter");
+    if (!input) return;
+    input.value = "";
+    STATE.libFilter = ""; clearLibraryCurves(true);
+    updateLibrarySearchClear();
+    if (STATE.active === "strategy-library" && STATE.libSubTab === "library") renderLibrary();
+    input.focus({ preventScroll: true });
+  });
   $("#lib-search-toggle").addEventListener("click", () => {
-    if (LIB_WIDE.matches) { setLibrarySearch(true, false); return; }
     setLibrarySearch($("#lib-search-toggle").getAttribute("aria-expanded") !== "true");
   });
-  const syncLibrarySearchMode = () => {
-    const panel = $("#lib-search-panel"), toggle = $("#lib-search-toggle");
-    if (!panel || !toggle) return;
-    if (LIB_WIDE.matches) { panel.hidden = false; toggle.setAttribute("aria-expanded", "true"); toggle.setAttribute("aria-label", "Focus strategy search"); }
-    else setLibrarySearch(false, false);
-  };
-  syncLibrarySearchMode();
-  if (LIB_WIDE.addEventListener) LIB_WIDE.addEventListener("change", syncLibrarySearchMode);
-  else if (LIB_WIDE.addListener) LIB_WIDE.addListener(syncLibrarySearchMode);
+  syncLibraryPlatformHome();
+  if (LIB_PLATFORM_IN_CARD.addEventListener) LIB_PLATFORM_IN_CARD.addEventListener("change", syncLibraryPlatformHome);
+  else if (LIB_PLATFORM_IN_CARD.addListener) LIB_PLATFORM_IN_CARD.addListener(syncLibraryPlatformHome);
   $("#lib-filter").addEventListener("keydown", event => {
     if (event.key === "Escape" && !event.isComposing) { event.preventDefault(); setLibrarySearch(false); }
   });

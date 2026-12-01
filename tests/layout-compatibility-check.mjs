@@ -223,14 +223,11 @@ try {
         }
         const [rail, left, pane] = frames.at(-1);
         result.narrowRail = {rail, left, pane, intermediate:frames.filter(([width])=>width>56&&width<219).length};
-        assert(rail >= 219.5 && left >= rail - 1, '480px native hover reserves the rail track: ' + JSON.stringify(result.narrowRail));
-        assert(frames.every(([width,x])=>x>=width-1) && result.narrowRail.intermediate > 0, 'Rail never paints across the canvas during the expansion');
+        assert(rail >= 219.5 && Math.abs(left - 52) <= 1, '480px native hover overlays the rail without reserving a track: ' + JSON.stringify(result.narrowRail));
+        assert(frames.every(([width,x])=>Math.abs(x-52)<=1) && result.narrowRail.intermediate > 0, 'The canvas never moves while the rail expands over it');
         assert(pane >= 250 && await evaluate("document.querySelector('.canvas').scrollWidth<=document.querySelector('.canvas').clientWidth+1"), 'Remaining Library fits without a horizontal canvas scrollbar');
+        assert(await evaluate("!!document.elementFromPoint(120,300)?.closest('.rail')"), 'The expanded rail paints above the canvas');
         const x9 = '#library-cards .lib-family';
-        for (const control of ['.lib-title-open', '.lib-variant-select']) {
-          const p = await point(x9 + ' ' + control);
-          assert(await evaluate(`!!document.elementFromPoint(${p.x},${p.y})?.closest(${JSON.stringify(control)})`), 'Expanded rail leaves ' + control + ' hittable');
-        }
         const expandedShot = await send('Page.captureScreenshot', {format:'png'});
         await fs.writeFile(path.join(outputDir, profile.name + '-' + theme + '-hover.png'), Buffer.from(expandedShot.data,'base64'));
         result.narrowRail.boundaries = [];
@@ -238,9 +235,8 @@ try {
           await send('Emulation.setDeviceMetricsOverride', {width, height:profile.height, deviceScaleFactor:2, mobile:false, screenWidth:width, screenHeight:profile.height});
           await delay(400);
           const edge = await evaluate(`(() => {const r=document.querySelector('.rail').getBoundingClientRect(), p=document.querySelector('.canvas').getBoundingClientRect(); return {width:innerWidth, rail:r.right, canvas:p.left, available:p.width};})()`);
-          const reserved = width >= 460 && width <= 550;
-          assert(edge.width===width && edge.rail>=219.5 && Math.abs(edge.canvas-(reserved?edge.rail:52))<1, 'Narrow desktop track applies only inside its measured width band: ' + JSON.stringify(edge));
-          if (reserved) assert(edge.available>=240, 'The track leaves at least 240px of desktop canvas');
+          assert(edge.width===width && edge.rail>=219.5 && Math.abs(edge.canvas-52)<1, 'Hover never reserves a track at any narrow desktop width: ' + JSON.stringify(edge));
+          assert(edge.available>=240, 'The overlay leaves at least 240px of desktop canvas');
           result.narrowRail.boundaries.push(edge);
         }
         await move(450, 450);

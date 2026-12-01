@@ -96,11 +96,13 @@ async () => {
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
   if (reducedMotion) assert($$('.login-row').every(row => !row.getAnimations().some(animation => animation.id === 'login-reorder')), 'Reduced motion skips the login reorder animation');
   assert($$('#acc-cards-wrap canvas[data-acc-spark]').length === 1, 'The card keeps its recorded account curve');
-  assert($$('[data-acc-view]').map(button => button.dataset.accView).join(',') === 'tiles,cards', 'Accounts exposes only Tiles and Cards');
-  $('[data-acc-view="tiles"]').click();
+  assert($$('#acc-options input[data-acc-view]').map(input => input.dataset.accView).join(',') === 'tiles,cards', 'Accounts exposes only Tiles and Cards');
+  assert($('#acc-options .lib-radio-group') && !$('.acc-view-switch'), 'Accounts uses the same native view group as the Library');
+  $('label[for="acc-option-tiles"]').click();
   await wait(() => $('#acc-cards-wrap').classList.contains('tiles'), 'account tiles');
+  assert($('input[data-acc-view="tiles"]').checked && !$('input[data-acc-view="cards"]').checked, 'The selected view is the checked radio');
   assert($('#acc-cards-wrap .acc-card') && getComputedStyle($('#acc-cards-wrap .acc-card-spark')).height === '44px', 'Tiles keep a small account curve');
-  $('[data-acc-view="cards"]').click();
+  $('label[for="acc-option-cards"]').click();
   await wait(() => $('#acc-cards-wrap').classList.contains('cards'), 'account cards');
   $('#acc-cards-wrap .acc-card').click();
   await wait(() => $('#acc-detail-body').hidden === false && $('#acc-title').textContent === 'Live B', 'account detail');
