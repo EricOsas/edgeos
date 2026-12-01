@@ -1,0 +1,46 @@
+{
+  "date": "2026-12-01",
+  "subject": "UI-16 / #17 table sorting verification",
+  "result": "pass",
+  "sourceRef": "11bced8 + documentation-only batch-4 changes",
+  "browser": "Chrome/150.0.7871.24",
+  "harness": "Playwright 1.x, local static server http://127.0.0.1:8150/",
+  "fixture": "tests/list-navigation-devtools.js",
+  "profiles": [
+    {
+      "name": "desktop-1440",
+      "viewport": "1440x900",
+      "ok": true,
+      "errors": []
+    },
+    {
+      "name": "phone-390",
+      "viewport": "390x844",
+      "mobileUA": true,
+      "ok": true,
+      "errors": []
+    }
+  ],
+  "assertionsCovered": [
+    "visible native sort control in the stacked open-trades table",
+    "price ascending and descending activation",
+    "only the active header reports aria-sort",
+    "mixed broker-local and UTC clocks are not announced as one chronology",
+    "existing DOM nodes are reused"
+  ],
+  "capturedStdout": [
+    "{\"profile\":\"desktop-1440\",\"ok\":true,\"errors\":[]}",
+    "{\"profile\":\"phone-390\",\"ok\":true,\"errors\":[]}"
+  ],
+  "nodeSuite": {
+    "tests": 271,
+    "pass": 271,
+    "fail": 0
+  },
+  "fileSha256": {
+    "tests/list-navigation-devtools.js": "31c72490ce4fb6b492f51c6fe18c5a16f6da384d405ee683c0d95fe675662d87",
+    "js/app.js": "10581020858f47de9b28a0f6a5e0768a3746f37ca8091a746a1bebd4b430d9fc",
+    "index.html": "664a47646b57b5d7b9972429ddc9dc33e32371105fa03df22f8d6c9cb2fe60cb"
+  },
+  "limitation": "The scratch Playwright runner and its console capture were removed after the run; this record transcribes the two console lines and commits the file hashes. The test fixture itself is committed and rerunnable."
+}

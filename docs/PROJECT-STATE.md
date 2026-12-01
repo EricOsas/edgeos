@@ -1,10 +1,24 @@
 # EdgeOS project state
 
+## 2026-12-01 — batch 3 released; batch 4 verification in progress
+
+**Production.** Worker `edgeos-ai` serves runtime source `e33abb5` at version `e71e27b3-212e-40c2-ad86-e7f61b3ed69f`. Exact-byte readback matches `index.html` (43,209 bytes), `css/app.css`, `js/app.js` and the 11 public assets; private account JSON returns 404 and unauthenticated `/api/accounts` returns 401. The release followed exact-source CI [46659289229](https://github.com/EricOsas/edgeos/actions/runs/46659289229) and [46659468161](https://github.com/EricOsas/edgeos/actions/runs/46659468161).
+
+**Batch 3.** Seven owner-reported presentation corrections are delivered and await owner acceptance: shared composer margins, sidebar hover without canvas shift, collapsed Library search with in-place clear, phone Platform placement, Accounts options parity, card-chart gap and tile/card parity. No owner acceptance is claimed.
+
+**Batch 4.** The first queued item, #17 table sorting, is not missing: `ac992e0` added native `<select>` and header-button sorting with `aria-sort`, missing values last, clock-aware time groups and stable DOM reuse. A fresh Playwright run of `tests/list-navigation-devtools.js` passed 2/2 (1440 desktop and 390 phone, Chrome 150) with zero page errors ([evidence](research/evidence/BATCH4-TABLE-SORTING-2026-12-01.json)). The remaining #17 work is evidence/record reconciliation and owner verification, not a new table implementation. `#20` native scrollbars, `#16` pull-to-refresh and `#10` KPI/drawdown definitions also have shipped implementations and focused tests; the batch audits those tests before any further code change.
+
+**Planning tracks.** The Claude/RoboQuant petition is written at [research/CLAUDE-ROBOQUANT-PETITION-2026-12-01](research/CLAUDE-ROBOQUANT-PETITION-2026-12-01.md). A read-only multi-strategy equity-planning subagent is producing the MT5/Myfxbook attribution plan; no schema or backend is authorised by that work.
+
+**Account sync.** The four 2026-11-21 security findings remain remediated in source (`90e9eff`); focused auth/entry/staging tests pass **46/46**. The staging Worker is Free-only and now returns a Cloudflare Access login page to an unauthenticated `/health` read, so a direct public health probe is not available. The next gate is still an independent second security review, then explicit owner staging approval before provider credentials or two-login isolation.
+
+**Gates.** Node **271/271** pass locally. The batch-3 Chrome 150 and Chromium 101 layout matrices passed 20/20 each; composer 12/12; live Library 4/4 and rail 900 both themes. Physical-device acceptance remains pending.
+
 ## 2026-12-01 — batch 2 released: sidebar frame, composer note, Library options card and preview frame
 
 **Production.** The existing Worker `https://edgeos-ai.osamwonyi10.workers.dev/` serves `7372649b79705e40ffd9c3ad7f36729923d33c57` (fast-forward `main`; Workers Builds deployment `2026-12-01T09:48:30Z`, version `d49c31a4-a959-42f3-b6ed-02db9362b1de`). Fresh readback matches `index.html`, `css/app.css`, `js/app.js` and `js/accounts-view.js` byte-for-byte; a live Playwright run reports `fails: []` for the four fixes and the Library options change.
 
-**Ownership.** DeepAI (DeepSeek V4.1) continues batches 2–4 in worktree `e6f8d7/accent-release`. Batch 2 is delivered and awaits owner verification; batch 3 (Accounts options parity) and batch 4 (remaining queued corrections) are next. The Builder AI capability and the Claude/RoboQuant workspace merge stay behind a written-scope/design approval gate and are not claimed working.
+**Ownership.** DeepAI (DeepSeek V4.1) continues work in worktree `e6f8d7/accent-release`. Batches 1–3 are delivered; batch 4 is a verification/record batch, not a licence to re-open shipped fixes. The Builder AI capability and the Claude/RoboQuant workspace merge stay behind the written-scope/design approval gate described in the petition and are not claimed working.
 
 **Gates recorded.** Node **271/271**; Chrome 150 layout matrix **20/20**; Chromium 101 layout matrix **20/20**; static checks [46619977253](https://github.com/EricOsas/edgeos/actions/runs/46619977253) passed. The older phone adaptive fixture keeps eight pre-existing failures that reproduce on the pre-change commit; its rail constants were updated to 52px.
 
