@@ -1,5 +1,17 @@
 # EdgeOS User Report and Fix Ledger
 
+## 2026-12-01 — late owner reports: Accounts options, advisory-note centring, sidebar frame and hover shift
+
+All four rows are **confirmed open, not implemented**; each is assigned to the next session's batches so nothing is lost. The build already deployed (`c6934ae`) does not claim these fixes.
+
+| ID | Report | Canonical owner | State |
+|---|---|---|---|
+| OBS-2026-12-01-001 | Accounts sorting button is not as clean as Strategy Library, especially the view options; new implementations must keep the site's established design language. | #17/#7 | **Confirmed open.** Library uses native radio + `.lib-radio-group`; Accounts uses a separate `.acc-view-switch` button group with a different active treatment. Unify on the Library pattern; behaviour stays. Next session batch 3. |
+| OBS-2026-12-01-002 | The Builder advisory note under the composer is not vertically centred; it looks anchored toward the bottom. | #30/#31 | **Confirmed open.** `.chat-note` is horizontally centred but has only `margin-top: 8px` inside the dock above a flexible row. Measure and centre within the composer-to-navigation band. Next session batch 2. |
+| OBS-2026-12-01-003 | On larger phones and desktop the sidebar is not well centred in its frame; site padding makes it sit farther from the edge. | #7/#22 | **Confirmed open.** 55px rail with a 34px link and 10px margins gives 10px left / 11px right and a wider inset than the approved 8px. Approved plan §4.1 (52px rail, 36×36 link, 8px margins, icon centre 26px) fixes it. Next session batch 2. |
+| OBS-2026-12-01-004 | The small sidebar navigation item shifts when hover/expand starts. | #7 | **Confirmed open, 1px.** Collapsed `padding: 9px 8px` vs expanded `padding: 9px`; icon moves 19→20px. Already named in plan §4.1 and OBS-2026-11-28-023 ("centre rail icons without hover shift"), which was specified but not implemented. Constant icon centre within 0.5px at 0/150/350ms is the acceptance. Next session batch 2. |
+
+Prior-session check: the sidebar spacing/shift complaints were already traceable in this ledger (OBS-2026-11-28-023) and in the approved Builder next-slice plan §4.1. They were not lost; they were specified and never implemented. The Accounts and advisory-note reports are new here.
 ## 2026-11-28 — Owner composer frame/spacing corrections and Hybrid choice
 
 Published from runtime `18e01b8` at here.now `01M8HHF5J3EZ203ST8M18CB6EC` and Worker `29e02ce2-2fae-49a1-9c45-dabd450aabe1` with [exact CI 46167372123](https://github.com/EricOsas/edgeos/actions/runs/46167372123). This is **Awaiting Owner Verification**; it does not close #31 or imply design acceptance. [Release evidence](DEPLOYMENT.md#2026-11-28--floating-composer-inner-hairline-and-locked-hybrid-18e01b8).
