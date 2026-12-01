@@ -1,5 +1,17 @@
 # EdgeOS deployment and rollback policy
 
+## 2026-12-01 — batch 3 released to the Worker (`e33abb5`)
+
+Owner authority: keep releasing each completed, verified batch to the existing Cloudflare Worker only; here.now stays deferred. This batch changes no backend, D1, scheduler, credential, dataset or engine byte.
+
+**Runtime release.** `e33abb5` passed [exact-source PR CI 46659289229](https://github.com/EricOsas/edgeos/actions/runs/46659289229) and [main CI 46659468161](https://github.com/EricOsas/edgeos/actions/runs/46659468161) for the same SHA before promotion. Workers Builds published version `2738a754-2a6b-4445-a091-a5b649ae26e2` on the promotion. A manual exact deploy was then made from a stage rebuilt with `git cat-file blob` for every path so the bytes could not inherit Windows line endings. The first manual attempt (`git archive` extraction) served CRLF text assets as version `8d1d7ab2-6ed2-4827-a59b-62bf40e27a0e`; the raw-blob deploy replaced it with **version `e71e27b3-212e-40c2-ad86-e7f61b3ed69f`**, which is the release version. Wrangler 4.169.0, message `batch 3 e33abb5 exact raw`.
+
+**Live verification of `e33abb5`.** Cache-bust values are `css/app.css?v=5e7a96770c2f` and `js/app.js?v=367bab346913`. Fresh readback against the commit: the 11 direct allowlisted assets are byte-exact, the root is byte-exact, and `/index.html` returns a 307 to that exact root (followed and hashed, 43,209 bytes). `data/accounts.json` is **404** and unauthenticated `/api/accounts` is **401**; no private payload was read.
+
+**Live browser proof (Chrome 150).** Library fixture passed 4/4 at 1440/390 × dark/light (collapsed search, in-field clear, Platform placement, chart gap, tile period). Composer parity passed 4/4 at 1440/390 × both themes. At 900px, hovering the rail expanded it to 220px over the canvas with the canvas left at 52px, width 848px and scroll width 900 unchanged (dark and light; the first dark hover sample fired before the 500ms intent timer and passed on retry). Live Parameters boundaries measure 1px `rgb(195, 206, 223)` light and `rgb(39, 44, 54)` dark with the 44px summary unchanged.
+
+**Rollback.** `git revert e33abb5` on `main`, or roll the Worker back to batch-2 version `d49c31a4-a959-42f3-b6ed-02db9362b1de`. No force-push, new site, DNS or secret change.
+
 ## 2026-12-01 — batch 2 released to the Worker (`7372649`)
 
 Owner authority: keep releasing verified batches to the existing Cloudflare Worker; here.now publishing stays deferred until batches 2–4 are complete. No production backend, D1 or scheduler change was made.
