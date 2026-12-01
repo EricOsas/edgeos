@@ -4,6 +4,23 @@ Status: research delivery complete for user review; design and implementation aw
 
 Review order: **one NQ Precision Bot strategy detail → Home / Overview → Accounts → AI Research Workbench → Charts**. Home is the existing Overview, not a second route. Canonical issues: [DISC-01 #22](https://github.com/EricOsas/edgeos/issues/22) and [LIB-01 #27](https://github.com/EricOsas/edgeos/issues/27).
 
+## 2026-11-29 — adaptation proposal after the desktop reference refresh
+
+**Proposal for review; no runtime approval.** One read-only DeepSeek V4.1 planning child completed; DeepAI reconciled its result against [the journal](PRODUCT-FEATURE-MATRIX.md), the owner's scope and `tabs`, `dialog` and `toolbar` guidance. The 2026-11-10 order below is historical. The new RoboQuant audit excludes the broken NQ exemplar from new workspace comparisons.
+
+**Keep three surfaces distinct.** Catalog/recorded public showcase; owned strategy workspace; AI Workbench. Listing Chat is discussion, not AI (R73). A strategy/version, parameter config, saved run and its data provenance are independent records (R36–R40, R54–R65). Do not adopt external returns, copied trades, MAE/MFE assumptions, risk-floor rounding, paid mechanics or proprietary source. Run/edit/engine features require their own existing #23/#28/#29/#37/#49 gates, not proof of UI availability.
+
+| #22/#30/#31 design option | Benefit | Cost |
+|---|---|---|
+| **A — Builder-local History and Files/Artifacts controls opening a bounded dialog on desktop or a sheet on phone (recommended first)** | Discloses only the needed workspace, with clear current chat/strategy context and minimal layout disruption. | Needs explicit focus return, dismissal and permission/persistence design; less simultaneous space for preview. |
+| **B — persistent workspace panel with a dedicated narrow-screen history view** | More simultaneous room for lists, metadata, previews and independent scrolling. | Larger routing/sidebar change and more layout/focus risk; defer unless measured use requires it. |
+
+**Proposed sequence and acceptance**
+
+1. **#27 separate Library Cards slice.** Move the visible date range beneath the asset text and above the curve, top-left, `YYYY-MM - YYYY-MM`. Derive from actual first/last dates of the displayed curve/selected variant, without timezone shifts or invented coverage. Full dates remain accessible without a duplicate visible caption. Tiles, Monitor, Accounts and strategy detail are outside this first proposal. Test the X9 selected tier, narrow and pinned desktop, both themes, native hit targets and both supported engines; source data and calculations unchanged.
+2. **Review a Builder-local UI before replacing its history sidebar.** Use labelled actions and actual in-page tabs only where content panels share a view; don't make the global rail or phone nav into tabs. Preserve Hybrid and accepted navigation. Prefer native `<dialog>` and a tested completed-gesture dismissal with Escape/focus return; use established keyboard behavior at Chromium 101, not `focusgroup` or popover as baseline. Check 320/390/768/1440 in both themes and use honest empty states. Do not copy Claude pixel offsets: the attached authorized probe establishes a centered desktop empty composer, different mobile empty placement and a compact opaque sticky started desktop composer. Retain EdgeOS's approved spacing and solve its distinct neutral focus/inset/real glass requests in their own repair scope, using [measured reference entries C01 onward](PRODUCT-FEATURE-MATRIX.md#2026-11-29--authenticated-claude-reference-journal).
+3. **Review artifact/ownership contracts separately.** The owner requires folders and artifacts **per chat and per strategy**. Make each association explicit; strategy/version, saved-run/config lineage and chat output must not be conflated. RoboQuant's History/search/filter and Strategies/Artifacts controls are observed, not proof of reference storage, access rights or lifecycle. Claude measurements are geometry/workflow evidence, not permission to copy account state or model behavior. Test that general chat cannot inherit another strategy's files; no export, cloud sync, backend or paid changes without a separate decision. No new module route, mock artifacts or fake model capability is implied by this proposal.
+
 ## Evidence authority and recovery
 
 The starting checkout was `main` at `7fc80d4b360b3faf4c612ec0151edad01c5669e4`, matching authenticated GitHub main and the successful [Static checks run 42716181820](https://github.com/EricOsas/edgeos/actions/runs/42716181820). Seven existing documentation edits and untracked D-32 release/browser evidence were inherited from the interrupted task. They are retained and reconciled, not reset.

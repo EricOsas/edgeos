@@ -970,11 +970,11 @@ button.int-row.acc-provider:disabled { cursor: not-allowed; opacity: 0.72; }
 dialog:modal { overscroll-behavior: contain; }
 /* Older Chromium backdrops do not inherit custom properties from the dialog. */
 :root, :is(#lib-options, #acc-options, dialog.settings-sheet)::backdrop {
-  --overlay-glass-tint: rgb(24 24 24 / 55%);
+  --overlay-glass-tint: rgb(18 18 18 / 36%);
   --overlay-glass-blur: blur(5px);
 }
 :root[data-theme="light"], [data-theme="light"] :is(#lib-options, #acc-options, dialog.settings-sheet)::backdrop {
-  --overlay-glass-tint: rgb(24 24 24 / 34%);
+  --overlay-glass-tint: rgb(18 18 18 / 26%);
 }
 :is(#lib-options, #acc-options, dialog.settings-sheet)::backdrop {
   background-color: var(--overlay-glass-tint);
@@ -1873,7 +1873,7 @@ dialog.settings-sheet .title-sub { grid-column: 1 / -1; margin: 0; }
 dialog.settings-sheet .title-actions { width: auto; margin: 0; justify-content: flex-end; }
 .settings-sheet-close { display: none; }
 @media (max-width: 720px) {
-  dialog.settings-sheet { width: calc(100% - 16px); max-height: 90vh; max-height: 90dvh; padding: 18px 14px; border-radius: 14px; }
+  dialog.settings-sheet { width: calc(100% - 24px); max-height: min(84dvh, calc(100dvh - 104px)); padding: 18px 14px; border-radius: 14px; }
   dialog.settings-sheet .title-row h1 { font-size: 19px; }
   .settings-sheet-close { display: inline-flex; min-height: 44px; }
   #integrations-back { display: none; }
@@ -1881,7 +1881,7 @@ dialog.settings-sheet .title-actions { width: auto; margin: 0; justify-content: 
 [data-navigation="phone"] dialog.settings-sheet {
   top: calc(var(--phone-visible-top, 0px) + var(--phone-viewport-height) / 2 + (env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)) / 2);
   bottom: auto; margin-block: 0;
-  max-height: calc(var(--phone-viewport-height) * .9 - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
+  max-height: calc(var(--phone-viewport-height) * .8 - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
   transform: translateY(-50%);
 }
 

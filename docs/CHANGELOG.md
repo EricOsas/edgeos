@@ -1,5 +1,14 @@
 # EdgeOS changelog and evidence history
 
+## 2026-12-01 — neutral popup glass and a visible Settings backdrop behind Integrations (batch 1 follow-up)
+
+- **Outcome:** owner rejected the coloured (blue) popup backdrop and the near-full-screen phone sheet. Popup glass is now a neutral dark-gray blur with no tint; the small-phone sidebar keeps that blur while roomier phones keep the plain scrim; the Integrations sheet leaves a visible frame of the Settings page behind it with the same neutral blur.
+- **Files:** `css/app.css` neutral `--overlay-glass-tint` tokens and the phone sheet frame; `index.html` CSS cache token; `tests/layout-compatibility-check.mjs` neutral small-phone assertion; `tests/ui-corrections-check.mjs` source guards. No JS, data, Worker, config, D1 or backend bytes changed.
+- **Verification:** Node **271/271** with no skips; publisher **38/38**; local Chrome 150 navigation 4/4 at 360/465 after the change; sheet frame measured at 320/390/980 in both themes (backdrop `rgba(18,18,18,0.36)` dark, `rgba(18,18,18,0.26)` light, `blur(5px)`, 52–208px of Settings left visible). Live release verification recorded below after promotion.
+- **Blocker / uncertainty:** owner live acceptance pending; the Builder capability and workspace merge remain design/back-end gated and are not claimed working.
+- **Next gate:** exact-source CI, normal main promotion to the existing Worker, 12-asset byte readback, private-path 404/`/api/accounts` 401, live Chrome 150 + Chromium 101 navigation, then handoff to the new DeepAI session.
+
+
 ## 2026-11-30 — verified substantial UI candidate (publication pending)
 
 - Exact Library/Accounts list scroll and filter/view/family/login/sort restoration on in-page and browser Back/Close/Forward; responsive native Sort by controls, stable in-place cards/rows, missing values last and broker-local/UTC time groups kept distinct. Actual Library endpoint months sit above Cards curves with original full dates accessible.

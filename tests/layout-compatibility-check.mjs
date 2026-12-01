@@ -249,8 +249,9 @@ try {
         result.phoneBackdrop = paint;
         assert(paint.visible, 'Trusted More tap opens the sidebar backdrop');
         if (profile.name === 'tecno-portrait') {
-          const [red,green,blue] = paint.color.match(/[\d.]+/g).map(Number);
-          assert(blue>red && blue>green && (!paint.supports || paint.blur.startsWith('blur(')), 'Small-phone sidebar uses blue tint and supported blur: ' + JSON.stringify(paint));
+          const channels = paint.color.match(/[\d.]+/g).map(Number).slice(0,3);
+          const neutral = channels.length===3 && Math.max(...channels)-Math.min(...channels)<=1;
+          assert(neutral && (!paint.supports || paint.blur.startsWith('blur(')), 'Small-phone sidebar uses a neutral tint and supported blur: ' + JSON.stringify(paint));
         } else assert(paint.blur==='none' && paint.color==='rgba(0, 0, 0, 0.28)', 'Roomier phone keeps the original scrim: ' + JSON.stringify(paint));
         await delay(375); // Capture the painted panel after the independent slide-in.
         const moreShot = await send('Page.captureScreenshot', {format:'png'});

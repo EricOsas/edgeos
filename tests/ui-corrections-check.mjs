@@ -35,5 +35,13 @@ assert.match(html, /id="acc-equity-canvas"/);
 assert.match(app, /label\("Strategy ID \/ comment"\)/);
 assert.match(app, /withStrategy \? "<td" \+ label\("Time"\)/);
 assert.match(css, /#sidebar-backdrop \{ position: fixed; inset: 0; z-index: 99;/);
+// Owner directive: popup backdrops are neutral dark-gray blur, never a colored tint.
+assert.match(css, /--overlay-glass-tint: rgb\(18 18 18 \/ 36%\);/);
+assert.match(css, /--overlay-glass-tint: rgb\(18 18 18 \/ 26%\);/);
+assert.doesNotMatch(css, /--overlay-glass-tint: rgb\((?!(?:18 18 18)\b)/);
+assert.match(css, /:is\(#lib-options, #acc-options, dialog\.settings-sheet\)::backdrop \{[\s\S]{0,220}backdrop-filter: var\(--overlay-glass-blur\)/);
+// Phone sheets keep a visible frame of the page (and its blurred Settings) behind them.
+assert.match(css, /width: calc\(100% - 24px\); max-height: min\(84dvh, calc\(100dvh - 104px\)\)/);
+assert.match(css, /max-height: calc\(var\(--phone-viewport-height\) \* \.8 - env\(safe-area-inset-top, 0px\) - env\(safe-area-inset-bottom, 0px\)\)/);
 assert.match(css, /\.profile-detail-body \{\n {2}margin-top: 12px;\n {2}padding: 16px 18px;/);
 console.log('UI corrections: cache update, range reset, account reset, mobile backdrop and detail layout invariants pass.');
