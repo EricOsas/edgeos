@@ -1,5 +1,17 @@
 # EdgeOS deployment and rollback policy
 
+## 2026-12-02 — batch 4 Research/Portfolio slice released to the Worker (`529ab7e`)
+
+Owner authority: keep releasing each completed, verified batch to the existing Cloudflare Worker only; here.now stays deferred until batches 2–4 are complete. This release changes no backend, D1, schema, scheduler, credential, dataset or engine byte.
+
+**Runtime release.** `529ab7e` passed [exact-source CI 46942429005](https://github.com/EricOsas/edgeos/actions/runs/46942429005) on the feature branch and was promoted to `main` with a normal fast-forward (`ba487f3..529ab7e`). Workers Builds published deployment `2026-12-02T18:41:12.680Z`, version `52609274-9ceb-45a8-92d1-1ce4de6cdea8`. The release includes the previously verified startup/options checkpoint `60c0ebc` (branded loader, full-width View controls) and this batch's Research workspace, Portfolio books and native Builder History.
+
+**Live verification of `529ab7e`.** Cache-bust values are `css/app.css?v=63c4aba21948` and `js/app.js?v=944a805138a8`. Fresh readback: **12/12** allowlisted assets byte-exact to the commit and the root byte-exact; `/index.html` returns **307** to that exact root. `/data/accounts.json`, `/data/accounts-snapshot.json`, `/wrangler.jsonc` and `/.assetsignore` are **404**; unauthenticated `/api/accounts` is **401**. No private payload was read.
+
+**Live browser proof.** Layout navigation suite on the Worker: Chrome 150.0.7871.24 **6/6** and Chromium 101.0.4950.0 **6/6** at narrow-desktop/tecno-portrait/roomier-phone × dark/light. Research workflow fixture, which intercepts `**/api/ai/**` and makes no provider call: **4/4** at 390 and 1440 × dark/light. Builder composer fixture incl. the new native History modal: **4/4** at 390 and 1440 × dark/light. A first 101 navigation invocation aborted with a CDP `TimeoutError` before any profile ran; single-profile and two-profile reruns passed with no app change.
+
+**Rollback.** `git revert 529ab7e` on `main` (docs-only record commits after it serve the same runtime bytes), or roll the Worker back to deployment `3ec7921b-ae58-40d8-8069-894ef2cfd203` (batch-3 runtime). No force-push, new site, DNS or secret change.
+
 ## 2026-12-01 — batch 3 released to the Worker (`e33abb5`)
 
 Owner authority: keep releasing each completed, verified batch to the existing Cloudflare Worker only; here.now stays deferred. This batch changes no backend, D1, scheduler, credential, dataset or engine byte.
