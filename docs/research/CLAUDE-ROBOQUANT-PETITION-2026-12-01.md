@@ -143,6 +143,45 @@ The full 76-row journal (`R01–R76`) was reconciled again, including observatio
 
 This is progress within the **same open Batch 4**, not a smaller substitute batch or a complete adaptation claim. `60c0ebc` independently preserves the verified loader/options checkpoint. The first-slice additions are un-released candidates until their browser, regression, source/byte and applicable release gates pass.
 
+
+### 7.2 Owner post-release reconciliation — four statuses (2026-12-02)
+
+The owner inspected the released Batch 4 slice and explicitly rejected its **presentation and information architecture**, while retaining the data/runtime correctness evidence. This section is the canonical reconciliation; it updates the crosswalk above rather than creating another collection. Technical release evidence (`529ab7e`, CI [46942429005](https://github.com/EricOsas/edgeos/actions/runs/46942429005), Worker `52609274-9ceb-45a8-92d1-1ce4de6cdea8`, 12/12 exact assets) lives in DEPLOYMENT/CHANGELOG and is never evidence of presentation acceptance.
+
+**Statuses:** *Verified shipped* = exact requirement has implementation plus supporting test/live evidence; *Shipped but rejected* = exists, but the owner identified a specific presentation, interaction or architecture failure; *Partial* = working subset with retained requirements listed; *Not started/blocked* = no accepted implementation, or a named dependency prevents it.
+
+| Observation coverage | Status | Retained requirement / defect |
+|---|---|---|
+| R01–R03, R66–R70 | Verified shipped | Catalog/list/card views, real sorting/search, selected variants and exact strategy identity. |
+| R05–R09, R72–R73 | Partial | Source-grounded profile, details and read-only parameters ship; listing-vs-owned record distinction is not represented. |
+| R04; Claude C01–C12 | Partial / presentation rejected | Local case folders, native History and saved-context submission exist; full conversational continuation, provider tools and the Claude-grade reading surface are unfinished. |
+| R10–R17, R56, R61, R74 | Partial | Completed-trade Equity/Drawdown and ranked trade-close episodes ship; return/win-loss distributions, monthly returns, bootstrap intervals, regime and benchmark diagnostics do not. |
+| R18–R22, R46–R50, R75–R76 | Partial | Real paged trades and trade-index curve inspection ship; OHLC bars, genuine markers and Fit/fullscreen are missing. A trade-index curve is not an OHLC chart. |
+| R23, R51 | Partial / presentation rejected | Seeded sequence stress ships; Bootstrap, path fan/intervals, expectancy/payoff and other risk diagnostics are missing. Monte Carlo sits in Research, not in the strategy Risk tab. |
+| R24–R27, R52–R53, R74 | Partial / presentation rejected | Portfolio owns optional prop books, but the real dated rules, path evaluator, sizing/phase 2 and historical-window timeline are absent; no compliance claim is made. |
+| R28–R30, R35–R39, R54–R55, R59–R60 | Not started (subset shipped) | Exact catalog selection/result/chat identity is real; owned workspaces, generated sub-strategies, editable configs and immutable engine results are retained requirements. |
+| R31–R33, R38, R42 | Not started | Backtest setup, strategy-specific parameters, sizing/capital/costs and engine effects. |
+| R40–R42 | Not started | Named configs, saved-config index and portable `.set` import/export. |
+| R43–R45, R57–R58, R62–R63 | Not started | Optimizer ranges/budgets, objective selection, grid/advanced search, IS/OOS and walk-forward validation. |
+| R64–R65 | Not started | Code shell, actual version/file/artifact provenance. |
+| R34, R41, R71 | Preserved limit | Reference access failures and owner-stopped inputs remain evidence, not product features. |
+
+**Product-area classifications from the same review:**
+
+| Area | Status | Exact defect |
+|---|---|---|
+| Accounts navigation | Shipped but rejected | Accounts stems from Portfolio but keeps a separate rail item whose label is indented 8px relative to every other label (`css/app.css` `.portfolio-book-link span`). Fails the intended Portfolio ownership and the shared navigation standard. Removal belongs to the separate Portfolio/Accounts IA slice. |
+| Portfolio | Partial; presentation rejected | Two 161px cards in a shared grid ("Accounts book", "Prop-firm books") with no overview, no combined equity and no compliance summary. The page is cramped and unclear; neither missing aggregate may be invented. |
+| Strategy detail | Partial; presentation rejected | Two cards (profile + Equity/Trades shell) with a two-tab strip. Not the single strategy card owning Summary/Metrics, Trades, Chart, Prop Analysis and Risk tabs. |
+| Research | Partial; presentation rejected | Case workflow, recorded-trade inspection and client-only analysis are real and retained; the page is a long form rather than the reference workspace, Monte Carlo is misplaced, and the analysis density is not reconciled. |
+| Builder | Partial; presentation rejected | Local history and strategy-context association are real; the page does not yet merge Claude's reading/composer layout with RoboQuant's AI surface, and no provider/tool capability is claimed. |
+| Reporting and risk | Partial | Seeded sequence stress is not Bootstrap; path fan, distributions, period/benchmark diagnostics and full validation remain retained. |
+| Account sync | Not complete | The UI release made no scheduler/backend change; the existing Myfxbook gates stay open and as recorded. |
+
+**Preserved invariants:** exact strategy/implementation/version identity across tab switches, reopen and linked conversations; no cross-association of chats or artifacts; curves, trade tables and metrics reconcile to one selected trade set and disclose their denominator; missing records stay explicitly unavailable; research and actual-execution ledgers remain separate.
+
+**Approved order for the next work (one section at a time):** strategy-detail card shell + Summary/Metrics; Trades + Chart; Risk with Monte Carlo inside it; Prop Analysis; Research rework; Builder rework; Portfolio/Accounts IA as a separate slice. Each section gets its own plan, implementation, verification and report; no new capability-breadth batch.
+
 ## 8. Backend versus UI boundary
 
 | Work | Boundary |

@@ -1,5 +1,13 @@
 # EdgeOS issue index
 
+## 2026-12-02 — owner post-release rejection; reference-first section queue
+
+- **Presentation and IA rejected.** The owner inspected the `529ab7e` release and rejected the Portfolio, Research, Builder and strategy-detail presentation, while the data/runtime correctness evidence stands. Canonical status: [petition §7.2](research/CLAUDE-ROBOQUANT-PETITION-2026-12-01.md#72-owner-post-release-reconciliation--four-statuses-2026-12-02), using Verified shipped / Shipped but rejected / Partial / Not started. No new backlog collection; the R01–R76 crosswalk is the source.
+- **Recorded defects, not yet implemented:** Accounts still has a rail item whose label is indented 8px (`css/app.css` `.portfolio-book-link span`) — remove with the Portfolio/Accounts IA slice. Portfolio is two 161px cards with no overview. Strategy detail is a two-card Equity/Trades shell, not one card owning Summary/Metrics, Trades, Chart, Prop Analysis and Risk with Monte Carlo inside Risk. Research and Builder are functional but unreconciled with the reference layouts.
+- **Approved queue, one section at a time:** strategy-detail card shell + Summary/Metrics → Trades + Chart → Risk (Monte Carlo inside) → Prop Analysis → Research rework → Builder rework → Portfolio/Accounts IA. Each section needs its own plan, implementation, verification and report; do not bundle a capability-breadth batch.
+- **Current gate:** submit the shell + Summary/Metrics plan for review before any structural implementation. The admin response of 2026-12-02 also confirms Accounts becomes a child of Portfolio with no independent or indented rail item, in a separate IA slice. No spend, deployment, engine, Accounts-backend, D1/schema or scheduler change is authorised by this direction.
+- **Working method:** reference-first loop — view one RoboQuant/Claude section, record placement, plan, implement like-for-like, verify, then move on. Owner directed two bounded subagents (strategy-page port; accounts/deployment + research port) while the main agent owns the Builder AI/Claude merge. Reference capture is read-only; no credentials, account data or paid calls.
+
 ## 2026-12-02 — observation-led Research/Portfolio continuation
 
 - Owner approved implementation/refinement and explicitly retained the full Claude/RoboQuant adaptation, including features not named in the latest messages. [R01–R76 capability crosswalk](research/CLAUDE-ROBOQUANT-PETITION-2026-12-01.md#71-owner-continuation--full-observation-led-scope-2026-12-02); [OBS-2026-12-02-001–005](USER-REPORT-AND-FIX-LEDGER.md#2026-12-02--full-observation-led-researchportfolio-continuation). Do not reopen micro-design approval or call this first slice the completed batch.
