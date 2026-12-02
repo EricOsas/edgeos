@@ -616,9 +616,11 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
   }
 
   async function load() {
+    const root = document.documentElement;
     const errorBox = $("#app-load-error"), errorText = $("#app-load-error-text");
     try {
       const res = await fetch("data/strategies.json", { cache: "no-store" });
+      if (!res.ok) throw new Error("Strategy data request failed: " + res.status);
       const payload = await res.json();
       STATE.strategies = payload.strategies || [];
       if (STATE.overviewStrategy) STATE.overviewStrategy = STATE.strategies.find(strategy => strategy.platform === STATE.overviewStrategy.platform && strategy.name === STATE.overviewStrategy.name) || null;
@@ -629,15 +631,21 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
       $("#src-last-build").textContent = formattedUtc;
       buildTabs();
       const initial = location.hash.replace("#", "");
+      // Reveal and lay out the requested route in the same paint. Deep-linked
+      // dialogs need a visible shell when showModal() places their focus.
+      delete root.dataset.startup;
       setSection(Object.prototype.hasOwnProperty.call(SECTION_TITLES, initial) || initial === "detail" ? initial : "overview");
       updateRangeLabel();
       if (errorBox) errorBox.hidden = true;
-      document.documentElement.classList.remove("app-loading");
+      root.classList.remove("app-loading");
       return true;
     } catch (err) {
       console.error("EdgeOS data load failed:", err);
       if (errorBox) errorBox.hidden = false;
-      if (errorText) errorText.textContent = "Strategy data could not be loaded. The last visible values may be stale.";
+      if (errorText) errorText.textContent = root.classList.contains("app-loading")
+        ? "The page could not load its strategy data."
+        : "Strategy data could not be loaded. The last visible values may be stale.";
+      delete root.dataset.startup;
       return false;
     }
   }
@@ -4924,5 +4932,6 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
     if (event.target && event.target.id === "acc-opening-form") event.preventDefault();
   }, true);
   stripLegacyAccountQuery();
+  if (document.documentElement.dataset.startup === "boot") document.documentElement.dataset.startup = "data";
   load();
 })();

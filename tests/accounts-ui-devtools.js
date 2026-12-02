@@ -98,12 +98,22 @@ async () => {
   assert($$('#acc-cards-wrap canvas[data-acc-spark]').length === 1, 'The card keeps its recorded account curve');
   assert($$('#acc-options input[data-acc-view]').map(input => input.dataset.accView).join(',') === 'tiles,cards', 'Accounts exposes only Tiles and Cards');
   assert($('#acc-options .lib-radio-group') && !$('.acc-view-switch'), 'Accounts uses the same native view group as the Library');
+  const options = $('#acc-options');
+  $('#acc-options-toggle').click();
+  assert(options.open, 'Accounts options opens for measurement');
+  const accGroup = options.querySelector('.lib-radio-group');
+  const width = accGroup.getBoundingClientRect().width;
+  const available = $('#acc-sort').getBoundingClientRect().width;
+  const choices = [...accGroup.querySelectorAll('label')].map(label => label.getBoundingClientRect().width);
+  assert(available > 0 && Math.abs(width - available) <= 1, 'Accounts View fills the card (' + width + ' of ' + available + 'px)');
+  assert(choices.length === 2 && Math.min(...choices) >= width / 2 - 6 && Math.abs(choices[0] - choices[1]) <= 1, 'Accounts View divides the full width evenly');
   $('label[for="acc-option-tiles"]').click();
   await wait(() => $('#acc-cards-wrap').classList.contains('tiles'), 'account tiles');
   assert($('input[data-acc-view="tiles"]').checked && !$('input[data-acc-view="cards"]').checked, 'The selected view is the checked radio');
   assert($('#acc-cards-wrap .acc-card') && getComputedStyle($('#acc-cards-wrap .acc-card-spark')).height === '44px', 'Tiles keep a small account curve');
   $('label[for="acc-option-cards"]').click();
   await wait(() => $('#acc-cards-wrap').classList.contains('cards'), 'account cards');
+  options.close();
   $('#acc-cards-wrap .acc-card').click();
   await wait(() => $('#acc-detail-body').hidden === false && $('#acc-title').textContent === 'Live B', 'account detail');
   headerActionAligned($('#acc-back'), 'Back to login');
@@ -262,5 +272,5 @@ async () => {
   forget.click(); $('#int-forget-confirm').click();
   await wait(() => $$('#int-myfxbook-logins .int-login-item').length === 1, 'Confirmed Forget removes one login');
   assert(deletes.join(',') === 'login-a,login-a' && connections.length === 1 && connections[0].id === 'login-b', 'Confirm does not touch a different login');
-  return { sources: true, filtering: true, signoutScope: true, detail: true, addLogin: true, forget: true, reducedMotion };
+  return { sources: true, filtering: true, signoutScope: true, detail: true, addLogin: true, forget: true, reducedMotion, optionWidths: { available, width, choices } };
 }

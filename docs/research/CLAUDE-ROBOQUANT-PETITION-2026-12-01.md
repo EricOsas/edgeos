@@ -2,14 +2,16 @@
 
 **Date:** 2026-12-01  
 **Author:** DeepAI, EdgeOS implementation agent  
-**Status:** For owner decision; planning only  
-**Requested decision:** approve, amend or reject the bounded adaptations below before any structural Builder, Library, Accounts or AI work begins.
+**Status:** §7 first slice approved by owner on 2026-12-02; implementation in progress
+**Decision:** implement local Research cases, recorded-result inspection and linked Builder context within Batch 4. Owner prefers working fixes followed by refinement. Backend, schema, spend, account-security and separate release gates remain unchanged.
 
 ## 1. Purpose
 
 EdgeOS has used Claude and RoboQuant as interaction references, not as authorities for trading validity. This petition separates the behaviours worth adopting from those that would import the wrong product model, money risk or visual imitation. It is written so the owner can approve a sequence rather than a vague direction.
 
 Nothing in this document authorises a new backend, schema, paid run, credential, production deployment or second site. Screens named here are references; EdgeOS must keep its own brand, data contracts and navigation.
+
+**Owner scope correction:** keep these adaptations in the current batch. Batches 2–3 delivered presentation and the earlier local chat first slice, not the requested broader workflows. Claude informs the conversation/project/artifact interaction. RoboQuant informs **strategy ownership, configurations, saved runs, result inspection, validation, chart evidence and portfolio/prop research**, as well as Builder affordances. The workflow is the goal; provider services, branding and trading claims are not dependencies.
 
 ## 2. Evidence and limits
 
@@ -92,19 +94,33 @@ Reject provider performance claims as EdgeOS evidence, paid/live badges, manual 
 - **Surfaces:** light/dark tokens, 1px rules, restrained radii, tabular numerals. No glass, gradient text or cloned brand assets.
 - **Language:** describe what the data is and when it is unavailable. Never call a reference behaviour a delivered EdgeOS capability.
 
-## 7. Sequence, dependencies and data
+## 7. Same-batch delivery sequence
 
-1. **UI-only, existing data:** chat ↔ strategy association in the local session model; Builder header History dialog over current sessions. Depends on #30/#31 only. No schema.
-2. **UI-only, existing ledger:** compact drawdown-period and period-P&L tables for surfaces that already have completed trades. Depends on #23/#29 definitions and #21 query semantics.
-3. **Data-dependent:** full five-tab Library and any account/comparison scope. Depends on DATA-01 canonical IDs, immutable run context, genuine costs/OHLC and same-query reconciliation.
-4. **Deferred:** market-chart grid, synchronised layouts, order flow. Requires genuine data rights and a separately approved issue.
+**Recommended first slice: a local Research case, connected to Builder.** Neither another Builder-only polish pass nor an all-at-once engine/Accounts rollout satisfies the immediate goal. The existing Research route is a placeholder; turn it into one usable flow while keeping the public Strategy Library read-only. Adapt RoboQuant's verified distinctions between Strategies, Configs and Backtest results (R28–R40, R46–R49) and Claude's separate project and conversation navigation (C09–C12). Do not copy either product's layout wholesale.
+
+1. **Create and reopen a case.** From Research, name a local case, record a thesis and a falsification/check criterion, and select one exact existing Library implementation or family variant. The saved reference identifies the platform and strategy record; describe it as a recorded result, not an immutable engine run or source version unless evidence establishes that identity. A changed selection saves separately from any result; editing a draft never changes a result. Existing chat data must migrate without loss. Local-only state stores case metadata and references, not provider credentials, account snapshots, proprietary source or copies of trade ledgers.
+2. **Inspect the evidence.** Open that recorded result from the case and show its actual instrument, date coverage, source and stated cost/currency basis. Use one validated selection for summaries and matching completed trades. Available rows in `data/strategy-trades.json` supply real entry/exit timestamps, instrument, side, quantity and net P&L; some strategies have no such rows. Show unavailable on the latter rather than filling in a ledger from daily aggregates. A chronological trade slice and drill-through to the existing Library detail can ship without a new engine; grouped P&L and drawdown/recovery calculations ship only after #23/#21/#29 definitions explicitly settle time basis, cost basis, denominator and partial endpoints. No hourly bucket for a timestamp whose timezone is unknown, no fabricated benchmark, no hypothetical execution.
+3. **Resume the conversation in context.** Builder's searchable History should reopen local conversations with their saved Research case/strategy label. A case may link multiple chats; each chat retains its own identity. An artifact belongs explicitly to a chat and/or strategy/case, and links to something that exists. This slice can link the recorded results above; it must not imply generated artifacts, folders containing files, uploads or cloud sync where they are not implemented. Native focus, mobile More and the approved composer stay intact. This slice is not the full conversational AI upgrade.
+
+**Beyond that first slice — keep in the backlog by capability, not by reference page:**
+
+| Capability | EdgeOS behavior | Evidence and gate |
+|---|---|---|
+| Owned strategy workspace | Version history and real file/artifact references, named parameter configs separate from source and results; no implied ownership from a catalog card. | R28–R40, R54–R65; #23/#27/#28/#31, data/storage contracts before write/export. |
+| Run and validation workflow | Review version, data, costs and validation split; run deterministic backtest, retain immutable output, then compare or optimize within an approved evaluation budget. | R31–R45; #28/#29/#30; approved engine, known-good/bad controls and reproducible run contract. Do not execute a RoboQuant job or expose a fake Run/Replay button. |
+| Charts and results analysis | Trade-to-chart drill-down only where bars/markers genuinely match; keep Overview daily equity separate from research results and optional market workspace. | R10–R22, R46–R51; #21/#23/#29/#49, corresponding OHLC/source/time/coverage gate. |
+| Portfolio and prop evaluation | Compare compatible recorded scopes; later model dated prop rules, path and sizing constraints with explicit MAE/MFE coverage limits. | R23–R27, R51–R53; #32/#29. No claims of compliance or forced minimum contract. |
+| Read-only Accounts reconciliation | Match executions to a deployed version only on validated identity; expose unmatched activity and coverage. Do not mix actual account trade curves with research. | #23/#24/#25; independent security review and owner staging approval. The separate multi-strategy equity plan stays planning-only. |
+| Conversational AI and tools | Real continuation and source-linked answers against scoped strategies, research and permissioned accounts; offer web, image or bounded Python tools only with approved provider, data access and zero-spend execution rules. | #30/#31; not satisfied by a better composer. No account data or secrets sent to a provider by default. |
+
+The broader batch stays open; complete slices may be verified on the feature branch without publishing a presentation-only batch under the adaptation name. No new issue numbers, provider logins, private-service changes or deployments are authorized by this petition.
 
 ## 8. Backend versus UI boundary
 
 | Work | Boundary |
 |---|---|
 | Composer, rail, focus, dialog behaviour | UI only |
-| Chat ↔ strategy association, History dialog | UI over existing local session data |
+| Local Research cases, recorded-result inspection and Builder association | Client-only, over the existing allowlisted record fields. No cloud persistence, new Run or private account read. |
 | Drawdown/period tables from completed trades | UI over existing records; definitions must be approved |
 | Canonical version/run/cost/OHLC identity | Backend/data; needs DATA-01/ENG-01 |
 | Account inventory, imports, reconciliation | Backend/security; needs INF-01/INT-01 gates |
@@ -116,6 +132,7 @@ Reject provider performance claims as EdgeOS evidence, paid/live badges, manual 
 - Keyboard-only path through every new dialog/control; focus returns to its trigger; Escape closes without losing state.
 - Reduced-motion: no essential information conveyed only by animation.
 - Existing Library, Accounts, Overview and composer tests stay green; no trading value, period, attribution or source date changes.
+- On a fresh profile: create a case, select an exact implementation, inspect its recorded result and matching trades, resume a linked conversation, reload and reopen the case and chat. Repeat for an implementation with unavailable trade detail; it must not produce a zero or invented result. A distinct implementation and another family's variant never cross-associate.
 - New tables must reconcile to the displayed trades for the same selection and state their denominator.
 - If a field is unavailable, render an explicit unavailable state; do not omit silently or infer from daily aggregates.
 
@@ -126,9 +143,6 @@ Reject provider performance claims as EdgeOS evidence, paid/live badges, manual 
 - No profitability, live-trading or member-testimonial claims.
 - No clone of the five-tab structure where EdgeOS lacks the data.
 
-## 11. Decision requested
+## 11. Owner decision
 
-1. Approve the **UI-only** items in sequence step 1 (chat ↔ strategy association, header History dialog) for the next Builder batch.
-2. Approve in principle the **read-only drawdown/period tables** in step 2, gated on #23/#29 definitions and #21 query semantics.
-3. Defer the market-chart grid and order-flow work; do not create a new issue until the owner reviews a separate scope.
-4. Confirm that Claude/RoboQuant remain interaction references only; EdgeOS data and trading validity stay independently evidenced.
+On 2026-12-02 the owner approved the **same-batch Research case + Builder context** slice in §7 and directed implementation first, refinement after seeing it. Its first end-to-end proof is a saved thesis linked to an exact EdgeOS strategy, a source-backed result with matching trades, and a conversation you can reopen with that context. The run/optimizer, richer analytics, market data, private Accounts and tool-provider workstreams remain in scope as dependencies permit, not implied approval to activate them. Keep Claude and RoboQuant reference evidence distinct.

@@ -62,7 +62,30 @@ a { color: var(--accent); text-decoration: none; }
 .skip-link { position: fixed; top: 8px; left: 8px; z-index: 500; padding: 10px 14px; border-radius: 6px; background: var(--accent); color: #fff; font-weight: 600; transform: translateY(-160%); transition: transform 150ms ease; }
 .skip-link:focus { transform: translateY(0); outline: 2px solid #fff; outline-offset: 2px; }
 #main-content:focus { outline: none; }
-/* Keep the requested route blank until its data and section are ready. */
+/* Keep layout measurable while preventing an unfinished shell from painting or taking focus. */
+#app-startup { display: none; }
+:root[data-startup] :is(.shell, .skip-link) { visibility: hidden; }
+:root[data-startup] #app-startup {
+  position: fixed; inset: 0; z-index: 600; display: grid;
+  place-content: center; justify-items: center; gap: 16px;
+  text-align: center; background: var(--ground);
+}
+#app-startup .startup-logo { display: grid; gap: 0; font-size: clamp(36px, 9vw, 54px); line-height: 1.15; }
+.startup-logo > span { grid-area: 1 / 1; }
+.startup-logo-outline { color: transparent; -webkit-text-stroke: 1.25px var(--text); }
+.startup-logo-outline > span { -webkit-text-stroke-color: var(--accent); }
+.startup-logo-fill { color: #fff; }
+.startup-logo-fill > span { color: var(--accent); }
+@media (prefers-reduced-motion: no-preference) {
+  :root:is([data-startup="boot"], [data-startup="data"]) .startup-logo-fill { animation: startup-logo-fill 1.65s ease-in-out infinite; }
+}
+@keyframes startup-logo-fill {
+  from { clip-path: inset(0 100% 0 0); opacity: 1; }
+  72%, 86% { clip-path: inset(0); opacity: 1; }
+  to { clip-path: inset(0); opacity: 0; }
+}
+#app-startup-reload { margin-top: 10px; }
+/* After a first-load data error, keep the route hidden but let the Retry banner show. */
 .app-loading .canvas > .section { visibility: hidden; }
 .app-load-error { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 16px; padding: 12px 14px; border: 1px solid var(--warning); border-radius: 8px; background: var(--pill-warning-bg); color: var(--pill-warning-ink); }
 .app-load-error .btn { flex: none; }
@@ -222,16 +245,15 @@ td.num, th.num { text-align: right; }
   height: 50px;
   overflow: visible;
 }
-.rail .brand-word {
-  display: none;
+.brand-word {
   align-items: center;
   gap: 2px;
   font-size: 16px;
   font-weight: 800;
   letter-spacing: -0.04em;
   white-space: nowrap;
-  padding-left: 2px;
 }
+.rail .brand-word { display: none; padding-left: 2px; }
 .rail .brand-edge { color: var(--text); text-transform: lowercase; letter-spacing: -0.03em; }
 .rail .brand-os {
   color: #ffffff;
@@ -726,8 +748,6 @@ button.int-row.acc-provider:disabled { cursor: not-allowed; opacity: 0.72; }
 #acc-linked-card .card-head { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 10px; }
 #acc-linked-card .card-head > div:first-child { min-width: 0; }
 .acc-list-tools { display: flex; align-items: center; justify-self: end; gap: 6px; }
-#acc-options .lib-radio-group { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); width: 100%; }
-#acc-options .lib-radio-group label { width: 100%; min-width: 0; }
 .lib-options-platform .lib-choice { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); width: 100%; }
 .lib-options-platform .lib-choice button { width: 100%; min-width: 0; }
 .acc-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 14px; padding-top: 10px; }
@@ -987,6 +1007,8 @@ dialog:modal { overscroll-behavior: contain; }
 :is(#lib-options, #acc-options) legend { padding: 0; margin-bottom: 8px; font-size: 12px; color: var(--muted); }
 .lib-radio-group input { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; border: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .lib-radio-group label { min-width: 52px; min-height: 44px; flex: 1 1 0; font-weight: 500; }
+:is(#lib-options, #acc-options) .lib-radio-group { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); width: 100%; }
+:is(#lib-options, #acc-options) .lib-radio-group label { min-width: 0; }
 .lib-cards { display: grid; gap: 10px; padding: 2px; }
 .lib-cards[hidden] { display: none; }
 .lib-cards.cards { grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); }
@@ -1734,12 +1756,6 @@ input, select, textarea { max-width: 100%; }
   .chat-msg.user .chat-body { max-width: 92%; }
 }
 
-
-@media (max-width: 700px) {
-  #lib-options .lib-radio-group { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); width: 100%; }
-  #lib-options fieldset:last-of-type .lib-radio-group { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  #lib-options .lib-radio-group label { width: 100%; min-width: 0; }
-}
 /* ── Light surface system ─────────────────────────────────────────────
    White paper panels over a cool ground, with quiet rules and elevation.
    Dark mode keeps its existing terminal treatment. */

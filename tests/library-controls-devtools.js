@@ -24,8 +24,8 @@ async () => {
   records.forEach(s => { const key = groupKey(s); if (!groups.has(key)) groups.set(key, []); groups.get(key).push(s); });
   const groupCount = groups.size;
   const cardStrategy = card => { const select = card.querySelector('.lib-variant-select'); return byKey.get(select ? card.dataset.family.split('::')[0] + '::' + select.value : card.dataset.strategy); };
-  /* Account/provider traffic from earlier Settings taps in this page must not be attributed to the Library. */
-  let resourceStart = performance.getEntriesByType('resource').length;
+  /* Resource Timing entries arrive at completion; use request start time to exclude earlier Settings traffic. */
+  let resourceStart = performance.now();
   nav().click();
   await wait(() => cards().length === groupCount, 'default cards');
   const title = card => card.querySelector('.lib-card-top > :first-child').firstChild.textContent.trim();
@@ -130,10 +130,9 @@ async () => {
     const away = document.documentElement.dataset.navigation === 'phone' ? $('.phone-link[data-section="overview"]') : $('.rail-link[data-section="overview"]');
     away.click();
     await wait(() => document.querySelector('.canvas').dataset.section === 'overview', 'Overview before a fresh reveal cycle');
+    resourceStart = performance.now();
     nav().click();
     await wait(() => cards().length > 0, 'Library cards after a fresh reveal cycle');
-    /* The deliberate Overview visit above may load Overview's own data; privacy is asserted from the Library return. */
-    resourceStart = performance.getEntriesByType('resource').length;
     first = canvases().find(c => c.dataset.reveal === 'pending');
   }
   assert(first, 'A pending curve is available for the intermediate-frame check');
@@ -153,9 +152,9 @@ async () => {
     const away = document.documentElement.dataset.navigation === 'phone' ? $('.phone-link[data-section="overview"]') : $('.rail-link[data-section="overview"]');
     away.click();
     await wait(() => document.querySelector('.canvas').dataset.section === 'overview', 'Overview before the motion sample');
+    resourceStart = performance.now();
     nav().click();
     await wait(() => cards().length > 0, 'Library cards before the motion sample');
-    resourceStart = performance.getEntriesByType('resource').length;
     first = canvases().find(c => c.dataset.reveal === 'pending') || first;
     first.parentElement.scrollIntoView({block:'center'});
     motion = await sampleReveal(first);
@@ -240,13 +239,22 @@ async () => {
   $('#lib-search-toggle').click();
   assert($('#lib-search-panel').hidden && input.value === '' && cards().length === groupCount, 'Collapsing search removes an invisible query');
   const options = $('#lib-options');
-  if ($('#lib-options-toggle').getClientRects().length) {
-    $('#lib-options-toggle').click();
-    const box = options.getBoundingClientRect();
-    assert(box.left >= 15 && box.right <= innerWidth-15 && box.top >= 0 && box.bottom <= innerHeight, 'Chooser stays inside the viewport');
-    assert(options.contains(document.activeElement), 'Native dialog contains initial focus');
-    options.close();
-  }
+  $('#lib-options-toggle').click();
+  assert(options.open, 'Library options opens for measurement');
+  const box = options.getBoundingClientRect();
+  assert(box.left >= 15 && box.right <= innerWidth-15 && box.top >= 0 && box.bottom <= innerHeight, 'Chooser stays inside the viewport');
+  assert(options.contains(document.activeElement), 'Native dialog contains initial focus');
+  const available = $('#lib-sort').getBoundingClientRect().width;
+  const measureGroup = (group, selector, count, label) => {
+    const width = group.getBoundingClientRect().width;
+    const choices = [...group.querySelectorAll(selector)].map(choice => choice.getBoundingClientRect().width);
+    assert(available > 0 && Math.abs(width - available) <= 1, label + ' fills the card (' + width + ' of ' + available + 'px)');
+    assert(choices.length === count && Math.min(...choices) >= width / count - 6 && Math.max(...choices) - Math.min(...choices) <= 1, label + ' divides the full width evenly');
+    return { available, width, choices };
+  };
+  const optionWidths = { view: measureGroup(options.querySelector('.lib-radio-group'), 'label', 2, 'View') };
+  if (innerWidth <= 600) optionWidths.platform = measureGroup(options.querySelector('#lib-platform'), 'button', 3, 'Platform');
+  options.close();
   const selected = cardStrategy(cards()[0]);
   if (cards()[0].dataset.family) cards()[0].querySelector('.lib-title-open').click(); else cards()[0].click();
   await wait(() => $('#detail-canvas')?._equityLayout?.series?.length,'card detail');
@@ -263,7 +271,7 @@ async () => {
     const source = cardStrategy(card);
     assert(source && Math.abs(number(card.querySelector('.lib-fig b').textContent) - source.total_net_pnl_usd) < .005, 'Re-entry still displays original source values');
   }
-  const leaked = performance.getEntriesByType('resource').slice(resourceStart).map(e=>new URL(e.name,location.href).pathname).filter(path=>/\/api\/(?:accounts|provider|connections)|\/data\/accounts\.json/.test(path));
+  const leaked = performance.getEntriesByType('resource').filter(e=>e.startTime>=resourceStart).map(e=>new URL(e.name,location.href).pathname).filter(path=>/\/api\/(?:accounts|provider|connections)|\/data\/accounts\.json/.test(path));
   assert(!leaked.length, 'Library made no account/provider/private-snapshot requests: ' + leaked.slice(0,4).join(', '));
   assert(!(window.__devtoolsErrors||[]).length,'No uncaught errors');
   const gotobiDetail = cards().find(card => /^Gotobi/i.test(cardStrategy(card)?.name || ''));
@@ -276,5 +284,5 @@ async () => {
     $('#detail-close').click();
   }
   $('.canvas').scrollTop = 0;
-  return {passed:true,viewDefaults:'cards/all',strategies:records.length,groups:groupCount,cardHeight,tileHeight,scrolledReveal,motionSamples:motion.filter((_,i)=>i%4===0),sourceValuesVerified:true,privateRequests:0,searchContained:true,viewSwitchDoesNotReplay:true};
+  return {passed:true,viewDefaults:'cards/all',strategies:records.length,groups:groupCount,cardHeight,tileHeight,scrolledReveal,motionSamples:motion.filter((_,i)=>i%4===0),sourceValuesVerified:true,privateRequests:0,searchContained:true,viewSwitchDoesNotReplay:true,optionWidths};
 }
