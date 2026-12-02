@@ -1,5 +1,12 @@
 # EdgeOS issue index
 
+## 2026-12-02 — observation-led Research/Portfolio continuation
+
+- Owner approved implementation/refinement and explicitly retained the full Claude/RoboQuant adaptation, including features not named in the latest messages. [R01–R76 capability crosswalk](research/CLAUDE-ROBOQUANT-PETITION-2026-12-01.md#71-owner-continuation--full-observation-led-scope-2026-12-02); [OBS-2026-12-02-001–005](USER-REPORT-AND-FIX-LEDGER.md#2026-12-02--full-observation-led-researchportfolio-continuation). Do not reopen micro-design approval or call this first slice the completed batch.
+- **#27/#30/#31, linked #23/#28/#29 — implemented candidate / verification:** Research case folders and selected strategy cards, real recorded-result/trade inspection, linked local chats/native History and explicit saved-context AI submission. Client-only trade-index Equity/Drawdown, ranked trade-close episodes and seeded Monte Carlo reshuffle now implemented; Bootstrap/path fan, further distributions/period/benchmark diagnostics, owned sub-strategies/configs and actual validation/optimizer remain retained workstreams.
+- **#24/#32, linked #23/#29 — structural candidate:** Portfolio owns Accounts and optional prop books; combined/separate/linking and Portfolio overview analytics are later work. Accounts remain the existing read-only route with a Portfolio breadcrumb; prop hash aliases to Portfolio. No fake aggregate or compliance. Supersedes the temporary Research-only merge.
+- **#15/#16/#34 — preserve:** startup/options checkpoint `60c0ebc`; fresh regressions underway. No source-data/engine/security/backend/D1/scheduler changes, new spend or production release. Full Batch 4 remains open; local passes never imply CI/owner acceptance. Earlier pending-approval text below is dated history.
+
 ## 2026-12-01 — batch 4 verification notes
 
 - **2026-12-02 recovery:** the owning DeepAI thread independently reverified the pre-existing startup/options candidate and records it as feature-only, not released. Monitor-created parallel thread stood down; HEAD and observed diff match the owning checkpoint, with no new successor commit. Startup passes 4/4 per engine (Chrome 150 repeated); local guards pass; layout covers 20 unique cases per engine (legacy final desktop rerun after command timeout). [Recovery limits](CHANGELOG.md#2026-12-01--batch-4-branded-startup-and-full-width-libraryaccounts-options). Do not use these passes to close Batch 4 or bypass the Research/Builder written approval gate.

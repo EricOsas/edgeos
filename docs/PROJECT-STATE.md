@@ -1,5 +1,13 @@
 # EdgeOS project state
 
+## 2026-12-02 — current Batch 4 Research/Portfolio candidate
+
+Owner continuation preserves the entire Claude/RoboQuant adaptation and loader/options work; the owner's examples are not the feature inventory. The [76-observation crosswalk](research/CLAUDE-ROBOQUANT-PETITION-2026-12-01.md#71-owner-continuation--full-observation-led-scope-2026-12-02) and [five new ledger entries](USER-REPORT-AND-FIX-LEDGER.md#2026-12-02--full-observation-led-researchportfolio-continuation) supersede older approval-pending language below.
+
+**Implemented candidate:** local Research case folders, exact searchable Library cards, saved-result/provenance/trade inspection, linked Builder drafts/history and scoped explicit AI submission. New client-only analysis shows trade-index Equity/Drawdown, trade-close drawdown periods and seeded Monte Carlo reshuffle with a bounded path count and optional threshold. No copied ledger is stored, no actual engine run is claimed, and prop compliance is not inferred. Portfolio is restored as the Accounts/optional prop-books parent; old prop bookmarks route there. Portfolio overview analytics are later work.
+
+**Preservation/gates:** feature checkpoint `60c0ebc` protects the verified startup/options work; `origin/main` freshly remains `ba487f3` on 2026-12-02. Local verification of this candidate is complete (Node **279/279**, Wrangler **12/9**, Research **10/10** Chrome 150 + **4/4** Chromium 101, composer **8/8** each engine, startup **4/4** each, layout **20/20** each, including the narrow Chromium 101 native-dialog focus-return repair). No production/config/D1/security/engine/data change. Local proof is not exact-source CI or a release until the promotion record below it says otherwise. Broader configs/sub-strategies, validation/optimization, OHLC drill-through, distributions/bootstrap/benchmarks and real prop analysis remain in this same open batch. Preserve inherited equity-planning edits/logs. **DeepAI**
+
 ## 2026-12-01 — batch 3 live; batch 4 UI candidate
 
 **Owner approval — 2026-12-02.** The owner approved petition §7's local Research case + Builder context implementation within Batch 4: implement first, refine after observation. Preserve the verified loader/options candidate, existing chats and exact Library records. No new engine, Accounts/security, schema/D1, scheduler or spending authority. Context-mode `ctx_doctor` now passes every row (including D6 in-process plugin and D7 project/worktree); the earlier missing-binding diagnosis was the duplicate standalone bridge, not a missing DeepAI thread. No peers listed at this checkpoint.

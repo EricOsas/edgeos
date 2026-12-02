@@ -28,7 +28,7 @@ async () => {
     return value;
   };
   await untilReady();
-  for (const section of ['overview', 'strategy-library', 'builder', 'portfolio', 'research', 'prop-firms', 'accounts', 'settings']) {
+  for (const section of ['overview', 'strategy-library', 'builder', 'portfolio', 'research', 'accounts', 'settings']) {
     go(section);
     await frame(); await frame(); await frame();
     const page = $('.canvas').getBoundingClientRect(), content = $('#' + section).getBoundingClientRect();
@@ -44,7 +44,7 @@ async () => {
   assert($('#chat').scrollWidth <= $('#chat').clientWidth + 1, 'Builder reading column never widens its container');
   assert(!$('#chat-tools') && !$('#chat-tools-panel'), 'New chat is not hidden inside a chat-options/attachments popup');
   const phone = document.documentElement.dataset.navigation === 'phone';
-  const compact = $('#chat-history-toggle').offsetWidth > 0;
+  const compact = innerWidth <= 900;
   const newControl = compact ? $('#chat-new-mobile') : $('#chat-new-btn');
   assert(newControl && newControl.offsetWidth > 0 && newControl.offsetHeight > 0, 'A visible New chat control sits outside the options menu');
   const initialGreeting = $('.chat-greeting').textContent;
@@ -160,12 +160,15 @@ async () => {
   $('#theme-options [data-theme-val="' + theme + '"]').click();
   if (compact) {
     assert($('#chat-history-toggle').offsetWidth > 0, 'Compact widths expose a visible History control');
+    $('#chat-history-toggle').focus();
     $('#chat-history-toggle').click();
     await frame();
-    assert(shell.classList.contains('history-open') && !$('#chat-side-backdrop').hidden, 'History opens as a dismissible drawer');
-    $('#chat-side-backdrop').click();
+    assert(shell.classList.contains('history-open') && $('#chat-history-dialog').open, 'History opens in a native modal');
+    assert(document.activeElement === $('#chat-history-search'), 'Search receives focus inside the modal');
+    $('#chat-history-close').click();
     await frame();
-    assert(!shell.classList.contains('history-open') && $('#chat-side-backdrop').hidden, 'Tapping outside the history drawer closes it');
+    assert(!shell.classList.contains('history-open') && !$('#chat-history-dialog').open, 'Close dismisses History');
+    assert(document.activeElement === $('#chat-history-toggle'), 'Focus returns to History');
   }
   const realFetch = window.fetch.bind(window);
   let failOnce = false;

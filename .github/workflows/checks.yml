@@ -40,7 +40,10 @@ jobs:
           node --check tests/nq-library-devtools.js
           node --check tests/profile-regression-devtools.js
           node --check tests/layout-compatibility-check.mjs
+          node --check tests/research-browser.mjs
           node --check docs/prototypes/mobile-adaptive-source.mjs
+      - name: Check Research case model
+        run: node --test tests/research-cases.test.mjs
       - name: Check AI proxy allowlist and defaults
         run: |
           node --check services/ai/coarena.mjs

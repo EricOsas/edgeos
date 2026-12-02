@@ -30,7 +30,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&family=Source+Serif+4:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/app.css?v=2f5ed80c6217">
+<link rel="stylesheet" href="css/app.css?v=63c4aba21948">
 <script>
   if ('serviceWorker' in navigator) {
     const hadController = !!navigator.serviceWorker.controller;
@@ -85,17 +85,13 @@
       <svg viewBox="0 0 24 24"><path d="m12 3 10 5-10 5L2 8zM2 13l10 5 10-5M2 18l10 5 10-5"/></svg>
       <span>Portfolio</span>
     </a>
+    <a class="rail-link portfolio-book-link" data-section="accounts" aria-label="Portfolio accounts book">
+      <svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+      <span>Accounts book</span>
+    </a>
     <a class="rail-link" data-section="research">
       <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
       <span>Research</span>
-    </a>
-    <a class="rail-link" data-section="prop-firms">
-      <svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
-      <span>Prop Firms</span>
-    </a>
-    <a class="rail-link" data-section="accounts">
-      <svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
-      <span>Accounts</span>
     </a>
     <div class="divider"></div>
     <div class="rail-foot" style="margin-top: auto;">
@@ -235,12 +231,19 @@
           </button>
           <div class="chat-recent">
             <p class="chat-side-label" id="chat-history-label">Recent</p>
+            <div class="chat-history-filters">
+              <label for="chat-history-search">Search chats</label>
+              <input class="input" id="chat-history-search" type="search" autocomplete="off" maxlength="160" autofocus>
+              <label for="chat-history-filter">Strategy context</label>
+              <select class="input" id="chat-history-filter"><option value="all">All conversations</option><option value="general">General conversations</option></select>
+            </div>
             <div class="chat-history-list" id="chat-history-list" aria-labelledby="chat-history-label"></div>
             <p class="chat-history-empty" id="chat-history-empty">No saved chats yet. Your first review will appear here.</p>
           </div>
           <p class="chat-side-foot">Saved only in this browser. No trades, no invented results.</p>
         </aside>
         <div class="chat-side-backdrop" id="chat-side-backdrop" hidden></div>
+        <dialog id="chat-history-dialog" class="chat-history-dialog" aria-label="Builder history" closedby="any"></dialog>
         <div class="chat-main">
           <div class="chat-topbar">
             <button class="chat-topbar-btn" id="chat-history-toggle" type="button" aria-controls="chat-side" aria-expanded="false">History</button>
@@ -248,6 +251,10 @@
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
               New chat
             </button>
+          </div>
+          <div class="chat-context" id="chat-context" hidden>
+            <a id="chat-context-link" href="#research"></a>
+            <span class="small muted-label">Local association · no automatic data sharing</span>
           </div>
           <div class="chat" id="chat">
             <div class="chat-head" id="chat-head" hidden>
@@ -277,21 +284,78 @@
       </div>
     </div>
     <div id="portfolio" class="section" style="display:none">
-      <div class="title-row"><div><h1>Portfolio</h1><span class="title-sub">Portfolio-level analytics and allocation</span></div></div>
-      <div class="card"><p class="small">Portfolio analytics coming in Milestone F.</p></div>
+      <div class="title-row"><div><h1>Portfolio</h1><span class="title-sub">Accounts and optional prop-firm books</span></div></div>
+      <div class="portfolio-books">
+        <section class="research-block"><h2>Accounts book</h2><p class="small muted-label">Read-only provider accounts. Research results are not account executions.</p><a class="btn ghost" href="#accounts" id="portfolio-accounts">Open accounts</a></section>
+        <section class="research-block"><h2>Prop-firm books</h2><p class="small muted-label">No prop books configured. Accounts and prop books may later be linked or kept separate. Book grouping, dated rules and combined/separate analytics are not implemented yet.</p></section>
+      </div>
+      <p class="small research-local-note">Portfolio overview analytics will follow the book model. No combined equity or compliance result is inferred here.</p>
     </div>
-
     <div id="research" class="section" style="display:none">
-      <div class="title-row"><div><h1>Research</h1><span class="title-sub">Strategy research and hypothesis testing</span></div></div>
-      <div class="card"><p class="small">Research tools coming in Milestone F.</p></div>
-    </div>
-
-    <div id="prop-firms" class="section" style="display:none">
-      <div class="title-row"><div><h1>Prop Firms</h1><span class="title-sub">FTMO, Tradeify and challenge tracking</span></div></div>
-      <div class="card"><p class="small">Prop firm monitoring coming in Milestone E.</p></div>
+      <div class="title-row"><div><h1>Research</h1><span class="title-sub">Thesis, recorded evidence and linked conversations</span></div><div class="research-title-actions"><button class="btn" id="research-ai-open" type="button" disabled>Research with AI</button><button class="btn ghost" id="research-new" type="button">New case</button></div></div>
+      <p class="small research-local-note">Saved in this browser · case folders, selected strategy cards and linked AI conversations. Keep credentials and proprietary source out of case notes.</p>
+      <noscript><p>Research cases need JavaScript and browser storage. No case is saved without them.</p></noscript>
+      <dialog id="research-picker" class="research-picker" aria-labelledby="research-picker-heading">
+        <div class="card-head"><h1 id="research-picker-heading">Choose a strategy</h1><button class="btn ghost" id="research-picker-close" type="button">Close</button></div>
+        <div class="research-fields"><div><label for="research-picker-search">Search implementations</label><input class="input" id="research-picker-search" type="search" maxlength="160" autofocus></div><div><label for="research-picker-platform">Platform</label><select class="input" id="research-picker-platform"><option value="all">All platforms</option><option value="NT8">NinjaTrader 8</option><option value="MT5">MetaTrader 5</option></select></div></div>
+        <p class="small" id="research-picker-status" role="status"></p>
+        <div id="research-picker-list" class="research-picker-list"></div>
+      </dialog>
+      <div class="research-workspace">
+        <aside class="research-cases" aria-labelledby="research-cases-heading">
+          <h2 id="research-cases-heading">Research folders</h2>
+          <div id="research-case-list"></div>
+          <p class="small muted-label" id="research-case-empty">No cases yet. Start with a thesis and one exact Library implementation.</p>
+        </aside>
+        <div class="research-main">
+          <section class="research-block" aria-labelledby="research-draft-heading">
+            <h2 id="research-draft-heading">Case draft</h2>
+            <form id="research-form" aria-labelledby="research-draft-heading">
+              <div class="research-fields">
+                <div><label for="research-title">Case / folder name (required)</label><input class="input" id="research-title" name="title" required maxlength="100"></div>
+                <div><label for="research-strategy">Implementation / variant (required)</label><select class="input" id="research-strategy" name="strategy" required><option value="">Select an exact Library record</option></select><button class="btn ghost" id="research-choose" type="button">Browse strategy cards</button></div>
+                <div><label for="research-thesis">Thesis (required)</label><textarea class="input" id="research-thesis" name="thesis" rows="3" required maxlength="4000"></textarea></div>
+                <div><label for="research-criterion">Falsification / check criterion (required)</label><textarea class="input" id="research-criterion" name="criterion" rows="3" required maxlength="4000"></textarea></div>
+              </div>
+              <p class="small muted-label">Editing the draft does not change an attached result. Save, then attach the new selection explicitly.</p>
+              <div class="research-actions"><button class="btn" id="research-save" type="submit">Save case</button><p class="small" id="research-save-status" role="status"></p></div>
+            </form>
+          </section>
+          <section class="research-block" id="research-evidence" aria-labelledby="research-evidence-heading" hidden>
+            <div class="card-head"><h2 id="research-evidence-heading">Recorded evidence</h2><button class="btn ghost" id="research-attach" type="button">Attach saved selection</button></div>
+            <p class="small muted-label">Local case folders hold references to current Library records and linked conversations, not files, immutable engine runs or source versions. No result values or trade ledgers are copied into browser storage.</p>
+            <div id="research-result-list" class="research-result-list" aria-label="Attached recorded results"></div>
+            <details class="research-provenance-detail"><summary>Source, cost basis and provenance</summary><dl class="research-provenance" id="research-provenance"></dl></details>
+            <div class="research-actions"><button class="btn ghost" id="research-library" type="button">Open Library detail</button><button class="btn ghost" id="research-chat" type="button">Research with AI</button></div>
+            <h3>Completed trades</h3>
+            <section id="research-analysis" class="research-analysis" hidden aria-labelledby="research-analysis-heading">
+              <div class="card-head"><h2 id="research-analysis-heading">Result analysis</h2><div class="time-range" role="group" aria-label="Recorded trade chart"><button class="time-btn active" type="button" id="research-equity" aria-pressed="true">Equity</button><button class="time-btn" type="button" id="research-drawdown" aria-pressed="false">Drawdown</button></div></div>
+              <p class="small muted-label">Completed-trade net P&amp;L in recorded export order; initial baseline $0. Trade-close drawdown excludes intratrade adverse excursions. No calendar durations or capital-based percentages inferred.</p>
+              <div class="research-chart-wrap"><canvas id="research-path" role="img" tabindex="0" aria-label="Recorded completed-trade equity. Arrow keys inspect trade-close values." aria-describedby="research-chart-value"></canvas></div>
+              <p id="research-chart-value" class="small" role="status"></p>
+              <dl id="research-risk-summary" class="research-risk-summary"></dl>
+              <details class="research-risk-detail"><summary id="research-dd-toggle">Drawdown periods</summary><p id="research-dd-status" class="small muted-label"></p><div class="research-table-wrap" tabindex="0" role="region" aria-label="Ranked trade-close drawdown periods"><table class="research-dd-table"><thead><tr><th>Depth USD</th><th>Peak (exported)</th><th>Trough (exported)</th><th>Recovery (exported)</th><th>Trades to recover</th></tr></thead><tbody id="research-dd-rows"></tbody></table></div></details>
+              <details class="research-risk-detail"><summary id="research-mc-toggle">Monte Carlo · sequence stress</summary>
+                <p class="small muted-label">Shuffles the same completed trades without replacement. Each path retains recorded trade P&amp;L/costs and the same final net P&amp;L; only ordering changes. This tests sequence sensitivity, not independence, future profitability, intratrade risk or prop compliance.</p>
+                <div class="research-fields"><div><label for="research-mc-paths">Simulated paths (32–1,000)</label><input id="research-mc-paths" class="input" type="number" min="32" max="1000" step="1" value="500"></div><div><label for="research-mc-seed">Random seed</label><input id="research-mc-seed" class="input" type="number" min="1" max="4294967295" step="1" value="41729"></div></div>
+                <label for="research-mc-threshold">Optional drawdown threshold (USD, not a prop rule)</label><input id="research-mc-threshold" class="input" type="number" min="0.01" step="any" placeholder="Leave blank to omit breach analysis">
+                <button id="research-mc-run" class="btn ghost" type="button">Run sequence stress</button><p id="research-mc-status" class="small" role="status">Runs locally on explicit request. Simulation results are not saved as recorded performance.</p>
+                <dl id="research-mc-results" class="research-risk-summary" hidden></dl>
+              </details>
+            </section>
+            <p class="small" id="research-trades-status" role="status"></p>
+            <button class="btn ghost" id="research-retry" type="button" hidden>Retry trades</button>
+            <div class="trade-frame" id="research-trade-frame" role="region" aria-label="Recorded completed trades" tabindex="0" hidden><ul class="trade-feed" id="research-trade-list"></ul></div>
+            <div class="research-actions" id="research-trade-pages" hidden><button class="btn ghost" id="research-trades-prev" type="button">Previous</button><span class="small" id="research-trades-page"></span><button class="btn ghost" id="research-trades-next" type="button">Next</button></div>
+            <h3>Conversations</h3><div id="research-chats"></div>
+          </section>
+          <details class="research-boundary"><summary>Testing, optimization and validation</summary><p class="small">Research connects selected strategy cards, recorded evidence and AI conversations. Deterministic testing, saved configurations, optimization, validation splits and trade-to-chart inspection are further workflow requirements. They require an identified implementation/version, suitable dataset, costs and a bounded evaluation budget; no Run or Optimize action is simulated here. Account and prop-firm books belong to Portfolio, not Research.</p></details>
+        </div>
+      </div>
     </div>
 
     <div id="accounts" class="section" style="display:none">
+      <a class="portfolio-breadcrumb" id="accounts-portfolio" href="#portfolio">Portfolio / Accounts book</a>
       <div class="title-row"><div class="acc-heading-lockup"><img class="src-logo" id="acc-provider-logo" alt="" width="40" height="40" decoding="async" hidden><div><h1 id="acc-title" tabindex="-1">Accounts</h1><span class="title-sub" id="acc-subtitle">Read-only accounts from connected providers</span></div></div>
         <div class="title-actions"><button class="btn ghost" id="acc-signout" hidden>Sign out</button><button class="btn ghost" id="acc-back" hidden>Back</button></div>
       </div>
@@ -602,6 +666,6 @@
 <div class="pull-refresh" id="pull-refresh" hidden role="status" aria-live="polite"><span class="pull-refresh-icon" aria-hidden="true"></span><span id="pull-refresh-text">Pull to refresh</span></div>
 <script src="js/attribution.js?v=0dac0e0224bb"></script>
 <script src="js/accounts-view.js?v=4532374d57c0"></script>
-<script src="js/app.js?v=3c83813ae64f"></script>
+<script src="js/app.js?v=944a805138a8"></script>
 </body>
 </html>

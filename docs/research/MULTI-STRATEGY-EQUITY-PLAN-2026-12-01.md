@@ -14,7 +14,7 @@ Authority: [DATA-01 #23](https://github.com/EricOsas/edgeos/issues/23), [INF-01 
 
 ### 1.1 Request path and stored fields
 
-The site is served by the same Worker as the Builder AI. `services/ai/worker.mjs:1-5` mounts `handleAccountsRequest` and the scheduled export; the account routes are owned by `services/accounts/api.mjs:22-26`.
+The accounts API is mounted in the Builder AI Worker. `services/ai/worker.mjs:1-5` imports `handleAccountsRequest` and the scheduled export; route ownership is decided in `services/accounts/api.mjs:22-26`.
 
 `GET /api/accounts` returns each account's latest observation, open positions and at most 50 history rows (`services/accounts/store.mjs:56-65`, `:178-240`). `GET /api/accounts/{id}` returns one account, its pending orders and at most 50 history rows (`services/accounts/store.mjs:76-82`, `:151-176`; route `services/accounts/api.mjs:296-313`). A history row is exactly:
 
@@ -28,9 +28,9 @@ serialized at `services/accounts/store.mjs:99-113`. There is no `commission`, `s
 
 The latest observation contains `observed_at`, `balance`, `equity`, `floating_pl`, `gain_pct`, `drawdown_pct`, `currency`, `positions_count` and `field_coverage` (`services/accounts/store.mjs:133-143`, `services/accounts/schema.sql:41-55`). These are sync-time snapshots, not broker daily closes. `balance`/`equity` are provider values, not a derived history.
 
-### 1.2 What the Accounts UI currently draws (accRender / account detail)
+### 1.2 What the Accounts UI currently draws (account detail)
 
-There is no function named `accRender` in the current tree. The account renderer is split across `accRenderSourcePage`, `accRenderProviderPage`, `renderAccountList` and `renderAccountDetail` (`js/app.js:1374`, `:1422`, `:1703`, `:2386-2404`). The detail renderer calls KPIs, meta, open/history counts and tables, then `renderAccountAnalytics` (`js/app.js:2386-2404`).
+The account renderer is split across `accRenderSourcePage`, `accRenderProviderPage`, `renderAccountList` and `renderAccountDetail` (`js/app.js:1374`, `:1422`, `:1703`, `:2386-2404`). The detail renderer calls KPIs, meta, open/history counts and tables, then `renderAccountAnalytics` (`js/app.js:2386-2404`).
 
 The account growth card is one canvas, one count pill and one note (`index.html:323-338`):
 
@@ -72,7 +72,7 @@ The server matcher is also whole-string: `matchTrade` looks up the magic, else `
 
 `analytics.mjs` treats a close time with no offset as UTC (`analytics.mjs:8-9`, `:82-95`). That is not the source contract: Myfxbook times are broker-local wall clock and the provider adapter deliberately stores them zone-free (`services/accounts/providers/myfxbook.mjs:24-36`). The UI already labels them "broker" and refuses to relabel them UTC (`js/accounts-view.js:13-22`). The schema header even asserts that every timestamp is UTC with a trailing `Z` (`services/accounts/schema.sql:3`), which the provider violates. The server report and the UI therefore disagree about the same string.
 
-`open_at`/`close_at` ordering is textual and correct within one broker zone; it is not a UTC instant. DST fall-back repeats an hour and cannot be resolved while `provider_timezone` is null (`services/accounts/schema.sql:30` is never populated by the adapter).
+`open_at`/`close_at` ordering is textual and correct within one broker zone for the normalized `YYYY-MM-DDTHH:mm` values; it is not a UTC instant. A raw fallback string must be flagged rather than sorted lexically. DST fall-back repeats an hour and cannot be resolved while `provider_timezone` is null (`services/accounts/schema.sql:30` is never populated by the adapter).
 
 History writes are `ON CONFLICT(connection_id, ticket) DO NOTHING` (`services/accounts/sync.mjs:112-116`) and rows beyond 200 per connection are pruned (`sync.mjs:117`). A corrected trade at the provider is therefore ignored, and a duplicate ticket with a different profit cannot replace the old value. Myfxbook rows without a ticket get a synthetic composite ticket (`providers/myfxbook.mjs:38-44`), so correction identity is weak by construction.
 
@@ -84,7 +84,7 @@ The staging Myfxbook backend stores only `tradeId, symbol, side, volume, openTim
 
 ### 1.8 Tests that constrain the change
 
-- `tests/accounts-analytics.test.mjs:20-77` fixes the current curve semantics: ending equity = start + realized, floating is separate, duplicate tickets are excluded, missing values produce issues.
+- `tests/accounts-analytics.test.mjs:20-137` fixes the current curve semantics: ending equity = start + realized, floating is separate, duplicate tickets are excluded, missing values produce issues.
 - `tests/accounts-report.test.mjs:18-38` fixes magic-based variant attribution, the unattributed bucket and reconciliation; `:93` exercises the analytics route and its 401.
 - `tests/accounts-view.test.mjs:25-45` fixes the account view fields, including broker-local labels and null-not-zero handling.
 - `tests/accounts-equity-reveal-devtools.js:46-60` fixes the progressive reveal: one start per account opening, multiple frames, no replay on the same opening.
@@ -96,7 +96,7 @@ The staging Myfxbook backend stores only `tradeId, symbol, side, volume, openTim
 
 ### 2.1 Principles
 
-1. Identity comes only from provider-carried evidence: an integer magic ID and/or the trade comment. Never from symbol, instrument type, trade direction, size, profit, time, chart position or strategy appearance.
+1. Identity comes only from provider-carried evidence: an unsigned 32-bit magic ID (stored as text) and/or the trade comment. Never from symbol, instrument type, trade direction, size, profit, time, chart position or strategy appearance.
 2. A trade is assigned only when one rule matches unambiguously. Ambiguity fails closed: the trade stays out of every strategy path and remains visible in the residual.
 3. Both evidence fields are preserved verbatim. Matching adds a decision; it never overwrites `magic` or `comment`.
 4. Comment matching is contiguous-token equality, not substring, prefix, suffix, fuzzy or case-folded matching.
@@ -135,7 +135,7 @@ Case is exact. If a token equals exactly one rule after a case fold but not exac
 
 ### 2.3 Magic IDs
 
-A magic is normalized as an unsigned decimal string: digits only, no leading zeros, range 0 to 4294967295. Non-integer, negative, empty or unparseable magic values are `invalid-magic` evidence, never a match. Magic `0` is accepted only when a rule explicitly sets `allow_zero_magic: true`, because manual trades commonly use zero; such a rule is marked low-specificity and is reported in the legend provenance.
+The database stores `magic` as `TEXT` (`services/accounts/schema.sql:103`). Normalize it as an unsigned decimal string: digits only, no leading zeros, range 0 to 4294967295. Non-integer, negative, empty or unparseable magic values are `invalid-magic` evidence, never a match. Magic `0` is accepted only when a rule explicitly sets `allow_zero_magic: true`, because manual trades commonly use zero; such a rule is marked low-specificity and is reported in the legend provenance.
 
 ### 2.4 Precedence and conflict rules
 
@@ -152,7 +152,7 @@ For each valid trade, parse `m` = magic value (or `null`), resolve `M` = the reg
 | 5 | `m` absent; `K` targets different strategies, or one strategy with different variants | ambiguous | `ambiguous-comment` | residual `conflicted` |
 | 6 | `m` present but `M` absent and `m` is non-zero (with or without `K`) | unmapped magic; fail closed | `unmapped-magic` | residual `conflicted` |
 | 7 | `m` is zero, `M` absent, and no zero-magic rule exists | treat magic as absent | as rows 3-5 | as rows 3-5 |
-| 8 | `m` is non-integer, negative, or above 4294967295 | excluded | `invalid-evidence` | residual `excluded` |
+| 8 | `m` is non-integer, negative, or above 4294967295 | treat magic as absent; emit `invalid-evidence` | as rows 3-5 | as rows 3-5 |
 
 Rule 6 is intentionally strict and applies even when a comment token matches: a magic the registry does not know may be a new or changed deployment, so letting a possibly stale comment assign it would manufacture history. The owner resolves it by adding the magic rule, after which the trade moves to its strategy on the next read. A malformed registry rule is `invalid-registry`, not a trade-level match.
 
@@ -184,24 +184,25 @@ Registry edits are backend work and require an owner-only endpoint plus audit. A
 
 Let `P` be the set of valid realized execution events for one account and one declared stored window, after deduplication and exclusion rules. Let `S1..Sn` be disjoint subsets assigned to strategies and `R = P - union(S)` the residual.
 
-- Strategy path `Si`: running sum of `net_pnl` over `Si` in close-time order, starting at 0 at the strategy's first included event.
-- Combined account path: running sum of `net_pnl` over all `P` in close-time order, starting at 0 at the account's first included event.
+- Strategy path `Si`: running sum of `net_pnl` over `Si` in close-time order, with a 0 baseline before its first event; the first plotted point includes that event's `net_pnl`.
+- Combined account path: running sum of `net_pnl` over all `P` in close-time order, with a 0 baseline before the account's first included event.
 - The combined path is derived from account activity, never from adding the drawn strategy lines. This matters because `R` may be non-zero.
+- Three attributed strategies therefore produce exactly four paths: S1, S2, S3 and combined. The residual is a reconciliation figure, not a strategy path; it is shown as text and only optionally as a muted diagnostic line.
 
 Invariant at the window end:
 
 ```
 combined_end = sum(strategy_end) + residual_end
-residual_end = unattributed_end + conflicted_end + excluded_from_path_end
+residual_end = unattributed_end + conflicted_end
 ```
 
-`excluded_from_path` are valid but unassignable events; `excluded` (no P&L or unreadable time) are outside `P` and reported separately, never used as a plug.
+Every valid event is either assigned to one strategy or in exactly one residual bucket; residual is not a strategy and is never allocated. Events with no finite P&L or no readable close time are outside `P`, counted in `issues`, and never used as a plug.
 
 The four paths never mix different accounts or currencies. A single account may have more than one connection, but all included rows must share one currency and one declared broker timezone basis; if that cannot be established, the decomposition is unavailable. Cross-account portfolio construction is a different query with allocations and FX policy (`OVERVIEW-EQUITY-CURVE-SCOPE.md:13-15`).
 
 ### 3.2 Point model
 
-One point per included event, not per calendar day. Each point carries `t_local`, `date_local`, `ticket`, `v`, `delta`, `evidence` and `series_key`. The chart's shared x-axis is the sorted union of event dates; each series is drawn as a step/last-value within its own coverage. Before a strategy's first event, its value is `null` (not 0) and the line does not exist. After its last event, no line is extrapolated. A zero-profit trade still creates a point with `delta = 0`; it is evidence of activity and must not disappear.
+One point per included event, not per calendar day. Each point carries `connection_id`, `t_local`, `date_local`, `ticket`, `identity_kind`, `v`, `delta`, `evidence` and `series_key`. The chart's shared x-axis is the sorted union of event dates; each series is drawn as a step/last-value within its own coverage. Before a strategy's first event, its value is `null` (not 0) and the line does not exist. After its last event, no line is extrapolated. A zero-profit trade still creates a point with `delta = 0`; it is evidence of activity and must not disappear.
 
 Do not convert broker-local dates to UTC dates. A trade at 23:30 broker time belongs to the broker's calendar day. If the broker zone is unknown, the timestamp is `broker-local-unresolved` and the UI says so; the raw string is retained. DST ambiguity is reported when a zone is known and repeated; it must not be silently resolved.
 
@@ -228,12 +229,12 @@ A missing component is never treated as zero. If some rows carry costs and other
 
 ### 3.5 Partial closes, duplicates and corrections
 
-- Preferred unit is one closed position lifecycle from a native position ID, with its aggregated profit/costs. Constituent deals are not also counted.
+- Preferred unit is one closed position lifecycle from a native position ID, with its aggregated profit/costs. Constituent deals are not also counted. The point's `ticket` is the source event identity: a native deal ticket, a position ID for an aggregated lifecycle, or a documented synthetic ID; `identity_kind` distinguishes them.
 - If only deal-level fills exist, one execution event per closing deal, each with its own profit and ticket; never merge unrelated positions.
 - Identity is `(source_method, connection_id, native_ticket)` when a native ticket exists. Otherwise it is a documented synthetic key over source method, connection, symbol, side, volume, open time, close time, profit, comment and magic. Synthetic identity is labelled; it cannot prove that two similar rows are the same trade.
 - Exact duplicate identity and content: one event. Same native identity with changed profit/time/comment: a correction. Keep the latest `revision`/`received_at`, replace the old value, and report `corrected` with old and new amounts. Never sum both.
 - Myfxbook's current `DO NOTHING` upsert (`services/accounts/sync.mjs:112-116`) prevents corrections; the backend phase must replace it with a revision-aware upsert before corrections can be claimed.
-- A trade with no readable close time, no finite P&L, or a malformed identity is excluded from `P` and counted by reason. It must not be placed at an arbitrary time.
+- A trade with no readable close time, no finite P&L, or no usable event identity (missing ticket and no synthetic fallback) is excluded from `P` and counted by reason. It must not be placed at an arbitrary time.
 
 ### 3.6 Deposits, withdrawals and external flows
 
@@ -355,7 +356,7 @@ raw_time: provider's original string
     "comment_only": 26,
     "unattributed": 2,
     "conflicted": 1,
-    "excluded": 0
+    "excluded_rows": 0
   },
   "series": [
     {
@@ -370,7 +371,7 @@ raw_time: provider's original string
       "first_local": "2026-11-02T10:00:00",
       "last_local": "2026-11-28T16:30:00",
       "points": [
-        { "t_local": "2026-11-02T10:00:00", "date_local": "2026-11-02", "ticket": "...", "v": 42.0, "delta": 42.0 }
+        { "t_local": "2026-11-02T10:00:00", "date_local": "2026-11-02", "connection_id": "...", "ticket": "...", "identity_kind": "deal", "v": 42.0, "delta": 42.0 }
       ]
     },
     {
@@ -385,7 +386,7 @@ raw_time: provider's original string
       "first_local": "2026-11-05T09:00:00",
       "last_local": "2026-11-26T14:00:00",
       "points": [
-        { "t_local": "2026-11-05T09:00:00", "date_local": "2026-11-05", "ticket": "...", "v": 18.0, "delta": 18.0 }
+        { "t_local": "2026-11-05T09:00:00", "date_local": "2026-11-05", "connection_id": "...", "ticket": "...", "identity_kind": "deal", "v": 18.0, "delta": 18.0 }
       ]
     },
     {
@@ -400,7 +401,7 @@ raw_time: provider's original string
       "first_local": "2026-11-10T11:00:00",
       "last_local": "2026-11-27T15:00:00",
       "points": [
-        { "t_local": "2026-11-10T11:00:00", "date_local": "2026-11-10", "ticket": "...", "v": 12.0, "delta": 12.0 }
+        { "t_local": "2026-11-10T11:00:00", "date_local": "2026-11-10", "connection_id": "...", "ticket": "...", "identity_kind": "deal", "v": 12.0, "delta": 12.0 }
       ]
     }
   ],
@@ -409,7 +410,7 @@ raw_time: provider's original string
     "realized_pnl": 1648.0,
     "trades": 47,
     "points": [
-      { "t_local": "2026-11-02T10:00:00", "date_local": "2026-11-02", "ticket": "...", "v": 42.0, "delta": 42.0 }
+      { "t_local": "2026-11-02T10:00:00", "date_local": "2026-11-02", "connection_id": "...", "ticket": "...", "identity_kind": "deal", "v": 42.0, "delta": 42.0 }
     ]
   },
   "residual": {
@@ -450,7 +451,7 @@ Server-side, before returning 200:
 3. `sum(series.realized_pnl) + residual.realized_pnl == combined.realized_pnl` within `max(1e-6, 1e-9 * |combined|)`.
 4. `sum(series.trades) + residual.trades == combined.trades`.
 5. No series contains a trade whose `attribution.confidence` is `conflict`, `ambiguous-comment`, `unmapped-magic` or `invalid-evidence`.
-6. No duplicate `(ticket)` appears twice in the combined points.
+6. No duplicate `(connection_id, identity_kind, ticket)` appears twice in the combined points.
 7. Series keys and labels are unique; a series has at least one point.
 8. Currency is non-null and identical for all included rows; otherwise `state = unavailable`, `reason = mixed-currency`.
 9. Time basis is declared; zone-free times are not reformatted as UTC.
@@ -506,7 +507,7 @@ No extra KPI strip, no second chart, no per-strategy cards on the account detail
 
 ### 6.3 Legend
 
-Restrained: one line on desktop, wraps to two on phone. Each item is a 8px square swatch, the strategy label, and, when space allows, the final value. No card, no border, no shadow. A trailing muted item shows `+ 42.18 unattributed`. The combined item is always first or last, never in the middle, and carries no strategy badge.
+Restrained: one line on desktop, wraps to two on phone. It shows combined and up to four strategy items. If more strategies exist, a trailing `+N more` opens the full list with values; no series is merged. Each item is an 8px square swatch, the strategy label, and, when space allows, the final value. No card, no border, no shadow. A separate muted line shows `+ 42.18 unattributed`. The combined item is always first or last, never in the middle, and carries no strategy badge.
 
 Legend items are buttons only if toggling series is supported. If toggling exists, use `aria-pressed`, keep combined toggleable but visibly labelled, and never let a hidden series change the y-domain silently; the domain covers all visible series.
 
@@ -535,10 +536,10 @@ No data may be reachable by hover only.
 ### 6.6 Mobile readability
 
 - Chart height 220px at 360-430px width; y-axis ticks reduced to three; x-axis to three labels; 10px mono numerals.
-- Legend wraps to at most two rows; overflow becomes a `+N more` button opening the existing options-sheet pattern, not a horizontal scroller.
+- Legend shows combined plus four strategies in at most two rows; `+N more` opens the existing options-sheet pattern with every strategy and value, not a horizontal scroller and not an Other aggregate.
 - Tooltip becomes a bottom-anchored card inside the chart frame: full width minus 16px, 12px text, rows with `name / value / delta`, no truncation of the combined row.
 - Touch drag scrubs with pointer capture; vertical page scroll stays available outside the canvas. Tap outside dismisses.
-- Five lines (combined plus four strategies) at 390px is the tested maximum. If an account has more than four strategies, the chart draws the four with the lowest `display_order`; the legend still lists every strategy with its value and says `N more strategies not charted`. They are never merged into an Other line.
+- Five lines (combined plus four strategies) at 390px is the tested maximum. If an account has more than four strategies, the chart draws the four with the lowest `display_order`; the `+N more` list names every remaining strategy with its value and says `not charted`. They are never merged into an Other line.
 
 ### 6.7 Example states
 
@@ -565,7 +566,7 @@ No data may be reachable by hover only.
 - **AC-4** No trade is assigned by symbol, profit, time, direction, size or visual position.
 - **AC-5** Both raw `magic` and raw `comment` survive in the evidence record; matching never overwrites them.
 - **AC-6** An account with three strategies renders four paths: S1, S2, S3 and combined.
-- **AC-7** `combined_end = sum(strategy_end) + residual_end`; a 0.01 discrepancy fails validation and is surfaced, never absorbed.
+- **AC-7** `combined_end = sum(strategy_end) + residual_end`; a discrepancy above tolerance fails validation and is surfaced, never absorbed.
 - **AC-8** The combined line is built from all included account trades, not from summing the strategy lines.
 - **AC-9** A zero-profit trade creates a point; a trade with no readable close time or no finite profit is excluded and counted.
 - **AC-10** Duplicate native identity is counted once; a correction replaces, never adds; synthetic identity is labelled.

@@ -1,5 +1,17 @@
 # EdgeOS User Report and Fix Ledger
 
+## 2026-12-02 — full observation-led Research/Portfolio continuation
+
+| ID | Owner direction | Canonical owner | State |
+|---|---|---|---|
+| OBS-2026-12-02-001 | Research links with AI, RoboQuant-style folders and selected Library cards; support ready-made strategy testing/optimization. | #27/#30/#31, linked #23/#28/#29 | **Implemented candidate / verification in progress:** local case folders, searchable exact cards, separate result identity and linked chats; explicit AI send carries saved thesis/check and public metadata. Engine-backed configs/testing/optimization remain unfinished, not replaced by fake controls. |
+| OBS-2026-12-02-002 | Portfolio contains Accounts and optional prop books, linked/unlinked and combined/separate; overview analytics later. | #24/#32, linked #23/#29 | **Structure candidate:** real Portfolio route, Accounts book shortcut/breadcrumb and prop-book boundary; old prop hash resolves to Portfolio. Supersedes the temporary Research-only merge. No invented aggregates/compliance. |
+| OBS-2026-12-02-003 | Be creative/expansive and own coherent implementation decisions rather than requiring each detail. | #22/#27/#30/#31 | **Active direction:** working vertical slices, then observation/refinement; no new micro-design approval loop. Zero-spend/privacy/source/release boundaries remain. |
+| OBS-2026-12-02-004 | Preserve the entire anticipated Claude/RoboQuant batch, sub-strategies, charts, drawdown, Monte Carlo, prop analysis, loader/reload and earlier requests; delegate if needed while owning visuals/structure. | #22/#23/#27/#28/#29/#30/#31/#32/#49, linked #15/#16 | **Batch open:** loader/options checkpoint `60c0ebc`; completed-trade Equity/Drawdown, ranked episodes and seeded Monte Carlo reshuffle now candidates. Broader config/run/analytics/prop work retained. Delegation/catalog is not advertised; no competing top-level writer created. |
+| OBS-2026-12-02-005 | Work from all RoboQuant observations, not merely the named examples; continue without losing progress. | Same full-batch owners | **Reconciled:** all R01–R76 capability families in the [full crosswalk](research/CLAUDE-ROBOQUANT-PETITION-2026-12-01.md#71-owner-continuation--full-observation-led-scope-2026-12-02); Claude C01–C12 remain distinct. Period/distribution/benchmark analysis, bootstrap/path fan, configs/presets, objectives/validation, source/version and prop timeline/model/sizing work remain visible. No complete-adaptation or acceptance claim. |
+
+Latest checks are recorded in CHANGELOG; local proofs are not deployment or user acceptance. Account security/engines/source data and the separate multi-strategy plan are untouched. **DeepAI**
+
 ## 2026-12-01 — batch 4: loading screen and options controls
 
 **2026-12-02 owner/tooling correction:** petition §7 is explicitly approved for implementation first and refinement after owner observation; preserve the older approval-pending record as history. `ctx_doctor` now passes all checks through the in-process Pi package; the missing `pi:ctx.cwd` was the duplicate standalone MCP bridge, not a lost DeepAI project/thread. The canonical worktree remains intact.

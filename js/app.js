@@ -718,6 +718,11 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
   }
 
   function setSection(id) {
+    // Prop-firm books live within Portfolio; keep old bookmarks usable.
+    if (id === "prop-firms") {
+      id = "portfolio";
+      try { history.replaceState(history.state, "", "#portfolio"); } catch {}
+    }
     stripLegacyAccountQuery();
     if (id !== "integrations" && INTEGRATIONS_DIALOG && INTEGRATIONS_DIALOG.open) {
       const confirmation = $("#int-forget");
@@ -726,6 +731,8 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
       INTEGRATIONS_DIALOG.close();
       delete INTEGRATIONS_DIALOG.dataset.skipClose;
     }
+    const researchPicker = $("#research-picker");
+    if (id !== "research" && researchPicker?.open) researchPicker.close();
     const accountOptions = $("#acc-options");
     if (id !== "accounts" && accountOptions?.open) accountOptions.close();
     window.scrollTo(0, 0);
@@ -814,6 +821,7 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
       if (STATE.libSubTab === "library") renderLibrary();
       else renderLiveMonitor();
     }
+    else if (id === "research") renderResearch();
     else if (id === "settings" || id === "integrations") {
       renderIntegrations();
       loadConnections();
@@ -2682,6 +2690,329 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
   $("#acc-back").addEventListener("click", accBack);
   $("#acc-opening-form").addEventListener("submit", submitOpeningBalance);
 
+  /* Research — local case metadata and exact references, never copies of ledgers. */
+  function normalizeResearchCases(cases) {
+    const text = (value, max) => typeof value === "string" && value.trim().length > 0 && value.length <= max;
+    const key = value => typeof value === "string" && /^(NT8|MT5)::.+$/.test(value) && value.length <= 200;
+    if (!Array.isArray(cases) || cases.length > 50) throw new Error("Invalid research cases");
+    const ids = new Set();
+    return cases.map(entry => {
+      if (!entry || !text(entry.id, 100) || ids.has(entry.id) || !text(entry.title, 100) || !text(entry.thesis, 4000) || !text(entry.criterion, 4000) || !key(entry.strategyKey) || !Number.isFinite(entry.updatedAt) || !Array.isArray(entry.results) || entry.results.length > 30) throw new Error("Invalid research case");
+      ids.add(entry.id);
+      const resultIds = new Set();
+      const results = entry.results.map(result => {
+        if (!result || !text(result.id, 100) || resultIds.has(result.id) || !key(result.strategyKey) || !Number.isFinite(result.recordedAt)) throw new Error("Invalid result reference");
+        resultIds.add(result.id);
+        return { id: result.id, strategyKey: result.strategyKey, recordedAt: result.recordedAt };
+      });
+      return { id: entry.id, title: entry.title, thesis: entry.thesis, criterion: entry.criterion, strategyKey: entry.strategyKey, updatedAt: entry.updatedAt, results };
+    });
+  }
+  function researchEvidenceRows(key, data) {
+    const entry = data[key];
+    if (!entry) return null;
+    if (entry.platform + "::" + entry.strategy !== key || !Array.isArray(entry.rows)) throw new Error("Mismatched trade record");
+    if (entry.available === false) return null;
+    if (entry.available !== true || !entry.rows.every(row => row && Number.isFinite(row.net_pnl) && Number.isFinite(row.quantity) && row.quantity > 0 && [row.entry_timestamp, row.exit_timestamp, row.instrument, row.side].every(value => typeof value === "string" && value.trim()) && /^\d{4}-\d{2}-\d{2}[ T]\d{2}:\d{2}/.test(row.entry_timestamp) && /^\d{4}-\d{2}-\d{2}[ T]\d{2}:\d{2}/.test(row.exit_timestamp))) throw new Error("Invalid completed trades");
+    // Export timestamps have no proven timezone; sort their text, never reinterpret as UTC.
+    return entry.rows.slice().sort((a, b) => a.exit_timestamp.localeCompare(b.exit_timestamp));
+  }
+  function researchRisk(rows) {
+    let net = 0, peak = 0, peakIndex = -1, episode = null, losing = 0, longestLosingRun = 0, maxDrawdown = 0;
+    const equity = [0], drawdown = [0], episodes = [];
+    rows.forEach((row, index) => {
+      if (!Number.isFinite(row.net_pnl)) throw new Error("Invalid P&L");
+      net += row.net_pnl; if (!Number.isFinite(net)) throw new Error("P&L overflow");
+      losing = row.net_pnl < 0 ? losing + 1 : 0; longestLosingRun = Math.max(longestLosingRun, losing);
+      if (net >= peak) {
+        if (episode) { episode.recovery = row.exit_timestamp; episode.recoveryTrades = index - episode.peakIndex; episodes.push(episode); episode = null; }
+        peak = net; peakIndex = index;
+      }
+      const depth = peak - net;
+      if (depth > 0) {
+        if (!episode) episode = { peak: peakIndex < 0 ? "Initial baseline" : rows[peakIndex].exit_timestamp, peakIndex, depth: 0, trough: row.exit_timestamp, troughIndex: index, recovery: null, recoveryTrades: null };
+        if (depth > episode.depth) { episode.depth = depth; episode.trough = row.exit_timestamp; episode.troughIndex = index; }
+      }
+      maxDrawdown = Math.max(maxDrawdown, depth); equity.push(net); drawdown.push(-depth);
+    });
+    if (episode) episodes.push(episode);
+    episodes.sort((a, b) => b.depth - a.depth || a.peakIndex - b.peakIndex);
+    return { net, maxDrawdown, longestLosingRun, equity, drawdown, episodes };
+  }
+  function researchSequenceStress(rows, paths = 500, seed = 41729) {
+    if (!rows.length || !rows.every(row => Number.isFinite(row.net_pnl)) || !Number.isInteger(paths) || paths < 32 || paths > 1000 || rows.length * paths > 5000000 || !Number.isInteger(seed) || seed < 1 || seed > 4294967295) throw new Error("Invalid or excessive sequence-stress scope");
+    let state = seed >>> 0;
+    const random = () => { state ^= state << 13; state ^= state >>> 17; state ^= state << 5; return (state >>> 0) / 4294967296; };
+    const original = rows.map(row => row.net_pnl), drawdowns = [];
+    for (let path = 0; path < paths; path++) {
+      const sample = original.slice();
+      for (let i = sample.length - 1; i > 0; i--) { const j = Math.floor(random() * (i + 1)); [sample[i], sample[j]] = [sample[j], sample[i]]; }
+      let net = 0, peak = 0, depth = 0;
+      for (const pnl of sample) { net += pnl; if (!Number.isFinite(net)) throw new Error("P&L overflow"); peak = Math.max(peak, net); depth = Math.max(depth, peak - net); }
+      drawdowns.push(depth);
+    }
+    drawdowns.sort((a, b) => a - b);
+    const percentile = value => drawdowns[Math.max(0, Math.ceil(value * paths) - 1)];
+    return { algorithm: "xorshift32-fisher-yates-v1", paths, seed, finalNet: original.reduce((sum, value) => sum + value, 0), drawdowns, p05: percentile(0.05), median: percentile(0.5), p95: percentile(0.95), worst: drawdowns.at(-1) };
+  }
+  const RESEARCH_STORE_KEY = "edgeos:research:cases:v1";
+  let researchCases = [], researchCaseId = null, researchResultId = null, researchLoaded = false, researchStoreBlocked = false, researchDirty = false, researchTradePage = 0, researchRenderToken = 0;
+  const researchCase = () => researchCases.find(entry => entry.id === researchCaseId) || null;
+  const researchResult = () => researchCase()?.results.find(result => result.id === researchResultId) || researchCase()?.results.at(-1) || null;
+  const researchStrategy = key => STATE.strategies.find(strategy => strategy.platform + "::" + strategy.name === key) || null;
+  function researchNote(text) { $("#research-save-status").textContent = text; }
+  function loadResearchCases() {
+    if (researchLoaded) return;
+    researchLoaded = true;
+    try {
+      const raw = localStorage.getItem(RESEARCH_STORE_KEY);
+      if (!raw) return;
+      const stored = JSON.parse(raw);
+      if (!stored || stored.version !== 1) throw new Error("Unsupported case format");
+      researchCases = normalizeResearchCases(stored.cases);
+      researchCaseId = researchCases.some(entry => entry.id === stored.activeCaseId) ? stored.activeCaseId : null;
+    } catch {
+      researchStoreBlocked = true;
+      researchNote("Saved cases could not be read. They have not been overwritten. Browser storage must be available and the saved format valid.");
+    }
+  }
+  function saveResearchCases(cases, activeId) {
+    if (researchStoreBlocked) { researchNote("Saved cases are unreadable; no changes were written."); return false; }
+    try {
+      const normalized = normalizeResearchCases(cases);
+      localStorage.setItem(RESEARCH_STORE_KEY, JSON.stringify({ version: 1, activeCaseId: activeId, cases: normalized }));
+      researchCases = normalized; researchCaseId = activeId;
+      return true;
+    } catch {
+      researchNote("Could not save in this browser. Your draft is still here; make storage available and try Save case again. Maximum 50 cases / 30 result references per case.");
+      return false;
+    }
+  }
+  function researchButton(label, action, className = "btn ghost") {
+    const button = document.createElement("button"); button.type = "button"; button.className = className; button.textContent = label; button.addEventListener("click", action); return button;
+  }
+  function fillResearchDraft() {
+    const entry = researchCase();
+    $("#research-title").value = entry?.title || "";
+    $("#research-thesis").value = entry?.thesis || "";
+    $("#research-criterion").value = entry?.criterion || "";
+    const select = $("#research-strategy");
+    select.replaceChildren(new Option("Select an exact Library record", ""), ...STATE.strategies.map(strategy => new Option(strategy.platform + " · " + strategy.name, strategy.platform + "::" + strategy.name)));
+    if (entry && !researchStrategy(entry.strategyKey)) select.add(new Option(entry.strategyKey + " · record unavailable", entry.strategyKey));
+    select.value = entry?.strategyKey || "";
+    researchDirty = false;
+    $("#research-form").dataset.caseId = researchCaseId || "new";
+  }
+  function openResearchCase(id) {
+    if (researchDirty && !confirm("Discard the unsaved case draft?")) return;
+    researchCaseId = id; researchResultId = null; researchTradePage = 0;
+    fillResearchDraft(); researchNote(""); renderResearch();
+  }
+  function renderResearch() {
+    loadResearchCases(); loadChatHistory();
+    if ($("#research-form").dataset.caseId !== (researchCaseId || "new")) fillResearchDraft();
+    $("#research-save").disabled = researchStoreBlocked;
+    const list = $("#research-case-list"); list.replaceChildren();
+    [...researchCases].sort((a, b) => b.updatedAt - a.updatedAt).forEach(entry => {
+      const button = researchButton(entry.title, () => openResearchCase(entry.id), "research-case-item");
+      button.dataset.caseId = entry.id; button.setAttribute("aria-current", String(entry.id === researchCaseId));
+      const context = document.createElement("span"); context.className = "small muted-label"; context.textContent = entry.strategyKey.replace("::", " · "); button.append(context);
+      const contents = document.createElement("span"); contents.className = "small muted-label"; contents.textContent = entry.results.length + " recorded references · " + chatSessions.filter(session => session.researchCaseId === entry.id).length + " linked chats"; button.append(contents); list.append(button);
+    });
+    $("#research-case-empty").hidden = researchCases.length > 0;
+    $("#research-ai-open").disabled = !researchResult() || chatBusy;
+    $("#research-evidence").hidden = !researchCase();
+    if (researchCase()) renderResearchEvidence();
+  }
+  $("#portfolio-accounts").addEventListener("click", event => { event.preventDefault(); setSection("accounts"); history.pushState(null, "", "#accounts"); });
+  $("#accounts-portfolio").addEventListener("click", event => { event.preventDefault(); setSection("portfolio"); history.pushState(null, "", "#portfolio"); });
+  $("#research-form").addEventListener("input", () => { researchDirty = true; researchNote("Unsaved changes"); });
+  $("#research-form").addEventListener("submit", event => {
+    event.preventDefault();
+    const strategyKey = $("#research-strategy").value;
+    if (!researchStrategy(strategyKey)) { researchNote("Select an available exact Library implementation."); $("#research-strategy").focus(); return; }
+    const previous = researchCase(), id = previous?.id || chatId();
+    const entry = { id, title: $("#research-title").value.trim(), thesis: $("#research-thesis").value.trim(), criterion: $("#research-criterion").value.trim(), strategyKey, updatedAt: Date.now(), results: previous?.results || [{ id: chatId(), strategyKey, recordedAt: Date.now() }] };
+    if (![entry.title, entry.thesis, entry.criterion].every(Boolean)) { researchNote("Name, thesis and check criterion must contain text."); return; }
+    const next = previous ? researchCases.map(item => item.id === id ? entry : item) : [...researchCases, entry];
+    if (!saveResearchCases(next, id)) return;
+    researchDirty = false; renderResearch(); renderChatHistory(); syncChatContext(); researchNote("Saved in this browser. Attached result references are unchanged.");
+  });
+  const researchPicker = $("#research-picker");
+  function renderResearchPicker() {
+    const query = $("#research-picker-search").value.trim().toLowerCase(), platform = $("#research-picker-platform").value;
+    const list = $("#research-picker-list"); list.replaceChildren();
+    STATE.strategies.filter(strategy => (platform === "all" || strategy.platform === platform) && [strategy.name, strategy.platform, strategy.instrument].join(" ").toLowerCase().includes(query)).forEach(strategy => {
+      const key = strategy.platform + "::" + strategy.name;
+      const button = researchButton(strategy.name + " · " + strategy.platform, () => {
+        $("#research-strategy").value = key; researchDirty = true; researchNote("Unsaved selection. Save to retain it; attached results are unchanged."); researchPicker.close();
+      }, "research-result-card");
+      button.dataset.strategyKey = key;
+      const meta = document.createElement("span"); meta.className = "small muted-label"; meta.textContent = (strategy.instrument || "Instrument unavailable") + " · " + (strategy.first_date || "Coverage unavailable") + " to " + (strategy.last_date || "unavailable"); button.append(meta); list.append(button);
+    });
+    $("#research-picker-status").textContent = list.children.length + " exact implementations / variants";
+  }
+  $("#research-choose").addEventListener("click", () => { renderResearchPicker(); researchPicker.showModal(); });
+  $("#research-picker-close").addEventListener("click", () => researchPicker.close());
+  $("#research-picker-search").addEventListener("input", renderResearchPicker);
+  $("#research-picker-platform").addEventListener("change", renderResearchPicker);
+  $("#research-new").addEventListener("click", () => { openResearchCase(null); $("#research-title").focus(); });
+  $("#research-attach").addEventListener("click", () => {
+    const entry = researchCase(); if (!entry) return;
+    if (researchDirty) { researchNote("Save your draft before attaching its selection."); return; }
+    if (!researchStrategy(entry.strategyKey)) { researchNote("This Library record is unavailable; existing references are preserved."); return; }
+    const existing = entry.results.find(result => result.strategyKey === entry.strategyKey);
+    if (existing) { researchResultId = existing.id; researchTradePage = 0; renderResearchEvidence(); return; }
+    const result = { id: chatId(), strategyKey: entry.strategyKey, recordedAt: Date.now() };
+    if (saveResearchCases(researchCases.map(item => item.id === entry.id ? { ...item, results: [...item.results, result], updatedAt: Date.now() } : item), entry.id)) {
+      researchResultId = result.id; researchTradePage = 0; renderResearch(); researchNote("Attached the saved selection. Earlier references and conversations are unchanged.");
+    }
+  });
+  async function renderResearchEvidence() {
+    const token = ++researchRenderToken, entry = researchCase(), result = researchResult();
+    if (!entry || !result) return;
+    researchResultId = result.id;
+    const strategy = researchStrategy(result.strategyKey), refs = $("#research-result-list"), provenance = $("#research-provenance");
+    refs.replaceChildren(); provenance.replaceChildren();
+    entry.results.forEach(ref => {
+      const button = researchButton(ref.strategyKey.replace("::", " · "), () => { researchResultId = ref.id; researchTradePage = 0; renderResearchEvidence(); }, "research-result-card");
+      const record = researchStrategy(ref.strategyKey), meta = document.createElement("span");
+      meta.className = "small muted-label"; meta.textContent = record ? [record.instrument || "Instrument unavailable", record.first_date && record.last_date ? record.first_date + " to " + record.last_date : "Coverage unavailable", "Recorded result"].join(" · ") : "Library record unavailable · reference preserved";
+      button.append(meta);
+      button.setAttribute("aria-pressed", String(ref.id === result.id)); button.dataset.resultId = ref.id; refs.append(button);
+    });
+    const fields = strategy ? [
+      ["Implementation", result.strategyKey.replace("::", " · ")], ["Instrument", strategy.instrument || "Unavailable"],
+      ["Recorded coverage", strategy.first_date && strategy.last_date ? strategy.first_date + " to " + strategy.last_date : "Unavailable"],
+      ["Source", strategy.source_file || strategy.quality?.source_file || "Unavailable"],
+      ["Currency basis", Number.isFinite(strategy.total_net_pnl_usd) ? "USD-labelled source export; no new currency conversion" : "Unavailable"],
+      ["P&L / cost basis", strategy.quality?.profit_semantics || "Not captured; no cost assumptions added"],
+      ["Time basis", strategy.quality?.timezone || "Timestamps as exported; timezone not established or converted"],
+      ["Version / run identity", "Not established for this historical result"]
+    ] : [["Referenced implementation", result.strategyKey], ["Record", "Unavailable in the current Library. Reference preserved."]];
+    for (const [name, value] of fields) { const dt = document.createElement("dt"), dd = document.createElement("dd"); dt.textContent = name; dd.textContent = value; provenance.append(dt, dd); }
+    $("#research-ai-open").disabled = !strategy || chatBusy;
+    $("#research-library").disabled = !strategy; $("#research-chat").disabled = !strategy || chatBusy;
+    renderResearchChats();
+    researchRows = null; $("#research-analysis").hidden = true;
+    const status = $("#research-trades-status"); status.textContent = strategy ? "Loading completed trades…" : "Completed trades unavailable: Library record is missing.";
+    $("#research-trade-frame").hidden = $("#research-trade-pages").hidden = $("#research-retry").hidden = true;
+    $("#research-trade-list").replaceChildren();
+    if (!strategy) return;
+    try {
+      const data = await loadStrategyTrades();
+      if (token !== researchRenderToken || STATE.active !== "research") return;
+      const rows = researchEvidenceRows(result.strategyKey, data);
+      if (rows === null) { status.textContent = "Completed trades unavailable for this record. Deal cashflows and daily aggregates are not a completed-trade ledger."; return; }
+      renderResearchAnalysis(rows, result.id);
+      const size = 20; researchTradePage = Math.max(0, Math.min(researchTradePage, Math.ceil(rows.length / size) - 1));
+      const start = researchTradePage * size, visible = rows.slice(start, start + size);
+      status.textContent = rows.length.toLocaleString() + " completed trades · all recorded dates · chronological by exported exit timestamp. No timezone conversion or hourly grouping.";
+      renderTradeList($("#research-trade-list"), visible, "No completed rows in this record.", row => tradeTile({ symbol: row.instrument, side: row.side, pnl: row.net_pnl, meta: [row.entry_timestamp + " → " + row.exit_timestamp, "Qty " + row.quantity] }));
+      $("#research-trade-frame").hidden = !rows.length;
+      $("#research-trade-pages").hidden = rows.length <= size;
+      $("#research-trades-page").textContent = rows.length ? (start + 1) + "–" + (start + visible.length) + " of " + rows.length.toLocaleString() : "No completed rows";
+      $("#research-trades-prev").disabled = researchTradePage === 0; $("#research-trades-next").disabled = start + size >= rows.length;
+    } catch {
+      if (token !== researchRenderToken || STATE.active !== "research") return;
+      status.textContent = "Completed trades could not load or validate. No rows were inferred. Retry to read the source again."; $("#research-retry").hidden = false;
+    }
+  }
+  let researchRows = null, researchRiskData = null, researchAnalysisKey = null, researchChartMode = "equity", researchChartIndex = null, researchChartObserver = null;
+  function researchMetricList(target, fields) {
+    target.replaceChildren();
+    fields.forEach(([label, value]) => { const pair = document.createElement("div"), dt = document.createElement("dt"), dd = document.createElement("dd"); dt.textContent = label; dd.textContent = value; pair.append(dt, dd); target.append(pair); });
+  }
+  function renderResearchAnalysis(rows, key) {
+    const changed = researchAnalysisKey !== key;
+    researchRows = rows; researchRiskData = researchRisk(rows); researchAnalysisKey = key;
+    $("#research-analysis").hidden = !rows.length;
+    if (!rows.length) return;
+    if (changed) {
+      researchChartMode = "equity"; researchChartIndex = rows.length;
+      $("#research-mc-results").hidden = true;
+      $("#research-mc-status").textContent = "Runs locally on explicit request. Simulation results are not saved as recorded performance.";
+    }
+    researchMetricList($("#research-risk-summary"), [["Completed-trade net P&L", fmtUsd(researchRiskData.net)], ["Max trade-close drawdown", fmtUsd(researchRiskData.maxDrawdown, false)], ["Longest losing run", researchRiskData.longestLosingRun + " trades"]]);
+    const body = $("#research-dd-rows"); body.replaceChildren();
+    researchRiskData.episodes.slice(0, 10).forEach(episode => {
+      const tr = document.createElement("tr");
+      [fmtUsd(episode.depth, false), episode.peak, episode.trough, episode.recovery || "Not recovered at end of record", episode.recoveryTrades ?? "Not recovered"].forEach(value => { const td = document.createElement("td"); td.textContent = value; tr.append(td); }); body.append(tr);
+    });
+    $("#research-dd-status").textContent = researchRiskData.episodes.length ? "Deepest " + Math.min(10, researchRiskData.episodes.length) + " of " + researchRiskData.episodes.length + " drawdown periods. Durations use completed-trade counts, not inferred calendar time." : "No trade-close drawdown in this recorded scope.";
+    drawResearchChart(); if (!researchChartObserver) { researchChartObserver = new MutationObserver(drawResearchChart); researchChartObserver.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme", "data-accent", "style"] }); addEventListener("resize", drawResearchChart, { passive: true }); }
+  }
+  function drawResearchChart() {
+    if (!researchRows?.length || STATE.active !== "research") return;
+    const canvas = $("#research-path"), width = canvas.parentElement.clientWidth, height = 220;
+    if (!width) return;
+    const dpr = window.devicePixelRatio || 1; canvas.width = Math.round(width * dpr); canvas.height = height * dpr;
+    const ctx = canvas.getContext("2d"); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const style = getComputedStyle(document.documentElement), accent = style.getPropertyValue("--accent").trim(), rule = style.getPropertyValue("--rule").trim(), muted = style.getPropertyValue("--muted").trim();
+    const series = researchRiskData[researchChartMode], left = Math.min(76, width * 0.3), right = width - 10, top = 14, bottom = height - 28;
+    let low = 0, high = 0; for (const value of series) { low = Math.min(low, value); high = Math.max(high, value); } if (high === low) { high++; low--; }
+    const x = index => left + index / (series.length - 1) * (right - left), y = value => bottom - (value - low) / (high - low) * (bottom - top);
+    ctx.font = "11px sans-serif"; ctx.strokeStyle = rule; ctx.fillStyle = muted;
+    for (const value of [...new Set([high, 0, low])].sort((a, b) => b - a)) { ctx.beginPath(); ctx.moveTo(left, y(value)); ctx.lineTo(right, y(value)); ctx.stroke(); ctx.fillText(fmtUsd(value, false), 0, y(value) + 4); }
+    ctx.fillText("Trade 0", left, height - 6); ctx.textAlign = "right"; ctx.fillText("Trade " + researchRows.length, right, height - 6); ctx.textAlign = "left";
+    ctx.strokeStyle = accent; ctx.lineWidth = 2; ctx.beginPath(); series.forEach((value, index) => { if (index) ctx.lineTo(x(index), y(value)); else ctx.moveTo(x(index), y(value)); }); ctx.stroke();
+    const index = Math.max(0, Math.min(researchRows.length, researchChartIndex ?? researchRows.length)); researchChartIndex = index;
+    ctx.fillStyle = accent; ctx.beginPath(); ctx.arc(x(index), y(series[index]), 3, 0, Math.PI * 2); ctx.fill();
+    const label = (researchChartMode === "equity" ? "Equity" : "Drawdown") + " · trade " + index + " of " + researchRows.length + " · " + (index ? researchRows[index - 1].exit_timestamp + " (as exported)" : "Initial baseline") + " · " + fmtUsd(series[index], false);
+    $("#research-chart-value").textContent = label; canvas.setAttribute("aria-label", label + ". Arrow keys inspect trade-close values; Home/End inspect endpoints.");
+    for (const mode of ["equity", "drawdown"]) { const button = $("#research-" + mode); button.classList.toggle("active", mode === researchChartMode); button.setAttribute("aria-pressed", String(mode === researchChartMode)); }
+  }
+  for (const mode of ["equity", "drawdown"]) $("#research-" + mode).addEventListener("click", () => { researchChartMode = mode; drawResearchChart(); });
+  $("#research-path").addEventListener("keydown", event => {
+    if (!researchRows?.length || !["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) return;
+    event.preventDefault(); researchChartIndex = event.key === "Home" ? 0 : event.key === "End" ? researchRows.length : (researchChartIndex ?? researchRows.length) + (event.key === "ArrowLeft" ? -1 : 1); drawResearchChart();
+  });
+  $("#research-path").addEventListener("pointermove", event => {
+    if (!researchRows?.length) return; const box = event.currentTarget.getBoundingClientRect(), left = Math.min(76, box.width * 0.3);
+    researchChartIndex = Math.round((event.clientX - box.left - left) / (box.width - left - 10) * researchRows.length); drawResearchChart();
+  });
+  
+  $("#research-mc-run").addEventListener("click", () => {
+    const status = $("#research-mc-status"), results = $("#research-mc-results"); results.hidden = true;
+    if (!researchRows?.length) { status.textContent = "No validated completed-trade scope is available."; return; }
+    try {
+      const thresholdText = $("#research-mc-threshold").value, threshold = thresholdText === "" ? null : Number(thresholdText);
+      if (threshold !== null && (!Number.isFinite(threshold) || threshold <= 0)) throw new Error("Invalid threshold");
+      const output = researchSequenceStress(researchRows, Number($("#research-mc-paths").value), Number($("#research-mc-seed").value));
+      const fields = [["Simulated drawdown · P05", fmtUsd(output.p05, false)], ["Simulated drawdown · median", fmtUsd(output.median, false)], ["Simulated drawdown · P95", fmtUsd(output.p95, false)], ["Worst simulated drawdown", fmtUsd(output.worst, false)]];
+      if (threshold !== null) fields.push(["Paths exceeding " + fmtUsd(threshold, false), output.drawdowns.filter(value => value > threshold).length + " of " + output.paths]);
+      researchMetricList(results, fields); results.hidden = false;
+      status.textContent = output.paths + " simulated paths · seed " + output.seed + " · " + output.algorithm + " · " + researchRows.length + " recorded trades per path · unchanged final net P&L " + fmtUsd(output.finalNet) + ". Nearest-rank percentiles; trade-close drawdown from a zero initial baseline. No prop pass/fail conclusion.";
+    } catch { status.textContent = "Enter 32–1,000 paths, a seed from 1 to 4,294,967,295 and a positive optional threshold. Scope is limited to 5 million trade evaluations per request."; }
+  });
+  function renderResearchChats() {
+    const list = $("#research-chats"), entry = researchCase(); list.replaceChildren();
+    const linked = chatSessions.filter(session => session.researchCaseId === entry?.id);
+    linked.forEach(session => {
+      const button = researchButton(session.title + " · " + session.strategyKey.replace("::", " · "), () => { setSection("builder"); history.pushState(null, "", "#builder"); openChatSession(session.id); });
+      button.disabled = chatBusy; button.dataset.chatId = session.id; list.append(button);
+    });
+    if (!linked.length) { const note = document.createElement("p"); note.className = "small muted-label"; note.textContent = "No linked conversations yet. Start one from the selected recorded result."; list.append(note); }
+  }
+  $("#research-trades-prev").addEventListener("click", () => { researchTradePage--; renderResearchEvidence(); });
+  $("#research-trades-next").addEventListener("click", () => { researchTradePage++; renderResearchEvidence(); });
+  $("#research-retry").addEventListener("click", () => { strategyTradesPromise = null; renderResearchEvidence(); });
+  $("#research-library").addEventListener("click", () => {
+    const result = researchResult(), strategy = result && researchStrategy(result.strategyKey); if (!strategy) return;
+    history.pushState({ edgeosLibraryDetail: { platform: strategy.platform, name: strategy.name, fromList: true } }, "", "#detail");
+    restoreLibraryDetail({ platform: strategy.platform, name: strategy.name });
+  });
+  $("#research-ai-open").addEventListener("click", () => $("#research-chat").click());
+  $("#research-chat").addEventListener("click", () => {
+    const entry = researchCase(), result = researchResult(); if (!entry || !result || chatBusy) return;
+    startNewChat();
+    const session = ensureChatSession(); session.researchCaseId = entry.id; session.strategyKey = result.strategyKey; session.resultId = result.id; session.title = entry.title;
+    if (!persistChatSessions()) {
+      chatSessions = chatSessions.filter(item => item.id !== session.id); activeChatId = null; researchNote("Could not save a linked conversation. No conversation was attached; make browser storage available and retry."); return;
+    }
+    setSection("builder"); history.pushState(null, "", "#builder"); renderChatHistory(); syncChatContext(); $("#ai-input").focus({ preventScroll: true });
+  });
+
   /* Builder — advisory chat through the hosted Worker, with no engine or trade actions. */
   let chatHistory = [], chatBusy = false;
   const BUILDER_MODELS = new Map([
@@ -2713,9 +3044,10 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
         id: session.id,
         title: String(session.title || "Strategy Review").slice(0, 80),
         messages: normalizeChatMessages(session.messages),
-        updatedAt: Number(session.updatedAt) || Date.now()
+        updatedAt: Number(session.updatedAt) || Date.now(),
+        ...(typeof session.researchCaseId === "string" && /^(NT8|MT5)::.+$/.test(session.strategyKey || "") ? { researchCaseId: session.researchCaseId, strategyKey: session.strategyKey, resultId: typeof session.resultId === "string" ? session.resultId : null } : {})
       }))
-      .filter((session) => session.messages.length)
+      .filter((session) => session.messages.length || session.researchCaseId)
       .sort((a, b) => b.updatedAt - a.updatedAt)
       .slice(0, CHAT_MAX_SESSIONS);
   }
@@ -2730,7 +3062,23 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
       localStorage.setItem(CHAT_STORE_KEY, JSON.stringify({ version: 1, sessions: chatSessions }));
       if (activeChatId) localStorage.setItem(CHAT_ACTIVE_KEY, activeChatId);
       else localStorage.removeItem(CHAT_ACTIVE_KEY);
-    } catch {}
+      return true;
+    } catch { aiNote("Could not save chat in this browser. Keep this tab open and make browser storage available.", "error"); return false; }
+  }
+  function syncChatContext() {
+    const session = activeChatSession(), context = $("#chat-context"), link = $("#chat-context-link");
+    context.hidden = !session?.researchCaseId;
+    if (!session?.researchCaseId) { aiNote("Advisory review only. No backtests, no invented results."); return; }
+    const entry = researchCases.find(item => item.id === session.researchCaseId);
+    link.textContent = (entry?.title || "Saved case unavailable") + " · " + session.strategyKey.replace("::", " · ") + " · recorded result";
+    aiNote("Sending includes the saved case thesis/check, public result metadata and recorded source statistics for this exact selection. No account data or source files are sent automatically.");
+    link.onclick = event => {
+      event.preventDefault(); if (!entry) return;
+      if (researchDirty && researchCaseId !== entry.id && !confirm("Discard the unsaved case draft?")) return;
+      researchCaseId = entry.id; researchResultId = session.resultId; researchTradePage = 0;
+      if (!researchDirty) fillResearchDraft();
+      setSection("research"); history.pushState(null, "", "#research");
+    };
   }
   function saveChatHistory() {
     const session = activeChatSession();
@@ -2758,7 +3106,14 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
     const empty = $("#chat-history-empty");
     if (!list) return;
     list.replaceChildren();
-    const sessions = [...chatSessions].sort((a, b) => b.updatedAt - a.updatedAt);
+    const filter = $("#chat-history-filter"), chosen = filter.value;
+    filter.replaceChildren(new Option("All conversations", "all"), new Option("General conversations", "general"), ...[...new Set(chatSessions.map(session => session.strategyKey).filter(Boolean))].sort().map(key => new Option(key.replace("::", " · "), key)));
+    filter.value = [...filter.options].some(option => option.value === chosen) ? chosen : "all";
+    const query = $("#chat-history-search").value.trim().toLowerCase();
+    const sessions = [...chatSessions].sort((a, b) => b.updatedAt - a.updatedAt).filter(session => {
+      const entry = researchCases.find(item => item.id === session.researchCaseId);
+      return (filter.value === "all" || (filter.value === "general" ? !session.strategyKey : session.strategyKey === filter.value)) && [session.title, session.strategyKey, entry?.title].filter(Boolean).join(" ").toLowerCase().includes(query);
+    });
     sessions.forEach((session) => {
       const button = document.createElement("button");
       button.type = "button";
@@ -2774,11 +3129,18 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
       when.className = "chat-history-when";
       when.textContent = chatTimeLabel(session.updatedAt);
       button.append(title, when);
+      if (session.strategyKey) {
+        const association = document.createElement("span"); association.className = "small muted-label";
+        const entry = researchCases.find(item => item.id === session.researchCaseId);
+        association.textContent = (entry?.title || "Saved case") + " · " + session.strategyKey.replace("::", " · "); button.append(association);
+      }
       button.addEventListener("click", () => openChatSession(session.id));
       list.appendChild(button);
     });
-    if (empty) empty.hidden = sessions.length > 0;
+    if (empty) { empty.hidden = sessions.length > 0; empty.textContent = chatSessions.length ? "No conversations match this search and strategy context." : "No saved chats yet. Your first review will appear here."; }
   }
+  $("#chat-history-search").addEventListener("input", renderChatHistory);
+  $("#chat-history-filter").addEventListener("change", renderChatHistory);
   function setChatStarted(started) {
     $("#chat").classList.toggle("started", started);
     const head = $("#chat-head");
@@ -2885,6 +3247,7 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
     setChatStarted(chatHistory.length > 0);
     if ($("#chat-title")) $("#chat-title").textContent = session.title || "Strategy Review";
     renderChatHistory();
+    syncChatContext();
     closeChatHistory();
     $("#ai-input")?.focus({ preventScroll: true });
   }
@@ -2905,9 +3268,10 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
             updatedAt: Date.now()
           }]);
           activeChatId = chatSessions[0]?.id || null;
-          persistChatSessions();
-          localStorage.removeItem(CHAT_LEGACY_HISTORY_KEY);
-          localStorage.removeItem(CHAT_LEGACY_TITLE_KEY);
+          if (persistChatSessions()) {
+            localStorage.removeItem(CHAT_LEGACY_HISTORY_KEY);
+            localStorage.removeItem(CHAT_LEGACY_TITLE_KEY);
+          }
         }
       }
       activeChatId = localStorage.getItem(CHAT_ACTIVE_KEY) || activeChatId;
@@ -2922,6 +3286,8 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
         chatHistory = [];
         setChatStarted(false);
       }
+      loadResearchCases();
+      syncChatContext();
       renderChatHistory();
     } catch {
       chatSessions = [];
@@ -2966,30 +3332,46 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
     event.preventDefault();
     if (!event.repeat && !$("#ai-run-btn").disabled) $("#ai-form").requestSubmit();
   });
+  const chatHistoryDialog = $("#chat-history-dialog");
   function openChatHistory() {
-    const shell = $("#chat-shell");
-    if (!shell) return;
-    shell.classList.add("history-open");
-    const backdrop = $("#chat-side-backdrop");
-    if (backdrop) backdrop.hidden = false;
-    $("#chat-history-toggle")?.setAttribute("aria-expanded", "true");
-    $("#chat-history-close")?.focus({ preventScroll: true });
+    if (chatHistoryDialog.open) return;
+    chatHistoryDialog.append($("#chat-side"));
+    $("#chat-shell").classList.add("history-open");
+    $("#chat-history-toggle").setAttribute("aria-expanded", "true");
+    chatHistoryDialog.showModal();
+    $("#chat-history-search").focus({ preventScroll: true });
+  }
+  function restoreChatHistory(restoreFocus) {
+    const side = $("#chat-side"), shell = $("#chat-shell");
+    shell.insertBefore(side, $("#chat-side-backdrop"));
+    shell.classList.remove("history-open");
+    $("#chat-history-toggle").setAttribute("aria-expanded", "false");
   }
   function closeChatHistory(restoreFocus = true) {
-    const focusedInside = $("#chat-side")?.contains(document.activeElement);
-    $("#chat-shell")?.classList.remove("history-open");
-    const backdrop = $("#chat-side-backdrop");
-    if (backdrop) backdrop.hidden = true;
-    $("#chat-history-toggle")?.setAttribute("aria-expanded", "false");
-    if (restoreFocus && focusedInside) $("#chat-history-toggle")?.focus({ preventScroll: true });
+    if (!chatHistoryDialog.open) return;
+    chatHistoryDialog.close();
+    restoreChatHistory(restoreFocus);
   }
-  $("#chat-history-toggle")?.addEventListener("click", openChatHistory);
-  $("#chat-history-close")?.addEventListener("click", () => closeChatHistory());
-  $("#chat-side-backdrop")?.addEventListener("click", () => closeChatHistory());
-  document.addEventListener("keydown", (event) => {
-    if (event.key === "Escape" && $("#chat-shell")?.classList.contains("history-open")) closeChatHistory();
+  chatHistoryDialog.addEventListener("close", () => {
+    if (chatHistoryDialog.open) return;
+    restoreChatHistory(false);
   });
-  addEventListener("resize", () => { if (innerWidth > 900) closeChatHistory(false); });
+  if (!("closedBy" in HTMLDialogElement.prototype)) {
+    // Legacy Chromium consumes Escape in an empty search input without canceling
+    // its dialog. Keep nonempty-search clearing native; close only the empty case.
+    chatHistoryDialog.addEventListener("keydown", event => {
+      if (event.key === "Escape" && !event.defaultPrevented && !event.isComposing && event.target === $("#chat-history-search") && event.target.value === "") {
+        event.preventDefault();
+        closeChatHistory();
+      }
+    });
+    const outside = event => { const box = chatHistoryDialog.getBoundingClientRect(); return event.clientX < box.left || event.clientX > box.right || event.clientY < box.top || event.clientY > box.bottom; };
+    let pressedOutside = false;
+    chatHistoryDialog.addEventListener("pointerdown", event => { pressedOutside = outside(event); });
+    chatHistoryDialog.addEventListener("pointerup", event => { if (pressedOutside && outside(event)) closeChatHistory(); pressedOutside = false; });
+  }
+  $("#chat-history-toggle").addEventListener("click", openChatHistory);
+  $("#chat-history-close").addEventListener("click", () => closeChatHistory());
   function startNewChat() {
     if (chatBusy) return;
     activeChatId = null;
@@ -3003,6 +3385,7 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
     $("#ai-input").value = "";
     fitChatInput();
     renderChatHistory();
+    syncChatContext();
     closeChatHistory();
     $("#ai-input")?.focus({ preventScroll: true });
   }
@@ -3018,6 +3401,22 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
       pill.textContent = text;
       pill.className = "pill " + (ok ? "pos" : "neu");
     }
+  }
+  function researchChatPrompt(session, userText) {
+    if (!session?.researchCaseId) return userText;
+    const entry = researchCases.find(item => item.id === session.researchCaseId), strategy = researchStrategy(session.strategyKey);
+    const fields = [
+      ["Case", entry?.title || "Saved case unavailable"], ["Thesis", entry?.thesis || "Unavailable"], ["Falsification/check", entry?.criterion || "Unavailable"],
+      ["Exact recorded selection", session.strategyKey], ["Result reference", session.resultId || "Unavailable"],
+      ["Instrument", strategy?.instrument || "Unavailable"], ["Recorded coverage", strategy?.first_date && strategy?.last_date ? strategy.first_date + " to " + strategy.last_date : "Unavailable"],
+      ["Source record", strategy?.source_file || "Unavailable"], ["P&L/cost basis", strategy?.quality?.profit_semantics || "Unavailable"], ["Time basis", strategy?.quality?.timezone || "As exported; timezone not established"],
+      ["Recorded source net P&L (USD-labelled)", Number.isFinite(strategy?.total_net_pnl_usd) ? strategy.total_net_pnl_usd : "Unavailable"],
+      ["Recorded source closed-trade count", Number.isFinite(strategy?.closed_trades) ? strategy.closed_trades : "Unavailable"],
+      ["Recorded source max drawdown (USD-labelled; source sampling)", Number.isFinite(strategy?.max_drawdown_usd) ? strategy.max_drawdown_usd : "Unavailable"],
+      ["Recorded daily profit factor (not trade PF)", Number.isFinite(strategy?.daily_profit_factor) ? strategy.daily_profit_factor : "Unavailable"],
+      ["Identity limit", "Historical recorded result; immutable engine/source-version mapping not established. Source aggregates are not an independent validation, benchmark or prop verdict."]
+    ];
+    return "User request:\n" + userText + "\n\nResearch context (saved case and allowlisted public result metadata; no account data, private source or copied ledgers):\n" + fields.map(([name, value]) => name + ": " + value).join("\n");
   }
   function ensureChatSession() {
     const existing = activeChatSession();
@@ -3089,7 +3488,7 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
     try {
       const response = await fetch(AI_ENDPOINT + "/api/ai/thesis", {
         method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ model, hypothesis: text, regime: text })
+        body: JSON.stringify({ model, hypothesis: researchChatPrompt(activeChatSession(), text), regime: text })
       });
       const body = await response.json();
       if (!response.ok) throw new Error(body.message || "HTTP " + response.status);
