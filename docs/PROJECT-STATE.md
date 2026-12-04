@@ -1,4 +1,14 @@
 # EdgeOS project state
+## 2026-12-04 — refresh checkpoint; PRIV-01 closed; graph rebuilt
+
+Refresh only: no runtime asset, publication, account or data change in this batch.
+
+- PRIV-01 [#40](https://github.com/EricOsas/edgeos/issues/40) is CLOSED (2026-11-19, COMPLETED), so the 2026-11-17 publication-hold wording above is superseded. `docs/PROJECT-INDEX.md` still says live containment is pending; that line is stale.
+- Issue state verified live: 35 open. INT-02 #26 CLOSED; INF-01 #24 OPEN/blocked. New since the 2026-12-02 entry: PLAT-01 #45, WEB-01 #46, DATA-03 #48, CHART-01 #49.
+- Worktree `fix/accent-ring-mobile-meta` @ `c1dcfd1` (ahead 1) carries the uncommitted Strategy Research single-page workspace redesign (`index.html`, `js/app.js`, `css/app.css`), new [reference capture](research/REFERENCE-CAPTURE-2026-12-02.md) and [workspace design](specs/2026-12-03-strategy-workspace-design.md). Nothing pushed.
+- Graphify rebuilt from current source (previous graph was 2026-12-02 and predated the workspace edits): 2143 nodes / 5533 edges, code-only, zero external model tokens. Health warnings report 25 self-loops and 632 directed same-endpoint collapses; recorded, not diagnosed.
+- Context-mode: `docs/BACKLOG.md` purged and reindexed; the two new documents indexed.
+
 
 ## 2026-12-02 — current Batch 4 Research/Portfolio candidate
 

@@ -12,7 +12,7 @@ async (page,{baseUrl='http://127.0.0.1:8770/',outputDir,onlyProfiles}={})=>{
   const equalSeries=(actual,expected)=>actual.length===expected.length&&actual.every((point,i)=>point.d===expected[i].d&&Math.abs(point.v-expected[i].v)<1e-6);
   const usd=value=>(value>=0?'+':'−')+'$'+Math.abs(value).toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g,',');
   for(const p of profiles.filter(p=>!onlyProfiles||onlyProfiles.includes(p.name)))for(const theme of ['light','dark']){
-    const context=await page.context().browser().newContext({viewport:{width:p.width,height:p.height},hasTouch:!!p.mobile,isMobile:!!p.mobile,
+    const context=await page.context().browser().newContext({viewport:{width:p.width,height:p.height},hasTouch:!!p.mobile,isMobile:!!p.mobile,serviceWorkers:'block',
       ...(p.mobile?{userAgent:'Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36'}:{})});
     const tab=await context.newPage(),checks=[],errors=[],cdp=await context.newCDPSession(tab);
     let tradeRequests=0;
@@ -47,7 +47,10 @@ async (page,{baseUrl='http://127.0.0.1:8770/',outputDir,onlyProfiles}={})=>{
         await row.locator('.monitor-select').focus();await tab.keyboard.press('Enter');
         const strategy=strategies.find(s=>s.platform+'::'+s.name===key),daily={};let prev=0,total=0;
         for(const point of strategy.curve){daily[point.d]=point.v-prev;prev=point.v;}
-        const expected=portfolioPeriod.map(point=>({d:point.d,v:total+=daily[point.d]||0}));
+        // a selected strategy keeps its own recorded calendar, clipped to the same period
+        const lastMs=Date.parse(strategy.curve.at(-1).d);
+        const ownDates=strategy.curve.map(point=>point.d).filter(d=>Date.parse(d)>lastMs-30*86400000);
+        const expected=ownDates.map(d=>({d,v:total+=daily[d]||0}));
         assert(await tab.locator('#overview').isVisible(),'monitor selection stays on Overview');
         assert(equalSeries(await tab.locator('#eq-canvas').evaluate(e=>e._equityLayout.series),expected),'overview curve uses exact selected strategy/platform and existing period');
         assert(await tab.locator('#kpis .kpi-value').first().textContent()===usd(total),'overview KPI follows selected strategy');
@@ -81,11 +84,20 @@ async (page,{baseUrl='http://127.0.0.1:8770/',outputDir,onlyProfiles}={})=>{
         assert(await tab.locator('#profile-summary').textContent()===profile.summary,'source-grounded strategy summary');
         assert(!await tab.locator('#profile-details').evaluate(e=>e.open),'profile starts capped');
         await tab.locator('#profile-details > summary').click();assert(await tab.locator('#profile-details').evaluate(e=>e.open),'Read more expands profile');
+        await tab.locator('#profile-details > summary').click();
+        await tab.locator('#profile-parameter-details > summary').click();
+        assert(await tab.locator('#profile-parameter-details').evaluate(e=>e.open),'Parameters expand inside the profile');
         assert(await tab.locator('#profile-parameters dt').count()===profile.parameters.length,'recorded parameters shown without invented defaults');
         assert(await tab.locator('#strategy-profile input').count()===0,'parameters remain read-only');
-        await tab.locator('#profile-details > summary').click();
+        await tab.locator('#profile-parameter-details > summary').click();
+        assert((await tab.locator('#profile-asset').textContent()).length>0&&(await tab.locator('#profile-period').textContent()).includes(' to '),'Asset and recorded period stay visible without opening a tab');
+        assert(await tab.locator('#detail-tabs').getAttribute('role')==='tablist','strategy results use an ARIA tablist');
+        assert(await tab.locator('#detail-tabs button[role="tab"]').count()===5,'five strategy result tabs');
+        assert(await tab.locator('#detail-tabs button[aria-selected="true"]').getAttribute('data-detail-tab')==='results','Results is the opening tab');
+        assert(await tab.locator('#detail-results').isVisible()&&!await tab.locator('#detail-trades').isVisible(),'Results opens alone; other panels stay hidden');
+        assert(await tab.locator('#detail-showcase [role="tabpanel"]').count()===5,'every tab owns one panel');
         if(outputDir&&strategy.name==='NQ Precision Bot'&&strategy.platform==='NT8'){
-          await tab.locator('#strategy-profile').scrollIntoViewIfNeeded();
+          await tab.locator('#profile-summary').scrollIntoViewIfNeeded();
           await tab.screenshot({path:`${outputDir}/${p.name}-${theme}-profile.png`});
         }
         const chart=tab.locator('#detail-canvas');await tab.waitForFunction(()=>document.querySelector('#detail-canvas')?._equityLayout);
@@ -95,13 +107,13 @@ async (page,{baseUrl='http://127.0.0.1:8770/',outputDir,onlyProfiles}={})=>{
         assert(Math.abs(actual.width-actual.wrap)<=1&&!await tab.locator('#detail-chart-img').count(),'responsive canvas replaces PNG');
         assert(!(await tab.locator('#detail-sub').textContent()).includes(' trades')&&(await tab.locator('#detail-metrics').textContent()).includes('Source events'),'source events are not advertised as completed trades');
         assert(await tab.locator('#detail-equity-note').evaluate(e=>e.getBoundingClientRect().y>=e.previousElementSibling.getBoundingClientRect().bottom&&parseFloat(getComputedStyle(e).fontSize)<parseFloat(getComputedStyle(e.previousElementSibling).fontSize)),'strategy dates beneath heading');
-        const card=await tab.locator('#detail-performance').boundingBox(),metricCard=await tab.locator('.detail-metrics-panel').boundingBox(),box=await chart.boundingBox();
+        const card=await tab.locator('#detail-equity-card').boundingBox(),box=await chart.boundingBox(),metrics=await tab.locator('#detail-metrics').boundingBox();
         assert(box.x>=card.x&&box.x+box.width<=card.x+card.width+1,'chart stays aligned within its card');
-        const metricsBelow=metricCard.y>=box.y+box.height-1, metricsBeside=metricCard.x>=box.x+box.width-1;
-        assert((metricsBelow||metricsBeside)&&metricCard.y+metricCard.height<=card.y+card.height+1,'metrics share the card without overlapping equity');
+        const showcase=await tab.locator('#detail-showcase').boundingBox();
+        assert(metrics.x>=showcase.x-1&&metrics.y>=showcase.y-1&&metrics.y+metrics.height<=showcase.y+showcase.height+1,'recorded metrics stay inside the showcase card');
         const layout=await chart.evaluate(e=>({left:e._equityLayout.leftPad,right:e._equityLayout.rightPad,top:e._equityLayout.topPad}));
         const x=box.x+layout.left+(box.width-layout.left-layout.right)*.35,y=box.y+layout.top+20;
-        const tip=tab.locator('#detail-equity .eq-tooltip');
+        const tip=tab.locator('#detail-equity-card .eq-tooltip');
         await tab.mouse.move(x,y);assert(await tip.isVisible(),'detail mouse hover');
         const index=await chart.evaluate(e=>{const l=e._equityLayout;return Math.round((window.__detailMouseX-e.getBoundingClientRect().x-l.leftPad)/(e.parentElement.clientWidth-l.leftPad-l.rightPad)*(l.series.length-1));});
         const date=strategy.curve[index].d;
@@ -112,35 +124,47 @@ async (page,{baseUrl='http://127.0.0.1:8770/',outputDir,onlyProfiles}={})=>{
           const cx=await tab.locator('.canvas').evaluate(e=>e.getBoundingClientRect().x);await touch('touchStart',cx+2,y);await touch('touchEnd');assert(!await tip.isVisible(),'outside detail chart clears tooltip');
           await touch('touchStart',x,y);await touch('touchCancel');await touch('touchStart',x+5,y);await touch('touchEnd');assert(await tip.isVisible(),'detail touch recovers after cancel');
         }
-        await tab.locator('#detail-equity-tab').focus();await tab.keyboard.press('ArrowRight');
+        await tab.locator('#detail-results-tab').focus();await tab.keyboard.press('ArrowRight');
+        assert(await tab.locator('#detail-chart-tab').getAttribute('aria-selected')==='true','ArrowRight moves to the next result tab');
+        await tab.keyboard.press('ArrowRight');await tab.keyboard.press('ArrowRight');
+        assert(await tab.locator('#detail-risk-tab').getAttribute('aria-selected')==='true','ArrowRight reaches Risk');
+        assert(await tab.locator('#detail-risk').isVisible()&&(await tab.locator('#detail-risk-status').textContent()).includes('not built yet'),'Risk analysis has no invented values in this slice');
+        await tab.keyboard.press('ArrowRight');
+        assert(await tab.locator('#detail-prop-tab').getAttribute('aria-selected')==='true','ArrowRight moves to the last result tab');
+        assert(await tab.locator('#detail-prop').isVisible()&&(await tab.locator('#detail-prop-status').textContent()).includes('not built yet'),'Prop Analysis states its unavailable position instead of inventing metrics');
+        await tab.keyboard.press('Home');
+        assert(await tab.locator('#detail-results-tab').getAttribute('aria-selected')==='true','Home selects the first tab');
+        await tab.keyboard.press('End');
+        assert(await tab.locator('#detail-prop-tab').getAttribute('aria-selected')==='true','End selects the last tab');
+        await tab.locator('#detail-trades-tab').click();
         await tab.waitForFunction(()=>!document.querySelector('#detail-trades-status').textContent.startsWith('Loading'));
-        assert(await tab.locator('#detail-trades-tab').getAttribute('aria-selected')==='true','shared tabs support arrow-key selection');
-        assert(!await tab.locator('.detail-metrics-panel').isVisible(),'Trades replaces the equity and metrics pane');
+        assert(!await tab.locator('#detail-results').isVisible(),'Trades replaces the recorded results panel');
         const expected=tradeData[strategy.platform+'::'+strategy.name];
         if(!expected.available){
           assert((await tab.locator('#detail-trades-status').textContent()).includes('individual deal cashflows'),'unavailable trade semantics explicit');
           assert(!await tab.locator('#detail-trades-wrap').isVisible(),'no fabricated trades');
         }
         if(outputDir&&strategy.name==='NQ Precision Bot'&&strategy.platform==='NT8')await tab.screenshot({path:`${outputDir}/${p.name}-${theme}-trades.png`});
-        await tab.locator('#detail-trades-tab').focus();await tab.keyboard.press('ArrowLeft');
-        await tab.waitForFunction(()=>document.querySelector('#detail-equity-tab').getAttribute('aria-selected')==='true'&&document.querySelector('#detail-canvas')?._equityLayout);
-        assert(await chart.isVisible()&&!await tip.isVisible(),'return to equity clears stale tooltip');
+        await tab.locator('#detail-results-tab').focus();await tab.keyboard.press('ArrowLeft');
+        assert(await tab.locator('#detail-prop-tab').getAttribute('aria-selected')==='true','ArrowLeft walks back to the last tab');
+        await tab.locator('#detail-results-tab').click();
+        assert(await chart.isVisible(),'equity chart stays available across Showcase tabs');
         assert(await chart.evaluate(e=>e._equityLayout.series.at(-1).v)===strategy.curve.at(-1).v,'trade tab does not change curve');
         if(outputDir&&strategy.name==='NQ Precision Bot'&&strategy.platform==='NT8')await tab.screenshot({path:`${outputDir}/${p.name}-${theme}-equity.png`});
-        assert((await tab.locator('#detail-equity-title').textContent()).includes(strategy.name+' · '+strategy.platform),'detail chart title identifies strategy and platform');
+        assert((await tab.locator('#detail-equity-title').textContent())===(await tab.locator('#detail-title').textContent())+' · '+strategy.platform+' equity','detail chart title identifies strategy and platform');
         if(metrics.phone)assert(await tab.locator('#detail .time-btn').evaluateAll(buttons=>new Set(buttons.map(e=>Math.round(e.getBoundingClientRect().y))).size)===1,'detail period controls fit one row');
         const ranges=p.name==='wide-desktop'&&theme==='light'&&strategy.name==='NQ Precision Bot'&&strategy.platform==='NT8'?['1y','1q','1m','1w','1d']:['1m'];
         for(const range of ranges){
           await tab.locator(`#detail .time-btn[data-range="${range}"]`).click();
-          try{await tab.waitForFunction(()=>document.querySelectorAll('#detail-metrics tr').length===15&&document.querySelector('#detail-canvas')?._equityLayout);}
+          try{await tab.waitForFunction(()=>document.querySelectorAll('#detail-metrics .showcase-metric').length===17&&document.querySelectorAll('#detail-metrics .showcase-metric dd')[0].textContent!=='—'&&document.querySelector('#detail-canvas')?._equityLayout);}
           catch(error){throw Error(range+' range did not redraw: '+error.message);}
           const days={ '1y':365,'1q':90,'1m':30,'1w':7,'1d':1 }[range];
           const cutoff=Date.parse(strategy.curve.at(-1).d)-days*86400000;
           const activity=expected.daily_activity.filter(day=>Date.parse(day.date)>cutoff);let sum=0;
           const series=activity.map(day=>({d:day.date,v:sum+=day.net_pnl}));
           assert(equalSeries(await chart.evaluate(e=>e._equityLayout.series),series),'detail period curve uses source daily calendar');
-          assert(await tab.locator('#detail-metrics tr').first().locator('td').nth(1).textContent()===usd(sum),'detail metrics recalculate for selected period');
-          const counts=await tab.locator('#detail-metrics tr').evaluateAll(rows=>Object.fromEntries(rows.map(row=>[row.cells[0].textContent,row.cells[1].textContent])));
+          assert(await tab.locator('#detail-metrics .showcase-metric dd').first().textContent()===usd(sum),'detail metrics recalculate for selected period');
+          const counts=await tab.locator('#detail-metrics .showcase-metric').evaluateAll(cells=>Object.fromEntries(cells.map(cell=>[cell.querySelector('dt').textContent,cell.querySelector('dd').textContent])));
           assert(counts['Source events']===activity.reduce((n,d)=>n+d.source_events,0).toLocaleString(),'filtered source event count is exact');
           assert(counts['Closed trade / exit rows']===activity.reduce((n,d)=>n+d.closed_rows,0).toLocaleString(),'filtered closed row count is exact');
         }
@@ -151,20 +175,22 @@ async (page,{baseUrl='http://127.0.0.1:8770/',outputDir,onlyProfiles}={})=>{
           const filtered=expected.rows.filter(row=>selectedDates.has(row.exit_timestamp.slice(0,10)));
           assert(await tab.locator('#detail-trades-list .trade-tile').count()===Math.min(50,filtered.length),'Trades uses selected period by exit date');
         }
-        await tab.locator('#detail-equity-tab').click();
+        await tab.locator('#detail-results-tab').click();
         await tab.locator('#detail .time-btn[data-range="all"]').click();
         checks.push({strategy:strategy.platform+'::'+strategy.name,points:actual.series.length,completedTrades:expected.rows.length});
         await tab.locator('#detail-close').click();
       }
       assert(tradeRequests===1,'trade asset cached across strategy switches');
       if(p.name==='phone-390'&&theme==='light'){
+        let failCount=50;
+        await tab.route('**/data/strategy-trades.json*',route=>failCount-->0?route.fulfill({status:503,body:'Unavailable'}):route.continue());
         await tab.reload({waitUntil:'networkidle'});
-        await tab.evaluate(()=>{const real=window.fetch.bind(window);let failOnce=true;window.fetch=(input,init)=>{if(failOnce&&String(input).includes('data/strategy-trades.json')){failOnce=false;return Promise.resolve(new Response('Unavailable',{status:503}));}return real(input,init);};});
         await nav('strategy-library').click();
         await openSearch();
         await tab.locator('#lib-filter').fill('NQ Precision Bot NT8');await tab.locator('#library-cards .lib-card').first().click();
         await tab.locator('#detail-trades-tab').click();await tab.locator('#detail-trades-retry').waitFor({state:'visible'});
         assert(!await tab.locator('#detail-trades-wrap').isVisible(),'failed load never displays fake trades');
+        await tab.unroute('**/data/strategy-trades.json*');
         await tab.locator('#detail-trades-retry').click();await tab.locator('#detail-trades-wrap').waitFor({state:'visible'});
         assert(await tab.locator('#detail-trades-list .trade-tile').count()===50,'retry recovers real completed trades');
         checks.push({failedLoadAndRetry:true});

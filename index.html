@@ -30,7 +30,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&family=Source+Serif+4:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/app.css?v=63c4aba21948">
+<link rel="stylesheet" href="css/app.css?v=2f8c949c5c7b">
 <script>
   if ('serviceWorker' in navigator) {
     const hadController = !!navigator.serviceWorker.controller;
@@ -79,15 +79,15 @@
     </a>
     <a class="rail-link" data-section="builder">
       <svg viewBox="0 0 24 24"><path d="m12 3 2.5 6.5L21 12l-6.5 2.5L12 21l-2.5-6.5L3 12l6.5-2.5z"/></svg>
-      <span>Strategy Builder</span>
+      <span>Builder</span>
     </a>
     <a class="rail-link" data-section="portfolio">
       <svg viewBox="0 0 24 24"><path d="m12 3 10 5-10 5L2 8zM2 13l10 5 10-5M2 18l10 5 10-5"/></svg>
       <span>Portfolio</span>
     </a>
-    <a class="rail-link portfolio-book-link" data-section="accounts" aria-label="Portfolio accounts book">
+    <a class="rail-link" data-section="accounts" aria-label="Accounts">
       <svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
-      <span>Accounts book</span>
+      <span>Accounts</span>
     </a>
     <a class="rail-link" data-section="research">
       <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
@@ -105,7 +105,7 @@
   <nav class="phone-nav" id="phone-nav" aria-label="Primary navigation">
     <a class="phone-link" data-section="overview" aria-label="Overview"><svg viewBox="0 0 24 24"><path d="m3 11 9-8 9 8v10h-6v-7H9v7H3z"/></svg><span>Overview</span></a>
     <a class="phone-link" data-section="strategy-library" aria-label="Strategy Library"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="15" rx="2"/><path d="M8 21h8"/></svg><span>Strategy Library</span></a>
-    <a class="phone-link" data-section="builder" aria-label="Strategy Builder preview"><svg viewBox="0 0 24 24"><path d="m12 3 2.5 6.5L21 12l-6.5 2.5L12 21l-2.5-6.5L3 12l6.5-2.5z"/></svg><span>Builder</span></a>
+    <a class="phone-link" data-section="builder" aria-label="Builder"><svg viewBox="0 0 24 24"><path d="m12 3 2.5 6.5L21 12l-6.5 2.5L12 21l-2.5-6.5L3 12l6.5-2.5z"/></svg><span>Builder</span></a>
     <a class="phone-link" data-section="portfolio" aria-label="Portfolio"><svg viewBox="0 0 24 24"><path d="m12 3 10 5-10 5L2 8zM2 13l10 5 10-5M2 18l10 5 10-5"/></svg><span>Portfolio</span></a>
     <button id="phone-more" aria-label="More pages" aria-controls="sidebar" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg><span>More</span></button>
   </nav>
@@ -119,6 +119,7 @@
       <div class="title-row">
         <div>
           <h1>Overview</h1>
+          <span class="title-sub">Portfolio equity, strategy results and anything that needs attention.</span>
         </div>
       </div>
 
@@ -170,7 +171,7 @@
 
     <div id="strategy-library" class="section" style="display:none">
       <div class="title-row lib-header" id="lib-header">
-        <div><h1>Strategy Library</h1><span class="title-sub">Recorded NT8 and MT5 research · export-reconciled</span></div>
+        <div><h1>Strategy Library</h1><span class="title-sub">Every recorded backtest, NT8 and MT5, with the source export it came from.</span></div>
       </div>
       <div class="lib-commandbar">
         <div class="tabs" id="library-tabs" role="group" aria-label="Library section"></div>
@@ -284,72 +285,262 @@
       </div>
     </div>
     <div id="portfolio" class="section" style="display:none">
-      <div class="title-row"><div><h1>Portfolio</h1><span class="title-sub">Accounts and optional prop-firm books</span></div></div>
+      <div class="title-row"><div><h1>Portfolio</h1><span class="title-sub">Provider accounts and prop-firm books, kept as separate books.</span></div></div>
       <div class="portfolio-books">
-        <section class="research-block"><h2>Accounts book</h2><p class="small muted-label">Read-only provider accounts. Research results are not account executions.</p><a class="btn ghost" href="#accounts" id="portfolio-accounts">Open accounts</a></section>
-        <section class="research-block"><h2>Prop-firm books</h2><p class="small muted-label">No prop books configured. Accounts and prop books may later be linked or kept separate. Book grouping, dated rules and combined/separate analytics are not implemented yet.</p></section>
+        <section class="card book-card" aria-labelledby="portfolio-accounts-heading">
+          <div class="book-copy"><h2 id="portfolio-accounts-heading">Accounts</h2><p class="small muted-label">Read-only. Research results are not account executions.</p></div>
+          <div class="book-actions"><span class="pill neu">Read-only</span><a class="btn ghost" href="#accounts" id="portfolio-accounts">Open accounts</a></div>
+        </section>
+        <section class="card book-card book-card-secondary" aria-labelledby="portfolio-prop-heading">
+          <div class="book-copy"><h2 id="portfolio-prop-heading">Prop-firm books</h2><p class="small muted-label">No prop books configured, so no combined equity or compliance figure is shown.</p></div>
+          <div class="book-actions"><span class="pill neu">Not configured</span></div>
+        </section>
       </div>
-      <p class="small research-local-note">Portfolio overview analytics will follow the book model. No combined equity or compliance result is inferred here.</p>
     </div>
     <div id="research" class="section" style="display:none">
-      <div class="title-row"><div><h1>Research</h1><span class="title-sub">Thesis, recorded evidence and linked conversations</span></div><div class="research-title-actions"><button class="btn" id="research-ai-open" type="button" disabled>Research with AI</button><button class="btn ghost" id="research-new" type="button">New case</button></div></div>
-      <p class="small research-local-note">Saved in this browser · case folders, selected strategy cards and linked AI conversations. Keep credentials and proprietary source out of case notes.</p>
-      <noscript><p>Research cases need JavaScript and browser storage. No case is saved without them.</p></noscript>
+      <div class="title-row"><div><h1>Strategy Research</h1><span class="title-sub">Per strategy: its source, its recorded run, its deployments and any AI review.</span></div><div class="research-title-actions"><button class="btn" id="research-ai-open" type="button" disabled>Research with AI</button><button class="btn ghost" id="research-new" type="button">Add strategy</button></div></div>
+      <noscript><p>Strategy projects need JavaScript and browser storage. Nothing is saved without them.</p></noscript>
       <dialog id="research-picker" class="research-picker" aria-labelledby="research-picker-heading">
-        <div class="card-head"><h1 id="research-picker-heading">Choose a strategy</h1><button class="btn ghost" id="research-picker-close" type="button">Close</button></div>
-        <div class="research-fields"><div><label for="research-picker-search">Search implementations</label><input class="input" id="research-picker-search" type="search" maxlength="160" autofocus></div><div><label for="research-picker-platform">Platform</label><select class="input" id="research-picker-platform"><option value="all">All platforms</option><option value="NT8">NinjaTrader 8</option><option value="MT5">MetaTrader 5</option></select></div></div>
+        <div class="card-head"><div><h1 id="research-picker-heading">Add a strategy to research</h1><p class="small muted-label">Adding keeps one strategy's record files, recorded backtest preset and AI sessions together in this browser. It never copies or changes the Strategy Library record, and a strategy with both builds is added once.</p></div><button class="btn ghost" id="research-picker-close" type="button">Close</button></div>
+        <div class="research-fields"><div><label for="research-picker-search">Search strategies</label><input class="input" id="research-picker-search" type="search" maxlength="160" autofocus></div><div><label for="research-picker-platform">Implementation</label><select class="input" id="research-picker-platform"><option value="all">Any implementation</option><option value="NT8">NinjaTrader 8</option><option value="MT5">MetaTrader 5</option></select></div></div>
         <p class="small" id="research-picker-status" role="status"></p>
         <div id="research-picker-list" class="research-picker-list"></div>
       </dialog>
-      <div class="research-workspace">
-        <aside class="research-cases" aria-labelledby="research-cases-heading">
-          <h2 id="research-cases-heading">Research folders</h2>
-          <div id="research-case-list"></div>
-          <p class="small muted-label" id="research-case-empty">No cases yet. Start with a thesis and one exact Library implementation.</p>
-        </aside>
-        <div class="research-main">
-          <section class="research-block" aria-labelledby="research-draft-heading">
-            <h2 id="research-draft-heading">Case draft</h2>
-            <form id="research-form" aria-labelledby="research-draft-heading">
-              <div class="research-fields">
-                <div><label for="research-title">Case / folder name (required)</label><input class="input" id="research-title" name="title" required maxlength="100"></div>
-                <div><label for="research-strategy">Implementation / variant (required)</label><select class="input" id="research-strategy" name="strategy" required><option value="">Select an exact Library record</option></select><button class="btn ghost" id="research-choose" type="button">Browse strategy cards</button></div>
-                <div><label for="research-thesis">Thesis (required)</label><textarea class="input" id="research-thesis" name="thesis" rows="3" required maxlength="4000"></textarea></div>
-                <div><label for="research-criterion">Falsification / check criterion (required)</label><textarea class="input" id="research-criterion" name="criterion" rows="3" required maxlength="4000"></textarea></div>
+      <dialog id="sr-impl" class="research-picker sr-impl-dialog" aria-labelledby="sr-impl-heading">
+        <div class="card-head"><div><h1 id="sr-impl-heading">Choose an implementation</h1><p class="small muted-label" id="sr-impl-sub"></p></div><button class="btn ghost" id="sr-impl-close" type="button">Close</button></div>
+        <div id="sr-impl-list" class="sr-impl-list"></div>
+      </dialog>
+      <div class="sr-layout">
+        <div class="sr-main">
+          <section class="sr-index" id="research-index" aria-labelledby="sr-index-heading">
+            <div class="sr-index-bar">
+              <div class="sr-index-title"><h2 id="sr-index-heading">Your research</h2><p class="sr-index-count" id="research-index-status" role="status"></p></div>
+              <div class="sr-index-tools">
+                <label class="sr-search"><span class="sr-only">Search research strategies</span><input id="research-index-search" type="search" placeholder="Search your research" maxlength="160"></label>
+                <select id="research-index-platform" aria-label="Filter by implementation"><option value="all">All implementations</option><option value="NT8">NinjaTrader 8</option><option value="MT5">MetaTrader 5</option></select>
               </div>
-              <p class="small muted-label">Editing the draft does not change an attached result. Save, then attach the new selection explicitly.</p>
-              <div class="research-actions"><button class="btn" id="research-save" type="submit">Save case</button><p class="small" id="research-save-status" role="status"></p></div>
-            </form>
+            </div>
+            <p class="sr-index-hint">Only strategies you add appear here, one card each. Opening a card picks the build — NT8, MT5 or both — before the record files, preset and deployments open.</p>
+            <p class="sr-index-hint">Files, notes and linked AI sessions stay in this browser; recorded results remain references to the Strategy Library. Keep credentials and proprietary source out of project files.</p>
+            <div id="research-index-grid" class="lib-cards cards sr-grid"></div>
+            <div class="sr-index-empty" id="sr-index-empty" hidden>
+              <h3>No strategies in research yet</h3>
+              <p>Add one exact Library strategy to keep its record, showcase preset, files and notes together. Strategies never appear here on their own.</p>
+              <button class="btn" id="sr-empty-add" type="button">Add strategy</button>
+            </div>
           </section>
-          <section class="research-block" id="research-evidence" aria-labelledby="research-evidence-heading" hidden>
-            <div class="card-head"><h2 id="research-evidence-heading">Recorded evidence</h2><button class="btn ghost" id="research-attach" type="button">Attach saved selection</button></div>
-            <p class="small muted-label">Local case folders hold references to current Library records and linked conversations, not files, immutable engine runs or source versions. No result values or trade ledgers are copied into browser storage.</p>
-            <div id="research-result-list" class="research-result-list" aria-label="Attached recorded results"></div>
-            <details class="research-provenance-detail"><summary>Source, cost basis and provenance</summary><dl class="research-provenance" id="research-provenance"></dl></details>
-            <div class="research-actions"><button class="btn ghost" id="research-library" type="button">Open Library detail</button><button class="btn ghost" id="research-chat" type="button">Research with AI</button></div>
-            <h3>Completed trades</h3>
-            <section id="research-analysis" class="research-analysis" hidden aria-labelledby="research-analysis-heading">
-              <div class="card-head"><h2 id="research-analysis-heading">Result analysis</h2><div class="time-range" role="group" aria-label="Recorded trade chart"><button class="time-btn active" type="button" id="research-equity" aria-pressed="true">Equity</button><button class="time-btn" type="button" id="research-drawdown" aria-pressed="false">Drawdown</button></div></div>
-              <p class="small muted-label">Completed-trade net P&amp;L in recorded export order; initial baseline $0. Trade-close drawdown excludes intratrade adverse excursions. No calendar durations or capital-based percentages inferred.</p>
-              <div class="research-chart-wrap"><canvas id="research-path" role="img" tabindex="0" aria-label="Recorded completed-trade equity. Arrow keys inspect trade-close values." aria-describedby="research-chart-value"></canvas></div>
-              <p id="research-chart-value" class="small" role="status"></p>
-              <dl id="research-risk-summary" class="research-risk-summary"></dl>
-              <details class="research-risk-detail"><summary id="research-dd-toggle">Drawdown periods</summary><p id="research-dd-status" class="small muted-label"></p><div class="research-table-wrap" tabindex="0" role="region" aria-label="Ranked trade-close drawdown periods"><table class="research-dd-table"><thead><tr><th>Depth USD</th><th>Peak (exported)</th><th>Trough (exported)</th><th>Recovery (exported)</th><th>Trades to recover</th></tr></thead><tbody id="research-dd-rows"></tbody></table></div></details>
-              <details class="research-risk-detail"><summary id="research-mc-toggle">Monte Carlo · sequence stress</summary>
-                <p class="small muted-label">Shuffles the same completed trades without replacement. Each path retains recorded trade P&amp;L/costs and the same final net P&amp;L; only ordering changes. This tests sequence sensitivity, not independence, future profitability, intratrade risk or prop compliance.</p>
-                <div class="research-fields"><div><label for="research-mc-paths">Simulated paths (32–1,000)</label><input id="research-mc-paths" class="input" type="number" min="32" max="1000" step="1" value="500"></div><div><label for="research-mc-seed">Random seed</label><input id="research-mc-seed" class="input" type="number" min="1" max="4294967295" step="1" value="41729"></div></div>
-                <label for="research-mc-threshold">Optional drawdown threshold (USD, not a prop rule)</label><input id="research-mc-threshold" class="input" type="number" min="0.01" step="any" placeholder="Leave blank to omit breach analysis">
-                <button id="research-mc-run" class="btn ghost" type="button">Run sequence stress</button><p id="research-mc-status" class="small" role="status">Runs locally on explicit request. Simulation results are not saved as recorded performance.</p>
-                <dl id="research-mc-results" class="research-risk-summary" hidden></dl>
-              </details>
-            </section>
-            <p class="small" id="research-trades-status" role="status"></p>
-            <button class="btn ghost" id="research-retry" type="button" hidden>Retry trades</button>
-            <div class="trade-frame" id="research-trade-frame" role="region" aria-label="Recorded completed trades" tabindex="0" hidden><ul class="trade-feed" id="research-trade-list"></ul></div>
-            <div class="research-actions" id="research-trade-pages" hidden><button class="btn ghost" id="research-trades-prev" type="button">Previous</button><span class="small" id="research-trades-page"></span><button class="btn ghost" id="research-trades-next" type="button">Next</button></div>
-            <h3>Conversations</h3><div id="research-chats"></div>
+          <section class="sr-workspace" id="research-workspace" aria-labelledby="sr-title" hidden>
+            <header class="sr-head">
+              <div class="sr-head-top">
+                <button class="sr-back" id="sr-back" type="button"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15 18l-6-6 6-6"/></svg>All strategies</button>
+                <div class="sr-head-actions"><label class="sr-impl-switch" id="sr-impl-switch-wrap" hidden><span>Implementation</span><select id="sr-impl-switch"></select></label><button class="btn ghost btn-sm" id="research-library" type="button">Open Library record</button><button class="btn ghost btn-sm sr-remove" id="sr-remove" type="button">Remove from research</button></div>
+              </div>
+              <h2 id="sr-title" tabindex="-1">Project</h2>
+              <p class="sr-meta" id="sr-meta"></p>
+              <p class="sr-status" id="sr-status" role="status"></p>
+            </header>
+            <div class="sr-tablist" role="tablist" aria-label="Strategy workspace">
+              <button type="button" role="tab" id="sr-tab-code" aria-selected="true" aria-controls="sr-panel-code" data-sr-tab="code">Code</button>
+              <button type="button" role="tab" id="sr-tab-backtest" aria-selected="false" aria-controls="sr-panel-backtest" tabindex="-1" data-sr-tab="backtest">Backtest</button>
+              <button type="button" role="tab" id="sr-tab-optimize" aria-selected="false" aria-controls="sr-panel-optimize" tabindex="-1" data-sr-tab="optimize">Optimize</button>
+              <button type="button" role="tab" id="sr-tab-deployments" aria-selected="false" aria-controls="sr-panel-deployments" tabindex="-1" data-sr-tab="deployments">Deployments</button>
+              <button type="button" role="tab" id="sr-tab-ai" aria-selected="false" aria-controls="sr-panel-ai" tabindex="-1" data-sr-tab="ai">AI</button>
+              <button type="button" role="tab" id="sr-tab-settings" aria-selected="false" aria-controls="sr-panel-settings" tabindex="-1" data-sr-tab="settings">Settings</button>
+            </div>
+            <div class="sr-panel" role="tabpanel" id="sr-panel-code" aria-labelledby="sr-tab-code">
+              <div class="sr-frame sr-code-grid">
+                <section class="sr-tree" aria-labelledby="sr-files-heading">
+                  <div class="sr-tree-head"><h3 id="sr-files-heading">Files</h3></div>
+                  <div class="sr-tree-tools">
+                    <button class="sr-mini" id="sr-new-file" type="button">New file</button>
+                    <button class="sr-mini" id="sr-new-folder" type="button">New folder</button>
+                    <button class="sr-mini" id="sr-upload" type="button">Upload files</button>
+                    <input type="file" id="sr-upload-input" accept=".txt,.md,.json,.csv,.mq5,.mqh,.cs,.py,.log,.yml,.yaml" multiple hidden>
+                  </div>
+                  <form id="sr-node-form" class="sr-note-form" hidden>
+                    <label for="sr-node-name" id="sr-node-label">Name</label><input class="input" id="sr-node-name" maxlength="80" required>
+                    <div class="sr-note-actions"><button class="btn btn-sm" type="submit" id="sr-node-create">Create</button><button class="btn ghost btn-sm" id="sr-node-cancel" type="button">Cancel</button></div>
+                  </form>
+                  <ul id="research-files" class="sr-file-list" aria-label="Project files"></ul>
+                  <p class="sr-tree-note">Generated files reference the exact Library record. Your files, folders and uploads stay in this browser and never publish with the site.</p>
+                </section>
+                <section class="sr-editor" aria-labelledby="sr-file-heading">
+                  <div class="sr-editor-head"><div><h3 id="sr-file-heading">No file selected</h3><p class="sr-editor-meta" id="sr-file-meta"></p></div><div class="sr-editor-actions" id="sr-editor-actions"></div></div>
+                  <pre id="research-file-view" class="sr-file-view" tabindex="0"></pre>
+                  <div id="sr-readme" class="sr-readme" hidden></div>
+                  <textarea id="sr-file-editor" class="sr-file-editor" spellcheck="false" aria-label="File contents" hidden></textarea>
+                  <p class="sr-editor-note" id="sr-file-note">Proprietary strategy source is never stored in EdgeOS or pushed with the site.</p>
+                </section>
+              </div>
+            </div>
+            <div class="sr-panel" role="tabpanel" id="sr-panel-backtest" aria-labelledby="sr-tab-backtest" hidden>
+              <div class="sr-bt">
+                <aside class="sr-bt-side is-closed" id="sr-config-pane" aria-labelledby="sr-runconfig-heading">
+                  <div class="sr-frame sr-runconfig" id="sr-runconfig-frame">
+                    <div class="sr-frame-head"><div><h3 id="sr-runconfig-heading">Run configuration</h3><p class="sr-frame-sub">Scope recorded with this result. These values are read-only; nothing is converted, normalised or assumed.</p></div></div>
+                    <dl class="sr-runconfig-list" id="sr-runconfig-list"></dl>
+                  </div>
+                  <div class="sr-frame sr-preset" id="sr-preset-frame">
+                    <div class="sr-frame-head"><div><h3 id="sr-preset-heading">Configure backtest</h3><p class="sr-frame-sub">Recorded defaults for this implementation. Editing changes local inputs only; it never creates, replaces or claims a recorded run.</p></div><div class="sr-config-actions"><button class="btn ghost btn-sm" id="sr-preset-reset" type="button">Reset</button><button class="btn ghost btn-sm sr-config-close" id="sr-config-close" type="button">Close</button></div></div>
+                    <dl class="sr-preset-list" id="sr-preset-list"></dl>
+                    <p class="sr-frame-note" id="sr-preset-status" role="status"></p>
+                    <p class="sr-frame-note" id="sr-preset-boundary">Running a backtest needs an engine, dataset and cost model connected to EdgeOS. No run is simulated here.</p>
+                  </div>
+                </aside>
+                <div class="sr-bt-main">
+                  <section class="sr-frame sr-runs-frame" aria-labelledby="sr-runs-heading">
+                    <div class="sr-frame-head"><div><h3 id="sr-runs-heading">Showcase run</h3><p class="sr-frame-sub">The recorded result attached to this project, with its exact evidence. Nothing is re-run, re-costed or rewritten.</p></div><button class="btn ghost btn-sm sr-configure-toggle" id="sr-configure" type="button" aria-expanded="false" aria-controls="sr-config-pane">Configure backtest</button></div>
+                    <div id="sr-run-summary" class="sr-run-summary" hidden></div>
+                    <details class="research-provenance-detail"><summary>Source, cost basis and provenance</summary><dl class="research-provenance" id="research-provenance"></dl></details>
+                    <div class="research-actions"><button class="btn ghost" id="research-attach" type="button">Attach saved selection</button></div>
+                  </section>
+                  <section class="sr-frame research-evidence" id="research-evidence" aria-labelledby="sr-rtab-results-btn" hidden>
+                    <div class="sr-rtabs" role="tablist" aria-label="Recorded result views">
+                      <button type="button" role="tab" id="sr-rtab-results-btn" aria-selected="true" aria-controls="sr-rtab-results" data-sr-rtab="results">Results</button>
+                      <button type="button" role="tab" id="sr-rtab-chart-btn" aria-selected="false" aria-controls="sr-rtab-chart" tabindex="-1" data-sr-rtab="chart">Chart</button>
+                      <button type="button" role="tab" id="sr-rtab-trades-btn" aria-selected="false" aria-controls="sr-rtab-trades" tabindex="-1" data-sr-rtab="trades">Trades</button>
+                      <button type="button" role="tab" id="sr-rtab-risk-btn" aria-selected="false" aria-controls="sr-rtab-risk" tabindex="-1" data-sr-rtab="risk">Risk</button>
+                      <button type="button" role="tab" id="sr-rtab-prop-btn" aria-selected="false" aria-controls="sr-rtab-prop" tabindex="-1" data-sr-rtab="prop">Prop firm</button>
+                    </div>
+                    <div id="research-analysis" class="sr-rpanel-set" hidden>
+                      <div class="sr-rpanel" role="tabpanel" id="sr-rtab-results" aria-labelledby="sr-rtab-results-btn">
+                        <p class="sr-frame-sub" id="sr-rtab-results-scope"></p>
+                        <dl class="showcase-metrics" id="sr-run-metrics"></dl>
+                        <p class="chart-caption" id="sr-run-metrics-note"></p>
+                      </div>
+                      <div class="sr-rpanel" role="tabpanel" id="sr-rtab-chart" aria-labelledby="sr-rtab-chart-btn" hidden>
+                        <div class="sr-rpanel-head"><div><h3>Recorded trade-close path</h3><p class="sr-frame-sub">Completed-trade net P&amp;L in export order. Arrow keys inspect values.</p></div><div class="time-range" role="group" aria-label="Recorded trade chart"><button class="time-btn active" type="button" id="research-equity" aria-pressed="true">Equity</button><button class="time-btn" type="button" id="research-drawdown" aria-pressed="false">Drawdown</button></div></div>
+                        <div class="research-chart-wrap"><canvas id="research-path" role="img" tabindex="0" aria-label="Recorded completed-trade equity. Arrow keys inspect trade-close values." aria-describedby="research-chart-value"></canvas></div>
+                        <p id="research-chart-value" class="small" role="status"></p>
+                      </div>
+                      <div class="sr-rpanel" role="tabpanel" id="sr-rtab-trades" aria-labelledby="sr-rtab-trades-btn" hidden>
+                        <div class="sr-rpanel-head"><div><h3>Completed trades</h3><p class="small" id="research-trades-status" role="status"></p></div><button class="btn ghost" id="research-retry" type="button" hidden>Retry trades</button></div>
+                        <div class="trade-frame" id="research-trade-frame" role="region" aria-label="Recorded completed trades" tabindex="0" hidden><ul class="trade-feed" id="research-trade-list"></ul></div>
+                        <div class="research-actions" id="research-trade-pages" hidden><button class="btn ghost" id="research-trades-prev" type="button">Previous</button><span class="small" id="research-trades-page"></span><button class="btn ghost" id="research-trades-next" type="button">Next</button></div>
+                      </div>
+                      <div class="sr-rpanel" role="tabpanel" id="sr-rtab-risk" aria-labelledby="sr-rtab-risk-btn" hidden>
+                        <p class="showcase-unavailable">Reshuffle and bootstrap risk analysis is not built yet. It is the next slice of the strategy page; no risk values are estimated in the meantime. Drawdown periods below come from this build's recorded completed trades.</p>
+                        <details class="research-risk-detail" open><summary id="research-dd-toggle">Drawdown periods</summary><p id="research-dd-status" class="small muted-label"></p><div class="research-table-wrap" tabindex="0" role="region" aria-label="Ranked trade-close drawdown periods"><table class="research-dd-table"><thead><tr><th>Depth USD</th><th>Peak (exported)</th><th>Trough (exported)</th><th>Recovery (exported)</th><th>Trades to recover</th></tr></thead><tbody id="research-dd-rows"></tbody></table></div></details>
+                        <details class="research-risk-detail"><summary id="research-mc-toggle">Monte Carlo &middot; sequence stress</summary>
+                          <p class="small muted-label">Shuffles the same completed trades without replacement. Each path retains recorded trade P&amp;L/costs and the same final net P&amp;L; only ordering changes. This tests sequence sensitivity, not independence, future profitability, intratrade risk or prop compliance.</p>
+                          <div class="research-fields"><div><label for="research-mc-paths">Simulated paths (32&ndash;1,000)</label><input id="research-mc-paths" class="input" type="number" min="32" max="1000" step="1" value="500"></div><div><label for="research-mc-seed">Random seed</label><input id="research-mc-seed" class="input" type="number" min="1" max="4294967295" step="1" value="41729"></div></div>
+                          <label for="research-mc-threshold">Optional drawdown threshold (USD, not a prop rule)</label><input id="research-mc-threshold" class="input" type="number" min="0.01" step="any" placeholder="Leave blank to omit breach analysis">
+                          <button id="research-mc-run" class="btn ghost" type="button">Run sequence stress</button><p id="research-mc-status" class="small" role="status">Runs locally on explicit request. Simulation results are not saved as recorded performance.</p>
+                          <dl id="research-mc-results" class="research-risk-summary" hidden></dl>
+                        </details>
+                      </div>
+                      <div class="sr-rpanel" role="tabpanel" id="sr-rtab-prop" aria-labelledby="sr-rtab-prop-btn" hidden>
+                        <p class="showcase-unavailable">Prop-firm evaluation is not built yet. No account size, rule set or drawdown limit is recorded for this report, so nothing is simulated.</p>
+                      </div>
+                    </div>
+                  </section>
+                </div>
+              </div>
+            </div>
+            <div class="sr-panel" role="tabpanel" id="sr-panel-optimize" aria-labelledby="sr-tab-optimize" hidden>
+              <div class="sr-stack">
+                <section class="sr-frame" aria-labelledby="sr-optimize-heading">
+                  <div class="sr-frame-head"><div><h3 id="sr-optimize-heading">Optimize</h3><p class="sr-frame-sub">Search this implementation's recorded parameter values against one dataset. EdgeOS has no optimizer or engine connected, so a sweep cannot start and no score is claimed.</p></div><span class="pill neu">No optimizer connected</span></div>
+                  <div class="sr-opt-setup">
+                    <div class="sr-field"><label for="sr-opt-symbol">Symbol</label><input class="input" id="sr-opt-symbol" type="text" readonly></div>
+                    <div class="sr-field"><label for="sr-opt-period">Report period</label><input class="input" id="sr-opt-period" type="text" readonly></div>
+                    <div class="sr-field"><label for="sr-opt-timezone">Time zone</label><input class="input" id="sr-opt-timezone" type="text" readonly></div>
+                    <div class="sr-field"><label for="sr-opt-objective">Objective</label><select class="input" id="sr-opt-objective"><option value="net">Net P&amp;L ($)</option><option value="sharpe">Daily Sharpe (252)</option><option value="pf">Daily profit factor</option><option value="dd">Max drawdown ($)</option></select></div>
+                    <div class="sr-field"><label for="sr-opt-budget">Evaluation budget</label><input class="input" id="sr-opt-budget" type="number" min="10" max="5000" step="10" value="500"></div>
+                    <div class="sr-field"><label for="sr-opt-dataset">Dataset</label><input class="input" id="sr-opt-dataset" type="text" readonly></div>
+                    <div class="sr-field"><label for="sr-opt-costs">Cost model</label><input class="input" id="sr-opt-costs" type="text" readonly value="Recorded commission and slippage inputs"></div>
+                  </div>
+                  <div class="sr-opt-params-wrap">
+                    <table class="sr-opt-table">
+                      <caption class="sr-only">Parameter ranges for the optimizer</caption>
+                      <thead><tr><th scope="col">Parameter</th><th scope="col">Recorded</th><th scope="col">Min</th><th scope="col">Max</th><th scope="col">Step</th></tr></thead>
+                      <tbody id="sr-opt-params"></tbody>
+                    </table>
+                  </div>
+                  <div class="sr-form-foot"><button class="btn" id="sr-opt-run" type="button" disabled>Run optimization</button><p class="sr-frame-note" id="sr-opt-status" role="status">Connect an optimizer and dataset to run a bounded sweep. The recorded showcase result is never overwritten.</p></div>
+                </section>
+                <section class="sr-frame" aria-labelledby="sr-opt-runs-heading">
+                  <div class="sr-frame-head"><div><h3 id="sr-opt-runs-heading">Optimization runs</h3><p class="sr-frame-sub">Only real optimizer runs would appear here, with their parameter set and recorded metrics.</p></div><span class="pill neu" id="sr-opt-count">0 recorded</span></div>
+                  <p class="sr-frame-note" id="sr-opt-empty">No optimization run is recorded for this implementation. Nothing is generated or estimated.</p>
+                </section>
+              </div>
+            </div>
+            <div class="sr-panel" role="tabpanel" id="sr-panel-deployments" aria-labelledby="sr-tab-deployments" hidden>
+              <div class="sr-stack">
+                <section class="sr-frame" aria-labelledby="sr-deployments-heading">
+                  <div class="sr-frame-head"><div><h3 id="sr-deployments-heading">Deployments</h3><p class="sr-frame-sub">A deployment routes one implementation to one account with its own risk limits. EdgeOS has no routing backend or connected broker account, so nothing is deployed.</p></div><span class="pill neu">0 of 0 bots running</span></div>
+                  <div class="sr-table-scroll" tabindex="0" role="region" aria-label="Deployments">
+                    <table class="sr-deploy-table">
+                      <thead><tr><th scope="col">Deployment</th><th scope="col">Implementation</th><th scope="col">Account</th><th scope="col">Mode</th><th scope="col">Status</th></tr></thead>
+                      <tbody><tr><td colspan="5" class="sr-opt-placeholder">No deployment exists for this project. Nothing is simulated.</td></tr></tbody>
+                    </table>
+                  </div>
+                  <div class="sr-form-foot"><button class="btn ghost btn-sm" type="button" disabled aria-describedby="sr-deploy-note">New deployment</button><p class="sr-frame-note" id="sr-deploy-note">A new deployment needs a connected broker account, a routing service and explicit risk limits. Account and prop-firm books stay in Portfolio.</p></div>
+                </section>
+                <section class="sr-frame" aria-labelledby="sr-deploy-routing-heading">
+                  <div class="sr-frame-head"><div><h3 id="sr-deploy-routing-heading">Routing</h3><p class="sr-frame-sub">Where a deployment would send orders, and under which limits.</p></div><span class="pill neu">Not connected</span></div>
+                  <dl class="sr-runconfig-list">
+                    <div><dt>Account</dt><dd>None connected</dd></div>
+                    <div><dt>Order routing</dt><dd>Not available</dd></div>
+                    <div><dt>Risk limit</dt><dd>Not configured</dd></div>
+                    <div><dt>Execution record</dt><dd>None; research results are never executions</dd></div>
+                  </dl>
+                  <div class="sr-empty-actions"><a class="btn ghost btn-sm" id="sr-portfolio-deploy" href="#portfolio">Open Portfolio</a></div>
+                </section>
+              </div>
+            </div>
+            <div class="sr-panel" role="tabpanel" id="sr-panel-ai" aria-labelledby="sr-tab-ai" hidden>
+              <div class="sr-ai">
+                <aside class="sr-ai-side" aria-label="Project AI sessions">
+                  <div class="sr-ai-side-head"><h3>Sessions</h3><button class="btn ghost btn-sm" id="sr-ai-new" type="button">New session</button></div>
+                  <div id="sr-ai-sessions" class="sr-ai-sessions"></div>
+                  <p class="small muted-label sr-side-empty" id="sr-ai-sessions-empty">No session for this project yet.</p>
+                </aside>
+                <section class="sr-ai-main" aria-label="Conversation">
+                  <div class="sr-ai-head"><h3 id="sr-ai-title">No session selected</h3><p class="small muted-label">Sessions live in this browser. A message sends the saved case, its thesis and check, and this result's recorded metadata.</p></div>
+                  <div class="sr-ai-thread" id="sr-ai-thread" role="log" aria-live="polite" aria-label="Conversation messages"></div>
+                  <form class="sr-ai-composer" id="sr-ai-form">
+                    <label class="sr-only" for="sr-ai-input">Message to the advisory model</label>
+                    <textarea class="input" id="sr-ai-input" rows="2" maxlength="4000" placeholder="Ask about this recorded result. Enter sends, Shift+Enter adds a line."></textarea>
+                    <div class="sr-ai-actions">
+                      <select id="sr-ai-model" aria-label="Model" disabled><option>Not connected</option></select>
+                      <button class="btn" id="sr-ai-send" type="submit">Send</button>
+                    </div>
+                  </form>
+                  <p class="sr-frame-note" id="sr-ai-status" role="status">Advisory review only. No backtests, no invented results.</p>
+                </section>
+              </div>
+            </div>
+            <div class="sr-panel" role="tabpanel" id="sr-panel-settings" aria-labelledby="sr-tab-settings" hidden>
+              <div class="sr-stack">
+                <section class="sr-frame" aria-labelledby="research-draft-heading">
+                  <div class="sr-frame-head"><div><h3 id="research-draft-heading">Project settings</h3><p class="sr-frame-sub">One implementation, one thesis and one falsification check per project.</p></div></div>
+                  <form id="research-form" aria-labelledby="research-draft-heading">
+                    <div class="sr-form">
+                      <div class="sr-field"><label for="research-title">Project name</label><input class="input" id="research-title" name="title" required maxlength="100"></div>
+                      <div class="sr-field"><label for="research-strategy">Implementation / variant</label><div class="sr-field-row"><select class="input" id="research-strategy" name="strategy" required><option value="">Select an exact Library record</option></select><button class="btn ghost btn-sm" id="research-choose" type="button">Browse</button></div></div>
+                      <div class="sr-field sr-field-wide"><label for="research-thesis">Thesis</label><textarea class="input" id="research-thesis" name="thesis" rows="3" required maxlength="4000"></textarea></div>
+                      <div class="sr-field sr-field-wide"><label for="research-criterion">Falsification / check criterion</label><textarea class="input" id="research-criterion" name="criterion" rows="3" required maxlength="4000"></textarea></div>
+                    </div>
+                    <div class="sr-form-foot"><button class="btn" id="research-save" type="submit">Save project</button><p class="sr-frame-note" id="research-save-status" role="status"></p></div>
+                  </form>
+                  <p class="sr-frame-note">Editing settings does not change an attached result. Save, then attach the new selection explicitly.</p>
+                </section>
+                <section class="sr-frame" aria-labelledby="sr-meta-heading">
+                  <div class="sr-frame-head"><div><h3 id="sr-meta-heading">Metadata</h3><p class="sr-frame-sub">Read from the exact Library record and this browser's project store.</p></div></div>
+                  <dl class="sr-meta-list">
+                    <div><dt>Strategy ID</dt><dd id="sr-meta-id">—</dd></div>
+                    <div><dt>Files</dt><dd id="sr-meta-files">—</dd></div>
+                    <div><dt>Recorded period</dt><dd id="sr-meta-period">—</dd></div>
+                    <div><dt>Attached records</dt><dd id="sr-meta-records">—</dd></div>
+                  </dl>
+                </section>
+                <section class="sr-frame sr-danger" aria-labelledby="sr-danger-heading">
+                  <div class="sr-frame-head"><div><h3 id="sr-danger-heading">Danger zone</h3><p class="sr-frame-sub">Deleting removes this project, its local notes and parameter overrides from this browser. The Library record is unchanged.</p></div><button class="btn sr-danger-btn" id="sr-delete" type="button">Delete project</button></div>
+                </section>
+              </div>
+            </div>
           </section>
-          <details class="research-boundary"><summary>Testing, optimization and validation</summary><p class="small">Research connects selected strategy cards, recorded evidence and AI conversations. Deterministic testing, saved configurations, optimization, validation splits and trade-to-chart inspection are further workflow requirements. They require an identified implementation/version, suitable dataset, costs and a bounded evaluation budget; no Run or Optimize action is simulated here. Account and prop-firm books belong to Portfolio, not Research.</p></details>
         </div>
       </div>
     </div>
@@ -357,7 +548,7 @@
     <div id="accounts" class="section" style="display:none">
       <a class="portfolio-breadcrumb" id="accounts-portfolio" href="#portfolio">Portfolio / Accounts book</a>
       <div class="title-row"><div class="acc-heading-lockup"><img class="src-logo" id="acc-provider-logo" alt="" width="40" height="40" decoding="async" hidden><div><h1 id="acc-title" tabindex="-1">Accounts</h1><span class="title-sub" id="acc-subtitle">Read-only accounts from connected providers</span></div></div>
-        <div class="title-actions"><button class="btn ghost" id="acc-signout" hidden>Sign out</button><button class="btn ghost" id="acc-back" hidden>Back</button></div>
+        <div class="title-actions"><button class="btn" id="acc-connect" type="button">Connect account</button><button class="btn ghost" id="acc-signout" hidden>Sign out</button><button class="btn ghost" id="acc-back" hidden>Back</button></div>
       </div>
       <div id="acc-source-view">
         <div class="card acc-source-card">
@@ -373,7 +564,19 @@
           <div id="acc-provider-grid" class="src-grid" role="list" aria-label="Account sources"></div>
         </div>
       </div>
-      <div id="acc-provider-view" hidden>
+      <details class="acc-disclosure" id="acc-how-card">
+ <summary><strong>How linking works</strong></summary>
+ <div class="acc-disclosure-body acc-how-body">
+ <p class="acc-how-lead">EdgeOS reads accounts through Myfxbook. The Myfxbook site credential is stored encrypted; EdgeOS never receives or stores a broker password. Sync is explicit and read-only, so research and prop-firm books never become account executions.</p>
+ <ol class="acc-how-steps">
+ <li>Sign in to this owner session, then connect a Myfxbook login in Settings &gt; Integrations.</li>
+ <li>Open the Myfxbook source above to choose the login and read its accounts.</li>
+ <li>Sync on demand; freshness and status stay visible on each account card.</li>
+ </ol>
+ <p class="acc-how-note">Direct MT5 is not available on this deployment. Portfolio holds Accounts and optional prop-firm books separately.</p>
+ </div>
+ </details>
+ <div id="acc-provider-view" hidden>
         <div class="card acc-provider-head">
           <div class="card-head"><div class="acc-provider-title"><div class="acc-provider-copy"><h2 class="acc-page-title" id="acc-provider-name">Choose a login</h2><p class="small muted-label" id="acc-provider-sub"></p></div></div><span class="pill neu" id="acc-provider-state">—</span></div>
           <div id="acc-login-list" class="login-grid" role="list" aria-label="Provider logins"></div>
@@ -469,7 +672,7 @@
     </div>
 
     <div id="settings" class="section" style="display:none">
-      <div class="title-row"><div><h1>Settings</h1><span class="title-sub">Data source, integrations, timezone, refresh, and display</span></div></div>
+      <div class="title-row"><div><h1>Settings</h1><span class="title-sub">Source data, integrations, timezone and display.</span></div></div>
       <div class="card" id="settings-integrations" style="margin-bottom:16px;">
         <div class="card-head">
           <div><h3>Accounts</h3><p class="small muted-label">Read-only account data from connected providers. Credentials are encrypted on the server and never shown again.</p></div>
@@ -605,23 +808,24 @@
         <div class="title-actions"><label class="detail-variant" id="detail-variant-wrap" hidden><span>Frequency tier</span><select id="detail-variant" aria-label="Frequency tier"></select></label><button class="btn ghost" id="detail-close">Close</button></div>
       </div>
       <div class="detail-grid" id="detail-grid">
-        <div class="card" id="strategy-profile">
+
+        <section class="card strategy-identity" id="strategy-profile" aria-label="Strategy profile">
           <div class="card-head"><h3>Strategy profile</h3></div>
           <p id="profile-summary" class="profile-summary">Loading strategy profile…</p>
           <p id="profile-version-note" class="chart-caption profile-provenance" hidden></p>
           <div class="profile-facts">
             <div class="profile-subcard"><span class="profile-label">Base asset</span><strong id="profile-asset"></strong></div>
-            <div class="profile-subcard"><span class="profile-label">Recorded period</span><strong id="profile-period"></strong><span class="profile-hint">First–last recorded event</span></div>
+            <div class="profile-subcard"><span class="profile-label">Recorded period</span><strong id="profile-period"></strong><span class="profile-hint" id="profile-period-hint"></span></div>
             <div class="profile-subcard profile-variant"><span class="profile-label" id="profile-parameter-label">Platform parameters</span><strong id="profile-variant"></strong><span class="profile-hint" id="profile-parameter-summary"></span></div>
           </div>
           <details id="profile-details" class="profile-details">
-            <summary><span class="when-closed">Read more</span><span class="when-open">Read less</span></summary>
+            <summary><span class="when-closed">Mechanism and rules</span><span class="when-open">Hide mechanism and rules</span></summary>
             <div class="profile-detail-body">
               <div id="profile-thesis"></div>
               <ul id="profile-rules"></ul>
               <p class="chart-caption" id="profile-source-note"></p>
               <details id="profile-parameter-details" class="profile-parameter-details">
-                <summary>Parameters</summary>
+                <summary><span>Parameters</span><span class="profile-parameter-count" id="profile-parameter-count"></span></summary>
                 <div class="profile-parameter-body">
                   <p class="chart-caption" id="profile-parameter-note"></p>
                   <dl id="profile-parameters"></dl>
@@ -629,24 +833,122 @@
               </details>
             </div>
           </details>
-        </div>
-        <div class="card" id="detail-performance">
-          <div class="card-head"><div class="tabs" id="detail-tabs" role="tablist" aria-label="Strategy results">
-            <button id="detail-equity-tab" data-detail-tab="equity" role="tab" aria-controls="detail-equity" aria-selected="true">Equity</button>
+        </section>
+
+        <section class="card detail-equity-card" id="detail-equity-card" aria-labelledby="detail-equity-title">
+          <div class="card-head detail-equity-head">
+            <div class="equity-heading"><h3 id="detail-equity-title">Strategy equity</h3><p id="detail-equity-note"></p></div>
+            <div class="lib-choice detail-collapse-group"><button type="button" class="detail-collapse" id="detail-equity-toggle" aria-expanded="true" aria-controls="detail-equity-body" aria-label="Collapse chart" title="Collapse chart">&minus;</button></div>
+          </div>
+          <div id="detail-equity-body">
+            <div class="chart-wrap detail-eq-top"><canvas id="detail-canvas" role="img" tabindex="0" data-chart-label="Strategy cumulative daily net P&amp;L chart" aria-label="Strategy cumulative daily net P&amp;L chart. Use arrow keys to inspect daily values."></canvas></div>
+            <div class="chart-wrap detail-eq-dd"><canvas id="detail-dd-canvas" role="img" tabindex="0" data-chart-label="Strategy drawdown from the running peak" aria-label="Strategy drawdown from the running peak. Use arrow keys to inspect daily values."></canvas></div>
+            <div id="detail-time-range" class="time-range range-segments" role="group" aria-label="Strategy equity time range" style="margin-top:10px;"></div>
+          </div>
+        </section>
+
+        <section class="card detail-showcase" id="detail-showcase" aria-labelledby="showcase-heading">
+          <div class="card-head showcase-head">
+            <div><h3 id="showcase-heading">Showcase run</h3><p class="chart-caption" id="showcase-scope"></p></div>
+            <p class="showcase-provenance" id="showcase-provenance"></p>
+          </div>
+          <div class="tabs" id="detail-tabs" role="tablist" aria-label="Showcase run">
+            <button id="detail-results-tab" data-detail-tab="results" role="tab" aria-controls="detail-results" aria-selected="true">Results</button>
+            <button id="detail-chart-tab" data-detail-tab="chart" role="tab" aria-controls="detail-chart" aria-selected="false" tabindex="-1">Chart</button>
             <button id="detail-trades-tab" data-detail-tab="trades" role="tab" aria-controls="detail-trades" aria-selected="false" tabindex="-1">Trades</button>
-          </div></div>
-          <div id="detail-equity" role="tabpanel" aria-labelledby="detail-equity-tab">
-            <div class="detail-equity-layout">
-              <div class="detail-equity-main">
-                <div class="card-head"><div class="equity-heading"><h3 id="detail-equity-title">Strategy equity</h3><p id="detail-equity-note"></p></div></div>
-                <div class="chart-wrap"><canvas id="detail-canvas" role="img" tabindex="0" data-chart-label="Strategy cumulative daily net P&amp;L chart" aria-label="Strategy cumulative daily net P&amp;L chart. Use arrow keys to inspect daily values."></canvas></div>
-                <div id="detail-time-range" class="time-range range-segments" role="group" aria-label="Strategy equity time range" style="margin-top:10px;"></div>
-              </div>
-              <div class="profile-subcard detail-metrics-panel">
-                <div class="card-head"><h3>Metrics</h3></div>
-                <table style="width:100%;border-collapse:collapse;font-size:13px;"><tbody id="detail-metrics"></tbody></table>
-              </div>
+            <button id="detail-risk-tab" data-detail-tab="risk" role="tab" aria-controls="detail-risk" aria-selected="false" tabindex="-1">Risk</button>
+            <button id="detail-prop-tab" data-detail-tab="prop" role="tab" aria-controls="detail-prop" aria-selected="false" tabindex="-1">Prop Firm</button>
+          </div>
+          <div id="detail-results" role="tabpanel" aria-labelledby="detail-results-tab">
+            <dl class="showcase-metrics" id="detail-metrics"></dl>
+            <p class="chart-caption" id="detail-metrics-note"></p>
+            <div id="detail-ledger" hidden>
+              <h4 class="showcase-subhead" id="detail-ledger-title">Trade ledger</h4>
+              <dl class="showcase-metrics" id="detail-ledger-metrics"></dl>
+              <div class="showcase-split" id="detail-ledger-split"></div>
             </div>
+            <section class="showcase-section" id="detail-monthly" aria-labelledby="detail-monthly-title" hidden>
+              <h4 class="showcase-subhead" id="detail-monthly-title">Monthly net P&amp;L</h4>
+              <p class="chart-caption" id="detail-monthly-note"></p>
+              <div class="research-table-wrap" tabindex="0" role="region" aria-label="Monthly net profit and loss by year">
+                <table class="research-dd-table monthly-table">
+                  <thead id="detail-monthly-head"></thead>
+                  <tbody id="detail-monthly-rows"></tbody>
+                </table>
+              </div>
+            </section>
+            <section class="showcase-section" id="detail-distribution" aria-labelledby="detail-distribution-title" hidden>
+              <h4 class="showcase-subhead" id="detail-distribution-title">Daily P&amp;L distribution</h4>
+              <p class="chart-caption" id="detail-distribution-note"></p>
+              <ul class="dist-rows" id="detail-distribution-rows"></ul>
+            </section>
+            <section class="showcase-section" id="detail-breakdown" aria-labelledby="detail-breakdown-title" hidden>
+              <h4 class="showcase-subhead" id="detail-breakdown-title">Trades by side and instrument</h4>
+              <p class="chart-caption" id="detail-breakdown-note"></p>
+              <div class="research-table-wrap" tabindex="0" role="region" aria-label="Recorded trades grouped by side and instrument">
+                <table class="research-dd-table">
+                  <thead><tr><th>Group</th><th>Trades</th><th>Win rate</th><th>Net P&amp;L</th></tr></thead>
+                  <tbody id="detail-breakdown-rows"></tbody>
+                </table>
+              </div>
+            </section>
+            <section class="showcase-section" id="detail-timing" aria-labelledby="detail-timing-title" hidden>
+              <h4 class="showcase-subhead" id="detail-timing-title">Trades by weekday and entry hour</h4>
+              <p class="chart-caption" id="detail-timing-note"></p>
+              <div class="timing-grid">
+                <div class="research-table-wrap" tabindex="0" role="region" aria-label="Recorded trades grouped by weekday">
+                  <table class="research-dd-table timing-table">
+                    <thead><tr><th>Weekday</th><th>Trades</th><th>Win rate</th><th>Net P&amp;L</th></tr></thead>
+                    <tbody id="detail-timing-weekday"></tbody>
+                  </table>
+                </div>
+                <div class="research-table-wrap" tabindex="0" role="region" aria-label="Recorded trades grouped by entry hour">
+                  <table class="research-dd-table timing-table">
+                    <thead><tr><th>Entry hour (recorded)</th><th>Trades</th><th>Win rate</th><th>Net P&amp;L</th></tr></thead>
+                    <tbody id="detail-timing-hour"></tbody>
+                  </table>
+                </div>
+              </div>
+            </section>
+            <section class="showcase-section" id="detail-recovery" aria-labelledby="detail-recovery-title" hidden>
+              <h4 class="showcase-subhead" id="detail-recovery-title">Drawdown recovery</h4>
+              <p class="chart-caption" id="detail-recovery-note"></p>
+              <div class="research-table-wrap" tabindex="0" role="region" aria-label="Deepest trade-close drawdown periods">
+                <table class="research-dd-table">
+                  <thead><tr><th>Trough</th><th>Peak before</th><th>Depth</th><th>Recovered after</th></tr></thead>
+                  <tbody id="detail-recovery-rows"></tbody>
+                </table>
+              </div>
+            </section>
+            <section class="showcase-section" id="detail-interval" aria-labelledby="detail-interval-title" hidden>
+              <h4 class="showcase-subhead" id="detail-interval-title">Resampled confidence intervals</h4>
+              <p class="chart-caption" id="detail-interval-note"></p>
+              <div class="research-table-wrap" tabindex="0" role="region" aria-label="Bootstrap confidence intervals from recorded trades">
+                <table class="research-dd-table">
+                  <thead><tr><th>Measure</th><th>Recorded</th><th>95% low</th><th>95% high</th></tr></thead>
+                  <tbody id="detail-interval-rows"></tbody>
+                </table>
+              </div>
+            </section>
+            <section class="showcase-section" id="detail-yearly" aria-labelledby="detail-yearly-title" hidden>
+              <h4 class="showcase-subhead" id="detail-yearly-title">Yearly results</h4>
+              <p class="chart-caption" id="detail-yearly-note"></p>
+              <div class="research-table-wrap" tabindex="0" role="region" aria-label="Recorded results by calendar year">
+                <table class="research-dd-table">
+                  <thead><tr><th>Year</th><th>Trades</th><th>Win rate</th><th>Net P&amp;L</th><th>Max drawdown</th></tr></thead>
+                  <tbody id="detail-yearly-rows"></tbody>
+                </table>
+              </div>
+            </section>
+            <section class="showcase-section" id="detail-holding" aria-labelledby="detail-holding-title" hidden>
+              <h4 class="showcase-subhead" id="detail-holding-title">Holding time</h4>
+              <p class="chart-caption" id="detail-holding-note"></p>
+              <ul class="dist-rows" id="detail-holding-rows"></ul>
+            </section>
+            <p class="chart-caption" id="detail-regime-note">Regime classification is not recorded in these exports, so no regime table is drawn here.</p>
+          </div>
+          <div id="detail-chart" role="tabpanel" aria-labelledby="detail-chart-tab" hidden>
+            <p class="showcase-unavailable" id="detail-chart-status">Market bars and trade markers are not recorded for this report, so there is no price chart to draw. The equity curve sits in the card above.</p>
           </div>
           <div id="detail-trades" role="tabpanel" aria-labelledby="detail-trades-tab" hidden>
             <p class="chart-caption" id="detail-trades-status" role="status"></p>
@@ -658,7 +960,31 @@
               <button class="btn ghost" id="detail-trades-next">Next</button>
             </div>
           </div>
-        </div>
+          <div id="detail-risk" role="tabpanel" aria-labelledby="detail-risk-tab" hidden>
+            <p class="showcase-unavailable" id="detail-risk-status"></p>
+            <details class="research-risk-detail" id="detail-dd-detail" open hidden>
+              <summary id="detail-dd-toggle">Drawdown periods</summary>
+              <p id="detail-dd-status" class="small muted-label"></p>
+              <div class="research-table-wrap" tabindex="0" role="region" aria-label="Ranked trade-close drawdown periods">
+                <table class="research-dd-table">
+                  <thead><tr><th>Depth USD</th><th>Peak (exported)</th><th>Trough (exported)</th><th>Recovery (exported)</th><th>Trades to recover</th></tr></thead>
+                  <tbody id="detail-dd-rows"></tbody>
+                </table>
+              </div>
+            </details>
+            <details class="research-risk-detail" id="detail-mc-detail" open hidden>
+              <summary id="detail-mc-toggle">Monte Carlo &middot; sequence stress</summary>
+              <p class="small muted-label">Shuffles the same completed trades without replacement. Each path retains recorded trade P&amp;L/costs and the same final net P&amp;L; only ordering changes. This tests sequence sensitivity, not independence, future profitability, intratrade risk or prop compliance.</p>
+              <div class="research-fields"><div><label for="detail-mc-paths">Simulated paths (32&ndash;1,000)</label><input id="detail-mc-paths" class="input" type="number" min="32" max="1000" step="1" value="500"></div><div><label for="detail-mc-seed">Random seed</label><input id="detail-mc-seed" class="input" type="number" min="1" max="4294967295" step="1" value="41729"></div></div>
+              <label for="detail-mc-threshold">Optional drawdown threshold (USD, not a prop rule)</label><input id="detail-mc-threshold" class="input" type="number" min="0.01" step="any" placeholder="Leave blank to omit breach analysis">
+              <button id="detail-mc-run" class="btn ghost" type="button">Run sequence stress</button><p id="detail-mc-status" class="small" role="status">Runs locally on explicit request. Simulation results are not saved as recorded performance.</p>
+              <dl id="detail-mc-results" class="research-risk-summary" hidden></dl>
+            </details>
+          </div>
+          <div id="detail-prop" role="tabpanel" aria-labelledby="detail-prop-tab" hidden>
+            <p class="showcase-unavailable" id="detail-prop-status"></p>
+          </div>
+        </section>
       </div>
     </div>
   </main>
@@ -666,6 +992,6 @@
 <div class="pull-refresh" id="pull-refresh" hidden role="status" aria-live="polite"><span class="pull-refresh-icon" aria-hidden="true"></span><span id="pull-refresh-text">Pull to refresh</span></div>
 <script src="js/attribution.js?v=0dac0e0224bb"></script>
 <script src="js/accounts-view.js?v=4532374d57c0"></script>
-<script src="js/app.js?v=944a805138a8"></script>
+<script src="js/app.js?v=6bc34cd069c1"></script>
 </body>
 </html>

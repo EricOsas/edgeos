@@ -391,6 +391,14 @@ Status labels: backlog, ready, in-progress, blocked, awaiting-user-verification.
 | [OPS-01](https://github.com/EricOsas/edgeos/issues/34) | P1 | Backlog | Private production hardening, backup/recovery and evidence |
 | [DEP-01](https://github.com/EricOsas/edgeos/issues/35) | P1 | Closed / User Verified | Earlier 24-asset release and deployment work explicitly accepted in the final 2026-11-07 continuation |
 
+**Queued by owner 2026-12-02 — "Live since" for strategy detail (no issue yet; blocked upstream).** The reference shows `Live since <date>` and `Since live: +x% · n trades`. EdgeOS cannot render it: nothing feeds it. Required chain before it can exist —
+1. idempotently source trades from linked accounts (INT-01 attribution, INT-02 Myfxbook sync);
+2. detect that a specific strategy is traded on a given account via deployment settings, mapping Magic number / Comment to an account+strategy pair (deployment → account → strategy identity);
+3. normalize position sizes onto the $100k-account risk basis used by the historical test equity/trades, so live and backtest are comparable;
+4. only then derive `live_since` (first attributed execution) and `since_live` return on that normalized basis.
+
+Depends on INT-01, INT-02, DATA-01 and PORT-01. Until then the identity card must not show a placeholder "Live since" value.
+
 UI-06 is merged into UI-05; no duplicate issue exists. UI-17 was not specified; no invented task exists. UI-21 is the next available stable UI ID and owns dynamic scope/trade drilldown. TASK-02 retains its original identity and failed-attempt history.
 
 The master roadmap phases are represented by stable future IDs. Research/blueprints do not authorize backend, trading-engine, paid or live-order changes. Current index has 37 canonical issues; DATA-02 was created/read back for the distinct market-data requirement. TASK-02 and UI-18's delivered chart criterion are user verified; UI-18's broader audit remains queued.

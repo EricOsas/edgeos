@@ -45,7 +45,7 @@ assert.match(css, /:is\(#lib-options, #acc-options, dialog\.settings-sheet\)::ba
 // Phone sheets keep a visible frame of the page (and its blurred Settings) behind them.
 assert.match(css, /width: calc\(100% - 24px\); max-height: min\(84dvh, calc\(100dvh - 104px\)\)/);
 assert.match(css, /max-height: calc\(var\(--phone-viewport-height\) \* \.8 - env\(safe-area-inset-top, 0px\) - env\(safe-area-inset-bottom, 0px\)\)/);
-assert.match(css, /\.profile-detail-body \{\n {2}margin-top: 12px;\n {2}padding: 16px 18px;/);
+assert.match(css, /\.profile-detail-body \{\n {2}margin-top: 10px;\n {2}padding: 18px;/);
 // Batch 3: single search entry point, one platform control, one view language.
 assert.match(html, /id="lib-search-clear"[^>]*aria-label="Clear search"/);
 assert.match(html, /id="lib-search-panel" hidden/);

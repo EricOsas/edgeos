@@ -60,7 +60,7 @@ function updateChatGreeting(fresh = false) {
   const savedRange = localStorage.getItem("edgeos:timeRange") || "all";
 const VALID_RANGES = ["all", "1y", "1q", "1m", "1w", "1d"];
 if (!VALID_RANGES.includes(savedRange)) localStorage.removeItem("edgeos:timeRange");
-const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrategy: null, overviewFamilyChoice: {}, sort: { key: "pnl", dir: -1 }, detail: null, detailTab: "equity", tradePage: 0, libSubTab: "library", libFamilyChoice: {}, pin: false, expanded: false, timeRange: savedRange };
+const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrategy: null, overviewFamilyChoice: {}, sort: { key: "pnl", dir: -1 }, detail: null, detailTab: "results", equityCollapsed: false, tradePage: 0, libSubTab: "library", libFamilyChoice: {}, pin: false, expanded: false, timeRange: savedRange };
 
   /* One endpoint meta drives AI and the accounts Worker. On a static host such as here.now,
      relative /api/* would 404, so account calls use the Worker origin and cross-site credentials. */
@@ -196,14 +196,16 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
   }
   function resetRangeButtons() { selectRange("all"); }
   document.addEventListener("keydown", (e) => {
-    if (!["ArrowLeft", "ArrowRight"].includes(e.key) || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+    if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(e.key) || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
     const group = e.target.closest(".time-range, .tabs, .lib-choice");
     if (!group) return;
     const buttons = $$("button:not(:disabled)", group);
     const index = buttons.indexOf(e.target.closest("button"));
     if (index < 0) return;
     e.preventDefault();
-    const next = buttons[(index + (e.key === "ArrowRight" ? 1 : -1) + buttons.length) % buttons.length];
+    const next = e.key === "Home" ? buttons[0]
+      : e.key === "End" ? buttons[buttons.length - 1]
+      : buttons[(index + (e.key === "ArrowRight" ? 1 : -1) + buttons.length) % buttons.length];
     next.focus();
     next.click();
   });
@@ -537,6 +539,7 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
       if (STATE.active === "overview") renderEquityCurve();
       if (STATE.detail) renderStrategyCurve(STATE.detail);
       if (STATE.active === "strategy-library") redrawLibraryCurves();
+      if (STATE.active === "research") srDrawCurves();
       if (STATE.active === "accounts") accRedrawCardSparks();
     }
   }
@@ -577,7 +580,7 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
     return s + Math.abs(v).toFixed(dec);
   }
   function clsSign(v) { return money(v) >= 0 ? "pos" : "neg"; }
-  const SECTION_TITLES = { overview: "Overview", "strategy-library": "Strategy Library", builder: "Strategy Builder", portfolio: "Portfolio", research: "Research", "prop-firms": "Prop Firms", accounts: "Accounts", settings: "Settings", integrations: "Integrations" };
+  const SECTION_TITLES = { overview: "Overview", "strategy-library": "Strategy Library", builder: "Strategy Builder", portfolio: "Portfolio", research: "Strategy Research", "prop-firms": "Prop Firms", accounts: "Accounts", settings: "Settings", integrations: "Integrations" };
   function setDocumentTitle(title) { document.title = "EdgeOS — " + (title || "Overview"); }
   $(".skip-link").addEventListener("click", (event) => {
     event.preventDefault();
@@ -615,6 +618,23 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
     } catch (_) { /* A malformed URL must not block the app. */ }
   }
 
+  function detailHash(strategy) {
+    return "#detail/" + encodeURIComponent(strategy.platform) + "/" + encodeURIComponent(strategy.name);
+  }
+  function parseDetailHash(hash) {
+    const raw = (hash || "").replace(/^#/, "");
+    if (raw === "detail") return { legacy: true };
+    if (!raw.startsWith("detail/")) return null;
+    const parts = raw.split("/");
+    if (parts.length < 3) return null;
+    try { return { platform: decodeURIComponent(parts[1]), name: decodeURIComponent(parts.slice(2).join("/")) }; }
+    catch (_) { return null; }
+  }
+  function strategyForDetailRoute(route) {
+    if (!route || route.legacy) return null;
+    return STATE.strategies.find((s) => s.platform === route.platform && s.name === route.name) || null;
+  }
+
   async function load() {
     const root = document.documentElement;
     const errorBox = $("#app-load-error"), errorText = $("#app-load-error-text");
@@ -631,10 +651,21 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
       $("#src-last-build").textContent = formattedUtc;
       buildTabs();
       const initial = location.hash.replace("#", "");
+      const detailRoute = parseDetailHash(location.hash);
+      if (detailRoute) {
+        const routed = strategyForDetailRoute(detailRoute);
+        const saved = history.state?.edgeosLibraryDetail;
+        STATE.detail = routed || (saved && STATE.strategies.find((s) => s.platform === saved.platform && s.name === saved.name)) || null;
+        if (STATE.detail) {
+          try { history.replaceState(history.state, "", detailHash(STATE.detail)); } catch (_) { /* the route still renders */ }
+        }
+      }
       // Reveal and lay out the requested route in the same paint. Deep-linked
       // dialogs need a visible shell when showModal() places their focus.
       delete root.dataset.startup;
-      setSection(Object.prototype.hasOwnProperty.call(SECTION_TITLES, initial) || initial === "detail" ? initial : "overview");
+      const route = detailRoute ? (STATE.detail ? "detail" : "strategy-library")
+        : Object.prototype.hasOwnProperty.call(SECTION_TITLES, initial) ? initial : "overview";
+      setSection(route);
       updateRangeLabel();
       if (errorBox) errorBox.hidden = true;
       root.classList.remove("app-loading");
@@ -698,8 +729,8 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
     if (status && control.selectedOptions[0]) status.textContent = "Sorted by " + control.selectedOptions[0].textContent.trim() + ", " + count + " " + noun + ".";
   }
 
-  function saveDrillDownParent(state) {
-    try { history.replaceState(state, ""); return true; }
+  function saveDrillDownParent(state, url) {
+    try { history.replaceState(state, "", url); return true; }
     catch (_) { return false; }
   }
 
@@ -751,7 +782,7 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
 
     if (STATE.active !== id) {
       if (STATE.active === "overview") resetEquityReveal($("#eq-canvas"));
-      else if (STATE.active === "detail") resetEquityReveal($("#detail-canvas"));
+      else if (STATE.active === "detail") { resetEquityReveal($("#detail-canvas")); resetEquityReveal($("#detail-dd-canvas")); }
       else if (STATE.active === "accounts") resetEquityReveal($("#acc-equity-canvas"));
       if (id !== "overview") STATE.overviewStrategy = null;
       STATE.timeRange = "all";
@@ -1337,10 +1368,12 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
     }
     accSyncSignout();
   }
-  /* Signing out is an overview action: hide it once a login or account page is open. */
+  /* Signing out and connecting are overview actions: hide them once a login or account page is open. */
   function accSyncSignout() {
     const button = $("#acc-signout");
     if (button) button.hidden = !(ACC_PAGE === "source" && ACC_HAD_SESSION);
+    const connect = $("#acc-connect");
+    if (connect) connect.hidden = ACC_PAGE !== "source";
   }
   function accShowSourcePage() {
     ACC_PAGE = "source";
@@ -2519,6 +2552,16 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
   if (signinElement) signinElement.addEventListener("submit", submitPassphrase);
   const signoutElement = $("#acc-signout");
   if (signoutElement) signoutElement.addEventListener("click", signOut);
+const connectElement = $("#acc-connect");
+if (connectElement) connectElement.addEventListener("click", () => {
+  if (ACC_SESSION_STATE === "signed-in") { accOpenProvider("myfxbook"); return; }
+  const signin = $("#acc-signin");
+  if (signin) signin.hidden = false;
+  const input = $("#acc-passphrase");
+  if (input) input.focus();
+  const message = $("#acc-message");
+  if (message) { message.hidden = false; message.textContent = "Sign in to this owner session to connect a Myfxbook login."; }
+});
   const forgetDialog = $("#int-forget");
   let pendingForget = null;
   function askToForget(button) {
@@ -2693,11 +2736,13 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
   /* Research — local case metadata and exact references, never copies of ledgers. */
   function normalizeResearchCases(cases) {
     const text = (value, max) => typeof value === "string" && value.trim().length > 0 && value.length <= max;
+    /* Project drafts open before a thesis is written: empty strings are allowed, non-strings are not. */
+    const draftText = (value, max) => typeof value === "string" && value.length <= max;
     const key = value => typeof value === "string" && /^(NT8|MT5)::.+$/.test(value) && value.length <= 200;
     if (!Array.isArray(cases) || cases.length > 50) throw new Error("Invalid research cases");
     const ids = new Set();
     return cases.map(entry => {
-      if (!entry || !text(entry.id, 100) || ids.has(entry.id) || !text(entry.title, 100) || !text(entry.thesis, 4000) || !text(entry.criterion, 4000) || !key(entry.strategyKey) || !Number.isFinite(entry.updatedAt) || !Array.isArray(entry.results) || entry.results.length > 30) throw new Error("Invalid research case");
+      if (!entry || !text(entry.id, 100) || ids.has(entry.id) || !text(entry.title, 100) || !draftText(entry.thesis, 4000) || !draftText(entry.criterion, 4000) || !key(entry.strategyKey) || !Number.isFinite(entry.updatedAt) || !Array.isArray(entry.results) || entry.results.length > 30) throw new Error("Invalid research case");
       ids.add(entry.id);
       const resultIds = new Set();
       const results = entry.results.map(result => {
@@ -2812,17 +2857,29 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
     loadResearchCases(); loadChatHistory();
     if ($("#research-form").dataset.caseId !== (researchCaseId || "new")) fillResearchDraft();
     $("#research-save").disabled = researchStoreBlocked;
-    const list = $("#research-case-list"); list.replaceChildren();
-    [...researchCases].sort((a, b) => b.updatedAt - a.updatedAt).forEach(entry => {
-      const button = researchButton(entry.title, () => openResearchCase(entry.id), "research-case-item");
-      button.dataset.caseId = entry.id; button.setAttribute("aria-current", String(entry.id === researchCaseId));
-      const context = document.createElement("span"); context.className = "small muted-label"; context.textContent = entry.strategyKey.replace("::", " · "); button.append(context);
-      const contents = document.createElement("span"); contents.className = "small muted-label"; contents.textContent = entry.results.length + " recorded references · " + chatSessions.filter(session => session.researchCaseId === entry.id).length + " linked chats"; button.append(contents); list.append(button);
-    });
-    $("#research-case-empty").hidden = researchCases.length > 0;
+    srSeedAdded();
     $("#research-ai-open").disabled = !researchResult() || chatBusy;
     $("#research-evidence").hidden = !researchCase();
     if (researchCase()) renderResearchEvidence();
+    const active = researchCase();
+    const workspace = $("#research-workspace"), index = $("#research-index");
+    if (workspace) workspace.hidden = !active;
+    if (index) index.hidden = Boolean(active);
+    const layout = document.querySelector("#research .sr-layout");
+    if (layout) layout.classList.toggle("has-project", Boolean(active));
+    document.querySelector("#research")?.classList.toggle("sr-project-open", Boolean(active));
+    renderSrSidebarResearch();
+    renderResearchIndex();
+    renderSrSessions();
+    if (active) {
+      srSetResultTab(srResultTab);
+      renderSrHead(active); renderSrFiles(active); renderSrPreset(active); renderSrOptimize(active); srSetTab(srTab);
+      srProfile(active.strategyKey).then(profile => {
+        if (profile && !srEditing && researchCase()?.id === active.id) {
+          renderSrFiles(active); renderSrPreset(active); renderSrOptimize(active); srRenderMeta(active);
+        }
+      });
+    }
   }
   $("#portfolio-accounts").addEventListener("click", event => { event.preventDefault(); setSection("accounts"); history.pushState(null, "", "#accounts"); });
   $("#accounts-portfolio").addEventListener("click", event => { event.preventDefault(); setSection("portfolio"); history.pushState(null, "", "#portfolio"); });
@@ -2840,23 +2897,37 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
   });
   const researchPicker = $("#research-picker");
   function renderResearchPicker() {
+    srLoadStores();
     const query = $("#research-picker-search").value.trim().toLowerCase(), platform = $("#research-picker-platform").value;
     const list = $("#research-picker-list"); list.replaceChildren();
-    STATE.strategies.filter(strategy => (platform === "all" || strategy.platform === platform) && [strategy.name, strategy.platform, strategy.instrument].join(" ").toLowerCase().includes(query)).forEach(strategy => {
-      const key = strategy.platform + "::" + strategy.name;
-      const button = researchButton(strategy.name + " · " + strategy.platform, () => {
-        $("#research-strategy").value = key; researchDirty = true; researchNote("Unsaved selection. Save to retain it; attached results are unchanged."); researchPicker.close();
-      }, "research-result-card");
-      button.dataset.strategyKey = key;
-      const meta = document.createElement("span"); meta.className = "small muted-label"; meta.textContent = (strategy.instrument || "Instrument unavailable") + " · " + (strategy.first_date || "Coverage unavailable") + " to " + (strategy.last_date || "unavailable"); button.append(meta); list.append(button);
+    const names = [...new Set(STATE.strategies.map(strategy => strategy.name))].sort((a, b) => a.localeCompare(b));
+    names.forEach(name => {
+      const impls = srImpls(name).filter(strategy => platform === "all" || strategy.platform === platform);
+      if (!impls.length) return;
+      const haystack = (name + " " + impls.map(impl => (impl.instrument || "") + " " + impl.platform).join(" ")).toLowerCase();
+      if (query && !haystack.includes(query)) return;
+      const primary = impls.find(impl => impl.platform === "MT5") || impls[0];
+      const added = srIsAdded(name);
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "research-result-card sr-picker-row";
+      button.disabled = added;
+      button.innerHTML = "<span class='sr-picker-name'>" + esc(name) + "</span>" +
+        "<span class='sr-picker-tags'>" + impls.map(impl => "<span class='platform-tag'>" + esc(impl.platform) + "</span>").join("") + "</span>" +
+        "<span class='small muted-label'>" + esc(primary.instrument || "Instrument unavailable") + (impls.length > 1 ? " · " + impls.length + " builds" : " · one build") + "</span>" +
+        "<span class='sr-picker-add'>" + (added ? "In research" : "Add to research") + "</span>";
+      if (!added) button.addEventListener("click", () => srAddStrategy(name));
+      list.append(button);
     });
-    $("#research-picker-status").textContent = list.children.length + " exact implementations / variants";
+    $("#research-picker-status").textContent = list.children.length
+      ? list.children.length + " strateg" + (list.children.length === 1 ? "y" : "ies") + " to add"
+      : "Every matching strategy is already in research.";
   }
   $("#research-choose").addEventListener("click", () => { renderResearchPicker(); researchPicker.showModal(); });
   $("#research-picker-close").addEventListener("click", () => researchPicker.close());
   $("#research-picker-search").addEventListener("input", renderResearchPicker);
   $("#research-picker-platform").addEventListener("change", renderResearchPicker);
-  $("#research-new").addEventListener("click", () => { openResearchCase(null); $("#research-title").focus(); });
+  $("#research-new").addEventListener("click", () => { renderResearchPicker(); researchPicker.showModal(); });
   $("#research-attach").addEventListener("click", () => {
     const entry = researchCase(); if (!entry) return;
     if (researchDirty) { researchNote("Save your draft before attaching its selection."); return; }
@@ -2872,15 +2943,11 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
     const token = ++researchRenderToken, entry = researchCase(), result = researchResult();
     if (!entry || !result) return;
     researchResultId = result.id;
-    const strategy = researchStrategy(result.strategyKey), refs = $("#research-result-list"), provenance = $("#research-provenance");
-    refs.replaceChildren(); provenance.replaceChildren();
-    entry.results.forEach(ref => {
-      const button = researchButton(ref.strategyKey.replace("::", " · "), () => { researchResultId = ref.id; researchTradePage = 0; renderResearchEvidence(); }, "research-result-card");
-      const record = researchStrategy(ref.strategyKey), meta = document.createElement("span");
-      meta.className = "small muted-label"; meta.textContent = record ? [record.instrument || "Instrument unavailable", record.first_date && record.last_date ? record.first_date + " to " + record.last_date : "Coverage unavailable", "Recorded result"].join(" · ") : "Library record unavailable · reference preserved";
-      button.append(meta);
-      button.setAttribute("aria-pressed", String(ref.id === result.id)); button.dataset.resultId = ref.id; refs.append(button);
-    });
+    const strategy = researchStrategy(result.strategyKey), provenance = $("#research-provenance");
+    provenance.replaceChildren();
+    renderSrRunSummary();
+    renderSrRunConfig(strategy);
+    renderSrRunMetrics(strategy);
     const fields = strategy ? [
       ["Implementation", result.strategyKey.replace("::", " · ")], ["Instrument", strategy.instrument || "Unavailable"],
       ["Recorded coverage", strategy.first_date && strategy.last_date ? strategy.first_date + " to " + strategy.last_date : "Unavailable"],
@@ -2892,9 +2959,10 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
     ] : [["Referenced implementation", result.strategyKey], ["Record", "Unavailable in the current Library. Reference preserved."]];
     for (const [name, value] of fields) { const dt = document.createElement("dt"), dd = document.createElement("dd"); dt.textContent = name; dd.textContent = value; provenance.append(dt, dd); }
     $("#research-ai-open").disabled = !strategy || chatBusy;
-    $("#research-library").disabled = !strategy; $("#research-chat").disabled = !strategy || chatBusy;
-    renderResearchChats();
-    researchRows = null; $("#research-analysis").hidden = true;
+    $("#research-library").disabled = !strategy;
+    researchRows = null; researchRiskData = null; $("#research-analysis").hidden = !strategy;
+    $("#research-chart-value").textContent = "";
+    $("#research-dd-status").textContent = "";
     const status = $("#research-trades-status"); status.textContent = strategy ? "Loading completed trades…" : "Completed trades unavailable: Library record is missing.";
     $("#research-trade-frame").hidden = $("#research-trade-pages").hidden = $("#research-retry").hidden = true;
     $("#research-trade-list").replaceChildren();
@@ -2903,7 +2971,13 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
       const data = await loadStrategyTrades();
       if (token !== researchRenderToken || STATE.active !== "research") return;
       const rows = researchEvidenceRows(result.strategyKey, data);
-      if (rows === null) { status.textContent = "Completed trades unavailable for this record. Deal cashflows and daily aggregates are not a completed-trade ledger."; return; }
+      if (rows === null) {
+        status.textContent = "Completed trades unavailable for this record. Deal cashflows and daily aggregates are not a completed-trade ledger.";
+        $("#research-chart-value").textContent = "No completed-trade path is recorded for this build, so no trade-close curve is drawn.";
+        $("#research-dd-status").textContent = "No completed-trade ledger is recorded for this build, so no drawdown periods are computed.";
+        $("#research-trade-frame").hidden = $("#research-trade-pages").hidden = true;
+        return;
+      }
       renderResearchAnalysis(rows, result.id);
       const size = 20; researchTradePage = Math.max(0, Math.min(researchTradePage, Math.ceil(rows.length / size) - 1));
       const start = researchTradePage * size, visible = rows.slice(start, start + size);
@@ -2926,21 +3000,20 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
   function renderResearchAnalysis(rows, key) {
     const changed = researchAnalysisKey !== key;
     researchRows = rows; researchRiskData = researchRisk(rows); researchAnalysisKey = key;
-    $("#research-analysis").hidden = !rows.length;
+    $("#research-analysis").hidden = false;
     if (!rows.length) return;
     if (changed) {
       researchChartMode = "equity"; researchChartIndex = rows.length;
       $("#research-mc-results").hidden = true;
       $("#research-mc-status").textContent = "Runs locally on explicit request. Simulation results are not saved as recorded performance.";
     }
-    researchMetricList($("#research-risk-summary"), [["Completed-trade net P&L", fmtUsd(researchRiskData.net)], ["Max trade-close drawdown", fmtUsd(researchRiskData.maxDrawdown, false)], ["Longest losing run", researchRiskData.longestLosingRun + " trades"]]);
     const body = $("#research-dd-rows"); body.replaceChildren();
     researchRiskData.episodes.slice(0, 10).forEach(episode => {
       const tr = document.createElement("tr");
       [fmtUsd(episode.depth, false), episode.peak, episode.trough, episode.recovery || "Not recovered at end of record", episode.recoveryTrades ?? "Not recovered"].forEach(value => { const td = document.createElement("td"); td.textContent = value; tr.append(td); }); body.append(tr);
     });
     $("#research-dd-status").textContent = researchRiskData.episodes.length ? "Deepest " + Math.min(10, researchRiskData.episodes.length) + " of " + researchRiskData.episodes.length + " drawdown periods. Durations use completed-trade counts, not inferred calendar time." : "No trade-close drawdown in this recorded scope.";
-    drawResearchChart(); if (!researchChartObserver) { researchChartObserver = new MutationObserver(drawResearchChart); researchChartObserver.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme", "data-accent", "style"] }); addEventListener("resize", drawResearchChart, { passive: true }); }
+    srSetResultTab(srResultTab); drawResearchChart(); if (!researchChartObserver) { researchChartObserver = new MutationObserver(drawResearchChart); researchChartObserver.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme", "data-accent", "style"] }); addEventListener("resize", drawResearchChart, { passive: true }); }
   }
   function drawResearchChart() {
     if (!researchRows?.length || STATE.active !== "research") return;
@@ -2994,6 +3067,1053 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
     });
     if (!linked.length) { const note = document.createElement("p"); note.className = "small muted-label"; note.textContent = "No linked conversations yet. Start one from the selected recorded result."; list.append(note); }
   }
+
+  /* Strategy Research: one research card per strategy, build chooser, generated record
+     files plus local files/folders/uploads, backtest preset and workspace tabs.
+     Local data stays in this browser; recorded Library data is referenced, never copied. */
+  const SR_ADDED_KEY = "edgeos:research:added:v1";
+  const SR_TREE_KEY = "edgeos:research:tree:v1";
+  const SR_PARAMS_KEY = "edgeos:research:params:v1";
+  const SR_TABS = ["code", "backtest", "optimize", "deployments", "ai", "settings"];
+  const SR_MAX_NODES = 200, SR_MAX_FILE_CHARS = 400000, SR_MAX_UPLOAD_BYTES = 300000;
+  const SR_PLOTS = new Map();
+  const srProfileCache = new Map();
+  const srCollapsed = new Set();
+  let srAdded = null, srTreeStore = null, srParamsStore = null, srTab = "code", srFileRef = "readme", srEditing = false, srPendingType = "file";
+  let srProfilesPromise = null;
+
+  function srStatus(text) { const node = $("#sr-status"); if (node) node.textContent = text; }
+  function srReadStore(key) {
+    try {
+      const raw = localStorage.getItem(key);
+      const parsed = raw ? JSON.parse(raw) : null;
+      return parsed && typeof parsed === "object" && !Array.isArray(parsed) ? parsed : {};
+    } catch { return {}; }
+  }
+  function srWriteStore(key, value) {
+    try { localStorage.setItem(key, JSON.stringify(value)); return true; }
+    catch { srStatus("Could not save in this browser. Free browser storage and retry."); return false; }
+  }
+  function srLoadStores() {
+    if (!srTreeStore) srTreeStore = srReadStore(SR_TREE_KEY);
+    if (!srParamsStore) srParamsStore = srReadStore(SR_PARAMS_KEY);
+    if (!srAdded) {
+      const stored = srReadStore(SR_ADDED_KEY);
+      const items = Array.isArray(stored.items) ? stored.items.filter(item => item && typeof item.name === "string" && item.name.length > 0 && item.name.length <= 160) : [];
+      srAdded = { version: 1, items };
+    }
+  }
+  const srImpls = name => STATE.strategies.filter(strategy => strategy.name === name);
+  const srCaseFor = key => researchCases.find(entry => entry.strategyKey === key) || null;
+  const srCasesFor = name => researchCases.filter(entry => researchStrategy(entry.strategyKey)?.name === name);
+  function srSaveAdded(items) {
+    srLoadStores();
+    const next = { version: 1, items: items.slice(0, 60) };
+    if (!srWriteStore(SR_ADDED_KEY, next)) return false;
+    srAdded = next;
+    return true;
+  }
+  /* Earlier per-implementation projects imply an added strategy; keep them visible. */
+  function srSeedAdded() {
+    srLoadStores();
+    if (srAdded.items.length) return;
+    const names = [...new Set(researchCases.map(entry => researchStrategy(entry.strategyKey)?.name).filter(Boolean))];
+    if (names.length) srSaveAdded(names.map(name => ({ name, addedAt: Date.now() })));
+  }
+  async function srProfile(key) {
+    if (srProfileCache.has(key)) return srProfileCache.get(key);
+    try {
+      if (!srProfilesPromise) srProfilesPromise = fetch("data/strategy-profiles.json?v=61e88761b181").then(response => {
+        if (!response.ok) throw new Error("Profiles unavailable");
+        return response.json();
+      }).catch(error => { srProfilesPromise = null; throw error; });
+      const data = await srProfilesPromise;
+      const row = data && data[key];
+      const profile = row && typeof row.summary === "string" && Array.isArray(row.parameters) ? row : null;
+      srProfileCache.set(key, profile);
+      return profile;
+    } catch { return null; }
+  }
+
+  /* ---- research membership ---- */
+  function srEnsureCase(strategy) {
+    const key = strategy.platform + "::" + strategy.name;
+    const existing = srCaseFor(key);
+    if (existing) return existing;
+    const id = chatId();
+    const entry = {
+      id,
+      title: strategy.name,
+      thesis: "",
+      criterion: "",
+      strategyKey: key,
+      updatedAt: Date.now(),
+      results: [{ id: chatId(), strategyKey: key, recordedAt: Date.now() }]
+    };
+    if (!saveResearchCases([...researchCases, entry], id)) return null;
+    researchDirty = false;
+    researchResultId = entry.results[0].id;
+    return entry;
+  }
+  function srOpenImpl(strategy) {
+    if (!strategy) return;
+    const entry = srEnsureCase(strategy);
+    if (!entry) return;
+    openResearchCase(entry.id);
+    srFileRef = "readme";
+    srEditing = false;
+    srSetTab("code");
+    srStatus("Working the " + strategy.platform + " build of " + strategy.name + ". Files and settings stay in this browser.");
+  }
+  function srShowImplChooser(name, impls) {
+    const dialog = $("#sr-impl");
+    if (!dialog) return;
+    $("#sr-impl-heading").textContent = name;
+    $("#sr-impl-sub").textContent = impls.length + " builds recorded in the Strategy Library. The research card stays single; pick the build to work.";
+    const list = $("#sr-impl-list");
+    list.replaceChildren();
+    impls.forEach(strategy => {
+      const key = strategy.platform + "::" + strategy.name;
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "sr-impl-option";
+      const saved = srCaseFor(key);
+      button.innerHTML =
+        "<span class='sr-impl-platform'>" + esc(strategy.platform) + "</span>" +
+        "<span class='sr-impl-name'>" + esc(strategy.instrument || "Instrument unavailable") + " · " + (Number.isFinite(strategy.closed_trades) ? strategy.closed_trades.toLocaleString("en-US") + " closed trades" : "trades unavailable") + "</span>" +
+        "<span class='sr-impl-meta'>" + (strategy.first_date && strategy.last_date ? strategy.first_date + " → " + strategy.last_date : "Coverage unavailable") + (saved ? " · project started" : "") + "</span>" +
+        "<span class='sr-impl-net " + (Number.isFinite(strategy.total_net_pnl_usd) ? clsSign(strategy.total_net_pnl_usd) : "") + "'>" + (Number.isFinite(strategy.total_net_pnl_usd) ? fmtUsd(strategy.total_net_pnl_usd) : "—") + "</span>";
+      button.addEventListener("click", () => { dialog.close(); srOpenImpl(strategy); });
+      list.append(button);
+    });
+    dialog.showModal();
+  }
+  function srOpenStrategy(name) {
+    srLoadStores();
+    const impls = srImpls(name);
+    if (!impls.length) { srStatus("This strategy is no longer in the Strategy Library."); return; }
+    if (impls.length === 1) srOpenImpl(impls[0]);
+    else srShowImplChooser(name, impls);
+  }
+  function srAddStrategy(name) {
+    srLoadStores();
+    const dialog = $("#research-picker");
+    if (dialog?.open) dialog.close();
+    if (!srIsAdded(name)) {
+      if (!srSaveAdded([...srAdded.items, { name, addedAt: Date.now() }])) return;
+      renderResearch();
+    }
+    srOpenStrategy(name);
+  }
+  function srIsAdded(name) { srLoadStores(); return srAdded.items.some(item => item.name === name); }
+  function srRemoveStrategy(name) {
+    const cases = srCasesFor(name);
+    const ids = new Set(cases.map(entry => entry.id));
+    const sessions = chatSessions.filter(session => session.researchCaseId && ids.has(session.researchCaseId));
+    const ask = "Remove " + name + " from research?\n\nThis removes " +
+      (cases.length || 0) + " implementation project" + (cases.length === 1 ? "" : "s") +
+      (sessions.length ? " and " + sessions.length + " linked AI session" + (sessions.length === 1 ? "" : "s") : "") +
+      ", plus files, folders and parameter overrides for it in this browser. The Strategy Library record is unchanged.";
+    if (!confirm(ask)) return;
+    if (!srSaveAdded(srAdded.items.filter(item => item.name !== name))) return;
+    if (ids.size) {
+      if (!saveResearchCases(researchCases.filter(entry => !ids.has(entry.id)), null)) return;
+      srLoadStores();
+      const tree = { ...srTreeStore }; ids.forEach(id => delete tree[id]); srWriteStore(SR_TREE_KEY, tree); srTreeStore = tree;
+      const params = { ...srParamsStore }; ids.forEach(id => delete params[id]); srWriteStore(SR_PARAMS_KEY, params); srParamsStore = params;
+    }
+    if (sessions.length) {
+      const sessionIds = new Set(sessions.map(session => session.id));
+      chatSessions = chatSessions.filter(session => !sessionIds.has(session.id));
+      if (activeChatId && sessionIds.has(activeChatId)) activeChatId = null;
+      persistChatSessions();
+    }
+    researchCaseId = null; researchResultId = null; srFileRef = "readme"; srEditing = false;
+    fillResearchDraft();
+    renderResearch();
+    renderChatHistory();
+    srStatus("Removed " + name + " from research. The Library record is untouched.");
+  }
+
+  function srParams(id) {
+    srLoadStores();
+    const row = srParamsStore[id];
+    return row && typeof row === "object" && !Array.isArray(row) ? row : {};
+  }
+  function srWriteParams(id, values) {
+    srLoadStores();
+    const next = { ...srParamsStore };
+    if (Object.keys(values || {}).length) next[id] = { ...values };
+    else delete next[id];
+    if (!srWriteStore(SR_PARAMS_KEY, next)) return false;
+    srParamsStore = next;
+    return true;
+  }
+  function srDrawCurves() {
+    SR_PLOTS.forEach((curve, canvas) => {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const width = canvas.clientWidth, height = canvas.clientHeight;
+      if (!width || !height) return;
+      canvas.width = Math.round(width * dpr); canvas.height = Math.round(height * dpr);
+      const ctx = canvas.getContext("2d");
+      if (!ctx) return;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, width, height);
+      const points = curve.map(point => Number(point.v)).filter(Number.isFinite);
+      if (points.length < 2) return;
+      const min = Math.min(...points), max = Math.max(...points), span = max - min || 1;
+      const style = getComputedStyle(canvas);
+      const stroke = (style.getPropertyValue("--curve") || style.getPropertyValue("--accent") || "#c08a2e").trim();
+      ctx.beginPath();
+      points.forEach((value, index) => {
+        const x = (index / (points.length - 1)) * width;
+        const y = height - ((value - min) / span) * (height - 2) - 1;
+        if (index === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      });
+      ctx.strokeStyle = stroke; ctx.lineWidth = 1.5; ctx.lineJoin = "round"; ctx.stroke();
+    });
+  }
+
+  /* ---- local file tree ---- */
+  function srNodes(id) {
+    srLoadStores();
+    const row = srTreeStore[id];
+    const nodes = row && Array.isArray(row.nodes) ? row.nodes : [];
+    return nodes.filter(node => node && typeof node.id === "string" && typeof node.name === "string" && (node.type === "file" || node.type === "folder") && (node.parentId === null || typeof node.parentId === "string"));
+  }
+  function srWriteNodes(id, nodes) {
+    srLoadStores();
+    const next = { ...srTreeStore };
+    next[id] = { nodes: nodes.slice(0, SR_MAX_NODES) };
+    if (!srWriteStore(SR_TREE_KEY, next)) return false;
+    srTreeStore = next;
+    return true;
+  }
+  function srSafeName(value) {
+    const name = String(value || "").trim().replace(/[\\/:*?"<>|]/g, "").slice(0, 80);
+    return name || "";
+  }
+  function srGeneratedNodes(entry) {
+    const profile = srProfileCache.get(entry.strategyKey) || null;
+    const nodes = [
+      { id: "readme", parentId: null, type: "file", name: "README.md", origin: "generated", meta: "System overview" },
+      { id: "thesis", parentId: null, type: "file", name: "thesis.md", origin: "generated", meta: "From settings" },
+      { id: "criterion", parentId: null, type: "file", name: "criterion.md", origin: "generated", meta: "From settings" },
+      { id: "record", parentId: null, type: "folder", name: "record", origin: "generated", meta: "Library record" },
+      { id: "record/strategy.json", parentId: "record", type: "file", name: "strategy.json", origin: "generated", meta: "Identity" }
+    ];
+    if (profile) {
+      nodes.push({ id: "record/parameters.json", parentId: "record", type: "file", name: "parameters.json", origin: "generated", meta: "Showcase preset" });
+      nodes.push({ id: "record/spec.md", parentId: "record", type: "file", name: "spec.md", origin: "generated", meta: "Mechanism notes" });
+      if (profile.source_reference) nodes.push({ id: "record/provenance.txt", parentId: "record", type: "file", name: "provenance.txt", origin: "generated", meta: "Source reference" });
+    }
+    return nodes;
+  }
+  function srReadmeText(entry) {
+    const strategy = researchStrategy(entry.strategyKey);
+    const profile = srProfileCache.get(entry.strategyKey) || null;
+    if (!strategy) return "# " + entry.title + "\n\nThis Library record is unavailable. The reference is preserved and nothing is inferred.";
+    const impls = srImpls(strategy.name);
+    const lines = ["# " + strategy.name, "", profile?.summary || "No recorded summary for this implementation.", "", "## Implementations"];
+    impls.forEach(impl => lines.push("- **" + impl.platform + "** · " + (impl.instrument || "instrument unavailable") + " · " +
+      (impl.first_date && impl.last_date ? impl.first_date + " → " + impl.last_date : "coverage unavailable") + " · " +
+      (Number.isFinite(impl.closed_trades) ? impl.closed_trades.toLocaleString("en-US") + " closed trades" : "trades unavailable") + " · " +
+      (Number.isFinite(impl.total_net_pnl_usd) ? fmtUsd(impl.total_net_pnl_usd) + " net P&L" : "net P&L unavailable")));
+    if (profile && Array.isArray(profile.rules) && profile.rules.length) {
+      lines.push("", "## Recorded rules");
+      profile.rules.forEach(rule => lines.push("- " + rule));
+    }
+    if (Array.isArray(profile?.sections)) {
+      profile.sections.forEach(section => { if (section && section.heading) lines.push("", "## " + section.heading, String(section.text || "")); });
+    }
+    if (profile?.parameter_basis) lines.push("", "## Parameter basis", String(profile.parameter_basis));
+    lines.push("", "## How this research card works",
+      "- **Code** holds files generated from this exact record plus your own files, folders and uploads. Strategy source code never enters EdgeOS.",
+      "- **Backtest** starts from the recorded showcase result and its parameter preset. A new run needs a connected engine, dataset and cost model.",
+      "- **Optimize** and **Deployments** are not connected, so no sweep, quota or order routing is simulated.",
+      "- **Settings** holds the project name, thesis and falsification criterion.",
+      "",
+      "> Recorded period " + [strategy.first_date, strategy.last_date].filter(Boolean).join(" → ") + " · source export " + (strategy.source_file || "unavailable"));
+    return lines.join("\n");
+  }
+  function srFileBody(entry, id) {
+    const strategy = researchStrategy(entry.strategyKey);
+    const profile = srProfileCache.get(entry.strategyKey) || null;
+    if (id === "readme") return { meta: "Generated system overview · read-only", text: srReadmeText(entry) };
+    if (id === "thesis") return { meta: "From project settings", text: entry.thesis || "No thesis recorded yet. Add it in Settings." };
+    if (id === "criterion") return { meta: "From project settings", text: entry.criterion || "No check criterion recorded yet. Add it in Settings." };
+    if (id === "record/strategy.json") {
+      return {
+        meta: "Generated · record identity",
+        text: JSON.stringify({
+          record: entry.strategyKey,
+          project: entry.title,
+          platform: strategy?.platform || null,
+          instrument: strategy?.instrument || null,
+          source_file: strategy?.source_file || null,
+          status: strategy?.status || null,
+          recorded_period: [strategy?.first_date || null, strategy?.last_date || null],
+          trades: Number.isFinite(strategy?.trades) ? strategy.trades : null,
+          closed_trades: Number.isFinite(strategy?.closed_trades) ? strategy.closed_trades : null
+        }, null, 2)
+      };
+    }
+    if (id === "record/parameters.json") {
+      return {
+        meta: "Recorded implementation inputs",
+        text: JSON.stringify({
+          variant: profile?.variant || null,
+          basis: profile?.parameter_basis || null,
+          note: profile?.parameter_note || null,
+          parameters: profile?.parameters || []
+        }, null, 2)
+      };
+    }
+    if (id === "record/spec.md") {
+      const spec = [
+        profile?.summary || "",
+        ...(Array.isArray(profile?.sections) ? profile.sections.map(section => "## " + section.heading + "\n" + String(section.text || "")) : []),
+        ...(Array.isArray(profile?.rules) && !Array.isArray(profile?.sections) ? ["## Rules", ...profile.rules.map(rule => "- " + rule)] : [])
+      ].filter(Boolean).join("\n\n");
+      return { meta: "Recorded mechanism notes", text: spec || "No mechanism notes recorded." };
+    }
+    if (id === "record/provenance.txt") {
+      return {
+        meta: "Recorded source reference",
+        text: [
+          "Implementation: " + (profile?.source_reference?.implementation || "unavailable"),
+          "Revision: " + (profile?.source_reference?.revision || "unavailable"),
+          "SHA-256: " + (profile?.source_reference?.sha256 || "unavailable"),
+          "",
+          "Recorded export: " + (strategy?.source_file || "unavailable"),
+          "Period: " + [strategy?.first_date, strategy?.last_date].filter(Boolean).join(" → "),
+          "",
+          profile?.source_note || ""
+        ].join("\n")
+      };
+    }
+    return null;
+  }
+  function srMarkdown(text) {
+    const inline = value => esc(value).replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>").replace(/`([^`]+)`/g, "<code>$1</code>");
+    const lines = String(text).split(/\r?\n/);
+    let html = "", list = false, para = [];
+    const flush = () => { if (para.length) { html += "<p>" + inline(para.join(" ")) + "</p>"; para = []; } };
+    const closeList = () => { if (list) { html += "</ul>"; list = false; } };
+    lines.forEach(raw => {
+      const line = raw.trim();
+      if (!line) { flush(); closeList(); return; }
+      if (line.startsWith("### ")) { flush(); closeList(); html += "<h4>" + inline(line.slice(4)) + "</h4>"; return; }
+      if (line.startsWith("## ")) { flush(); closeList(); html += "<h3>" + inline(line.slice(3)) + "</h3>"; return; }
+      if (line.startsWith("# ")) { flush(); closeList(); html += "<h2>" + inline(line.slice(2)) + "</h2>"; return; }
+      if (line === "---") { flush(); closeList(); html += "<hr>"; return; }
+      if (line.startsWith("> ")) { flush(); closeList(); html += "<blockquote>" + inline(line.slice(2)) + "</blockquote>"; return; }
+      if (line.startsWith("- ")) { flush(); if (!list) { html += "<ul>"; list = true; } html += "<li>" + inline(line.slice(2)) + "</li>"; return; }
+      closeList(); para.push(line);
+    });
+    flush(); closeList();
+    return html;
+  }
+
+  /* ---- workspace rendering ---- */
+  function renderSrSidebarResearch() {
+    const list = $("#research-case-list");
+    if (!list) return;
+    srLoadStores();
+    srSeedAdded();
+    const active = researchCase();
+    const activeName = active ? researchStrategy(active.strategyKey)?.name || null : null;
+    list.replaceChildren();
+    srAdded.items.forEach(item => {
+      const impls = srImpls(item.name);
+      if (!impls.length) return;
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "research-case-item";
+      button.setAttribute("aria-current", String(item.name === activeName));
+      button.innerHTML = "<span class='sr-item-name'>" + esc(item.name) + "</span>" +
+        "<span class='sr-item-meta'>" + esc(impls.map(impl => impl.platform).join(" · ")) +
+        (impls.length === 1 ? " · " + esc(impls[0].instrument || "instrument unavailable") : " · " + impls.length + " builds") + "</span>";
+      button.addEventListener("click", () => srOpenStrategy(item.name));
+      list.append(button);
+    });
+    const empty = $("#research-case-empty");
+    if (empty) empty.hidden = srAdded.items.length > 0;
+    const count = $("#sr-project-count");
+    if (count) count.textContent = srAdded.items.length ? String(srAdded.items.length) : "";
+  }
+  /* Why this strategy sits in research: the local work that exists for it. */
+  function srCardReason(row) {
+    const cases = srCasesFor(row.name);
+    const ids = new Set(cases.map(entry => entry.id));
+    const sessions = chatSessions.filter(session => session.researchCaseId && ids.has(session.researchCaseId)).length;
+    const files = cases.reduce((total, entry) => total + srNodes(entry.id).filter(node => node.type === "file").length, 0);
+    const parts = [];
+    if (row.addedAt) {
+      const when = new Date(row.addedAt);
+      if (!Number.isNaN(when.getTime())) parts.push("Added " + when.toLocaleDateString("en-US", { month: "short", day: "numeric" }));
+    }
+    parts.push(cases.length ? cases.length + " implementation project" + (cases.length === 1 ? "" : "s") : "no build opened yet");
+    if (sessions) parts.push(sessions + " AI session" + (sessions.length === 1 ? "" : "s"));
+    if (files) parts.push(files + " local file" + (files === 1 ? "" : "s"));
+    return parts.join(" · ");
+  }
+  function renderResearchIndex() {
+    const grid = $("#research-index-grid");
+    if (!grid) return;
+    srLoadStores();
+    srSeedAdded();
+    const query = ($("#research-index-search")?.value || "").trim().toLowerCase();
+    const platform = $("#research-index-platform")?.value || "all";
+    if (!chatLoaded) loadChatHistory();
+    const rows = srAdded.items.map(item => ({ name: item.name, impls: srImpls(item.name), addedAt: item.addedAt }))
+      .filter(row => row.impls.length)
+      .filter(row => platform === "all" || row.impls.some(impl => impl.platform === platform))
+      .filter(row => !query || (row.name + " " + row.impls.map(impl => impl.instrument || "").join(" ")).toLowerCase().includes(query));
+    grid.replaceChildren();
+    SR_PLOTS.clear();
+    rows.forEach(row => {
+      const primary = row.impls.find(impl => impl.platform === "MT5") || row.impls[0];
+      const curve = Array.isArray(primary.curve) && primary.curve.length > 1 ? primary.curve : null;
+      const period = primary.first_date && primary.last_date
+        ? primary.first_date.slice(0, 7) + " – " + primary.last_date.slice(0, 7)
+        : "Coverage unavailable";
+      const card = document.createElement("article");
+      card.className = "lib-card sr-card";
+      card.dataset.strategyName = row.name;
+      const started = srCasesFor(row.name).length > 0;
+      card.innerHTML =
+        "<div class='lib-identity'><div class='lib-card-top'><div class='lib-card-title'><strong>" + esc(row.name) + "</strong></div>" +
+        "<div class='lib-card-side'>" + row.impls.map(impl => "<span class='platform-tag'>" + esc(impl.platform) + "</span>").join("") + "</div></div>" +
+        "<div class='lib-card-meta'>" + esc(primary.instrument || "Instrument unavailable") + " · " +
+        (Number.isFinite(primary.closed_trades) ? primary.closed_trades.toLocaleString("en-US") + " closed trades" : "Trades unavailable") + " · " +
+        (row.impls.length > 1 ? row.impls.length + " builds" : primary.platform + " only") + "</div>" +
+        "<div class='lib-card-period'>" + esc(period) + "</div></div>" +
+        "<figure class='lib-curve'><div class='lib-curve-plot'>" +
+        (curve ? "<canvas role='img' aria-label='Recorded P&amp;L curve, " + esc(period) + "'></canvas>" : "<span class='lib-curve-missing'>Curve unavailable</span>") +
+        "</div></figure>" +
+        "<div class='lib-figs'>" +
+        "<div class='lib-fig'><em>Net P&amp;L</em><b class='" + (Number.isFinite(primary.total_net_pnl_usd) ? clsSign(primary.total_net_pnl_usd) : "") + "'>" + (Number.isFinite(primary.total_net_pnl_usd) ? fmtUsd(primary.total_net_pnl_usd) : "—") + "</b></div>" +
+        "<div class='lib-fig'><em>Max DD</em><b class='neg'>" + (Number.isFinite(primary.max_drawdown_usd) ? fmtUsd(primary.max_drawdown_usd, false) : "—") + "</b></div>" +
+        "<div class='lib-fig'><em>Sharpe</em><b>" + fmtNum(primary.daily_sharpe_252) + "</b></div>" +
+        "<div class='lib-fig'><em>Trades</em><b>" + (Number.isFinite(primary.closed_trades) ? primary.closed_trades.toLocaleString("en-US") : "—") + "</b></div>" +
+        "</div>" +
+        "<p class='sr-card-reason'>" + esc(srCardReason(row)) + "</p>" +
+        "<div class='sr-card-foot'><span class='sr-state is-saved'>In research</span>" +
+        "<div class='sr-card-actions'><button class='sr-card-remove' type='button'>Remove</button>" +
+        "<button class='sr-card-btn' type='button' data-action='open'>" + (row.impls.length > 1 ? "Choose build" : "Open research") + "</button></div></div>";
+      if (curve) {
+        const canvas = card.querySelector("canvas");
+        if (canvas) SR_PLOTS.set(canvas, curve);
+      }
+      card.querySelector(".sr-card-btn").addEventListener("click", () => srOpenStrategy(row.name));
+      card.querySelector(".sr-card-remove").addEventListener("click", () => srRemoveStrategy(row.name));
+      grid.append(card);
+    });
+    const empty = $("#sr-index-empty");
+    if (empty) empty.hidden = srAdded.items.length > 0;
+    const status = $("#research-index-status");
+    if (status) {
+      const total = srAdded.items.filter(item => srImpls(item.name).length).length;
+      status.textContent = total ? rows.length + " of " + total + " research strategies" : "";
+    }
+    requestAnimationFrame(srDrawCurves);
+  }
+  function renderSrHead(entry) {
+    const strategy = researchStrategy(entry.strategyKey);
+    $("#sr-title").textContent = entry.title;
+    const meta = $("#sr-meta");
+    if (meta) {
+      const parts = [];
+      if (strategy) parts.push(strategy.platform + " · " + (strategy.instrument || "Instrument unavailable"));
+      if (strategy && strategy.first_date && strategy.last_date) parts.push(strategy.first_date + " → " + strategy.last_date);
+      parts.push(entry.strategyKey);
+      meta.textContent = parts.join(" · ");
+    }
+    const impls = strategy ? srImpls(strategy.name) : [];
+    const wrap = $("#sr-impl-switch-wrap"), select = $("#sr-impl-switch");
+    if (wrap && select) {
+      wrap.hidden = impls.length < 2;
+      if (impls.length > 1) {
+        select.replaceChildren();
+        impls.forEach(impl => select.add(new Option(impl.platform + " · " + (impl.instrument || "instrument unavailable"), impl.platform)));
+        select.value = strategy.platform;
+        select.onchange = () => { const next = impls.find(impl => impl.platform === select.value); if (next) srOpenImpl(next); };
+      }
+    }
+    srRenderMeta(entry);
+  }
+  function srRenderMeta(entry) {
+    const strategy = researchStrategy(entry.strategyKey);
+    const idNode = $("#sr-meta-id"), filesNode = $("#sr-meta-files"), periodNode = $("#sr-meta-period"), recordsNode = $("#sr-meta-records");
+    if (idNode) idNode.textContent = entry.strategyKey;
+    if (filesNode) filesNode.textContent = (srGeneratedNodes(entry).length + srNodes(entry.id).length) + " files";
+    if (periodNode) periodNode.textContent = strategy && strategy.first_date && strategy.last_date ? strategy.first_date + " → " + strategy.last_date : "Unavailable";
+    if (recordsNode) recordsNode.textContent = entry.results.length + " attached";
+  }
+  function srSetTab(tab, focus) {
+    if (!SR_TABS.includes(tab)) tab = "code";
+    srTab = tab;
+    SR_TABS.forEach(name => {
+      const button = $("#sr-tab-" + name), panel = $("#sr-panel-" + name);
+      if (!button || !panel) return;
+      const selected = name === tab;
+      button.setAttribute("aria-selected", String(selected));
+      button.tabIndex = selected ? 0 : -1;
+      panel.hidden = !selected;
+      if (selected && focus) button.focus();
+    });
+  }
+  const SR_RTABS = ["results", "chart", "trades", "risk", "prop"];
+  let srResultTab = "results";
+  function srSetResultTab(tab, focus) {
+    if (!SR_RTABS.includes(tab)) tab = "results";
+    srResultTab = tab;
+    SR_RTABS.forEach(name => {
+      const button = $("#sr-rtab-" + name + "-btn"), panel = $("#sr-rtab-" + name);
+      if (!button || !panel) return;
+      const selected = name === tab;
+      button.setAttribute("aria-selected", String(selected));
+      button.tabIndex = selected ? 0 : -1;
+      panel.hidden = !selected;
+      if (selected && focus) button.focus();
+    });
+    if (tab === "chart") drawResearchChart();
+  }
+  function srActionButton(label, action, className) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = className || "btn ghost btn-sm";
+    button.textContent = label;
+    button.addEventListener("click", action);
+    return button;
+  }
+  function renderSrFiles(entry) {
+    const list = $("#research-files");
+    if (!list) return;
+    const generated = srGeneratedNodes(entry);
+    const local = srNodes(entry.id);
+    const rows = [];
+    const walk = (nodes, parentId, depth) => {
+      nodes.filter(node => node.parentId === parentId)
+        .sort((a, b) => a.type === b.type ? a.name.localeCompare(b.name) : a.type === "folder" ? -1 : 1)
+        .forEach(node => {
+          rows.push({ node, depth });
+          if (node.type === "folder" && !srCollapsed.has(node.id)) walk(nodes, node.id, depth + 1);
+        });
+    };
+    walk(generated, null, 0);
+    walk(local, null, 0);
+    const files = rows.filter(row => row.node.type === "file");
+    if (!files.some(row => row.node.id === srFileRef)) srFileRef = files.length ? files[0].node.id : null;
+    list.replaceChildren();
+    rows.forEach(({ node, depth }) => {
+      const item = document.createElement("li");
+      item.style.setProperty("--depth", String(depth));
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "sr-file" + (node.type === "folder" ? " sr-folder" : "");
+      const localNode = local.find(entryNode => entryNode.id === node.id) || null;
+      if (node.type === "folder") {
+        const collapsed = srCollapsed.has(node.id);
+        button.setAttribute("aria-expanded", String(!collapsed));
+      } else if (node.id === srFileRef) {
+        button.setAttribute("aria-current", "true");
+      }
+      button.innerHTML = (node.type === "folder"
+        ? "<span class='sr-file-icon' aria-hidden='true'>" + (srCollapsed.has(node.id) ? "▸" : "▾") + "</span>"
+        : "<span class='sr-file-icon' aria-hidden='true'>·</span>") +
+        "<span class='sr-file-name'>" + esc(node.name) + "</span>" +
+        "<span class='sr-file-meta'>" + esc(localNode ? (localNode.origin === "upload" ? "Uploaded · this browser" : "Your file · this browser") : (node.meta || "Generated")) + "</span>";
+      button.addEventListener("click", () => {
+        if (node.type === "folder") {
+          if (srCollapsed.has(node.id)) srCollapsed.delete(node.id); else srCollapsed.add(node.id);
+          renderSrFiles(entry);
+          return;
+        }
+        srFileRef = node.id; srEditing = false; renderSrFiles(entry);
+      });
+      item.append(button);
+      if (localNode) {
+        const remove = document.createElement("button");
+        remove.type = "button";
+        remove.className = "sr-file-remove";
+        remove.setAttribute("aria-label", "Remove " + node.name);
+        remove.textContent = "×";
+        remove.addEventListener("click", () => srDeleteNode(entry, node));
+        item.append(remove);
+      }
+      list.append(item);
+    });
+    renderSrEditor(entry, rows.find(row => row.node.id === srFileRef)?.node || null);
+  }
+  function srDeleteNode(entry, node) {
+    if (!confirm("Remove " + node.name + (node.type === "folder" ? " and everything inside it? This exists only in this browser." : "? This file exists only in this browser."))) return;
+    const all = srNodes(entry.id);
+    const ids = new Set([node.id]);
+    let grew = true;
+    while (grew) {
+      grew = false;
+      all.forEach(item => { if (item.parentId && ids.has(item.parentId) && !ids.has(item.id)) { ids.add(item.id); grew = true; } });
+    }
+    if (!srWriteNodes(entry.id, all.filter(item => !ids.has(item.id)))) return;
+    if (ids.has(srFileRef)) srFileRef = "readme";
+    renderSrFiles(entry);
+    srStatus("Removed from this browser.");
+  }
+  function renderSrEditor(entry, node) {
+    const heading = $("#sr-file-heading"), meta = $("#sr-file-meta"), pre = $("#research-file-view"),
+      readme = $("#sr-readme"), textarea = $("#sr-file-editor"), actions = $("#sr-editor-actions"), note = $("#sr-file-note");
+    if (!heading || !pre) return;
+    actions.replaceChildren();
+    pre.hidden = true; if (readme) readme.hidden = true; if (textarea) textarea.hidden = true;
+    if (!node) {
+      heading.textContent = "No file selected";
+      if (meta) meta.textContent = "";
+      if (note) note.textContent = "";
+      return;
+    }
+    const local = srNodes(entry.id).find(item => item.id === node.id) || null;
+    const body = local ? { meta: local.origin === "upload" ? "Uploaded file · this browser" : "Your file · this browser", text: local.text || "" } : srFileBody(entry, node.id);
+    if (!body) { heading.textContent = node.name; if (meta) meta.textContent = ""; return; }
+    heading.textContent = node.name;
+    if (meta) meta.textContent = node.meta || body.meta || "";
+    if (local && srEditing) {
+      textarea.hidden = false;
+      textarea.value = local.text || "";
+      actions.append(
+        srActionButton("Save", () => {
+          const nodes = srNodes(entry.id).map(item => item.id === local.id ? { ...item, text: textarea.value.slice(0, SR_MAX_FILE_CHARS), updatedAt: Date.now() } : item);
+          if (!srWriteNodes(entry.id, nodes)) return;
+          srEditing = false;
+          renderSrFiles(entry);
+          srStatus("Saved in this browser. Nothing was uploaded or published.");
+        }, "btn btn-sm"),
+        srActionButton("Cancel", () => { srEditing = false; renderSrFiles(entry); }, "btn ghost btn-sm")
+      );
+      if (note) note.textContent = "Editing your local file. Stored in this browser only.";
+      textarea.focus();
+      return;
+    }
+    if (!local && node.id === "readme") {
+      readme.hidden = false;
+      readme.innerHTML = srMarkdown(body.text);
+      if (note) note.textContent = "Generated overview of how this card is wired. Read-only.";
+      return;
+    }
+    pre.hidden = false;
+    pre.textContent = body.text;
+    if (local) {
+      actions.append(srActionButton("Edit", () => { srEditing = true; renderSrFiles(entry); }));
+      if (note) note.textContent = "Stored in this browser only. Uploading does not publish it.";
+    } else if (note) {
+      note.textContent = "Generated from the exact Library record. Read-only; add your own file for notes.";
+    }
+  }
+  function renderSrPreset(entry) {
+    const list = $("#sr-preset-list");
+    if (!list) return;
+    const profile = srProfileCache.get(entry.strategyKey);
+    const overrides = srParams(entry.id);
+    list.replaceChildren();
+    if (!profile) {
+      const row = document.createElement("div");
+      row.className = "sr-preset-placeholder small muted-label";
+      row.textContent = "Recorded parameters are unavailable for this Library record. No preset is assumed.";
+      list.append(row);
+      srProfile(entry.strategyKey).then(loaded => {
+        if (loaded && researchCase()?.id === entry.id) { renderSrPreset(entry); srRenderMeta(entry); }
+      });
+      return;
+    }
+    profile.parameters.forEach(parameter => {
+      const name = String(parameter.name);
+      const recorded = String(parameter.value);
+      const local = Object.prototype.hasOwnProperty.call(overrides, name) ? String(overrides[name]) : "";
+      const row = document.createElement("div");
+      row.className = "sr-preset-row";
+      const id = "sr-param-" + name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+      row.innerHTML = "<label for='" + id + "'>" + esc(name) + "</label>" +
+        "<input class='input' id='" + id + "' data-param='" + esc(name) + "' value='" + esc(local || recorded) + "' maxlength='120'>" +
+        "<span class='pill " + (local ? "warn" : "neu") + "'>" + (local ? "Local" : "Showcase") + "</span>";
+      const input = row.querySelector("input");
+      input.addEventListener("change", () => {
+        const value = input.value.trim();
+        const values = { ...srParams(entry.id) };
+        if (!value || value === recorded) delete values[name];
+        else values[name] = value.slice(0, 120);
+        if (!srWriteParams(entry.id, values)) return;
+        renderSrPreset(entry);
+        srStatus(value && value !== recorded
+          ? "Local configuration saved in this browser. The recorded result is unchanged and no run is claimed."
+          : "Reset to the recorded showcase value. The recorded result is unchanged.");
+      });
+      list.append(row);
+    });
+  }
+  function renderSrRunSummary() {
+    const box = $("#sr-run-summary");
+    if (!box) return;
+    const result = researchResult(), strategy = result && researchStrategy(result.strategyKey);
+    if (!strategy) { box.hidden = true; return; }
+    box.hidden = false;
+    const figures = [
+      ["P&L", Number.isFinite(strategy.total_net_pnl_usd) ? fmtUsd(strategy.total_net_pnl_usd) : "\u2014", Number.isFinite(strategy.total_net_pnl_usd) ? clsSign(strategy.total_net_pnl_usd) : ""],
+      ["Trades", Number.isFinite(strategy.closed_trades) ? strategy.closed_trades.toLocaleString("en-US") : "\u2014", ""],
+      ["Sharpe", fmtNum(strategy.daily_sharpe_252), ""],
+      ["Max DD", Number.isFinite(strategy.max_drawdown_usd) ? fmtUsd(strategy.max_drawdown_usd, false) : "\u2014", "neg"],
+      ["Profit factor", fmtNum(strategy.daily_profit_factor), ""]
+    ];
+    box.innerHTML = "<div class='sr-run-summary-head'><span class='sr-run-summary-name'>" + esc(strategy.name + " \u00b7 " + strategy.platform + " \u00b7 " + (strategy.instrument || "instrument unavailable")) + "</span><span class='sr-run-summary-note'>Recorded showcase result, unchanged</span></div>" +
+      "<dl class='sr-run-summary-figs'>" + figures.map(([label, value, cls]) => "<div><dt>" + label + "</dt><dd class='" + cls + "'>" + value + "</dd></div>").join("") + "</dl>";
+  }
+  function renderSrRunConfig(strategy) {
+    const list = $("#sr-runconfig-list");
+    if (!list) return;
+    const settings = strategy?.quality?.settings || null;
+    const rows = strategy ? [
+      ["Asset", (settings && settings.report_symbol) || strategy.instrument || "Not recorded"],
+      ["Report period", (settings && settings.report_period) || "Not recorded for this export"],
+      ["Time zone", strategy.quality?.timezone || "Not established"],
+      ["Coverage", strategy.first_date && strategy.last_date ? strategy.first_date + " → " + strategy.last_date : "Not recorded"],
+      ["Initial capital", settings && Number.isFinite(settings.initial_deposit) ? fmtUsd(settings.initial_deposit, false) : "Not recorded"],
+      ["Recorded commission cashflow", Number.isFinite(strategy.commission_cashflow_sum_usd) ? fmtUsd(strategy.commission_cashflow_sum_usd) : "Not recorded"],
+      ["Source export", strategy.source_file || "Not recorded"],
+      ["Run identity / version", "Not established for this historical result"]
+    ] : [["Record", "Unavailable in the current Library"]];
+    list.replaceChildren();
+    rows.forEach(([label, value]) => {
+      const pair = document.createElement("div"), dt = document.createElement("dt"), dd = document.createElement("dd");
+      dt.textContent = label; dd.textContent = value; pair.append(dt, dd); list.append(pair);
+    });
+  }
+  /* Results tab is the Strategy page's own showcase grid, filled for this build. */
+  function renderSrRunMetrics(strategy) {
+    const list = $("#sr-run-metrics"), note = $("#sr-run-metrics-note"), scope = $("#sr-rtab-results-scope");
+    if (!list) return;
+    if (!strategy) {
+      list.replaceChildren(detailMetricCell("Record unavailable", "—"));
+      if (note) note.textContent = "The Library record this card references is missing. Nothing is estimated.";
+      if (scope) scope.textContent = "";
+      return;
+    }
+    list.replaceChildren(...detailMetricRows(strategy, true).map(([label, value, tone]) => detailMetricCell(label, value, tone)));
+    if (scope) scope.textContent = (strategy.first_date && strategy.last_date ? strategy.first_date + " → " + strategy.last_date + " · " : "") + "Recorded research results, not live trading.";
+    if (note) note.textContent = "Daily net P&L aggregates from the recorded report. “Source events” counts exported events; “closed trade / exit rows” counts exit rows, not round-trip trades. Commission and positive active months are recorded for the full report.";
+  }
+  function renderSrOptimize(entry) {
+    const body = $("#sr-opt-params");
+    if (!body) return;
+    const strategy = researchStrategy(entry.strategyKey);
+    const profile = srProfileCache.get(entry.strategyKey) || null;
+    const dataset = $("#sr-opt-dataset");
+    if (dataset) dataset.value = strategy && strategy.first_date && strategy.last_date ? strategy.first_date + " \u2192 " + strategy.last_date + " \u00b7 " + (strategy.instrument || "instrument unavailable") : "Recorded dataset unavailable";
+    const settings = strategy?.quality?.settings || null;
+    const symbol = $("#sr-opt-symbol");
+    if (symbol) symbol.value = (settings && settings.report_symbol) || strategy?.instrument || "Not recorded";
+    const period = $("#sr-opt-period");
+    if (period) period.value = (settings && settings.report_period) || (strategy && strategy.first_date && strategy.last_date ? strategy.first_date + " \u2192 " + strategy.last_date : "Not recorded");
+    const timezone = $("#sr-opt-timezone");
+    if (timezone) timezone.value = strategy?.quality?.timezone || "Not established";
+    body.replaceChildren();
+    if (!profile) {
+      const row = document.createElement("tr");
+      row.innerHTML = "<td colspan='5' class='sr-opt-placeholder'>Recorded parameters are unavailable, so no range is assumed.</td>";
+      body.append(row);
+      srProfile(entry.strategyKey).then(loaded => { if (loaded && researchCase()?.id === entry.id) renderSrOptimize(entry); });
+      return;
+    }
+    profile.parameters.forEach(parameter => {
+      const value = String(parameter.value);
+      const tr = document.createElement("tr");
+      tr.innerHTML = "<th scope='row'>" + esc(parameter.name) + "</th><td class='sr-opt-recorded'>" + esc(value) + "</td>" +
+        "<td><input class='input' aria-label='" + esc(parameter.name) + " minimum' placeholder='" + esc(value) + "' maxlength='24'></td>" +
+        "<td><input class='input' aria-label='" + esc(parameter.name) + " maximum' placeholder='" + esc(value) + "' maxlength='24'></td>" +
+        "<td><input class='input' aria-label='" + esc(parameter.name) + " step' placeholder='\u2014' maxlength='24'></td>";
+      body.append(tr);
+    });
+  }
+  /* ---- project AI: sessions and conversation inside the workspace ---- */
+  function srAiSessions() {
+    srLoadStores();
+    const entry = researchCase();
+    if (!entry) return [];
+    return chatSessions.filter(session => session.researchCaseId === entry.id).sort((a, b) => b.updatedAt - a.updatedAt);
+  }
+  function srAiActive() {
+    const sessions = srAiSessions();
+    return sessions.find(session => session.id === activeChatId) || sessions[0] || null;
+  }
+  function srAiNew() {
+    const entry = researchCase(), result = researchResult();
+    if (!entry || !result) return null;
+    const session = { id: chatId(), title: entry.title, messages: [], updatedAt: Date.now(), researchCaseId: entry.id, strategyKey: result.strategyKey, resultId: result.id };
+    chatSessions.unshift(session); activeChatId = session.id; chatHistory = session.messages;
+    if (!persistChatSessions()) {
+      chatSessions = chatSessions.filter(item => item.id !== session.id);
+      activeChatId = null; chatHistory = [];
+      srStatus("Could not save an AI session in this browser. Free browser storage and retry.");
+      return null;
+    }
+    return session;
+  }
+  function renderSrAi() {
+    const list = $("#sr-ai-sessions");
+    if (!list) return;
+    const sessions = srAiSessions(), active = srAiActive(), entry = researchCase();
+    list.replaceChildren();
+    sessions.forEach(session => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "sr-ai-session";
+      button.setAttribute("aria-current", active && active.id === session.id ? "true" : "false");
+      button.innerHTML = "<span class='sr-ai-session-title'>" + esc(session.title || "Session") + "</span>" +
+        "<span class='sr-ai-session-meta'>" + esc(chatTimeLabel(session.updatedAt)) + " \u00b7 " + session.messages.length + " message" + (session.messages.length === 1 ? "" : "s") + "</span>";
+      button.addEventListener("click", () => {
+        if (chatBusy) return;
+        activeChatId = session.id; chatHistory = session.messages;
+        persistChatSessions(); renderSrAi(); $("#sr-ai-input")?.focus({ preventScroll: true });
+      });
+      list.append(button);
+    });
+    const empty = $("#sr-ai-sessions-empty");
+    if (empty) empty.hidden = sessions.length > 0;
+    const title = $("#sr-ai-title");
+    if (title) title.textContent = active ? active.title : "No session selected";
+    const thread = $("#sr-ai-thread");
+    if (thread) {
+      thread.replaceChildren();
+      if (active) {
+        active.messages.forEach(message => appendChatMessage(message, thread));
+        thread.scrollTop = thread.scrollHeight;
+      } else {
+        const note = document.createElement("p");
+        note.className = "sr-ai-empty";
+        note.textContent = entry ? "Start a session to review this project with the advisory model. Nothing is run and no result is invented." : "Open a project to start a session.";
+        thread.append(note);
+      }
+    }
+    const model = $("#sr-ai-model"), source = $("#ai-model");
+    if (model && source) {
+      const options = [...source.options].filter(option => option.value && !option.disabled).map(option => new Option(option.textContent, option.value));
+      const current = model.value;
+      if (options.length) {
+        model.replaceChildren(...options);
+        model.disabled = false;
+        if ([...model.options].some(option => option.value === current)) model.value = current;
+      } else {
+        model.replaceChildren(new Option("Not connected", ""));
+        model.disabled = true;
+      }
+    }
+    const input = $("#sr-ai-input"), send = $("#sr-ai-send");
+    if (input) input.disabled = chatBusy;
+    if (send) send.disabled = chatBusy || !model || model.disabled;
+    const status = $("#sr-ai-status");
+    if (status && !chatBusy) {
+      status.textContent = model && !model.disabled
+        ? "Advisory review only. No backtests, no invented results."
+        : "The advisory model is not connected here, so no message can be sent. Nothing is simulated.";
+    }
+  }
+  async function srAiSend() {
+    const input = $("#sr-ai-input"), thread = $("#sr-ai-thread"), entry = researchCase(), result = researchResult();
+    if (!input || !thread || !entry || !result || chatBusy) return;
+    const text = input.value.trim();
+    if (!text) return;
+    const modelSelect = $("#sr-ai-model");
+    const model = modelSelect && !modelSelect.disabled ? modelSelect.value : "";
+    let session = srAiActive();
+    if (!session) { session = srAiNew(); if (!session) return; }
+    activeChatId = session.id; chatHistory = session.messages;
+    chatBusy = true; input.value = "";
+    const status = $("#sr-ai-status"), label = BUILDER_MODELS.get(model) || "the advisory model";
+    if (status) status.textContent = "Reviewing with " + label + "\u2026";
+    input.disabled = true;
+    const send = $("#sr-ai-send"); if (send) send.disabled = true;
+    chatAdd("user", text, thread);
+    const pending = chatAdd("assistant", "Reviewing with " + label + "\u2026", thread);
+    try {
+      if (!model || !BUILDER_MODELS.has(model)) throw new Error("no allowlisted model is connected");
+      const response = await fetch(AI_ENDPOINT + "/api/ai/thesis", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ model, hypothesis: researchChatPrompt(session, text), regime: text })
+      });
+      const body = await response.json();
+      if (!response.ok) throw new Error(body.message || "HTTP " + response.status);
+      const replyText = body.text + (body.truncated ? "\n\n[reply truncated by the model's output budget]" : "");
+      renderChatBody(pending, { role: "assistant", text: replyText });
+      thread.scrollTop = thread.scrollHeight;
+      if (chatHistory.length) { chatHistory[chatHistory.length - 1].text = replyText; saveChatHistory(); }
+      if (status) status.textContent = "Advisory review only. No backtests, no invented results.";
+    } catch (error) {
+      const message = "AI evaluation failed: " + error.message + ".";
+      pending.textContent = message;
+      if (chatHistory.length) { chatHistory[chatHistory.length - 1].text = message; saveChatHistory(); }
+      if (status) status.textContent = message;
+    } finally {
+      chatBusy = false; input.disabled = false;
+      if (send) send.disabled = false;
+      renderSrAi(); renderChatHistory();
+      input.focus({ preventScroll: true });
+    }
+  }
+  function srAiStart() {
+    const entry = researchCase(), result = researchResult();
+    if (!entry || !result || chatBusy) return;
+    let session = srAiSessions()[0] || null;
+    if (!session) session = srAiNew();
+    if (!session) return;
+    activeChatId = session.id; chatHistory = session.messages;
+    srSetTab("ai");
+    renderSrAi(); renderChatHistory();
+    $("#sr-ai-input")?.focus({ preventScroll: true });
+  }
+  function renderSrSessions() { renderSrAi(); }
+
+  /* ---- events ---- */
+  $("#research-index-search")?.addEventListener("input", renderResearchIndex);
+  $("#research-index-platform")?.addEventListener("change", renderResearchIndex);
+  $("#sr-back")?.addEventListener("click", () => {
+    if (researchDirty && !confirm("Discard the unsaved project changes?")) return;
+    researchDirty = false;
+    researchCaseId = null; researchResultId = null; srEditing = false;
+    fillResearchDraft();
+    renderResearch();
+    $("#sr-index-heading")?.focus({ preventScroll: true });
+  });
+  $("#sr-delete")?.addEventListener("click", () => {
+    const entry = researchCase();
+    if (!entry) return;
+    if (!confirm("Delete this implementation project? Files, folders and parameter overrides for it are removed from this browser. The research card and Library record stay.")) return;
+    const remaining = researchCases.filter(item => item.id !== entry.id);
+    if (!saveResearchCases(remaining, null)) return;
+    srLoadStores();
+    const tree = { ...srTreeStore }; delete tree[entry.id]; srWriteStore(SR_TREE_KEY, tree); srTreeStore = tree;
+    const params = { ...srParamsStore }; delete params[entry.id]; srWriteStore(SR_PARAMS_KEY, params); srParamsStore = params;
+    researchCaseId = null; researchResultId = null; srFileRef = "readme"; srEditing = false;
+    fillResearchDraft();
+    renderResearch();
+    renderChatHistory();
+    srStatus("Implementation project deleted. The research card remains; reopen it to start again.");
+  });
+  $("#sr-remove")?.addEventListener("click", () => {
+    const entry = researchCase();
+    const strategy = entry && researchStrategy(entry.strategyKey);
+    if (!strategy) return;
+    srRemoveStrategy(strategy.name);
+  });
+  $("#sr-empty-add")?.addEventListener("click", () => { renderResearchPicker(); $("#research-picker").showModal(); });
+  $("#sr-impl-close")?.addEventListener("click", () => $("#sr-impl").close());
+  $("#sr-impl")?.addEventListener("click", event => { if (event.target === $("#sr-impl")) $("#sr-impl").close(); });
+  $("#sr-upload")?.addEventListener("click", () => $("#sr-upload-input")?.click());
+  $("#sr-upload-input")?.addEventListener("change", async event => {
+    const entry = researchCase();
+    const input = event.target;
+    const files = Array.from(input.files || []);
+    input.value = "";
+    if (!entry || !files.length) return;
+    const nodes = srNodes(entry.id).slice();
+    let added = 0, skipped = 0;
+    for (const file of files) {
+      if (nodes.length >= SR_MAX_NODES || file.size > SR_MAX_UPLOAD_BYTES) { skipped++; continue; }
+      const name = srSafeName(file.name);
+      if (!name) { skipped++; continue; }
+      let text = "";
+      try { text = await file.text(); } catch { skipped++; continue; }
+      if (!text || /[\u0000-\u0008\u000e-\u001f]/.test(text)) { skipped++; continue; }
+      nodes.push({ id: chatId(), parentId: null, type: "file", name, text: text.slice(0, SR_MAX_FILE_CHARS), origin: "upload", updatedAt: Date.now() });
+      added++;
+    }
+    if (added && !srWriteNodes(entry.id, nodes)) return;
+    renderSrFiles(entry);
+    if (added) srFileRef = nodes[nodes.length - 1].id;
+    renderSrFiles(entry);
+    srStatus(added + " file" + (added === 1 ? "" : "s") + " added" + (skipped ? " · " + skipped + " skipped (binary, empty or over the limit)" : "") + ". Stored in this browser.");
+  });
+  function srOpenNodeForm(type) {
+    const form = $("#sr-node-form");
+    if (!form) return;
+    srPendingType = type;
+    form.hidden = false;
+    $("#sr-node-label").textContent = type === "folder" ? "Folder name" : "File name";
+    $("#sr-node-name").value = "";
+    $("#sr-node-name").focus();
+  }
+  $("#sr-new-file")?.addEventListener("click", () => srOpenNodeForm("file"));
+  $("#sr-new-folder")?.addEventListener("click", () => srOpenNodeForm("folder"));
+  $("#sr-node-cancel")?.addEventListener("click", () => { const form = $("#sr-node-form"); if (form) form.hidden = true; });
+  $("#sr-node-form")?.addEventListener("submit", event => {
+    event.preventDefault();
+    const entry = researchCase();
+    if (!entry) return;
+    const name = srSafeName($("#sr-node-name").value);
+    if (!name) { srStatus("A file or folder needs a name."); return; }
+    const nodes = srNodes(entry.id);
+    if (nodes.some(node => node.parentId === null && node.name.toLowerCase() === name.toLowerCase())) { srStatus("That name already exists at the top level."); return; }
+    const node = { id: chatId(), parentId: null, type: srPendingType, name, text: srPendingType === "file" ? "" : "", origin: "local", updatedAt: Date.now() };
+    if (!srWriteNodes(entry.id, [...nodes, node])) return;
+    $("#sr-node-form").hidden = true;
+    if (srPendingType === "file") { srFileRef = node.id; srEditing = true; }
+    renderSrFiles(entry);
+    srStatus((srPendingType === "file" ? "File" : "Folder") + " created in this browser. Nothing was published.");
+  });
+  $("#sr-configure")?.addEventListener("click", event => {
+    const pane = $("#sr-config-pane"), button = event.currentTarget;
+    if (!pane) return;
+    const open = pane.classList.contains("is-closed");
+    pane.classList.toggle("is-closed", !open);
+    button.setAttribute("aria-expanded", String(open));
+    if (open) { const entry = researchCase(); if (entry) renderSrPreset(entry); }
+  });
+  const srCloseConfig = () => {
+    const pane = $("#sr-config-pane"), button = $("#sr-configure");
+    if (!pane) return;
+    pane.classList.add("is-closed");
+    if (button) button.setAttribute("aria-expanded", "false");
+  };
+  $("#sr-config-close")?.addEventListener("click", srCloseConfig);
+  document.addEventListener("keydown", event => { if (event.key === "Escape" && $("#sr-config-pane")?.classList.contains("is-closed") === false) srCloseConfig(); });
+  $("#sr-preset-reset")?.addEventListener("click", () => {
+    const entry = researchCase();
+    if (!entry) return;
+    if (!srWriteParams(entry.id, {})) return;
+    renderSrPreset(entry);
+    srStatus("Local configuration cleared. The recorded showcase preset applies.");
+  });
+  $("#sr-portfolio")?.addEventListener("click", event => {
+    event.preventDefault();
+    setSection("portfolio");
+    history.pushState(null, "", "#portfolio");
+  });
+  $$("#research .sr-rtabs [role='tab']").forEach(button => {
+    button.addEventListener("click", () => srSetResultTab(button.dataset.srRtab));
+    button.addEventListener("keydown", event => {
+      const index = SR_RTABS.indexOf(button.dataset.srRtab);
+      let next = null;
+      if (event.key === "ArrowRight") next = SR_RTABS[(index + 1) % SR_RTABS.length];
+      else if (event.key === "ArrowLeft") next = SR_RTABS[(index - 1 + SR_RTABS.length) % SR_RTABS.length];
+      else if (event.key === "Home") next = SR_RTABS[0];
+      else if (event.key === "End") next = SR_RTABS[SR_RTABS.length - 1];
+      if (!next) return;
+      event.preventDefault();
+      srSetResultTab(next, true);
+    });
+  });
+  $$("#research .sr-tablist [role='tab']").forEach(button => {
+    button.addEventListener("click", () => srSetTab(button.dataset.srTab));
+    button.addEventListener("keydown", event => {
+      const index = SR_TABS.indexOf(button.dataset.srTab);
+      let next = null;
+      if (event.key === "ArrowRight") next = SR_TABS[(index + 1) % SR_TABS.length];
+      else if (event.key === "ArrowLeft") next = SR_TABS[(index - 1 + SR_TABS.length) % SR_TABS.length];
+      else if (event.key === "Home") next = SR_TABS[0];
+      else if (event.key === "End") next = SR_TABS[SR_TABS.length - 1];
+      if (!next) return;
+      event.preventDefault();
+      srSetTab(next, true);
+    });
+  });
   $("#research-trades-prev").addEventListener("click", () => { researchTradePage--; renderResearchEvidence(); });
   $("#research-trades-next").addEventListener("click", () => { researchTradePage++; renderResearchEvidence(); });
   $("#research-retry").addEventListener("click", () => { strategyTradesPromise = null; renderResearchEvidence(); });
@@ -3002,15 +4122,15 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
     history.pushState({ edgeosLibraryDetail: { platform: strategy.platform, name: strategy.name, fromList: true } }, "", "#detail");
     restoreLibraryDetail({ platform: strategy.platform, name: strategy.name });
   });
-  $("#research-ai-open").addEventListener("click", () => $("#research-chat").click());
-  $("#research-chat").addEventListener("click", () => {
-    const entry = researchCase(), result = researchResult(); if (!entry || !result || chatBusy) return;
-    startNewChat();
-    const session = ensureChatSession(); session.researchCaseId = entry.id; session.strategyKey = result.strategyKey; session.resultId = result.id; session.title = entry.title;
-    if (!persistChatSessions()) {
-      chatSessions = chatSessions.filter(item => item.id !== session.id); activeChatId = null; researchNote("Could not save a linked conversation. No conversation was attached; make browser storage available and retry."); return;
-    }
-    setSection("builder"); history.pushState(null, "", "#builder"); renderChatHistory(); syncChatContext(); $("#ai-input").focus({ preventScroll: true });
+  $("#research-ai-open").addEventListener("click", srAiStart);
+  $("#sr-ai-new")?.addEventListener("click", () => {
+    if (!srAiNew()) return;
+    renderSrAi(); renderChatHistory();
+    $("#sr-ai-input")?.focus({ preventScroll: true });
+  });
+  $("#sr-ai-form")?.addEventListener("submit", event => { event.preventDefault(); srAiSend(); });
+  $("#sr-ai-input")?.addEventListener("keydown", event => {
+    if (event.key === "Enter" && !event.shiftKey && !event.isComposing) { event.preventDefault(); srAiSend(); }
   });
 
   /* Builder — advisory chat through the hosted Worker, with no engine or trade actions. */
@@ -3213,8 +4333,8 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
       body.append(fragment);
     } catch { body.textContent = text; }
   }
-  function appendChatMessage(message) {
-    const thread = $("#ai-thread");
+  function appendChatMessage(message, target) {
+    const thread = target || $("#ai-thread");
     if (!thread) return null;
     const row = document.createElement("div");
     row.className = "chat-msg " + message.role;
@@ -3229,11 +4349,11 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
     thread.scrollTop = thread.scrollHeight;
     return body;
   }
-  function renderChatMessages(messages) {
-    const thread = $("#ai-thread");
+  function renderChatMessages(messages, target) {
+    const thread = target || $("#ai-thread");
     if (!thread) return;
     thread.replaceChildren();
-    messages.forEach(appendChatMessage);
+    messages.forEach(message => appendChatMessage(message, thread));
     thread.scrollTop = thread.scrollHeight;
   }
   function openChatSession(id) {
@@ -3431,7 +4551,7 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
     persistChatSessions();
     return session;
   }
-  function chatAdd(role, text) {
+  function chatAdd(role, text, target) {
     const session = ensureChatSession();
     const firstUser = role === "user" && !chatHistory.some((msg) => msg.role === "user");
     chatHistory.push({ role, text });
@@ -3440,7 +4560,7 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
     setChatStarted(true);
     if (firstUser && $("#chat-title")) $("#chat-title").textContent = session.title;
     saveChatHistory();
-    const body = appendChatMessage({ role, text });
+    const body = appendChatMessage({ role, text }, target);
     return body;
   }
   function chatSetInput(enabled) {
@@ -3541,7 +4661,14 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
       restoreLibraryList(state.edgeosLibraryList);
       return;
     }
-    if (id === "detail") {
+    const detailRoute = parseDetailHash(location.hash);
+    if (detailRoute) {
+      const routed = strategyForDetailRoute(detailRoute);
+      if (routed) {
+        STATE.detail = routed; STATE.detailTab = "results"; STATE.tradePage = 0;
+        setSection("detail");
+        return;
+      }
       if (restoreLibraryDetail(state?.edgeosLibraryDetail)) return;
       setSection("strategy-library");
       return;
@@ -3715,10 +4842,13 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
     canvas._equityAnimated = false;
   }
 
-  function renderEquityChart(canvas, dataSource, selectedRange, getSeries, hoverPt = null, revealScope = dataSource) {
+  function renderEquityChart(canvas, dataSource, selectedRange, getSeries, hoverPt = null, revealScope = dataSource, opts = {}) {
     if (!canvas) return;
     if (!canvas.parentElement.clientWidth || !canvas.parentElement.clientHeight) return;
-    canvas._redraw = (point = null) => renderEquityChart(canvas, dataSource, selectedRange, getSeries, point, revealScope);
+    const variant = opts.variant === "drawdown" ? "drawdown" : "equity";
+    const sharedPad = opts.pad || null;
+    const drawXLabels = opts.xLabels !== false;
+    canvas._redraw = (point = null) => renderEquityChart(canvas, dataSource, selectedRange, getSeries, point, revealScope, opts);
     const replay = !canvas._equityAnimated || canvas._equityScope !== revealScope || canvas._equityRange !== selectedRange;
     // A read-only refresh may replace the chart's source object mid-reveal. Continue
     // the same presentation instead of ending it early or counting a second start.
@@ -3739,9 +4869,11 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
     }
     canvas.setAttribute("aria-describedby", status.id);
     const isLight = document.documentElement.getAttribute("data-theme") === "light";
+    const tone = variant === "drawdown" ? "drawdown" : "blue";
+    const negativeColor = getComputedStyle(document.documentElement).getPropertyValue("--negative").trim() || "#d14d5c";
     const viewport = `${window.innerWidth}:${window.innerHeight}:${dpr}`;
     const previous = canvas._equityLayout;
-    const sameData = previous && previous.viewport === viewport && previous.range === selectedRange && previous.dataSource === dataSource;
+    const sameData = previous && previous.viewport === viewport && previous.range === selectedRange && previous.dataSource === dataSource && previous.variant === variant;
     if ((!sameData || !hoverPt) && canvas._tooltip) canvas._tooltip.style.display = "none";
     if (!replay && sameData && previous.isLight === isLight &&
         ((previous.width === wrap.clientWidth && previous.height === wrap.clientHeight) || shellEl?.getAnimations().some(animation => animation.transitionProperty === "grid-template-columns"))) {
@@ -3782,10 +4914,10 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
 
     ctx.font = "10px IBM Plex Mono, monospace";
     const yTicks = [0, 0.25, 0.5, 0.75, 1];
-    const leftPad = w <= 600 ? Math.ceil(Math.max(...yTicks.map(f => ctx.measureText(fmtUsd(bot + (top - bot) * f, false)).width))) + 12 : 96;
-    const rightPad = w <= 600 ? 8 : 24;
+    const leftPad = sharedPad ? sharedPad.left : w <= 600 ? Math.ceil(Math.max(...yTicks.map(f => ctx.measureText(fmtUsd(bot + (top - bot) * f, false)).width))) + 12 : 96;
+    const rightPad = sharedPad ? sharedPad.right : w <= 600 ? 8 : 24;
     const topPad = w <= 600 ? 16 : 20;
-    const bottomPad = w <= 600 ? 32 : 42;
+    const bottomPad = drawXLabels ? (w <= 600 ? 32 : 42) : 10;
     let plotW = Math.max(10, w - leftPad - rightPad);
     let plotH = Math.max(10, h - topPad - bottomPad);
 
@@ -3863,6 +4995,7 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
         targetCtx.stroke();
 
         /* Several trades can share a day; draw each date once so the axis stays readable. */
+        if (!drawXLabels) continue;
         const label = series[idx].d;
         if (label === previousLabel) continue;
         previousLabel = label;
@@ -3883,13 +5016,6 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
     const basePlotW = plotW;
     const basePlotH = plotH;
 
-    // Drawdown shading below rolling peak (O(n) with running-peak array)
-    const runningPeaks = new Float64Array(series.length);
-    let rPeak = -Infinity;
-    for (let i = 0; i < series.length; i++) {
-      if (vals[i] > rPeak) rPeak = vals[i];
-      runningPeaks[i] = rPeak;
-    }
     const ma = series.length >= 5 ? series.map((_, i) => {
       const start = Math.max(0, i - 4);
       const slice = series.slice(start, i + 1);
@@ -3917,53 +5043,74 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
     function drawSeriesPlot(targetCtx, domainTop, domainBot, count) {
       const yAt = (value) => topPad + (1 - (value - domainBot) / (domainTop - domainBot)) * plotH;
       const last = Math.max(0, Math.min(series.length - 1, count - 1));
-      targetCtx.save();
-      targetCtx.beginPath();
-      targetCtx.moveTo(x(0), yAt(vals[0]));
-      for (let i = 1; i <= last; i++) targetCtx.lineTo(x(i), yAt(vals[i]));
-      for (let i = last; i >= 0; i--) targetCtx.lineTo(x(i), yAt(runningPeaks[i]));
-      targetCtx.closePath();
-      targetCtx.fillStyle = isLight ? "rgba(209, 77, 92, 0.08)" : "rgba(209, 77, 92, 0.12)";
-      targetCtx.fill();
-      targetCtx.restore();
-
-      const grad = targetCtx.createLinearGradient(0, topPad, 0, topPad + plotH);
-      grad.addColorStop(0, isLight ? "rgba(59, 130, 246, 0.2)" : "rgba(59, 130, 246, 0.25)");
-      grad.addColorStop(1, isLight ? "rgba(59, 130, 246, 0.01)" : "rgba(59, 130, 246, 0.0)");
-      targetCtx.beginPath();
-      targetCtx.moveTo(x(0), yAt(vals[0]));
-      for (let i = 1; i <= last; i++) targetCtx.lineTo(x(i), yAt(vals[i]));
-      targetCtx.lineTo(x(last), topPad + plotH);
-      targetCtx.lineTo(x(0), topPad + plotH);
-      targetCtx.closePath();
-      targetCtx.fillStyle = grad;
-      targetCtx.fill();
-
-      targetCtx.beginPath();
-      targetCtx.moveTo(x(0), yAt(vals[0]));
-      for (let i = 1; i <= last; i++) targetCtx.lineTo(x(i), yAt(vals[i]));
-      targetCtx.strokeStyle = "#3b82f6";
-      targetCtx.lineWidth = 2;
-      targetCtx.lineJoin = "round";
-      targetCtx.stroke();
-
-      if (ma) {
+      const lastX = x(last);
+      const zeroY = yAt(0);
+      const fillToZero = color => {
         targetCtx.beginPath();
-        targetCtx.moveTo(x(0), yAt(ma[0]));
-        for (let i = 1; i <= last; i++) targetCtx.lineTo(x(i), yAt(ma[i]));
-        targetCtx.strokeStyle = isLight ? "#d97706" : "#eab308";
-        targetCtx.lineWidth = 1.2;
-        targetCtx.setLineDash([4, 4]);
-        targetCtx.stroke();
-        targetCtx.setLineDash([]);
-      }
-
-      targetCtx.fillStyle = "#c49038";
-      for (const i of peakIndices) {
-        if (i > last) break;
-        targetCtx.beginPath();
-        targetCtx.arc(x(i), yAt(vals[i]), dotRadius, 0, Math.PI * 2);
+        targetCtx.moveTo(x(0), yAt(vals[0]));
+        for (let i = 1; i <= last; i++) targetCtx.lineTo(x(i), yAt(vals[i]));
+        targetCtx.lineTo(lastX, zeroY);
+        targetCtx.lineTo(x(0), zeroY);
+        targetCtx.closePath();
+        targetCtx.fillStyle = color;
         targetCtx.fill();
+      };
+      const strokePath = (color) => {
+        targetCtx.beginPath();
+        targetCtx.moveTo(x(0), yAt(vals[0]));
+        for (let i = 1; i <= last; i++) targetCtx.lineTo(x(i), yAt(vals[i]));
+        targetCtx.strokeStyle = color;
+        targetCtx.lineWidth = 2;
+        targetCtx.lineJoin = "round";
+        targetCtx.stroke();
+      };
+      if (tone === "blue") {
+        const grad = targetCtx.createLinearGradient(0, topPad, 0, topPad + plotH);
+        grad.addColorStop(0, isLight ? "rgba(59, 130, 246, 0.2)" : "rgba(59, 130, 246, 0.25)");
+        grad.addColorStop(1, isLight ? "rgba(59, 130, 246, 0.01)" : "rgba(59, 130, 246, 0.0)");
+        targetCtx.beginPath();
+        targetCtx.moveTo(x(0), yAt(vals[0]));
+        for (let i = 1; i <= last; i++) targetCtx.lineTo(x(i), yAt(vals[i]));
+        targetCtx.lineTo(lastX, topPad + plotH);
+        targetCtx.lineTo(x(0), topPad + plotH);
+        targetCtx.closePath();
+        targetCtx.fillStyle = grad;
+        targetCtx.fill();
+
+        strokePath("#3b82f6");
+
+        if (ma) {
+          targetCtx.beginPath();
+          targetCtx.moveTo(x(0), yAt(ma[0]));
+          for (let i = 1; i <= last; i++) targetCtx.lineTo(x(i), yAt(ma[i]));
+          targetCtx.strokeStyle = isLight ? "#d97706" : "#eab308";
+          targetCtx.lineWidth = 1.2;
+          targetCtx.setLineDash([4, 4]);
+          targetCtx.stroke();
+          targetCtx.setLineDash([]);
+        }
+
+        targetCtx.fillStyle = "#c49038";
+        for (const i of peakIndices) {
+          if (i > last) break;
+          targetCtx.beginPath();
+          targetCtx.arc(x(i), yAt(vals[i]), dotRadius, 0, Math.PI * 2);
+          targetCtx.fill();
+        }
+      } else {
+        const negativeFill = isLight ? "rgba(209, 77, 92, 0.12)" : "rgba(209, 77, 92, 0.2)";
+        fillToZero(negativeFill);
+        strokePath(negativeColor);
+        if (ma) {
+          targetCtx.beginPath();
+          targetCtx.moveTo(x(0), yAt(ma[0]));
+          for (let i = 1; i <= last; i++) targetCtx.lineTo(x(i), yAt(ma[i]));
+          targetCtx.strokeStyle = isLight ? "rgba(209, 77, 92, 0.5)" : "rgba(209, 77, 92, 0.6)";
+          targetCtx.lineWidth = 1.2;
+          targetCtx.setLineDash([4, 4]);
+          targetCtx.stroke();
+          targetCtx.setLineDash([]);
+        }
       }
     }
     drawSeriesPlot(ctx, top, bot, series.length);
@@ -3990,7 +5137,7 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
         // Highlight point circle
         ctx.beginPath();
         ctx.arc(hx, hy, 5, 0, Math.PI * 2);
-        ctx.fillStyle = "#3b82f6";
+        ctx.fillStyle = tone === "drawdown" ? negativeColor : "#3b82f6";
         ctx.fill();
         ctx.lineWidth = 2;
         ctx.strokeStyle = "#ffffff";
@@ -3999,7 +5146,7 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
     }
     drawHover(hoverPt);
     canvas._equityLayout = {
-      viewport, range: selectedRange, dataSource, isLight, series, vals, peakIndices, ticks: xTickCount, width: w, height: h, leftPad, rightPad, topPad, bottomPad,
+      viewport, range: selectedRange, dataSource, isLight, variant, series, vals, peakIndices, ticks: xTickCount, width: w, height: h, leftPad, rightPad, topPad, bottomPad,
       resize(hoverPt = null) {
         w = wrap.clientWidth || 700;
         h = wrap.clientHeight || 260;
@@ -4056,7 +5203,7 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
           const cy = topPad + (1 - (vals[index] - domain.bot) / (domain.top - domain.bot)) * plotH;
           screenCtx.beginPath();
           screenCtx.arc(x(index), cy, 3, 0, Math.PI * 2);
-          screenCtx.fillStyle = "#3b82f6";
+          screenCtx.fillStyle = tone === "drawdown" ? negativeColor : "#3b82f6";
           screenCtx.fill();
           screenCtx.lineWidth = 1.5;
           screenCtx.strokeStyle = isLight ? "#ffffff" : "#151a22";
@@ -4128,19 +5275,24 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
         idx = Math.max(0, Math.min(curSeries.length - 1, Math.round(idx)));
         const pt = curSeries[idx];
         const val = curVals[idx];
+        const drawdownMode = layout.variant === "drawdown";
         let peak = -Infinity;
         for (let j = 0; j <= idx; j++) if (curVals[j] > peak) peak = curVals[j];
-        const dd = peak - val;
+        const dd = drawdownMode ? -val : peak - val;
 
         canvas._redraw({ idx });
         canvas._keyIndex = idx;
-        if (status) status.textContent = (pt.tip || pt.d) + ". Cumulative P&L " + fmtUsd(val, true) + ". Drawdown " + fmtUsd(dd, false) + ".";
+        if (status) status.textContent = drawdownMode
+          ? (pt.tip || pt.d) + ". Drawdown " + fmtUsd(dd, false) + " from the running peak."
+          : (pt.tip || pt.d) + ". Cumulative P&L " + fmtUsd(val, true) + ". Drawdown " + fmtUsd(dd, false) + ".";
 
         if (eqTooltipEl) {
           eqTooltipEl.innerHTML =
             '<div class="eq-tooltip-date">' + esc(pt.tip || pt.d) + '</div>' +
-            '<div class="eq-tooltip-row"><span>Cumulative P&amp;L:</span><span class="eq-tooltip-val ' + clsSign(val) + '">' + fmtUsd(val, true) + '</span></div>' +
-            '<div class="eq-tooltip-row"><span>Drawdown:</span><span class="eq-tooltip-val neg">' + fmtUsd(dd, false) + '</span></div>';
+            (drawdownMode
+              ? '<div class="eq-tooltip-row"><span>Drawdown:</span><span class="eq-tooltip-val neg">' + fmtUsd(dd, false) + '</span></div>'
+              : '<div class="eq-tooltip-row"><span>Cumulative P&amp;L:</span><span class="eq-tooltip-val ' + clsSign(val) + '">' + fmtUsd(val, true) + '</span></div>' +
+                '<div class="eq-tooltip-row"><span>Drawdown:</span><span class="eq-tooltip-val neg">' + fmtUsd(dd, false) + '</span></div>');
           eqTooltipEl.style.display = "block";
 
           const curW = wrap.clientWidth || 700;
@@ -4695,13 +5847,13 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
     };
     const fromList = saveDrillDownParent({ edgeosLibraryList: libraryListReturn });
     const detail = { platform: strategy.platform, name: strategy.name, fromList };
-    try { history.pushState({ edgeosLibraryDetail: detail }, "", "#detail"); } catch (_) { /* in-page Close still works */ }
+    try { history.pushState({ edgeosLibraryDetail: detail }, "", detailHash(strategy)); } catch (_) { /* in-page Close still works */ }
     restoreLibraryDetail(detail);
   }
   function restoreLibraryDetail(detail) {
     const strategy = detail && STATE.strategies.find((s) => s.platform === detail.platform && s.name === detail.name);
     if (!strategy) return false;
-    STATE.detail = strategy; STATE.detailTab = "equity"; STATE.tradePage = 0;
+    STATE.detail = strategy; STATE.detailTab = "results"; STATE.tradePage = 0;
     setSection("detail");
     return true;
   }
@@ -4890,21 +6042,33 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
     select.value = strategy.name;
   }
 
-  /* detail panel */
+  /* detail panel: profile card, its own equity card, then the showcase card */
+  function renderIdentity(strategy) {
+    const scope = $("#showcase-scope");
+    if (scope) scope.textContent = (strategy.first_date && strategy.last_date ? strategy.first_date + " → " + strategy.last_date + " · " : "") + "Recorded research results, not live trading.";
+    const provenance = $("#showcase-provenance");
+    if (provenance) provenance.textContent = strategy.source_file ? "Report · " + strategy.source_file : "Report not recorded";
+    const risk = $("#detail-risk-status");
+    if (risk) risk.textContent = "Risk analysis loads from this report's completed trades when the Risk tab is opened.";
+    const prop = $("#detail-prop-status");
+    if (prop) prop.textContent = "Prop-firm evaluation is not built yet. No account size, rule set or drawdown limit is recorded for this report, so nothing is simulated.";
+  }
   function renderDetail() {
     const s = STATE.detail;
     if (!s) { setSection("strategy-library"); return; }
     const displayName = strategyDisplayName(s);
     setDocumentTitle(displayName + " strategy");
     $("#detail-title").textContent = displayName;
-    $("#detail-sub").textContent = s.platform;
+    $("#detail-sub").textContent = s.platform + (s.instrument ? " · " + s.instrument : "");
     renderDetailVariants(s);
     $("#detail-equity-title").textContent = displayName + " · " + s.platform + " equity";
     renderStrategyProfile(s);
+    renderIdentity(s);
 
     const canvas = $("#detail-canvas");
     setDetailTab(STATE.detailTab);
     attachChartObserver(canvas, () => renderStrategyCurve(STATE.detail), true);
+    renderStrategyCurve(s);
 
     renderDetailMetrics(s);
   }
@@ -4934,12 +6098,312 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
       trades: activity.reduce((total, day) => total + day.source_events, 0), closed_trades: activity.reduce((total, day) => total + day.closed_rows, 0),
       first_date: activity[0]?.date || "—", last_date: activity.at(-1)?.date || "—"};
   }
+  function detailMetricRows(s, allTime) {
+    const ratio = value => Number.isFinite(value) ? fmtNum(value) : "—";
+    const commission = value => {
+      if (!allTime) return ["Commission", "—", ""];
+      if (!Number.isFinite(value) || value === 0) return ["Commission", "In net P&L", ""];
+      return ["Commission", fmtUsd(value), clsSign(value)];
+    };
+    return [
+      ["Total net P&L", fmtUsd(s.total_net_pnl_usd), clsSign(s.total_net_pnl_usd)],
+      ["Daily profit factor", ratio(s.daily_profit_factor), ""],
+      ["Sharpe (252)", s.daily_sharpe_252.toFixed(2), ""],
+      ["Max drawdown", fmtUsd(s.max_drawdown_usd, false), "neg"],
+      ["P&L / max DD", ratio(s.net_profit_to_max_drawdown), ""],
+      ["Positive days", s.positive_days_share.toFixed(1) + "%", ""],
+      ["Best day", fmtUsd(s.best_day_usd), clsSign(s.best_day_usd)],
+      ["Worst day", fmtUsd(s.worst_day_usd, false), "neg"],
+      ["Daily P&L std", fmtUsd(s.daily_pnl_std_usd), ""],
+      ["Source events", s.trades.toLocaleString(), ""],
+      ["Closed trade / exit rows", s.closed_trades.toLocaleString(), ""],
+      ["Active days", s.active_days.toLocaleString(), ""],
+      ["First date", s.first_date, ""],
+      ["Last date", s.last_date, ""],
+      ["Status", s.status || "parsed", ""],
+      commission(Number(s.commission_cashflow_sum_usd)),
+      ["Positive active months", allTime && Number.isFinite(s.positive_active_month_share) ? s.positive_active_month_share.toFixed(1) + "%" : "—", ""]
+    ];
+  }
+  function detailMetricCell(label, value, tone) {
+    const cell = document.createElement("div");
+    cell.className = "showcase-metric";
+    const dt = document.createElement("dt");
+    dt.textContent = label;
+    const dd = document.createElement("dd");
+    dd.textContent = value;
+    if (tone) dd.classList.add(tone);
+    cell.append(dt, dd);
+    return cell;
+  }
+  /* Trade-ledger metrics are computed from the recorded trade rows only; no estimate when rows are absent. */
+  function tradeLedgerMetrics(rows) {
+    const wins = rows.filter(row => row.net_pnl > 0), losses = rows.filter(row => row.net_pnl < 0);
+    const grossWin = wins.reduce((t, r) => t + r.net_pnl, 0);
+    const grossLoss = -losses.reduce((t, r) => t + r.net_pnl, 0);
+    const avgWin = wins.length ? grossWin / wins.length : 0;
+    const avgLoss = losses.length ? grossLoss / losses.length : 0;
+    let winStreak = 0, lossStreak = 0, runWin = 0, runLoss = 0;
+    for (const row of rows) {
+      if (row.net_pnl > 0) { runWin++; runLoss = 0; } else if (row.net_pnl < 0) { runLoss++; runWin = 0; } else { runWin = 0; runLoss = 0; }
+      winStreak = Math.max(winStreak, runWin);
+      lossStreak = Math.max(lossStreak, runLoss);
+    }
+    const largestWin = rows.reduce((best, row) => Math.max(best, row.net_pnl), -Infinity);
+    const largestLoss = rows.reduce((worst, row) => Math.min(worst, row.net_pnl), Infinity);
+    return {
+      count: rows.length, wins: wins.length, losses: losses.length,
+      winRate: rows.length ? wins.length / rows.length * 100 : 0,
+      expectancy: rows.length ? (grossWin - grossLoss) / rows.length : 0,
+      avgWin, avgLoss, payoff: avgLoss ? avgWin / avgLoss : null,
+      profitFactor: grossLoss ? grossWin / grossLoss : null,
+      winStreak, lossStreak, largestWin, largestLoss
+    };
+  }
+  function renderTradeLedger(strategy, range) {
+    const wrap = $("#detail-ledger"), list = $("#detail-ledger-metrics"), split = $("#detail-ledger-split"), title = $("#detail-ledger-title");
+    if (!wrap || !list) return;
+    wrap.hidden = true;
+    list.replaceChildren();
+    if (split) split.replaceChildren();
+    return loadStrategyTrades().then(data => {
+      if (STATE.detail !== strategy || STATE.timeRange !== range) return;
+      const entry = data[strategy.platform + "::" + strategy.name];
+      if (!entry || !entry.available || !Array.isArray(entry.rows) || !entry.rows.length) return;
+      if (!entry.rows.every(row => Number.isFinite(row.net_pnl) && typeof row.exit_timestamp === "string")) return;
+      const dates = new Set(detailSeries(strategy).map(point => point.d));
+      const rows = range === "all" ? entry.rows : entry.rows.filter(row => dates.has(row.exit_timestamp.slice(0, 10)));
+      if (!rows.length) return;
+      const m = tradeLedgerMetrics(rows);
+      const ratio = value => Number.isFinite(value) ? fmtNum(value) : "—";
+      const cells = [
+        ["Closed trades", m.count.toLocaleString(), ""],
+        ["Win rate", m.winRate.toFixed(1) + "%", ""],
+        ["Expectancy / trade", fmtUsd(m.expectancy), clsSign(m.expectancy)],
+        ["Avg win", fmtUsd(m.avgWin), "pos"],
+        ["Avg loss", fmtUsd(-m.avgLoss, false), "neg"],
+        ["Avg R:R", m.payoff === null ? "—" : m.payoff.toFixed(2), ""],
+        ["Trade profit factor", m.profitFactor === null ? "—" : ratio(m.profitFactor), ""],
+        ["Win streak", String(m.winStreak), ""],
+        ["Loss streak", String(m.lossStreak), ""],
+        ["Largest win", fmtUsd(m.largestWin), "pos"],
+        ["Largest loss", fmtUsd(m.largestLoss, false), "neg"]
+      ];
+      list.replaceChildren(...cells.map(([label, value, tone]) => detailMetricCell(label, value, tone)));
+      if (title) title.textContent = "Trade ledger · " + m.count.toLocaleString() + " closed trades";
+      if (split) {
+        const total = m.wins + m.losses || 1;
+        const bar = document.createElement("div");
+        bar.className = "showcase-split-bar";
+        const win = document.createElement("span");
+        win.className = "showcase-split-win";
+        win.style.width = (m.wins / total * 100).toFixed(2) + "%";
+        const loss = document.createElement("span");
+        loss.className = "showcase-split-loss";
+        loss.style.width = (m.losses / total * 100).toFixed(2) + "%";
+        bar.append(win, loss);
+        const legend = document.createElement("p");
+        legend.className = "showcase-split-legend";
+        legend.textContent = "Win / loss: " + m.wins.toLocaleString() + " wins · " + m.losses.toLocaleString() + " losses";
+        split.append(bar, legend);
+      }
+      wrap.hidden = false;
+    }).catch(() => {});
+  }
+  const MONTH_LABELS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  const compactUsd = v => {
+    v = Math.round(money(v));
+    const abs = Math.abs(v).toLocaleString("en-US");
+    return (v > 0 ? "+$" : v < 0 ? "−$" : "$") + abs;
+  };
+  /* Monthly grid, daily distribution and side/instrument split all derive from the
+     recorded rows only; each section hides itself when the report has no rows. */
+  function renderDetailResultsSections(strategy) {
+    const sections = ["#detail-monthly", "#detail-distribution", "#detail-breakdown", "#detail-timing", "#detail-recovery", "#detail-interval", "#detail-yearly", "#detail-holding"].map(id => $(id)).filter(Boolean);
+    sections.forEach(section => { section.hidden = true; });
+    const range = STATE.timeRange;
+    return loadStrategyTrades().then(data => {
+      if (STATE.detail !== strategy || STATE.timeRange !== range) return;
+      const entry = data[strategy.platform + "::" + strategy.name];
+      if (!entry || !entry.available || !Array.isArray(entry.rows) || !entry.rows.length) return;
+      if (!entry.rows.every(row => Number.isFinite(row.net_pnl) && typeof row.exit_timestamp === "string")) return;
+      const dates = new Set(detailSeries(strategy).map(point => point.d));
+      const rows = range === "all" ? entry.rows : entry.rows.filter(row => dates.has(row.exit_timestamp.slice(0, 10)));
+      const activity = (entry.daily_activity || []).filter(day => dates.has(day.date));
+      if (!rows.length || !activity.length) return;
+
+      const months = new Map();
+      for (const day of activity) {
+        const key = day.date.slice(0, 7);
+        months.set(key, (months.get(key) || 0) + day.net_pnl);
+      }
+      const years = [...new Set([...months.keys()].map(key => key.slice(0, 4)))].sort();
+      if (years.length && $("#detail-monthly")) {
+        $("#detail-monthly-head").innerHTML = "<tr><th>Year</th>" + MONTH_LABELS.map(label => "<th>" + label + "</th>").join("") + "<th>Year total</th></tr>";
+        $("#detail-monthly-rows").innerHTML = years.map(year => {
+          const cells = MONTH_LABELS.map((_, index) => {
+            const key = year + "-" + String(index + 1).padStart(2, "0");
+            return months.has(key) ? [compactUsd(months.get(key)), clsSign(months.get(key))] : ["—", ""];
+          });
+          let total = 0;
+          for (const [key, value] of months) if (key.startsWith(year + "-")) total += value;
+          cells.push([compactUsd(total), clsSign(total)]);
+          return "<tr><th scope='row'>" + year + "</th>" + cells.map(([text, tone]) => "<td" + (tone ? " class='" + tone + "'" : "") + ">" + esc(text) + "</td>").join("") + "</tr>";
+        }).join("");
+        $("#detail-monthly-note").textContent = "Sum of recorded daily net P&L per calendar month. A dash means the month has no recorded observations in this scope.";
+        $("#detail-monthly").hidden = false;
+      }
+
+      const active = activity.filter(day => day.closed_rows > 0).map(day => day.net_pnl);
+      if (active.length && $("#detail-distribution")) {
+        const values = [...active].sort((a, b) => a - b);
+        const median = values.length % 2 ? values[(values.length - 1) / 2] : (values[values.length / 2 - 1] + values[values.length / 2]) / 2;
+        const mean = values.reduce((sum, value) => sum + value, 0) / values.length;
+        const bound = Math.max(Math.abs(values[0]), Math.abs(values.at(-1))) || 1;
+        const buckets = Array.from({ length: 9 }, (_, index) => {
+          const low = -bound + (2 * bound) * index / 9, high = -bound + (2 * bound) * (index + 1) / 9;
+          return { low, high, count: values.filter(value => value >= low && (index === 8 ? value <= high : value < high)).length };
+        });
+        const peak = Math.max(...buckets.map(bucket => bucket.count)) || 1;
+        $("#detail-distribution-rows").innerHTML = buckets.map(bucket => "<li><span class='dist-range'>" + compactUsd(bucket.low) + " to " + compactUsd(bucket.high) + "</span><span class='dist-bar " + clsSign(bucket.low + bucket.high) + "' style='width:" + (bucket.count / peak * 100).toFixed(2) + "%'></span><span class='dist-count'>" + bucket.count + "</span></li>").join("");
+        $("#detail-distribution-note").textContent = active.length.toLocaleString() + " active days · mean " + fmtUsd(mean) + " · median " + fmtUsd(median) + " · best " + fmtUsd(values.at(-1)) + " · worst " + fmtUsd(values[0]) + ". Active days only; flat days carry no trade.";
+        $("#detail-distribution").hidden = false;
+      }
+
+      const statRow = (label, list) => {
+        const wins = list.filter(row => row.net_pnl > 0).length;
+        const net = list.reduce((sum, row) => sum + row.net_pnl, 0);
+        return "<tr><th scope='row'>" + esc(label) + "</th><td>" + list.length.toLocaleString() + "</td><td>" + (wins / list.length * 100).toFixed(1) + "%</td><td class='" + clsSign(net) + "'>" + fmtUsd(net) + "</td></tr>";
+      };
+      const group = (label, key, list) => (list.length ? statRow(label + " " + key, list) : "");
+      const byKey = key => {
+        const map = new Map();
+        for (const row of rows) {
+          const value = key(row);
+          if (typeof value !== "string" || !value) continue;
+          if (!map.has(value)) map.set(value, []);
+          map.get(value).push(row);
+        }
+        return [...map].sort((a, b) => b[1].length - a[1].length);
+      };
+      const bySide = byKey(row => row.side);
+      const byInstrument = byKey(row => row.instrument);
+      const body = bySide.map(([key, list]) => group("Side", key, list)).join("") + byInstrument.map(([key, list]) => group("Instrument", key, list)).join("");
+      if (body && $("#detail-breakdown")) {
+        $("#detail-breakdown-rows").innerHTML = body;
+        $("#detail-breakdown-note").textContent = rows.length.toLocaleString() + " recorded closed-trade rows in this scope, grouped from the exported side and instrument fields. Win rate counts rows with net P&L above zero.";
+        $("#detail-breakdown").hidden = false;
+      }
+
+      const WEEKDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+      const bucket = (keyFn, order) => {
+        const map = new Map();
+        for (const row of rows) {
+          const key = keyFn(row);
+          if (key === null) continue;
+          if (!map.has(key)) map.set(key, []);
+          map.get(key).push(row);
+        }
+        return order ? order.filter(key => map.has(key)).map(key => [key, map.get(key)]) : [...map];
+      };
+      const weekday = bucket(row => {
+        const day = new Date(String(row.entry_timestamp).slice(0, 10) + "T00:00:00Z");
+        return Number.isNaN(day.getTime()) ? null : WEEKDAYS[day.getUTCDay()];
+      }, WEEKDAYS);
+      const hour = bucket(row => (/^\d{4}-\d{2}-\d{2} \d{2}/.test(String(row.entry_timestamp)) ? String(row.entry_timestamp).slice(11, 13) + ":00" : null)).sort((a, b) => a[0].localeCompare(b[0]));
+      if ((weekday.length || hour.length) && $("#detail-timing")) {
+        $("#detail-timing-weekday").innerHTML = weekday.map(([key, list]) => statRow(key, list)).join("") || "<tr><td colspan='4'>No recorded weekday field.</td></tr>";
+        $("#detail-timing-hour").innerHTML = hour.map(([key, list]) => statRow(key, list)).join("") || "<tr><td colspan='4'>No recorded entry timestamp.</td></tr>";
+        $("#detail-timing-note").textContent = rows.length.toLocaleString() + " recorded closed-trade rows in this scope. Weekdays and hours come from the recorded entry timestamp exactly as exported, without timezone conversion.";
+        $("#detail-timing").hidden = false;
+      }
+
+      let risk = null;
+      try { risk = researchRisk(rows); } catch { risk = null; }
+      if (risk && risk.episodes.length && $("#detail-recovery")) {
+        $("#detail-recovery-rows").innerHTML = risk.episodes.slice(0, 10).map(episode =>
+          "<tr><th scope='row'>" + esc(String(episode.trough)) + "</th><td>" + esc(String(episode.peak)) + "</td><td class='neg'>" + fmtUsd(-episode.depth) + "</td><td>" +
+          (episode.recovery ? esc(String(episode.recovery)) + " · " + episode.recoveryTrades + " trades" : "Not recovered in this scope") + "</td></tr>"
+        ).join("");
+        $("#detail-recovery-note").textContent = "Deepest " + Math.min(10, risk.episodes.length) + " of " + risk.episodes.length + " drawdown periods in trade-close order. Durations count completed trades, not calendar time.";
+        $("#detail-recovery").hidden = false;
+      }
+
+      const values = rows.map(row => row.net_pnl);
+      if (values.length >= 20 && $("#detail-interval")) {
+        const paths = 2000, state = { value: 41729 };
+        const random = () => { state.value ^= state.value << 13; state.value ^= state.value >>> 17; state.value ^= state.value << 5; return (state.value >>> 0) / 4294967296; };
+        const means = [], medians = [], winRates = [], sample = new Array(values.length);
+        for (let path = 0; path < paths; path++) {
+          let sum = 0, wins = 0;
+          for (let index = 0; index < values.length; index++) {
+            const value = values[Math.floor(random() * values.length)];
+            sample[index] = value; sum += value; if (value > 0) wins += 1;
+          }
+          sample.sort((a, b) => a - b);
+          means.push(sum / values.length);
+          winRates.push(wins / values.length);
+          medians.push(values.length % 2 ? sample[(values.length - 1) / 2] : (sample[values.length / 2 - 1] + sample[values.length / 2]) / 2);
+        }
+        const percentile = (list, part) => { const sorted = [...list].sort((a, b) => a - b); return sorted[Math.max(0, Math.ceil(part * sorted.length) - 1)]; };
+        const sortedValues = [...values].sort((a, b) => a - b);
+        const recordedMedian = values.length % 2 ? sortedValues[(values.length - 1) / 2] : (sortedValues[values.length / 2 - 1] + sortedValues[values.length / 2]) / 2;
+        const rowsOut = [
+          ["Mean net P&L per trade", fmtUsd(values.reduce((sum, value) => sum + value, 0) / values.length), means],
+          ["Median net P&L per trade", fmtUsd(recordedMedian), medians],
+          ["Win rate", (values.filter(value => value > 0).length / values.length * 100).toFixed(1) + "%", winRates, true]
+        ];
+        $("#detail-interval-rows").innerHTML = rowsOut.map(([label, actual, list, isRate]) => {
+          const low = percentile(list, 0.025), high = percentile(list, 0.975);
+          const show = value => (isRate ? (value * 100).toFixed(1) + "%" : fmtUsd(value));
+          return "<tr><th scope='row'>" + esc(label) + "</th><td>" + esc(actual) + "</td><td>" + esc(show(low)) + "</td><td>" + esc(show(high)) + "</td></tr>";
+        }).join("");
+        $("#detail-interval-note").textContent = paths.toLocaleString() + " resamples with replacement of the " + values.length.toLocaleString() + " recorded closed-trade rows (seed 41729). Bounds are the 2.5th and 97.5th resampled percentiles; they describe this recorded sample, not a forecast.";
+        $("#detail-interval").hidden = false;
+      }
+
+      const byYear = new Map();
+      for (const row of rows) {
+        const year = String(row.exit_timestamp).slice(0, 4);
+        if (!/^\d{4}$/.test(year)) continue;
+        if (!byYear.has(year)) byYear.set(year, []);
+        byYear.get(year).push(row);
+      }
+      if (byYear.size && $("#detail-yearly")) {
+        const order = [...byYear.keys()].sort();
+        $("#detail-yearly-rows").innerHTML = order.map(year => {
+          const list = byYear.get(year), wins = list.filter(row => row.net_pnl > 0).length;
+          const net = list.reduce((sum, row) => sum + row.net_pnl, 0);
+          let draw = 0;
+          try { draw = researchRisk(list).maxDrawdown; } catch { draw = 0; }
+          return "<tr><th scope='row'>" + year + "</th><td>" + list.length.toLocaleString() + "</td><td>" + (wins / list.length * 100).toFixed(1) + "%</td><td class='" + clsSign(net) + "'>" + fmtUsd(net) + "</td><td class='neg'>−" + fmtUsd(draw, false) + "</td></tr>";
+        }).join("");
+        $("#detail-yearly-note").textContent = "Recorded closed trades grouped by the calendar year of the recorded exit timestamp. Drawdown is measured from the running peak inside each year, so it restarts every January.";
+        $("#detail-yearly").hidden = false;
+      }
+
+      const spans = rows.map(row => {
+        const start = Date.parse(String(row.entry_timestamp).replace(" ", "T") + "Z");
+        const end = Date.parse(String(row.exit_timestamp).replace(" ", "T") + "Z");
+        return Number.isFinite(start) && Number.isFinite(end) && end >= start ? end - start : null;
+      }).filter(value => value !== null);
+      if (spans.length && $("#detail-holding")) {
+        const bands = [[0, 6e4, "Under 1 minute"], [6e4, 36e5, "1 to 60 minutes"], [36e5, 144e5, "1 to 4 hours"], [144e5, 432e5, "4 to 12 hours"], [432e5, 864e5, "12 to 24 hours"], [864e5, 2592e5, "1 to 3 days"], [2592e5, Infinity, "Over 3 days"]];
+        const counts = bands.map(([low, high]) => spans.filter(value => value >= low && value < high).length);
+        const peak = Math.max(...counts) || 1;
+        $("#detail-holding-rows").innerHTML = bands.map(([low, high, label], index) => "<li><span class='dist-range'>" + label + "</span><span class='dist-bar plain' style='width:" + (counts[index] / peak * 100).toFixed(2) + "%'></span><span class='dist-count'>" + counts[index] + "</span></li>").join("");
+        $("#detail-holding-note").textContent = spans.length.toLocaleString() + " recorded closed-trade rows with usable entry and exit timestamps · median " + Math.round(spans.slice().sort((a, b) => a - b)[Math.floor(spans.length / 2)] / 60000) + " minutes. Clock difference between the exported timestamps, not trading time.";
+        $("#detail-holding").hidden = false;
+      }
+    }).catch(() => {});
+  }
   async function renderDetailMetrics(strategy) {
-    const tbody = $("#detail-metrics");
+    const list = $("#detail-metrics"), note = $("#detail-metrics-note");
     let s = strategy;
     const range = STATE.timeRange;
     if (range !== "all") {
-      tbody.innerHTML = "<tr><td colspan='2'>Loading period metrics…</td></tr>";
+      list.replaceChildren(detailMetricCell("Loading period metrics…", ""));
+      if (note) note.textContent = "";
       try {
         const data = await loadStrategyTrades();
         if (STATE.detail !== strategy || STATE.timeRange !== range) return;
@@ -4950,57 +6414,58 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
         renderStrategyCurve(strategy);
       } catch {
         if (STATE.detail !== strategy || STATE.timeRange !== range) return;
-        tbody.innerHTML = "<tr><td colspan='2'>Period metrics could not load. Select the period again to retry.</td></tr>";
+        list.replaceChildren(detailMetricCell("Period metrics could not load. Select the period again to retry.", ""));
+        if (note) note.textContent = "";
         return;
       }
     }
-    tbody.replaceChildren();
-    const ratio = value => Number.isFinite(value) ? fmtNum(value) : "—";
-    const rows = [
-      ["Total net P&L", fmtUsd(s.total_net_pnl_usd)],
-      ["Daily profit factor", ratio(s.daily_profit_factor)],
-      ["Sharpe (252)", s.daily_sharpe_252.toFixed(2)],
-      ["Max drawdown", fmtUsd(s.max_drawdown_usd, false)],
-      ["P&L / max DD", ratio(s.net_profit_to_max_drawdown)],
-      ["Positive days", s.positive_days_share.toFixed(1) + "%"],
-      ["Best day", fmtUsd(s.best_day_usd)],
-      ["Worst day", fmtUsd(s.worst_day_usd, false)],
-      ["Daily P&L std", fmtUsd(s.daily_pnl_std_usd)],
-      ["Source events", s.trades.toLocaleString()],
-      ["Closed trade / exit rows", s.closed_trades.toLocaleString()],
-      ["Active days", s.active_days.toLocaleString()],
-      ["First date", s.first_date],
-      ["Last date", s.last_date],
-      ["Status", esc((s.status || "parsed"))],
-    ];
-    rows.forEach(([label, value]) => {
-      const tr = document.createElement("tr");
-      tr.innerHTML = "<td style='padding:6px 8px;border-bottom:1px solid var(--rule);color:var(--muted);font-size:12px'>" + esc(label) + "</td>" +
-                     "<td style='padding:6px 8px;border-bottom:1px solid var(--rule);text-align:right;font-family:IBM Plex Mono,monospace;font-variant-numeric:tabular-nums'>" + value + "</td>";
-      tbody.appendChild(tr);
-    });
+    const rows = detailMetricRows(s, range === "all");
+    list.replaceChildren(...rows.map(([label, value, tone]) => detailMetricCell(label, value, tone)));
+    if (note) note.textContent = range === "all"
+      ? "Daily net P&L aggregates from the recorded report. “Source events” counts exported events; “closed trade / exit rows” counts exit rows, not round-trip trades. Commission and positive active months are recorded for the full report."
+      : "Daily net P&L aggregates over the selected period. “Source events” counts exported events; “closed trade / exit rows” counts exit rows, not round-trip trades. Commission and positive active months are not recalculated for a partial period.";
+    renderTradeLedger(strategy, range);
+    renderDetailResultsSections(strategy);
   }
 
+  function detailDrawdownSeries(series) {
+    let peak = -Infinity;
+    return series.map(point => {
+      const value = money(point.v);
+      peak = Math.max(peak, value);
+      return { d: point.d, v: value - peak, tip: point.tip };
+    });
+  }
   function renderStrategyCurve(s) {
     if (!s) return;
-    const series = detailSeries(s);
-    $("#detail-equity-note").textContent = (series.length ? series[0].d + " to " + series.at(-1).d : "No dated observations") + " · daily net P&L";
+    const base = detailSeries(s);
+    const drawdown = detailDrawdownSeries(base);
+    const note = $("#detail-equity-note");
+    if (note) note.textContent = base.length ? base[0].d + " to " + base.at(-1).d + " · daily net P&L, drawdown below" : "No dated observations";
     const dataSource = STATE.timeRange === "all" ? s : strategyTradesData?.[s.platform + "::" + s.name]?.daily_activity || s;
-    renderEquityChart($("#detail-canvas"), dataSource, STATE.timeRange, () => series, null, s);
+    const canvas = $("#detail-canvas"), ddCanvas = $("#detail-dd-canvas");
+    /* The two plots share one x-axis: the equity plot draws the vertical grid, the
+       drawdown plot under it draws the single date row and reuses the same padding. */
+    renderEquityChart(canvas, dataSource, STATE.timeRange + "|equity", () => base, null, s, { variant: "equity", xLabels: false });
+    if (!canvas || !ddCanvas) return;
+    const pad = canvas._equityLayout ? { left: canvas._equityLayout.leftPad, right: canvas._equityLayout.rightPad } : null;
+    renderEquityChart(ddCanvas, dataSource, STATE.timeRange + "|drawdown", () => drawdown, null, s, { variant: "drawdown", pad, xLabels: true });
   }
   let strategyProfilesPromise;
   async function renderStrategyProfile(strategy) {
     $("#profile-summary").textContent = "Loading strategy profile…";
-    $("#detail-sub").textContent = strategy.platform;
     $("#profile-version-note").textContent = "";
     $("#profile-version-note").hidden = true;
     $("#profile-rules").hidden = false;
+    $("#profile-details").open = false;
+    $("#profile-parameter-details").open = false;
     $("#profile-asset").textContent = strategy.instrument || "Not recorded";
-    $("#profile-period").textContent = strategy.first_date + " to " + strategy.last_date;
+    $("#profile-period").textContent = strategy.first_date && strategy.last_date ? strategy.first_date + " to " + strategy.last_date : "Not recorded";
+    $("#profile-period-hint").textContent = Number.isFinite(strategy.active_days) && strategy.active_days > 0 ? strategy.active_days + " active days" : "";
     $("#profile-variant").textContent = strategy.platform;
     $("#profile-parameter-label").textContent = "Platform parameters";
     $("#profile-parameter-summary").textContent = "Checking recorded information…";
-    $("#profile-details").open = false;
+    $("#profile-parameter-count").textContent = "";
     for (const id of ["profile-thesis", "profile-rules", "profile-source-note", "profile-parameter-note", "profile-parameters"]) $("#" + id).textContent = "";
     try {
       if (!strategyProfilesPromise) strategyProfilesPromise = fetch("data/strategy-profiles.json?v=61e88761b181").then(response => {
@@ -5031,16 +6496,18 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
       $("#profile-variant").textContent = profile.variant || strategy.platform;
       $("#profile-parameter-label").textContent = profile.parameter_basis === "implementation_defaults" ? hasMechanism ? "Inspected source defaults" : "Implementation defaults" : "Recorded test inputs";
       $("#profile-parameter-summary").textContent = profile.parameters.length ? profile.parameters.length + " values · read-only" : "Not captured in the available record";
+      $("#profile-parameter-count").textContent = profile.parameters.length ? profile.parameters.length + " values" : "";
       $("#profile-parameter-note").textContent = profile.parameter_note || "";
       $("#profile-parameters").innerHTML = profile.parameters.map(item => "<dt>" + esc(item.name) + "</dt><dd>" + esc(item.value) + "</dd>").join("");
     } catch {
       if (STATE.detail !== strategy) return;
       $("#profile-summary").textContent = "Detailed strategy notes are unavailable. The asset and period above come from the recorded results.";
       $("#profile-parameter-summary").textContent = "Not captured in the available record";
+      $("#profile-parameter-count").textContent = "";
     }
   }
   function setDetailTab(tab) {
-    if (STATE.detailTab !== tab) resetEquityReveal($("#detail-canvas"));
+    if (!["results", "chart", "trades", "risk", "prop"].includes(tab)) tab = "results";
     STATE.detailTab = tab;
     $$("#detail-tabs button").forEach(button => {
       const selected = button.dataset.detailTab === tab;
@@ -5048,12 +6515,26 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
       button.setAttribute("aria-selected", String(selected));
       button.tabIndex = selected ? 0 : -1;
     });
-    $("#detail-equity").hidden = tab !== "equity";
-    $("#detail-trades").hidden = tab !== "trades";
-    if (tab === "equity") renderStrategyCurve(STATE.detail);
-    else renderStrategyTrades();
+    for (const id of ["results", "chart", "trades", "risk", "prop"]) {
+      const panel = $("#detail-" + id);
+      if (panel) panel.hidden = tab !== id;
+    }
+    if (tab === "trades") renderStrategyTrades();
+    else if (tab === "risk") renderDetailRisk();
   }
   $$("#detail-tabs button").forEach(button => button.addEventListener("click", () => setDetailTab(button.dataset.detailTab)));
+  function setEquityCollapsed(collapsed) {
+    const toggle = $("#detail-equity-toggle"), body = $("#detail-equity-body");
+    if (!toggle || !body) return;
+    STATE.equityCollapsed = collapsed;
+    body.hidden = collapsed;
+    toggle.setAttribute("aria-expanded", String(!collapsed));
+    toggle.setAttribute("aria-label", collapsed ? "Expand chart" : "Collapse chart");
+    toggle.title = collapsed ? "Expand chart" : "Collapse chart";
+    toggle.textContent = collapsed ? "+" : "\u2212";
+    if (!collapsed) renderStrategyCurve(STATE.detail);
+  }
+  $("#detail-equity-toggle")?.addEventListener("click", () => setEquityCollapsed(!STATE.equityCollapsed));
   let strategyTradesPromise;
   let strategyTradesData;
   function loadStrategyTrades() {
@@ -5102,6 +6583,85 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
   $("#detail-trades-prev").addEventListener("click", () => { STATE.tradePage--; renderStrategyTrades(); });
   $("#detail-trades-next").addEventListener("click", () => { STATE.tradePage++; renderStrategyTrades(); });
   $("#detail-trades-retry").addEventListener("click", renderStrategyTrades);
+
+  /* Risk tab: same recorded-scope rules as the trade ledger. Trade-close drawdown
+     periods and sequence stress are computed only where completed trades exist. */
+  let detailRiskScope = null;
+  async function renderDetailRisk() {
+    const strategy = STATE.detail;
+    if (!strategy) return;
+    const status = $("#detail-risk-status"), dd = $("#detail-dd-detail"), mc = $("#detail-mc-detail");
+    status.textContent = "Loading completed trades…";
+    dd.hidden = mc.hidden = true;
+    detailRiskScope = null;
+    try {
+      const data = await loadStrategyTrades();
+      if (STATE.detail !== strategy || STATE.detailTab !== "risk") return;
+      const entry = data[strategy.platform + "::" + strategy.name];
+      if (!entry || entry.platform !== strategy.platform || entry.strategy !== strategy.name || !Array.isArray(entry.rows)) throw new Error("Invalid trade data");
+      if (!entry.available) {
+        status.textContent = "Completed trades are unavailable for this report. Its source records individual deal cashflows and daily activity, not completed trade rows, so trade-close drawdown periods and sequence stress cannot be computed. No risk values are estimated.";
+        return;
+      }
+      const dates = new Set(detailSeries(strategy).map(point => point.d));
+      const rows = (STATE.timeRange === "all" ? entry.rows : entry.rows.filter(row => dates.has(row.exit_timestamp.slice(0, 10))))
+        .slice().sort((a, b) => a.exit_timestamp.localeCompare(b.exit_timestamp));
+      if (!rows.length) {
+        status.textContent = "No completed trades fall inside the selected period, so drawdown periods and sequence stress cannot be computed for it.";
+        return;
+      }
+      if (!rows.every(row => Number.isFinite(row.net_pnl))) throw new Error("Invalid trade rows");
+      detailRiskScope = rows;
+      const risk = researchRisk(rows);
+      status.textContent = rows.length.toLocaleString() + " completed trades · " + (STATE.timeRange === "all" ? "all recorded dates" : "selected period, by exit date") + ". Timestamps as exported; timezone not converted.";
+      const body = $("#detail-dd-rows");
+      body.replaceChildren();
+      risk.episodes.slice(0, 10).forEach(episode => {
+        const tr = document.createElement("tr");
+        [fmtUsd(episode.depth, false), episode.peak, episode.trough, episode.recovery || "Not recovered at end of record", episode.recoveryTrades ?? "Not recovered"].forEach(value => {
+          const td = document.createElement("td");
+          td.textContent = value;
+          tr.append(td);
+        });
+        body.append(tr);
+      });
+      $("#detail-dd-status").textContent = risk.episodes.length
+        ? "Deepest " + Math.min(10, risk.episodes.length) + " of " + risk.episodes.length + " drawdown periods. Durations use completed-trade counts, not inferred calendar time."
+        : "No trade-close drawdown in this recorded scope.";
+      dd.hidden = mc.hidden = false;
+      $("#detail-mc-results").hidden = true;
+      $("#detail-mc-status").textContent = "Runs locally on explicit request. Simulation results are not saved as recorded performance.";
+    } catch {
+      strategyTradesPromise = null;
+      if (STATE.detail !== strategy || STATE.detailTab !== "risk") return;
+      status.textContent = "Risk analysis could not load because the completed trades could not be read. Select the Risk tab again to retry.";
+    }
+  }
+  $("#detail-mc-run").addEventListener("click", () => {
+    const status = $("#detail-mc-status"), results = $("#detail-mc-results");
+    results.hidden = true;
+    if (!detailRiskScope?.length) {
+      status.textContent = "No validated completed-trade scope is available.";
+      return;
+    }
+    try {
+      const thresholdText = $("#detail-mc-threshold").value, threshold = thresholdText === "" ? null : Number(thresholdText);
+      if (threshold !== null && (!Number.isFinite(threshold) || threshold <= 0)) throw new Error("Invalid threshold");
+      const output = researchSequenceStress(detailRiskScope, Number($("#detail-mc-paths").value), Number($("#detail-mc-seed").value));
+      const fields = [
+        ["Simulated drawdown · P05", fmtUsd(output.p05, false)],
+        ["Simulated drawdown · median", fmtUsd(output.median, false)],
+        ["Simulated drawdown · P95", fmtUsd(output.p95, false)],
+        ["Worst simulated drawdown", fmtUsd(output.worst, false)]
+      ];
+      if (threshold !== null) fields.push(["Paths exceeding " + fmtUsd(threshold, false), output.drawdowns.filter(value => value > threshold).length + " of " + output.paths]);
+      researchMetricList(results, fields);
+      results.hidden = false;
+      status.textContent = output.paths + " simulated paths · seed " + output.seed + " · " + output.algorithm + " · " + detailRiskScope.length + " recorded trades per path · unchanged final net P&L " + fmtUsd(output.finalNet) + ". Nearest-rank percentiles; trade-close drawdown from a zero initial baseline. No prop pass/fail conclusion.";
+    } catch {
+      status.textContent = "Enter 32–1,000 paths, a seed from 1 to 4,294,967,295 and a positive optional threshold. Scope is limited to 5 million trade evaluations per request.";
+    }
+  });
 
   /* monitor sort: one native select, so the tile grid never fakes a table header */
   function syncMonitorSort() {
@@ -5204,7 +6764,8 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
     if (!next || next === STATE.detail) return;
     STATE.detail = next; STATE.tradePage = 0;
     const entry = history.state?.edgeosLibraryDetail;
-    if (entry) saveDrillDownParent({ edgeosLibraryDetail: { ...entry, platform: next.platform, name: next.name } });
+    if (entry) saveDrillDownParent({ edgeosLibraryDetail: { ...entry, platform: next.platform, name: next.name } }, detailHash(next));
+    else { try { history.replaceState(history.state, "", detailHash(next)); } catch (_) { /* variant still renders */ } }
     renderDetail();
   });
 
@@ -5235,6 +6796,7 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
         renderStrategyCurve(STATE.detail);
         renderDetailMetrics(STATE.detail);
         if (STATE.detailTab === "trades") renderStrategyTrades();
+        else if (STATE.detailTab === "risk") renderDetailRisk();
       }
     });
   });

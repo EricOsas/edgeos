@@ -280,7 +280,7 @@ async () => {
     gotobiDetail.click();
     await wait(() => $('#detail-title').textContent.trim() && !$('#detail').hidden, 'Gotobi detail');
     assert(!$('#detail-title').textContent.includes(source.instrument), 'Gotobi detail heading does not repeat its asset');
-    assert($('#profile-asset').textContent.trim() === source.instrument, 'Gotobi detail still shows the traded asset in its own slot');
+    assert($('#detail-sub').textContent.includes(source.instrument), 'Gotobi detail still names the traded asset in its own slot');
     $('#detail-close').click();
   }
   $('.canvas').scrollTop = 0;

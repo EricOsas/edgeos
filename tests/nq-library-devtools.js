@@ -87,21 +87,25 @@ async () => {
   assert($('#profile-source-note').textContent.includes(source.source_reference.revision) && $('#profile-source-note').textContent.includes(source.source_reference.sha256), 'Full source reference is available');
   const parameters = [...document.querySelectorAll('#profile-parameters dt')].map(term => ({name: term.textContent, value: term.nextElementSibling.textContent}));
   assert(JSON.stringify(parameters) === JSON.stringify(source.parameters), 'Parameter names and values preserved');
-  const contentGap = rect(sections[0]).top - rect(summary).bottom;
-  const sectionGaps = sections.slice(1).map((section, index) => rect(section.querySelector('h4')).top - rect(sections[index].querySelector('p')).bottom);
+  const summaryGap = rect($('.profile-detail-body')).top - rect(summary).bottom;
+  const sectionGaps = sections.slice(1).map((section, index) => {
+    const a = rect(sections[index]), b = rect(section);
+    const vertical = b.top - a.bottom, horizontal = b.left - a.right;
+    return vertical > 0 ? vertical : horizontal;
+  });
   assert(rect(summary).height >= 44, 'Disclosure target is at least 44px');
-  assert(contentGap >= 12 && contentGap <= 17, 'Expanded content has 12–16px clear space');
-  assert(sectionGaps.every(gap => gap >= 12 && gap <= 21), 'Mechanism paragraphs remain separated');
+  assert(summaryGap >= 12 && summaryGap <= 17, 'Expanded body has 12–16px clear space below the disclosure');
+  assert(sectionGaps.every(gap => gap >= 12 && gap <= 21), 'Mechanism sections stay separated in their column or row');
   const background = getComputedStyle($('#strategy-profile')).backgroundColor;
   const textContrast = contrast(getComputedStyle(sections[0].querySelector('p')).color, background);
   const controlContrast = contrast(getComputedStyle(summary).color, background);
   const noteContrast = Math.min(...['#profile-source-note', '#profile-version-note', '#profile-parameter-note'].map(selector => contrast(getComputedStyle($(selector)).color, background)));
   assert(textContrast >= 4.5 && controlContrast >= 4.5 && noteContrast >= 4.5, 'Profile text, source notes and disclosure meet 4.5:1 contrast');
   assert($('.canvas').scrollWidth <= $('.canvas').clientWidth + 1, 'No page horizontal overflow');
-  const measurements = {targetHeight: rect(summary).height, contentGap, minSectionGap: Math.min(...sectionGaps), textContrast, controlContrast, noteContrast};
+  const measurements = {targetHeight: rect(summary).height, summaryGap, minSectionGap: Math.min(...sectionGaps), textContrast, controlContrast, noteContrast};
   for (const [platform, name] of [['MT5', 'NQ Precision Bot'], ['NT8', 'Sigma ORB']]) {
     await open(platform, name);
-    assert($('#detail-sub').textContent === platform, 'Source subtitle does not leak to another profile');
+    assert($('#detail-sub').textContent === platform || $('#detail-sub').textContent.startsWith(platform + ' · '), 'Source subtitle does not leak to another profile');
     assert($('#profile-version-note').hidden && !$('#profile-version-note').textContent, 'Source/result note resets');
     assert(!document.querySelector('.profile-mechanism') && !$('#profile-rules').hidden, 'Generic profile is restored');
     const profile = profiles[platform + '::' + name];
