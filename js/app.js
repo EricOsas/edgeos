@@ -60,7 +60,7 @@ function updateChatGreeting(fresh = false) {
   const savedRange = localStorage.getItem("edgeos:timeRange") || "all";
 const VALID_RANGES = ["all", "1y", "1q", "1m", "1w", "1d"];
 if (!VALID_RANGES.includes(savedRange)) localStorage.removeItem("edgeos:timeRange");
-const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrategy: null, overviewFamilyChoice: {}, sort: { key: "pnl", dir: -1 }, detail: null, detailTab: "results", equityCollapsed: false, tradePage: 0, libSubTab: "library", libFamilyChoice: {}, pin: false, expanded: false, timeRange: savedRange };
+const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrategy: null, overviewFamilyChoice: {}, sort: { key: "pnl", dir: -1 }, detail: null, equityCollapsed: false, tradePage: 0, libSubTab: "library", libFamilyChoice: {}, pin: false, expanded: false, timeRange: savedRange };
 
   /* One endpoint meta drives AI and the accounts Worker. On a static host such as here.now,
      relative /api/* would 404, so account calls use the Worker origin and cross-site credentials. */
@@ -4665,7 +4665,7 @@ if (connectElement) connectElement.addEventListener("click", () => {
     if (detailRoute) {
       const routed = strategyForDetailRoute(detailRoute);
       if (routed) {
-        STATE.detail = routed; STATE.detailTab = "results"; STATE.tradePage = 0;
+        STATE.detail = routed; STATE.tradePage = 0;
         setSection("detail");
         return;
       }
@@ -5853,7 +5853,7 @@ if (connectElement) connectElement.addEventListener("click", () => {
   function restoreLibraryDetail(detail) {
     const strategy = detail && STATE.strategies.find((s) => s.platform === detail.platform && s.name === detail.name);
     if (!strategy) return false;
-    STATE.detail = strategy; STATE.detailTab = "results"; STATE.tradePage = 0;
+    STATE.detail = strategy; STATE.tradePage = 0;
     setSection("detail");
     return true;
   }
@@ -6042,16 +6042,18 @@ if (connectElement) connectElement.addEventListener("click", () => {
     select.value = strategy.name;
   }
 
-  /* detail panel: profile card, its own equity card, then the showcase card */
+  /* detail panel: profile card, summary, its own equity card, then one card per analysis section */
   function renderIdentity(strategy) {
     const scope = $("#showcase-scope");
     if (scope) scope.textContent = (strategy.first_date && strategy.last_date ? strategy.first_date + " → " + strategy.last_date + " · " : "") + "Recorded research results, not live trading.";
     const provenance = $("#showcase-provenance");
     if (provenance) provenance.textContent = strategy.source_file ? "Report · " + strategy.source_file : "Report not recorded";
     const risk = $("#detail-risk-status");
-    if (risk) risk.textContent = "Risk analysis loads from this report's completed trades when the Risk tab is opened.";
+    if (risk) risk.textContent = "Risk analysis loads from this report's completed trades as this card comes into view.";
     const prop = $("#detail-prop-status");
     if (prop) prop.textContent = "Prop-firm evaluation is not built yet. No account size, rule set or drawdown limit is recorded for this report, so nothing is simulated.";
+    const trades = $("#detail-trades-status");
+    if (trades && $("#detail-trades-wrap").hidden) trades.textContent = "Completed trades for this report load as the card comes into view.";
   }
   function renderDetail() {
     const s = STATE.detail;
@@ -6066,7 +6068,7 @@ if (connectElement) connectElement.addEventListener("click", () => {
     renderIdentity(s);
 
     const canvas = $("#detail-canvas");
-    setDetailTab(STATE.detailTab);
+    watchDetailCards();
     attachChartObserver(canvas, () => renderStrategyCurve(STATE.detail), true);
     renderStrategyCurve(s);
 
@@ -6506,23 +6508,23 @@ if (connectElement) connectElement.addEventListener("click", () => {
       $("#profile-parameter-count").textContent = "";
     }
   }
-  function setDetailTab(tab) {
-    if (!["results", "chart", "trades", "risk", "prop"].includes(tab)) tab = "results";
-    STATE.detailTab = tab;
-    $$("#detail-tabs button").forEach(button => {
-      const selected = button.dataset.detailTab === tab;
-      setButtonSelected(button, selected);
-      button.setAttribute("aria-selected", String(selected));
-      button.tabIndex = selected ? 0 : -1;
-    });
-    for (const id of ["results", "chart", "trades", "risk", "prop"]) {
-      const panel = $("#detail-" + id);
-      if (panel) panel.hidden = tab !== id;
-    }
-    if (tab === "trades") renderStrategyTrades();
-    else if (tab === "risk") renderDetailRisk();
+  /* Cards are always visible now, so the trade ledger and risk analysis load when
+     their card approaches the viewport rather than on a tab click. */
+  const detailCardObserver = "IntersectionObserver" in window
+    ? new IntersectionObserver(entries => {
+        for (const entry of entries) {
+          if (!entry.isIntersecting) continue;
+          if (entry.target.id === "detail-trades") renderStrategyTrades();
+          else if (entry.target.id === "detail-risk") renderDetailRisk();
+        }
+      }, { rootMargin: "400px 0px" })
+    : null;
+  function watchDetailCards() {
+    if (!detailCardObserver) { renderStrategyTrades(); renderDetailRisk(); return; }
+    // Re-arm on every strategy open so an already-visible card renders again.
+    detailCardObserver.disconnect();
+    for (const id of ["detail-trades", "detail-risk"]) detailCardObserver.observe($("#" + id));
   }
-  $$("#detail-tabs button").forEach(button => button.addEventListener("click", () => setDetailTab(button.dataset.detailTab)));
   function setEquityCollapsed(collapsed) {
     const toggle = $("#detail-equity-toggle"), body = $("#detail-equity-body");
     if (!toggle || !body) return;
@@ -6553,7 +6555,7 @@ if (connectElement) connectElement.addEventListener("click", () => {
     try {
       const range = STATE.timeRange;
       const data = await loadStrategyTrades();
-      if (STATE.detail !== strategy || STATE.detailTab !== "trades" || STATE.timeRange !== range) return;
+      if (STATE.detail !== strategy || STATE.timeRange !== range) return;
       const entry = data[strategy.platform + "::" + strategy.name];
       if (!entry || entry.platform !== strategy.platform || entry.strategy !== strategy.name || !Array.isArray(entry.rows)) throw new Error("Invalid trade data");
       if (!entry.available) {
@@ -6575,7 +6577,7 @@ if (connectElement) connectElement.addEventListener("click", () => {
       pages.hidden = rows.length <= pageSize;
     } catch {
       strategyTradesPromise = null;
-      if (STATE.detail !== strategy || STATE.detailTab !== "trades") return;
+      if (STATE.detail !== strategy) return;
       status.textContent = "Completed trades could not load. Please try again.";
       retry.hidden = false;
     }
@@ -6596,7 +6598,7 @@ if (connectElement) connectElement.addEventListener("click", () => {
     detailRiskScope = null;
     try {
       const data = await loadStrategyTrades();
-      if (STATE.detail !== strategy || STATE.detailTab !== "risk") return;
+      if (STATE.detail !== strategy) return;
       const entry = data[strategy.platform + "::" + strategy.name];
       if (!entry || entry.platform !== strategy.platform || entry.strategy !== strategy.name || !Array.isArray(entry.rows)) throw new Error("Invalid trade data");
       if (!entry.available) {
@@ -6633,8 +6635,8 @@ if (connectElement) connectElement.addEventListener("click", () => {
       $("#detail-mc-status").textContent = "Runs locally on explicit request. Simulation results are not saved as recorded performance.";
     } catch {
       strategyTradesPromise = null;
-      if (STATE.detail !== strategy || STATE.detailTab !== "risk") return;
-      status.textContent = "Risk analysis could not load because the completed trades could not be read. Select the Risk tab again to retry.";
+      if (STATE.detail !== strategy) return;
+      status.textContent = "Risk analysis could not load because the completed trades could not be read. Reopen this strategy to retry.";
     }
   }
   $("#detail-mc-run").addEventListener("click", () => {
@@ -6795,8 +6797,8 @@ if (connectElement) connectElement.addEventListener("click", () => {
         STATE.tradePage = 0;
         renderStrategyCurve(STATE.detail);
         renderDetailMetrics(STATE.detail);
-        if (STATE.detailTab === "trades") renderStrategyTrades();
-        else if (STATE.detailTab === "risk") renderDetailRisk();
+        renderStrategyTrades();
+        renderDetailRisk();
       }
     });
   });

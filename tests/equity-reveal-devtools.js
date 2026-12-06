@@ -170,8 +170,6 @@ async () => {
   assert(detailFrames.length >= 2, 'The strategy detail chart also reveals progressively');
   assert(detailFrames.some(f => f.index > 0 && f.index < detailCanvas._equityLayout.vals.length - 1), 'The detail reveal shows an intermediate historical prefix');
   assert(detailCanvas._equityReveal.starts === 1, 'The initial detail chart reveals once');
-  $('#detail-trades-tab').click();
-  await replay(detailCanvas, () => $('#detail-equity-tab').click(), 'Detail Equity tab return');
   await replay(detailCanvas, () => $('#detail .time-btn[data-range="1y"]').click(), 'Detail range change');
   const nextDetail = () => {
     $('#detail-close').click();

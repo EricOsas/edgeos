@@ -30,7 +30,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&family=Source+Serif+4:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/app.css?v=2f8c949c5c7b">
+<link rel="stylesheet" href="css/app.css?v=098b2e60bb98">
 <script>
   if ('serviceWorker' in navigator) {
     const hadController = !!navigator.serviceWorker.controller;
@@ -835,6 +835,11 @@
           </details>
         </section>
 
+        <section class="card detail-summary" id="detail-summary" aria-labelledby="detail-summary-title">
+          <div class="card-head"><div><h3 id="detail-summary-title">Summary and metrics</h3><p class="chart-caption" id="detail-metrics-note"></p></div></div>
+          <dl class="showcase-metrics" id="detail-metrics"></dl>
+        </section>
+
         <section class="card detail-equity-card" id="detail-equity-card" aria-labelledby="detail-equity-title">
           <div class="card-head detail-equity-head">
             <div class="equity-heading"><h3 id="detail-equity-title">Strategy equity</h3><p id="detail-equity-note"></p></div>
@@ -847,21 +852,16 @@
           </div>
         </section>
 
-        <section class="card detail-showcase" id="detail-showcase" aria-labelledby="showcase-heading">
+        <section class="card detail-chart-card" id="detail-chart" aria-labelledby="detail-chart-title">
+          <div class="card-head"><div><h3 id="detail-chart-title">Strategy chart</h3></div></div>
+          <p class="showcase-unavailable" id="detail-chart-status">Market bars and trade markers are not recorded for this report, so there is no price chart to draw. The equity curve sits in the card above.</p>
+        </section>
+
+        <section class="card detail-performance" id="detail-performance" aria-labelledby="detail-performance-title">
           <div class="card-head showcase-head">
-            <div><h3 id="showcase-heading">Showcase run</h3><p class="chart-caption" id="showcase-scope"></p></div>
+            <div><h3 id="detail-performance-title">Performance analysis</h3><p class="chart-caption" id="showcase-scope"></p></div>
             <p class="showcase-provenance" id="showcase-provenance"></p>
           </div>
-          <div class="tabs" id="detail-tabs" role="tablist" aria-label="Showcase run">
-            <button id="detail-results-tab" data-detail-tab="results" role="tab" aria-controls="detail-results" aria-selected="true">Results</button>
-            <button id="detail-chart-tab" data-detail-tab="chart" role="tab" aria-controls="detail-chart" aria-selected="false" tabindex="-1">Chart</button>
-            <button id="detail-trades-tab" data-detail-tab="trades" role="tab" aria-controls="detail-trades" aria-selected="false" tabindex="-1">Trades</button>
-            <button id="detail-risk-tab" data-detail-tab="risk" role="tab" aria-controls="detail-risk" aria-selected="false" tabindex="-1">Risk</button>
-            <button id="detail-prop-tab" data-detail-tab="prop" role="tab" aria-controls="detail-prop" aria-selected="false" tabindex="-1">Prop Firm</button>
-          </div>
-          <div id="detail-results" role="tabpanel" aria-labelledby="detail-results-tab">
-            <dl class="showcase-metrics" id="detail-metrics"></dl>
-            <p class="chart-caption" id="detail-metrics-note"></p>
             <div id="detail-ledger" hidden>
               <h4 class="showcase-subhead" id="detail-ledger-title">Trade ledger</h4>
               <dl class="showcase-metrics" id="detail-ledger-metrics"></dl>
@@ -946,11 +946,10 @@
               <ul class="dist-rows" id="detail-holding-rows"></ul>
             </section>
             <p class="chart-caption" id="detail-regime-note">Regime classification is not recorded in these exports, so no regime table is drawn here.</p>
-          </div>
-          <div id="detail-chart" role="tabpanel" aria-labelledby="detail-chart-tab" hidden>
-            <p class="showcase-unavailable" id="detail-chart-status">Market bars and trade markers are not recorded for this report, so there is no price chart to draw. The equity curve sits in the card above.</p>
-          </div>
-          <div id="detail-trades" role="tabpanel" aria-labelledby="detail-trades-tab" hidden>
+        </section>
+
+        <section class="card detail-trades-card" id="detail-trades" aria-labelledby="detail-trades-title">
+          <div class="card-head"><div><h3 id="detail-trades-title">Trades</h3></div></div>
             <p class="chart-caption" id="detail-trades-status" role="status"></p>
             <button class="btn" id="detail-trades-retry" hidden>Retry</button>
             <div class="trade-frame" id="detail-trades-wrap" role="region" aria-label="Completed strategy trades" tabindex="0" hidden><ul class="trade-feed" id="detail-trades-list"></ul></div>
@@ -959,9 +958,11 @@
               <span id="detail-trades-page" aria-live="polite"></span>
               <button class="btn ghost" id="detail-trades-next">Next</button>
             </div>
-          </div>
-          <div id="detail-risk" role="tabpanel" aria-labelledby="detail-risk-tab" hidden>
-            <p class="showcase-unavailable" id="detail-risk-status"></p>
+        </section>
+
+        <section class="card detail-risk-card" id="detail-risk" aria-labelledby="detail-risk-title">
+          <div class="card-head"><div><h3 id="detail-risk-title">Risk analysis</h3></div></div>
+          <p class="showcase-unavailable" id="detail-risk-status"></p>
             <details class="research-risk-detail" id="detail-dd-detail" open hidden>
               <summary id="detail-dd-toggle">Drawdown periods</summary>
               <p id="detail-dd-status" class="small muted-label"></p>
@@ -980,10 +981,11 @@
               <button id="detail-mc-run" class="btn ghost" type="button">Run sequence stress</button><p id="detail-mc-status" class="small" role="status">Runs locally on explicit request. Simulation results are not saved as recorded performance.</p>
               <dl id="detail-mc-results" class="research-risk-summary" hidden></dl>
             </details>
-          </div>
-          <div id="detail-prop" role="tabpanel" aria-labelledby="detail-prop-tab" hidden>
-            <p class="showcase-unavailable" id="detail-prop-status"></p>
-          </div>
+        </section>
+
+        <section class="card detail-prop-card" id="detail-prop" aria-labelledby="detail-prop-title">
+          <div class="card-head"><div><h3 id="detail-prop-title">Prop analysis</h3></div></div>
+          <p class="showcase-unavailable" id="detail-prop-status"></p>
         </section>
       </div>
     </div>
@@ -992,6 +994,6 @@
 <div class="pull-refresh" id="pull-refresh" hidden role="status" aria-live="polite"><span class="pull-refresh-icon" aria-hidden="true"></span><span id="pull-refresh-text">Pull to refresh</span></div>
 <script src="js/attribution.js?v=0dac0e0224bb"></script>
 <script src="js/accounts-view.js?v=4532374d57c0"></script>
-<script src="js/app.js?v=e10a23eb4b03"></script>
+<script src="js/app.js?v=f723ba129d50"></script>
 </body>
 </html>

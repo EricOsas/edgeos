@@ -75,6 +75,10 @@ async (page,{baseUrl='http://127.0.0.1:8770/',outputDir,onlyProfiles}={})=>{
       assert(tradeRequests===0,'trade data is lazy-loaded');
       const selected=p.name==='wide-desktop'&&theme==='light'?strategies:strategies.filter(s=>s.name==='NQ Precision Bot'||s.platform==='MT5'&&s.name==='Tokyo Coil');
       const openSearch=async()=>{if(await tab.locator('#lib-search-panel').evaluate(e=>e.hidden))await tab.locator('#lib-search-toggle').click();};
+      await openSearch();
+      const searchPanel=await tab.locator('#lib-search-panel').boundingBox(),searchIcon=await tab.locator('#lib-search-toggle').boundingBox();
+      assert(searchPanel.y>=searchIcon.y-6,'search input never renders above the magnifier row (panel '+Math.round(searchPanel.y)+' vs icon '+Math.round(searchIcon.y)+')');
+      await tab.locator('#lib-search-toggle').click();
       for(const strategy of selected){
         await openSearch();
         await tab.locator('#lib-filter').fill(strategy.name+' '+strategy.platform);
@@ -84,18 +88,18 @@ async (page,{baseUrl='http://127.0.0.1:8770/',outputDir,onlyProfiles}={})=>{
         assert(await tab.locator('#profile-summary').textContent()===profile.summary,'source-grounded strategy summary');
         assert(!await tab.locator('#profile-details').evaluate(e=>e.open),'profile starts capped');
         await tab.locator('#profile-details > summary').click();assert(await tab.locator('#profile-details').evaluate(e=>e.open),'Read more expands profile');
-        await tab.locator('#profile-details > summary').click();
         await tab.locator('#profile-parameter-details > summary').click();
         assert(await tab.locator('#profile-parameter-details').evaluate(e=>e.open),'Parameters expand inside the profile');
         assert(await tab.locator('#profile-parameters dt').count()===profile.parameters.length,'recorded parameters shown without invented defaults');
         assert(await tab.locator('#strategy-profile input').count()===0,'parameters remain read-only');
         await tab.locator('#profile-parameter-details > summary').click();
         assert((await tab.locator('#profile-asset').textContent()).length>0&&(await tab.locator('#profile-period').textContent()).includes(' to '),'Asset and recorded period stay visible without opening a tab');
-        assert(await tab.locator('#detail-tabs').getAttribute('role')==='tablist','strategy results use an ARIA tablist');
-        assert(await tab.locator('#detail-tabs button[role="tab"]').count()===5,'five strategy result tabs');
-        assert(await tab.locator('#detail-tabs button[aria-selected="true"]').getAttribute('data-detail-tab')==='results','Results is the opening tab');
-        assert(await tab.locator('#detail-results').isVisible()&&!await tab.locator('#detail-trades').isVisible(),'Results opens alone; other panels stay hidden');
-        assert(await tab.locator('#detail-showcase [role="tabpanel"]').count()===5,'every tab owns one panel');
+        const cards=['#strategy-profile','#detail-summary','#detail-equity-card','#detail-chart','#detail-performance','#detail-trades','#detail-risk','#detail-prop'];
+        assert(await tab.locator('#detail-grid > section.card').count()===8,'each detail section is its own card');
+        assert(await tab.locator('#detail [role="tablist"]').count()===0,'no tablist controls the detail page any more');
+        for(const sel of cards)assert(await tab.locator(sel).isVisible(),'card visible without a tab click: '+sel);
+        const ys=[];for(const sel of cards)ys.push(Math.round((await tab.locator(sel).boundingBox()).y));
+        assert(ys.every((y,i)=>i===0||y>=ys[i-1]),'detail cards keep the section order: '+ys.join(','));
         if(outputDir&&strategy.name==='NQ Precision Bot'&&strategy.platform==='NT8'){
           await tab.locator('#profile-summary').scrollIntoViewIfNeeded();
           await tab.screenshot({path:`${outputDir}/${p.name}-${theme}-profile.png`});
@@ -109,11 +113,12 @@ async (page,{baseUrl='http://127.0.0.1:8770/',outputDir,onlyProfiles}={})=>{
         assert(await tab.locator('#detail-equity-note').evaluate(e=>e.getBoundingClientRect().y>=e.previousElementSibling.getBoundingClientRect().bottom&&parseFloat(getComputedStyle(e).fontSize)<parseFloat(getComputedStyle(e.previousElementSibling).fontSize)),'strategy dates beneath heading');
         const card=await tab.locator('#detail-equity-card').boundingBox(),box=await chart.boundingBox(),metrics=await tab.locator('#detail-metrics').boundingBox();
         assert(box.x>=card.x&&box.x+box.width<=card.x+card.width+1,'chart stays aligned within its card');
-        const showcase=await tab.locator('#detail-showcase').boundingBox();
-        assert(metrics.x>=showcase.x-1&&metrics.y>=showcase.y-1&&metrics.y+metrics.height<=showcase.y+showcase.height+1,'recorded metrics stay inside the showcase card');
+        const summaryCard=await tab.locator('#detail-summary').boundingBox();
+        assert(metrics.x>=summaryCard.x-1&&metrics.y>=summaryCard.y-1&&metrics.y+metrics.height<=summaryCard.y+summaryCard.height+1,'recorded metrics stay inside the summary card');
         const layout=await chart.evaluate(e=>({left:e._equityLayout.leftPad,right:e._equityLayout.rightPad,top:e._equityLayout.topPad}));
         const x=box.x+layout.left+(box.width-layout.left-layout.right)*.35,y=box.y+layout.top+20;
-        const tip=tab.locator('#detail-equity-card .eq-tooltip');
+        const tip=tab.locator('.detail-eq-top .eq-tooltip');
+        assert(await tab.locator('.detail-eq-dd .eq-tooltip').count()===1,'drawdown plot owns its own tooltip');
         await tab.mouse.move(x,y);assert(await tip.isVisible(),'detail mouse hover');
         const index=await chart.evaluate(e=>{const l=e._equityLayout;return Math.round((window.__detailMouseX-e.getBoundingClientRect().x-l.leftPad)/(e.parentElement.clientWidth-l.leftPad-l.rightPad)*(l.series.length-1));});
         const date=strategy.curve[index].d;
@@ -124,31 +129,21 @@ async (page,{baseUrl='http://127.0.0.1:8770/',outputDir,onlyProfiles}={})=>{
           const cx=await tab.locator('.canvas').evaluate(e=>e.getBoundingClientRect().x);await touch('touchStart',cx+2,y);await touch('touchEnd');assert(!await tip.isVisible(),'outside detail chart clears tooltip');
           await touch('touchStart',x,y);await touch('touchCancel');await touch('touchStart',x+5,y);await touch('touchEnd');assert(await tip.isVisible(),'detail touch recovers after cancel');
         }
-        await tab.locator('#detail-results-tab').focus();await tab.keyboard.press('ArrowRight');
-        assert(await tab.locator('#detail-chart-tab').getAttribute('aria-selected')==='true','ArrowRight moves to the next result tab');
-        await tab.keyboard.press('ArrowRight');await tab.keyboard.press('ArrowRight');
-        assert(await tab.locator('#detail-risk-tab').getAttribute('aria-selected')==='true','ArrowRight reaches Risk');
-        assert(await tab.locator('#detail-risk').isVisible()&&(await tab.locator('#detail-risk-status').textContent()).includes('not built yet'),'Risk analysis has no invented values in this slice');
-        await tab.keyboard.press('ArrowRight');
-        assert(await tab.locator('#detail-prop-tab').getAttribute('aria-selected')==='true','ArrowRight moves to the last result tab');
-        assert(await tab.locator('#detail-prop').isVisible()&&(await tab.locator('#detail-prop-status').textContent()).includes('not built yet'),'Prop Analysis states its unavailable position instead of inventing metrics');
-        await tab.keyboard.press('Home');
-        assert(await tab.locator('#detail-results-tab').getAttribute('aria-selected')==='true','Home selects the first tab');
-        await tab.keyboard.press('End');
-        assert(await tab.locator('#detail-prop-tab').getAttribute('aria-selected')==='true','End selects the last tab');
-        await tab.locator('#detail-trades-tab').click();
+        await tab.locator('#detail-risk').scrollIntoViewIfNeeded();
+        assert(await tab.locator('#detail-mc-results').isHidden(),'Monte Carlo shows no results before an explicit run');
+        assert(await tab.locator('#detail-prop').isVisible(),'Prop Analysis is its own card');
+        assert((await tab.locator('#detail-prop-status').textContent()).includes('not built yet'),'Prop Analysis states its unavailable position instead of inventing metrics');
+        await tab.locator('#detail-trades').scrollIntoViewIfNeeded();
         await tab.waitForFunction(()=>!document.querySelector('#detail-trades-status').textContent.startsWith('Loading'));
-        assert(!await tab.locator('#detail-results').isVisible(),'Trades replaces the recorded results panel');
+        assert(await tab.locator('#detail-summary').isVisible(),'Trades card does not replace the results metrics');
         const expected=tradeData[strategy.platform+'::'+strategy.name];
         if(!expected.available){
           assert((await tab.locator('#detail-trades-status').textContent()).includes('individual deal cashflows'),'unavailable trade semantics explicit');
           assert(!await tab.locator('#detail-trades-wrap').isVisible(),'no fabricated trades');
         }
         if(outputDir&&strategy.name==='NQ Precision Bot'&&strategy.platform==='NT8')await tab.screenshot({path:`${outputDir}/${p.name}-${theme}-trades.png`});
-        await tab.locator('#detail-results-tab').focus();await tab.keyboard.press('ArrowLeft');
-        assert(await tab.locator('#detail-prop-tab').getAttribute('aria-selected')==='true','ArrowLeft walks back to the last tab');
-        await tab.locator('#detail-results-tab').click();
-        assert(await chart.isVisible(),'equity chart stays available across Showcase tabs');
+        await chart.scrollIntoViewIfNeeded();
+        assert(await chart.isVisible(),'equity chart stays available while the lower cards load');
         assert(await chart.evaluate(e=>e._equityLayout.series.at(-1).v)===strategy.curve.at(-1).v,'trade tab does not change curve');
         if(outputDir&&strategy.name==='NQ Precision Bot'&&strategy.platform==='NT8')await tab.screenshot({path:`${outputDir}/${p.name}-${theme}-equity.png`});
         assert((await tab.locator('#detail-equity-title').textContent())===(await tab.locator('#detail-title').textContent())+' · '+strategy.platform+' equity','detail chart title identifies strategy and platform');
@@ -168,14 +163,13 @@ async (page,{baseUrl='http://127.0.0.1:8770/',outputDir,onlyProfiles}={})=>{
           assert(counts['Source events']===activity.reduce((n,d)=>n+d.source_events,0).toLocaleString(),'filtered source event count is exact');
           assert(counts['Closed trade / exit rows']===activity.reduce((n,d)=>n+d.closed_rows,0).toLocaleString(),'filtered closed row count is exact');
         }
-        await tab.locator('#detail-trades-tab').click();
+        await tab.locator('#detail-trades').scrollIntoViewIfNeeded();
         await tab.waitForFunction(()=>!document.querySelector('#detail-trades-status').textContent.startsWith('Loading'));
         if(expected.available){
           const selectedDates=new Set(await chart.evaluate(e=>e._equityLayout.series.map(point=>point.d)));
           const filtered=expected.rows.filter(row=>selectedDates.has(row.exit_timestamp.slice(0,10)));
           assert(await tab.locator('#detail-trades-list .trade-tile').count()===Math.min(50,filtered.length),'Trades uses selected period by exit date');
         }
-        await tab.locator('#detail-results-tab').click();
         await tab.locator('#detail .time-btn[data-range="all"]').click();
         checks.push({strategy:strategy.platform+'::'+strategy.name,points:actual.series.length,completedTrades:expected.rows.length});
         await tab.locator('#detail-close').click();
@@ -188,7 +182,7 @@ async (page,{baseUrl='http://127.0.0.1:8770/',outputDir,onlyProfiles}={})=>{
         await nav('strategy-library').click();
         await openSearch();
         await tab.locator('#lib-filter').fill('NQ Precision Bot NT8');await tab.locator('#library-cards .lib-card').first().click();
-        await tab.locator('#detail-trades-tab').click();await tab.locator('#detail-trades-retry').waitFor({state:'visible'});
+        await tab.locator('#detail-trades').scrollIntoViewIfNeeded();await tab.locator('#detail-trades-retry').waitFor({state:'visible'});
         assert(!await tab.locator('#detail-trades-wrap').isVisible(),'failed load never displays fake trades');
         await tab.unroute('**/data/strategy-trades.json*');
         await tab.locator('#detail-trades-retry').click();await tab.locator('#detail-trades-wrap').waitFor({state:'visible'});
