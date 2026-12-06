@@ -1,0 +1,122 @@
+{
+  "capturedAt": "2026-12-06",
+  "head": "6a6db0f",
+  "branch": "fix/accent-ring-mobile-meta",
+  "origin": "http://127.0.0.1:8162/index.html",
+  "browser": "Chrome 150.0.7871.24 (Playwright), reducedMotion=reduce, deviceScaleFactor=1",
+  "scope": "Pre-Batch-1 detail shell: single #detail-showcase card with a #detail-tabs tablist. Batch 1 (07af766) replaces it with eight cards; these measurements are the review baseline, not current DOM.",
+  "detail1440": {
+    "gridSelector": "#detail-grid",
+    "gridDisplay": "grid",
+    "gridColumns": "1316px",
+    "children": [
+      {
+        "selector": "#strategy-profile",
+        "tag": "section",
+        "className": "card strategy-identity",
+        "ariaLabel": "Strategy profile",
+        "heading": "Strategy profile",
+        "height": 316,
+        "top": 96.4,
+        "hasTablist": false,
+        "tablists": []
+      },
+      {
+        "selector": "#detail-equity-card",
+        "tag": "section",
+        "className": "card detail-equity-card",
+        "ariaLabel": null,
+        "heading": "NQ Precision Bot · NT8 equity",
+        "height": 466,
+        "top": 436.4,
+        "hasTablist": false,
+        "tablists": []
+      },
+      {
+        "selector": "#detail-showcase",
+        "tag": "section",
+        "className": "card detail-showcase",
+        "ariaLabel": null,
+        "heading": "Showcase run",
+        "height": 3807.2,
+        "top": 926.4,
+        "hasTablist": true,
+        "tablists": [
+          {
+            "selector": "#detail-tabs",
+            "labels": [
+              "Results",
+              "Chart",
+              "Trades",
+              "Risk",
+              "Prop Firm"
+            ],
+            "selected": [
+              "Results"
+            ],
+            "rect": {
+              "top": 1016.7,
+              "left": 109,
+              "width": 1274
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "detail390": [
+    {
+      "selector": "#strategy-profile",
+      "height": 471.4,
+      "top": 75.1,
+      "hasTablist": false
+    },
+    {
+      "selector": "#detail-equity-card",
+      "height": 465.7,
+      "top": 570.5,
+      "hasTablist": false
+    },
+    {
+      "selector": "#detail-showcase",
+      "height": 4618.5,
+      "top": 1060.2,
+      "hasTablist": true
+    }
+  ],
+  "research390": [
+    {
+      "selector": "div.sr-tablist",
+      "ariaLabel": "Strategy workspace",
+      "owningCard": null,
+      "hiddenSection": true,
+      "labels": [
+        "Code",
+        "Backtest",
+        "Optimize",
+        "Deployments",
+        "AI",
+        "Settings"
+      ]
+    },
+    {
+      "selector": "div.sr-rtabs",
+      "ariaLabel": "Recorded result views",
+      "owningCard": null,
+      "hiddenSection": true,
+      "labels": [
+        "Results",
+        "Chart",
+        "Trades",
+        "Risk",
+        "Prop firm"
+      ]
+    }
+  ],
+  "accounts": {
+    "note": "Myfxbook provider tile disabled: no authenticated session in the local review. No provider-view acceptance is established and no credential was used."
+  },
+  "errors": {
+    "note": "85 console/net entries are local-origin failures: CORS and ERR_FAILED from http://127.0.0.1:8162 calling the Worker API. Recorded as infrastructure, not product JavaScript errors."
+  }
+}
