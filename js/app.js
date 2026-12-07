@@ -6542,7 +6542,7 @@ if (connectElement) connectElement.addEventListener("click", () => {
       source: "Apex Trader Funding EOD Evaluation, EOD Performance Account and EOD payouts",
       url: "https://apextraderfunding.com/help-center/eod-trailing-drawdown-accounts/eod-evaluations/",
       retrieved: "2026-12-07",
-      notes: "EOD Evaluation, 30-day access period: the EOD threshold is recalculated at each 4:59:59 PM ET close from the highest EOD balance, never moves down, and is enforced intraday for the next session, so it is computable from daily closes while an intraday dip that recovered by the close is not. No minimum trading days and no consistency rule during evaluation. The EOD Performance Account pays 100% with 5 qualifying days at the per-size minimum daily profit, a $500 minimum payout, 50% consistency and at most 6 payouts; its daily loss limit is tier-based and not published per size.",
+      notes: "EOD Evaluation: the 30 consecutive calendar days run from account purchase, so that row stays unavailable until an account start date is entered and is never inferred from the first recorded trade. The EOD threshold is recalculated at each 4:59:59 PM ET close from the highest EOD balance, never moves down, and is enforced intraday for the next session, so it is computable from daily closes while an intraday dip that recovered by the close is not. No minimum trading days and no consistency rule during evaluation. A passing evaluation must be activated as a Performance Account within 7 days. Evaluation drawdown trails uncapped on Tradovate and locks at the target balance on Rithmic and WealthCharts. The EOD Performance Account pays 100% with 5 qualifying days at the per-size minimum daily profit, a $500 minimum payout, 50% consistency and at most 6 payouts; its daily loss limit is tier-based and not published per size.",
       sizes: [
         { value: 25000, target: 1500, maxEod: 1000, maxDaily: 500, maxContracts: 4, minDailyProfit: 100, minPayout: 500, minBalance: 26600 },
         { value: 50000, target: 3000, maxEod: 2000, maxDaily: 1000, maxContracts: 6, minDailyProfit: 250, minPayout: 500, minBalance: 52600 },
@@ -6551,17 +6551,17 @@ if (connectElement) connectElement.addEventListener("click", () => {
       ]
     }
   };
-  let propPath = "challenge", propFirm = "ftmo-2step", propSize = 100000;
+  let propPath = "challenge", propFirm = "ftmo-2step", propSize = 100000, propStart = "", propPlatform = "tradovate";
   function propDailyIncrements(strategy) {
     const out = [];
     let previous = 0;
     for (const point of detailSeries(strategy)) { out.push({ d: point.d, net: point.v - previous }); previous = point.v; }
     return out;
   }
-  function evaluatePropRun(daily, size, preset, funded) {
+  function evaluatePropRun(daily, size, preset, funded, platform) {
     const trailing = preset.kind === "eod";
     const drawdown = trailing ? size.maxEod : size.maxTotal;
-    const lock = trailing && funded ? size.value + 100 : null;
+    const lock = trailing && (funded ? size.value + 100 : platform === "tradovate" ? null : size.value + size.target);
     let balance = size.value, peak = size.value, threshold = size.value - drawdown,
       worstDay = 0, worstDayDate = null, maxDrop = 0, targetDate = null, breachDate = null,
       room = null, roomDate = null, qualifyingDays = 0;
@@ -6589,7 +6589,7 @@ if (connectElement) connectElement.addEventListener("click", () => {
     };
   }
   const propMoney = value => (value < 0 ? "-$" : "$") + Math.abs(value).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-  function propRuleRows(preset, size, path, run, lastDay) {
+  function propRuleRows(preset, size, path, run, lastDay, startDate) {
     const rows = [];
     const add = (rule, limit, recorded, state) => rows.push({ rule, limit, recorded, state });
     const worstDay = run.worstDay ? "-" + propMoney(run.worstDay) + " worst close-to-close day" : "No losing close";
@@ -6600,7 +6600,11 @@ if (connectElement) connectElement.addEventListener("click", () => {
         add("Profit target", propMoney(size.target) + " (6%)", run.targetDate ? propMoney(run.net) + " reached " + run.targetDate : propMoney(run.net) + " of " + propMoney(size.target), run.targetDate ? "pass" : "fail");
         add("Daily loss limit", propMoney(size.maxDaily) + ", fixed during the session", worstDay, dailyState);
         add("EOD drawdown", propMoney(size.maxEod) + ", trailing at each close", run.breachDate ? "touched on " + run.breachDate : "closest close " + floorRoom, run.breachDate ? "fail" : "pass");
-        add("Access period", "30 days", run.days + " recorded trading days", run.days <= 30 ? "pass" : "fail");
+        const elapsed = startDate ? Math.round((Date.parse(lastDay) - Date.parse(startDate)) / 86400000) + 1 : null;
+        add("Access period", "30 days from account purchase",
+          elapsed === null ? "Unavailable without an account start date" : elapsed + " calendar days to the last recorded close",
+          elapsed === null ? "na" : (elapsed <= 30 ? "pass" : "fail"));
+        if (run.targetDate) add("PA activation", "7 days after passing", "Passed " + run.targetDate + "; activation not recorded", "na");
         add("Minimum trading days", "None, may pass in one day", run.days + " recorded trading days", "na");
         add("Consistency", "Not applied during evaluation", "n/a", "na");
         add("Max contracts", String(size.maxContracts), "Recorded data carries no contract count", "na");
@@ -6644,6 +6648,13 @@ if (connectElement) connectElement.addEventListener("click", () => {
       sizeSelect.replaceChildren(...preset.sizes.map(entry => new Option("$" + entry.value.toLocaleString("en-US"), String(entry.value))));
     }
     if (sizeSelect) sizeSelect.value = String(propSize);
+    const eod = preset.kind === "eod";
+    const startField = $("#prop-start-field"), platformField = $("#prop-platform-field");
+    if (startField) startField.hidden = !(eod && propPath === "challenge");
+    if (platformField) platformField.hidden = !(eod && propPath === "challenge");
+    const startInput = $("#prop-start"), platformSelect = $("#prop-platform");
+    if (startInput) startInput.value = propStart;
+    if (platformSelect) platformSelect.value = propPlatform;
     const status = $("#detail-prop-status"), body = $("#prop-rule-rows"), summary = $("#prop-summary"), provenance = $("#prop-provenance");
     if (!body) return;
     body.replaceChildren();
@@ -6656,8 +6667,8 @@ if (connectElement) connectElement.addEventListener("click", () => {
     }
     const size = preset.sizes.find(entry => entry.value === propSize) || preset.sizes[0];
     const funded = propPath === "funded";
-    const run = evaluatePropRun(daily, size, preset, funded);
-    for (const row of propRuleRows(preset, size, propPath, run, daily[daily.length - 1].d)) {
+    const run = evaluatePropRun(daily, size, preset, funded, propPlatform);
+    for (const row of propRuleRows(preset, size, propPath, run, daily[daily.length - 1].d, propStart)) {
       const tr = document.createElement("tr");
       const labels = { pass: "Pass at closes", fail: "Breach at closes", na: "Unavailable" };
       [row.rule, row.limit, row.recorded, labels[row.state]].forEach((text, index) => {
@@ -6668,7 +6679,7 @@ if (connectElement) connectElement.addEventListener("click", () => {
       });
       body.append(tr);
     }
-    if (status) status.textContent = "Recorded run applied 1:1 in dollars onto a " + propMoney(size.value) + " " + (funded ? "funded" : "evaluation") + " account. Only end-of-day closes are recorded, so a limit exceeded intraday and recovered by the close cannot be detected here.";
+    if (status) status.textContent = "Recorded run applied 1:1 in dollars onto a " + propMoney(size.value) + " " + (funded ? "funded" : "evaluation") + " account. Only end-of-day closes are recorded, so a limit exceeded intraday and recovered by the close cannot be detected here." + (preset.kind === "eod" && !funded ? (propPlatform === "tradovate" ? " Evaluation drawdown is applied uncapped, the conservative reading; Apex locks it at the target balance on Rithmic and WealthCharts." : " Evaluation drawdown is locked at the target balance, as Apex does on Rithmic and WealthCharts.") : "");
     if (summary) {
       summary.hidden = false;
       const items = [
@@ -6695,6 +6706,8 @@ if (connectElement) connectElement.addEventListener("click", () => {
   }));
   $("#prop-firm")?.addEventListener("change", event => { propFirm = PROP_PRESETS[event.target.value] ? event.target.value : "ftmo-2step"; renderDetailProp(); });
   $("#prop-size")?.addEventListener("change", event => { propSize = Number(event.target.value) || propSize; renderDetailProp(); });
+  $("#prop-start")?.addEventListener("change", event => { propStart = event.target.value || ""; renderDetailProp(); });
+  $("#prop-platform")?.addEventListener("change", event => { propPlatform = event.target.value === "rithmic" ? "rithmic" : "tradovate"; renderDetailProp(); });
   function setDetailTab(tab) {
     if (!["results", "chart", "trades", "risk", "prop"].includes(tab)) tab = "results";
     STATE.detailTab = tab;

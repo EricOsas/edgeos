@@ -1,0 +1,28 @@
+Correct Apex purchase-window and platform-specific drawdown checks
+
+Address findings from the 2026-12-07 admin review.
+
+The Apex EOD Evaluation's 30-day access clock starts at account purchase.
+Add an optional account-start-date input shown only for Apex Challenge.
+Never infer it from the report's earliest trade. Without it, mark the
+access-period rule Unavailable; with it, measure calendar days to the last
+recorded close and compare against 30. Passing Evaluation also gets a
+separate seven-day PA activation row, marked Unavailable because no
+activation record exists.
+
+Apex Evaluation drawdown is platform-dependent. Add a selector for
+Tradovate versus Rithmic / WealthCharts. Tradovate keeps the uncapped EOD
+trail; Rithmic and WealthCharts lock the threshold at the target balance.
+The selected reading is named in the rule and status copy; no universal
+Apex claim is made. The Performance Account still locks at starting
+balance + $100.
+
+Provenance notes now state the purchase-clock rule, seven-day activation
+window and platform differences. The recorded-data boundary stays explicit:
+closes cannot reveal intraday breach-and-recovery, and unsupported rules
+remain Unavailable.
+
+Verification: Node 279/279; focused prop gate 48/48 across phone/desktop,
+both themes, including no-date, 31-day breach, six-day pass, platform
+selection, 7-day activation unavailable, payout rows, no overflow and zero
+page errors; Chromium 101 tab gate ALL PASS; Chrome 150 detail suite 18/18.

@@ -973,6 +973,15 @@
               <label class="prop-field" for="prop-size">Account size
                 <select class="input" id="prop-size"></select>
               </label>
+              <label class="prop-field" for="prop-start" id="prop-start-field" hidden>Account start date
+                <input class="input" type="date" id="prop-start" />
+              </label>
+              <label class="prop-field" for="prop-platform" id="prop-platform-field" hidden>Drawdown platform
+                <select class="input" id="prop-platform">
+                  <option value="tradovate">Tradovate (uncapped)</option>
+                  <option value="rithmic">Rithmic / WealthCharts</option>
+                </select>
+              </label>
             </div>
             <p class="small muted-label" id="detail-prop-status"></p>
             <div class="research-table-wrap" tabindex="0" role="region" aria-label="Prop firm rule evaluation">
@@ -992,6 +1001,6 @@
 <div class="pull-refresh" id="pull-refresh" hidden role="status" aria-live="polite"><span class="pull-refresh-icon" aria-hidden="true"></span><span id="pull-refresh-text">Pull to refresh</span></div>
 <script src="js/attribution.js?v=0dac0e0224bb"></script>
 <script src="js/accounts-view.js?v=4532374d57c0"></script>
-<script src="js/app.js?v=f76c7e5b9fab"></script>
+<script src="js/app.js?v=f802f03da5cc"></script>
 </body>
 </html>
