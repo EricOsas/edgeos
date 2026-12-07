@@ -6,6 +6,13 @@
 - **Blocker / uncertainty:** RoboQuant's own prop panel is still uncaptured (that tab is logged out), so this is the firms' published rule sets, not a byte-for-byte copy of RoboQuant's preset data. Apex evaluation drawdown locking is platform-dependent; the engine applies the stricter uncapped trail and says so.
 - **Next gate:** commit, push to `main`, then the owner's mobile test and the remaining content-level 1:1 pass once RoboQuant is authenticated.
 
+### Release record
+
+- Commit `9eaa1b06c1bb593c2cbb7828a2d310b6dacbd21c` on `main`; [Static checks 47903764286](https://github.com/EricOsas/edgeos/actions/runs/47903764286) succeeded on that SHA.
+- Live `https://edgeos-ai.osamwonyi10.workers.dev/`: `/js/app.js` `f76c7e5b9fab` and `/css/app.css` `065c92323007` byte-identical to the commit, index token matches.
+- Live browser proof at 390 and 1440 (Chrome 150, zero page errors): FTMO 7 rule rows with provenance dated 2026-12-07; Apex offers exactly 25K/50K/100K/150K and evaluates $6,000 target / $1,500 DLL / $3,000 EOD drawdown. Reconciled through the 100K size on this run, so the Apex access-period row reads "Breach at closes" because the recorded series spans far more than the 30-day window - a real result of the 1:1 mapping, not a bug.
+- Not published to here.now; no Worker config, D1, credential or dataset change.
+
 ## 2026-12-07 — detail tabs restored in one card; prop analysis ported; equity lengthened (local)
 
 - **Outcome:** owner rejected the eight-card split and asked for the Chart / Trades / Risk / Prop Firm tabs back inside one card at 1:1 RoboQuant parity, plus a taller equity card on desktop. `git revert 07af766` restores the single Showcase tablist (`#detail-tabs`, five `role="tab"` buttons, five panels) and removes `watchDetailCards()`. Prop Firm gained a challenge/funded segmented control, FTMO CFD 2-Step and Apex EOD presets, an account-size selector, a rule table evaluated against recorded daily closes, a result summary and a provenance line. Desktop equity 300px + 150px drawdown above 1025px; phone unchanged at 180/108. Strategy Research documents now open as their own full-width page with a Back control; the unused AI tab and "Research with AI" button are gone from that page. Pushed as `faae23e` per the owner's standing "always push so I can test on mobile" instruction and fast-forwarded to `main`, which deployed through Workers Builds.
