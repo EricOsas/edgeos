@@ -1088,10 +1088,6 @@ dialog:modal { overscroll-behavior: contain; }
 :where(.canvas.lib-compact) .lib-commandbar .tabs button { padding: 9px 7px; font-size: 11px; }
 :where(.canvas.lib-compact) .lib-actions { gap: 2px; padding-bottom: 3px; }
 :where(.canvas.lib-picker-compact) .lib-search-panel { flex: 1 1 100%; width: 100%; margin: 0 0 8px; }
-/* Narrow widths cannot hold the input beside the controls, so the magnifier row
-   keeps its place and the expanded input drops below it. */
-:where(.canvas.lib-picker-compact) .lib-actions { order: 3; }
-:where(.canvas.lib-picker-compact) .lib-search-panel { order: 4; margin: 0; }
 :where(.canvas.lib-compact) .lib-tools { margin-bottom: 8px; min-height: 0; }
 :where(.canvas.lib-compact) .lib-cards.cards, :where(.canvas.lib-compact) .lib-cards.tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: 12px; }
 :where(.canvas.lib-compact:not(.lib-picker-compact)) .lib-cards.tiles { grid-template-columns: minmax(0, 1fr); }
@@ -1297,8 +1293,8 @@ dialog:modal { overscroll-behavior: contain; }
 .profile-subcard strong { display: block; font-size: 12.5px; font-weight: 500; margin: 5px 0; overflow-wrap: anywhere; }
 :where(.canvas.compact) .profile-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 :where(.canvas.compact) .profile-variant { grid-column: 1 / -1; }
-#strategy-profile { --raised: #252830; }
-:root[data-theme="light"] #strategy-profile { --raised: #f4f7fb; }
+#strategy-profile, .detail-metrics-panel { --raised: #252830; }
+:root[data-theme="light"] #strategy-profile, :root[data-theme="light"] .detail-metrics-panel { --raised: #f4f7fb; }
 .profile-details { margin-top: 10px; font-size: 13px; line-height: 1.65; }
 .profile-details > summary { box-sizing: border-box; min-height: 44px; padding: 8px 16px; line-height: 24px; cursor: pointer; color: var(--accent); background: var(--raised); border-radius: 6px; width: 100%; display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 12px; font-weight: 600; text-align: center; user-select: none; -webkit-user-select: none; }
 .profile-details > summary:hover { color: var(--accent-muted); }
@@ -1358,6 +1354,13 @@ dialog:modal { overscroll-behavior: contain; }
 #profile-parameters :is(dt, dd) { margin: 0; overflow-wrap: anywhere; }
 #profile-parameters dt { color: var(--muted); font-size: 11.5px; }
 #profile-parameters dd { font-family: "IBM Plex Mono", monospace; font-size: 12.5px; }
+.detail-equity-layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; }
+@media (min-width: 900px) {
+  .detail-equity-layout { grid-template-columns: minmax(0, 1.4fr) minmax(260px, 320px); align-items: stretch; }
+  .detail-metrics-panel { margin-top: 0; }
+  .detail-equity-main { display: flex; flex-direction: column; min-width: 0; }
+  #detail-grid .detail-equity-main .chart-wrap { flex: 1; height: auto; min-height: 260px; }
+}
 
 /* Strategy detail: profile card, own equity card, showcase card */
 /* Separate metric tiles follow the site's KPI language; no joined grid, so no empty rule-filled cell. */
@@ -1367,32 +1370,35 @@ dialog:modal { overscroll-behavior: contain; }
 .showcase-metric dd { margin: 5px 0 0; font-family: "IBM Plex Mono", monospace; font-variant-numeric: tabular-nums; font-size: 14.5px; font-weight: 500; color: var(--text); overflow-wrap: anywhere; }
 .showcase-metric dd.pos { color: var(--pill-positive-ink); }
 .showcase-metric dd.neg { color: var(--pill-negative-ink); }
-/* Detail sections are separate cards. DOM order is the 390px reading order:
-   profile, summary, equity, chart status, performance, trades, risk, prop. */
-.detail-chart-card .showcase-unavailable { margin: 0; }
-.detail-prop-card .showcase-unavailable { margin: 0; }
-@media (min-width: 1025px) {
-  /* Wider columns for equity, performance and trades; summary and the chart
-     status keep the narrow left column, so the chart never eats equity space. */
-  #detail-grid { grid-template-columns: repeat(12, minmax(0, 1fr)); }
-  #strategy-profile { grid-column: 1 / -1; }
-  #detail-summary { grid-column: 1 / 5; }
-  #detail-equity-card { grid-column: 5 / 13; }
-  #detail-chart { grid-column: 1 / 5; }
-  #detail-performance { grid-column: 5 / 13; }
-  #detail-trades { grid-column: 1 / -1; }
-  #detail-risk { grid-column: 1 / 8; }
-  #detail-prop { grid-column: 8 / 13; }
-}
+/* Five equal tabs span the card instead of stacking against the left edge. */
+#detail-tabs { display: flex; flex-wrap: nowrap; overflow: visible; }
+#detail-tabs button { flex: 1 1 0; min-width: 0; padding: 10px 6px; text-align: center; white-space: nowrap; font-size: clamp(9px, 2.9vw, 12px); }
+/* Prop Analysis: presets are published firm rule sets, evaluation is the recorded run. */
+.prop-controls { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px 14px; margin: 0 0 4px; }
+.prop-path-group { margin: 0; }
+.prop-path { min-height: 34px; padding: 6px 14px; border: 0; border-radius: 6px; background: transparent; color: var(--muted); font: 500 12.5px/1 var(--font-ui); cursor: pointer; }
+.prop-path[aria-pressed="true"] { background: var(--raised); color: var(--text); }
+.prop-path:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.prop-field { display: flex; flex-direction: column; gap: 5px; font: 500 10.5px/1.4 var(--font-ui); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.prop-field .input { min-height: 34px; font: 500 13px/1.4 var(--font-ui); }
+.prop-table th[scope="row"] { font-weight: 600; white-space: nowrap; }
+.prop-table .prop-pass { color: var(--pill-positive-ink); }
+.prop-table .prop-fail { color: var(--pill-negative-ink); }
 .detail-collapse { flex: none; }
 /* Toggle centres on the equity header band, not on the title's baseline. */
 .card-head.detail-equity-head { align-items: center; }
 /* Collapse control borrows the Library View toggle frame: one segmented slot, not a bare ghost button. */
 .lib-choice .detail-collapse { min-width: 44px; font-size: 16px; line-height: 1; }
 .detail-collapse-group { margin: 0; }
-/* Equity and drawdown are one card, two plots, one shared x-axis. */
+/* Equity and drawdown are one card, two plots, one shared x-axis.
+   Wide screens give the pair real vertical room; sharing a short band made the
+   curve read as flattened on desktop while phones looked correct. */
 #detail-grid .chart-wrap.detail-eq-top { height: 196px; }
 #detail-grid .chart-wrap.detail-eq-dd { height: 116px; margin-top: 6px; }
+@media (min-width: 1025px) {
+  #detail-grid .chart-wrap.detail-eq-top { height: 300px; }
+  #detail-grid .chart-wrap.detail-eq-dd { height: 150px; margin-top: 8px; }
+}
 @media (max-width: 768px) {
   #detail-grid .chart-wrap.detail-eq-top { height: 180px; }
   #detail-grid .chart-wrap.detail-eq-dd { height: 108px; }
@@ -1923,6 +1929,11 @@ input, select, textarea { max-width: 100%; }
 
 /* code: file tree + viewer */
 .sr-code-grid { display: grid; grid-template-columns: minmax(0, 264px) minmax(0, 1fr); padding: 0; overflow: hidden; }
+/* Selecting a document opens that document as its own page: the file tree gives
+   way to the full-width document view and the Back control returns to it. */
+.sr-code-grid.sr-doc-open { grid-template-columns: minmax(0, 1fr); }
+.sr-code-grid.sr-doc-open .sr-tree { display: none; }
+.sr-doc-back { flex: none; margin-inline-end: 4px; }
 .sr-tree { display: flex; flex-direction: column; min-width: 0; padding: 14px 12px 14px 14px; border-inline-end: 1px solid var(--rule); background: var(--recessed); }
 .sr-tree-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 0 2px 8px; }
 .sr-tree-head h3 { margin: 0; font: 600 10.5px/1.4 var(--font-ui); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
@@ -2390,7 +2401,8 @@ input, select, textarea { max-width: 100%; }
 }
 :root[data-theme="light"] .acc-card:hover { border-color: #b9c9e6; box-shadow: none; }
 :root[data-theme="light"] .acc-card-curve { background: transparent; border-color: transparent; }
-:root[data-theme="light"] #strategy-profile { --raised: #f4f7fb; }
+:root[data-theme="light"] #strategy-profile,
+:root[data-theme="light"] .detail-metrics-panel { --raised: #f4f7fb; }
 
 @media (max-width: 360px) {
 }

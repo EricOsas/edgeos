@@ -89,20 +89,19 @@ async () => {
     parameterCard.open = false;
     $('#profile-details').open = false;
     await wait(() => { const series = $('#detail-canvas')._equityLayout?.series; return series && equal(series, strategy.curve); }, 'Detail chart shows the ' + strategy.platform + ' ' + strategy.name + ' curve');
-    assert($('#detail-summary').contains($('#detail-metrics')) && $('#detail-equity-card').contains($('#detail-canvas')), 'Metrics and equity live in their own cards');
-    assert($('#detail-summary').getBoundingClientRect().top <= $('#detail-equity-card').getBoundingClientRect().top, 'Summary card precedes the equity card');
+    assert($('#detail-equity').contains($('#detail-metrics')) && $('#detail-equity').contains($('#detail-canvas')), 'Equity above metrics in shared card');
     const note = $('#detail-equity-note'), title = note.previousElementSibling;
     assert(note.getBoundingClientRect().y >= title.getBoundingClientRect().bottom && parseFloat(getComputedStyle(note).fontSize) < parseFloat(getComputedStyle(title).fontSize), 'Date is smaller text beneath title');
     if (phone) assert(new Set([...document.querySelectorAll('#detail .time-btn')].map(button => Math.round(button.getBoundingClientRect().y))).size === 1, 'Detail range fits one row');
     $('#detail .time-btn[data-range="1m"]').click();
-    await wait(() => { const cells = [...document.querySelectorAll('#detail-metrics .showcase-metric')]; return cells.length === 17 && cells.every(cell => cell.children.length === 2); }, 'Filtered metrics');
+    await wait(() => $('#detail-metrics tr')?.cells.length === 2 && $('#detail-metrics').rows.length === 15, 'Filtered metrics');
     const entry = activity[strategy.platform + '::' + strategy.name];
     const cutoff = Date.parse(strategy.curve.at(-1).d) - 30 * 86400000;
     const days = entry.daily_activity.filter(day => Date.parse(day.date) > cutoff); let sum = 0;
     const series = days.map(day => ({d:day.date, v:sum += day.net_pnl}));
     assert(equal($('#detail-canvas')._equityLayout.series, series), 'Filtered real daily curve');
-    assert(Math.abs(number(document.querySelector('#detail-metrics .showcase-metric dd').textContent) - sum) < .005, 'Metrics follow selected period');
-    $('#detail-trades').scrollIntoView();
+    assert(Math.abs(number($('#detail-metrics tr').cells[1].textContent) - sum) < .005, 'Metrics follow selected period');
+    $('#detail-trades-tab').click();
     await wait(() => !$('#detail-trades-status').textContent.startsWith('Loading'), 'Trades');
     if (entry.available) {
       const dates = new Set(days.map(day => day.date));
@@ -110,6 +109,7 @@ async () => {
       assert(getComputedStyle($('#detail-trades-wrap')).overflowY === 'auto', 'Completed trades stay inside a scroll frame');
     } else assert($('#detail-trades-status').textContent.includes('individual deal cashflows'), 'Unavailable completed trades are explicit');
     checked.push({strategy:strategy.platform + '::' + strategy.name, points:strategy.curve.length, completedTradesAvailable:entry.available});
+    $('#detail-equity-tab').click();
     $('#detail .time-btn[data-range="all"]').click();
     $('#detail-close').click();
     await wait(() => document.querySelector('.canvas').dataset.section !== 'detail', 'Library returns after closing detail');

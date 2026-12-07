@@ -60,7 +60,7 @@ function updateChatGreeting(fresh = false) {
   const savedRange = localStorage.getItem("edgeos:timeRange") || "all";
 const VALID_RANGES = ["all", "1y", "1q", "1m", "1w", "1d"];
 if (!VALID_RANGES.includes(savedRange)) localStorage.removeItem("edgeos:timeRange");
-const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrategy: null, overviewFamilyChoice: {}, sort: { key: "pnl", dir: -1 }, detail: null, equityCollapsed: false, tradePage: 0, libSubTab: "library", libFamilyChoice: {}, pin: false, expanded: false, timeRange: savedRange };
+const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrategy: null, overviewFamilyChoice: {}, sort: { key: "pnl", dir: -1 }, detail: null, detailTab: "results", equityCollapsed: false, tradePage: 0, libSubTab: "library", libFamilyChoice: {}, pin: false, expanded: false, timeRange: savedRange };
 
   /* One endpoint meta drives AI and the accounts Worker. On a static host such as here.now,
      relative /api/* would 404, so account calls use the Worker origin and cross-site credentials. */
@@ -2858,7 +2858,7 @@ if (connectElement) connectElement.addEventListener("click", () => {
     if ($("#research-form").dataset.caseId !== (researchCaseId || "new")) fillResearchDraft();
     $("#research-save").disabled = researchStoreBlocked;
     srSeedAdded();
-    $("#research-ai-open").disabled = !researchResult() || chatBusy;
+    
     $("#research-evidence").hidden = !researchCase();
     if (researchCase()) renderResearchEvidence();
     const active = researchCase();
@@ -2958,7 +2958,7 @@ if (connectElement) connectElement.addEventListener("click", () => {
       ["Version / run identity", "Not established for this historical result"]
     ] : [["Referenced implementation", result.strategyKey], ["Record", "Unavailable in the current Library. Reference preserved."]];
     for (const [name, value] of fields) { const dt = document.createElement("dt"), dd = document.createElement("dd"); dt.textContent = name; dd.textContent = value; provenance.append(dt, dd); }
-    $("#research-ai-open").disabled = !strategy || chatBusy;
+    
     $("#research-library").disabled = !strategy;
     researchRows = null; researchRiskData = null; $("#research-analysis").hidden = !strategy;
     $("#research-chart-value").textContent = "";
@@ -3074,12 +3074,12 @@ if (connectElement) connectElement.addEventListener("click", () => {
   const SR_ADDED_KEY = "edgeos:research:added:v1";
   const SR_TREE_KEY = "edgeos:research:tree:v1";
   const SR_PARAMS_KEY = "edgeos:research:params:v1";
-  const SR_TABS = ["code", "backtest", "optimize", "deployments", "ai", "settings"];
+  const SR_TABS = ["code", "backtest", "optimize", "deployments", "settings"];
   const SR_MAX_NODES = 200, SR_MAX_FILE_CHARS = 400000, SR_MAX_UPLOAD_BYTES = 300000;
   const SR_PLOTS = new Map();
   const srProfileCache = new Map();
   const srCollapsed = new Set();
-  let srAdded = null, srTreeStore = null, srParamsStore = null, srTab = "code", srFileRef = "readme", srEditing = false, srPendingType = "file";
+  let srAdded = null, srTreeStore = null, srParamsStore = null, srTab = "code", srFileRef = "readme", srDocOpen = false, srEditing = false, srPendingType = "file";
   let srProfilesPromise = null;
 
   function srStatus(text) { const node = $("#sr-status"); if (node) node.textContent = text; }
@@ -3605,7 +3605,7 @@ if (connectElement) connectElement.addEventListener("click", () => {
     walk(generated, null, 0);
     walk(local, null, 0);
     const files = rows.filter(row => row.node.type === "file");
-    if (!files.some(row => row.node.id === srFileRef)) srFileRef = files.length ? files[0].node.id : null;
+    if (!files.some(row => row.node.id === srFileRef)) { srFileRef = files.length ? files[0].node.id : null; srDocOpen = false; }
     list.replaceChildren();
     rows.forEach(({ node, depth }) => {
       const item = document.createElement("li");
@@ -3631,7 +3631,7 @@ if (connectElement) connectElement.addEventListener("click", () => {
           renderSrFiles(entry);
           return;
         }
-        srFileRef = node.id; srEditing = false; renderSrFiles(entry);
+        srFileRef = node.id; srDocOpen = true; srEditing = false; renderSrFiles(entry);
       });
       item.append(button);
       if (localNode) {
@@ -3665,6 +3665,9 @@ if (connectElement) connectElement.addEventListener("click", () => {
     const heading = $("#sr-file-heading"), meta = $("#sr-file-meta"), pre = $("#research-file-view"),
       readme = $("#sr-readme"), textarea = $("#sr-file-editor"), actions = $("#sr-editor-actions"), note = $("#sr-file-note");
     if (!heading || !pre) return;
+    const docGrid = document.querySelector("#sr-panel-code .sr-code-grid"), docBack = $("#sr-doc-back");
+    if (docGrid) docGrid.classList.toggle("sr-doc-open", !!srDocOpen && !!node);
+    if (docBack) docBack.hidden = !(srDocOpen && node);
     actions.replaceChildren();
     pre.hidden = true; if (readme) readme.hidden = true; if (textarea) textarea.hidden = true;
     if (!node) {
@@ -4100,7 +4103,13 @@ if (connectElement) connectElement.addEventListener("click", () => {
       srSetResultTab(next, true);
     });
   });
-  $$("#research .sr-tablist [role='tab']").forEach(button => {
+  $("#sr-doc-back")?.addEventListener("click", () => {
+    srDocOpen = false;
+    const currentCase = researchCase();
+    if (currentCase) renderSrFiles(currentCase);
+    const back = $("#sr-doc-back"); if (back) back.hidden = true;
+  });
+  document.querySelectorAll("#research .sr-tablist [role='tab']").forEach(button => {
     button.addEventListener("click", () => srSetTab(button.dataset.srTab));
     button.addEventListener("keydown", event => {
       const index = SR_TABS.indexOf(button.dataset.srTab);
@@ -4122,7 +4131,7 @@ if (connectElement) connectElement.addEventListener("click", () => {
     history.pushState({ edgeosLibraryDetail: { platform: strategy.platform, name: strategy.name, fromList: true } }, "", "#detail");
     restoreLibraryDetail({ platform: strategy.platform, name: strategy.name });
   });
-  $("#research-ai-open").addEventListener("click", srAiStart);
+  
   $("#sr-ai-new")?.addEventListener("click", () => {
     if (!srAiNew()) return;
     renderSrAi(); renderChatHistory();
@@ -4665,7 +4674,7 @@ if (connectElement) connectElement.addEventListener("click", () => {
     if (detailRoute) {
       const routed = strategyForDetailRoute(detailRoute);
       if (routed) {
-        STATE.detail = routed; STATE.tradePage = 0;
+        STATE.detail = routed; STATE.detailTab = "results"; STATE.tradePage = 0;
         setSection("detail");
         return;
       }
@@ -5853,7 +5862,7 @@ if (connectElement) connectElement.addEventListener("click", () => {
   function restoreLibraryDetail(detail) {
     const strategy = detail && STATE.strategies.find((s) => s.platform === detail.platform && s.name === detail.name);
     if (!strategy) return false;
-    STATE.detail = strategy; STATE.tradePage = 0;
+    STATE.detail = strategy; STATE.detailTab = "results"; STATE.tradePage = 0;
     setSection("detail");
     return true;
   }
@@ -6042,18 +6051,16 @@ if (connectElement) connectElement.addEventListener("click", () => {
     select.value = strategy.name;
   }
 
-  /* detail panel: profile card, summary, its own equity card, then one card per analysis section */
+  /* detail panel: profile card, its own equity card, then the showcase card */
   function renderIdentity(strategy) {
     const scope = $("#showcase-scope");
     if (scope) scope.textContent = (strategy.first_date && strategy.last_date ? strategy.first_date + " → " + strategy.last_date + " · " : "") + "Recorded research results, not live trading.";
     const provenance = $("#showcase-provenance");
     if (provenance) provenance.textContent = strategy.source_file ? "Report · " + strategy.source_file : "Report not recorded";
     const risk = $("#detail-risk-status");
-    if (risk) risk.textContent = "Risk analysis loads from this report's completed trades as this card comes into view.";
+    if (risk) risk.textContent = "Risk analysis loads from this report's completed trades when the Risk tab is opened.";
     const prop = $("#detail-prop-status");
-    if (prop) prop.textContent = "Prop-firm evaluation is not built yet. No account size, rule set or drawdown limit is recorded for this report, so nothing is simulated.";
-    const trades = $("#detail-trades-status");
-    if (trades && $("#detail-trades-wrap").hidden) trades.textContent = "Completed trades for this report load as the card comes into view.";
+    if (prop) prop.textContent = "Prop evaluation applies the selected firm preset to this report's recorded daily closes when the Prop Firm tab is opened.";
   }
   function renderDetail() {
     const s = STATE.detail;
@@ -6068,7 +6075,7 @@ if (connectElement) connectElement.addEventListener("click", () => {
     renderIdentity(s);
 
     const canvas = $("#detail-canvas");
-    watchDetailCards();
+    setDetailTab(STATE.detailTab);
     attachChartObserver(canvas, () => renderStrategyCurve(STATE.detail), true);
     renderStrategyCurve(s);
 
@@ -6508,23 +6515,171 @@ if (connectElement) connectElement.addEventListener("click", () => {
       $("#profile-parameter-count").textContent = "";
     }
   }
-  /* Cards are always visible now, so the trade ledger and risk analysis load when
-     their card approaches the viewport rather than on a tab click. */
-  const detailCardObserver = "IntersectionObserver" in window
-    ? new IntersectionObserver(entries => {
-        for (const entry of entries) {
-          if (!entry.isIntersecting) continue;
-          if (entry.target.id === "detail-trades") renderStrategyTrades();
-          else if (entry.target.id === "detail-risk") renderDetailRisk();
-        }
-      }, { rootMargin: "400px 0px" })
-    : null;
-  function watchDetailCards() {
-    if (!detailCardObserver) { renderStrategyTrades(); renderDetailRisk(); return; }
-    // Re-arm on every strategy open so an already-visible card renders again.
-    detailCardObserver.disconnect();
-    for (const id of ["detail-trades", "detail-risk"]) detailCardObserver.observe($("#" + id));
+  /* Prop-firm evaluation. Rule sets are published firm presets; the recorded run is
+     applied 1:1 in dollars onto the selected account size. Recorded data is daily,
+     so open-trade equity is not modelled and no result here is a compliance claim. */
+  const PROP_PRESETS = {
+    "ftmo-2step": {
+      label: "FTMO CFD \u00b7 2-Step",
+      sizes: [10000, 25000, 50000, 100000, 200000],
+      minDays: 4,
+      consistencyPct: 30,
+      timeLimit: "Not captured in this source read",
+      splitPct: 80,
+      challenge: { targetPct: 10, maxDailyPct: 5, maxTotalPct: 10, trailing: false },
+      funded: { targetPct: null, maxDailyPct: 5, maxTotalPct: 10, trailing: false },
+      provenance: "FTMO Trading Objectives, retrieved 2026-12-07: 2-Step profit target 10% (Verification 5%), Maximum Daily Loss 5% of initial capital from the 00:00 balance, Maximum Loss 10% of initial capital, minimum 4 trading days, Consistency 30% of total profit for reward eligibility, fixed 10% floor at 90% of initial capital. Time limit is not stated on that page."
+    },
+    "apex-eod": {
+      label: "Apex EOD Evaluation",
+      sizes: [25000, 50000, 75000, 100000, 150000, 250000, 300000],
+      minDays: 7,
+      consistencyPct: 30,
+      timeLimit: "Not captured in this source read",
+      splitPct: 90,
+      challenge: { targetPct: 6, maxDailyPct: 0, maxTotalPct: 4, trailing: true },
+      funded: { targetPct: null, maxDailyPct: 0, maxTotalPct: 4, trailing: true },
+      provenance: "Apex EOD preset is unverified here: apextraderfunding.com returned HTTP 403 (region block), so the 6% target, 4% end-of-day trailing drawdown, 7 trading days, 30% consistency and 90/10 split are carried as the working preset until the owner confirms them against RoboQuant's Apex EOD preset."
+    }
+  };
+  let propPath = "challenge", propFirm = "ftmo-2step", propSize = 100000;
+  function propDailyIncrements(strategy) {
+    const out = [];
+    let previous = 0;
+    for (const point of detailSeries(strategy)) { out.push({ d: point.d, net: point.v - previous }); previous = point.v; }
+    return out;
   }
+  function evaluatePropRun(inc, rules, size) {
+    const dailyLimit = rules.maxDailyPct ? size * rules.maxDailyPct / 100 : Infinity;
+    const totalAmount = size * rules.maxTotalPct / 100;
+    let balance = size, peak = size, worstDay = 0, worstDayDate = null, maxDrop = 0, maxDropDate = null,
+      targetDate = null, dailyBreach = null, totalBreach = null;
+    for (const day of inc) {
+      const dayStart = balance;
+      balance += day.net;
+      const drop = dayStart - balance;
+      if (drop > worstDay) { worstDay = drop; worstDayDate = day.d; }
+      if (dailyLimit !== Infinity && drop > dailyLimit && !dailyBreach) dailyBreach = day.d;
+      if (balance > peak) peak = balance;
+      if (peak - balance > maxDrop) { maxDrop = peak - balance; maxDropDate = day.d; }
+      const floor = (rules.trailing ? peak : size) - totalAmount;
+      if (balance < floor && !totalBreach) totalBreach = day.d;
+      if (rules.targetPct && balance - size >= size * rules.targetPct / 100 && !targetDate) targetDate = day.d;
+    }
+    const best = inc.reduce((a, b) => (b.net > a.net ? b : a), inc[0] || { net: 0, d: null });
+    const net = balance - size;
+    return { size, net, end: balance, days: inc.length, worstDay, worstDayDate, dailyLimit, maxDrop, maxDropDate, totalAmount, targetDate, dailyBreach, totalBreach, best, consistency: net > 0 ? best.net / net * 100 : null };
+  }
+  const propMoney = value => (value < 0 ? "-$" : "$") + Math.abs(value).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  function propStatusLabel(ok, detail) { return ok ? "Pass" : detail; }
+  function renderDetailProp() {
+    const strategy = STATE.detail;
+    if (!strategy) return;
+    const preset = PROP_PRESETS[propFirm];
+    const sizeSelect = $("#prop-size");
+    if (sizeSelect && sizeSelect.dataset.firm !== propFirm) {
+      sizeSelect.dataset.firm = propFirm;
+      sizeSelect.replaceChildren(...preset.sizes.map(value => new Option("$" + value.toLocaleString("en-US"), String(value))));
+      if (!preset.sizes.includes(propSize)) propSize = preset.sizes[Math.min(2, preset.sizes.length - 1)];
+      sizeSelect.value = String(propSize);
+    }
+    const daily = propDailyIncrements(strategy);
+    const status = $("#detail-prop-status"), body = $("#prop-rule-rows"), summary = $("#prop-summary"), provenance = $("#prop-provenance");
+    if (!body) return;
+    body.replaceChildren();
+    if (!daily.length) {
+      if (status) status.textContent = "This report has no recorded daily activity inside the selected period, so no prop rule can be evaluated for it.";
+      if (summary) summary.hidden = true;
+      if (provenance) provenance.textContent = "";
+      return;
+    }
+    const result = evaluatePropRun(daily, preset[propPath], propSize);
+    const rows = [];
+    const push = (rule, limit, recorded, ok, note) => rows.push({ rule, limit, recorded, ok, note });
+    if (propPath === "challenge") {
+      const targetSize = propSize * preset.challenge.targetPct / 100;
+      push("Profit target", preset.challenge.targetPct + "% (" + propMoney(targetSize) + ")",
+        result.net >= targetSize ? propMoney(result.net) + " on " + result.targetDate : propMoney(result.net) + " of " + propMoney(targetSize),
+        !!result.targetDate, result.targetDate ? "" : "not reached");
+    } else {
+      push("Profit target", "None on the funded account", "Funded accounts pay out, they do not re-qualify", true, "n/a");
+      push("Profit split", preset.splitPct + "% trader share", "Not recorded", true, "n/a");
+    }
+    if (preset[propPath].maxDailyPct) {
+      push("Maximum daily loss", preset[propPath].maxDailyPct + "% (" + propMoney(result.dailyLimit) + ")",
+        result.worstDay ? "-" + propMoney(result.worstDay) + " on " + result.worstDayDate : "No losing day recorded",
+        !result.dailyBreach, result.dailyBreach ? "breached " + result.dailyBreach : "");
+    } else {
+      push("Maximum daily loss", "No daily limit in this preset", "n/a", true, "n/a");
+    }
+    push("Maximum total loss" + (preset[propPath].trailing ? " (trailing)" : ""), propMoney(result.totalAmount) + " from " + (preset[propPath].trailing ? "the highest balance" : "the starting balance"),
+      result.maxDrop ? "-" + propMoney(result.maxDrop) + " peak to trough" : "No drawdown recorded",
+      !result.totalBreach, result.totalBreach ? "breached " + result.totalBreach : "");
+    push("Minimum trading days", String(preset.minDays), result.days + " recorded trading days",
+      result.days >= preset.minDays, result.days >= preset.minDays ? "" : "not met");
+    push("Consistency", preset.consistencyPct + "% best day of total profit",
+      result.consistency === null ? "Not measurable: the run has no net profit" : result.consistency.toFixed(1) + "% (" + propMoney(result.best.net) + " on " + result.best.d + ")",
+      result.consistency !== null && result.consistency <= preset.consistencyPct,
+      result.consistency === null ? "no profit" : (result.consistency <= preset.consistencyPct ? "" : "not met"));
+    push("Time limit", preset.timeLimit, result.days ? "Last recorded day " + daily[daily.length - 1].d : "n/a", true, "n/a");
+    for (const row of rows) {
+      const tr = document.createElement("tr");
+      const cells = [row.rule, row.limit, row.recorded, row.ok ? "Pass" : row.note || "Fail"];
+      cells.forEach((text, index) => {
+        const cell = document.createElement(index === 3 ? "th" : "td");
+        cell.textContent = text;
+        if (index === 3) { cell.scope = "row"; cell.className = row.ok ? "prop-pass" : "prop-fail"; }
+        tr.append(cell);
+      });
+      body.append(tr);
+    }
+    if (status) {
+      status.textContent = "Recorded run applied 1:1 in dollars onto a " + propMoney(propSize) + " account. Daily closes only: no open-position equity, so this evaluates the recorded series, not a live compliance certificate.";
+    }
+    if (summary) {
+      summary.hidden = false;
+      const items = [
+        ["Path", propPath === "challenge" ? "Challenge" : "Funded"],
+        ["Net on account", propMoney(result.net)],
+        ["Ending balance", propMoney(result.end)],
+        ["Worst day", result.worstDay ? "-" + propMoney(result.worstDay) + " at " + propMoney(result.dailyLimit) + " limit" : "No losing day"],
+        ["Max drawdown", "-" + propMoney(result.maxDrop) + " at " + propMoney(result.totalAmount) + " limit"]
+      ];
+      summary.replaceChildren(...items.map(([term, value]) => {
+        const wrap = document.createElement("div");
+        const dt = document.createElement("dt"); dt.textContent = term;
+        const dd = document.createElement("dd"); dd.textContent = value;
+        wrap.append(dt, dd);
+        return wrap;
+      }));
+    }
+    if (provenance) provenance.textContent = preset.provenance;
+  }
+  document.querySelectorAll(".prop-path").forEach(button => button.addEventListener("click", () => {
+    propPath = button.dataset.propPath === "funded" ? "funded" : "challenge";
+    document.querySelectorAll(".prop-path").forEach(item => item.setAttribute("aria-pressed", String(item.dataset.propPath === propPath)));
+    renderDetailProp();
+  }));
+  $("#prop-firm")?.addEventListener("change", event => { propFirm = PROP_PRESETS[event.target.value] ? event.target.value : "ftmo-2step"; renderDetailProp(); });
+  $("#prop-size")?.addEventListener("change", event => { propSize = Number(event.target.value) || propSize; renderDetailProp(); });
+  function setDetailTab(tab) {
+    if (!["results", "chart", "trades", "risk", "prop"].includes(tab)) tab = "results";
+    STATE.detailTab = tab;
+    $$("#detail-tabs button").forEach(button => {
+      const selected = button.dataset.detailTab === tab;
+      setButtonSelected(button, selected);
+      button.setAttribute("aria-selected", String(selected));
+      button.tabIndex = selected ? 0 : -1;
+    });
+    for (const id of ["results", "chart", "trades", "risk", "prop"]) {
+      const panel = $("#detail-" + id);
+      if (panel) panel.hidden = tab !== id;
+    }
+    if (tab === "trades") renderStrategyTrades();
+    else if (tab === "risk") renderDetailRisk();
+    else if (tab === "prop") renderDetailProp();
+  }
+  $$("#detail-tabs button").forEach(button => button.addEventListener("click", () => setDetailTab(button.dataset.detailTab)));
   function setEquityCollapsed(collapsed) {
     const toggle = $("#detail-equity-toggle"), body = $("#detail-equity-body");
     if (!toggle || !body) return;
@@ -6555,7 +6710,7 @@ if (connectElement) connectElement.addEventListener("click", () => {
     try {
       const range = STATE.timeRange;
       const data = await loadStrategyTrades();
-      if (STATE.detail !== strategy || STATE.timeRange !== range) return;
+      if (STATE.detail !== strategy || STATE.detailTab !== "trades" || STATE.timeRange !== range) return;
       const entry = data[strategy.platform + "::" + strategy.name];
       if (!entry || entry.platform !== strategy.platform || entry.strategy !== strategy.name || !Array.isArray(entry.rows)) throw new Error("Invalid trade data");
       if (!entry.available) {
@@ -6577,7 +6732,7 @@ if (connectElement) connectElement.addEventListener("click", () => {
       pages.hidden = rows.length <= pageSize;
     } catch {
       strategyTradesPromise = null;
-      if (STATE.detail !== strategy) return;
+      if (STATE.detail !== strategy || STATE.detailTab !== "trades") return;
       status.textContent = "Completed trades could not load. Please try again.";
       retry.hidden = false;
     }
@@ -6598,7 +6753,7 @@ if (connectElement) connectElement.addEventListener("click", () => {
     detailRiskScope = null;
     try {
       const data = await loadStrategyTrades();
-      if (STATE.detail !== strategy) return;
+      if (STATE.detail !== strategy || STATE.detailTab !== "risk") return;
       const entry = data[strategy.platform + "::" + strategy.name];
       if (!entry || entry.platform !== strategy.platform || entry.strategy !== strategy.name || !Array.isArray(entry.rows)) throw new Error("Invalid trade data");
       if (!entry.available) {
@@ -6635,8 +6790,8 @@ if (connectElement) connectElement.addEventListener("click", () => {
       $("#detail-mc-status").textContent = "Runs locally on explicit request. Simulation results are not saved as recorded performance.";
     } catch {
       strategyTradesPromise = null;
-      if (STATE.detail !== strategy) return;
-      status.textContent = "Risk analysis could not load because the completed trades could not be read. Reopen this strategy to retry.";
+      if (STATE.detail !== strategy || STATE.detailTab !== "risk") return;
+      status.textContent = "Risk analysis could not load because the completed trades could not be read. Select the Risk tab again to retry.";
     }
   }
   $("#detail-mc-run").addEventListener("click", () => {
@@ -6797,8 +6952,8 @@ if (connectElement) connectElement.addEventListener("click", () => {
         STATE.tradePage = 0;
         renderStrategyCurve(STATE.detail);
         renderDetailMetrics(STATE.detail);
-        renderStrategyTrades();
-        renderDetailRisk();
+        if (STATE.detailTab === "trades") renderStrategyTrades();
+        else if (STATE.detailTab === "risk") renderDetailRisk();
       }
     });
   });

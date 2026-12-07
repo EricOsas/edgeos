@@ -13,7 +13,7 @@ async () => {
   await wait(() => $('#library-tabs').children.length);
   $('.rail-link[data-section="overview"]').click();
   await frame();
-  assert($('#kpis').children.length === 4 && document.querySelectorAll('#monitor-cards .monitor-card').length > 0, 'Overview renders KPIs and monitor tiles');
+  assert($('#kpis').children.length === 4 && $('#monitor-cards .monitor-card').length > 0, 'Overview renders KPIs and monitor tiles');
   $('.rail-link[data-section="strategy-library"]').click();
   if ($('#lib-search-panel').hidden) $('#lib-search-toggle').click();
   $('#lib-filter').value = 'Tokyo Coil';
@@ -38,11 +38,16 @@ async () => {
   assert(getComputedStyle(summary, '::after').content.includes('−'), 'Open Parameters shows minus');
   const parent = getComputedStyle($('#strategy-profile')), child = getComputedStyle($('.profile-subcard'));
   assert(parent.backgroundColor !== child.backgroundColor && child.borderTopStyle === 'solid', 'Nested surfaces have distinct fill and border');
-  const eqTop = $('.detail-eq-top').getBoundingClientRect(), dd = $('.detail-eq-dd').getBoundingClientRect(), range = $('#detail-time-range').getBoundingClientRect();
-  assert(eqTop.height > 150, 'Equity plot keeps a usable height');
-  assert(dd.top >= eqTop.bottom - 1, 'Drawdown plot stacks below equity');
-  assert(range.top >= dd.bottom - 1, 'Time range sits below the drawdown plot');
-  if (innerWidth < 900) assert(document.documentElement.scrollWidth <= innerWidth, 'No page overflow');
+  if (innerWidth >= 900) {
+    const main = $('.detail-equity-main').getBoundingClientRect(), metrics = $('.detail-metrics-panel').getBoundingClientRect();
+    const chart = $('#detail-canvas').parentElement.getBoundingClientRect(), range = $('#detail-time-range').getBoundingClientRect();
+    assert(Math.abs(main.bottom - metrics.bottom) < 2, 'Equity column fills Metrics height');
+    assert(chart.height > 260 && Math.abs(chart.bottom - range.top + 10) < 2, 'Chart fills free vertical space');
+  } else {
+    const main = $('.detail-equity-main').getBoundingClientRect(), metrics = $('.detail-metrics-panel').getBoundingClientRect();
+    assert(metrics.top >= main.bottom, 'Narrow layout stacks Metrics below equity');
+    assert(document.documentElement.scrollWidth <= innerWidth, 'No page overflow');
+  }
   assert(getComputedStyle(outer.querySelector('summary')).userSelect === 'none', 'Read more resists text selection');
   return {passed: true, width: innerWidth, theme: document.documentElement.dataset.theme};
 }

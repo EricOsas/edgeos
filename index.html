@@ -30,7 +30,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&family=Source+Serif+4:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/app.css?v=098b2e60bb98">
+<link rel="stylesheet" href="css/app.css?v=9147022a0a15">
 <script>
   if ('serviceWorker' in navigator) {
     const hadController = !!navigator.serviceWorker.controller;
@@ -298,7 +298,7 @@
       </div>
     </div>
     <div id="research" class="section" style="display:none">
-      <div class="title-row"><div><h1>Strategy Research</h1><span class="title-sub">Per strategy: its source, its recorded run, its deployments and any AI review.</span></div><div class="research-title-actions"><button class="btn" id="research-ai-open" type="button" disabled>Research with AI</button><button class="btn ghost" id="research-new" type="button">Add strategy</button></div></div>
+      <div class="title-row"><div><h1>Strategy Research</h1><span class="title-sub">Per strategy: its source, its recorded run and its deployments.</span></div><div class="research-title-actions"><button class="btn ghost" id="research-new" type="button">Add strategy</button></div></div>
       <noscript><p>Strategy projects need JavaScript and browser storage. Nothing is saved without them.</p></noscript>
       <dialog id="research-picker" class="research-picker" aria-labelledby="research-picker-heading">
         <div class="card-head"><div><h1 id="research-picker-heading">Add a strategy to research</h1><p class="small muted-label">Adding keeps one strategy's record files, recorded backtest preset and AI sessions together in this browser. It never copies or changes the Strategy Library record, and a strategy with both builds is added once.</p></div><button class="btn ghost" id="research-picker-close" type="button">Close</button></div>
@@ -344,7 +344,6 @@
               <button type="button" role="tab" id="sr-tab-backtest" aria-selected="false" aria-controls="sr-panel-backtest" tabindex="-1" data-sr-tab="backtest">Backtest</button>
               <button type="button" role="tab" id="sr-tab-optimize" aria-selected="false" aria-controls="sr-panel-optimize" tabindex="-1" data-sr-tab="optimize">Optimize</button>
               <button type="button" role="tab" id="sr-tab-deployments" aria-selected="false" aria-controls="sr-panel-deployments" tabindex="-1" data-sr-tab="deployments">Deployments</button>
-              <button type="button" role="tab" id="sr-tab-ai" aria-selected="false" aria-controls="sr-panel-ai" tabindex="-1" data-sr-tab="ai">AI</button>
               <button type="button" role="tab" id="sr-tab-settings" aria-selected="false" aria-controls="sr-panel-settings" tabindex="-1" data-sr-tab="settings">Settings</button>
             </div>
             <div class="sr-panel" role="tabpanel" id="sr-panel-code" aria-labelledby="sr-tab-code">
@@ -365,7 +364,7 @@
                   <p class="sr-tree-note">Generated files reference the exact Library record. Your files, folders and uploads stay in this browser and never publish with the site.</p>
                 </section>
                 <section class="sr-editor" aria-labelledby="sr-file-heading">
-                  <div class="sr-editor-head"><div><h3 id="sr-file-heading">No file selected</h3><p class="sr-editor-meta" id="sr-file-meta"></p></div><div class="sr-editor-actions" id="sr-editor-actions"></div></div>
+                  <div class="sr-editor-head"><button class="sr-mini sr-doc-back" id="sr-doc-back" type="button" hidden>&larr; Files</button><div><h3 id="sr-file-heading">No file selected</h3><p class="sr-editor-meta" id="sr-file-meta"></p></div><div class="sr-editor-actions" id="sr-editor-actions"></div></div>
                   <pre id="research-file-view" class="sr-file-view" tabindex="0"></pre>
                   <div id="sr-readme" class="sr-readme" hidden></div>
                   <textarea id="sr-file-editor" class="sr-file-editor" spellcheck="false" aria-label="File contents" hidden></textarea>
@@ -486,28 +485,6 @@
                     <div><dt>Execution record</dt><dd>None; research results are never executions</dd></div>
                   </dl>
                   <div class="sr-empty-actions"><a class="btn ghost btn-sm" id="sr-portfolio-deploy" href="#portfolio">Open Portfolio</a></div>
-                </section>
-              </div>
-            </div>
-            <div class="sr-panel" role="tabpanel" id="sr-panel-ai" aria-labelledby="sr-tab-ai" hidden>
-              <div class="sr-ai">
-                <aside class="sr-ai-side" aria-label="Project AI sessions">
-                  <div class="sr-ai-side-head"><h3>Sessions</h3><button class="btn ghost btn-sm" id="sr-ai-new" type="button">New session</button></div>
-                  <div id="sr-ai-sessions" class="sr-ai-sessions"></div>
-                  <p class="small muted-label sr-side-empty" id="sr-ai-sessions-empty">No session for this project yet.</p>
-                </aside>
-                <section class="sr-ai-main" aria-label="Conversation">
-                  <div class="sr-ai-head"><h3 id="sr-ai-title">No session selected</h3><p class="small muted-label">Sessions live in this browser. A message sends the saved case, its thesis and check, and this result's recorded metadata.</p></div>
-                  <div class="sr-ai-thread" id="sr-ai-thread" role="log" aria-live="polite" aria-label="Conversation messages"></div>
-                  <form class="sr-ai-composer" id="sr-ai-form">
-                    <label class="sr-only" for="sr-ai-input">Message to the advisory model</label>
-                    <textarea class="input" id="sr-ai-input" rows="2" maxlength="4000" placeholder="Ask about this recorded result. Enter sends, Shift+Enter adds a line."></textarea>
-                    <div class="sr-ai-actions">
-                      <select id="sr-ai-model" aria-label="Model" disabled><option>Not connected</option></select>
-                      <button class="btn" id="sr-ai-send" type="submit">Send</button>
-                    </div>
-                  </form>
-                  <p class="sr-frame-note" id="sr-ai-status" role="status">Advisory review only. No backtests, no invented results.</p>
                 </section>
               </div>
             </div>
@@ -835,11 +812,6 @@
           </details>
         </section>
 
-        <section class="card detail-summary" id="detail-summary" aria-labelledby="detail-summary-title">
-          <div class="card-head"><div><h3 id="detail-summary-title">Summary and metrics</h3><p class="chart-caption" id="detail-metrics-note"></p></div></div>
-          <dl class="showcase-metrics" id="detail-metrics"></dl>
-        </section>
-
         <section class="card detail-equity-card" id="detail-equity-card" aria-labelledby="detail-equity-title">
           <div class="card-head detail-equity-head">
             <div class="equity-heading"><h3 id="detail-equity-title">Strategy equity</h3><p id="detail-equity-note"></p></div>
@@ -852,16 +824,21 @@
           </div>
         </section>
 
-        <section class="card detail-chart-card" id="detail-chart" aria-labelledby="detail-chart-title">
-          <div class="card-head"><div><h3 id="detail-chart-title">Strategy chart</h3></div></div>
-          <p class="showcase-unavailable" id="detail-chart-status">Market bars and trade markers are not recorded for this report, so there is no price chart to draw. The equity curve sits in the card above.</p>
-        </section>
-
-        <section class="card detail-performance" id="detail-performance" aria-labelledby="detail-performance-title">
+        <section class="card detail-showcase" id="detail-showcase" aria-labelledby="showcase-heading">
           <div class="card-head showcase-head">
-            <div><h3 id="detail-performance-title">Performance analysis</h3><p class="chart-caption" id="showcase-scope"></p></div>
+            <div><h3 id="showcase-heading">Showcase run</h3><p class="chart-caption" id="showcase-scope"></p></div>
             <p class="showcase-provenance" id="showcase-provenance"></p>
           </div>
+          <div class="tabs" id="detail-tabs" role="tablist" aria-label="Showcase run">
+            <button id="detail-results-tab" data-detail-tab="results" role="tab" aria-controls="detail-results" aria-selected="true">Results</button>
+            <button id="detail-chart-tab" data-detail-tab="chart" role="tab" aria-controls="detail-chart" aria-selected="false" tabindex="-1">Chart</button>
+            <button id="detail-trades-tab" data-detail-tab="trades" role="tab" aria-controls="detail-trades" aria-selected="false" tabindex="-1">Trades</button>
+            <button id="detail-risk-tab" data-detail-tab="risk" role="tab" aria-controls="detail-risk" aria-selected="false" tabindex="-1">Risk</button>
+            <button id="detail-prop-tab" data-detail-tab="prop" role="tab" aria-controls="detail-prop" aria-selected="false" tabindex="-1">Prop Firm</button>
+          </div>
+          <div id="detail-results" role="tabpanel" aria-labelledby="detail-results-tab">
+            <dl class="showcase-metrics" id="detail-metrics"></dl>
+            <p class="chart-caption" id="detail-metrics-note"></p>
             <div id="detail-ledger" hidden>
               <h4 class="showcase-subhead" id="detail-ledger-title">Trade ledger</h4>
               <dl class="showcase-metrics" id="detail-ledger-metrics"></dl>
@@ -946,10 +923,11 @@
               <ul class="dist-rows" id="detail-holding-rows"></ul>
             </section>
             <p class="chart-caption" id="detail-regime-note">Regime classification is not recorded in these exports, so no regime table is drawn here.</p>
-        </section>
-
-        <section class="card detail-trades-card" id="detail-trades" aria-labelledby="detail-trades-title">
-          <div class="card-head"><div><h3 id="detail-trades-title">Trades</h3></div></div>
+          </div>
+          <div id="detail-chart" role="tabpanel" aria-labelledby="detail-chart-tab" hidden>
+            <p class="showcase-unavailable" id="detail-chart-status">Market bars and trade markers are not recorded for this report, so there is no price chart to draw. The equity curve sits in the card above.</p>
+          </div>
+          <div id="detail-trades" role="tabpanel" aria-labelledby="detail-trades-tab" hidden>
             <p class="chart-caption" id="detail-trades-status" role="status"></p>
             <button class="btn" id="detail-trades-retry" hidden>Retry</button>
             <div class="trade-frame" id="detail-trades-wrap" role="region" aria-label="Completed strategy trades" tabindex="0" hidden><ul class="trade-feed" id="detail-trades-list"></ul></div>
@@ -958,11 +936,9 @@
               <span id="detail-trades-page" aria-live="polite"></span>
               <button class="btn ghost" id="detail-trades-next">Next</button>
             </div>
-        </section>
-
-        <section class="card detail-risk-card" id="detail-risk" aria-labelledby="detail-risk-title">
-          <div class="card-head"><div><h3 id="detail-risk-title">Risk analysis</h3></div></div>
-          <p class="showcase-unavailable" id="detail-risk-status"></p>
+          </div>
+          <div id="detail-risk" role="tabpanel" aria-labelledby="detail-risk-tab" hidden>
+            <p class="showcase-unavailable" id="detail-risk-status"></p>
             <details class="research-risk-detail" id="detail-dd-detail" open hidden>
               <summary id="detail-dd-toggle">Drawdown periods</summary>
               <p id="detail-dd-status" class="small muted-label"></p>
@@ -981,11 +957,33 @@
               <button id="detail-mc-run" class="btn ghost" type="button">Run sequence stress</button><p id="detail-mc-status" class="small" role="status">Runs locally on explicit request. Simulation results are not saved as recorded performance.</p>
               <dl id="detail-mc-results" class="research-risk-summary" hidden></dl>
             </details>
-        </section>
-
-        <section class="card detail-prop-card" id="detail-prop" aria-labelledby="detail-prop-title">
-          <div class="card-head"><div><h3 id="detail-prop-title">Prop analysis</h3></div></div>
-          <p class="showcase-unavailable" id="detail-prop-status"></p>
+          </div>
+          <div id="detail-prop" role="tabpanel" aria-labelledby="detail-prop-tab" hidden>
+            <div class="prop-controls">
+              <div class="lib-choice prop-path-group" role="group" aria-label="Evaluation path">
+                <button type="button" class="prop-path" id="prop-path-challenge" data-prop-path="challenge" aria-pressed="true">Challenge</button>
+                <button type="button" class="prop-path" id="prop-path-funded" data-prop-path="funded" aria-pressed="false">Funded</button>
+              </div>
+              <label class="prop-field" for="prop-firm">Firm preset
+                <select class="input" id="prop-firm">
+                  <option value="ftmo-2step">FTMO CFD &middot; 2-Step</option>
+                  <option value="apex-eod">Apex EOD Evaluation</option>
+                </select>
+              </label>
+              <label class="prop-field" for="prop-size">Account size
+                <select class="input" id="prop-size"></select>
+              </label>
+            </div>
+            <p class="small muted-label" id="detail-prop-status"></p>
+            <div class="research-table-wrap" tabindex="0" role="region" aria-label="Prop firm rule evaluation">
+              <table class="research-dd-table prop-table">
+                <thead><tr><th>Rule</th><th>Limit</th><th>Recorded run</th><th>Status</th></tr></thead>
+                <tbody id="prop-rule-rows"></tbody>
+              </table>
+            </div>
+            <dl class="research-risk-summary" id="prop-summary" hidden></dl>
+            <p class="small muted-label" id="prop-provenance"></p>
+          </div>
         </section>
       </div>
     </div>
@@ -994,6 +992,6 @@
 <div class="pull-refresh" id="pull-refresh" hidden role="status" aria-live="polite"><span class="pull-refresh-icon" aria-hidden="true"></span><span id="pull-refresh-text">Pull to refresh</span></div>
 <script src="js/attribution.js?v=0dac0e0224bb"></script>
 <script src="js/accounts-view.js?v=4532374d57c0"></script>
-<script src="js/app.js?v=f723ba129d50"></script>
+<script src="js/app.js?v=f31299acde77"></script>
 </body>
 </html>
