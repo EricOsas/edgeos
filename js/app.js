@@ -6515,31 +6515,40 @@ if (connectElement) connectElement.addEventListener("click", () => {
       $("#profile-parameter-count").textContent = "";
     }
   }
-  /* Prop-firm evaluation. Rule sets are published firm presets; the recorded run is
-     applied 1:1 in dollars onto the selected account size. Recorded data is daily,
-     so open-trade equity is not modelled and no result here is a compliance claim. */
+  /* Prop-firm evaluation. Presets are published firm rule sets applied in dollars
+     to the recorded daily closes. Recorded data is end-of-day only: anything a firm
+     enforces intraday cannot be proven from closes, so each rule reports what the
+     closes show and never a compliance certificate. */
   const PROP_PRESETS = {
     "ftmo-2step": {
       label: "FTMO CFD \u00b7 2-Step",
-      sizes: [10000, 25000, 50000, 100000, 200000],
-      minDays: 4,
-      consistencyPct: 30,
-      timeLimit: "Not captured in this source read",
-      splitPct: 80,
-      challenge: { targetPct: 10, maxDailyPct: 5, maxTotalPct: 10, trailing: false },
-      funded: { targetPct: null, maxDailyPct: 5, maxTotalPct: 10, trailing: false },
-      provenance: "FTMO Trading Objectives, retrieved 2026-12-07: 2-Step profit target 10% (Verification 5%), Maximum Daily Loss 5% of initial capital from the 00:00 balance, Maximum Loss 10% of initial capital, minimum 4 trading days, Consistency 30% of total profit for reward eligibility, fixed 10% floor at 90% of initial capital. Time limit is not stated on that page."
+      kind: "static",
+      source: "FTMO 2-Step Challenge and FTMO Account trading objectives",
+      url: "https://ftmo.com/en/trading-objectives/",
+      retrieved: "2026-12-07",
+      notes: "Profit target 10% (Verification 5%), Maximum Daily Loss 5% of initial capital measured from the 00:00 CE(S)T balance, Maximum Loss 10% of initial capital as a static floor, 4 minimum trading days in both phases and none on the FTMO Account, no consistency rule on 2-Step, unlimited trading period, reward up to 90%.",
+      sizes: [10000, 25000, 50000, 100000, 200000].map(value => ({
+        value,
+        target: value * 0.1,
+        maxDaily: value * 0.05,
+        maxTotal: value * 0.1,
+        minDays: 4,
+        maxContracts: null
+      }))
     },
     "apex-eod": {
-      label: "Apex EOD Evaluation",
-      sizes: [25000, 50000, 75000, 100000, 150000, 250000, 300000],
-      minDays: 7,
-      consistencyPct: 30,
-      timeLimit: "Not captured in this source read",
-      splitPct: 90,
-      challenge: { targetPct: 6, maxDailyPct: 0, maxTotalPct: 4, trailing: true },
-      funded: { targetPct: null, maxDailyPct: 0, maxTotalPct: 4, trailing: true },
-      provenance: "Apex EOD preset is unverified here: apextraderfunding.com returned HTTP 403 (region block), so the 6% target, 4% end-of-day trailing drawdown, 7 trading days, 30% consistency and 90/10 split are carried as the working preset until the owner confirms them against RoboQuant's Apex EOD preset."
+      label: "Apex EOD",
+      kind: "eod",
+      source: "Apex Trader Funding EOD Evaluation, EOD Performance Account and EOD payouts",
+      url: "https://apextraderfunding.com/help-center/eod-trailing-drawdown-accounts/eod-evaluations/",
+      retrieved: "2026-12-07",
+      notes: "EOD Evaluation, 30-day access period: the EOD threshold is recalculated at each 4:59:59 PM ET close from the highest EOD balance, never moves down, and is enforced intraday for the next session, so it is computable from daily closes while an intraday dip that recovered by the close is not. No minimum trading days and no consistency rule during evaluation. The EOD Performance Account pays 100% with 5 qualifying days at the per-size minimum daily profit, a $500 minimum payout, 50% consistency and at most 6 payouts; its daily loss limit is tier-based and not published per size.",
+      sizes: [
+        { value: 25000, target: 1500, maxEod: 1000, maxDaily: 500, maxContracts: 4, minDailyProfit: 100, minPayout: 500, minBalance: 26600 },
+        { value: 50000, target: 3000, maxEod: 2000, maxDaily: 1000, maxContracts: 6, minDailyProfit: 250, minPayout: 500, minBalance: 52600 },
+        { value: 100000, target: 6000, maxEod: 3000, maxDaily: 1500, maxContracts: 8, minDailyProfit: 300, minPayout: 500, minBalance: 103600 },
+        { value: 150000, target: 9000, maxEod: 4000, maxDaily: 2000, maxContracts: 12, minDailyProfit: 350, minPayout: 500, minBalance: 154600 }
+      ]
     }
   };
   let propPath = "challenge", propFirm = "ftmo-2step", propSize = 100000;
@@ -6549,101 +6558,125 @@ if (connectElement) connectElement.addEventListener("click", () => {
     for (const point of detailSeries(strategy)) { out.push({ d: point.d, net: point.v - previous }); previous = point.v; }
     return out;
   }
-  function evaluatePropRun(inc, rules, size) {
-    const dailyLimit = rules.maxDailyPct ? size * rules.maxDailyPct / 100 : Infinity;
-    const totalAmount = size * rules.maxTotalPct / 100;
-    let balance = size, peak = size, worstDay = 0, worstDayDate = null, maxDrop = 0, maxDropDate = null,
-      targetDate = null, dailyBreach = null, totalBreach = null;
-    for (const day of inc) {
-      const dayStart = balance;
+  function evaluatePropRun(daily, size, preset, funded) {
+    const trailing = preset.kind === "eod";
+    const drawdown = trailing ? size.maxEod : size.maxTotal;
+    const lock = trailing && funded ? size.value + 100 : null;
+    let balance = size.value, peak = size.value, threshold = size.value - drawdown,
+      worstDay = 0, worstDayDate = null, maxDrop = 0, targetDate = null, breachDate = null,
+      room = null, roomDate = null, qualifyingDays = 0;
+    for (const day of daily) {
+      const start = balance;
       balance += day.net;
-      const drop = dayStart - balance;
-      if (drop > worstDay) { worstDay = drop; worstDayDate = day.d; }
-      if (dailyLimit !== Infinity && drop > dailyLimit && !dailyBreach) dailyBreach = day.d;
-      if (balance > peak) peak = balance;
-      if (peak - balance > maxDrop) { maxDrop = peak - balance; maxDropDate = day.d; }
-      const floor = (rules.trailing ? peak : size) - totalAmount;
-      if (balance < floor && !totalBreach) totalBreach = day.d;
-      if (rules.targetPct && balance - size >= size * rules.targetPct / 100 && !targetDate) targetDate = day.d;
+      const loss = start - balance;
+      if (loss > worstDay) { worstDay = loss; worstDayDate = day.d; }
+      if (balance <= threshold && !breachDate) breachDate = day.d;
+      if (room === null || balance - threshold < room) { room = balance - threshold; roomDate = day.d; }
+      if (peak - balance > maxDrop) maxDrop = peak - balance;
+      if (size.minDailyProfit != null && day.net >= size.minDailyProfit) qualifyingDays++;
+      if (balance > peak) {
+        peak = balance;
+        threshold = Math.max(threshold, lock == null ? peak - drawdown : Math.min(peak - drawdown, lock));
+      }
+      if (size.target != null && !targetDate && balance - size.value >= size.target) targetDate = day.d;
     }
-    const best = inc.reduce((a, b) => (b.net > a.net ? b : a), inc[0] || { net: 0, d: null });
-    const net = balance - size;
-    return { size, net, end: balance, days: inc.length, worstDay, worstDayDate, dailyLimit, maxDrop, maxDropDate, totalAmount, targetDate, dailyBreach, totalBreach, best, consistency: net > 0 ? best.net / net * 100 : null };
+    const best = daily.reduce((a, b) => (b.net > a.net ? b : a), daily[0] || { net: 0, d: null });
+    const net = balance - size.value;
+    return {
+      size: size.value, net, end: balance, days: daily.length, worstDay, worstDayDate, maxDrop,
+      targetDate, breachDate, room, roomDate, qualifyingDays, best,
+      bestPct: net > 0 ? (best.net / net) * 100 : null
+    };
   }
   const propMoney = value => (value < 0 ? "-$" : "$") + Math.abs(value).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-  function propStatusLabel(ok, detail) { return ok ? "Pass" : detail; }
+  function propRuleRows(preset, size, path, run, lastDay) {
+    const rows = [];
+    const add = (rule, limit, recorded, state) => rows.push({ rule, limit, recorded, state });
+    const worstDay = run.worstDay ? "-" + propMoney(run.worstDay) + " worst close-to-close day" : "No losing close";
+    const dailyState = run.worstDay > size.maxDaily ? "fail" : "pass";
+    const floorRoom = run.room == null ? "n/a" : propMoney(run.room) + " above the threshold on " + run.roomDate;
+    if (preset.kind === "eod") {
+      if (path === "challenge") {
+        add("Profit target", propMoney(size.target) + " (6%)", run.targetDate ? propMoney(run.net) + " reached " + run.targetDate : propMoney(run.net) + " of " + propMoney(size.target), run.targetDate ? "pass" : "fail");
+        add("Daily loss limit", propMoney(size.maxDaily) + ", fixed during the session", worstDay, dailyState);
+        add("EOD drawdown", propMoney(size.maxEod) + ", trailing at each close", run.breachDate ? "touched on " + run.breachDate : "closest close " + floorRoom, run.breachDate ? "fail" : "pass");
+        add("Access period", "30 days", run.days + " recorded trading days", run.days <= 30 ? "pass" : "fail");
+        add("Minimum trading days", "None, may pass in one day", run.days + " recorded trading days", "na");
+        add("Consistency", "Not applied during evaluation", "n/a", "na");
+        add("Max contracts", String(size.maxContracts), "Recorded data carries no contract count", "na");
+      } else {
+        add("EOD drawdown", propMoney(size.maxEod) + ", trailing, locks at " + propMoney(size.value + 100), run.breachDate ? "touched on " + run.breachDate : "closest close " + floorRoom, run.breachDate ? "fail" : "pass");
+        add("Daily loss limit", "Tier-based, not published per size", "Cannot be evaluated from this source", "na");
+        add("Payout qualifying days", "5 days of at least " + propMoney(size.minDailyProfit), run.qualifyingDays + " recorded days met it", run.qualifyingDays >= 5 ? "pass" : "fail");
+        add("Minimum balance to request", propMoney(size.minBalance), "Ending balance " + propMoney(run.end), run.end >= size.minBalance ? "pass" : "fail");
+        add("Consistency", "No day at 50% or more of profit since the last payout", run.bestPct === null ? "Not measurable: the run has no net profit" : run.bestPct.toFixed(1) + "% (" + propMoney(run.best.net) + " on " + run.best.d + ")", run.bestPct === null ? "na" : (run.bestPct < 50 ? "pass" : "fail"));
+        add("Minimum payout", propMoney(size.minPayout), "No payout ledger inside this report", "na");
+        add("Max payouts", "6 per account", "No payout ledger inside this report", "na");
+        add("Payout split", "100%", "Not evaluable from a daily curve", "na");
+      }
+    } else if (path === "challenge") {
+      add("Profit target", propMoney(size.target) + " (10%)", run.targetDate ? propMoney(run.net) + " reached " + run.targetDate : propMoney(run.net) + " of " + propMoney(size.target), run.targetDate ? "pass" : "fail");
+      add("Maximum daily loss", propMoney(size.maxDaily) + " (5% of initial capital, 00:00 CE(S)T balance)", worstDay, dailyState);
+      add("Maximum loss", propMoney(size.maxTotal) + " (10% static floor)", run.breachDate ? "floor touched on " + run.breachDate : "closest close " + floorRoom, run.breachDate ? "fail" : "pass");
+      add("Minimum trading days", String(size.minDays), run.days + " recorded trading days", run.days >= size.minDays ? "pass" : "fail");
+      add("Consistency", "Not applied on 2-Step", "n/a", "na");
+      add("Trading period", "Unlimited", "Last recorded close " + lastDay, "na");
+      add("Reward split", "Up to 90%", "Not evaluable from a daily curve", "na");
+    } else {
+      add("Profit target", "None on the FTMO Account", "Funded accounts do not re-qualify", "na");
+      add("Maximum daily loss", propMoney(size.maxDaily) + " (5% of initial capital)", worstDay, dailyState);
+      add("Maximum loss", propMoney(size.maxTotal) + " (10% static floor)", run.breachDate ? "floor touched on " + run.breachDate : "closest close " + floorRoom, run.breachDate ? "fail" : "pass");
+      add("Minimum trading days", "None on the FTMO Account", run.days + " recorded trading days", "na");
+      add("Consistency", "Not applied on 2-Step", "n/a", "na");
+      add("Trading period", "Unlimited", "Last recorded close " + lastDay, "na");
+      add("Reward split", "Up to 90%", "Not evaluable from a daily curve", "na");
+    }
+    return rows;
+  }
   function renderDetailProp() {
     const strategy = STATE.detail;
     if (!strategy) return;
     const preset = PROP_PRESETS[propFirm];
     const sizeSelect = $("#prop-size");
+    if (!preset.sizes.some(entry => entry.value === propSize)) propSize = preset.sizes[Math.min(2, preset.sizes.length - 1)].value;
     if (sizeSelect && sizeSelect.dataset.firm !== propFirm) {
       sizeSelect.dataset.firm = propFirm;
-      sizeSelect.replaceChildren(...preset.sizes.map(value => new Option("$" + value.toLocaleString("en-US"), String(value))));
-      if (!preset.sizes.includes(propSize)) propSize = preset.sizes[Math.min(2, preset.sizes.length - 1)];
-      sizeSelect.value = String(propSize);
+      sizeSelect.replaceChildren(...preset.sizes.map(entry => new Option("$" + entry.value.toLocaleString("en-US"), String(entry.value))));
     }
-    const daily = propDailyIncrements(strategy);
+    if (sizeSelect) sizeSelect.value = String(propSize);
     const status = $("#detail-prop-status"), body = $("#prop-rule-rows"), summary = $("#prop-summary"), provenance = $("#prop-provenance");
     if (!body) return;
     body.replaceChildren();
+    const daily = propDailyIncrements(strategy);
     if (!daily.length) {
       if (status) status.textContent = "This report has no recorded daily activity inside the selected period, so no prop rule can be evaluated for it.";
       if (summary) summary.hidden = true;
       if (provenance) provenance.textContent = "";
       return;
     }
-    const result = evaluatePropRun(daily, preset[propPath], propSize);
-    const rows = [];
-    const push = (rule, limit, recorded, ok, note) => rows.push({ rule, limit, recorded, ok, note });
-    if (propPath === "challenge") {
-      const targetSize = propSize * preset.challenge.targetPct / 100;
-      push("Profit target", preset.challenge.targetPct + "% (" + propMoney(targetSize) + ")",
-        result.net >= targetSize ? propMoney(result.net) + " on " + result.targetDate : propMoney(result.net) + " of " + propMoney(targetSize),
-        !!result.targetDate, result.targetDate ? "" : "not reached");
-    } else {
-      push("Profit target", "None on the funded account", "Funded accounts pay out, they do not re-qualify", true, "n/a");
-      push("Profit split", preset.splitPct + "% trader share", "Not recorded", true, "n/a");
-    }
-    if (preset[propPath].maxDailyPct) {
-      push("Maximum daily loss", preset[propPath].maxDailyPct + "% (" + propMoney(result.dailyLimit) + ")",
-        result.worstDay ? "-" + propMoney(result.worstDay) + " on " + result.worstDayDate : "No losing day recorded",
-        !result.dailyBreach, result.dailyBreach ? "breached " + result.dailyBreach : "");
-    } else {
-      push("Maximum daily loss", "No daily limit in this preset", "n/a", true, "n/a");
-    }
-    push("Maximum total loss" + (preset[propPath].trailing ? " (trailing)" : ""), propMoney(result.totalAmount) + " from " + (preset[propPath].trailing ? "the highest balance" : "the starting balance"),
-      result.maxDrop ? "-" + propMoney(result.maxDrop) + " peak to trough" : "No drawdown recorded",
-      !result.totalBreach, result.totalBreach ? "breached " + result.totalBreach : "");
-    push("Minimum trading days", String(preset.minDays), result.days + " recorded trading days",
-      result.days >= preset.minDays, result.days >= preset.minDays ? "" : "not met");
-    push("Consistency", preset.consistencyPct + "% best day of total profit",
-      result.consistency === null ? "Not measurable: the run has no net profit" : result.consistency.toFixed(1) + "% (" + propMoney(result.best.net) + " on " + result.best.d + ")",
-      result.consistency !== null && result.consistency <= preset.consistencyPct,
-      result.consistency === null ? "no profit" : (result.consistency <= preset.consistencyPct ? "" : "not met"));
-    push("Time limit", preset.timeLimit, result.days ? "Last recorded day " + daily[daily.length - 1].d : "n/a", true, "n/a");
-    for (const row of rows) {
+    const size = preset.sizes.find(entry => entry.value === propSize) || preset.sizes[0];
+    const funded = propPath === "funded";
+    const run = evaluatePropRun(daily, size, preset, funded);
+    for (const row of propRuleRows(preset, size, propPath, run, daily[daily.length - 1].d)) {
       const tr = document.createElement("tr");
-      const cells = [row.rule, row.limit, row.recorded, row.ok ? "Pass" : row.note || "Fail"];
-      cells.forEach((text, index) => {
+      const labels = { pass: "Pass at closes", fail: "Breach at closes", na: "Unavailable" };
+      [row.rule, row.limit, row.recorded, labels[row.state]].forEach((text, index) => {
         const cell = document.createElement(index === 3 ? "th" : "td");
         cell.textContent = text;
-        if (index === 3) { cell.scope = "row"; cell.className = row.ok ? "prop-pass" : "prop-fail"; }
+        if (index === 3) { cell.scope = "row"; cell.className = "prop-" + row.state; }
         tr.append(cell);
       });
       body.append(tr);
     }
-    if (status) {
-      status.textContent = "Recorded run applied 1:1 in dollars onto a " + propMoney(propSize) + " account. Daily closes only: no open-position equity, so this evaluates the recorded series, not a live compliance certificate.";
-    }
+    if (status) status.textContent = "Recorded run applied 1:1 in dollars onto a " + propMoney(size.value) + " " + (funded ? "funded" : "evaluation") + " account. Only end-of-day closes are recorded, so a limit exceeded intraday and recovered by the close cannot be detected here.";
     if (summary) {
       summary.hidden = false;
       const items = [
-        ["Path", propPath === "challenge" ? "Challenge" : "Funded"],
-        ["Net on account", propMoney(result.net)],
-        ["Ending balance", propMoney(result.end)],
-        ["Worst day", result.worstDay ? "-" + propMoney(result.worstDay) + " at " + propMoney(result.dailyLimit) + " limit" : "No losing day"],
-        ["Max drawdown", "-" + propMoney(result.maxDrop) + " at " + propMoney(result.totalAmount) + " limit"]
+        ["Path", funded ? "Funded" : "Challenge"],
+        ["Net on account", propMoney(run.net)],
+        ["Ending balance", propMoney(run.end)],
+        ["Worst day", run.worstDay ? "-" + propMoney(run.worstDay) + " on " + run.worstDayDate : "No losing close"],
+        ["Max drawdown", "-" + propMoney(run.maxDrop) + " peak to trough"]
       ];
       summary.replaceChildren(...items.map(([term, value]) => {
         const wrap = document.createElement("div");
@@ -6653,7 +6686,7 @@ if (connectElement) connectElement.addEventListener("click", () => {
         return wrap;
       }));
     }
-    if (provenance) provenance.textContent = preset.provenance;
+    if (provenance) provenance.textContent = preset.source + ", retrieved " + preset.retrieved + ". " + preset.notes + " Source: " + preset.url;
   }
   document.querySelectorAll(".prop-path").forEach(button => button.addEventListener("click", () => {
     propPath = button.dataset.propPath === "funded" ? "funded" : "challenge";

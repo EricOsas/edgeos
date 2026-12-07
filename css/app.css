@@ -1384,6 +1384,7 @@ dialog:modal { overscroll-behavior: contain; }
 .prop-table th[scope="row"] { font-weight: 600; white-space: nowrap; }
 .prop-table .prop-pass { color: var(--pill-positive-ink); }
 .prop-table .prop-fail { color: var(--pill-negative-ink); }
+.prop-table .prop-na { color: var(--muted); }
 .detail-collapse { flex: none; }
 /* Toggle centres on the equity header band, not on the title's baseline. */
 .card-head.detail-equity-head { align-items: center; }
