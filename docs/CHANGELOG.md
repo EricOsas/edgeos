@@ -1,5 +1,12 @@
 # EdgeOS changelog and evidence history
 
+## 2026-12-08 — RoboQuant showcase port: reference captured, batch 1 in flight (no runtime change)
+- Owner scope: port RoboQuant's entire strategy Showcase tab 1:1 — every card, metric, column and caption — with EdgeOS presentation matching or beating RoboQuant, and explicit unavailable states instead of invented data. Work is split into six batches of two read-only subagents each; one writer applies runtime changes.
+- Reference capture completed against the authenticated run (`strategyId 962787bd-5cab-4104-8a84-70121b6efb93`, `backtestId e6f0b11a-cf28-4f46-beb3-371b6eda3c84`) and stored in `logs/agent1/roboquant/`: Results (full text), Chart (721×500 canvas, Fit + fullscreen, OHLC readout, CME attribution, lazy 51-of-986 window), Risk (4 advanced stats plus the paywalled Monte Carlo sample), Prop Firm (~6 kB of controls, conditions, sizing, pass-rate, failure-reason, equity-path and timeline structure).
+- Batch 1 is running: 1a covers stat grid through Trend Regime Breakdown and the Win/Loss ring; 1b covers Trade Return Distribution, Monthly Returns and Net P&L by period. Drafts land under `logs/batch1a/` and `logs/batch1b/`.
+- Recorded dead ends: browser `fetch` to a local capture server fails public→private (`TypeError: Failed to fetch`); full `body.innerText` returns are truncated by context mode and must be read in slices; screenshots inside `execute` inline base64 and are reserved for subagent contexts. Journal: `logs/agent1/roboquant/PORT-JOURNAL-2026-12-08.md`.
+- No `index.html`, `js/app.js`, `css/app.css`, data, Worker, D1 or credential change; nothing deployed; no test gate run for this port yet.
+
 ## 2026-12-02 — owner post-release rejection reconciled (documentation only; no runtime change)
 
 - Owner inspected `529ab7e` live and rejected the **presentation and information architecture** of Portfolio, Research, Builder and strategy detail. The data/runtime correctness evidence (exact assets, privacy denials, navigation/startup/composer gates, real recorded trades and provenance) is retained and separated from presentation acceptance.
