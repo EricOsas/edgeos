@@ -15,6 +15,28 @@ Living journal for the full 1:1 port of RoboQuant's strategy Showcase tab into E
 
 Owner rules carried into every batch: no fabricated analytics/curves/trades/metrics; unavailable data gets an explicit unavailable state; presentation must match-or-beat RoboQuant; single writer (me) applies all runtime edits; subagents write only under their own `logs/batchNx/`.
 
+## 2026-12-11 (batch 1 shipped) — Results tab fully ported, verified on both engines, pushed
+
+Batch 1a + 1b are in the tree. Commit `d1ec2b3`, fast-forwarded onto `origin/main` (`eacfb85..d1ec2b3`).
+
+### What landed
+- **1a:** commission line (`#detail-commission`), 5-cell ratios (`#detail-ratios`), `#detail-basis` `Daily | Per trade` toggle wired through `detailBasisSeries` / `detailBasisKey` (both chart cache keys include the basis), 7-column drawdown-period table with 4-cell summary + pager, bootstrap CIs with the source header shape `Metric | Recorded | Low (2.5%) | Median | High (97.5%)`, and three unavailable cards (`#detail-excursions`, `#detail-alpha-beta`, `#detail-regime`) that each name the missing input. Win/loss is a stacked percentage bar (`renderWinLossSplit`), not a ring — the reference DOM is `div` segments with inline percentages.
+- **1b:** `#detail-trade-return` (12 bins), `#detail-monthly` rebuilt (14 columns, sticky first cell), `#detail-period` (5 modes, shared total). Old `#detail-monthly` markup replaced in place; the block order matches the reference.
+- **Hook:** `renderDetailResultsExtras(strategy)` runs right after `renderDetailResultsSections(strategy)` inside `renderDetailMetrics` (line ~6947 at apply time), so 1a extras and 1b replacement do not fight.
+
+### Verification actually run
+- `node --check js/app.js` PASS; duplicate ids none; no `ring` or batch-provenance leftovers in runtime files.
+- Chrome 150 `150.0.7871.24`: `tests/strategy-detail-browser.js` via `logs/run-detail.cjs` → **18 passed / 0 failed** (`logs/evidence/batch1-150/detail-chrome150.json`); `logs/verify-batch1.cjs` → 4/4 profiles, 0 fails.
+- Chromium 101 `101.0.4950.0`: `logs/verify-batch1.cjs` → 4/4 profiles, 0 fails, identical numbers.
+- Both widths/themes: `documentElement.scrollWidth` equals `innerWidth` at 1440 and 390; 12 bins; 7×14 monthly; `position: sticky`; `border-radius: 0px`; heat alpha `0.212 / 0.193 / 0.328`; modes 688 / 688 / 333 / 7 / 5 with single total `+$7,260.32`; 5 ratio cells; 5 DD rows; 5 interval rows; 5 tabs; Close within 60px of card edge; `#detail-variant` present.
+- Screenshots for visual review: `logs/evidence/batch1-shots/` (desktop light/dark, phone light/dark, results + full card).
+
+### Dead end recorded
+- **Repo suite cannot run on Chromium 101 at all.** Playwright `1.65.0-alpha-2026-10-30` element-state calls `Element.checkVisibility` (Chrome 105+) from its own isolated world; a main-world `addInitScript` shim is invisible there, so every `isVisible`/`locator.click` throws. The first Chromium 101 attempt reported 0/18 and 4/4 thrown for that reason. `logs/verify-batch1.cjs` was rewritten to use `waitForFunction` + DOM `.click()` + plain `evaluate`, which is world-independent and passes. Future 101 runs must stay locator-free.
+
+### Next
+- Batch 2a (Chart framework) and 2b (Risk Monte Carlo), then 3a/3b (Prop Firm halves). Reference text already captured in `logs/agent1/roboquant/{chart,risk,prop}.txt`.
+
 ## 2026-12-11 (later) — batch 1b live visual parity closed; second proxy outage; batch 1 integration restarted
 
 Second 9router outage in the same session. Nothing lost again: both patches were already complete on disk and **no runtime file had been edited yet** (`git status index.html js/app.js css/app.css` empty), so there was no half-applied edit to reconcile. The integration subagent was resumed on its original session ID `ses_dab1e7910ffeCenA40gPP7jGUr` with the same brief; batch 1b was **not** relaunched because its deliverable was finished.
