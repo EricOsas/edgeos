@@ -1,0 +1,92 @@
+# RoboQuant showcase port — running journal, 2026-12-08
+
+Living journal for the full 1:1 port of RoboQuant's strategy Showcase tab into EdgeOS. Updated at every batch boundary. Newest entry first.
+
+## Batch plan (owner-directed, two subagents at a time)
+
+| Batch | Scope | State |
+| --- | --- | --- |
+| 1a | Results: stat grid, equity/DD stacked chart, drawdown periods, MAE/MFE excursions, Alpha/Beta, Bootstrap CIs, Trend Regime Breakdown, Win/Loss split bar | patch complete; integration running (`ses_dab1e7910ffeCenA40gPP7jGUr`) |
+| 1b | Results: Trade Return Distribution, Monthly Returns, Net P&L by period | patch complete + live visual parity closed (`ses_dab1e790cffe4af2X8LGtSH1mZ`, no further work needed) |
+| 2a | Chart tab framework: canvas, crosshair, OHLC readout, Fit, fullscreen, CME attribution, trade markers, lazy-window notice | not started |
+| 2b | Risk tab: full Monte Carlo port (RoboQuant paywalls the paths) + Advanced Risk Metrics | not started |
+| 3a | Prop Firm: Challenge Rules → simulation model → position sizing → Best prop firm (up to Simulated pass-rate card) | not started |
+| 3b | Prop Firm: Simulated Pass Rate → Historical Pass Rate → Why Challenges Fail → Challenge equity paths → Historical Timeline | not started |
+
+Owner rules carried into every batch: no fabricated analytics/curves/trades/metrics; unavailable data gets an explicit unavailable state; presentation must match-or-beat RoboQuant; single writer (me) applies all runtime edits; subagents write only under their own `logs/batchNx/`.
+
+## 2026-12-11 (later) — batch 1b live visual parity closed; second proxy outage; batch 1 integration restarted
+
+Second 9router outage in the same session. Nothing lost again: both patches were already complete on disk and **no runtime file had been edited yet** (`git status index.html js/app.js css/app.css` empty), so there was no half-applied edit to reconcile. The integration subagent was resumed on its original session ID `ses_dab1e7910ffeCenA40gPP7jGUr` with the same brief; batch 1b was **not** relaunched because its deliverable was finished.
+
+### What closed the 1b gap (previously "blocked": no live visual pass)
+Read the authenticated tab `tab_857bd6f2-284e-41b6-a1be-75cd67c5f4ab` directly (`Showcase v1` → Results) using computed styles instead of screenshots, after re-running the run-selection recipe. Results written to `logs/batch1b/roboquant-visual-check.md`:
+
+- **Monthly Returns heat is a continuous alpha ramp, not fixed steps.** `rgba(0,200,83,a)` positive, `rgba(255,61,0,a)` negative, `a = 0.15 + 0.6*|v|/maxAbs(table)` capped at 0.75, square cells (`border-radius: 0px`). Fitted against observed cells: +2.9→0.20, +7.1→0.275, +10.2→0.33, +14.9→0.416, +19.3→0.494, +21.4→0.53, +24.9→0.592, +28.4→0.655, +33.9→0.75; −0.3→0.157, −1.1→0.17, −3.3→0.208. Constant slope ≈0.0178 per point. Year-total cells carry the same ramp.
+- **Trade Return Distribution histogram uses 12 slots, not 15.** Bars are `div`s (not SVG rects, not canvas), flat `rgba(...,0.7)` alpha, one `<svg>` for the axis layer only. Axis labels are the **domain bounds** (`-0.27%`, `0%`, `0.48%`), not round ticks.
+- Corrections handed to the integration subagent: 15 bins → 12; 4-step heat thresholds → the ramp above, colours bound to theme tokens.
+
+### Dead end recorded
+`tools.browse.status` reports `paired-offline` with zero tabs while the desktop-app browser (`tools.browser.*`, tab IDs above) is fully alive. The two browser surfaces are independent; only `tools.browser` reaches the authenticated RoboQuant session. Do not retry the browse relay for this work.
+
+### Verified this entry
+- `git rev-parse --abbrev-ref HEAD` → `fix/accent-ring-mobile-meta`, HEAD `eacfb85`.
+- Static server restarted (`node logs/edgeos-serve.cjs`, PID 15272); `http://127.0.0.1:8162/index.html` → 200.
+- All six `logs/batch1a/` files present; all six `logs/batch1b/` files present including the new `roboquant-visual-check.md`.
+- Admin thread tab alive at `https://chatgpt.com/c/6b165ea5-8e1c-83e9-8a68-3377acdb22bd` (`tab_de58f846-99fb-4925-8cc3-f0485787d7d3`), composer present and empty — admin report will be sent after batch 1 is pushed.
+
+### Not verified yet
+- Batch 1 integration: no runtime edit applied at the time of this entry. 390/1440 layout, both themes and the new cache tokens remain unobserved.
+
+## 2026-12-11 — outage recovery: proxy off, server restarted, both agents resumed with drafts intact
+
+Both batch-1 subagents died with `ECONNREFUSED` when the 9router proxy dropped and the environment restarted. Progress was **not** lost:
+
+- `logs/batch1a/` — `findings.md` (14,661 B), `patch.html` (5,366 B), `patch.js` (19,525 B), `patch.css` (3,696 B), `selfcheck.cjs` (3,540 B). Missing: `notes.md`.
+- `logs/batch1b/` — `patch.html` (4,433 B), `patch.js` (28,079 B), `patch.css` (3,884 B). Missing: `findings.md`, `notes.md`.
+
+Recovery steps taken:
+- Restarted the EdgeOS static server. The previous one died with the session; new script `logs/edgeos-serve.cjs` (stdlib `http` + `fs`, `.json`/`.js`/`.css` MIME, `Cache-Control: no-store`, 127.0.0.1:8162, path traversal refused). Verified `http://127.0.0.1:8162/index.html` → 200, 86,245 bytes.
+- RoboQuant tab `tab_4432fe6f-a3ab-48f9-ac03-d4806bc3d967` had fallen back to the "Welcome / Choose Your Plan" gate. Recovered by re-navigating to the strategy URL and re-running the run-selection recipe; now on `Showcase v1` → Results (4,469 chars).
+- Tab `tab_857bd6f2-284e-41b6-a1be-75cd67c5f4ab` survived untouched, still logged in on Results (4,732 chars). Owner also opened the site manually in agent 1b's preview sidebar.
+- Both subagents resumed **on their existing session IDs** (`ses_dab1e7910ffeCenA40gPP7jGUr`, `ses_dab1e790cffe4af2X8LGtSH1mZ`) with instructions to read their own drafts first and only finish the gaps, so no analysis is repeated.
+
+Recorded for later: RoboQuant falls back to the plan-gate welcome screen when a tab is left idle across a restart; the strategy URL alone does not restore the run — the `Backtest` → `Showcase v1` → `Results` recipe does.
+
+
+
+## 2026-12-08 — reference capture complete (Results, Chart, Risk, Prop Firm)
+
+Captured live from the authenticated tab `tab_ad58c5e9-c090-4caf-81d8-558febd0205a` at
+`https://roboquant.dev/dashboard?section=strategies&strategyId=962787bd-5cab-4104-8a84-70121b6efb93` (run `Showcase v1`, `backtestId=e6f0b11a-cf28-4f46-beb3-371b6eda3c84`).
+
+Reference files:
+- `results.txt` — full Results tab text, every label/column/caption
+- `chart.txt` — Chart tab structure (single 721×500 canvas, Fit + fullscreen, OHLC readout, CME credit, 51-of-986 lazy window)
+- `risk.txt` — Advanced Risk Metrics + gated Monte Carlo sample box
+- `prop.txt` — full Prop Firm surface, ~6k chars, all controls and captions
+
+Navigation recipe that works (the deep link alone does **not** restore the run):
+1. Load `?section=strategies&strategyId=…`
+2. Click the `Backtest` top tab
+3. Click the row whose label span is exactly `Showcase v1` (its parent row, not the span)
+4. Wait for body text > 3000 chars; then the `Results / Chart / Trades / Risk / Prop Firm` tablist exists
+5. Click a tab and read `document.body.innerText`
+
+Two authenticated tabs were pre-navigated to Results and handed one each to the batch-1 subagents so they never contend for a tab.
+
+### Attempts and dead ends (recorded so they are not repeated)
+
+- **Browser `fetch` to a local capture server fails.** `https://roboquant.dev` → `http://127.0.0.1:8163` throws `TypeError: Failed to fetch` even with CORS and `Access-Control-Allow-Private-Network: true`. Chrome 150 blocks the public→private request. Capture server deleted; text is read directly via `tools.browser.evaluate` instead.
+- **Large `evaluate` returns get truncated in my context.** A full `document.body.innerText` return (~4.8 kB) is indexed and only best-matching fragments are shown. Reading in ~1600-char slices works and preserves whole text.
+- **`tools.browser.screenshot` inside `execute` inlines a base64 image** and consumed a very large amount of context for one Chart-tab view. Screenshots are now left to subagents (their context) or taken only when strictly needed.
+- **Desktop Chrome profile is not usable for a second session.** `%LOCALAPPDATA%\Google\Chrome\User Data\Default` is empty and no `chrome.exe` process runs; the authenticated session lives only in the desktop-app browser. Subagents therefore must use the given tab IDs, not launch their own browser.
+
+### Verified
+- RoboQuant Results tab text, Chart tab structure, Risk tab text, Prop Firm tab text read directly, 2026-12-08.
+- EdgeOS local server `http://127.0.0.1:8162/index.html` responds 200 (86,330 bytes).
+- Both batch-1 subagents running against live RoboQuant tabs `tab_4432fe6f-a3ab-48f9-ac03-d4806bc3d967` and `tab_857bd6f2-284e-41b6-a1be-75cd67c5f4ab`.
+
+### Not verified yet
+- Any EdgeOS implementation for batch 1. No runtime file has been edited in this port yet.
+- EdgeOS's current Results content has not been diffed section-by-section against the reference; the subagents own that diff.

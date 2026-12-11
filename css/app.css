@@ -21,6 +21,8 @@
   --hover-surface: #1a1e26;
   --positive: #3a9b76;
   --negative: #d14d5c;
+  --heat-pos-rgb: 58 155 118;
+  --heat-neg-rgb: 209 77 92;
   --warning: #c49038;
   --brand-green: #10b981;
   --chart-1: #e8e9eb;
@@ -121,6 +123,8 @@ td.num, th.num { text-align: right; }
   --hover-surface: #1a1e26;
   --positive: #3a9b76;
   --negative: #d14d5c;
+  --heat-pos-rgb: 58 155 118;
+  --heat-neg-rgb: 209 77 92;
   --warning: #c49038;
 }
 [data-theme="light"] {
@@ -145,6 +149,8 @@ td.num, th.num { text-align: right; }
   --on-accent: #ffffff;
   --positive: #15803d;
   --negative: #b91c1c;
+  --heat-pos-rgb: 21 128 61;
+  --heat-neg-rgb: 185 28 28;
   --warning: #b45309;
   --pill-positive-bg: #dcfce7; --pill-positive-ink: #15803d;
   --pill-negative-bg: #fee2e2; --pill-negative-ink: #b91c1c;
@@ -2571,3 +2577,154 @@ dialog.settings-sheet .title-actions { width: auto; margin: 0; justify-content: 
 [data-navigation="phone"] :where(.canvas.narrow) .monitor-card.has-variant { display: block; }
 [data-navigation="phone"] :where(.canvas.narrow) .monitor-card.has-variant .monitor-head { padding-inline-end: 82px; min-height: 26px; }
 [data-navigation="phone"] :where(.canvas.narrow) .monitor-variant { position: absolute; max-width: 80px; margin: 0; min-height: 26px; background-position: calc(100% - 9px) 10px, calc(100% - 5px) 10px; }
+
+/* Results analytics: commission note, ratios, win/loss split, drawdown table,
+   excursions, histogram, monthly heat matrix and period table. Theme tokens only. */
+
+/* Commission note below stat grid */
+.showcase-commission {
+  font-size: 11.5px;
+  line-height: 1.4;
+  color: var(--muted);
+  margin: 6px 0 16px;
+}
+
+/* Equity chart header basis switcher */
+#detail-showcase .lib-choice.detail-basis-group {
+  margin-right: auto;
+}
+
+/* Win / loss split inside the ledger: percentages sit in the segments, as in the
+   observed reference. Scoped to the ledger host; no other split bar changes. */
+#detail-ledger-split .showcase-split-bar { height: 16px; border-radius: 8px; }
+#detail-ledger-split .showcase-split-win,
+#detail-ledger-split .showcase-split-loss {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 9px;
+  font-weight: 500;
+  color: #fff;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+/* Drawdown summary strip */
+.showcase-metrics.dd-summary {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin-bottom: 12px;
+}
+
+/* Drawdown periods table */
+.research-dd-table.dd-periods-table th,
+.research-dd-table.dd-periods-table td {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* Drawdown pager */
+.dd-pager {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 10px;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.dd-pager-actions {
+  display: flex;
+  gap: 6px;
+}
+
+.dd-pager-actions button {
+  padding: 4px 10px;
+  font-size: 12px;
+}
+
+/* Explicit unavailable card */
+.showcase-unavailable {
+  background: var(--recessed);
+  border: 1px dashed var(--rule);
+  border-radius: 10px;
+  padding: 14px 16px;
+  font-size: 12.5px;
+  line-height: 1.55;
+  color: var(--muted);
+}
+
+.showcase-unavailable p {
+  margin: 0 0 8px;
+}
+
+.showcase-unavailable p:last-child {
+  margin-bottom: 0;
+}
+
+.showcase-unavailable .chart-caption {
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--rule);
+}
+
+/* Mobile responsive adjustments */
+@media (max-width: 640px) {
+  .showcase-metrics.dd-summary {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .dd-pager {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+  }
+}
+
+/* Results tail: histogram, monthly heat matrix and period table. */
+
+/* Monthly returns: heat tint per cell + sticky year column inside its scroller.
+   #detail-monthly .research-table-wrap keeps its own overflow track, so 390px
+   never produces page-level horizontal scroll. */
+.monthly-table tbody th { position: sticky; left: 0; z-index: 1; background: var(--card); }
+/* Continuous ramp (reference: a = 0.15 + 0.6 * |v| / maxAbs, capped 0.75), on the
+   theme's own positive/negative rgb tokens. Square cells, no radius. */
+.monthly-table td { border-radius: 0; }
+.monthly-table td.heat-pos { background: rgb(var(--heat-pos-rgb) / var(--heat-a, .2)); }
+.monthly-table td.heat-neg { background: rgb(var(--heat-neg-rgb) / var(--heat-a, .2)); }
+.monthly-legend { display: flex; align-items: center; gap: 10px; margin-top: 8px; font-size: 10.5px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.monthly-legend-bar { flex: 1 1 auto; height: 6px; border: 1px solid var(--rule); border-radius: 3px; background: linear-gradient(90deg, rgb(var(--heat-neg-rgb) / .85), rgb(var(--heat-neg-rgb) / .10) 38%, var(--recessed) 50%, rgb(var(--heat-pos-rgb) / .10) 62%, rgb(var(--heat-pos-rgb) / .85)); }
+
+/* Trade-return histogram: signed bars off a zero line, three boundary labels. */
+.tr-hist { position: relative; display: flex; gap: 2px; height: 128px; margin-top: 14px; border-bottom: 1px solid var(--rule); }
+.tr-bin { position: relative; flex: 1 1 0; min-width: 2px; }
+.tr-bin-fill { position: absolute; left: 0; right: 0; border-radius: 2px; background: rgb(var(--heat-pos-rgb) / 0.7); }
+.tr-bin-fill.neg { background: rgb(var(--heat-neg-rgb) / 0.7); }
+.tr-bin:hover .tr-bin-fill { filter: brightness(1.2); }
+.tr-zero { position: absolute; left: 0; right: 0; border-top: 1px dashed var(--control); pointer-events: none; }
+.tr-axis { display: flex; justify-content: space-between; gap: 8px; margin-top: 5px; font-size: 10.5px; color: var(--muted); font-variant-numeric: tabular-nums; }
+#detail-tr-stats { margin-top: 14px; }
+#detail-tr-note { margin-top: 12px; }
+
+/* Net P&L by period: mode switcher, total, titled table with sticky period column. */
+.period-modes { display: flex; flex-wrap: wrap; margin-bottom: 12px; }
+.period-total { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 10px 0 4px; border-top: 1px solid var(--rule); }
+.period-total span { font-size: 10.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.period-total strong { font-family: "IBM Plex Mono", monospace; font-variant-numeric: tabular-nums; font-size: 18px; font-weight: 600; }
+.period-total strong.pos { color: var(--pill-positive-ink); }
+.period-total strong.neg { color: var(--pill-negative-ink); }
+.period-title { margin: 14px 0 0; font-size: 12px; font-weight: 600; color: var(--text); }
+.period-table { min-width: 460px; }
+.period-table :is(th, td) { padding: 9px 10px; }
+.period-table tbody th { position: sticky; left: 0; z-index: 1; background: var(--card); font-weight: 500; }
+.period-table td.pos { color: var(--positive); }
+.period-table td.neg { color: var(--negative); }
+
+/* 390px: the two wide blocks scroll inside their own .research-table-wrap
+   (monthly 720px min, period 440px min) with the first column pinned; the page
+   itself keeps its single vertical axis and no page-level horizontal scroll. */
+@media (max-width: 560px) {
+  .tr-hist { height: 104px; }
+  .period-table { min-width: 440px; }
+  .period-total strong { font-size: 16px; }
+}

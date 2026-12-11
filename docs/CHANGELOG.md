@@ -1,5 +1,11 @@
 # EdgeOS changelog and evidence history
 
+## 2026-12-11 — proxy outage recovery; RoboQuant port batch 1 resumed (no runtime change)
+- The 9router proxy dropped and the environment restarted, killing both batch-1 subagents with `ECONNREFUSED`. Their drafts survived in full under `logs/batch1a/` (findings, patch html/js/css, selfcheck) and `logs/batch1b/` (patch html/js/css); only `batch1a/notes.md` and `batch1b/findings.md` + `notes.md` are outstanding.
+- EdgeOS local server recreated as `logs/edgeos-serve.cjs` and verified at `http://127.0.0.1:8162/index.html` (200, 86,245 bytes). RoboQuant tab `tab_4432fe6f` had dropped to the plan-gate welcome screen and was recovered via the `Backtest` → `Showcase v1` → `Results` recipe; `tab_857bd6f2` was still logged in.
+- Both subagents resumed on their original session IDs and told to read their own drafts before writing, so no analysis repeats. Journal: `logs/agent1/roboquant/PORT-JOURNAL-2026-12-08.md`.
+- No runtime asset, data, Worker or credential change; nothing deployed.
+
 ## 2026-12-08 — RoboQuant showcase port: reference captured, batch 1 in flight (no runtime change)
 - Owner scope: port RoboQuant's entire strategy Showcase tab 1:1 — every card, metric, column and caption — with EdgeOS presentation matching or beating RoboQuant, and explicit unavailable states instead of invented data. Work is split into six batches of two read-only subagents each; one writer applies runtime changes.
 - Reference capture completed against the authenticated run (`strategyId 962787bd-5cab-4104-8a84-70121b6efb93`, `backtestId e6f0b11a-cf28-4f46-beb3-371b6eda3c84`) and stored in `logs/agent1/roboquant/`: Results (full text), Chart (721×500 canvas, Fit + fullscreen, OHLC readout, CME attribution, lazy 51-of-986 window), Risk (4 advanced stats plus the paywalled Monte Carlo sample), Prop Firm (~6 kB of controls, conditions, sizing, pass-rate, failure-reason, equity-path and timeline structure).

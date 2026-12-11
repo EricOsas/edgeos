@@ -6200,25 +6200,522 @@ if (connectElement) connectElement.addEventListener("click", () => {
       ];
       list.replaceChildren(...cells.map(([label, value, tone]) => detailMetricCell(label, value, tone)));
       if (title) title.textContent = "Trade ledger · " + m.count.toLocaleString() + " closed trades";
-      if (split) {
-        const total = m.wins + m.losses || 1;
-        const bar = document.createElement("div");
-        bar.className = "showcase-split-bar";
-        const win = document.createElement("span");
-        win.className = "showcase-split-win";
-        win.style.width = (m.wins / total * 100).toFixed(2) + "%";
-        const loss = document.createElement("span");
-        loss.className = "showcase-split-loss";
-        loss.style.width = (m.losses / total * 100).toFixed(2) + "%";
-        bar.append(win, loss);
-        const legend = document.createElement("p");
-        legend.className = "showcase-split-legend";
-        legend.textContent = "Win / loss: " + m.wins.toLocaleString() + " wins · " + m.losses.toLocaleString() + " losses";
-        split.append(bar, legend);
-      }
+      if (split) renderWinLossSplit(split, m);
       wrap.hidden = false;
     }).catch(() => {});
   }
+  /* --- Results tail: histogram, monthly heat, period table --- */
+  var DETAIL_PERIOD_MODE = "yearly";
+  var detailPeriodRows = [];
+  var DETAIL_PERIOD_TITLES = { hourly: "Hourly", daily: "Daily", weekly: "Weekly", yearly: "Yearly", weekday: "Weekday" };
+  var DETAIL_WEEKDAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+
+  function detailTradeReturnStats(rows) {
+    var values = [], i;
+    for (i = 0; i < rows.length; i += 1) if (Number.isFinite(rows[i].net_pnl)) values.push(rows[i].net_pnl);
+    if (!values.length) return null;
+    values.sort(function (a, b) { return a - b; });
+    var n = values.length, sum = 0;
+    for (i = 0; i < n; i += 1) sum += values[i];
+    var mean = sum / n;
+    var median = n % 2 ? values[(n - 1) / 2] : (values[n / 2 - 1] + values[n / 2]) / 2;
+    var squares = 0;
+    for (i = 0; i < n; i += 1) squares += Math.pow(values[i] - mean, 2);
+    return {
+      count: n, mean: mean, median: median,
+      std: n > 1 ? Math.sqrt(squares / (n - 1)) : 0,
+      best: values[n - 1], worst: values[0]
+    };
+  }
+
+  /* Continuous alpha ramp, fitted from the reference: a = 0.15 + 0.6 * |v| / maxAbs,
+     capped at 0.75. Colours are the theme's own positive/negative rgb tokens. */
+  function monthlyHeatTone(value, maxAbs) {
+    if (!Number.isFinite(value) || !(maxAbs > 0) || value === 0) return "";
+    var alpha = Math.min(0.75, 0.15 + 0.6 * Math.abs(value) / maxAbs);
+    return { cls: value > 0 ? "heat-pos" : "heat-neg", a: alpha.toFixed(3) };
+  }
+
+  function renderTradeReturnDistribution(rows) {
+    var section = $("#detail-trade-return"), body = $("#detail-tr-body"), empty = $("#detail-tr-empty");
+    if (!section) return;
+    var stats = detailTradeReturnStats(rows);
+    if (!stats) {
+      if (body) body.hidden = true;
+      if (empty) {
+        empty.hidden = false;
+        empty.textContent = "No completed trade rows are recorded for this strategy in this scope, so there is no trade-return distribution to draw.";
+      }
+      section.hidden = false;
+      return;
+    }
+    var bins = 12, i, j;
+    var min = stats.worst, max = stats.best;
+    if (!(max > min)) { min -= 1; max += 1; }
+    var width = (max - min) / bins;
+    var counts = [];
+    for (i = 0; i < bins; i += 1) counts[i] = 0;
+    for (i = 0; i < rows.length; i += 1) {
+      var value = rows[i].net_pnl;
+      if (!Number.isFinite(value)) continue;
+      j = Math.floor((value - min) / width);
+      if (j < 0) j = 0;
+      if (j >= bins) j = bins - 1;
+      counts[j] += 1;
+    }
+    var peak = 0;
+    for (i = 0; i < bins; i += 1) if (counts[i] > peak) peak = counts[i];
+    /* Zero line position from the bottom; a run that never crosses zero pins it to an edge. */
+    var zero = 0;
+    if (min < 0 && max > 0) zero = (0 - min) / (max - min) * 100;
+    else if (max <= 0) zero = 100;
+    var bars = "";
+    for (i = 0; i < bins; i += 1) {
+      var low = min + width * i, high = low + width, mid = (low + high) / 2;
+      var share = peak ? counts[i] / peak : 0;
+      var height = mid >= 0 ? share * (100 - zero) : share * zero;
+      var bottom = mid >= 0 ? zero : zero - height;
+      bars += "<span class='tr-bin' title='" + esc(compactUsd(low) + " to " + compactUsd(high) + " · " + counts[i] + " closed trades") + "'>" +
+        "<span class='tr-bin-fill " + (mid >= 0 ? "pos" : "neg") + "' style='bottom:" + bottom.toFixed(2) + "%;height:" + (counts[i] ? Math.max(height, 0.8) : 0).toFixed(2) + "%'></span></span>";
+    }
+    var hist = $("#detail-tr-hist");
+    if (hist) {
+      hist.innerHTML = bars + (min < 0 && max > 0 ? "<span class='tr-zero' aria-hidden='true' style='bottom:" + zero.toFixed(2) + "%'></span>" : "");
+      hist.setAttribute("aria-label", stats.count.toLocaleString() + " completed trades in " + bins + " equal-width bins from " + fmtUsd(min) + " to " + fmtUsd(max) + ". Hover a bar for its bin range and trade count.");
+    }
+    var axis = $("#detail-tr-axis");
+    if (axis) {
+      axis.innerHTML = "<span>" + esc(compactUsd(min)) + "</span>" +
+        (min < 0 && max > 0 ? "<span>$0</span>" : "") +
+        "<span>" + esc(compactUsd(max)) + "</span>";
+    }
+    var statsList = $("#detail-tr-stats");
+    if (statsList) {
+      statsList.replaceChildren(
+        detailMetricCell("Mean", fmtUsd(stats.mean), clsSign(stats.mean)),
+        detailMetricCell("Median", fmtUsd(stats.median), clsSign(stats.median)),
+        detailMetricCell("Std Dev", fmtUsd(stats.std, false), ""),
+        detailMetricCell("Best", fmtUsd(stats.best), "pos"),
+        detailMetricCell("Worst", fmtUsd(stats.worst, false), "neg")
+      );
+    }
+    var note = $("#detail-tr-note");
+    if (note) note.textContent = stats.count.toLocaleString() + " completed trades in " + bins + " equal-width bins. Net P&L is shown in USD: these exports record no account-equity or notional base, so RoboQuant's per-trade percentage axis has no EdgeOS source.";
+    if (body) body.hidden = false;
+    if (empty) empty.hidden = true;
+    section.hidden = false;
+  }
+
+  function detailPeriodStamp(value) {
+    var match = /^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})/.exec(String(value || ""));
+    if (!match) return null;
+    return { year: match[1], month: match[2], day: match[3], hour: match[4] };
+  }
+
+  function detailWeekStart(year, month, day) {
+    var ms = Date.UTC(+year, +month - 1, +day);
+    var offset = (new Date(ms).getUTCDay() + 6) % 7;
+    return new Date(ms - offset * 86400000).toISOString().slice(0, 10);
+  }
+
+  function detailPeriodBucket(row, mode) {
+    var p = detailPeriodStamp(row.exit_timestamp);
+    if (!p) return null;
+    var date = p.year + "-" + p.month + "-" + p.day;
+    if (mode === "hourly") return { key: date + " " + p.hour, label: date + " " + p.hour + ":00", sort: date + " " + p.hour };
+    if (mode === "daily") return { key: date, label: date, sort: date };
+    if (mode === "weekly") {
+      var monday = detailWeekStart(p.year, p.month, p.day);
+      return { key: monday, label: monday, sort: monday };
+    }
+    if (mode === "weekday") {
+      var index = (new Date(Date.UTC(+p.year, +p.month - 1, +p.day)).getUTCDay() + 6) % 7;
+      return { key: DETAIL_WEEKDAYS[index], label: DETAIL_WEEKDAYS[index], sort: String(index) };
+    }
+    return { key: p.year, label: p.year, sort: p.year };
+  }
+
+  function detailPeriodGroups(rows, mode) {
+    var map = Object.create(null), list = [], i;
+    for (i = 0; i < rows.length; i += 1) {
+      var row = rows[i], bucket = detailPeriodBucket(row, mode);
+      if (!bucket || !Number.isFinite(row.net_pnl)) continue;
+      if (!map[bucket.key]) {
+        map[bucket.key] = { key: bucket.key, label: bucket.label, sort: bucket.sort, net: 0, count: 0, wins: 0 };
+        list.push(map[bucket.key]);
+      }
+      var group = map[bucket.key];
+      group.net += row.net_pnl;
+      group.count += 1;
+      if (row.net_pnl > 0) group.wins += 1;
+    }
+    list.sort(function (a, b) {
+      if (mode === "weekday") return a.sort < b.sort ? -1 : 1;
+      return a.sort < b.sort ? 1 : -1;
+    });
+    return list;
+  }
+
+  function renderDetailPeriod() {
+    var section = $("#detail-period"), body = $("#detail-period-body"), empty = $("#detail-period-empty");
+    if (!section) return;
+    var rows = detailPeriodRows, i, valid = 0, total = 0;
+    for (i = 0; i < rows.length; i += 1) if (Number.isFinite(rows[i].net_pnl)) { valid += 1; total += rows[i].net_pnl; }
+    if (!valid) {
+      if (body) body.hidden = true;
+      if (empty) {
+        empty.hidden = false;
+        empty.textContent = "No completed trade rows are recorded for this strategy in this scope, so there is no period net P&L to group.";
+      }
+      section.hidden = false;
+      return;
+    }
+    var groups = detailPeriodGroups(rows, DETAIL_PERIOD_MODE);
+    var totalEl = $("#detail-period-total");
+    if (totalEl) {
+      totalEl.textContent = fmtUsd(total);
+      totalEl.className = clsSign(total);
+    }
+    var titleEl = $("#detail-period-title");
+    if (titleEl) titleEl.textContent = (DETAIL_PERIOD_TITLES[DETAIL_PERIOD_MODE] || "Yearly") + " closed-trade net P&L";
+    var tbody = $("#detail-period-rows");
+    if (tbody) tbody.innerHTML = groups.map(function (group) {
+      var avg = group.count ? group.net / group.count : 0;
+      return "<tr><th scope='row'>" + esc(group.label) + "</th>" +
+        "<td class='" + clsSign(group.net) + "'>" + fmtUsd(group.net) + "</td>" +
+        "<td>" + group.count.toLocaleString() + "</td>" +
+        "<td>" + (group.count ? (group.wins / group.count * 100).toFixed(1) : "0.0") + "%</td>" +
+        "<td class='" + clsSign(avg) + "'>" + fmtUsd(avg) + "</td></tr>";
+    }).join("");
+    var note = $("#detail-period-note");
+    if (note) note.textContent = DETAIL_PERIOD_MODE === "weekday"
+      ? "Weekdays are ordered Monday to Sunday. Win rate counts closed trades with net P&L above zero."
+      : "Newest periods first. First and last periods may cover only part of the calendar period.";
+    $$("#detail-period-modes button").forEach(function (button) {
+      var selected = button.getAttribute("data-period-mode") === DETAIL_PERIOD_MODE;
+      button.classList.toggle("active", selected);
+      button.setAttribute("aria-pressed", String(selected));
+    });
+    if (body) body.hidden = false;
+    if (empty) empty.hidden = true;
+    section.hidden = false;
+  }
+
+
+  /* Results analytics are computed from EdgeOS data only; an input the export
+     does not carry becomes an explicit unavailable state, never a guess. */
+
+  /* --- equity basis: daily recorded curve or cumulative net P&L per closed trade --- */
+  function detailPerTradeSeries(strategy) {
+    const key = strategy.platform + "::" + strategy.name;
+    const entry = strategyTradesData && strategyTradesData[key];
+    if (!entry || !entry.available || !Array.isArray(entry.rows)) return [];
+    const rows = entry.rows.filter(row => Number.isFinite(row.net_pnl) && typeof row.exit_timestamp === "string");
+    if (!rows.length) return [];
+    const sorted = rows.slice().sort((a, b) => a.exit_timestamp.localeCompare(b.exit_timestamp));
+    let total = 0;
+    return sorted.map((row, index) => {
+      total += row.net_pnl;
+      const day = row.exit_timestamp.slice(0, 10);
+      return { d: day, v: total, tip: "Trade " + (index + 1) + " of " + sorted.length + " · " + day };
+    });
+  }
+  function detailBasisSeries(strategy) {
+    return STATE.detailBasis === "trade" ? detailPerTradeSeries(strategy) : detailSeries(strategy);
+  }
+  function detailBasisKey() { return STATE.detailBasis === "trade" ? "trade" : "daily"; }
+
+  /* --- stat strip: commission footer + the capital-based gaps RoboQuant shows --- */
+  function renderDetailCommission(strategy) {
+    const node = $("#detail-commission");
+    if (!node) return;
+    const recorded = Number(strategy.commission_cashflow_sum_usd);
+    if (!Number.isFinite(recorded) || !recorded) {
+      node.textContent = "Commission is not recorded as a separate cashflow in this report.";
+      return;
+    }
+    node.textContent = "Commission " + fmtUsd(recorded, false) +
+      " · already netted in the recorded P&L (" + (strategy.quality && strategy.quality.profit_semantics ? strategy.quality.profit_semantics : "net of commission") + ")";
+  }
+  const DETAIL_RATIO_GAPS = [
+    ["Return %", "no account equity"],
+    ["CAGR", "no starting capital"],
+    ["Max drawdown %", "no equity peak to divide by"],
+    ["Calmar", "needs CAGR"],
+    ["Sortino", "not recorded; no downside convention"]
+  ];
+  function renderDetailRatios() {
+    const list = $("#detail-ratios"), note = $("#detail-ratios-note");
+    if (!list) return;
+    list.replaceChildren(...DETAIL_RATIO_GAPS.map(([label]) => detailMetricCell(label, "—")));
+    if (note) note.textContent = "This report records dollar P&L and dollar drawdown, not account equity, starting capital or a dated return series, so return %, CAGR, drawdown % and Calmar have no denominator. Sortino is not recorded and is not derived from a convention the export does not state.";
+  }
+
+  /* --- win / loss split, matching the observed reference: percentages inside the
+     segments, counts beneath. (The reference renders a stacked bar, not a ring.) --- */
+  function renderWinLossSplit(container, m) {
+    container.replaceChildren();
+    const total = m.wins + m.losses;
+    if (!total) {
+      const empty = document.createElement("p");
+      empty.className = "chart-caption";
+      empty.textContent = "No non-zero closed trades to split.";
+      container.append(empty);
+      return;
+    }
+    const winShare = m.wins / total * 100, lossShare = 100 - winShare;
+    const bar = document.createElement("div");
+    bar.className = "showcase-split-bar";
+    const win = document.createElement("span");
+    win.className = "showcase-split-win";
+    win.style.width = winShare.toFixed(2) + "%";
+    win.textContent = Math.round(winShare) + "%";
+    const loss = document.createElement("span");
+    loss.className = "showcase-split-loss";
+    loss.style.width = lossShare.toFixed(2) + "%";
+    loss.textContent = Math.round(lossShare) + "%";
+    bar.append(win, loss);
+    const legend = document.createElement("p");
+    legend.className = "showcase-split-legend";
+    legend.textContent = "Win / loss: " + m.wins.toLocaleString() + " wins · " + m.losses.toLocaleString() + " losses";
+    container.append(bar, legend);
+  }
+
+  /* --- drawdown periods & recovery, measured on the saved daily equity curve --- */
+  function detailDrawdownPeriods(series) {
+    const raw = [];
+    let peak = -Infinity, peakDate = null, peakValue = 0, trough = Infinity, troughDate = null, open = false;
+    for (const point of series) {
+      const value = money(point.v);
+      if (value >= peak) {
+        if (open) { raw.push({ peak: peakDate, trough: troughDate, recovered: point.d, depth: peakValue - trough }); open = false; }
+        peak = value; peakDate = point.d; peakValue = value;
+      } else if (!open) {
+        open = true; trough = value; troughDate = point.d;
+      } else if (value < trough) {
+        trough = value; troughDate = point.d;
+      }
+    }
+    if (open) raw.push({ peak: peakDate, trough: troughDate, recovered: null, depth: peakValue - trough });
+    const last = series.length ? series[series.length - 1].d : null;
+    const days = (from, to) => {
+      const a = Date.parse(from), b = Date.parse(to);
+      return Number.isFinite(a) && Number.isFinite(b) ? Math.round((b - a) / 864e5) : null;
+    };
+    return raw.map(episode => ({
+      peak: episode.peak, trough: episode.trough, recovered: episode.recovered, depth: episode.depth,
+      decline: days(episode.peak, episode.trough),
+      recovery: episode.recovered ? days(episode.trough, episode.recovered) : null,
+      underwater: days(episode.peak, episode.recovered || last)
+    })).sort((a, b) => b.depth - a.depth);
+  }
+  function detailDuration(days, fallback) {
+    return Number.isFinite(days) ? days.toLocaleString() + "d" : (fallback || "—");
+  }
+  const DETAIL_PERIOD_PAGE = 5;
+  let detailPeriodsPage = 0;
+  let detailPeriodsCache = [];
+  function renderDetailPeriodsPage(strategy) {
+    const body = $("#detail-recovery-rows");
+    if (!body) return;
+    const pages = Math.max(1, Math.ceil(detailPeriodsCache.length / DETAIL_PERIOD_PAGE));
+    detailPeriodsPage = Math.max(0, Math.min(detailPeriodsPage, pages - 1));
+    const start = detailPeriodsPage * DETAIL_PERIOD_PAGE;
+    const visible = detailPeriodsCache.slice(start, start + DETAIL_PERIOD_PAGE);
+    body.innerHTML = visible.map(episode =>
+      "<tr><th scope='row'>" + esc(episode.peak) + "</th>" +
+      "<td>" + esc(episode.trough) + "</td>" +
+      "<td>" + esc(episode.recovered || "Ongoing") + "</td>" +
+      "<td class='neg'>" + fmtUsd(-episode.depth, false) + "</td>" +
+      "<td>" + esc(detailDuration(episode.decline)) + "</td>" +
+      "<td>" + esc(episode.recovered ? detailDuration(episode.recovery) : "—") + "</td>" +
+      "<td>" + esc(detailDuration(episode.underwater)) + "</td></tr>"
+    ).join("");
+    const label = $("#detail-recovery-page");
+    if (label) label.textContent = detailPeriodsCache.length
+      ? (start + 1) + "–" + (start + visible.length) + " of " + detailPeriodsCache.length.toLocaleString() + " periods"
+      : "No drawdown periods in this scope";
+    const prev = $("#detail-recovery-prev"), next = $("#detail-recovery-next");
+    if (prev) prev.disabled = detailPeriodsPage === 0;
+    if (next) next.disabled = start + DETAIL_PERIOD_PAGE >= detailPeriodsCache.length;
+    const pager = $("#detail-recovery-pager");
+    if (pager) pager.hidden = detailPeriodsCache.length <= DETAIL_PERIOD_PAGE;
+  }
+  function renderDetailDrawdownPeriods(strategy) {
+    const section = $("#detail-recovery");
+    if (!section) return;
+    const series = detailSeries(strategy);
+    if (series.length < 2) { section.hidden = true; return; }
+    const episodes = detailDrawdownPeriods(series);
+    detailPeriodsCache = episodes;
+    const recovered = episodes.filter(episode => episode.recovered);
+    const ongoing = episodes.filter(episode => !episode.recovered);
+    const longest = episodes.reduce((max, episode) => Math.max(max, episode.underwater || 0), 0);
+    const avgRecovery = recovered.length
+      ? recovered.reduce((sum, episode) => sum + (episode.recovery || 0), 0) / recovered.length : null;
+    const summary = $("#detail-recovery-summary");
+    if (summary) {
+      summary.replaceChildren(
+        detailMetricCell("Periods", episodes.length.toLocaleString()),
+        detailMetricCell("Longest underwater", detailDuration(longest)),
+        detailMetricCell("Avg recovery", avgRecovery === null ? "—" : detailDuration(Math.round(avgRecovery))),
+        detailMetricCell("Ongoing at run end", ongoing.length ? detailDuration(Math.max(...ongoing.map(episode => episode.underwater || 0))) : "—")
+      );
+    }
+    const note = $("#detail-recovery-note");
+    if (note) note.textContent = "Deepest periods first. Average recovery includes recovered periods only. Calculated on the saved daily equity curve (" +
+      series.length.toLocaleString() + " daily closes); the export has no intraday curve, so durations carry day, not hour, precision.";
+    renderDetailPeriodsPage(strategy);
+    section.hidden = false;
+  }
+
+  /* --- bootstrap confidence intervals: 5 columns, trade-shuffle only --- */
+  function detailBootstrapMetrics(values) {
+    let total = 0, peak = 0, drawdown = 0, wins = 0, grossWin = 0, grossLoss = 0;
+    for (const value of values) {
+      total += value;
+      peak = Math.max(peak, total);
+      drawdown = Math.max(drawdown, peak - total);
+      if (value > 0) { wins += 1; grossWin += value; } else { grossLoss -= value; }
+    }
+    return {
+      expectancy: values.length ? total / values.length : 0,
+      winRate: values.length ? wins / values.length : 0,
+      profitFactor: grossLoss ? grossWin / grossLoss : null,
+      total, drawdown
+    };
+  }
+  function renderDetailBootstrap(rows) {
+    const body = $("#detail-interval-rows"), section = $("#detail-interval"), note = $("#detail-interval-note");
+    if (!body || !section) return;
+    const values = rows.map(row => row.net_pnl).filter(Number.isFinite);
+    if (values.length < 20) {
+      section.hidden = true;
+      return;
+    }
+    const paths = 2000, state = { value: 41729 };
+    const random = () => { state.value ^= state.value << 13; state.value ^= state.value >>> 17; state.value ^= state.value << 5; return (state.value >>> 0) / 4294967296; };
+    const sample = new Array(values.length);
+    const draws = { expectancy: [], winRate: [], profitFactor: [], total: [], drawdown: [] };
+    for (let path = 0; path < paths; path++) {
+      for (let index = 0; index < values.length; index++) sample[index] = values[Math.floor(random() * values.length)];
+      const pathMetrics = detailBootstrapMetrics(sample);
+      draws.expectancy.push(pathMetrics.expectancy);
+      draws.winRate.push(pathMetrics.winRate);
+      if (pathMetrics.profitFactor !== null) draws.profitFactor.push(pathMetrics.profitFactor);
+      draws.total.push(pathMetrics.total);
+      draws.drawdown.push(pathMetrics.drawdown);
+    }
+    const recorded = detailBootstrapMetrics(values);
+    const percentile = (list, part) => {
+      if (!list.length) return null;
+      const sorted = list.slice().sort((a, b) => a - b);
+      return sorted[Math.max(0, Math.ceil(part * sorted.length) - 1)];
+    };
+    const rowsOut = [
+      ["Expectancy / trade", fmtUsd(recorded.expectancy), draws.expectancy, value => fmtUsd(value)],
+      ["Win rate", (recorded.winRate * 100).toFixed(1) + "%", draws.winRate, value => (value * 100).toFixed(1) + "%"],
+      ["Profit factor", recorded.profitFactor === null ? "—" : recorded.profitFactor.toFixed(2), draws.profitFactor, value => value.toFixed(2)],
+      ["Total net P&L", fmtUsd(recorded.total), draws.total, value => fmtUsd(value)],
+      ["Max drawdown", fmtUsd(-recorded.drawdown, false), draws.drawdown, value => fmtUsd(-value, false)]
+    ];
+    body.innerHTML = rowsOut.map(([label, actual, list, format]) => {
+      const low = percentile(list, 0.025), median = percentile(list, 0.5), high = percentile(list, 0.975);
+      return "<tr><th scope='row'>" + esc(label) + "</th>" +
+        "<td>" + esc(actual) + "</td>" +
+        "<td>" + esc(low === null ? "—" : format(low)) + "</td>" +
+        "<td>" + esc(median === null ? "—" : format(median)) + "</td>" +
+        "<td>" + esc(high === null ? "—" : format(high)) + "</td></tr>";
+    }).join("");
+    if (note) note.textContent = paths.toLocaleString() + " trade-shuffle resamples with replacement of the " +
+      values.length.toLocaleString() + " recorded closed-trade rows (seed 41729). Drawdown is measured inside each resampled sequence. " +
+      "Bounds are the 2.5th, 50th and 97.5th resampled percentiles and describe this recorded sample, not a forecast. " +
+      "Sharpe, Sortino and percentage returns are not resampled: a shuffled sequence has no dates and no capital base, and the export records one timestamp per trade rather than a holding period.";
+    section.hidden = false;
+  }
+
+  /* --- blocks the recorded export cannot support, with the exact missing input --- */
+  function renderDetailUnavailableBlocks(strategy) {
+    const key = strategy.platform + "::" + strategy.name;
+    const entry = strategyTradesData && strategyTradesData[key];
+    const rows = entry && entry.available && Array.isArray(entry.rows) ? entry.rows : [];
+    const withPrices = rows.length > 0 && rows.every(row => Number.isFinite(row.entry_price) && Number.isFinite(row.exit_price));
+    const excursion = $("#detail-excursions-state");
+    if (excursion) excursion.textContent = withPrices
+      ? "Per-trade entry and exit prices are recorded, but this report has no intrabar extremes, so a maximum adverse and maximum favourable excursion cannot be measured for either side of each trade."
+      : "This report records closed-trade net P&L and timestamps only — no entry price, exit price or intrabar extremes — so maximum adverse excursion (MAE) and maximum favourable excursion (MFE) cannot be computed. A scattershot of P&L in points would be invented data, so no scatter is drawn.";
+    const alpha = $("#detail-alpha-beta-state");
+    if (alpha) alpha.innerHTML =
+      "<p>Alpha, beta, R², buy &amp; hold return, PSR, skew and kurtosis are all per-bar regressions of strategy returns on the instrument's buy-and-hold returns.</p>" +
+      "<p>This report carries a daily P&amp;L series and closed-trade rows for " + esc(strategy.instrument || "the instrument") +
+      ", but no bar prices for it — EdgeOS records no open/high/low/close series here — so the regression has no independent variable and no scatter is drawn.</p>" +
+      "<p class='chart-caption'>If these were ever computed: beta is the regression slope, alpha the intercept annualised, R² the explained variance, and PSR the probability that true Sharpe exceeds zero after correcting for sample length, skew and fat tails. Those definitions are descriptions of the measure, not a claim of edge.</p>";
+    const regime = $("#detail-regime-state");
+    if (regime) regime.textContent = rows.length
+      ? "Regimes are labelled from the instrument's 50-bar lookback percent change (bull / bear / range), then each trade is assigned by its entry time. No bar series for " +
+        (strategy.instrument || "the instrument") + " is recorded in this export, so no trade can be labelled and no regime table is drawn. The recorded groupings that do exist are under “Trades by side and instrument”."
+      : "No closed-trade rows are recorded for this report, so there is nothing to assign to a regime.";
+  }
+
+  /* --- single hook, called after the existing Results sections render --- */
+  function renderDetailResultsExtras(strategy) {
+    if (!strategy) return;
+    renderDetailCommission(strategy);
+    renderDetailRatios();
+    renderDetailUnavailableBlocks(strategy);
+    renderDetailDrawdownPeriods(strategy);
+    const range = STATE.timeRange;
+    return loadStrategyTrades().then(data => {
+      if (STATE.detail !== strategy || STATE.timeRange !== range) return;
+      const entry = data[strategy.platform + "::" + strategy.name];
+      const rows = entry && entry.available && Array.isArray(entry.rows) ? entry.rows : [];
+      const dates = new Set(detailSeries(strategy).map(point => point.d));
+      const scoped = range === "all" ? rows : rows.filter(row => row.exit_timestamp && dates.has(String(row.exit_timestamp).slice(0, 10)));
+      renderDetailBootstrap(scoped);
+      renderDetailUnavailableBlocks(strategy);
+    }).catch(() => {
+      const section = $("#detail-interval");
+      if (section) section.hidden = true;
+    });
+  }
+
+  /* --- controls: equity basis toggle and the drawdown pager --- */
+  (function initDetailBasisControls() {
+    if (STATE.detailBasis !== "trade") STATE.detailBasis = "daily";
+    const group = $("#detail-basis");
+    if (group) {
+      const sync = basis => {
+        $$("#detail-basis button").forEach(button => {
+          const on = button.dataset.basis === basis;
+          button.classList.toggle("active", on);
+          button.setAttribute("aria-pressed", on ? "true" : "false");
+        });
+      };
+      group.addEventListener("click", event => {
+        const button = event.target.closest("button[data-basis]");
+        if (!button) return;
+        STATE.detailBasis = button.dataset.basis === "trade" ? "trade" : "daily";
+        sync(STATE.detailBasis);
+        if (STATE.detail) renderStrategyCurve(STATE.detail);
+      });
+      /* A time-range choice is a daily-curve regime; per-trade always shows every recorded trade. */
+      $("#detail-time-range")?.addEventListener("click", () => {
+        if (STATE.detailBasis !== "trade") return;
+        STATE.detailBasis = "daily";
+        sync("daily");
+      }, true);
+      sync(STATE.detailBasis);
+    }
+    $("#detail-recovery-prev")?.addEventListener("click", () => {
+      detailPeriodsPage -= 1;
+      if (STATE.detail) renderDetailPeriodsPage(STATE.detail);
+    });
+    $("#detail-recovery-next")?.addEventListener("click", () => {
+      detailPeriodsPage += 1;
+      if (STATE.detail) renderDetailPeriodsPage(STATE.detail);
+    });
+  })();
+
   const MONTH_LABELS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
   const compactUsd = v => {
     v = Math.round(money(v));
@@ -6226,186 +6723,198 @@ if (connectElement) connectElement.addEventListener("click", () => {
     return (v > 0 ? "+$" : v < 0 ? "−$" : "$") + abs;
   };
   /* Monthly grid, daily distribution and side/instrument split all derive from the
-     recorded rows only; each section hides itself when the report has no rows. */
+     recorded rows only; each section hides itself when the report has no rows.
+     The trade-return histogram, USD heat legend and period table use the same rows. */
   function renderDetailResultsSections(strategy) {
-    const sections = ["#detail-monthly", "#detail-distribution", "#detail-breakdown", "#detail-timing", "#detail-recovery", "#detail-interval", "#detail-yearly", "#detail-holding"].map(id => $(id)).filter(Boolean);
-    sections.forEach(section => { section.hidden = true; });
-    const range = STATE.timeRange;
-    return loadStrategyTrades().then(data => {
+    var sections = ["#detail-monthly", "#detail-distribution", "#detail-breakdown", "#detail-timing", "#detail-recovery", "#detail-interval", "#detail-yearly", "#detail-holding", "#detail-trade-return", "#detail-period"].map(function (id) { return $(id); }).filter(Boolean);
+    sections.forEach(function (section) { section.hidden = true; });
+    var range = STATE.timeRange;
+    return loadStrategyTrades().then(function (data) {
       if (STATE.detail !== strategy || STATE.timeRange !== range) return;
-      const entry = data[strategy.platform + "::" + strategy.name];
-      if (!entry || !entry.available || !Array.isArray(entry.rows) || !entry.rows.length) return;
-      if (!entry.rows.every(row => Number.isFinite(row.net_pnl) && typeof row.exit_timestamp === "string")) return;
-      const dates = new Set(detailSeries(strategy).map(point => point.d));
-      const rows = range === "all" ? entry.rows : entry.rows.filter(row => dates.has(row.exit_timestamp.slice(0, 10)));
-      const activity = (entry.daily_activity || []).filter(day => dates.has(day.date));
-      if (!rows.length || !activity.length) return;
-
-      const months = new Map();
-      for (const day of activity) {
-        const key = day.date.slice(0, 7);
-        months.set(key, (months.get(key) || 0) + day.net_pnl);
+      var entry = data[strategy.platform + "::" + strategy.name];
+      if (!entry || !entry.available || !Array.isArray(entry.rows) || !entry.rows.length) {
+        detailPeriodRows = [];
+        renderTradeReturnDistribution([]);
+        renderDetailPeriod();
+        return;
       }
-      const years = [...new Set([...months.keys()].map(key => key.slice(0, 4)))].sort();
+      var valid = entry.rows.every(function (row) { return Number.isFinite(row.net_pnl) && typeof row.exit_timestamp === "string"; });
+      if (!valid) {
+        detailPeriodRows = [];
+        renderTradeReturnDistribution([]);
+        renderDetailPeriod();
+        return;
+      }
+      var dates = new Set(detailSeries(strategy).map(function (point) { return point.d; }));
+      var rows = range === "all" ? entry.rows : entry.rows.filter(function (row) { return dates.has(row.exit_timestamp.slice(0, 10)); });
+      var activity = (entry.daily_activity || []).filter(function (day) { return dates.has(day.date); });
+      if (!rows.length || !activity.length) {
+        detailPeriodRows = rows;
+        renderTradeReturnDistribution(rows);
+        renderDetailPeriod();
+        return;
+      }
+
+      var months = new Map();
+      for (var d = 0; d < activity.length; d += 1) {
+        var day = activity[d], monthKey = day.date.slice(0, 7);
+        months.set(monthKey, (months.get(monthKey) || 0) + day.net_pnl);
+      }
+      var years = [];
+      months.forEach(function (value, key) {
+        var year = key.slice(0, 4);
+        if (years.indexOf(year) === -1) years.push(year);
+      });
+      years.sort();
+      var maxAbsMonth = 0;
+      months.forEach(function (value) { if (Math.abs(value) > maxAbsMonth) maxAbsMonth = Math.abs(value); });
       if (years.length && $("#detail-monthly")) {
-        $("#detail-monthly-head").innerHTML = "<tr><th>Year</th>" + MONTH_LABELS.map(label => "<th>" + label + "</th>").join("") + "<th>Year total</th></tr>";
-        $("#detail-monthly-rows").innerHTML = years.map(year => {
-          const cells = MONTH_LABELS.map((_, index) => {
-            const key = year + "-" + String(index + 1).padStart(2, "0");
-            return months.has(key) ? [compactUsd(months.get(key)), clsSign(months.get(key))] : ["—", ""];
+        $("#detail-monthly-head").innerHTML = "<tr><th>Year</th>" + MONTH_LABELS.map(function (label) { return "<th>" + label + "</th>"; }).join("") + "<th>Year total</th></tr>";
+        $("#detail-monthly-rows").innerHTML = years.map(function (year) {
+          var cells = MONTH_LABELS.map(function (_, index) {
+            var key = year + "-" + String(index + 1).padStart(2, "0");
+            if (!months.has(key)) return ["—", "", ""];
+            var value = months.get(key);
+            return [compactUsd(value), clsSign(value), monthlyHeatTone(value, maxAbsMonth)];
           });
-          let total = 0;
-          for (const [key, value] of months) if (key.startsWith(year + "-")) total += value;
-          cells.push([compactUsd(total), clsSign(total)]);
-          return "<tr><th scope='row'>" + year + "</th>" + cells.map(([text, tone]) => "<td" + (tone ? " class='" + tone + "'" : "") + ">" + esc(text) + "</td>").join("") + "</tr>";
+          var total = 0;
+          months.forEach(function (value, key) { if (key.indexOf(year + "-") === 0) total += value; });
+          cells.push([compactUsd(total), clsSign(total), monthlyHeatTone(total, maxAbsMonth)]);
+          return "<tr><th scope='row'>" + year + "</th>" + cells.map(function (cell) {
+            var heat = cell[2];
+            var cls = (cell[1] || "") + (heat ? " " + heat.cls : "");
+            return "<td class='" + cls + "'" + (heat ? " style='--heat-a:" + heat.a + "'" : "") + ">" + esc(cell[0]) + "</td>";
+          }).join("") + "</tr>";
         }).join("");
-        $("#detail-monthly-note").textContent = "Sum of recorded daily net P&L per calendar month. A dash means the month has no recorded observations in this scope.";
+        var legendLo = $("#detail-monthly-legend-lo"), legendHi = $("#detail-monthly-legend-hi");
+        if (legendLo && legendHi && maxAbsMonth > 0) {
+          legendLo.textContent = fmtUsd(-maxAbsMonth);
+          legendHi.textContent = fmtUsd(maxAbsMonth);
+        }
+        $("#detail-monthly-note").textContent = "Monthly net P&L in USD, summed from the recorded daily activity. RoboQuant shows percent returns; these exports record no account-equity base, so the cells and the colour scale stay in USD, bound to the largest absolute month in this scope. A dash means the month has no recorded observations.";
         $("#detail-monthly").hidden = false;
       }
 
-      const active = activity.filter(day => day.closed_rows > 0).map(day => day.net_pnl);
+      var active = activity.filter(function (day) { return day.closed_rows > 0; }).map(function (day) { return day.net_pnl; });
       if (active.length && $("#detail-distribution")) {
-        const values = [...active].sort((a, b) => a - b);
-        const median = values.length % 2 ? values[(values.length - 1) / 2] : (values[values.length / 2 - 1] + values[values.length / 2]) / 2;
-        const mean = values.reduce((sum, value) => sum + value, 0) / values.length;
-        const bound = Math.max(Math.abs(values[0]), Math.abs(values.at(-1))) || 1;
-        const buckets = Array.from({ length: 9 }, (_, index) => {
-          const low = -bound + (2 * bound) * index / 9, high = -bound + (2 * bound) * (index + 1) / 9;
-          return { low, high, count: values.filter(value => value >= low && (index === 8 ? value <= high : value < high)).length };
-        });
-        const peak = Math.max(...buckets.map(bucket => bucket.count)) || 1;
-        $("#detail-distribution-rows").innerHTML = buckets.map(bucket => "<li><span class='dist-range'>" + compactUsd(bucket.low) + " to " + compactUsd(bucket.high) + "</span><span class='dist-bar " + clsSign(bucket.low + bucket.high) + "' style='width:" + (bucket.count / peak * 100).toFixed(2) + "%'></span><span class='dist-count'>" + bucket.count + "</span></li>").join("");
-        $("#detail-distribution-note").textContent = active.length.toLocaleString() + " active days · mean " + fmtUsd(mean) + " · median " + fmtUsd(median) + " · best " + fmtUsd(values.at(-1)) + " · worst " + fmtUsd(values[0]) + ". Active days only; flat days carry no trade.";
+        var values = active.slice().sort(function (a, b) { return a - b; });
+        var median = values.length % 2 ? values[(values.length - 1) / 2] : (values[values.length / 2 - 1] + values[values.length / 2]) / 2;
+        var mean = values.reduce(function (sum, value) { return sum + value; }, 0) / values.length;
+        var bound = Math.max(Math.abs(values[0]), Math.abs(values[values.length - 1])) || 1;
+        var buckets = [];
+        for (var b = 0; b < 9; b += 1) {
+          var low = -bound + (2 * bound) * b / 9, high = -bound + (2 * bound) * (b + 1) / 9;
+          buckets.push({
+            low: low, high: high,
+            count: values.filter(function (value) { return value >= low && (b === 8 ? value <= high : value < high); }).length
+          });
+        }
+        var peak = Math.max.apply(null, buckets.map(function (bucket) { return bucket.count; })) || 1;
+        $("#detail-distribution-rows").innerHTML = buckets.map(function (bucket) {
+          return "<li><span class='dist-range'>" + compactUsd(bucket.low) + " to " + compactUsd(bucket.high) + "</span><span class='dist-bar " + clsSign(bucket.low + bucket.high) + "' style='width:" + (bucket.count / peak * 100).toFixed(2) + "%'></span><span class='dist-count'>" + bucket.count + "</span></li>";
+        }).join("");
+        $("#detail-distribution-note").textContent = active.length.toLocaleString() + " active days · mean " + fmtUsd(mean) + " · median " + fmtUsd(median) + " · best " + fmtUsd(values[values.length - 1]) + " · worst " + fmtUsd(values[0]) + ". Active days only; flat days carry no trade.";
         $("#detail-distribution").hidden = false;
       }
 
-      const statRow = (label, list) => {
-        const wins = list.filter(row => row.net_pnl > 0).length;
-        const net = list.reduce((sum, row) => sum + row.net_pnl, 0);
+      var statRow = function (label, list) {
+        var wins = list.filter(function (row) { return row.net_pnl > 0; }).length;
+        var net = list.reduce(function (sum, row) { return sum + row.net_pnl; }, 0);
         return "<tr><th scope='row'>" + esc(label) + "</th><td>" + list.length.toLocaleString() + "</td><td>" + (wins / list.length * 100).toFixed(1) + "%</td><td class='" + clsSign(net) + "'>" + fmtUsd(net) + "</td></tr>";
       };
-      const group = (label, key, list) => (list.length ? statRow(label + " " + key, list) : "");
-      const byKey = key => {
-        const map = new Map();
-        for (const row of rows) {
-          const value = key(row);
+      var group = function (label, key, list) { return list.length ? statRow(label + " " + key, list) : ""; };
+      var byKey = function (key) {
+        var map = new Map();
+        for (var r = 0; r < rows.length; r += 1) {
+          var value = key(rows[r]);
           if (typeof value !== "string" || !value) continue;
           if (!map.has(value)) map.set(value, []);
-          map.get(value).push(row);
+          map.get(value).push(rows[r]);
         }
-        return [...map].sort((a, b) => b[1].length - a[1].length);
+        return Array.from(map).sort(function (a, b) { return b[1].length - a[1].length; });
       };
-      const bySide = byKey(row => row.side);
-      const byInstrument = byKey(row => row.instrument);
-      const body = bySide.map(([key, list]) => group("Side", key, list)).join("") + byInstrument.map(([key, list]) => group("Instrument", key, list)).join("");
+      var bySide = byKey(function (row) { return row.side; });
+      var byInstrument = byKey(function (row) { return row.instrument; });
+      var body = bySide.map(function (pair) { return group("Side", pair[0], pair[1]); }).join("") + byInstrument.map(function (pair) { return group("Instrument", pair[0], pair[1]); }).join("");
       if (body && $("#detail-breakdown")) {
         $("#detail-breakdown-rows").innerHTML = body;
         $("#detail-breakdown-note").textContent = rows.length.toLocaleString() + " recorded closed-trade rows in this scope, grouped from the exported side and instrument fields. Win rate counts rows with net P&L above zero.";
         $("#detail-breakdown").hidden = false;
       }
 
-      const WEEKDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
-      const bucket = (keyFn, order) => {
-        const map = new Map();
-        for (const row of rows) {
-          const key = keyFn(row);
+      var WEEKDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+      var bucket = function (keyFn, order) {
+        var map = new Map();
+        for (var r = 0; r < rows.length; r += 1) {
+          var key = keyFn(rows[r]);
           if (key === null) continue;
           if (!map.has(key)) map.set(key, []);
-          map.get(key).push(row);
+          map.get(key).push(rows[r]);
         }
-        return order ? order.filter(key => map.has(key)).map(key => [key, map.get(key)]) : [...map];
+        return order ? order.filter(function (key) { return map.has(key); }).map(function (key) { return [key, map.get(key)]; }) : Array.from(map);
       };
-      const weekday = bucket(row => {
-        const day = new Date(String(row.entry_timestamp).slice(0, 10) + "T00:00:00Z");
-        return Number.isNaN(day.getTime()) ? null : WEEKDAYS[day.getUTCDay()];
+      var weekday = bucket(function (row) {
+        var parsed = new Date(String(row.entry_timestamp).slice(0, 10) + "T00:00:00Z");
+        return Number.isNaN(parsed.getTime()) ? null : WEEKDAYS[parsed.getUTCDay()];
       }, WEEKDAYS);
-      const hour = bucket(row => (/^\d{4}-\d{2}-\d{2} \d{2}/.test(String(row.entry_timestamp)) ? String(row.entry_timestamp).slice(11, 13) + ":00" : null)).sort((a, b) => a[0].localeCompare(b[0]));
+      var hour = bucket(function (row) {
+        return /^\d{4}-\d{2}-\d{2} \d{2}/.test(String(row.entry_timestamp)) ? String(row.entry_timestamp).slice(11, 13) + ":00" : null;
+      }).sort(function (a, b) { return a[0].localeCompare(b[0]); });
       if ((weekday.length || hour.length) && $("#detail-timing")) {
-        $("#detail-timing-weekday").innerHTML = weekday.map(([key, list]) => statRow(key, list)).join("") || "<tr><td colspan='4'>No recorded weekday field.</td></tr>";
-        $("#detail-timing-hour").innerHTML = hour.map(([key, list]) => statRow(key, list)).join("") || "<tr><td colspan='4'>No recorded entry timestamp.</td></tr>";
+        $("#detail-timing-weekday").innerHTML = weekday.map(function (pair) { return statRow(pair[0], pair[1]); }).join("") || "<tr><td colspan='4'>No recorded weekday field.</td></tr>";
+        $("#detail-timing-hour").innerHTML = hour.map(function (pair) { return statRow(pair[0], pair[1]); }).join("") || "<tr><td colspan='4'>No recorded entry timestamp.</td></tr>";
         $("#detail-timing-note").textContent = rows.length.toLocaleString() + " recorded closed-trade rows in this scope. Weekdays and hours come from the recorded entry timestamp exactly as exported, without timezone conversion.";
         $("#detail-timing").hidden = false;
       }
 
-      let risk = null;
-      try { risk = researchRisk(rows); } catch { risk = null; }
-      if (risk && risk.episodes.length && $("#detail-recovery")) {
-        $("#detail-recovery-rows").innerHTML = risk.episodes.slice(0, 10).map(episode =>
-          "<tr><th scope='row'>" + esc(String(episode.trough)) + "</th><td>" + esc(String(episode.peak)) + "</td><td class='neg'>" + fmtUsd(-episode.depth) + "</td><td>" +
-          (episode.recovery ? esc(String(episode.recovery)) + " · " + episode.recoveryTrades + " trades" : "Not recovered in this scope") + "</td></tr>"
-        ).join("");
-        $("#detail-recovery-note").textContent = "Deepest " + Math.min(10, risk.episodes.length) + " of " + risk.episodes.length + " drawdown periods in trade-close order. Durations count completed trades, not calendar time.";
-        $("#detail-recovery").hidden = false;
-      }
-
-      const values = rows.map(row => row.net_pnl);
-      if (values.length >= 20 && $("#detail-interval")) {
-        const paths = 2000, state = { value: 41729 };
-        const random = () => { state.value ^= state.value << 13; state.value ^= state.value >>> 17; state.value ^= state.value << 5; return (state.value >>> 0) / 4294967296; };
-        const means = [], medians = [], winRates = [], sample = new Array(values.length);
-        for (let path = 0; path < paths; path++) {
-          let sum = 0, wins = 0;
-          for (let index = 0; index < values.length; index++) {
-            const value = values[Math.floor(random() * values.length)];
-            sample[index] = value; sum += value; if (value > 0) wins += 1;
-          }
-          sample.sort((a, b) => a - b);
-          means.push(sum / values.length);
-          winRates.push(wins / values.length);
-          medians.push(values.length % 2 ? sample[(values.length - 1) / 2] : (sample[values.length / 2 - 1] + sample[values.length / 2]) / 2);
-        }
-        const percentile = (list, part) => { const sorted = [...list].sort((a, b) => a - b); return sorted[Math.max(0, Math.ceil(part * sorted.length) - 1)]; };
-        const sortedValues = [...values].sort((a, b) => a - b);
-        const recordedMedian = values.length % 2 ? sortedValues[(values.length - 1) / 2] : (sortedValues[values.length / 2 - 1] + sortedValues[values.length / 2]) / 2;
-        const rowsOut = [
-          ["Mean net P&L per trade", fmtUsd(values.reduce((sum, value) => sum + value, 0) / values.length), means],
-          ["Median net P&L per trade", fmtUsd(recordedMedian), medians],
-          ["Win rate", (values.filter(value => value > 0).length / values.length * 100).toFixed(1) + "%", winRates, true]
-        ];
-        $("#detail-interval-rows").innerHTML = rowsOut.map(([label, actual, list, isRate]) => {
-          const low = percentile(list, 0.025), high = percentile(list, 0.975);
-          const show = value => (isRate ? (value * 100).toFixed(1) + "%" : fmtUsd(value));
-          return "<tr><th scope='row'>" + esc(label) + "</th><td>" + esc(actual) + "</td><td>" + esc(show(low)) + "</td><td>" + esc(show(high)) + "</td></tr>";
-        }).join("");
-        $("#detail-interval-note").textContent = paths.toLocaleString() + " resamples with replacement of the " + values.length.toLocaleString() + " recorded closed-trade rows (seed 41729). Bounds are the 2.5th and 97.5th resampled percentiles; they describe this recorded sample, not a forecast.";
-        $("#detail-interval").hidden = false;
-      }
-
-      const byYear = new Map();
-      for (const row of rows) {
-        const year = String(row.exit_timestamp).slice(0, 4);
+      var byYear = new Map();
+      for (var y = 0; y < rows.length; y += 1) {
+        var year = String(rows[y].exit_timestamp).slice(0, 4);
         if (!/^\d{4}$/.test(year)) continue;
         if (!byYear.has(year)) byYear.set(year, []);
-        byYear.get(year).push(row);
+        byYear.get(year).push(rows[y]);
       }
       if (byYear.size && $("#detail-yearly")) {
-        const order = [...byYear.keys()].sort();
-        $("#detail-yearly-rows").innerHTML = order.map(year => {
-          const list = byYear.get(year), wins = list.filter(row => row.net_pnl > 0).length;
-          const net = list.reduce((sum, row) => sum + row.net_pnl, 0);
-          let draw = 0;
-          try { draw = researchRisk(list).maxDrawdown; } catch { draw = 0; }
-          return "<tr><th scope='row'>" + year + "</th><td>" + list.length.toLocaleString() + "</td><td>" + (wins / list.length * 100).toFixed(1) + "%</td><td class='" + clsSign(net) + "'>" + fmtUsd(net) + "</td><td class='neg'>−" + fmtUsd(draw, false) + "</td></tr>";
+        var yearOrder = Array.from(byYear.keys()).sort();
+        $("#detail-yearly-rows").innerHTML = yearOrder.map(function (yearKey) {
+          var list = byYear.get(yearKey), wins = list.filter(function (row) { return row.net_pnl > 0; }).length;
+          var net = list.reduce(function (sum, row) { return sum + row.net_pnl; }, 0);
+          var draw = 0;
+          try { draw = researchRisk(list).maxDrawdown; } catch (error) { draw = 0; }
+          return "<tr><th scope='row'>" + yearKey + "</th><td>" + list.length.toLocaleString() + "</td><td>" + (wins / list.length * 100).toFixed(1) + "%</td><td class='" + clsSign(net) + "'>" + fmtUsd(net) + "</td><td class='neg'>−" + fmtUsd(draw, false) + "</td></tr>";
         }).join("");
         $("#detail-yearly-note").textContent = "Recorded closed trades grouped by the calendar year of the recorded exit timestamp. Drawdown is measured from the running peak inside each year, so it restarts every January.";
         $("#detail-yearly").hidden = false;
       }
 
-      const spans = rows.map(row => {
-        const start = Date.parse(String(row.entry_timestamp).replace(" ", "T") + "Z");
-        const end = Date.parse(String(row.exit_timestamp).replace(" ", "T") + "Z");
+      var spans = rows.map(function (row) {
+        var start = Date.parse(String(row.entry_timestamp).replace(" ", "T") + "Z");
+        var end = Date.parse(String(row.exit_timestamp).replace(" ", "T") + "Z");
         return Number.isFinite(start) && Number.isFinite(end) && end >= start ? end - start : null;
-      }).filter(value => value !== null);
+      }).filter(function (value) { return value !== null; });
       if (spans.length && $("#detail-holding")) {
-        const bands = [[0, 6e4, "Under 1 minute"], [6e4, 36e5, "1 to 60 minutes"], [36e5, 144e5, "1 to 4 hours"], [144e5, 432e5, "4 to 12 hours"], [432e5, 864e5, "12 to 24 hours"], [864e5, 2592e5, "1 to 3 days"], [2592e5, Infinity, "Over 3 days"]];
-        const counts = bands.map(([low, high]) => spans.filter(value => value >= low && value < high).length);
-        const peak = Math.max(...counts) || 1;
-        $("#detail-holding-rows").innerHTML = bands.map(([low, high, label], index) => "<li><span class='dist-range'>" + label + "</span><span class='dist-bar plain' style='width:" + (counts[index] / peak * 100).toFixed(2) + "%'></span><span class='dist-count'>" + counts[index] + "</span></li>").join("");
-        $("#detail-holding-note").textContent = spans.length.toLocaleString() + " recorded closed-trade rows with usable entry and exit timestamps · median " + Math.round(spans.slice().sort((a, b) => a - b)[Math.floor(spans.length / 2)] / 60000) + " minutes. Clock difference between the exported timestamps, not trading time.";
+        var bands = [[0, 6e4, "Under 1 minute"], [6e4, 36e5, "1 to 60 minutes"], [36e5, 144e5, "1 to 4 hours"], [144e5, 432e5, "4 to 12 hours"], [432e5, 864e5, "12 to 24 hours"], [864e5, 2592e5, "1 to 3 days"], [2592e5, Infinity, "Over 3 days"]];
+        var bandCounts = bands.map(function (band) { return spans.filter(function (value) { return value >= band[0] && value < band[1]; }).length; });
+        var bandPeak = Math.max.apply(null, bandCounts) || 1;
+        $("#detail-holding-rows").innerHTML = bands.map(function (band, index) {
+          return "<li><span class='dist-range'>" + band[2] + "</span><span class='dist-bar plain' style='width:" + (bandCounts[index] / bandPeak * 100).toFixed(2) + "%'></span><span class='dist-count'>" + bandCounts[index] + "</span></li>";
+        }).join("");
+        $("#detail-holding-note").textContent = spans.length.toLocaleString() + " recorded closed-trade rows with usable entry and exit timestamps · median " + Math.round(spans.slice().sort(function (a, b) { return a - b; })[Math.floor(spans.length / 2)] / 60000) + " minutes. Clock difference between the exported timestamps, not trading time.";
         $("#detail-holding").hidden = false;
       }
-    }).catch(() => {});
+
+      /* Same recorded rows, no extra source. */
+      renderTradeReturnDistribution(rows);
+      detailPeriodRows = rows;
+      renderDetailPeriod();
+    }).catch(function () {
+      detailPeriodRows = [];
+      renderTradeReturnDistribution([]);
+      renderDetailPeriod();
+    });
   }
+
+
   async function renderDetailMetrics(strategy) {
     const list = $("#detail-metrics"), note = $("#detail-metrics-note");
     let s = strategy;
@@ -6435,6 +6944,7 @@ if (connectElement) connectElement.addEventListener("click", () => {
       : "Daily net P&L aggregates over the selected period. “Source events” counts exported events; “closed trade / exit rows” counts exit rows, not round-trip trades. Commission and positive active months are not recalculated for a partial period.";
     renderTradeLedger(strategy, range);
     renderDetailResultsSections(strategy);
+    renderDetailResultsExtras(strategy);
   }
 
   function detailDrawdownSeries(series) {
@@ -6447,18 +6957,21 @@ if (connectElement) connectElement.addEventListener("click", () => {
   }
   function renderStrategyCurve(s) {
     if (!s) return;
-    const base = detailSeries(s);
+    const base = detailBasisSeries(s);
     const drawdown = detailDrawdownSeries(base);
     const note = $("#detail-equity-note");
-    if (note) note.textContent = base.length ? base[0].d + " to " + base.at(-1).d + " · daily net P&L, drawdown below" : "No dated observations";
+    if (note) note.textContent = !base.length ? "No dated observations"
+      : STATE.detailBasis === "trade"
+        ? base.length.toLocaleString() + " closed trades · cumulative net P&L · x-axis follows trade order; time range applies to the daily curve"
+        : base[0].d + " to " + base.at(-1).d + " · daily net P&L, drawdown below";
     const dataSource = STATE.timeRange === "all" ? s : strategyTradesData?.[s.platform + "::" + s.name]?.daily_activity || s;
     const canvas = $("#detail-canvas"), ddCanvas = $("#detail-dd-canvas");
     /* The two plots share one x-axis: the equity plot draws the vertical grid, the
        drawdown plot under it draws the single date row and reuses the same padding. */
-    renderEquityChart(canvas, dataSource, STATE.timeRange + "|equity", () => base, null, s, { variant: "equity", xLabels: false });
+    renderEquityChart(canvas, dataSource, detailBasisKey() + "|" + STATE.timeRange + "|equity", () => base, null, s, { variant: "equity", xLabels: false });
     if (!canvas || !ddCanvas) return;
     const pad = canvas._equityLayout ? { left: canvas._equityLayout.leftPad, right: canvas._equityLayout.rightPad } : null;
-    renderEquityChart(ddCanvas, dataSource, STATE.timeRange + "|drawdown", () => drawdown, null, s, { variant: "drawdown", pad, xLabels: true });
+    renderEquityChart(ddCanvas, dataSource, detailBasisKey() + "|" + STATE.timeRange + "|drawdown", () => drawdown, null, s, { variant: "drawdown", pad, xLabels: true });
   }
   let strategyProfilesPromise;
   async function renderStrategyProfile(strategy) {
@@ -6726,6 +7239,13 @@ if (connectElement) connectElement.addEventListener("click", () => {
     else if (tab === "prop") renderDetailProp();
   }
   $$("#detail-tabs button").forEach(button => button.addEventListener("click", () => setDetailTab(button.dataset.detailTab)));
+
+  $$("#detail-period-modes button").forEach(function (button) {
+    button.addEventListener("click", function () {
+      DETAIL_PERIOD_MODE = button.getAttribute("data-period-mode") || "yearly";
+      renderDetailPeriod();
+    });
+  });
   function setEquityCollapsed(collapsed) {
     const toggle = $("#detail-equity-toggle"), body = $("#detail-equity-body");
     if (!toggle || !body) return;
