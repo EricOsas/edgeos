@@ -6680,42 +6680,6 @@ if (connectElement) connectElement.addEventListener("click", () => {
   }
 
   /* --- controls: equity basis toggle and the drawdown pager --- */
-  (function initDetailBasisControls() {
-    if (STATE.detailBasis !== "trade") STATE.detailBasis = "daily";
-    const group = $("#detail-basis");
-    if (group) {
-      const sync = basis => {
-        $$("#detail-basis button").forEach(button => {
-          const on = button.dataset.basis === basis;
-          button.classList.toggle("active", on);
-          button.setAttribute("aria-pressed", on ? "true" : "false");
-        });
-      };
-      group.addEventListener("click", event => {
-        const button = event.target.closest("button[data-basis]");
-        if (!button) return;
-        STATE.detailBasis = button.dataset.basis === "trade" ? "trade" : "daily";
-        sync(STATE.detailBasis);
-        if (STATE.detail) renderStrategyCurve(STATE.detail);
-      });
-      /* A time-range choice is a daily-curve regime; per-trade always shows every recorded trade. */
-      $("#detail-time-range")?.addEventListener("click", () => {
-        if (STATE.detailBasis !== "trade") return;
-        STATE.detailBasis = "daily";
-        sync("daily");
-      }, true);
-      sync(STATE.detailBasis);
-    }
-    $("#detail-recovery-prev")?.addEventListener("click", () => {
-      detailPeriodsPage -= 1;
-      if (STATE.detail) renderDetailPeriodsPage(STATE.detail);
-    });
-    $("#detail-recovery-next")?.addEventListener("click", () => {
-      detailPeriodsPage += 1;
-      if (STATE.detail) renderDetailPeriodsPage(STATE.detail);
-    });
-  })();
-
   const MONTH_LABELS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
   const compactUsd = v => {
     v = Math.round(money(v));
@@ -6946,6 +6910,42 @@ if (connectElement) connectElement.addEventListener("click", () => {
     renderDetailResultsSections(strategy);
     renderDetailResultsExtras(strategy);
   }
+
+  (function initDetailBasisControls() {
+    if (STATE.detailBasis !== "trade") STATE.detailBasis = "daily";
+    const group = $("#detail-basis");
+    if (group) {
+      const sync = basis => {
+        $$("#detail-basis button").forEach(button => {
+          const on = button.dataset.basis === basis;
+          button.classList.toggle("active", on);
+          button.setAttribute("aria-pressed", on ? "true" : "false");
+        });
+      };
+      group.addEventListener("click", event => {
+        const button = event.target.closest("button[data-basis]");
+        if (!button) return;
+        STATE.detailBasis = button.dataset.basis === "trade" ? "trade" : "daily";
+        sync(STATE.detailBasis);
+        if (STATE.detail) renderStrategyCurve(STATE.detail);
+      });
+      /* A time-range choice is a daily-curve regime; per-trade always shows every recorded trade. */
+      $("#detail-time-range")?.addEventListener("click", () => {
+        if (STATE.detailBasis !== "trade") return;
+        STATE.detailBasis = "daily";
+        sync("daily");
+      }, true);
+      sync(STATE.detailBasis);
+    }
+    $("#detail-recovery-prev")?.addEventListener("click", () => {
+      detailPeriodsPage -= 1;
+      if (STATE.detail) renderDetailPeriodsPage(STATE.detail);
+    });
+    $("#detail-recovery-next")?.addEventListener("click", () => {
+      detailPeriodsPage += 1;
+      if (STATE.detail) renderDetailPeriodsPage(STATE.detail);
+    });
+  })();
 
   function detailDrawdownSeries(series) {
     let peak = -Infinity;
