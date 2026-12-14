@@ -1,5 +1,11 @@
 # EdgeOS changelog and evidence history
 
+## 2026-12-14 (later) — PR #53 reconciled with main `b1ec40f`; preview failure cause; evidence published
+- Merged `origin/main` `b1ec40f` into `fix/batch1-detail-basis-ci` (merge `1568b50`). Only `index.html` overlapped; main's a11y/head edits and the branch's `js/app.js?v=5cfaed29f631` token both survive, and the token matches the merged bytes. `main` untouched at `b1ec40f`.
+- Cloudflare PR preview fails on every head for one reason: `npx wrangler preview` aborts because `wrangler.jsonc` has no `previews` block. Diagnosis only; adding it is an unauthorized production-config change. Main builds are unaffected.
+- Static checks PASS on the reconciled head, 29s: https://github.com/EricOsas/edgeos/actions/runs/49367129107. Block gate after the merge: 4/4 profiles 0 fails on Chrome 150 and Chromium 101.
+- Evidence is now inspectable without committing it: draft release `untagged-f7342ea36c73391dd1f9` carries 8 representative PNG (desktop/phone × light/dark × results/showcase-full), both gate JSONs and the 18/18 detail-suite JSON; PR comment 7710845487 lists the links. No merge, no main push, no deployment, no Batch 2.
+
 ## 2026-12-14 — Batch 1 Static checks failure fixed on a branch (`9298179`, PR #53)
 - `Static checks` on `main` (`d1ec2b3`) failed at `tests/strategy-data-check.mjs:52` with `ReferenceError: STATE is not defined at initDetailBasisControls`. The test evals the source slice `strategyPeriodMetrics(` → `renderDetailMetrics(` in `vm.runInNewContext` with no `STATE`, and the basis-controls IIFE sat inside that slice.
 - Correction at the narrowest layer: the identical IIFE now runs after `detailDrawdownSeries`, outside the tested span. No logic change, no test edit, no assertion weakened. `index.html` `js/app.js?v=` bumped to `5cfaed29f631`.
