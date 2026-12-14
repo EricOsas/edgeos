@@ -27,7 +27,7 @@ function clock(overrides = {}) {
     ...overrides
   });
 }
-const utc = (year, monthIndex, day, hour, minute = 0) => Date.UTC(year, monthIndex, day, hour, minute);
+const utc = (year, monthIndex, day, hour, minute = 0, second = 0, milli = 0) => Date.UTC(year, monthIndex, day, hour, minute, second, milli);
 
 test('purchase timestamp is incomplete or invalid when any input is missing or the zone is invalid', () => {
   assert.equal(propParseWallTime({ date: '', time: '09:00', timeZone: ET }).error, 'missing-date');
@@ -84,10 +84,10 @@ test('explicit timezone conversion, DST gap rejection and fall-back ambiguity', 
   assert.equal(utcZone.et, '2026-03-05 13:30 ET');
 });
 
-test('access period boundaries: Day 30 before and at 6:00 PM ET pass; 18:01, 23:59 and Day 31 fail', () => {
+test('access period boundaries: Day 30 before 6:00 PM ET passes; 18:00, 18:01, 23:59 and Day 31 fail', () => {
   const cases = [
     ['2026-02-03', '17:59', 'pass', 30],
-    ['2026-02-03', '18:00', 'pass', 30],
+    ['2026-02-03', '18:00', 'fail', 30],
     ['2026-02-03', '18:01', 'fail', 30],
     ['2026-02-03', '23:59', 'fail', 30],
     ['2026-02-04', '09:00', 'fail', 31]
@@ -97,6 +97,21 @@ test('access period boundaries: Day 30 before and at 6:00 PM ET pass; 18:01, 23:
     assert.equal(result.access.status, expected, `${date} ${time} ET`);
     if (expected === 'fail') assert.ok(result.access.reason.length > 0);
   }
+});
+
+test('access period exclusive expiry boundary: 17:59:59.999 ET passes; 18:00:00.000 ET and later fail', () => {
+  const at = utcMs => propEvaluateApexClock({
+    purchase,
+    officialPassed: passed,
+    targetReachedDate: '2026-01-20',
+    lastClose: { date: '2026-02-03', utc: utcMs }
+  });
+  assert.equal(at(utc(2026, 1, 3, 22, 59, 59, 999)).access.status, 'pass', 'Day 30 17:59:59.999 ET');
+  assert.equal(at(utc(2026, 1, 3, 23, 0, 0, 0)).access.status, 'fail', 'Day 30 18:00:00.000 ET');
+  assert.equal(at(utc(2026, 1, 3, 23, 0, 0, 1)).access.status, 'fail', 'Day 30 18:00:00.001 ET');
+  assert.equal(at(utc(2026, 1, 4, 4, 59, 0, 0)).access.status, 'fail', 'Day 30 23:59 ET');
+  assert.equal(at(utc(2026, 1, 3, 4, 59, 0, 0)).access.status, 'pass', 'Day 29 23:59 ET');
+  assert.equal(at(utc(2026, 1, 4, 5, 0, 0, 0)).access.status, 'fail', 'Day 31 00:00 ET');
 });
 
 test('weekends are counted inside the 30 consecutive calendar days', () => {
@@ -209,5 +224,5 @@ test('pure block has no ambiguous local string parsing and prop UI never fills P
     assert.match(htmlSource, new RegExp(`id="${id}"`), `index.html must include ${id}`);
   }
   assert.doesNotMatch(htmlSource, /id="prop-start"/);
-  assert.match(htmlSource, /js\/app\.js\?v=5c91a6710e89/);
+  assert.match(htmlSource, /js\/app\.js\?v=55665895fb6b/);
 });

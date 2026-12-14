@@ -7208,7 +7208,7 @@ if (connectElement) connectElement.addEventListener("click", () => {
       } else {
         const elapsedDays = Math.round((Date.UTC(Number(lastClose.date.slice(0, 4)), Number(lastClose.date.slice(5, 7)) - 1, Number(lastClose.date.slice(8, 10))) - Date.UTC(Number(purchaseParsed.wall.date.slice(0, 4)), Number(purchaseParsed.wall.date.slice(5, 7)) - 1, Number(purchaseParsed.wall.date.slice(8, 10)))) / 86400000) + 1;
         access.lastCloseDate = lastClose.date; access.lastCloseUtc = close.utc; access.lastCloseEt = propFormatEt(close.utc); access.elapsedDays = elapsedDays;
-        if (close.utc > window.expiresUtc) { access.status = "fail"; access.reason = "Last recorded close falls after the 6:00 PM ET Day 30 expiry."; }
+        if (close.utc >= window.expiresUtc) { access.status = "fail"; access.reason = "Last recorded close falls at or after the 6:00 PM ET Day 30 expiry."; }
         else { access.status = "pass"; access.reason = ""; }
       }
     }
