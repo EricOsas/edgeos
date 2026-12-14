@@ -100,18 +100,18 @@ test('access period boundaries: Day 30 before 6:00 PM ET passes; 18:00, 18:01, 2
 });
 
 test('access period exclusive expiry boundary: 17:59:59.999 ET passes; 18:00:00.000 ET and later fail', () => {
-  const at = utcMs => propEvaluateApexClock({
+  const at = (date, utcMs) => propEvaluateApexClock({
     purchase,
     officialPassed: passed,
     targetReachedDate: '2026-01-20',
-    lastClose: { date: '2026-02-03', utc: utcMs }
+    lastClose: { date, utc: utcMs }
   });
-  assert.equal(at(utc(2026, 1, 3, 22, 59, 59, 999)).access.status, 'pass', 'Day 30 17:59:59.999 ET');
-  assert.equal(at(utc(2026, 1, 3, 23, 0, 0, 0)).access.status, 'fail', 'Day 30 18:00:00.000 ET');
-  assert.equal(at(utc(2026, 1, 3, 23, 0, 0, 1)).access.status, 'fail', 'Day 30 18:00:00.001 ET');
-  assert.equal(at(utc(2026, 1, 4, 4, 59, 0, 0)).access.status, 'fail', 'Day 30 23:59 ET');
-  assert.equal(at(utc(2026, 1, 3, 4, 59, 0, 0)).access.status, 'pass', 'Day 29 23:59 ET');
-  assert.equal(at(utc(2026, 1, 4, 5, 0, 0, 0)).access.status, 'fail', 'Day 31 00:00 ET');
+  assert.equal(at('2026-02-03', utc(2026, 1, 3, 22, 59, 59, 999)).access.status, 'pass', 'Day 30 17:59:59.999 ET');
+  assert.equal(at('2026-02-03', utc(2026, 1, 3, 23, 0, 0, 0)).access.status, 'fail', 'Day 30 18:00:00.000 ET');
+  assert.equal(at('2026-02-03', utc(2026, 1, 3, 23, 0, 0, 1)).access.status, 'fail', 'Day 30 18:00:00.001 ET');
+  assert.equal(at('2026-02-03', utc(2026, 1, 4, 4, 59, 0, 0)).access.status, 'fail', 'Day 30 23:59 ET');
+  assert.equal(at('2026-02-02', utc(2026, 1, 3, 4, 59, 0, 0)).access.status, 'pass', 'Day 29 23:59 ET');
+  assert.equal(at('2026-02-04', utc(2026, 1, 4, 5, 0, 0, 0)).access.status, 'fail', 'Day 31 00:00 ET');
 });
 
 test('weekends are counted inside the 30 consecutive calendar days', () => {
