@@ -1,5 +1,11 @@
 # EdgeOS changelog and evidence history
 
+## 2026-12-14 — Apex Segment 0: purchase timestamp and official Passed clock (`663fc7f`, branch `fix/apex-segment0-dates`)
+- Replaced `prop-start` with explicit Evaluation purchase date/time/source timezone and separate Official Evaluation Passed date/time/timezone. All values user-entered; never inferred from trades, export, first balance, or `run.targetDate`. Apex-only; FTMO unchanged.
+- Pure DST-aware clock in `js/app.js` (explicit IANA timezone, no `Date.parse`, no browser-local TZ, no fixed 24h arithmetic across DST): Day 1 = purchase date; Day 30 expires 6:00 PM ET; weekends/holidays counted; official Passed separate from recorded target achievement; PA activation deadline = official Passed ET date + 7 calendar days at 6:00 PM ET; activation stays "Activation not recorded", never Passed; Unavailable reasons for missing/invalid timestamps, Passed before purchase or before target, close before purchase, unknown session assignment.
+- Provenance cites three official Apex pages retrieved 2026-12-14 (`eod-evaluations`, `evaluation-plan-fees-and-access-explained`, `pa-activation-process-deadline-explained`).
+- Verification: `tests/apex-segment0.test.mjs` 15/15; full node suite 294/294; `strategy-data-check`, `ui-corrections-check`, publisher/privacy checks exit 0; Chrome 150 and Chromium 101 browser gate 4 profiles × 68 checks, 0 fails (desktop+phone, light+dark). Evidence report/JSON/PNGs in untracked `logs/evidence/apex-segment0/` and draft release; not committed. Stacked PR against `fix/batch1-detail-basis-ci`; no merge, no main push, no deploy.
+
 ## 2026-12-14 (later) — PR #53 reconciled with main `b1ec40f`; preview failure cause; evidence published
 - Merged `origin/main` `b1ec40f` into `fix/batch1-detail-basis-ci` (merge `1568b50`). Only `index.html` overlapped; main's a11y/head edits and the branch's `js/app.js?v=5cfaed29f631` token both survive, and the token matches the merged bytes. `main` untouched at `b1ec40f`.
 - Cloudflare PR preview fails on every head for one reason: `npx wrangler preview` aborts because `wrangler.jsonc` has no `previews` block. Diagnosis only; adding it is an unauthorized production-config change. Main builds are unaffected.
