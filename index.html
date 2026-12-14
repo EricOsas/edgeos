@@ -1061,8 +1061,47 @@
               <label class="prop-field" for="prop-size">Account size
                 <select class="input" id="prop-size"></select>
               </label>
-              <label class="prop-field" for="prop-start" id="prop-start-field" hidden>Account start date
-                <input class="input" type="date" id="prop-start" />
+              <label class="prop-field prop-apex-field" for="prop-purchase-date" hidden>Evaluation purchase date (Day 1)
+                <input class="input" type="date" id="prop-purchase-date" />
+              </label>
+              <label class="prop-field prop-apex-field" for="prop-purchase-time" hidden>Evaluation purchase time
+                <input class="input" type="time" id="prop-purchase-time" />
+              </label>
+              <label class="prop-field prop-apex-field" for="prop-purchase-tz" hidden>Purchase source timezone
+                <select class="input" id="prop-purchase-tz">
+                  <option value="">Select timezone</option>
+                  <option value="America/New_York">ET &mdash; America/New_York</option>
+                  <option value="America/Chicago">CT &mdash; America/Chicago</option>
+                  <option value="America/Denver">MT &mdash; America/Denver</option>
+                  <option value="America/Los_Angeles">PT &mdash; America/Los_Angeles</option>
+                  <option value="America/Phoenix">Arizona &mdash; America/Phoenix</option>
+                  <option value="Europe/London">Europe/London</option>
+                  <option value="Europe/Berlin">Europe/Berlin</option>
+                  <option value="Asia/Tokyo">Asia/Tokyo</option>
+                  <option value="Australia/Sydney">Australia/Sydney</option>
+                  <option value="UTC">UTC</option>
+                </select>
+              </label>
+              <label class="prop-field prop-apex-field" for="prop-passed-date" hidden>Official Evaluation Passed date
+                <input class="input" type="date" id="prop-passed-date" />
+              </label>
+              <label class="prop-field prop-apex-field" for="prop-passed-time" hidden>Official Passed time
+                <input class="input" type="time" id="prop-passed-time" />
+              </label>
+              <label class="prop-field prop-apex-field" for="prop-passed-tz" hidden>Official Passed timezone
+                <select class="input" id="prop-passed-tz">
+                  <option value="">Select timezone</option>
+                  <option value="America/New_York">ET &mdash; America/New_York</option>
+                  <option value="America/Chicago">CT &mdash; America/Chicago</option>
+                  <option value="America/Denver">MT &mdash; America/Denver</option>
+                  <option value="America/Los_Angeles">PT &mdash; America/Los_Angeles</option>
+                  <option value="America/Phoenix">Arizona &mdash; America/Phoenix</option>
+                  <option value="Europe/London">Europe/London</option>
+                  <option value="Europe/Berlin">Europe/Berlin</option>
+                  <option value="Asia/Tokyo">Asia/Tokyo</option>
+                  <option value="Australia/Sydney">Australia/Sydney</option>
+                  <option value="UTC">UTC</option>
+                </select>
               </label>
               <label class="prop-field" for="prop-platform" id="prop-platform-field" hidden>Drawdown platform
                 <select class="input" id="prop-platform">
@@ -1089,6 +1128,6 @@
 <div class="pull-refresh" id="pull-refresh" hidden role="status" aria-live="polite"><span class="pull-refresh-icon" aria-hidden="true"></span><span id="pull-refresh-text">Pull to refresh</span></div>
 <script src="js/attribution.js?v=0dac0e0224bb"></script>
 <script src="js/accounts-view.js?v=4532374d57c0"></script>
-<script src="js/app.js?v=5cfaed29f631"></script>
+<script src="js/app.js?v=5c91a6710e89"></script>
 </body>
 </html>

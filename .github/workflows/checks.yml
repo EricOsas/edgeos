@@ -72,6 +72,7 @@ jobs:
           git fetch --no-tags --depth=1 origin c60362123d3544611608ade04051ad1bbbff3dc7
           node tests/mobile-adaptive-check.mjs
           node tests/strategy-data-check.mjs
+          node --test tests/apex-segment0.test.mjs
       - name: Exercise isolated publisher gates
         run: |
           node tests/publish-check.mjs
