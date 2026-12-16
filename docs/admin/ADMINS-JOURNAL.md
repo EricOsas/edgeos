@@ -592,3 +592,40 @@ Reuse existing IDs; do not create duplicate trackers:
 **No implementation performed:** no terminal probe, EA, site automation, exposure change, account action, deployment, strategy logic change, public repository change or data-source switch was made. Current OpenCode read-only Databento discrepancy work remains undisturbed. This journal entry is not a new instruction to interrupt that batch.
 
 **Open owner decision for the future Operations specification:** whether the AI may autonomously publish and activate a strategy-logic update in a live terminal after automated tests/parity, or must always stage it for owner approval. Until decided, owner approval is required for live strategy-logic replacement.
+
+
+### AJ-2026-12-16-004 — Stage 5 legacy risk evidence and deterministic book solver detail
+
+**Source:** Admin consistency review of Validation SOP v2.1 following AJ-003 and the owner's requirement for a conventional but strategy-aware Stage 5b allocation process.  
+**Authority:** Admin implementation detail within the owner-approved scope for Stage 5/5b; exact account/firm limits remain owner-supplied or sourced from official rules.  
+**Status:** ACCEPTED into the current v2.1 documents. No new terminal/site automation authority.
+
+#### A. Separate clean validation evidence from usable risk evidence
+
+A strategy's OOS history may be consumed for research validation while still containing real observations useful for estimating book risk. Stage 5 therefore has separate evidence classes:
+
+- CLEAN-OOS: eligible unconsumed OOS evidence.
+- LEGACY-RISK-EVIDENCE: actual legacy/consumed strategy history, usable for risk characterization only.
+- RECORDED-EXECUTION: attributed broker/terminal trade records, usable as a separate empirical risk source.
+- LIMITED: evidence with known sample/data limitations.
+
+Legacy or recorded history may inform Stage 5b allocation when it is the best actual evidence available. It never becomes a clean OOS validation pass and must not be relabelled or mixed across unrelated feeds/implementations to inflate sample size. State source, date range, completeness, missing periods, floating/MAE coverage and limitations.
+
+#### B. Stage 5b deterministic book allocation
+
+The current v2.1 documents specify:
+
+- 5,000 joint paths over 252 trading days, using calendar-day block lengths 5, 10 and 20 days.
+- Preserve same-day co-movement across sleeves and attempts.
+- Calculate book DD95* from the 95th percentile path max drawdown, with 500 outer joint-calendar-day block-bootstrap samples of 10 days and the 90th percentile of those estimates.
+- Daily loss uses the 95th percentile of the maximum one-day loss per simulated path; p99/worst observed results remain visible as stress information.
+- Standard-account constraints use owner-supplied daily-loss and overall-drawdown ceilings, plus margin, legal size and instrument limits. No generic risk-appetite ladder or percentage is invented.
+- Prop books use the actual current firm rules, with the existing 80% drawdown working ceiling. The solver may not relax firm restrictions to improve payout probability.
+- Standard-account objective: maximize expected net book return over the 252-day horizon within constraints; if expected returns are within one bootstrap standard error, tie-break by lower DD95*, lower expected shortfall of worst 5% daily outcomes, lower margin, then lower concentration.
+- Prop objective: maximize probability of first eligible payout only after all actual constraints are met; tie-break by median time to payout, then lower DD95*, daily-loss expected shortfall and margin.
+- Deterministic sizing: common scaling of permitted portfolio overlays, bisection with rounding down to legal increments, then coordinate ascent in stable sleeve-ID order by one legal size increment. Accept only changes preserving all constraints and improving the objective; repeat until no improvement or 200 sweeps. A native sizing formula is not altered unless the MODEL explicitly permits an allocation overlay.
+- Minimum lot/contract is not a blanket rejection. It is infeasible only when the complete account/firm/contract model breaches a binding restriction.
+
+The solver is a risk/allocation calculation, not a universal strategy grade or operating state. Allocation changes do not rewrite the underlying research verdict.
+
+**No operations implementation authorized:** This entry does not authorize a probe/EA, terminal control, automatic exposure change, deployment, flattening, disabling, strategy update or account change. Those belong to the separate EdgeOS Operations specification.
