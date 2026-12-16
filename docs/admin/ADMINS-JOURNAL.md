@@ -658,3 +658,50 @@ Book allocation reports now explicitly include expected net return, return-to-dr
 The private Library copies of VALIDATION-SOP.md, MODEL-TEMPLATE.md and RUNLOG-TEMPLATE.md were updated in place to the coordinated v2.1 set. OPENCODE-VALIDATION-HANDOFF-v2.1.md was added as the execution handoff. The original v2.0 contents remain available in Library version history. No copy was placed in the public Portfolio-Research repository.
 
 No code, data, engine, EdgeOS runtime, terminal, account, probe, deployment, exposure, live position or broker setting was changed. The active read-only Databento discrepancy investigation remains undisturbed.
+
+
+### AJ-2026-12-16-005 — Statistical research integration and Validation SOP v2.2
+
+**Source:** Direct owner decisions dated 2026-12-16 on integrating the Claude Trading Lab statistical research into Validation SOP v2.1.  
+**Authority:** Direct owner instruction; explicit choices recorded in the active conversation.  
+**Status:** ACCEPTED. Coordinated v2.2 artifacts generated and consistency-checked. Private Library upload is currently throttled by the file-service upload limit; the generated artifacts are supplied directly for access. This storage limitation does not change the policy decision.
+
+#### A. Statistical selection gate
+
+Add mandatory Stage 3S before the one-shot OOS exam, after Stage 3 and after Stage 6 for refit systems. Required IS-only gates:
+
+- Deflated Sharpe Ratio probability >=0.95, using daily net returns, return-distribution skew/kurtosis and cumulative Strategy-lineage N_trials.
+- Probability of Backtest Overfitting <=0.05 using CSCV, 16 contiguous as-nearly-equal partitions and all 12,870 half/half assignments where a multi-configuration selection process exists. PBO is NOT APPLICABLE only for a genuinely single-configuration/no-selection process with evidence; incomplete candidate coverage is INSUFFICIENT. The threshold follows the original Bailey et al. customary rejection approach and is an EdgeOS policy threshold, not a universal constant.
+- Hansen SPA p<0.05 against the predeclared no-trade/zero-net-return benchmark.
+- Newey-West HAC dependence-adjusted t-statistic >=3.0 using the deterministic SOP bandwidth rule.
+- Weakest evaluated Stage 3 neighbour within ±20% retains >=70% of base net expectancy, remains positive and has PF>=1.0. The prior Stage 3 >=60% requirement remains in force.
+- Up to ten largest positive net trades after costs contribute no more than 25% of total net P&L after costs.
+- No proven look-ahead, survivorship, timestamp, execution-order or data leakage; feed, cost and execution assumptions remain verified and pinned.
+
+N_trials includes every distinct IS configuration in the Strategy lineage, including manual/AI, failed/discarded and optimizer configurations, and walk-forward grid points, once per unique configuration. Candidate comparisons use paired 20-trading-day block bootstrap with 1,000 replications on aligned daily returns; this remains IS-only and does not replace Stage 6 or OOS.
+
+#### B. OOS and HOLDOUT
+
+All prior Stage 2, Stage 3, Stage 6 and Stage 4 OOS thresholds remain unchanged. The HOLDOUT floor remains **at least 100 closed trades**. Stage 4b additionally requires positive net P&L at 2x pinned spread/slippage/commission and Holdout/Search annualized daily Sharpe retention >=0.50. The existing Stage 4 expectancy/PF gates and one-shot 2026 closure/data-finalization protections remain unchanged.
+
+#### C. Stage 5 Monte Carlo and diagnostics
+
+Keep the existing 5,000-path dependence-preserving block bootstrap (5/10/20-trade blocks), existing 500-sample outer DD95* estimate, 252-trading-day horizon and separate Stage 5b joint-calendar-day book method. Add 10,000 trade-order permutations without replacement as a separate sequence-sensitivity diagnostic.
+
+For fixed-size systems, reorder realized net P&L records. For balance-dependent/compounding systems, permute normalized outcomes and reapply the frozen native sizing formula; otherwise mark the permutation result unavailable. Permutations report cumulative drawdown-limit sensitivity, not daily-loss-limit probabilities. Daily-loss calculations remain with day-preserving bootstrap methods.
+
+Add reporting for DD percentiles and verified limits, losing streaks, trough/recovery, mean versus median, gross/1x/2x-cost results, break-even cost multiple at PF=1, rolling 63/126-day Sharpe and daily-return standard deviation against a frozen full-OOS baseline, MAE/MFE and MFE capture where supported, result versus duration, exit-reason P&L, and hour/weekday/month 95% block-bootstrap confidence intervals for mean net expectancy. Buckets below 30 trades are greyed/de-emphasized and excluded from automatic filter suggestions.
+
+Rolling deviation/recovery remains diagnostic only. No automatic kill, suspension, exposure, deployment or terminal action is authorized; those remain in the separate EdgeOS Operations specification.
+
+#### D. Coordinated documents and boundaries
+
+The coordinated v2.2 set was generated from the v2.1 baseline:
+- VALIDATION-SOP-v2.2.md
+- MODEL-TEMPLATE-v2.2.md
+- RUNLOG-TEMPLATE-v2.2.md
+- OPENCODE-VALIDATION-HANDOFF-v2.2.md
+
+The v2.1 source files remain intact for historical runs. The v2.2 handoff is for the next authorized new validation task only. Do not send it to OpenCode or interrupt the currently active read-only Databento discrepancy investigation until its report has been delivered and reviewed.
+
+The documents specify methodology only. No validation engine, statistical implementation, strategy, dataset, account, terminal, runtime, EdgeOS site, Worker, D1, schema, credential, deployment or live position was changed. No spend, merge, main push or deployment was authorized.
