@@ -502,3 +502,93 @@ Apply this entry as the controlling interpretation when drafting SOP v2.1 and pr
 **No implementation authorized by this clarification:** this is a binding product/policy decision for future specifications. It does not authorize changes to current OpenCode batch, runtime, Worker, D1, schema, auth, deployment, data ingestion, engine, VPS or account state.
 
 **Next action:** append this entry to the Admins Journal and link it from PR #55. After the current OpenCode report is received and reviewed, revise the SOP v2.1 implementation petition and relevant backlog descriptions to integrate—not replace—the accepted source SOP. Until then, do not issue new agent work.
+
+
+### AJ-2026-12-16-003 — Owner corrections: unified validation standard, Python-first research, portfolio sizing and separate EdgeOS operations
+
+**Source:** Owner's direct instructions in the 2026-12-16 admin conversation.  
+**Authority:** Direct owner instruction.  
+**Status:** ACCEPTED for Validation SOP v2.1 and the three templates. This entry supersedes conflicting planning language in AJ-001/AJ-002. It does not authorize deployment or implementation of the future EdgeOS Operations system.
+
+#### A. One validation standard, wherever execution occurs
+
+There is one Validation SOP governing local PC work, other off-site/local machines and EdgeOS. No separate on-site and off-site validation standards. Execution runners and artifact storage may differ, but stage definitions, formulas, evidence requirements, thresholds and verdicts must remain the same.
+
+The current private Library copies of `VALIDATION-SOP.md`, `MODEL-TEMPLATE.md` and `RUNLOG-TEMPLATE.md` have been updated to v2.1. The previous file contents remain in Library version history. v2.1 is the single current working standard; v2.0 remains historical provenance for old runs and is not an alternative operating procedure.
+
+Do not place completed MODEL files, strategy rules, private constants, tester exports or account records in the public `EricOsas/Portfolio-Research` repository. The current validation documents remain in private storage. Any future repository copy must be in a confirmed private repository.
+
+#### B. Python-first research and later platform ports
+
+- Python is the first/reference research implementation. The initial strategy MODEL, historical tests, robustness and research verdict are created against the feed appropriate to that strategy's actual market. CME is the reference for the applicable futures strategies; it is not mandatory for CFDs or every other market.
+- A strategy may proceed to a platform port only after it reaches the owner's selected research-readiness threshold. A port gets a separate Implementation ID and version; it does not force an unchanged Python research implementation to repeat its historical tests.
+- NT8/C# futures ports can be compared directly with Python when they consume the exact same standardized NQ/GC data revision. The necessary check is trade/logic parity on the same inputs, not a second research campaign.
+- MT5 parity typically uses the selected broker/server's CFD history and tester. The user runs Strategy Tester on their PC and uploads the exported results to EdgeOS. If the bars differ from Python's original research feed, first isolate data differences; where bars are exportable, replay Python on the exact same exported bars before assessing implementation parity.
+- Every platform repair/retest is a new version/run. Prior attempts remain available while the parity case is unresolved. Temporary raw tester exports are deleted when the parity case closes; hashes, summaries, mismatch classifications and deletion evidence remain.
+
+#### C. Data source and vocabulary corrections
+
+Retire `CANDIDATE` as a general dataset status. Use the descriptive states `RAW`, `STANDARDIZED`, `READY`, `LIMITED` and `BLOCKED`, with the exact reason. Data intake/standardization and the strength of the claim supported by a run remain separate.
+
+- Owner's NQ 1-minute dataset is the designated primary NQ source and standardization reference. Preserve it and its source hash.
+- Owner's GC Chicago-time dataset is the intended GC source; normalize it to the NQ reference schema while preserving raw records and original time basis.
+- USTEC is considered close to ready and must not be rebuilt unnecessarily; apply the same documented checks.
+- IC Markets is the first MT5 broker feed to benchmark, symbol by symbol. It is not automatically selected as the final default until coverage, gaps, clocks, symbol specifications and reproducibility are measured.
+- “MetaQuotes data” must mean a particular connected server/feed. MetaTrader history is requested from the connected trade server; do not assume one universal MetaQuotes history set or claim it is deeper than IC Markets without a comparison.
+- Dukascopy is only for Python live-forward signal testing on the approved six-hour refresh cadence. It is not a historical backtest source and cannot validate historical strategy performance.
+
+The earlier Stage 0D quality checks remain useful, but the validator must not reject or exclude owner datasets merely because another vendor differs. Clean and standardized owner datasets remain intended EdgeOS research inputs with their true limits recorded.
+
+#### D. Stage 5 / 5b corrections
+
+Stage 5 characterizes a strategy's own risk using its actual native sizing method and historical behavior. Supported methods include fixed lots/contracts, fixed dollars, fixed balance, balance percentage, compounding, stop/range/volatility-variable sizing and intentional no-stop designs. `R_loss` is a normalization measure where meaningful; `R_plan` exists only where a protective stop exists. No-stop, wide-stop, historical-loss and variable-risk systems are not automatically defective or unplaceable.
+
+Stage 5b is a standard book allocation/sizing solver. It replaces the old live risk ladder, the 1–5 risk appetite scale and the simplistic rule that any minimum lot above one theoretical risk number is automatically NOT PLACEABLE. It must combine actual strategy sizing behavior, account equity/currency, daily and overall loss limits, official firm rules, margin, contract economics, legal increments, daily co-movement, tail losses and marginal contribution to book risk. The proposed size must be feasible under the actual account/package constraints.
+
+- Standard live accounts use owner-provided account constraints; no generic live percentage ladder.
+- Prop books use verified current official rules and chronological attempt/reset handling; no prefilled conservative/normal/aggressive substitute for the actual rules.
+- A strategy's actual fixed-balance, fixed-lot, range-based or no-stop behavior is preserved and simulated. A minimum size only becomes unplaceable when the full account/firm/margin model shows that it violates a binding constraint.
+- NQ/GC signal data may be mapped to MNQ/MGC execution economics. One mini is not a mandatory risk basis for execution. Contract tick/point value, multiplier, fees, margin and increments remain explicit.
+
+#### E. EdgeOS operations are outside the Validation SOP
+
+The owner clarified that the future EdgeOS Operations system is separate and has not yet been fully specified. Stage 9-style terminal/deployment operations are removed from Validation SOP v2.1. The validation SOP continues to provide research, parity, forward evidence and risk envelopes that the Operations system can consume.
+
+Owner-intended future capability:
+- A companion EA/probe on each registered terminal provides telemetry, health checks, deployment reports and a control channel.
+- The on-site AI can monitor multiple terminals/accounts, inspect daily issues, diagnose faults, coordinate approved fixes and report per-deployment/per-terminal/book metrics.
+- Monitoring states and exposure policies are intended to drive actual configured exposure actions, not merely static/read-only display or advisory hints.
+- Under objectively defined thresholds and permissions, the probe is intended to support deployment management, reduce/restore exposure, disable managed strategy instances and flatten positions within its authorized scope.
+- The owner also wants the AI to diagnose, fix and publish strategy updates. The detailed release/approval boundary remains unresolved and must be set in the separate Operations specification.
+
+Safe design boundary for that future specification: terminal actions must be scoped to registered EdgeOS-managed strategy instances/accounts and reliably attributed positions; do not affect unrelated/manual trades. Separate operational remediation from strategy-logic changes. Until the owner defines unattended strategy-change release authority, the safe default is to create a tested/validated release candidate and request authorization before replacing live strategy logic.
+
+This decision supersedes AJ-001/AJ-002 wording that limited monitoring to read-only alerts or prohibited all automated terminal disable/flatten actions. It does not authorize building or activating the probe, granting account/terminal permissions, changing exposure, disabling or flattening any current position, or publishing a strategy update.
+
+#### F. Keep EdgeOS grading systems separate
+
+Do not merge the following into one score or let one imply another:
+1. SOP research/validation gate results.
+2. Strategy ranking/showcase grade.
+3. FORM historical/live rolling analytics.
+4. PROP/account fit and book allocation.
+5. Per-lane forward evidence.
+6. Operational monitoring state and exposure/action policy.
+
+FORM retains its approved two controls: Window 100/200 (default 100) and Source Historical/Live. Ranking, PROP, monitoring and operational state use their own rules and identities. An SOP PASS is not automatically a high rank, prop fit, live health state or permission to deploy.
+
+#### G. Existing backlog mapping — descriptions/acceptance criteria to reflect this entry
+
+Reuse existing IDs; do not create duplicate trackers:
+- **DATA-01 #23 / DATA-02 #37 / DATA-03 #48:** owner data standardization and version preservation; specific server/feed identities; Dukascopy live-forward only.
+- **ENG-01 #28:** Python-first reference research, strategy-native sizing, immutable manifests and deterministic risk profiles.
+- **PLAT-01 #45:** per-platform Implementation IDs, same-data parity first, MT5 broker-feed comparison, export version chain and temporary retention.
+- **INT-01 #25:** companion EA/probe, terminal health telemetry, trade attribution by magic/comment and unmatched-trade workflow.
+- **PORT-01 #32:** standard book allocation and actual firm/account constraints; no generic live-risk ladder.
+- **RPT-01 #29 / UI-09 #10:** preserve metric definitions and separate validation, ranking, FORM and PROP outputs.
+- **M2 / M3:** monitoring-driven exposure actions and operational lifecycle, not alerts-only; detailed thresholds/actions belong to the future Operations specification.
+- **GOV-01 #1:** maintain the append-only decision journal and review release/authorization boundaries.
+
+**No implementation performed:** no terminal probe, EA, site automation, exposure change, account action, deployment, strategy logic change, public repository change or data-source switch was made. Current OpenCode read-only Databento discrepancy work remains undisturbed. This journal entry is not a new instruction to interrupt that batch.
+
+**Open owner decision for the future Operations specification:** whether the AI may autonomously publish and activate a strategy-logic update in a live terminal after automated tests/parity, or must always stage it for owner approval. Until decided, owner approval is required for live strategy-logic replacement.
