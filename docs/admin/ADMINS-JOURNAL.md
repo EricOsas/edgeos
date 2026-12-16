@@ -420,3 +420,85 @@ No backlog row authorizes implementation by itself. Immediate authorized work re
 **Backlog mapping:** GOV-01 #1, DATA-01 #23, ENG-01 #28, PLAT-01 #45, DATA-02 #37, DATA-03 #48, RPT-01 #29, INT-01 #25, PORT-01 #32, LIB-01 #27, UI-09 #10 and M1–M6 in §8.
 
 **Next action:** preserve this record; after current read-only task closes, submit a separately authorized SOP v2.1 implementation petition. End of entry.
+
+
+### AJ-2026-12-16-002 — Owner clarification: merge SOP; Python live-forward; deployment; showcase and private-data boundaries
+
+**Source:** Owner's explicit correction and acceptance, 2026-12-16.  
+**Authority:** Direct owner instruction.  
+**Status:** ACCEPTED. This entry supersedes conflicting statements in AJ-2026-12-16-001 and the earlier sections identified below. It does not alter the underlying SOP v2.0 source or any historical run verdict.
+
+#### A. Validation SOP relationship — merge and improve, do not wholesale replace
+
+The admin addendum is a set of EdgeOS-specific clarifications and improvements to the agreed SOP v2.0, MODEL and RUNLOG templates. It is not a replacement SOP and must not discard sound existing provisions merely because a more detailed EdgeOS treatment is needed.
+
+For SOP v2.1 drafting:
+- Preserve every compatible v2.0 rule, section, rationale, field and control.
+- Integrate EdgeOS-specific rules into the appropriate existing section; avoid parallel duplicate rulebooks.
+- Where an existing rule is incomplete, refine it while preserving its intent.
+- Where a genuine conflict exists, state the exact conflict, retain the source rule in change history, and document the narrow EdgeOS amendment and reason.
+- Keep original source documents and old run verdicts immutable. Version the merged SOP and templates; map old fields to new fields rather than silently deleting them.
+- Stage 0D, immutable evidence, exact/semantic reproducibility, complete run identity and other addenda remain requirements, but must be integrated into the existing process rather than used to erase compatible SOP content.
+
+#### B. Execution and forward evidence — corrected EdgeOS capability model
+
+The statements in AJ-001 §§2.1–2.2, 3, 4.7 Stage 8/9, 6.3 and 6.4 that imply EdgeOS cannot execute or deploy Python strategies are superseded.
+
+EdgeOS has three distinct execution/evidence lanes:
+
+1. **EdgeOS Python live-forward lane.** EdgeOS can deploy and execute Python strategy signals on command within its own Python runtime. This is not broker execution: it does not connect to a live/demo broker to place orders. It is a genuine live-forward signal test, not a historical backtest, and must be labelled **PYTHON LIVE-FORWARD**. Its data is updated by the accepted direct six-hour stream cadence, so observations are delayed/stale by up to the refresh interval plus processing delay. Every signal/run records source feed, last data timestamp, observation timestamp, lag, runtime/version/config hashes, errors, restarts and gaps. It must never be described as tick-live or broker-filled execution.
+
+2. **Native platform forward lane.** An MT5 or NT8 implementation may be deployed to a VPS/host with the corresponding terminal and run there. The terminal/platform becomes the source of platform-specific forward trades and fills, imported into EdgeOS through read-only ingestion/reconciliation. MT5 evidence and NT8 evidence are separate implementation records. This is distinct from Python live-forward evidence; neither automatically proves the other.
+
+3. **Broker/account execution lane.** Native MT5/NT8 terminals may connect to broker or prop accounts outside EdgeOS. EdgeOS may prepare, package, command or monitor deployments and ingest resulting evidence, but it does not itself hold broker credentials for order routing or place broker orders. Native account execution remains in the terminal/broker environment. No direct EdgeOS-to-broker execution is authorized by this clarification.
+
+**Deployment semantics:** “Deploy” in EdgeOS means publish/activate a selected strategy implementation/configuration in a specified runtime target (Python runtime, MT5 terminal or NT8 terminal) after an explicit command and recorded authorization. It does not mean “send orders to a broker.” Deployment is a real product capability, not a fake button. Command-triggered Python execution is permitted within its isolated non-broker runtime. Platform terminal deployment is permitted only through a defined, audited adapter/agent and target confirmation. A deployment record must identify target, host/terminal/runtime, implementation/version/config, data source, command actor/time, artifact hashes, state and rollback version. Secrets are handled by a vault/secure session, never journaled or exposed.
+
+**Forward evidence taxonomy:** PYTHON LIVE-FORWARD, MT5 LIVE/DEMO FORWARD, NT8 LIVE/DEMO FORWARD, and BROKER RECORDED EXECUTION are distinct. Each has its own source, fill semantics, clock, costs, gaps, sample count and confidence. Stage 8 must be expanded to evaluate each lane separately. Python forward results cannot be called MT5/NT8 results; platform results cannot be inferred from Python signals; broker fills cannot be inferred from terminal signals alone. A no-broker Python run is not a failed or lesser form of forward test; it answers a different question.
+
+#### C. Data source and publication — separate validation from intake
+
+The owner's existing PC datasets are the source material EdgeOS must work with. CME and other validation processes exist to measure and document data quality, lineage, consistency and limitations; they are not a veto that causes the owner's datasets to be discarded or omitted from the product.
+
+Adopt two separate decisions:
+
+- **Intake/standardization eligibility:** after source-preserving cleaning, normalization and standardization, the owner's dataset can be registered and stored in EdgeOS with its actual status, provenance, coverage, gaps, mismatches and confidence. Candidate or partially consistent data can be present and usable for explicitly labelled display, exploration or additional testing where the user accepts the limitation. Do not silently substitute Databento or another vendor as canonical.
+- **Research verdict eligibility:** a dataset that has not passed the required validation layers cannot support a RESEARCH-AUTHORITATIVE claim or a full SOP performance pass. It can still support diagnostic/experimental runs labelled with exact data-quality limitations. Stage 0D governs the strength of claims, not whether the owner's data is allowed to exist in EdgeOS.
+
+The standardized, cleaned owner datasets are intended to be registered in the site. Preserve original uploads, raw data, transformations, hashes, revisions and provenance. Never rewrite source files in place. Databento spot checks remain external validation evidence, not replacement data. No extra Databento download or spend is authorized.
+
+#### D. Product access and privacy — owner-approved tiered visibility
+
+The earlier blanket rule that showcase set files and all strategy material must be private is superseded. EdgeOS is a private-use product for the owner and a small number of invited friends, not a public marketing site. That does not mean every feature must require login.
+
+Adopt these access classes:
+
+| Asset / capability | Access policy |
+|---|---|
+| Strategy showcase/detail pages and strategy visuals | Sitewide, no login required. |
+| Showcase set files/presets explicitly designated shareable | Sitewide, no login required. |
+| Strategy source files, source exports and protected implementation internals | Login required. |
+| Chart visuals embedded in strategy detail/showcase pages | Sitewide, no login required. |
+| Raw chart/history data, data downloads, extra backtests and optimization using stored chart data | Authenticated user only; enforce authorization server-side. |
+| Account data, account history, balances, trade records and private portfolio details | Authenticated, per-user/per-account authorization. |
+| Broker passwords, investor passwords, API keys, 2FA and private signing credentials | Never displayed or stored as readable user-facing data; use secret vault/secure credential handling. |
+| Runtime/deployment controls | Authenticated and permission-checked; command and target recorded. |
+
+Sitewide means available within the EdgeOS application to its intended viewers; it does not authorize publishing data to GitHub, search engines, a separate marketing site or an unapproved public artifact store. Publicly viewable showcase assets must be deliberately classified as shareable. Do not expose source code, account payloads, raw historical data or secrets through page source, API responses, static assets or predictable storage URLs.
+
+**Security requirements:** implement user/session authentication, per-user ownership/ACL checks, secure session handling, least privilege, CSRF protection where applicable, server-side authorization for every protected data/API/download action, secure secret vault, no credential echo, audit events for access and deployment, safe logout/revocation, session expiry and device/session management. UI hiding is not authorization. Sitewide assets must be explicitly allowlisted. Account isolation must be tested across users, devices and API routes. No security weakening is authorized; this entry defines intended product access, not permission to implement auth/schema/Worker changes in the active batch.
+
+#### E. Corrected policy mapping and superseded wording
+
+Apply this entry as the controlling interpretation when drafting SOP v2.1 and product specifications:
+- AJ-001 §2.1: EdgeOS is a research, validation, analytics, portfolio, monitoring **and strategy deployment/runtime orchestration** product. It can execute Python signals in its own non-broker runtime.
+- AJ-001 §2.2: replace “no live trading/order placement/broker routing” with the precise boundary: no direct EdgeOS broker order routing or broker order placement. Python signal execution and command-triggered runtime deployment are allowed. MT5/NT8 terminal deployments may execute in their own platform/broker environment; EdgeOS ingests resulting evidence read-only.
+- AJ-001 §3: deployment is not merely an external owner-confirmed event. EdgeOS supports command-triggered deployment to defined runtime targets. Broker/account execution remains outside EdgeOS. Owner confirmation is required for consequential target/account changes and first deployment; authorized routine redeploy/restart can follow a separately approved policy.
+- AJ-001 §4.7 Stage 8/9: split forward evidence into Python, MT5, NT8 and broker-recorded lanes; define lane-specific thresholds and no cross-lane inheritance. Deployment is an EdgeOS capability with explicit target, permissions, audit and rollback.
+- AJ-001 §4.13 and §5: sitewide showcase visuals and designated shareable set files are allowed. Source and account data remain protected according to the access matrix above.
+- AJ-001 §6.3–6.4: preserve read-only account ingestion, but permit EdgeOS Python runtime execution and command-triggered deployments; permit MT5/NT8 terminal deployment through controlled adapters, without direct broker order routing by EdgeOS.
+- AJ-001 §8: update issue descriptions/backlog acceptance criteria to reflect Python runtime, six-hour live-forward feed, platform-specific forward lanes, deployment orchestration and tiered data access. Do not create duplicate feature IDs.
+
+**No implementation authorized by this clarification:** this is a binding product/policy decision for future specifications. It does not authorize changes to current OpenCode batch, runtime, Worker, D1, schema, auth, deployment, data ingestion, engine, VPS or account state.
+
+**Next action:** append this entry to the Admins Journal and link it from PR #55. After the current OpenCode report is received and reviewed, revise the SOP v2.1 implementation petition and relevant backlog descriptions to integrate—not replace—the accepted source SOP. Until then, do not issue new agent work.
