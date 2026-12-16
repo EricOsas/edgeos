@@ -705,3 +705,52 @@ The coordinated v2.2 set was generated from the v2.1 baseline:
 The v2.1 source files remain intact for historical runs. The v2.2 handoff is for the next authorized new validation task only. Do not send it to OpenCode or interrupt the currently active read-only Databento discrepancy investigation until its report has been delivered and reviewed.
 
 The documents specify methodology only. No validation engine, statistical implementation, strategy, dataset, account, terminal, runtime, EdgeOS site, Worker, D1, schema, credential, deployment or live position was changed. No spend, merge, main push or deployment was authorized.
+
+
+### AJ-2026-12-16-006 — Validation SOP v2.3 reporting and showcase contract
+
+**Source:** Owner-supplied gap analysis of the v2.2 Validation SOP against the screenshot report requirements, dated 2026-12-16.  
+**Authority:** Documentation integration within the existing owner-approved validation scope. This entry records report requirements; it does not authorize website implementation.  
+**Status:** Documentation specification prepared as v2.3. Existing validation gates are preserved; added metrics and display elements are reporting requirements unless explicitly identified below as existing SOP rules.
+
+#### A. Added standardized reporting metrics
+
+The coordinated v2.3 SOP, MODEL and RUNLOG add:
+
+- SQN calculated from the per-trade R series, with its R basis and sample shown. SQN is descriptive, not a new pass/fail gate.
+- Average and median trade result in currency, points and R where a predeclared valid R unit exists. Do not invent stop risk for no-stop systems or substitute R_loss for the per-trade risk denominator.
+- ROI and explicitly labelled simple annualized ROI, with CAGR/TWR reported only where the declared capital/equity basis supports them. No capital base is inferred from margin or notional.
+- Separate trade, active trading-day and active calendar-month hit rates, including numerators/denominators, break-even trade win rate and average-win/average-loss ratio.
+- A year-by-month signed net P&L matrix with trade counts and distinct no-trade, zero-P&L and incomplete-period states.
+- A standardized Gross / After 1x / After 2x cost-layer summary.
+
+These metrics are reporting outputs. They do not create extra Stage 2/3/3S/4/4b/5/5b/6/7/8 acceptance thresholds.
+
+#### B. Comparative reporting and proposal testing
+
+After the one-shot 2026 HOLDOUT is eligible and completed, render a side-by-side Search/IS versus HOLDOUT table for the same frozen configuration. Keep OOS separate. Show cost layers separately. Never pool Search, OOS or HOLDOUT, and never feed HOLDOUT into Search results, rankings, optimization, the IS trial universe or model selection.
+
+The existing paired 20-trading-day, 1,000-replication IS comparison is extended to a separately defined rule-based/heuristic proposal versus a selected grid configuration. Both candidates must be frozen and aligned on the same IS dates/feed/cost/sizing basis. Report paired difference, 95% interval and probability of superiority. Post-hoc proposals count as new IS trials and update N_trials. A probability such as 0.80 is not a gate unless declared before results are inspected.
+
+#### C. Era and warning safeguards
+
+- Search/IS ends no later than 2021-12-31 under the current era split. The supplied example Search window extending into 2023 is not eligible for Search selection in this SOP because it includes OOS data.
+- The 2026 HOLDOUT remains sealed until year-end closure, feed finalization and Stage 4 pass; it cannot be previewed early.
+- Reports require explicit CONSUMED — INFORMATIONAL ONLY, POST-HOC FILTER / SPLIT = NEW TRIAL, LOW SAMPLE — n < 30 and HOLDOUT ISOLATED warnings.
+- Existing Stage 5 low-sample bucketing, MAE/MFE, mean-versus-median, break-even cost multiple, rolling 63/126-day baseline diagnostics and 100-trade OOS/HOLDOUT floors are retained and made more explicit in the report contract.
+
+#### D. Coordinated v2.3 artifacts
+
+The v2.3 documentation set comprises:
+
+- VALIDATION-SOP-v2.3.md
+- MODEL-TEMPLATE-v2.3.md
+- RUNLOG-TEMPLATE-v2.3.md
+- OPENCODE-VALIDATION-HANDOFF-v2.3.md
+- STRATEGY-SHOWCASE-REPORT-DESIGN-v1.md
+
+The separate design document defines report information hierarchy, comparison table, heatmap, warning placement and responsive behavior. It is based only on the textual requirements supplied in this turn. The referenced original screenshots and the promised separate Part 2 visual/design guide were not present, so pixel-perfect replication is not claimed.
+
+#### E. Preserved authority boundaries
+
+The active read-only Databento discrepancy investigation remains undisturbed; the v2.3 OpenCode handoff is not sent until that report is received and reviewed. No strategy engine, statistical implementation, data, account, terminal, EdgeOS website code, backend, API, database, auth, Worker, runtime or deployment was changed. No merge, main push, release, live action or spend was authorized.
