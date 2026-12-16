@@ -1,0 +1,422 @@
+# EdgeOS Admins Journal
+
+**Journal status:** Canonical admin record; append-only  
+**Initial record:** AJ-2026-12-16-001  
+**Date:** 2026-12-16  
+**Owner:** Eric  
+**Admin:** ChatGPT project administrator  
+**Repository:** EricOsas/edgeos (private)  
+**Scope:** Governance record only. This file does not authorize runtime, data, engine, account, credential, spending, deployment or irreversible changes.
+
+---
+
+## 1. Journal rules and authority
+
+This file is the durable record of owner directives, admin decisions, project state, unresolved dependencies and work sequencing.
+
+1. Append new dated entries. Never silently rewrite or delete an earlier decision. Corrections and supersessions are new entries that link to the old entry.
+2. Every record carries a stable ID, date, source, authority, status, decision, dependencies and next action.
+3. Status vocabulary: ACCEPTED; BACKLOG; PLANNING ONLY; BLOCKED; IN PROGRESS; NOT AUTHORIZED; SUPERSEDED.
+4. Authority order: direct owner instruction; explicit owner acceptance; accepted admin decision within delegated authority; governing project specification; agent report. Agent claims remain claims until evidence is inspected.
+5. Agents may resolve mechanical choices only inside approved scope. They must not infer missing data, change constants, widen scope, spend money, expose credentials, promote datasets, merge, deploy or trade without applicable authority.
+6. SOP constants are immutable within a version. A change requires a new version, a dated record and owner authorization. Old verdicts remain bound to the old version.
+7. This is a consolidated decision ledger based on the active project context, saved continuity, supplied admin brief, available conversations and repository records. It is not a claim that every historic chat message has been reproduced verbatim. Source records remain authoritative where exact wording or evidence matters.
+
+## 2. Project constitution
+
+### 2.1 Product purpose
+
+EdgeOS is a strategy research, validation, analytics, portfolio and monitoring product. It should support falsifiable hypotheses, deterministic tests, genuine strategy ownership, versioned runs, deep trade analytics, platform parity, portfolio analysis and prop-firm compatibility.
+
+EdgeOS is not a trading terminal or execution venue. It must not fabricate OHLC bars, equity, trades, metrics, runs, coverage, prop compliance, balances, AI tool access, cloud persistence, optimizer/compiler output or platform capabilities.
+
+AI-assisted research must make no unsupported claims. The target is controlled hypothesis testing, traceable inputs, repeatable calculations, explicit uncertainty and visible provenance.
+
+### 2.2 Non-negotiable safety and release rules
+
+- No live trading, order placement, broker routing or automatic EA disable from EdgeOS.
+- MT5/NT8/account integrations are read-only ingestion and reconciliation unless a future owner-approved specification changes this.
+- No paid feed, API, hosting, service, subscription, top-up or spend without explicit authorization.
+- No secrets, passwords, account identifiers, 2FA material or private account payloads in code, logs, commits, screenshots or reports.
+- No strategy source, proprietary rules, MODEL instances, private constants, set files, compiled binaries or raw account/trade data on public/showcase surfaces.
+- Missing, stale, ambiguous, unauthorized or unreproducible values display Unavailable/Insufficient with the reason.
+- No source blending. CME futures, broker CFDs, IC Markets and Dukascopy remain separate feeds. A CFD proxy is never silently substituted for its futures reference.
+- Preserve original uploads, raw ledgers and source revisions. Derived/normalized records are versioned and reversible.
+- No second public site. No here.now publication while paused. No staging Worker, alternate site, paid operation or production resource creation without authorization.
+- No merge, main push or deployment unless separately authorized and exact-source CI/evidence gates pass.
+- A local pass, agent statement, release artifact or rendered UI is not owner acceptance.
+
+### 2.3 Repository and release state recorded 2026-12-16
+
+- EricOsas/edgeos is confirmed private.
+- Default branch main is at 4a8ca0f5273ed63bb4ea630d810e9983d555340b.
+- GitHub reports main as unprotected; no required status checks are enforced by branch protection. This is an open governance risk. Do not use direct pushes to main.
+- Z.ai is retired. Main contains its documented commits b1ec40f, cd45ad5 and 4a8ca0f. The heading-outline test, workflow file and Z.ai provenance/revert document are present on main. Presence is not proof that the test is correctly wired or the work accepted; exact diff and CI review remain required.
+- PR #53, Batch 1 CI correction, is open and unmerged; branch fix/batch1-detail-basis-ci; accepted head 9b93519d8056f407e58a3923ae2ee3e4c1276251.
+- PR #54, Apex Segment 0, is open and unmerged; branch fix/apex-segment0-dates; accepted head 89fbd99e382d6f2cd13be5889164eaced856765d. It is stacked on PR #53. Acceptance does not authorize merge or deployment.
+- Do not merge either PR, push to main, configure Wrangler preview, alter Worker/D1/schema/scheduler/auth or deploy without separate explicit instruction.
+
+## 3. Canonical research identity and lifecycle
+
+The unit of governance is not just a strategy name:
+
+**Strategy → Implementation → Version → Run → Feed/Data version → Validation verdict → Sleeve → Book → Deployment → Monitoring → Retirement.**
+
+- Strategy: research idea and canonical hypothesis.
+- Implementation: one platform/instrument execution of that strategy (for example MT5/CFD versus NT8/CME futures). Implementations are separately identified and tested.
+- Version: frozen signal/risk/exit logic and source hash. Any logic change creates a new version.
+- Run: one reproducible execution with a full immutable run manifest.
+- Feed/Data version: one provider, instrument/contract, resolution, timezone/session map, roll/adjustment rule, coverage, source hash and transformation revision.
+- Sleeve: one validated implementation deployed on one account under one sizing contract.
+- Book: the set of sleeves traded together in a particular account/package.
+- Deployment: a separate, explicitly owner-confirmed operational event. VALIDATED does not mean deployed.
+
+A shared hypothesis may have a parent Strategy ID, but different platform implementations cannot share a validation verdict unless identity, data, execution semantics and parity prove equivalence. No cross-platform PASS inheritance.
+
+## 4. Validation SOP v2.0 review and EdgeOS resolution
+
+### 4.1 Decision
+
+The supplied VALIDATION-SOP v2.0, MODEL-TEMPLATE and RUNLOG-TEMPLATE are accepted as the base design, not unchanged. This entry is the EdgeOS-specific admin addendum. Where it is more specific or conflicts with v2.0, this addendum governs EdgeOS planning and future implementation. The source files remain preserved; no SOP or template was silently edited.
+
+Retain the autonomy contract. Agents do not ask the owner to choose metrics, thresholds, grids, seeds, block lengths, objectives or verdicts. Owner questions are limited to:
+1. Stage 5b book/account event inputs (firm/package/profile, or live account size and risk tolerance).
+2. Separate deployment confirmations (whether to deploy, which account and stage switch).
+
+Unknown facts are not guessed. The conservative branch is Unavailable/blocked/no promotion. Record the exact SOP-GAP and continue safe independent work.
+
+### 4.2 Mandatory data-eligibility gate before Stage 1
+
+Add Stage 0D — Feed eligibility — between specification and environment freeze. A strategy cannot pass Stage 1 or any performance gate using a candidate dataset.
+
+The feed must have:
+- one source/provider and exact asset/contract identity;
+- timeframe/resolution, source timezone, UTC conversion, DST behavior, session calendar and declared trading-day boundary;
+- symbol/contract mapping, roll and adjustment rule where relevant;
+- first/last timestamps, coverage, gaps, duplicates, malformed records and volume semantics;
+- immutable source revision, size, row count and SHA-256;
+- provenance and permitted use/storage/redistribution limits;
+- six validation layers: L1 manifest/schema, L2 byte integrity, L3 reproducibility, L4 clock/schema, L5 roll-rule evidence, L6 research eligibility.
+
+The validator is read-only and root-scoped: reject symlinks/junctions/path escape; do not write, extract, repair, regenerate or promote. Reports are immutable and identify validator version/hash, contract version, timestamp, dataset identity and source hashes. Exact and semantic reproduction are separate; research-authoritative requires exact reproduction where the builder/source exists unless a documented exception is owner-approved. Row count alone is insufficient. The validator never auto-promotes.
+
+Current status: no dataset is research-authoritative. NQ 1m, USTEC 1m, 6J 1m, NQ ticks and USTEC ticks remain candidates; GC Chicago 1m is the candidate explicitly designated by the owner as the intended GC source; NT8 GC canonical is blocked_missing_source. The Databento six-session spot-check is sampled evidence only and promoted no dataset. The read-only discrepancy investigation is active; see §7.2.
+
+Segment C's revised data-contract proposal, including these validation and evidence requirements, is PLANNING ONLY. No Stage 0, 1, 2, 3A, 3B or 4 implementation is authorized.
+
+### 4.3 Feed and clock policy
+
+- One strategy validation run uses exactly one feed. Never join CME, CFD, IC Markets or Dukascopy bars inside one run.
+- UTC instants are canonical. Preserve original source timestamps, timezone, UTC offset and DST rule. ET (America/New_York) is the primary display; native market clock is secondary when different.
+- Trading-day boundaries are declared per feed and firm. Broker rollover, 17:00 ET futures session roll, exchange session and prop reset are distinct. Daily P&L, drawdown, attempts and parity use the declared boundary, not the display timezone.
+- Futures contracts and CFD proxies are distinct assets. A CFD index proxy does not validate a futures strategy.
+- A continuous futures series records its continuous selection rule and native contract/roll evidence separately. NT8 native rollover metadata is not proof of the continuous series' volume/calendar selection algorithm.
+- Every refresh/upload creates a new data version. It never rewrites inputs to a prior run. An upload may supersede an active interval but retains the old revision, audit trail and reversal path.
+- Dukascopy is a forward extension only from the first bar after the last uploaded historical bar, and not before 2026-11-01 00:00 UTC under accepted v2.4 source boundary. Keep its feed identity separate. Refresh on the approved six-hour cadence; stale means >12 hours during an open market.
+- Asset registry is extensible without code changes. Initial CFD assets: XAUUSD, USTEC, USDJPY, EURJPY, DE40/GER40; S&P 500 later. Futures are separate NQ, MNQ, GC, MGC and 6J contract identities, not aliases to CFD proxies.
+
+### 4.4 Eras, legacy intake and one-shot exams
+
+Retain fixed eras:
+- IS: each feed's eligible start through 2021-12-31.
+- OOS: 2022-01-01 through 2025-12-31.
+- HOLDOUT: 2026-01-01 through 2026-12-31.
+
+Feed start is per feed; do not assume every instrument begins in 2012. Require at least five calendar years of valid IS for a full verdict. Two to under five years caps the verdict at LIMITED. Under two years is INSUFFICIENT.
+
+For every strategy/config existing before this SOP intake, OOS and HOLDOUT default to CONSUMED unless a contemporaneous RUNLOG proves the config did not see them. Stage 4/4b are INFO only for consumed eras. A legacy/consumed-era backtest can be shown as historical evidence with a clear label; it cannot be relabeled a clean one-shot verdict. The next clean exam is forward evidence.
+
+For a new config, OOS is opened once, after freeze and Stage 3 (and Stage 6 where applicable). At Stage 4, count trades first. If <100, log INSUFFICIENT and do not inspect performance; this does not burn the performance read. Once performance is inspected, it is one-shot. HOLDOUT is touched exactly once, only after OOS passes.
+
+As of 2026-12-16, 2026 is not complete. Stage 4b cannot run until the calendar year ends and the complete eligible 2026 feed is finalized and passes Stage 0D. It must never be sampled or previewed early.
+
+### 4.5 Tester and execution model
+
+- Validation gate runs use 1-minute OHLC bars only: MT5 1 minute OHLC and NT8 1-minute bars. Tick-model runs are outside this pipeline and cannot pass a gate. Tick data is not required for the current 1m strategy validation process.
+- This does not mean MT5 and NT8 bar-fill semantics are automatically identical. MODEL must state intrabar ordering and tie-break. If one 1m bar can touch both stop and target and true order is unknowable, use conservative stop-first for risk gates and label the path ambiguous. Do not claim exact fill truth from OHLC alone.
+- Record bid/ask/spread basis, slippage, commissions, swaps, gaps, session, order handling and tester/platform build. Same-feed and same-cost comparisons only.
+- Tick-dependent strategy logic is outside scope. A strategy whose validity depends on tick order must be redesigned as an explicit 1m-bar strategy or remain outside this SOP; do not silently approximate it.
+
+### 4.6 Run identity and immutable evidence
+
+The v2.0 identity tuple (commit + set + cost + feed) is insufficient. Freeze and hash:
+- Strategy ID, Implementation ID and immutable Version ID;
+- source commit and source hash;
+- MODEL/spec version and content hash;
+- exact preset/set hash, or explicit shipped-default identity;
+- cost-model hash and broker/account currency basis;
+- feed ID, data revision/hash, source manifest, transformation/roll revision and validated coverage;
+- symbol/contract mapping, tick size, point value, multiplier and currency-conversion source where applicable;
+- platform/tester build, 1m OHLC mode and all relevant execution settings;
+- engine version/hash if a Python/other port is used;
+- SOP version and stage-code version.
+
+Each run emits an immutable structured manifest containing these values, run timestamp, derived seed, sample counts, warnings, metrics, verdict, output artifact hashes and input references. The manifest is the reproducibility record. A human-readable RUNLOG line points to the manifest and its hash; it is not the only record.
+
+RUNLOG remains append-only. A rerun adds a line. Corrections use VOID/CORRECTS; never rewrite old runs. PASS is valid only for its exact full identity. Changing code, MODEL, preset, costs, feed/data revision, symbol mapping, platform/tester settings or engine version voids affected downstream validation layers. Book-level runs list each sleeve run/feed separately; they do not use a fake single feed called mixed.
+
+### 4.7 Stage gates
+
+Keep v2.0 stages, with one sequencing correction: Stage 6 walk-forward is executed before Stage 4 OOS for refit systems.
+
+| Stage | EdgeOS rule |
+|---|---|
+| 0 | MODEL specification complete; signal, exit, risk, clock, execution assumptions and tunables trace to implementation. No tests until the spec and implementation agree. |
+| 0D | Feed passes L1-L6 and is research-authoritative. Candidate/blocked feed = STOP; no performance verdict. |
+| 1 | Freeze full identity and immutable data window; test mode is 1m OHLC. |
+| 2 | IS only; >=300 closed trades, PF >1.3, positive net expectancy after pinned costs. Fewer trades = INSUFFICIENT. |
+| 3 | IS-only type-aware parameter sensitivity. Continuous numeric inputs use -30/-20/-10/0/+10/+20/+30%, snapped to declared legal steps. Boolean/categorical inputs use every explicitly allowed value; time inputs use declared time steps. Paired interactions follow MODEL. No unlisted parameter can change. Across ±20%, retain >=60% base expectancy, PF >=1.0, no sign flips; 1.5x spread/slippage/commission stress remains positive. SPIKE rejects; plateau passes; boundary optimum expands the same grid once, then rejects if it keeps running away. |
+| 6 | Refit systems only, before Stage 4. Anchored folds: each test year Y from 2015 through 2021 (or first year with required training history) trains on feed start through Y-1 and tests once on Y. Minimum train 3 years, or 5 years when training activity averages <40 trades/year. Candidate eligibility: >=100 train trades, positive after-cost expectancy, PF >1 and positive Ulcer denominator. Pick by smoothed UPI using training only; exact tie-breaks remain in SOP §6.1. >=70% profitable folds, WF efficiency >=0.5, parameter dispersion <=0.5 of allowed range, <=40% boundary picks. Fixed systems skip Stage 6. |
+| 4 | Frozen-config OOS one-shot; >=100 trades, positive after-cost expectancy, PF >= max(1.0, 0.6 × IS PF). Count first; <100 is INSUFFICIENT with performance sealed. |
+| 4b | 2026 holdout one-shot after full-year closure and data finalization; same gates as Stage 4. No tuning or follow-up run. |
+| 5 | Sleeve Monte Carlo and sizing from OOS only. 5,000 paths; one year of trading activity; 5/10/20-block resampling, most conservative DD result; deterministic seed. DD95* is the 90th percentile of 500 outer bootstrap estimates. Use daily grouping for daily-breach calculations; do not split trades from the same day into independent days. Preserve thin-tail warnings. |
+| 5b | Per-book event only: firm/package or live-account change, book composition change, or sleeve add/remove. Research official venue rules and date/source them. Joint calendar-day book Monte Carlo uses 5,000 paths and 5/10/20-day blocks; each sleeve retains its own feed and immutable run. |
+| 7 | External platform build vs platform tester replay on same feed/config, minimum one recent live/demo week. >=95% entry+direction reproduction and zero unexplained mismatches. A fix is versioned and replayed. |
+| 7P | Python/engine parity against authoritative platform run. Six independent measures in §4.10; no blended score. Build change voids parity for that version. |
+| 8 | Forward demo evidence: >=100 trades AND >=6 weeks (whichever completes later), non-negative expectancy, PF >=0.7 × OOS PF, win rate within ±10 percentage points of OOS, zero strategy-logic changes. EdgeOS only reads/imports externally run evidence. |
+| 9 | Deployment and monitoring. Deployment is external and owner-confirmed; EdgeOS is advisory/read-only and cannot route orders or disable an EA. |
+
+N_trials is the count of all distinct configurations inspected on IS, including AI candidates and walk-forward grid points, counted once per unique configuration. Keep it cumulative for that Strategy lineage and report for Deflated Sharpe. No OOS/HOLDOUT visibility for generation, optimization or debugging. Stage 6 candidate grids over 5,000 are reduced by the fixed rule in SOP §6.1. No genetic/random optimizer.
+
+### 4.8 R basis and standardized risk
+
+Keep two different R values:
+- R_loss: mean absolute losing-trade net P&L per unit size on IS, frozen for the exact strategy/feed/version. It normalizes FORM, Monte Carlo, drawdown and monitoring. It is not the initial stop.
+- R_plan: planned initial stop risk including modeled costs, only where a protective stop exists. A deliberate no-stop design has no R_plan and displays “Risk undefined: no protective stop”; do not label it defective. A missing stop that should exist is a data/spec defect. Never infer a stop, contract spec or risk value.
+
+Fixed standardized research basis:
+- CFDs: $100 planned stop-risk per trade on a $10,000 reference balance (1% reference risk), only with verified protective stop, tick/point value and cost model. For another account, deployment solver and explicit account risk budget apply; $100 is a standardized comparison basis, not permission to override the solver.
+- Futures: one standard mini contract per trade for standardized futures research; calculate dollar stop-risk from the real contract's verified tick size and point value. Do not use micros to normalize futures research. MNQ/MGC and other micros are distinct contract assets. Tradeify micro deployment is a separate deployment sizing contract and must be labeled separately.
+- Alternative research views (1% equity, fixed dollar, fixed lots/contracts) are reported only with explicit labels; never silently replace the standard basis.
+- Effective deployed size is the smaller of standardized position basis, Stage 5/5b solver result and stricter venue/account limit. If the minimum unit exceeds solved risk, mark NOT PLACEABLE / skip; never round up.
+- The proposed 4–50% per-trade live-account ladder is REJECTED. No 1–5 live appetite band maps to a mechanically safe position size. For a standard live book event, ask account size/currency, maximum tolerated drawdown and daily loss limit. The solver applies the smaller feasible risk. The owner does not choose a hidden per-trade percentage.
+- Prop profiles remain the single three-position control: conservative P(daily breach) <=2%, P(DD breach) <=5%; normal <=5%/10%; aggressive <=10%/20%. Default normal. These are simulation constraints, not promises of funded success.
+- Stage 5 generic reference budget (10% DD / 5% daily loss; DD_tol 8%) is only a pre-ingestion research placeholder. It cannot be treated as a real account or prop limit. Stage 5b must bind the actual firm/account.
+
+The 20% margin below a prop drawdown budget, rho adjustment and DD95* uncertainty procedure remain from SOP v2.0. If rho cannot be measured, use 1.25 and flag RHO-UNMEASURED. Never conceal a minimum-lot infeasibility.
+
+### 4.9 Prop and portfolio policy
+
+- Strategy-level evaluation and book-level evaluation are distinct. A sleeve passing alone does not prove the joint book is safe.
+- Each firm/package profile is versioned with official source URLs and access dates. Unverified rules are excluded from compliance/ranking claims and display Unverified/Unavailable. Terms older than 30 days are flagged for refresh; material firm-rule change triggers Stage 5b re-ingestion.
+- Daily-start attempts are independent: one attempt starts per eligible trading day with later data; each gets fresh equity and is replayed chronologically. Attempts may overlap. Never restart an attempt within the same day. Outcomes are PASS / FAIL / UNRESOLVED; resolved-only pass statistics and unresolved attempts are reported separately. Do not imply independence between overlapping attempts.
+- Joint book Monte Carlo resamples calendar days jointly, preserving same-day sleeve co-movement. Each sleeve keeps its own OOS trades and source/run identity; no blended feed.
+- Solver objective remains lexicographic: maximize probability of first payout; ties minimize median days to first payout; ties minimize drawdown-breach probability. No payout probability is shown if firm payout rules are unresolved.
+- Portfolio allocation never follows a strategy ranking automatically. Owner must approve book creation, account, risk tolerance and any deployment.
+
+### 4.10 Stage 7P — six separate EdgeOS parity gates
+
+Reference is the authoritative native MT5/NT8 platform run on the exact same feed, window, strategy version, costs and 1m OHLC settings.
+
+1. Entry match: one-to-one match on same asset/direction with entry within ±1 bar. Minimize total absolute entry-time difference. Jaccard = matched / (platform trades + engine trades − matched); threshold >=95%.
+2. Exit match: among matched entries, same asset/direction and exit within ±1 bar; threshold >=95%.
+3. Per-trade P&L: at least 95% of matched trades have absolute difference <= max(5% of absolute platform-trade P&L, 0.05 R_loss). Report mean, median, p95 and maximum error; do not hide outliers.
+4. Trade count: absolute engine/platform count difference divided by platform count <=3%. Report boundary-open/truncated exclusions separately.
+5. Aggregate P&L: absolute engine/platform net P&L difference <=3% of max(abs(platform net P&L), one platform R_loss in account currency).
+6. Equity deviation: maximum absolute difference between aligned closed-trade equity curves <=1 R_loss, using same start balance and currency basis.
+
+All six gates must pass; no blended percentage compensates for a failed measure. Matching is one-to-one only. Trades truncated by the data-window boundary are excluded from the match denominator and separately counted on both sides. Missing feed bars, timezone ambiguity and unmatched trades are explicit discrepancies, never silently repaired.
+
+A port remains UNVERIFIED PORT until all six pass for that exact version. When the complete parity gate passes at >=95%, EdgeOS may use engine-generated trades for the exact uploaded-data interval validated by that parity run; preserve the original uploaded ledger and hash. Dukascopy forward extension remains separately labeled and is not covered by historical parity. If any parity metric falls below its threshold on two consecutive refreshes, revert the affected display interval to the original uploaded trade history and log the event. A rebuild creates a new version and requires new parity before regenerated history is shown as validated.
+
+Stage 7 live-build parity and Stage 7P engine parity are separate. Neither authorizes live execution.
+
+### 4.11 FORM, reporting and monitoring
+
+FORM retains exactly two controls:
+- Window: 100 or 200 trades (default 100).
+- Source: Historical or Live.
+- Per-trade Sharpe only; never call it annualized. Daily Sharpe (252) and daily PF remain separate diagnostics and are not compared as the same measure.
+- Loss-normalized P&L uses frozen R_loss. Fewer than 10 losing trades makes the metric Unavailable.
+- Historical uses at least 3× the selected window; Live uses at least 2×. Never blend historical and live samples.
+- Circular block bootstrap: 5,000 draws, block length round(N^(1/3)), fixed seed derived from strategy/code identity, evaluation window excluded. E/D percentiles and Critical/Warning/Good thresholds remain as previously accepted. Advisory only; does not automatically pause a sleeve.
+- Leave-one-out portfolio attribution reports Carrying / Dragging / Neutral; missing attribution is Unavailable, not zero.
+
+Stage 5/5b Monte Carlo, FORM confidence bands, Deflated Sharpe and live-percentile monitoring answer different questions and retain their own sample, block, seed and annualization rules. Never merge them into one risk score.
+
+Monitoring retains the v2.0 252-trading-day kill window; WATCH at 1.0× DD95*, KILL at 1.5× DD95* capped by DD_tol; 21-trading-day monthly blocks and p25/p5 R/day and p75/p95 DD bands; PULL after 3 consecutive R/day months below p5; 3-trade/8-trade sample rules; 6 insufficient months => DORMANT; 0.5× probation until >=30 trades and >=63 trading days. EdgeOS alerts and records. It does not flatten or disable an account.
+
+### 4.12 Maintenance and retirement
+
+- Every run and data refresh is immutable and auditable.
+- Every EA/engine build change requires exact-version parity before its results replace the previously validated display.
+- Quarterly: audit actual spread/commission/slippage/swap against available fills; refresh provider/venue licensing notes; check broker/platform contract specs and firm rules; validate account-to-sleeve attribution; review data gaps and stale-feed incidents.
+- Monthly: calculate the prescribed live/OOS percentile block and state transitions; log insufficiency.
+- January: only after prior calendar year is complete and its feed finalized, roll the completed holdout year into OOS and open the new holdout. Recompute envelopes under a new version; do not rerun a previously consumed holdout. If DD95* moves >10%, rerun affected Stage 5b sizing.
+- Annually: review policy constants against prior 12 months of live/forward evidence. A change is a new SOP version; never rewrite old verdicts.
+- Any strategy logic change is a new Version and restarts at Stage 2. Execution bug fix is separately versioned and requires affected parity re-run. Cost/feed/platform/symbol changes invalidate affected stages per dependency matrix and are not signal improvements.
+- Implementation states: LIVE → WATCH → SUSPENDED → PROBATION → LIVE, or RETIRED. Failed probation retires that implementation version. Three suspensions in any rolling 12 months retires that implementation version. Permanent loss of platform, broker or required feed retires that implementation. No trades for six insufficient months is DORMANT, not proof the edge died; DORMANT is excluded from ranking until valid activity returns. Retiring an implementation does not retire the parent Strategy if another independently validated implementation exists.
+- Manual override is an auditable event with actor/date/reason and does not erase the state trigger.
+
+### 4.13 Showcase, ranking and AI variant boundaries
+
+Showcase states:
+- RESEARCH / IN-VALIDATION: hypothesis and scope only; no performance claim.
+- INSUFFICIENT: show state and exact missing sample/data reason; no pass-like performance summary.
+- LIMITED: display limited-history qualification and exact feed span; keep out of full VALIDATED tier.
+- VALIDATED: derived statistics from exact validated implementation/version/run only; disclose instrument, provider/feed, data era, sample size, R basis, costs, tester mode and hypothetical nature. No source, private parameter values, set files or execution secrets.
+- UNVERIFIED PORT: never present Python-generated results as platform strategy results.
+- CONSUMED OOS/HOLDOUT and CONTAMINATED-BASELINE: display wherever relevant.
+- SUSPENDED / RETIRED / DORMANT: preserve historical evidence but remove active recommendation/ranking eligibility.
+
+Every backtest/showcase result is labeled STANDARDIZED HYPOTHETICAL. Uploaded live/demo results are labeled RECORDED EXECUTION with account scope, source and coverage. Never blend them into one equity curve without explicit scope separation.
+
+Ranking is a separate backlog item, not a validation gate and never capital allocation. Retain proposal for later spec: hard gates (VALIDATED, >=300 trades, not suspended); equal-weight percentile rank of OOS UPI, lower confidence bound of OOS expectancy, WF efficiency where applicable, and live monitor state where present. LIMITED/consumed/insufficient samples are separate tiers, not hidden zeroes. Show rank uncertainty; prop compatibility is separate. Do not implement ranking as part of the active data investigation.
+
+AI variants may change only MODEL §8 tunables within declared ranges. Structural signal/exit/risk changes are a new Strategy/Version and restart at Stage 2. Every distinct candidate counts toward N_trials. No OOS/HOLDOUT access. No automatic promotion. Variant generation is backlog until a separate implementation plan is authorized.
+
+Framework self-validation is backlog: negative/no-edge controls, overfit controls, planted-edge positive controls and calibration of DD95*/monthly envelopes against later realized outcomes. Do not claim the validation framework is empirically calibrated until these tests are built and evidenced.
+
+## 5. MODEL and RUNLOG template decisions
+
+The retrieved Library files are the agreed source templates:
+- MODEL-TEMPLATE.md — per-strategy specification.
+- RUNLOG-TEMPLATE.md — append-only run ledger.
+
+Decisions:
+1. MODEL is private and specific to one implementation/version. The canonical Strategy record may link multiple implementation records; one shared MODEL must not conceal MT5/NT8 differences.
+2. Retain hypothesis, falsification, instruments, clocks, entry/exit, execution guards, forbidden behaviors, intentional design properties, tunables, historical evidence, change log, monitoring and engine-port sections.
+3. MODEL instances, exact rules, source, set files and binaries stay in a confirmed private strategy store. Do not copy them into EdgeOS app code, public surfaces, public issues or screenshots. EdgeOS repository is private today, but it is the product/application repo, not the default home for proprietary strategy payloads.
+4. Do not edit MODEL and strategy code in the same commit. MODEL/spec hash is part of run identity.
+5. Keep RUNLOG append-only. Use a structured run manifest as the full reproduction record; RUNLOG is the index.
+6. Book run manifests reference each sleeve's exact prior run/feed separately. Never call a multi-sleeve book a single blended feed.
+
+Templates remain in the Library; this journal records decisions and does not move or mutate those files.
+
+## 6. EdgeOS product and analytics decisions consolidated from prior sessions
+
+### 6.1 Strategy and research product
+
+- Strategy Library owns the strategy family. Strategy detail preserves separate cards and the Results, Chart, Trades, Risk and Prop Firm surfaces; no shrink to one giant comparison card or cloned RoboQuant layout.
+- Identity is Strategy → Implementation → Version → Run. Named parameter configs are distinct from source and results. Result, run, config and version must not be conflated.
+- Research cases/folders are local, per case/strategy/chat and explicitly linked. Artifacts belong to a real chat and/or strategy/case; no implied global cloud persistence.
+- Builder strategy generation, code export and backtesting are future capabilities gated by a real engine, reproducible run contract, test controls, privacy and validation. Do not show fake Run/Replay/Optimize/Compile/Deploy controls.
+- AI does not silently change code or improve parameters from OOS/HOLDOUT. It may explain and propose; exact candidate/version/test trace remains.
+- RoboQuant is a capability reference, not an authority on strategy validity/profitability. Claude and RoboQuant adaptations require a written petition with exact behavior, sequence, dependencies, privacy and acceptance criteria before structural implementation. No wholesale copy of brand/layout.
+- Actual result analytics require real completed trades and real source data. Missing ledger inputs produce unavailable cards. Never infer attribution from account name, P&L or visual proximity.
+
+### 6.2 Metrics and charts
+
+- Overview equity is risk-normalized by default because contracts and risk units differ; raw equity is an explicit alternative.
+- Preserve per-trade and daily metric distinctions. Daily PF / daily Sharpe (252) are not FORM per-trade Sharpe.
+- Trade paths, excursions, heatmaps, benchmarks, regime breakdown and confidence intervals require matching source data and known denominators. A chart without its underlying series is Unavailable, not synthesized.
+- Preserve real source period, costs, currency and sample size. Incomplete periods and incomplete Myfxbook history are explicitly labelled.
+- Myfxbook snapshots are limited to the provider's last 50 trades; never represent them as a complete account ledger.
+
+### 6.3 Accounts and integration
+
+- Current account integrations are read-only. Direct MT5 ingest-only EA every five minutes is the prioritized route; it must not contain order execution. Myfxbook remains read-only and is not a complete history source. NT8 ingestion follows later.
+- Account-to-strategy attribution uses exact magic IDs and/or comment tokens (examples C1, X9, OD), never guessed attribution. Unmatched activity remains unmatched.
+- Multi-strategy account curves use actual matched strategy ledgers plus total; account names or balance changes alone do not prove ownership.
+- Myfxbook API/read-only and account sync scope must preserve 8-account use and approved cadence. Credential vault, 2FA, audit logging, privacy and independent review precede any investor-storage/access change.
+- Accounts are a child of Portfolio, not a separate rail-level product. No fabricated zero starting balances, book totals or prop compliance.
+
+### 6.4 Strategy engine architecture
+
+- One authoritative implementation per formula. Heavy statistical calculations run in the Python engine or approved deterministic service; browser renders versioned result bundles and does not recalculate the same formulas independently.
+- Native MT5/NT8 tester feasibility, licenses/terms, headless capability and local runtime constraints must be checked before committing to a Python-only path.
+- If native automation is unavailable, Python and code generation may support testing in the owner's own terminal. Code translation is not platform parity; each implementation requires compile, run, parity and validation evidence.
+- Backtest retirement is allowed only after parity for the exact tested version. Preserve raw OHLC, immutable result identity, reference export hash and individual parity metrics. A later rebuild is a new version and parity run.
+- USTEC index CFD and NQ futures are distinct assets. A CFD proxy trade must be labelled as such and cannot be described as a live futures trade.
+
+### 6.5 Data, risk and prop details
+
+- Existing uploaded history is the historical base. Dukascopy is a separate forward extension under accepted v2.4 boundary, not a history-primary replacement.
+- Uploads replace the active Dukascopy interval by default but preserve old revision, provenance, run history and rollback. New engine run is recorded; old result is marked superseded, not erased.
+- Data tiers are NATIVE / LIVE / ENGINE-SIM / ENGINE-VALIDATED. ENGINE-SIM or unverified port is not a validated platform result.
+- Existing NQ standardization is one mini; Tradeify micro deployment is a separate size. Never apply undocumented /10 or per-micro label. Raw contract and tick-value evidence decides.
+- Prop rules are versioned by firm/package and effective date. Strategy and account prop views are distinct; unknown/stale rule details are Unavailable and excluded from verified ranking.
+- Prop simulation reports stage-specific pass probability, days, breach causes, survival/payout estimates and sizing under actual rules. Do not imply independent attempts when calendar overlap exists.
+
+## 7. Historical project decisions and active status
+
+| Workstream | Status at 2026-12-16 | Binding boundary / next action |
+|---|---|---|
+| PR #53 Batch 1 | ACCEPTED, open, unmerged | No merge/deploy. Acceptance limited to narrow detail-basis CI correction. |
+| PR #54 Apex Segment 0 | ACCEPTED, open, unmerged | No merge/deploy. Explicit purchase and official Passed clocks; no Wrangler preview fix. |
+| Segment B data reconciliation | ACCEPTED | Read-only report; four discrepancies reconciled. |
+| Segment C data contract | PLANNING ONLY | Three pre-Stage-1 additions accepted: strict read-only root guard; immutable evidence; exact-vs-semantic reproduction. No implementation. |
+| Databento six-session spot-check | COMPLETE / report received | Six sessions only, no ticks, credits-only; reported cost $0.02953119576, remaining credits $119.45, nine originals unchanged. No dataset promotion. |
+| Databento discrepancy analysis | IN PROGRESS | OpenCode authorized for read-only investigation of saved NQ/GC/6J samples and local lineage only; no network, API, spend, extraction or source edits. Stop after report. |
+| Z.ai | RETIRED | No further Z.ai tasks. Review landed commits and outstanding CI/test issues through existing issue register; do not accept claims without evidence. |
+| EdgeOS runtime/product | Existing branch/PR gates apply | Do not bundle validation-policy work into runtime UI, API, account, Worker, D1, scheduler or engine implementation. |
+| HostBrr / Data Scout | Placement not approved | Do not co-locate Data Scout/HOST-0 with live trading VPS. Host quality metrics not independently established. |
+| Portfolio-Research private payload store | SECURITY CHECK REQUIRED | Verify repository visibility/access before storing MODEL/source/set/binary/ledger material. If unsure, keep payload local/private; no move or purge without authorization. |
+
+### 7.1 Segment B findings preserved
+
+- NQ 1m canonical and manifest are the existing research base, but its native 94-entry rollover record and later 95th future metadata entry are separate from the declared 18:00 ET volume-based continuous roll. Actual implementation evidence remains required.
+- Owner designated CME Data/OHLC/GC/Chicago time 1m.7z as intended GC dataset. It remains candidate; NT8 GC canonical is blocked_missing_source. Friend-purchase claim is owner-provided provenance, not independently verified chain of custody or license.
+- USTEC's 19,904-row increase is an appended update after overlap verification; prior audit is predecessor evidence. Historical backup files were absent.
+- NQminute.7z was not present in the scoped local tree; only an old external path/reference exists.
+- Nine baseline files were reported unchanged in Segment B; no originals were edited.
+
+### 7.2 Databento results preserved
+
+- NQ 2015-05-12 / NQM5 and 2023-01-17 / NQH3: timestamps/counts align; partial OHLCV differences. Samples do not test a roll switch.
+- GC 2013-03-14 / GCJ3 and 2019-11-13 / GCZ9: timestamps/counts align; partial OHLCV and volume differences. Chicago timezone interpretation remains provisional; archive ends 2026-07-01 local and has a reported 121.666-day tail gap against missing NT8 record.
+- 6J 2022-03-17 / 6JM2 and 2025-12-16 / 6JH6: timestamps/counts and much volume align, but nearly all OHLC rows differ by small systematic offsets; cause unresolved.
+- Billing portal readback: $0.00 current balance, $119.45 remaining credits, usage-based enabled/no limit at both readings. Reported historical-data request estimate total $0.02953119576. No further requests authorized.
+- All nine baseline originals were reported size/SHA unchanged; downloaded samples and report remain under the Windows external-verification directory, not in this repo.
+
+## 8. Backlog register and sequencing
+
+No duplicate feature IDs are created. Extend canonical GitHub issues and existing register rather than create competing trackers.
+
+| Priority | Existing ID / Issue | Work to backlog | Dependency / acceptance |
+|---|---|---|---|
+| P0 | GOV-01 / #1 | Finish governance consolidation; maintain this append-only journal; investigate branch protection / required CI. | Main currently unprotected. Do not change repo settings without owner authorization. |
+| P0 | DATA-01 / #23 | Canonical feed/data contracts, source/time/roll provenance, L1-L6 eligibility and immutable dataset versions. | Segment C remains planning-only. Stage 0D implementation requires separate authorization. |
+| P1 | ENG-01 / #28 | Python research/backtesting engine, immutable run manifests, OOS-only envelope rebuild, Monte Carlo, reproducible analytics and negative/positive controls. | Requires approved datasets, data contract, native reference exports and authorized stage. |
+| P1 | PLAT-01 / #45 | MT5/NT8/Python platform capability and exact parity contract. | Native tester/license feasibility; six independent 7P measures; no portability claim from code translation. |
+| P1 | DATA-02 / #37 | Upload/source replacement, revision history, rollback, source labels and rerun records. | Preserve originals and feed segregation. |
+| P1 | DATA-03 / #48 | Dukascopy six-hour refresh and NT8 CME export/source-preserving storage. | Respect v2.4 boundary and stale >12-hour open-market flag. No data blending. |
+| P1 | RPT-01 / #29 | Backtest reporting, research-vs-recorded execution comparison, immutable artifact links and drawdown/period analysis. | DATA-01 ledger/metric contracts and exact run identity. |
+| P1 | INT-01 / #25 | Direct MT5 ingest-only EA, Myfxbook reconciliation, magic/comment attribution and unmatched trades. | Read-only/security review; Myfxbook last-50 limit; NT8 later. |
+| P2 | PORT-01 / #32 | Strategy/account Prop Firm simulator and joint book MC. | Official dated rules, OOS-only sleeves, calendar-day bootstrap, profile solver; no compliance inference. |
+| P1 | LIB-01 / #27 | Strategy Library ownership and detail surfaces. | Strategy/Implementation/Version/Run identity and honest unavailable states. |
+| P1 | UI-09 / #10 | KPI and Max Drawdown definitions. | Shared metric definitions from DATA-01/FORM; no duplicated browser formulas. |
+| P2 | M1 | Ranking and showcase standard. | Backlog only; validated gates, separate LIMITED/legacy tiers, rank uncertainty, never automatic allocation. |
+| P2 | M2 | Live-vs-OOS monitoring and drift. | Envelope artifacts, read-only ingest, 21-day percentile and 252-day kill rules. |
+| P2 | M3 | Strategy lifecycle state machine. | M2 first; alerts only, manual operational actions. |
+| P2 | M4 | Framework self-validation/calibration. | Negative controls, overfit controls, planted-edge controls and prospective coverage tracking. |
+| P2 | M5 | AI variant-generation and experiment-budget protocol. | MODEL §8 tunables only, N_trials tracking, no OOS/HOLDOUT visibility; separate design. |
+| P2 | M6 | Maintenance calendar, source licensing watch and implementation retirement automation. | After data registry, account attribution and monitoring exist. |
+
+No backlog row authorizes implementation by itself. Immediate authorized work remains the read-only Databento discrepancy analysis only.
+
+## 9. Immediate operating order
+
+1. Let OpenCode finish the already-authorized read-only Databento discrepancy investigation. Do not send another task or widen scope before its report.
+2. Review that report against saved samples and lineage. Do not promote NQ, GC or 6J.
+3. Keep Segment C planning-only until owner separately authorizes Stage 0. The three pre-Stage-1 requirements remain mandatory.
+4. Keep PR #53 and #54 accepted but unmerged. No main push, merge, release, deploy or Wrangler preview change.
+5. Treat this journal branch as documentation-only. Review exact diff and CI separately. Do not write validation engine/data/runtime code in this work.
+6. After the read-only investigation closes, prepare a separately scoped implementation petition for formal SOP v2.1 / MODEL / RUNLOG changes. Do not place proprietary strategy models or test artifacts in this repository.
+
+## 10. Source references
+
+- Owner-supplied VALIDATION-SOP.md v2.0, dated 2026-12-14.
+- Library MODEL-TEMPLATE.md, aligned to SOP v2.0.
+- Library RUNLOG-TEMPLATE.md, aligned to SOP v2.0.
+- Library EDGEOS-ADMIN-BRIEF(1).md, updated 2026-12-14.
+- docs/BACKLOG.md, docs/PROJECT-STATE.md, docs/CHANGELOG.md and docs/research/CLAUDE-ROBOQUANT-PETITION-2026-12-01.md.
+- GitHub repository/branch readback and PR #53/#54 readback on 2026-12-16.
+
+---
+
+## 11. Append-only journal entries
+
+### AJ-2026-12-16-001 — Validation SOP and templates reviewed; EdgeOS policy resolutions recorded
+
+**Source:** Owner's request; supplied VALIDATION-SOP v2.0; retrieved MODEL and RUNLOG Library templates; EDGEOS-ADMIN-BRIEF; existing EdgeOS decisions and repository state.  
+**Authority:** Owner delegated project-admin review and resolution of open process questions.  
+**Status:** ACCEPTED as an EdgeOS admin policy addendum for planning. Formal SOP/template implementation remains BACKLOG and requires its own approved work stage.
+
+**Decisions:** Adopt Strategy/Implementation/Version/Run identity; add Stage 0D data eligibility; require L1-L6 and immutable source/run evidence; retain 1m OHLC-only testing but explicitly label OHLC intrabar uncertainty; preserve consumed-era and one-shot rules; execute Stage 6 before Stage 4; add full identity hashes; retain R_loss/R_plan distinction; adopt established CFD $100-per-$10,000 reference and one-mini futures standard; reject the 4–50% live risk ladder; preserve prop profiles and joint book MC; align 7P to six independent EdgeOS parity measures; keep read-only monitoring and owner-confirmed external deployment; adopt human RUNLOG plus immutable structured run manifest; preserve source privacy; define maintenance, dormancy and retirement behavior.
+
+**No implementation performed:** no SOP, template, strategy, data, engine, site, account, Worker, D1, schema or runtime file changed. Current OpenCode Databento discrepancy investigation remains untouched.
+
+**Backlog mapping:** GOV-01 #1, DATA-01 #23, ENG-01 #28, PLAT-01 #45, DATA-02 #37, DATA-03 #48, RPT-01 #29, INT-01 #25, PORT-01 #32, LIB-01 #27, UI-09 #10 and M1–M6 in §8.
+
+**Next action:** preserve this record; after current read-only task closes, submit a separately authorized SOP v2.1 implementation petition. End of entry.
