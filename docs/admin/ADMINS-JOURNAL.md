@@ -629,3 +629,32 @@ The current v2.1 documents specify:
 The solver is a risk/allocation calculation, not a universal strategy grade or operating state. Allocation changes do not rewrite the underlying research verdict.
 
 **No operations implementation authorized:** This entry does not authorize a probe/EA, terminal control, automatic exposure change, deployment, flattening, disabling, strategy update or account change. Those belong to the separate EdgeOS Operations specification.
+
+### AJ-2026-12-16-004 — Validation v2.1 parity and port-readiness rules made explicit
+
+**Source:** Admin consistency pass applying owner decisions recorded in AJ-003.  
+**Authority:** Admin clarification within the owner's approved documentation scope.  
+**Status:** RECORDED IN VALIDATION SOP v2.1 and supporting templates.
+
+#### A. Port-readiness gate
+
+A Python strategy is PORT-ELIGIBLE after Stages 0, 0D, 1, 2 and 3 pass; Stage 6 also passes where the MODEL declares refitting; and Stage 4 passes on an eligible OOS window. A LIMITED result may proceed only with its LIMITED label retained. Stage 4b is completed after the holdout year closes and is eligible; it must not be opened early just to authorize a port. This removes the undefined phrase “owner's chosen readiness threshold”.
+
+#### B. Same instrument versus different instrument parity
+
+The SOP now separates:
+- exact same-data parity;
+- different provider/feed for the same instrument, requiring data comparison and, where bars are available, Python replay on the exact platform-exported bars;
+- different instrument/proxy adaptations (for example NQ futures to USTEC CFD), which cannot be judged by exact trade matching against the original instrument. These require a separately identified target-instrument Python reference before native platform parity.
+
+All six parity measures remain independent and apply only after the data relationship is established. Different instruments cannot receive a same-data parity PASS.
+
+#### C. Stage 5b record
+
+Book allocation reports now explicitly include expected net return, return-to-drawdown and P&L-to-drawdown ratios, alongside DD95*, daily-loss tails, breach probabilities, margin, concentration and sleeve marginal-risk contributions. Appendix A records Stage 5b's separate joint-calendar-day bootstrap blocks and outer-bootstrap constants.
+
+#### D. Artifacts
+
+The private Library copies of VALIDATION-SOP.md, MODEL-TEMPLATE.md and RUNLOG-TEMPLATE.md were updated in place to the coordinated v2.1 set. OPENCODE-VALIDATION-HANDOFF-v2.1.md was added as the execution handoff. The original v2.0 contents remain available in Library version history. No copy was placed in the public Portfolio-Research repository.
+
+No code, data, engine, EdgeOS runtime, terminal, account, probe, deployment, exposure, live position or broker setting was changed. The active read-only Databento discrepancy investigation remains undisturbed.
