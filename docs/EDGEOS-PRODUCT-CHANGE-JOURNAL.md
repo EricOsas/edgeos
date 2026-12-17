@@ -56,7 +56,7 @@ The Master Site Specification is the current description of the whole product. T
 **New state:** `docs/EDGEOS-MASTER-SITE-SPECIFICATION.md` is the master whole-site specification and capability register. It includes the site map, research/execution identity model, UI surfaces, AI/Builder, Python engine, analytics/Monte Carlo, Portfolio/Prop Firm, Accounts/integrations, data policy, local/on-site actions, security and dependencies.  
 **Scope delivered:** read-only consolidation of existing EdgeOS records and requirements. Added explicit update rules so new features enter the master register and implemented features change status only after evidence is verified.  
 **What did not change:** no runtime code, site navigation, CSS/JS, database/schema, Worker, D1, credentials, account connection, research engine, datasets, trading logic, VPS deployment or site release. No issue/backlog was closed or reordered.  
-**Implementation:** documentation branch and pull request to be linked after creation.  
+**Implementation:** branch `docs/master-site-specification-2026-12-17`; commit `9364ae87f9c2fa0756ba81be27b11a573a4c2c3a`; [PR #58](https://github.com/EricOsas/edgeos/pull/58) (open, not merged).  
 **Tests and exact results:** document and source cross-check only; no application tests are applicable because no application code changed.  
 **Browser/device evidence:** none; no UI changed.  
 **Data/run/source evidence:** source review included the current issues list and existing architecture, project-state, user-report ledger, feature matrix, RoboQuant adaptation, Claude/RoboQuant petition, Strategy Library and Monitor specs, data/portfolio plans and the Portfolio-Research Weeks 1–3 live reports.  
