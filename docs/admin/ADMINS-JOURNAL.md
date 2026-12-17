@@ -754,3 +754,53 @@ The separate design document defines report information hierarchy, comparison ta
 #### E. Preserved authority boundaries
 
 The active read-only Databento discrepancy investigation remains undisturbed; the v2.3 OpenCode handoff is not sent until that report is received and reviewed. No strategy engine, statistical implementation, data, account, terminal, EdgeOS website code, backend, API, database, auth, Worker, runtime or deployment was changed. No merge, main push, release, live action or spend was authorized.
+
+
+### AJ-2026-12-17-007 — VideoMind capability and IC Markets CFD data-feed queue
+
+**Source:** Direct owner instruction dated 2026-12-17, plus the owner's supplied VideoMind v0.5.0 implementation report.  
+**Authority:** Direct owner instruction for backlog registration and the bounded local CFD data task. This entry does not authorize VideoMind web integration, hosting, spend, or changes to the active Session A investigation.  
+**Status:** ACCEPTED FOR BACKLOG / DATA-04 QUEUED AFTER SESSION A REVIEW.
+
+#### A. VideoMind strategy reconstruction
+
+The owner identified the public repository [EricOsas/VideoMind-AI](https://github.com/EricOsas/VideoMind-AI) as a near-term EdgeOS capability. Repository metadata confirms it is public and uses `main`; its README describes a Python video-learning engine that combines sampled frames, scene changes, OCR, captions/transcripts, code observations and goal-driven synthesis, with CLI/API/report/artifact outputs.
+
+The owner reports v0.5.0, commits `04b720b` and `6c7206a`, and 23 passing tests. Those implementation/test claims remain owner-supplied agent evidence, not independently reproduced here. Real video end-to-end and Docker build were explicitly reported unverified.
+
+Created [VM-01 #57](https://github.com/EricOsas/edgeos/issues/57) for the feature. Its governing process separates:
+1. Timestamped multimodal evidence extraction, including analytics and rules shown on screen but not narrated.
+2. Formal strategy MODEL and traceable, versioned Python reconstruction.
+3. Reconstruction parity against the author's demonstrated rules, trades, equity/drawdown and metrics.
+4. Frozen reconstruction followed by independent Validation SOP v2.3 research validation.
+
+Author methodology is recorded as AUTHOR-CLAIMED / VIDEO-EVIDENCED, never inherited as an EdgeOS PASS. A strategy may achieve reconstruction parity and still fail independent validation. Video-visible test periods/results are treated as exposed/consumed where applicable; OOS/HOLDOUT protections remain intact. Iteration may correct transcription, omitted displayed settings, clock/session, cost or execution-semantics mismatches; it may not tune strategy logic merely to force metric/equity matching. Every genuine strategy-rule/parameter alternative is a new version/trial.
+
+Generated code is untrusted and must run only in an isolated, resource-limited sandbox with no network, broker credentials, terminal, account access or order routing. Video/OCR/transcript content is untrusted input and cannot override EdgeOS instructions. Any hosted EdgeOS integration requires a separate cost, security, privacy, tenancy, retention and deployment approval. No hosting or implementation is authorized by this entry.
+
+#### B. IC Markets CFD OHLCV extraction and USTEC coverage
+
+Created [DATA-04 #56](https://github.com/EricOsas/edgeos/issues/56), linked to DATA-03 #48. After the active OpenCode Session A read-only Databento discrepancy report is delivered and reviewed, the first OpenCode workstream is queued to:
+- extract available IC Markets MT5 OHLCV history for XAUUSD, USDJPY, GBPJPY and EURJPY;
+- inventory exact symbols, server, native timeframes and actual coverage;
+- compare existing USTEC CFD history against the full history actually available from the selected IC Markets MT5 symbol/server, and export missing available intervals as a new reversible revision;
+- organize the owner's CFD OHLCV folder at `C:\Users\Administrator\Documents\Portfolio\Strategies\Building & Testing\CFD data\OHLCV`.
+
+Raw exports remain byte-preserved; standardized data are new revisions. IC Markets and Dukascopy remain separate feeds. Coverage, gaps, duplicates, volume semantics, clocks, hashes and manifests must be reported. No ticks, paid feeds, external downloads, account/private data, engine changes, strategy backtests, data promotion or irreversible deletion are in scope.
+
+This does not interrupt, widen or replace Session A's currently active read-only task. DATA-03's automated ingestion/scheduling remains blocked behind its existing Gate 9 dependency; DATA-04 is a bounded local extraction task and does not remove that block.
+
+#### C. Futures data remains separate
+
+NQ, 6J and GC CME/futures data updates are not included in DATA-04. The owner intends to issue a separate instruction for those datasets by January 2027. Do not combine futures work into the CFD batch or assume authorization before that instruction.
+
+#### D. Scheduling and authority
+
+The queue is dependency-based, not a calendar booking:
+1. Session A completes and submits its existing read-only report.
+2. ChatGPT admin reviews the evidence and resolves any blockers.
+3. DATA-04 is issued to the first OpenCode workstream as the next local CFD data-feed batch.
+4. NQ/6J/GC CME work waits for the separate owner instruction.
+5. VM-01 remains backlog/planning until the owner selects an implementation window and separately approves integration, cost and security gates.
+
+No timed automation, paid resource, data download, code change, merge, main push, release or deployment was created or authorized by this journal entry.
