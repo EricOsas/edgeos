@@ -1,5 +1,11 @@
 # EdgeOS project index
 
+## 2026-12-17 — master product definition
+
+- [EdgeOS Master Site Specification and Capability Register](EDGEOS-MASTER-SITE-SPECIFICATION.md): canonical whole-site product definition, current/partial/planned feature register, module/data/AI/Python contracts, security boundaries and dependency sequence.
+- [EdgeOS Product Change Journal](EDGEOS-PRODUCT-CHANGE-JOURNAL.md): append-only implementation, verification, acceptance and release history. Issues/backlogs remain execution trackers; this register remains the whole-site capability authority.
+
+
 ## 2026-11-20 — current Myfxbook Free-only implementation and requirement preservation
 
 - [Requirement register](requirements/REQUIREMENT-REGISTER.md): latest user's full request mapped to parent issues, statuses, criteria and dependencies; historical migration coverage remains explicitly incomplete.

@@ -1,0 +1,1000 @@
+# EdgeOS Master Site Specification and Capability Register
+
+**Version:** 1.0  
+**Baseline date:** 2026-12-17  
+**Owner:** Eric  
+**Repository:** `EricOsas/edgeos`  
+**Purpose:** the single product-level definition of the entire EdgeOS site: what it is, what it currently contains, what each surface owns, the complete planned capability set, how the systems connect, and the evidence required to move a capability from planned to implemented.
+
+This is not just a roadmap or a list of new ideas. It covers the existing site, accepted product decisions, partial implementations, outstanding requirements and future capabilities. New planned capabilities are added here before implementation. As work is completed and verified, this register is updated to reflect the actual site state.
+
+**Companion authority:** [Historical Validation SOP v2.4 — Portfolio-Research PR #4](https://github.com/EricOsas/Portfolio-Research/pull/4) and [Live Validation and Maintenance v1.0 — Portfolio-Research PR #5](https://github.com/EricOsas/Portfolio-Research/pull/5). Both documentation PRs are open and stacked; their merge into the public repository's main branch is still pending. These standards define reusable research and post-backtest operating methodology. This document defines how EdgeOS presents, orchestrates, stores, protects and consumes that methodology.
+
+---
+
+## 1. Authority, scope and document roles
+
+### 1.1 What this document owns
+
+This is the master definition of the EdgeOS product. It owns:
+- whole-site information architecture and module responsibilities;
+- the complete capability inventory, including implemented and planned features;
+- relationships between UI surfaces, AI workflows, Python engines, data services, accounts, books and deployment records;
+- cross-module contracts and required provenance;
+- product-level status, dependencies, ownership and acceptance criteria;
+- EdgeOS-specific on-site/local actions and orchestration that are outside the two reusable validation standards;
+- the current product baseline and forward implementation sequence.
+
+A feature does not become part of EdgeOS merely because it appears in a reference product, an agent suggestion or an issue. The owner must approve its place in this specification or explicitly authorize the scoped work.
+
+### 1.2 What the companion documents own
+
+| Document | Authority | Does not own |
+|---|---|---|
+| Historical Validation SOP v2.4 | Strategy hypothesis specification, data eligibility, trials, historical gates, IS/OOS/HOLDOUT separation, statistical selection, strategy risk, book simulation and platform parity | EdgeOS page layout, authentication, website permissions, VPS control or deployment automation |
+| Live Validation and Maintenance v1.0 | Demo/forward/live evidence, exact deployment identity, daily reconciliation, weekly replay, runtime health, live ranking evidence, account/firm maintenance, incident and retirement procedure | Historical pass thresholds, site architecture or permission to control accounts |
+| This EdgeOS Master Site Specification | Whole-site product, UI, AI/Python capability definitions, data/service contracts, user flows, local/on-site actions, security boundaries and product status | Rewriting the two companion standards or claiming unbuilt functionality exists |
+| EdgeOS issues/backlogs | Executable work packages, dependencies, owners, approval gates and acceptance tests | The full product definition |
+| EdgeOS Product Change Journal | Append-only implementation/review history with exact evidence and status transitions | Replacing the current capability register or deleting old decisions |
+| EdgeOS admin/user-report journal | User feedback, reported defects, corrections and traceability | Duplicating the feature architecture |
+
+When the same subject appears in more than one document, keep one clear authority. This master spec links to the historical/live standards rather than copying their thresholds and detailed procedures.
+
+### 1.3 Status vocabulary
+
+Each capability has both an implementation state and an acceptance state. Do not compress them.
+
+| State | Meaning |
+|---|---|
+| `SHIPPED — VERIFIED` | Exact behavior exists and its applicable automated/manual/release evidence is recorded. |
+| `SHIPPED — AWAITING OWNER VERIFICATION` | Implementation and engineering evidence exist, but Eric has not accepted the delivered user-facing behavior. |
+| `PARTIAL` | A real subset exists; the missing behavior is stated. |
+| `PLANNED` | Product requirement/design exists; capability is not implemented. |
+| `BLOCKED` | A named prerequisite, authorization or external gate prevents the next stage. |
+| `UNVERIFIED` | An agent/user report exists but the capability or claim has not been independently checked. |
+| `REJECTED / SUPERSEDED` | The proposal is not the current target. Keep the decision history; do not silently revive it. |
+| `RETIRED` | Previously shipped capability is intentionally removed or replaced. Preserve migration and rollback evidence. |
+
+A Git commit, local test, issue closure, deployment, screenshot or agent report is not automatically owner acceptance. Record what each piece of evidence proves.
+
+### 1.4 Update rule
+
+Whenever an implementation batch completes:
+1. Update the relevant capability row(s) here.
+2. Record implementation state and owner-acceptance state separately.
+3. Add a dated journal entry with stable IDs, scope, commit/PR, CI/test results, desktop/phone evidence, deployment/release evidence and remaining gaps.
+4. Update linked issue/backlog state without deleting historical decisions.
+5. Update dependencies and implementation sequence if the work changed them.
+6. Do not claim live-site completion from local-only evidence.
+
+New capabilities first enter this register as `PLANNED` with a stable ID, purpose, data/engine dependency, acceptance criteria and authority boundary. They then receive a linked issue. Existing features do not need duplicate issues just because their description is expanded here.
+
+---
+
+## 2. Product purpose and governing principles
+
+EdgeOS is a systematic trading research, strategy intelligence, portfolio/book analysis and read-only trading operations platform. It should connect the lifecycle from hypothesis to evidence to strategy library to account/deployment monitoring without presenting different kinds of evidence as though they were the same thing.
+
+The site must help the owner answer:
+- What strategies and platform implementations exist?
+- What exactly does each strategy do, and which version/configuration is being discussed?
+- What data and assumptions support each result?
+- Is the result historical, OOS, holdout, simulated-forward, demo or actual broker execution?
+- How stable is the system, how does it behave under risk and what uncertainty remains?
+- Which strategies complement one another in a particular account/book?
+- Which account or prop product can support the proposed book under verified rules?
+- What is running now, what changed, what is stale or divergent, and what needs human review?
+- What can AI explain or propose, what can Python calculate deterministically, and what requires owner approval?
+
+### 2.1 Non-negotiable product principles
+
+1. **No invented evidence.** No fabricated bars, trades, fills, equity, balances, account records, metrics, Monte Carlo paths or validation status.
+2. **One identity chain.** Strategy, implementation, version, configuration, run, dataset, deployment and account identities must remain explicit.
+3. **Two ledgers.** Research/engine records and actual account/execution records stay separate. Link them only when matching evidence supports it.
+4. **One analytical engine contract.** Library, Research, Portfolio, Prop Firm and Monitor must consume the same deterministic result and run identities. No page-local competing math.
+5. **AI does not calculate authoritative metrics.** AI invokes approved deterministic tools, cites their outputs and explains them. It cannot invent numeric claims or alter the engine to improve a result.
+6. **Human thesis and promotion gates.** AI may generate hypotheses, MODEL proposals and code candidates; the owner approves the thesis, research scope and any consequential promotion.
+7. **Historical protection.** Search/IS, OOS and HOLDOUT protections come from SOP v2.4. Never tune against OOS/HOLDOUT or use live profit to reopen them.
+8. **Live is read-only in EdgeOS.** No direct live order placement, modification or closing. No autonomous terminal restarts, EA attachment, input changes, deployment, flattening or capital movement.
+9. **Source identity matters.** Futures, broker CFDs, different brokers and data revisions are not silently interchangeable.
+10. **Missing data stays visible.** `UNAVAILABLE`, `PARTIAL`, `STALE`, `UNMATCHED`, `INSUFFICIENT`, `UNRESOLVED` and `BLOCKED` are real outcomes, not errors to hide.
+11. **Portfolio logic is joint.** Book risk uses same-account time-aligned outcomes and the Stage 5b joint calendar-day method, not sums of standalone Monte Carlo probabilities.
+12. **Simple site, deep evidence.** Keep the public-facing structure understandable. Put complex analysis behind clear progressive disclosure, not a confusing collection of disconnected dashboards.
+
+---
+
+## 3. Whole-site information architecture
+
+### 3.1 Product navigation and ownership
+
+| Surface | Product responsibility | Account required? | Current recorded state |
+|---|---|---:|---|
+| **Overview** | Portfolio-level daily observations, high-level strategy monitoring, selection, period and measurement scope, intelligence/event context | No for research; yes for actual account scope | Existing route/chart/selection partially implemented; broader dynamic monitor and multi-scope contract remain open |
+| **Strategy Monitor** | Compact operational view of strategies, platforms, accounts, deployments, evidence state and attention items | Only for Account/Execution mode | A selected-strategy Overview subset exists; full three-mode monitor remains planned/partial |
+| **Strategy Library** | Canonical catalogue of strategies, platform implementations, versions, configs, research runs and deep analytical detail | No | Gallery/profile/detail exists partially; deeper data-backed tabs remain incomplete |
+| **Research** | Strategy hypothesis workspace, research cases, datasets, reproducible Python runs, validation and experiment history | No | Local case/result/conversation slice exists; full engine, uploads, run store and optimizer remain planned |
+| **Builder / AI Workbench** | Thesis critique, evidence-grounded research assistant, strategy specification, variable construction, tool orchestration and code generation | No; private source access requires authorization | Narrow AI thesis endpoint and some UI/context scaffolding exist; full workbench/agent orchestration is planned |
+| **Portfolio** | Parent space for standard accounts and optional prop-firm books, book sorting/building, joint risk and allocation comparison | No for hypothetical books; yes for actual accounts | Page shell/ownership decision exists; complete book analytics and allocation engine remain planned |
+| **Accounts** | Child workspace under Portfolio for read-only connected/imported accounts, account history, open exposure, reconciliation and deployments | Yes | Static/private data and account shell exist in limited form; authenticated account experience is incomplete/blocked |
+| **Prop Firm** | Firm/product rule registry, account-specific challenge/funded/payout state models and book fit | No for hypothetical simulation; yes for actual account monitoring | Legacy route resolves into Portfolio; product simulator/rules registry not complete |
+| **Settings** | Display units/currency, timezone, preferences, data/source settings, approved AI provider/model and account/integration settings | Depends on setting | Existing display controls/settings shell; data uploads, private connections and advanced controls remain planned |
+| **Strategy OHLC workspace** | Optional historical market-price exploration with source-aware charts and indicators | No | Separate chart concept remains planned/deferred; not a trading terminal |
+| **Local/on-site runner** | Approved local data preparation, Python research, native compile/parity probes and artifact handoff | Depends on local permissions | Design only; it is not a live execution bridge |
+
+Ownership corrections:
+- **Portfolio owns Accounts and optional prop-firm books.** Accounts is a child of Portfolio, not a competing top-level portfolio system.
+- The legacy `Prop Firm` route remains a compatibility path into the Portfolio area. It must not create a second independent account/book model.
+- Research is the AI-linked research workspace; Portfolio is the parent for account portfolios and modeled prop books. Portfolio overview redesign remains later work.
+- Strategy Monitor is a compact view into the Strategy Library and account/deployment records, not a second Library.
+- Strategy Library is research-first and must work without an account connection.
+
+### 3.2 Three distinct chart surfaces
+
+| Chart | Owns | Data |
+|---|---|---|
+| **Overview equity** | Daily portfolio/strategy/account observations; selection and period scope | Daily research observations or account snapshots, selected explicitly |
+| **Strategy detail price chart** | Historical OHLC with exact run-linked strategy overlays and entry/exit events | Exact dataset revision, implementation/version/config, execution model and stored run events |
+| **Standalone market chart** | Independent market-price exploration, if later approved | Source-aware OHLC series and indicators; no strategy fills or trading controls unless separately specified |
+
+Never use a trade-index curve as a substitute for a candle chart. Never reconstruct trade markers independently when the run event ledger is missing.
+
+---
+
+## 4. Canonical identity and data architecture
+
+### 4.1 Research identity
+
+`Strategy → Implementation → Version → Config/Parameter Set → Research Run → Dataset Revision → Generated Trades/Results`
+
+- A strategy is the canonical hypothesis/mechanism.
+- An implementation is a platform-specific realization: Python, MT5, NT8 or another explicitly named target.
+- A version is immutable code/logic identity.
+- A config is a named parameter set and settings hash; it is not a code version.
+- A run is an immutable execution with manifest, seed, engine build, data, costs and outputs.
+- A dataset revision is a versioned source/coverage/time/contract record.
+- Trades and analytics derive from the run, not from the display layer.
+
+### 4.2 Execution identity
+
+`Strategy → Implementation → Version → Config → Deployment → Terminal → Account → Orders/Deals → Reconciliation`
+
+- A deployment binds a specific implementation/version/config to an account over a recorded interval.
+- An execution references an account and deployment only where its identifiers support the mapping.
+- A strategy name, symbol, direction, size, P&L, chart position or visual similarity is not ownership proof.
+- Actual account totals remain account totals. Unmatched executions stay visible and are excluded from strategy-specific curves until resolved.
+- A deployment update creates a new deployment revision, preserving what ran before.
+
+### 4.3 Separate ledgers
+
+**Research/engine ledger**
+- Historical backtests, walk-forward folds, OOS, HOLDOUT, Monte Carlo, Python live-forward signals and modeled books.
+- Exact source, feed, coverage, version, config, costs, session and engine identity.
+- Simulated trade events and analytics.
+
+**Execution/account ledger**
+- Actual broker/terminal fills, orders, deals, positions, balance/equity observations, costs, external cash flows, imports and reconciliation.
+- Account, broker/server, terminal and deployment identity.
+- Source completeness, timestamps and attribution decisions.
+
+Allowed links:
+- Exact research run to exact platform parity run.
+- Exact strategy implementation/version/config to a deployment.
+- Exact deployment to actual broker order/deal records.
+- Research baseline to matched actual forward sample where source, instrument, session, units and execution scope are compatible.
+
+Forbidden:
+- Filling missing actual trades from a backtest.
+- Treating Myfxbook account snapshots as a complete trade ledger.
+- Adding CFD and futures P&L as if their contracts and currencies were identical.
+- Merging Search, OOS and HOLDOUT into one selection sample.
+- Pooling demo-forward and live execution as one sample.
+
+### 4.4 Market-data source policy
+
+| Data type | Role | Product rule |
+|---|---|---|
+| CME futures via NT8 connected provider | Primary futures research/validation source | NT8 is the acquisition platform; actual provider, contract, expiry, roll, session and hash are recorded |
+| Broker-specific MT5 CFD history (first IC Markets benchmark) | MT5 research and broker-specific parity | Separate feed identity per broker/server/symbol; an MT5 CFD is not CME futures |
+| Dukascopy | Approved forward/reference role under current SOP | No historical backtest or silent splice into IC Markets/CME history; use only the approved live-forward cadence and label |
+| Other sources | Explicitly evaluated per asset and purpose | Never silently promote a source to canonical |
+
+Data rules:
+- OHLC first; tick data is not an initial dependency.
+- Preserve raw bytes and hashes; standardization creates a new revision.
+- One active source owns each platform/instrument interval.
+- Exact interval replacement is atomic, reversible and idempotent. Identical uploads are no-ops.
+- Missing selected-type coverage blocks a run; no silent fallback from tick to OHLC or from one broker to another.
+- Multi-source display is permitted only when each source remains visually and semantically distinct; it is not a merged dataset.
+- Each chart and report identifies provider, broker/server, instrument, timeframe, timezone, session, timestamp semantics and latest observation.
+
+### 4.5 Shared metric/query contract
+
+A single validated analytical scope contains:
+- ledger (`RESEARCH` or `EXECUTION`);
+- source/feed and dataset revision;
+- instrument and platform;
+- strategy/implementation/version/config;
+- run or deployment/account;
+- timeframe, date interval and timezone/session;
+- cost model, currency and capital/risk basis;
+- coverage, freshness and status;
+- unit (`CURRENCY`, `R`, `%`, points/contracts only where explicitly supported).
+
+The curve, KPI cards, trade list, charts, drill-down and exports must share the same scope/query identity. If a requested aggregation is incompatible, EdgeOS explains why and refuses it.
+
+Currency conversion needs a declared FX source, rate timestamp and conversion method. R needs a verified risk basis per trade or a declared compatible convention. Percentage needs a capital denominator and external cash-flow treatment. No conversion is guessed from notional exposure or a current balance snapshot.
+
+---
+
+## 5. Strategy Library and Strategy Monitor
+
+### 5.1 Strategy catalogue
+
+The Library is the canonical strategy catalogue:
+- searchable and sortable strategy cards;
+- platform-specific implementations and explicit variant relationships;
+- stable IDs, version and configuration history;
+- source reference and evidence provenance;
+- strategy thesis, mechanism, instrument and session;
+- read-only parameters and the basis/source for each parameter;
+- tags, categories and lifecycle state;
+- owned strategy records separated from public/reference listings;
+- related research cases, runs, reports, trades and deployments.
+
+Do not treat a free-text `variant` label as a canonical entity. Do not imply that marketplace comments, reviews, purchases, performance testimonials or member activity exist unless genuine source records support them.
+
+### 5.2 Strategy detail structure
+
+The intended deep detail is a progressive, provenance-first page:
+1. Header: name, platform/implementation, exact version and current validation/evidence status.
+2. Mechanism-first summary and source-backed strategy definition.
+3. Instrument/base asset metadata in its own section, without repeating it in the header.
+4. Read-only parameters and input provenance.
+5. A single strategy detail surface with the five analytical areas:
+   - **Results**
+   - **Chart**
+   - **Trades**
+   - **Risk**
+   - **Prop Firm**
+6. Version/config/run history and evidence links around the analytical view.
+7. Optional deployment/account context; the account is not a prerequisite for the Library.
+
+The five-tab hierarchy is an intended product structure. A tab must not display fake completeness if its underlying data or engine output is unavailable.
+
+### 5.3 Results capabilities
+
+Target Results content:
+- summary metric grid: net/gross P&L, expectancy, PF, trade and active-day counts, average trade, win/loss, drawdown and return ratios;
+- equity and drawdown chart with a shared basis selector where supported;
+- drawdown episodes ranked by depth/duration/recovery;
+- period P&L by hour/day/week/month/year/weekday where time basis and sample are valid;
+- monthly net-return matrix with explicit no-trade, zero and incomplete cells;
+- trade-return histogram and win/loss distribution;
+- MAE/MFE and MFE capture where intratrade source bars exist;
+- exit-reason and trade-duration diagnostics;
+- alpha/beta and benchmark comparisons only with a genuine compatible benchmark;
+- bootstrap confidence intervals and regime breakdown only when the input data supports them;
+- separate cost layers: gross, base after-cost and 2x scalable-cost view;
+- separate Search/IS, OOS and HOLDOUT blocks and warnings.
+
+Every metric carries units, sample count, period, source, run ID and limitations. SQN uses a valid per-trade `R_trade` series only; ROI needs a predeclared capital denominator. No R or capital basis is invented.
+
+### 5.4 Trades capabilities
+
+- Full paged/sortable completed-trade ledger where available.
+- Exact entry/exit time, direction, price, volume, costs, reason and P&L where exported.
+- Stable trade/event identifiers and link to the run/implementation/config.
+- Trade selection drives the corresponding chart detail and row highlight.
+- Preserve MT5 source events separately from completed round trips where pairings are unavailable.
+- Partial fills and order/deal relationships are preserved.
+- Unmatched trades remain visible in an attribution worklist.
+- If only daily aggregates exist, trade-level distribution/streak/MAE/MFE fields remain unavailable.
+
+### 5.5 Strategy price chart
+
+- Candlestick OHLC with pan, zoom, crosshair, fit and fullscreen.
+- Timeframe and session controls with exact coverage disclosure.
+- Exact recorded historical entry/exit markers and trade detail on selection.
+- Strategy-specific overlays only: OR levels, FVGs, zones, stops, targets, support/resistance or any other elements actually defined by the strategy.
+- Visual distinction between recorded execution events and explanatory annotations.
+- Same dataset revision, strategy version, parameter/config, execution model and run event ledger as Results/Trades.
+- If an event or bar is missing, show the gap. Never independently reconstruct an approximate signal or marker.
+
+### 5.6 Risk tab
+
+Risk content consumes SOP v2.4 Stage 5 outputs:
+- drawdown and return distributions;
+- tail-loss and losing-streak distributions;
+- DD percentiles, DD95* and uncertainty;
+- block-bootstrap path fan/bands and path summaries;
+- separate trade-order permutation/sequence sensitivity;
+- historical vs modeled drawdown;
+- 63/126-day rolling diagnostics against a frozen baseline where eligible;
+- MAE/MFE, trade duration, exits and bucket confidence intervals where data exists;
+- risk limitations and evidence class.
+
+The Risk tab must not call a browser-side random shuffle “Monte Carlo” when it is only a sequence permutation. The initial local client-only sequence-stress slice is not the full Stage 5 engine.
+
+### 5.7 Prop Firm tab
+
+- Exact firm/product/account-type selector and dated rules.
+- Rule source/provenance, effective date and verification state.
+- Strategy sizing and legal lot/contract constraints.
+- Challenge/funded phase state machine and drawdown/reset behavior.
+- Monte Carlo pass/payout/ruin analysis using the rule-accurate joint book methods.
+- Challenge equity paths and historical attempt timeline.
+- Failure reasons and probability breakdowns.
+- Historical pass-rate evidence and account-specific fit.
+- Clear `UNVERIFIED`, `INSUFFICIENT`, `LIMITED` and `NOT APPLICABLE` states.
+
+A pass-rate estimate is not a firm guarantee and never certifies actual account compliance.
+
+### 5.8 Current Library/Monitor status
+
+| Capability | Status at baseline | Missing/limit |
+|---|---|---|
+| Strategy cards, search/sort and exact platform selection | `PARTIAL / IMPLEMENTED` | Canonical version/config lineage and full owned-record distinction remain incomplete |
+| Source-grounded mechanism profiles and read-only parameters | `PARTIAL` | Full source/version/run mapping not available for every record |
+| Overview selected-strategy/platform scope | `SHIPPED — AWAITING OWNER VERIFICATION` in recorded D-31 evidence | Broader query contract and live account scopes remain unbuilt |
+| Results | `PARTIAL` | A RoboQuant Results batch is recorded in the repository; other diagnostics need source/engine coverage and owner acceptance |
+| Chart | `PARTIAL / PLANNED` | Equity curve exists; exact OHLC chart and run-bound event overlay remain planned |
+| Trades | `PARTIAL` | Trade rows exist only for supported strategies and platforms; several ledgers remain empty or event-only |
+| Risk | `PARTIAL` | Seeded client-only sequence stress exists; full bootstrap, path engine and advanced risk output not complete |
+| Prop Firm | `PLANNED` | Rule registry, full simulation and historical challenge timeline not complete |
+| Deployment/account context in Library | `PLANNED` | Depends on canonical identity and execution attribution |
+
+---
+
+## 6. Overview, Strategy Monitor and portfolio views
+
+### 6.1 Overview curve
+
+The Overview curve is a daily observation view. Its controls are:
+- date/time range;
+- measurement: currency, R or percentage where a valid basis exists;
+- display currency where FX provenance exists;
+- data scope: historical research or actual accounts/execution;
+- platform, strategy, account and deployment filters as compatible with the selected ledger.
+
+The curve, period changes, KPI cards, Monitor selection and matching trade list must share the same filtered scope. The selection must not discard the selected period when the user opens and returns from a strategy detail.
+
+### 6.2 Strategy Monitor modes
+
+The compact Monitor has three primary modes:
+
+**Research**
+- available strategies/runs, platform/instrument, data coverage and historical validation state;
+- select one or more compatible strategies;
+- maintain independent curves for comparison;
+- open exact Library strategy on selection;
+- no account required.
+
+**Account / Execution**
+- accounts, deployments and real imported observations;
+- account totals remain account totals;
+- matched strategy activity is shown separately;
+- unmatched activity remains visible;
+- no backtest fills an actual-history gap.
+
+**Strategy Comparison**
+- two or more selected research strategies/runs;
+- separate equity curves and comparable metrics;
+- identical account mapping is not required for historical research comparison;
+- incompatible units/coverage disable the affected comparison with a reason.
+
+Forward testing is a separate, stricter comparison because it requires compatible implementation, execution, platform, feed and account/deployment mapping.
+
+### 6.3 Portfolio overview
+
+Portfolio is the parent of standard Accounts and Prop Firm Books. Target capabilities:
+- multiple named books and account groupings;
+- combined account equity and realized/unrealized P&L where source coverage supports it;
+- combined book risk and drawdown under the true joint-day model;
+- strategy sleeve contribution, overlap, correlation and concentration;
+- standard account vs prop account views;
+- book selection, compare, sort, create, duplicate-as-scenario, archive and maintain;
+- explicit allocation and sizing decisions with constraints;
+- account/deployment mapping;
+- rule-aware prop books and payout scenarios;
+- history of book composition and risk revisions.
+
+Research books and hypothetical allocations do not require an account. Actual account views require authenticated account data. Do not sum multiple accounts and present the result as one firm's drawdown.
+
+### 6.4 Book ranking and sorting
+
+Books can be sorted by a declared objective:
+- expected net return;
+- return-to-drawdown;
+- DD95*/tail loss;
+- breach probability;
+- probability/time to first payout for a verified prop product;
+- margin use;
+- concentration and marginal risk contribution;
+- data quality/coverage and evidence maturity.
+
+Each sort must name the sample, horizon, cost basis, risk model and binding constraints. Do not use a hidden generic conservative/normal/aggressive risk profile. No single strategy score is a substitute for the joint book solver.
+
+### 6.5 Current Overview/Portfolio state
+
+| Capability | Status | Limit |
+|---|---|---|
+| Daily equity curve and all-strategy aggregate | `IMPLEMENTED — PARTIAL` | Existing aggregates are source/export-derived and not a full account/strategy ledger |
+| Single strategy/platform Monitor selection | `SHIPPED — AWAITING OWNER VERIFICATION` | Full Research/Account/Comparison modes remain incomplete |
+| Currency/R/% display controls | `PARTIAL / AWAITING VERIFICATION` | R and % require exact denominators; FX conversion needs provenance |
+| Multi-account and deployment scope | `PLANNED / BLOCKED` | DATA-01, INF-01 and INT-01 dependencies |
+| Joint Portfolio analytics and book builder | `PLANNED` | Depends on Python engine, execution ledger, rule registry and Stage 5b |
+| Prop Firm Books | `PARTIAL SHELL / PLANNED ENGINE` | Rules and simulator incomplete |
+| Economic calendar/Overview intelligence | `PLANNED` | OVW-01 source/freshness requirements remain open |
+
+---
+
+## 7. Research workspace and Python engine
+
+### 7.1 Research workspace
+
+Research is the controlled workbench for strategy hypotheses and reproducible experiments:
+- local research case folders;
+- exact selected Library strategy/implementation/version context;
+- linked conversation, evidence and research draft;
+- dataset selection and data-readiness summary;
+- MODEL and variable construction;
+- named parameter configs and presets;
+- run submission/history/status;
+- results linked to immutable run records;
+- research journal, rejected hypotheses and next tests;
+- saved artifacts and export references.
+
+The currently recorded case-folder slice organizes metadata, result references and conversations; it is not a complete upload filesystem, persistent job store or real backtesting engine.
+
+### 7.2 Python engine architecture
+
+Python is the reference research implementation. Heavy analytics and simulations run in a deterministic offline/local engine or approved compute runner. The Worker should be thin: authentication, orchestration, job/result access and precomputed artifact delivery. It should not run thousands of heavy paths in a request handler.
+
+The engine must expose one versioned contract to Research, Library, Risk, Portfolio, Prop Firm and AI. A single Run ID produces the same numbers on every surface.
+
+### 7.3 Core engine capabilities
+
+| Engine family | Required capability |
+|---|---|
+| Data adapters | Load validated OHLC first; identify futures/CFD/FX source, instrument, contract, timeframe, price basis, clock, session, rollover and coverage |
+| Causal replay | Deterministic event order, no lookahead, explicit signal timing, order semantics, gap behavior and intrabar ambiguity |
+| Execution model | Bid/ask, spread, commission, slippage, swap/funding, exchange fees, order types, partial fills and cost revision |
+| Risk/sizing | Strategy-native sizing, fixed/variable lots, fixed cash/balance/percentage, stop/range/volatility formulas and legal increments |
+| Backtest | Immutable run, trade ledger, daily series, equity, drawdown, metrics and source manifest |
+| Research validation | SOP stage runner, gates, known-good/bad fixtures, verdicts, N_trials and protected eras |
+| Robustness/optimizer | Declared ranges/steps, bounded search budget, grid/advanced search, objective and exclusion reasons |
+| Walk-forward | Anchored/rolling training folds, per-fold selection, test results and selected production configuration |
+| Statistics | DSR, PBO/CSCV, Hansen SPA, Newey-West/HAC, dependence-aware intervals and parameter stability |
+| Risk simulation | Stage 5 block bootstrap, outer DD95* uncertainty, trade-order permutations, percentiles and streak/recovery diagnostics |
+| Book solver | Stage 5b joint calendar-day sleeve simulation, constraints, legal sizing, objective, deterministic constrained search and marginal risk |
+| Prop simulator | Versioned product-specific rule state machines, evaluation/funded transitions, drawdown/reset, consistency and payout states |
+| Forward signals | Idempotent signal generation as fresh validated bars arrive; separate simulated signal ledger from broker execution |
+| Reports | Deterministic report payloads, compressed distribution summaries and provenance artifacts |
+| Parity | Python reference vs native platform at named evidence levels; named residual classes and exact diffs |
+
+### 7.4 Optimizer and research controls
+
+- Parameters must be declared in MODEL and registered in the variable marketplace.
+- The agent can autonomously propose routine stops, exits, filters, sessions, sizing, execution and management variables using reusable templates.
+- Missing variable families can be added with stable IDs, semantics, applicability, units, defaults, candidate ranges, dependencies, interactions, data requirements, evidence and maturity status.
+- Variable expansion is additive. Validation gates, thresholds, trial accounting, protected periods, risk limits and owner hard constraints remain owner-controlled.
+- Search spaces must be bounded and justified. No blind Cartesian-product explosion.
+- Track every distinct configuration in cumulative N_trials, including discarded/failed/manual/AI/optimizer candidates.
+- Separate screening, ablation, pair interactions, robustness and final evaluation.
+- Never optimize on OOS/HOLDOUT. Do not re-run a consumed OOS config to shop for a better result.
+- An AI-generated variant is still a research trial; its source and rationale are logged.
+
+### 7.5 Python-to-platform portability
+
+Target deterministic supported-subset translation:
+- Python reference → MQL5 for MT5;
+- Python reference → NinjaScript C# for NT8;
+- native strategy → supported Python representation for research where feasible.
+
+Keep strategy logic and platform shell separate:
+- platform-free decision core receives completed bars/clock and returns declared actions;
+- thin platform adapter owns native orders, clocks, protection, state, recovery and visuals;
+- fills/actual events are mirrored back into a run/forward evidence contract;
+- source, generated code, compiler/toolchain, native build and binary hashes are pinned.
+
+Compilation, semantic translation and live execution are separate gates. Unsupported callbacks, order semantics or data behavior block parity instead of being approximated. No automatic compile/deploy into a live terminal.
+
+---
+
+## 8. Statistical analytics, Monte Carlo and strategy grading
+
+### 8.1 Metric registry
+
+The metric layer is centralized and versioned. At minimum it supports where data allow:
+- trade count and active days;
+- gross/net P&L, expectancy and profit factor;
+- trade hit rate, active-day hit rate and active-month hit rate;
+- average/median win and loss; average-win/average-loss ratio; break-even win rate;
+- per-trade Sharpe vs daily annualized Sharpe;
+- SQN on valid R_trade only;
+- ROI/simple annualized ROI/CAGR/TWR with correct capital denominator;
+- max drawdown, duration, recovery and top drawdown episodes;
+- loss streaks, tail losses, worst day/week/month;
+- exposure, time in market, overlapping positions and average/max size;
+- cost contribution and break-even cost multiple;
+- MAE/MFE, MFE capture, exit-reason and trade-duration metrics when exact source bars/events exist;
+- daily/monthly/yearly period matrices;
+- 63/126-day rolling diagnostics and confidence bands;
+- alpha/beta and benchmark/regime diagnostics only with genuine compatible market data.
+
+Unavailable metrics are `N/A` with reason. R and capital denominators are never inferred.
+
+### 8.2 Historical validation and analytics boundaries
+
+The Validation SOP v2.4 controls:
+- Search/IS, OOS and HOLDOUT windows;
+- data status/provenance and era consumption;
+- stage 2, stage 3, stage 3S, stage 6, stage 4/4b;
+- Stage 5 strategy risk and Stage 5b joint book sizing;
+- Stage 7 platform parity and Stage 8 forward evidence.
+
+The EdgeOS engine executes/records these contracts. The website presents them but does not create its own policy or silently waive gates.
+
+### 8.3 Monte Carlo and uncertainty
+
+Required distinct methods:
+- dependence-preserving block bootstrap of trade or calendar-day outcomes as defined by SOP v2.4;
+- outer bootstrap uncertainty for DD95*;
+- 10,000 trade-order permutations as sequence sensitivity, not forward forecast;
+- paired 20-trading-day block comparison of candidates where Stage 3S requires it;
+- joint book calendar-day bootstrap for portfolio/firm breach analysis.
+
+Never combine independent per-strategy paths to claim a portfolio result. Keep IS, OOS, HOLDOUT, demo, actual live and joint-book Monte Carlo populations separate. A 5,000-path simulation on a 20-trade live sample does not create a reliable tail estimate; sample sufficiency and source completeness remain visible.
+
+### 8.4 Strategy rankings and grades
+
+Maintain separate labels:
+- historical validation status;
+- historical research quality/rank;
+- OOS evidence;
+- demo-forward status;
+- live strategy performance;
+- operational reliability;
+- account/prop suitability;
+- book quality and allocation.
+
+A high score never overrides a failed SOP gate or an account constraint. Ranking requires compatible instrument, data, units, costs, sample, sizing and evidence lane. Stale, small-sample, unmatched and incomplete strategies remain unranked with a specific reason.
+
+---
+
+## 9. AI capabilities and Builder workflow
+
+### 9.1 AI role
+
+EdgeOS AI is a research assistant and workflow orchestrator, not an autonomous profit generator and not the source of truth for numeric metrics.
+
+The AI layer should:
+- read the user's stated goal and approved context;
+- distinguish observed facts, source claims, owner preferences, hypotheses and unknowns;
+- ask for only genuinely missing information that materially blocks safe work;
+- construct a structured hypothesis and falsification statement;
+- use the Research Standard's autonomous variable construction to complete the MODEL;
+- identify relevant dataset, validation, optimizer and portfolio tools;
+- invoke deterministic Python/analytics functions;
+- explain results with direct citations to Run IDs and source evidence;
+- draft a new experiment or code change separately from the currently accepted version;
+- preserve conversation, case, strategy, implementation and run association;
+- reject a strategy honestly when the evidence fails or is insufficient.
+
+### 9.2 The 17 research-workbench safeguards
+
+1. Establish a clear trading thesis before code generation.
+2. Separate source facts, author interpretation, EdgeOS inference and hypotheses.
+3. AI proposes; a human approves the thesis.
+4. Convert approved ideas into structured strategy specifications.
+5. AI cannot alter the core research engine to improve the result.
+6. Protect against lookahead and data leakage.
+7. Use known-good and known-bad controls for the research pipeline.
+8. Use meaningful benchmarks and mechanism-preserving null models.
+9. Examine candidate distributions, not only the single best run.
+10. Model realistic costs, slippage and execution assumptions.
+11. Separate IS, walk-forward, OOS and final HOLDOUT.
+12. Preregister pass/fail criteria and falsification tests.
+13. Assess statistical power and parameter stability.
+14. Control multiple testing and optimization overfit.
+15. Use dependence-aware bootstrap/resampling, not simplistic IID assumptions.
+16. Keep source, hypothesis, experiment, result and rejected path in a research log.
+17. Permit the engine/AI to reject a strategy honestly.
+
+These are hard product requirements, not optional prompt suggestions.
+
+### 9.3 Builder and conversation workflow
+
+Target workflow:
+1. User opens Builder with an optional exact strategy, implementation, run, account or case context.
+2. AI identifies which evidence it can actually access and what remains unknown.
+3. AI critiques/refines the thesis; owner approves it.
+4. AI constructs the candidate MODEL and registers the proposed variable space.
+5. User reviews hard constraints/preferences and approves the research plan.
+6. AI invokes bounded deterministic tools; each action gets an immutable Run ID.
+7. AI explains results, gaps and next experiments with source/run citations.
+8. User may accept a candidate into the strategy lineage, reject it or request a new trial.
+9. Saved conversations remain linked to the exact case and strategy context; reopening restores the same context.
+
+The current thesis endpoint is a narrow critique request, not a complete Builder. No repository or private account access is implied unless an explicit, authorized tool is present.
+
+### 9.4 AI tool system
+
+Planned tool categories:
+- strategy/catalog/source retrieval;
+- dataset inventory, coverage and readiness;
+- MODEL creation/check;
+- deterministic backtest/replay;
+- optimization and validation orchestration;
+- report/metric/Monte Carlo retrieval;
+- strategy comparison and book construction;
+- deployment/account observation and reconciliation retrieval;
+- prop-firm rule lookup and evidence fetch;
+- VideoMind/video evidence extraction;
+- local export/compile/parity status.
+
+All tools:
+- have explicit schemas and permission scopes;
+- log input, output, tool version, source IDs and actor;
+- use immutable run/artifact IDs;
+- enforce user/account ownership and secret isolation;
+- fail closed on missing authorization/data;
+- never silently mutate a strategy, account or live terminal.
+
+### 9.5 Numeric-claim validator
+
+Every AI numeric claim must be supported by a deterministic result or source record with:
+- Run ID / deployment / account scope;
+- metric definition and units;
+- input period and sample size;
+- source/data revision and costs;
+- confidence interval/limitations where relevant.
+
+If the tool output is unavailable or incomplete, the AI says so. It cannot invent a ranking, pass probability, risk figure or account balance.
+
+---
+
+## 10. VideoMind and strategy reconstruction
+
+VideoMind is the proposed video-based strategy reconstruction capability, separate from ordinary Builder chat.
+
+Target flow:
+1. User supplies video(s) and a goal.
+2. System captures URL/file identity, hash, title/author where available, duration and time ranges.
+3. Vision/audio processing creates timestamped evidence from frames, OCR, transcript, scene observations and visible code.
+4. Every extracted claim is tagged `OBSERVED`, `INFERRED`, `CONFLICTING`, `UNKNOWN` or `NOT SHOWN`.
+5. Reconstructed MODEL and Python reference code are linked to source timecodes.
+6. Reconstruction parity compares the author's demonstrated rules, trade events, equity, drawdown and metrics.
+7. Only after reconstruction is frozen does independent EdgeOS Validation SOP v2.4 validation begin.
+
+Important:
+- Reconstructing an author's demonstrated system is not EdgeOS strategy selection.
+- Faithful `RECON_PARITY` alone does not consume an EdgeOS research era or increment N_trials, under the exact boundary in SOP v2.4.
+- Optimization or performance-driven rule/parameter exploration is new EdgeOS research and is counted.
+- Missing visible source lines must remain explicit; no invented code.
+- Generated code runs only in an isolated sandbox with resource/dependency limits.
+- EdgeOS does not execute generated code on broker terminals.
+
+Current status: `PLANNED`. VideoMind repository v0.5.0 capabilities were owner-reported and partially inspected; end-to-end, container, multi-user security and hosting readiness remain unverified. No EdgeOS integration/hosting/spend is authorized.
+
+---
+
+## 11. Accounts, integrations and read-only deployment monitoring
+
+### 11.1 Accounts
+
+The Accounts workspace should support:
+- multiple private broker/prop connections or imported account records;
+- verified account identity, platform, broker/server, product, demo/live, currency, leverage and rule revision;
+- balance/equity/floating P&L/margin snapshots and freshness;
+- open positions/orders where the source supports them;
+- complete native trade/deal import where available;
+- statement reconciliation and external cash flows;
+- strategy/deployment attribution via magic/comment/tag and exact mapping;
+- unmatched trade worklist;
+- private account history and access audit;
+- account-specific daily/overall allowance and prop status.
+
+No account is required for research or Library access.
+
+### 11.2 Myfxbook
+
+Myfxbook can provide useful read-only account observations, but its last-50-trade history limitation and absent stable identifiers/magic/volume fields prevent it from being a guaranteed complete strategy ledger. It must display its source coverage and limitations. Native MT5 exports are needed where complete execution reconciliation is required.
+
+INT-02's prior review/acceptance is not permission to claim full account reconciliation or a new private backend exists. INF-01/INT-01 own the protected account storage, auth, import and reconciliation dependencies.
+
+### 11.3 Native MT5/NT8
+
+- MT5 terminal export/import is broker/server-specific.
+- NT8 actual executions are not inferred from Python runs or MT5 records.
+- Preserve order/deal/fill identifiers and partial-fill relationships.
+- Account connections remain read-only.
+- Actual deployment state must be proven from terminal/account evidence, not assumed from a set-file manifest.
+
+### 11.4 Live monitoring
+
+EdgeOS consumes the Live Validation and Maintenance standard:
+- deployment identity and binary/input hashes;
+- preflight and terminal health observations;
+- daily account snapshots and reconciliation;
+- weekly live-vs-reference replay/parity;
+- rolling live health and uncertainty;
+- account/firm rule state and joint book risk;
+- incident/change/retirement history.
+
+It presents alerts and recommendations. It does not place/modify/close orders, restart terminals, deploy binaries or alter risk controls.
+
+---
+
+## 12. Prop Firm and account-product intelligence
+
+The Prop Firm capability is account/product specific, not a single generic risk percentage calculator.
+
+Required components:
+- firm/product rule registry with official source, accessed/effective date and version hash;
+- separate account products and evaluation/funded phases;
+- daily reset timezone, EOD/intraday trailing drawdown, static/max loss, consistency and profitable-day rules;
+- payout eligibility, cycles, splits, minimum balance and withdrawal mechanics;
+- prohibited practices, news/holding, instruments, contract caps and automation/IP rules where applicable;
+- exact book/strategy sizing under legal increments;
+- path-dependent rule-state simulation;
+- pass/fail/payout probability and time distributions;
+- historical pass-rate and observed account-attempt timeline;
+- reasoned failure analysis and limits on intraday/floating evidence.
+
+An official rule cannot be copied from a similarly named account. Every product is isolated and effective-dated. No simulator output is firm certification.
+
+Current website implementation: shell/partial route only. Portfolio-Research contains firm-specific offline reports and set files, but these do not establish that the EdgeOS on-site simulator exists.
+
+---
+
+## 13. Reporting, exports and shared presentation
+
+A reproducible report/handout is a rendered view of immutable engine evidence.
+
+Target exports:
+- overview/verdict;
+- performance/equity;
+- quality/risk;
+- strategy diagnostics/reliability or book allocation/risk.
+
+Export formats:
+- PNG pages;
+- combined PDF;
+- optional machine-readable JSON;
+- provenance manifest and source/run references.
+
+Rules:
+- maximum four visual pages unless the user asks for a larger report;
+- no copied trade ledger inside an export if it creates privacy risk;
+- charts/tables carry the run ID, period, source, sample and cost basis;
+- Search, OOS and HOLDOUT stay distinct;
+- private account exports remain private;
+- browser receives compressed summaries, fan bands and histogram bins, not thousands of raw Monte Carlo paths.
+
+---
+
+## 14. Economic calendar, market context and Overview intelligence
+
+OVW-01 owns future provenance-aware Overview intelligence:
+- event title and publisher/source;
+- event time with UTC offset and user display timezone;
+- impact/country/currency;
+- forecast/previous/actual only when provided by the source;
+- source observation time and freshness;
+- historical vs upcoming event labels;
+- missing/stale/unavailable state;
+- link to authoritative source.
+
+ForexFactory was selected as the primary calendar candidate, with official BLS pages as cross-checks for relevant releases. Terms/attribution and server-side fetching must be reviewed before production. News articles remain link-only unless a supported licensed source exists. Do not scrape around provider protections or invent market regimes from account P&L.
+
+---
+
+## 15. Native platform, compiler and on-site/local actions
+
+### 15.1 Platform verification hierarchy
+
+EdgeOS needs explicit levels of proof:
+1. platform-free core replay;
+2. execution/risk policy test;
+3. adapter/transport test;
+4. native terminal test/compile;
+5. broker/demo forward observation.
+
+Each report states which levels ran. A simulated fill is never labelled broker-accepted.
+
+### 15.2 On-site/local runner
+
+Planned local actions may include:
+- inspect approved local data directories and create inventories;
+- validate and standardize user-uploaded history into reversible revisions;
+- run deterministic Python research/backtests within explicit resource limits;
+- run robustness, statistics and book simulations with pinned seeds;
+- generate report artifacts and manifests;
+- compile MQL5 through a verified MetaEditor route;
+- compile/test NT8 only through a verified authorized route;
+- run isolated native tester/parity jobs;
+- compare repository artifacts to actual terminal deployment evidence;
+- package a reviewed strategy source/build/export for manual user installation.
+
+Every local job has:
+- explicit user-approved scope;
+- project root/allowlist and environment identity;
+- no secret collection unless separately authorized;
+- no writes outside the approved output workspace;
+- idempotent run key;
+- logs and artifact hashes;
+- resource/time budgets;
+- immutable result record;
+- cancel/rollback where applicable.
+
+### 15.3 Actions not authorized by this site specification
+
+- Broker order placement, modification or closing.
+- Live EA attach/detach or parameter modification.
+- Automatic account flattening, hedging or capital transfer.
+- Credential rotation or account password access.
+- Paid data/API/compute/hosting without separate approval.
+- Deployment to a new site/Worker/backend or changes to production bindings without a release gate.
+- Automatic code changes to currently deployed strategy logic.
+- Publishing private strategy source/account records.
+
+A later operational-action capability requires a separate permission model and owner approval. It is not implied by the existence of an on-site runner or AI tool.
+
+---
+
+## 16. Security, privacy and runtime boundaries
+
+### 16.1 Public vs private data
+
+Public static assets may contain only explicitly allowlisted HTML/CSS/JS and approved public strategy aggregates/charts.
+
+Private:
+- account identifiers and statements;
+- broker credentials and tokens;
+- account snapshots, balances, equity, positions and private execution history;
+- proprietary strategy source and completed private MODELs;
+- private data uploads, research artifacts and run details;
+- terminal/server/VPS details.
+
+A public repository is not a safe store for private account-level records. A static website cannot authorize users. Private account data must be served only through authenticated, owner-scoped server-side routes.
+
+### 16.2 Authentication and access
+
+Target:
+- owner-scoped authentication for private records;
+- per-account permissions and read-only provider scopes;
+- secret custody server-side only;
+- audit log of access and account/integration changes;
+- tenant isolation and cross-account query tests;
+- no private identifier leakage in browser bundles, public artifacts or logs;
+- expiry, revoke/disconnect and recovery flows;
+- explicit retention and deletion policies.
+
+INF-01 owns private auth/storage/processing. INT-01 owns native import/attribution/reconciliation. OPS-01 owns production hardening, backups and operational evidence.
+
+### 16.3 Infrastructure policy
+
+- Free tier only unless the owner explicitly authorizes spend.
+- Keep heavy Python compute outside the request/Worker path.
+- Keep Worker/API layer thin.
+- No public artifact bucket for private runs.
+- No duplicate site or alternate production Worker.
+- Preserve current public allowlist and private 404 / unauthenticated API 401 protections until a separate approved auth design replaces them.
+- CI/report generation must remain path-isolated; documentation-only changes must not regenerate expensive strategy/prop reports.
+
+---
+
+## 17. Capability register — stable IDs and current work packages
+
+The issue status below reflects the GitHub tracker state inspected on 2026-12-17. Product implementation state is not inferred from issue state alone; use the evidence notes above and the linked source records.
+
+### 17.1 Core product, UI and workspace
+
+| Stable ID | Issue | Capability | Tracker state | Product status |
+|---|---:|---|---|---|
+| UI-09 | #10 | KPI definitions and drawdown peak/date/duration | Backlog | Planned |
+| UI-10 | #11 | Full Strategy Monitor modes and interactions | Awaiting user verification for D-31 subset | Partial; full scope remains planned |
+| UI-11 | #12 | Display controls | Ready | Partial/awaiting verification |
+| UI-12 | #13 | Strategy detail chart/metrics layout | Awaiting user verification | Partial |
+| UI-13 | #14 | Desktop responsive layout | Awaiting user verification | Acceptance pending |
+| UI-14 | #15 | Dedicated phone navigation/layout architecture | Awaiting user verification | Acceptance pending |
+| UI-15 | #16 | Phone pull-to-refresh | Backlog | Planned |
+| UI-16 | #17 | Table sorting | Awaiting user verification | Acceptance pending |
+| UI-18 | #18 | Button/pointer interaction audit | Backlog | Planned |
+| UI-19 | #19 | Mobile safe areas/browser viewport | Awaiting user verification | Acceptance pending |
+| UI-20 | #20 | Mobile desktop-site scrollbar usability | Awaiting user verification | Acceptance pending |
+| UI-21 | #21 | Overview equity scope and matching trade drilldown | Ready | Existing single-scope subset; full query/ledger contract planned |
+| DISC-01 | #22 | Product reference audit and UX/data architecture | Awaiting user verification | Design recorded; acceptance pending |
+| LIB-01 | #27 | Strategy Library and deep strategy detail | Awaiting user verification | Partial |
+| UI-22 | #36 | Progressive equity reveal | Awaiting user verification | Implementation/release evidence exists; acceptance pending |
+| WEB-01 | #46 | Modern-web baseline, semantic/CSP/security quality | Backlog | Planned |
+| CHART-01 | #49 | Exact run-bound OHLC strategy chart | Backlog | Planned/deferred |
+
+### 17.2 Data, accounts and execution evidence
+
+| Stable ID | Issue | Capability | Tracker state | Product status |
+|---|---:|---|---|---|
+| DATA-01 | #23 | Canonical research/execution ledgers, entities, metrics and provenance | Backlog / P0 | Planned foundation |
+| INF-01 | #24 | Private auth, storage, scheduled processing and access control | Blocked | Not complete |
+| INT-01 | #25 | Native MT5/NT8 import, attribution and reconciliation | Backlog | Planned |
+| INT-02 | #26 | Myfxbook read-only account sync/limitation record | Closed | Prior scope accepted; provider coverage still incomplete for full ledger |
+| DATA-02 | #37 | Market-data Settings, uploads and broker-scoped interval replacement | Backlog | Planned |
+| DATA-03 | #48 | Automated market-data ingestion and source-preserving storage | Backlog / Gate 9 dependency | Deferred/blocked |
+| DATA-04 | #56 | Local IC Markets CFD OHLCV extraction and USTEC coverage audit | In progress | Active owner-directed data task; no promotion or engine change |
+| CTX-02 | #39 | Project-isolated shared continuity and verified graph health | Awaiting user verification | Planning/spec review only; installation not accepted |
+
+### 17.3 Engines, AI, Portfolio and operations
+
+| Stable ID | Issue | Capability | Tracker state | Product status |
+|---|---:|---|---|---|
+| ENG-01 | #28 | Python research/backtesting engine | Backlog | Not implemented as a full run engine |
+| RPT-01 | #29 | Reporting and research-vs-execution comparison | Backlog | Planned |
+| AI-01 | #30 | Structured AI Research Workbench and thesis safeguards | Backlog | Narrow critique endpoint exists; full workbench planned |
+| BUILD-01 | #31 | Strategy Builder and code-generation workflow | Backlog | Not complete |
+| PORT-01 | #32 | Portfolio Lab and Prop Firm Simulator | Backlog | Shell/offline research inputs; on-site solver/simulator planned |
+| OVW-01 | #33 | Overview intelligence and Economic Calendar | Backlog | Planned |
+| OPS-01 | #34 | Production hardening, privacy, backup and operational evidence | Backlog | Planned |
+| PLAT-01 | #45 | Platform portability contract and five-level verification | Backlog | Documentation/contract exists; implementation not started |
+| VM-01 | #57 | VideoMind reconstruction, evidence parity and independent validation | Backlog | Not integrated; hosting/spend not authorized |
+
+### 17.4 Product-level items not allowed to disappear
+
+The following capabilities remain in the product even if no separate open issue currently owns their full implementation:
+- user-owned strategy workspaces and generated sub-strategies;
+- named parameter configurations and saved configuration index;
+- set-file import/export with validation and round-trip verification;
+- source/code shell, version history and source-to-run provenance;
+- optimizer ranges/steps, budgets, grid and advanced search;
+- market/instrument/session coverage and realistic costs;
+- IS/OOS/holdout and walk-forward evaluation;
+- return distributions, bootstrap intervals and confidence;
+- historical prop challenge attempts and account fit;
+- multiple book combinations, correlation, overlap and constrained allocation;
+- AI evidence retrieval, tool invocation, code generation and result explanation;
+- local/on-site Python and native compile/parity workflow;
+- incident, approval and deployment audit.
+
+Keep these in this master capability register even if their implementation issue is later split or renamed.
+
+---
+
+## 18. Dependencies and implementation sequence
+
+This is a dependency map, not permission to start every item.
+
+1. **Canonical data and identity foundations** — DATA-01, INF-01, INT-01. Preserve research/execution separation, ownership, source revisions and permissions.
+2. **Research data ingestion** — DATA-02, DATA-03, DATA-04. Validate actual coverage and source contracts before activating datasets.
+3. **Python engine and report contract** — ENG-01, RPT-01. Reproducible runs and deterministic analytics must exist before rich result surfaces claim full functionality.
+4. **Platform parity** — PLAT-01 and native adapter/compiler slices. Python reference and native implementation remain distinct.
+5. **Library and Overview data wiring** — LIB-01, UI-10/21/12, CHART-01. One canonical run/query powers all views.
+6. **Statistical risk and Portfolio/Prop** — Stage 5/5b engine, PORT-01 and product-specific rules. Joint account/book data and official rules are required.
+7. **AI Research Workbench and Builder** — AI-01/BUILD-01 consume the deterministic services and approved evidence; they do not precede or replace them.
+8. **Accounts and live monitoring** — INF-01/INT-01 plus the Live Validation and Maintenance standard. Start with read-only observation and reconciliation.
+9. **Overview intelligence/calendar** — OVW-01 with source, attribution, timezone and freshness verified.
+10. **Production hardening/backup and integration** — OPS-01, WEB-01 and release-specific tests.
+
+Documentation, read-only audits and design can proceed before an implementation dependency is complete. A UI shell or local prototype does not remove the data/engine/security gate.
+
+---
+
+## 19. Acceptance and evidence for each capability
+
+Every feature must have:
+- stable capability ID and owner;
+- a user problem/purpose and product surface;
+- a current state and exact missing work;
+- input data contract and required identity/provenance;
+- deterministic calculation/engine owner where numeric;
+- dependencies and permissions;
+- desktop and phone interaction behavior where UI applies;
+- empty/error/stale/partial/unavailable states;
+- automated tests and real-browser regression where applicable;
+- before/after screenshots for phone and desktop where UI changes;
+- source SHA/commit, diff and CI result;
+- release/deployment proof when publishing;
+- owner acceptance recorded separately.
+
+An AI, chart or report must not claim `LIVE`, `VALIDATED`, `RANKED`, `COMPLIANT`, `PARITY-PASS` or `PORT-ELIGIBLE` from a label alone. Its state must link to the underlying accepted evidence.
+
+---
