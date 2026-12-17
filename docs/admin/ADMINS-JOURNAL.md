@@ -804,3 +804,23 @@ The queue is dependency-based, not a calendar booking:
 5. VM-01 remains backlog/planning until the owner selects an implementation window and separately approves integration, cost and security gates.
 
 No timed automation, paid resource, data download, code change, merge, main push, release or deployment was created or authorized by this journal entry.
+
+
+### AJ-2026-12-17-008 — Video reconstruction parity is not EdgeOS research consumption
+
+**Source:** Direct owner correction dated 2026-12-17.  
+**Status:** ACCEPTED; supersedes the conflicting consumption wording in AJ-007 / VM-01.
+
+The earlier blanket rule that a period shown in a strategy video becomes consumed for EdgeOS research is withdrawn.
+
+**Author-demo reconstruction parity is an engineering lane.** Historical data, trades, equity curves and published metrics may be used solely to reproduce the author's demonstrated system and compare the recreated implementation with those targets. This activity:
+- is not EdgeOS strategy search, selection or validation;
+- does not by itself consume EdgeOS IS/OOS/HOLDOUT;
+- does not increment EdgeOS cumulative `N_trials`;
+- does not grant an EdgeOS validation verdict or credit for the author's published results.
+
+After the reconstructed rules, implementation, configuration and parity evidence are frozen, EdgeOS begins its own full research lifecycle under the current SOP: specification, data readiness, freeze, IS, robustness, walk-forward where applicable, statistical selection, one-shot OOS, eligible one-shot HOLDOUT, risk and later platform/forward stages.
+
+**Boundary:** Only faithful reproduction corrections are permitted in the parity-only lane (transcription/code recovery, missing displayed settings, clock/session, data mapping, costs and execution semantics). Strategy-rule/parameter exploration, optimization, selection, filtering or debugging intended to improve strategy performance is EdgeOS research. Record it as a new IS trial, increment `N_trials`, and apply all relevant SOP gates. If a period/configuration was independently used for EdgeOS research/selection/validation, its consumption status follows that actual use; mere parity viewing is not sufficient.
+
+VM-01 #57 has been corrected. SOP v2.4, MODEL v2.4 and RUNLOG v2.4 revised artifacts have been prepared locally. Library upload was throttled for three hours, so the persistent Library copies remain at their prior version until upload can be retried. No existing v2.3 Library file was overwritten. No code, data, strategy or deployment changes were made.
