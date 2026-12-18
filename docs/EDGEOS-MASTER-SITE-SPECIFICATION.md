@@ -1,6 +1,6 @@
 # EdgeOS Master Site Specification and Capability Register
 
-**Version:** 1.1  
+**Version:** 1.2  
 **Baseline date:** 2026-12-17  
 **Last updated:** 2026-12-18  
 **Owner:** Eric  
@@ -743,6 +743,22 @@ The AI engine is intended to become a complete on-site agent workspace integrate
 
 The harness must run heavy compute and command execution outside the thin static-site/Worker request path. It must respect INF-01 authentication, tenant isolation, secret custody, retention and access-audit requirements. This is a product target, not a claim that the current Builder already has IDE or autonomous-agent capabilities.
 
+### 9.9 Claude-facing experience and managed MCP/plugin/skill catalogue
+
+AI-05 is the planned EdgeOS product surface for the Claude-facing interface and the management of external MCP servers, plugins and skills. It complements rather than replaces AI-01's research safeguards, AI-02's provider/model connections, AI-04's agent harness and CTX-02's shared continuity/project-isolation design.
+
+- Inspect the current Claude interface and relevant workflows directly before selecting the EdgeOS equivalents. Record observed features separately from proposed adaptations. Integrate only Claude capabilities that serve EdgeOS Research, Builder, Library, Portfolio and permitted workspace workflows; do not imply that every Claude feature will be copied.
+- Provide an in-product catalogue and management surface. An authorized user can discover, add, configure, enable, disable, update and remove supported MCP servers, plugins and skills.
+- The initial first-class integrations are **Caveman**, **Context-mode** and **Graphify**. They must retain their distinct purposes and tool contracts; do not collapse them into one generic plugin or duplicate CTX-02's continuity implementation.
+- Support user-added integrations through a documented source/onboarding flow. Show publisher/source, version, compatibility, capabilities, permissions/scopes, project access, health, update history and current status before and after installation.
+- Automatically check for and apply compatible updates so installed integrations remain current. Validate compatibility before activation; preserve the last known-good version; report failed, blocked or incompatible updates; retain rollback and an auditable update history. Do not silently leave an integration stale or silently broaden its permissions.
+- Credentials and access tokens remain server-side or in an approved protected store. Apply least privilege, explicit project scoping, secret redaction and permission review. No connector may read another project's state unless separately authorized.
+- Tool execution uses AI-04's typed schemas, isolation, resource limits, provenance and audit records. A plugin's presence is not permission to invoke every action it exposes.
+- Privileged, destructive, external-write or account-related actions require the appropriate user approval. MCPs, plugins and skills cannot place broker orders, modify live terminals, move capital or change account state through EdgeOS.
+- Failed installation/update must leave the prior healthy integration usable where possible, otherwise mark it unavailable and explain why. Never report a successful update without verifying the installed version and health.
+
+Current state: **PLANNED** under [AI-05 #69](https://github.com/EricOsas/edgeos/issues/69). No MCP/plugin/skill catalogue, automatic update service or Claude-facing integration is claimed as implemented.
+
 ---
 
 ## 10. VideoMind and strategy reconstruction
@@ -1027,13 +1043,13 @@ Existing issue status reflects tracker state inspected on 2026-12-17; newly adde
 | UI-13 | #14 | Desktop responsive layout | Awaiting user verification | Acceptance pending |
 | UI-14 | #15 | Dedicated phone navigation/layout architecture | Awaiting user verification | Acceptance pending |
 | UI-15 | #16 | Phone pull-to-refresh | Backlog | Planned |
-| UI-16 | #17 | Table sorting | Awaiting user verification | Acceptance pending |
+| UI-16 | #17 | Table sorting | Closed — owner-verified 2026-12-18 | Implemented; ascending/descending toggles owner-accepted |
 | UI-18 | #18 | Button/pointer interaction audit | Backlog | Planned |
 | UI-19 | #19 | Mobile safe areas/browser viewport | Awaiting user verification | Acceptance pending |
 | UI-20 | #20 | Mobile desktop-site scrollbar usability | Awaiting user verification | Acceptance pending |
 | UI-21 | #21 | Overview equity scope and matching trade drilldown | Ready | Existing single-scope subset; full query/ledger contract planned |
-| DISC-01 | #22 | Product reference audit and UX/data architecture | Awaiting user verification | Design recorded; acceptance pending |
-| LIB-01 | #27 | Strategy Library and deep strategy detail | Awaiting user verification | Partial |
+| DISC-01 | #22 | Product reference audit and UX/data architecture | Open — owner says still pending | Not accepted; proper RoboQuant and Claude-interface porting remain unfinished |
+| LIB-01 | #27 | Strategy Library and deep strategy detail | Open — partial owner verification | Only canonical identity and platform-specific implementations/versions accepted; deep detail and Research backtest variant remain incomplete |
 | UI-22 | #36 | Progressive equity reveal | Awaiting user verification | Implementation/release evidence exists; acceptance pending |
 | UI-23 | #63 | Responsive chart/table fit policy and monthly heatmap sizing | Backlog | Planned; no site-wide fit policy verified |
 | UI-24 | #64 | Shared startup/sidebar wordmark and refined fill transition | Backlog | Planned; current splash has a separate outline/fill treatment |
@@ -1052,7 +1068,7 @@ Existing issue status reflects tracker state inspected on 2026-12-17; newly adde
 | DATA-02 | #37 | Market-data Settings, uploads and broker-scoped interval replacement | Backlog | Planned |
 | DATA-03 | #48 | Automated market-data ingestion and source-preserving storage | Backlog / Gate 9 dependency | Deferred/blocked |
 | DATA-04 | #56 | Local IC Markets CFD OHLCV extraction and USTEC coverage audit | In progress | Active owner-directed data task; no promotion or engine change |
-| CTX-02 | #39 | Project-isolated shared continuity and verified graph health | Awaiting user verification | Planning/spec review only; installation not accepted |
+| CTX-02 | #39 | Project-isolated shared continuity and verified graph health | Open — plan reviewed at high level | No code tasks or global installation authorized; EdgeOS-facing catalogue/UI is tracked separately in AI-05 |
 
 ### 17.3 Engines, AI, Portfolio and operations
 
@@ -1070,6 +1086,7 @@ Existing issue status reflects tracker state inspected on 2026-12-17; newly adde
 | AI-02 | #60 | Multi-provider API connections, credential rotation and provider-scoped model combos | Backlog | Planned; current production path uses one provider connection and fixed model allowlist |
 | AI-03 | #61 | Optional dual-loop model audit and revision workflow | Backlog | Planned; no independent pre-action reviewer exists |
 | AI-04 | #62 | Full on-site agent harness, coding workspace, tool runner and scheduled automations | Backlog | Planned; current Builder is a narrow advisory endpoint |
+| AI-05 | #69 | Claude-facing EdgeOS interface and managed MCP/plugin/skill catalogue | Backlog | Planned; no catalogue, automatic updater or integrated Claude-facing workflow implemented |
 | LIVE-01 | #59 | Account-specific live strategy candidate shortlist and eligibility view | Backlog | Planned UI/orchestration; existing live methodology remains authoritative |
 | FAIL-01 | #66 | Evidence-led Strategy Failure Analysis and isolated diagnostic experiment plans | Backlog | Planned; no automated strategy repair or modification |
 
@@ -1087,6 +1104,7 @@ The following capabilities remain in the product even if no separate open issue 
 - historical prop challenge attempts and account fit;
 - multiple book combinations, correlation, overlap and constrained allocation;
 - AI evidence retrieval, provider/model routing, tool invocation, optional independent audit, code generation and result explanation;
+- user-facing MCP/plugin/skill catalogue, safe source onboarding, project-scoped permissions, automatic compatible updates and rollback;
 - project/chat/strategy workspaces, per-task artifacts, resumable task execution and scheduled research/report automations;
 - account-specific live strategy eligibility and operator review, backed by the existing live standard and Stage 5b;
 - evidence-led Strategy Failure Analysis that diagnoses underperformance and recommends isolated experiments without changing frozen strategy versions;
@@ -1101,7 +1119,7 @@ Keep these in this master capability register even if their implementation issue
 
 | Stable ID | Issue | Capability | Tracker state | Product status |
 |---|---:|---|---|---|
-| GOV-01 | #1 | Phase 0 project-record consolidation and execution tracking | Awaiting user verification | Governance documentation delivery is recorded on main; owner review/acceptance remains pending |
+| GOV-01 | #1 | Phase 0 project-record consolidation and execution tracking | Closed — owner-accepted 2026-12-18 | Core governance consolidation accepted; inaccessible historical conversation migration remains an explicit coverage limit |
 
 ---
 
