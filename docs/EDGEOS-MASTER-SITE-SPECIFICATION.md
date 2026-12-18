@@ -1015,6 +1015,7 @@ The issue status below reflects the GitHub tracker state inspected on 2026-12-17
 | UI-22 | #36 | Progressive equity reveal | Awaiting user verification | Implementation/release evidence exists; acceptance pending |
 | UI-23 | Pending | Responsive chart/table fit policy and monthly heatmap sizing | Pending issue creation | Planned; no site-wide fit policy verified |
 | UI-24 | Pending | Shared startup/sidebar wordmark and refined fill transition | Pending issue creation | Planned; current splash has a separate outline/fill treatment |
+| BRAND-01 | Pending | Reference-neutral wording and asset/code hygiene across shipped product | Pending issue creation | Planned; source audit found direct reference wording in shipped application JS |
 | WEB-01 | #46 | Modern-web baseline, semantic/CSP/security quality | Backlog | Planned |
 | CHART-01 | #49 | Exact run-bound OHLC strategy chart | Backlog | Planned/deferred |
 
