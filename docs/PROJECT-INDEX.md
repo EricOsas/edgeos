@@ -1,6 +1,16 @@
 # EdgeOS project index
 
-## 2026-11-20 — current Myfxbook Free-only implementation and requirement preservation
+## 2026-12-18 — owner verification and capability-gate reconciliation
+
+- [UI-16 #17](https://github.com/EricOsas/edgeos/issues/17): table sorting and ascending/descending toggles owner-verified; issue closed as completed.
+- [DISC-01 #22](https://github.com/EricOsas/edgeos/issues/22): still pending. The owner has not accepted the research/design packet; RoboQuant and Claude interface porting remain unfinished.
+- [LIB-01 #27](https://github.com/EricOsas/edgeos/issues/27): partial verification only. Canonical strategy identity and platform-specific implementations/versions are accepted; the full strategy detail page, Chart/Prop Firm/Risk work and Research Strategy Backtest variant remain incomplete.
+- [CTX-02 #39](https://github.com/EricOsas/edgeos/issues/39): the owner considers the current plan acceptable at a high level. This does not authorize code tasks or global installation. The wider AI integration requirement is separate.
+- [AI-05 #69](https://github.com/EricOsas/edgeos/issues/69): planned Claude-facing interface and user-managed MCP/plugin/skill catalogue, initially including Caveman, Context-mode and Graphify, with automatic compatible updates.
+- [GOV-01 #1](https://github.com/EricOsas/edgeos/issues/1): core governance consolidation accepted subject to the explicit limitation that complete historical migration across inaccessible conversations is not proven.
+- PRIV-01 [#40](https://github.com/EricOsas/edgeos/issues/40) closed on 2026-11-19. The separate 2026-11-18 entry below records the pre-containment state, not a current publication hold.
+
+## 2026-11-20 — Myfxbook Free-only implementation and requirement preservation (dated decision snapshot)
 
 - [Requirement register](requirements/REQUIREMENT-REGISTER.md): latest user's full request mapped to parent issues, statuses, criteria and dependencies; historical migration coverage remains explicitly incomplete.
 - [Current state](PROJECT-STATE.md), [decisions](DECISIONS.md) and [roadmap](ROADMAP.md): Workers/D1 Free only, no spend/production changes, isolated branch, plan-sign-in prerequisite, then real staging feasibility proof under #24/#26.
@@ -8,9 +18,9 @@
 - Original untracked Myfxbook Paid-era proposal is preserved exactly, not committed or rewritten; latest Free-only instruction supersedes its financial recommendations.
 - PRIV-01 #40 and UI-ACC #44 stay closed; historical evidence/reconciliation gaps remain declared. No fresh live-production or account-payload inspection claim.
 
-## 2026-11-18 — priority: account privacy boundary, then Myfxbook architecture (historical; current priority above)
+## 2026-11-18 — account privacy boundary and Myfxbook architecture (historical snapshot; later closure supersedes pending status)
 
-- [PRIV-01 #40](https://github.com/EricOsas/edgeos/issues/40): account observations are private. Source allowlist and negative tests fixed on branch `fix/priv-01-account-publication`; **live containment still pending** for both the here.now site and the `edgeos-ai` Worker asset.
+- [PRIV-01 #40](https://github.com/EricOsas/edgeos/issues/40): account observations are private. Source allowlist and negative tests fixed on branch `fix/priv-01-account-publication`; **live containment was pending at this 2026-11-18 checkpoint** for both the here.now site and the `edgeos-ai` Worker asset; [PRIV-01 #40](https://github.com/EricOsas/edgeos/issues/40) was subsequently closed on 2026-11-19.
 - [PRIV-01 containment record](research/PRIV-01-CONTAINMENT-2026-11-18.md) and [sanitized evidence](research/evidence/PRIV-01-containment-2026-11-18.json): unauthenticated 200 on both origins, no payload read, cache and log limitations stated.
 - [Myfxbook architecture decision gate](research/MYFXBOOK-ARCHITECTURE-DECISION-GATE-2026-11-18.md): 14 decision areas with candidates, costs and unapproved recommendations; Tasks 1–8 blocked until approved.
 
