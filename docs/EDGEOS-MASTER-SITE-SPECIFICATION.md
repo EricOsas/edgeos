@@ -1048,8 +1048,8 @@ Existing issue status reflects tracker state inspected on 2026-12-17; newly adde
 | UI-19 | #19 | Mobile safe areas/browser viewport | Awaiting user verification | Acceptance pending |
 | UI-20 | #20 | Mobile desktop-site scrollbar usability | Awaiting user verification | Acceptance pending |
 | UI-21 | #21 | Overview equity scope and matching trade drilldown | Ready | Existing single-scope subset; full query/ledger contract planned |
-| DISC-01 | #22 | Product reference audit and UX/data architecture | Open — owner says still pending | Not accepted; proper RoboQuant and Claude-interface porting remain unfinished |
-| LIB-01 | #27 | Strategy Library and deep strategy detail | Open — partial owner verification | Only canonical identity and platform-specific implementations/versions accepted; deep detail and Research backtest variant remain incomplete |
+| DISC-01 | #22 | Product reference audit and UX/data architecture | Backlog — owner says still pending | Not accepted; proper RoboQuant and Claude-interface porting remain unfinished |
+| LIB-01 | #27 | Strategy Library and deep strategy detail | Backlog — partial owner verification | Only canonical identity and platform-specific implementations/versions accepted; deep detail and Research backtest variant remain incomplete |
 | UI-22 | #36 | Progressive equity reveal | Awaiting user verification | Implementation/release evidence exists; acceptance pending |
 | UI-23 | #63 | Responsive chart/table fit policy and monthly heatmap sizing | Backlog | Planned; no site-wide fit policy verified |
 | UI-24 | #64 | Shared startup/sidebar wordmark and refined fill transition | Backlog | Planned; current splash has a separate outline/fill treatment |
@@ -1068,7 +1068,7 @@ Existing issue status reflects tracker state inspected on 2026-12-17; newly adde
 | DATA-02 | #37 | Market-data Settings, uploads and broker-scoped interval replacement | Backlog | Planned |
 | DATA-03 | #48 | Automated market-data ingestion and source-preserving storage | Backlog / Gate 9 dependency | Deferred/blocked |
 | DATA-04 | #56 | Local IC Markets CFD OHLCV extraction and USTEC coverage audit | In progress | Active owner-directed data task; no promotion or engine change |
-| CTX-02 | #39 | Project-isolated shared continuity and verified graph health | Open — plan reviewed at high level | No code tasks or global installation authorized; EdgeOS-facing catalogue/UI is tracked separately in AI-05 |
+| CTX-02 | #39 | Project-isolated shared continuity and verified graph health | Backlog — plan reviewed/accepted at high level | No code tasks or global installation authorized; EdgeOS-facing catalogue/UI is tracked separately in AI-05 |
 
 ### 17.3 Engines, AI, Portfolio and operations
 
