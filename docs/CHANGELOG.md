@@ -1,5 +1,15 @@
 # EdgeOS changelog and evidence history
 
+## 2026-12-18 — owner review reconciliation and GOV-01 documentation correction
+
+- Recorded owner verification: UI-16 #17 table sorting and asc/desc toggles accepted; issue closed completed. DISC-01 #22 remains pending because RoboQuant and Claude-interface porting are unfinished. LIB-01 #27 acceptance is limited to canonical strategy identity and platform-specific implementations/versions; Chart, Prop Firm, Risk refinements and Research Strategy Backtest port remain unfinished.
+- Recorded CTX-02 #39 high-level plan review without authorizing code tasks or global installation. Created [AI-05 #69](https://github.com/EricOsas/edgeos/issues/69) for the planned Claude-facing EdgeOS interface and managed MCP/plugin/skill catalogue, including Caveman, Context-mode, Graphify, user-added integrations and automatic compatible updates.
+- Corrected AGENTS.md so the 2026-11-20 Myfxbook Free-only decision remains a cost/security constraint but no longer overrides later owner-directed task ordering.
+- Clarified the dated 2026-11-18 PRIV-01 pre-containment entry in PROJECT-INDEX.md; it was superseded by issue #40's 2026-11-19 completed closure. Updated PROJECT-STATE.md and the current index to state that chronology accurately.
+- Owner accepted the core GOV-01 consolidation with the limitation that inaccessible historical conversations have not been exhaustively migrated. No claim of complete historical recovery.
+- Documentation and issue-tracker changes only. No runtime/UI/data/schema/Worker/D1/auth/account/engine/VPS/broker or deployment change. No tests, screenshots, trading runs or live capability are claimed by this record.
+
+
 ## 2026-12-11 — Results tab: RoboQuant showcase port batch 1 shipped (`d1ec2b3`)
 - Batch 1a and 1b are integrated into the single Showcase card. Results now carries the commission line, a five-cell ratio grid, a `Daily | Per trade` equity basis toggle, a 7-column drawdown-period table with a 4-cell summary and pager, bootstrap confidence intervals as `Metric | Recorded | Low (2.5%) | Median | High (97.5%)`, unavailable cards for excursions, Alpha/Beta and trend regime that each name the missing input, a stacked win/loss percentage bar, a 12-bin trade return distribution, a 14-column monthly heat grid with a sticky first column, and a five-mode Net P&L table (Hourly / Daily / Weekly / Yearly / Weekday).
 - Two 1b guesses were corrected against the live RoboQuant run read on 2026-12-11: the histogram uses **12** slots, not 15, and monthly heat is a continuous ramp `a = 0.15 + 0.6·|v|/maxAbs` capped at 0.75 rather than four fixed steps. Colours bind to EdgeOS tokens `--heat-pos-rgb` / `--heat-neg-rgb` instead of RoboQuant's literal `rgb(0,200,83)` / `rgb(255,61,0)`, so both themes stay coherent.
