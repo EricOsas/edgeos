@@ -992,7 +992,7 @@ INF-01 owns private auth/storage/processing. INT-01 owns native import/attributi
 
 ## 17. Capability register — stable IDs and current work packages
 
-The issue status below reflects the GitHub tracker state inspected on 2026-12-17. Product implementation state is not inferred from issue state alone; use the evidence notes above and the linked source records.
+Existing issue status reflects tracker state inspected on 2026-12-17; newly added issue rows reflect GitHub state verified on 2026-12-18. Product implementation state is not inferred from issue state alone; use the evidence notes above and the linked source records.
 
 ### 17.1 Core product, UI and workspace
 
@@ -1013,9 +1013,9 @@ The issue status below reflects the GitHub tracker state inspected on 2026-12-17
 | DISC-01 | #22 | Product reference audit and UX/data architecture | Awaiting user verification | Design recorded; acceptance pending |
 | LIB-01 | #27 | Strategy Library and deep strategy detail | Awaiting user verification | Partial |
 | UI-22 | #36 | Progressive equity reveal | Awaiting user verification | Implementation/release evidence exists; acceptance pending |
-| UI-23 | Pending | Responsive chart/table fit policy and monthly heatmap sizing | Pending issue creation | Planned; no site-wide fit policy verified |
-| UI-24 | Pending | Shared startup/sidebar wordmark and refined fill transition | Pending issue creation | Planned; current splash has a separate outline/fill treatment |
-| BRAND-01 | Pending | Reference-neutral wording and asset/code hygiene across shipped product | Pending issue creation | Planned; source audit found direct reference wording in shipped application JS |
+| UI-23 | #63 | Responsive chart/table fit policy and monthly heatmap sizing | Backlog | Planned; no site-wide fit policy verified |
+| UI-24 | #64 | Shared startup/sidebar wordmark and refined fill transition | Backlog | Planned; current splash has a separate outline/fill treatment |
+| BRAND-01 | #65 | Reference-neutral wording and asset/code hygiene across shipped product | Backlog | Planned; source audit found direct reference wording in shipped application JS |
 | WEB-01 | #46 | Modern-web baseline, semantic/CSP/security quality | Backlog | Planned |
 | CHART-01 | #49 | Exact run-bound OHLC strategy chart | Backlog | Planned/deferred |
 
@@ -1045,10 +1045,10 @@ The issue status below reflects the GitHub tracker state inspected on 2026-12-17
 | OPS-01 | #34 | Production hardening, privacy, backup and operational evidence | Backlog | Planned |
 | PLAT-01 | #45 | Platform portability contract and five-level verification | Backlog | Documentation/contract exists; implementation not started |
 | VM-01 | #57 | VideoMind reconstruction, evidence parity and independent validation | Backlog | Not integrated; hosting/spend not authorized |
-| AI-02 | Pending | Multi-provider API connections, credential rotation and provider-scoped model combos | Pending issue creation | Planned; current production path uses one provider connection and fixed model allowlist |
-| AI-03 | Pending | Optional dual-loop model audit and revision workflow | Pending issue creation | Planned; no independent pre-action reviewer exists |
-| AI-04 | Pending | Full on-site agent harness, coding workspace, tool runner and scheduled automations | Pending issue creation | Planned; current Builder is a narrow advisory endpoint |
-| LIVE-01 | Pending | Account-specific live strategy candidate shortlist and eligibility view | Pending issue creation | Planned UI/orchestration; existing live methodology remains authoritative |
+| AI-02 | #60 | Multi-provider API connections, credential rotation and provider-scoped model combos | Backlog | Planned; current production path uses one provider connection and fixed model allowlist |
+| AI-03 | #61 | Optional dual-loop model audit and revision workflow | Backlog | Planned; no independent pre-action reviewer exists |
+| AI-04 | #62 | Full on-site agent harness, coding workspace, tool runner and scheduled automations | Backlog | Planned; current Builder is a narrow advisory endpoint |
+| LIVE-01 | #59 | Account-specific live strategy candidate shortlist and eligibility view | Backlog | Planned UI/orchestration; existing live methodology remains authoritative |
 
 ### 17.4 Product-level items not allowed to disappear
 
@@ -1088,7 +1088,7 @@ This is a dependency map, not permission to start every item.
 7. **AI provider and security foundation** — INF-01 and AI-02 establish owner-authenticated provider connections, secret custody, egress controls and cost limits before multi-provider use.
 8. **AI research, dual-loop and agent harness** — AI-01/AI-03/AI-04/BUILD-01 consume deterministic services and approved evidence; they do not precede or replace the engine, tests or owner gates.
 9. **Accounts, live monitoring and eligibility shortlist** — INF-01/INT-01, UI-10 and LIVE-01 consume the Live Validation and Maintenance standard, exact deployment evidence and Stage 5b; start read-only.
-10. **Responsive presentation and brand polish** — UI-12/UI-13/UI-16/UI-19/UI-23/UI-24 after shared layout contracts and existing chart/table owners are respected.
+10. **Responsive presentation and brand hygiene** — UI-12/UI-13/UI-16/UI-19/UI-23/UI-24/BRAND-01 after shared layout contracts and existing chart/table owners are respected.
 11. **Overview intelligence/calendar and production hardening** — OVW-01/OPS-01/WEB-01 with source, attribution, privacy, backup and release evidence verified.
 
 Documentation, read-only audits and design can proceed before an implementation dependency is complete. A UI shell or local prototype does not remove the data/engine/security gate.
