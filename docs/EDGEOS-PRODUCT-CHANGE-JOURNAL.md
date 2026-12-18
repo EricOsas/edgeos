@@ -110,3 +110,31 @@ AI-01's 17 research safeguards, deterministic metrics, numeric-claim validator, 
 ### Evidence and acceptance state
 
 The master specification is updated on the PR branch and linked to the seven open backlog issues above. PR #58 remains a documentation proposal pending owner review. Implementation status remains Planned/Backlog; owner acceptance is pending.
+
+
+---
+
+## 2026-12-18 — EDGEOS-MASTER-03 — Adversarial validation evidence contract
+
+**Change type:** Product specification alignment  
+**Master specification:** Version 1.1, updated 2026-12-18  
+**PR:** https://github.com/EricOsas/edgeos/pull/58  
+**Scope:** Documentation only. No runtime implementation.
+
+### Added
+
+- EdgeOS historical validation contract now explicitly includes Validation SOP Stage 3X.
+- Research engine must preserve predeclared causal-timing audits, risk-overlay isolation, execution-evidence tiers, matched null/control tests and regime/concentration diagnostics.
+- Each Stage 3X test retains its own method, evidence tier, verdict, limitations and immutable artifact identity.
+- Randomization, permutation and noise tests must not be presented as standalone proof of a genuine trading edge.
+
+### Reconciliation
+
+This does not create a second validation engine or alter existing Stage 3/3S, Monte Carlo, OOS/HOLDOUT or live-maintenance rules. The Portfolio-Research SOP remains the methodology authority; EdgeOS consumes and presents its evidence.
+
+### What did not change
+
+- No code, schema, Worker, D1, auth, provider, account, data, VPS, broker or deployment change.
+- No test or strategy result was run.
+- No merge, release or deployment.
+- Owner acceptance pending.
