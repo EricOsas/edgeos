@@ -169,3 +169,36 @@ A prior LIVE-01 draft contained borrowed wording about monthly winners, populari
 - No test, screenshot, validation result or production capability is claimed.
 - No merge, release or deployment.
 - Owner acceptance of PR #58 remains pending; FAIL-01 implementation remains Planned/Backlog.
+---
+
+## 2026-12-18 — EDGEOS-MASTER-05 — Claude integration and managed MCP/plugin/skill catalogue; owner verification reconciliation
+
+**Change type:** Planned capability addition and owner-verification status correction  
+**Master specification:** Version 1.2, updated 2026-12-18  
+**PR:** https://github.com/EricOsas/edgeos/pull/58  
+**Tracker:** [AI-05 #69](https://github.com/EricOsas/edgeos/issues/69); related [CTX-02 #39](https://github.com/EricOsas/edgeos/issues/39), [AI-01 #30](https://github.com/EricOsas/edgeos/issues/30), [AI-02 #60](https://github.com/EricOsas/edgeos/issues/60), [DISC-01 #22](https://github.com/EricOsas/edgeos/issues/22), [LIB-01 #27](https://github.com/EricOsas/edgeos/issues/27), [UI-16 #17](https://github.com/EricOsas/edgeos/issues/17)  
+**Scope:** Specification, issue tracking and review-status corrections only. No runtime implementation.
+
+### Added
+
+- Registered **AI-05 — Claude-facing EdgeOS interface and managed MCP/plugin/skill catalogue**.
+- Initial first-class tools: Caveman, Context-mode and Graphify.
+- Added a user-facing way to add/manage supported integrations, with source/version/compatibility/permission visibility, automatic compatible updates, verification, audit history and rollback.
+- Linked AI-05 to CTX-02 project isolation, AI-01 research gates, AI-02 provider/model connections and DISC-01 reference/interface research. AI-05 does not replace those scopes.
+- Required direct review of Claude's current relevant interface/features before selecting EdgeOS equivalents. No assumption that all Claude functionality should be copied.
+
+### Owner verification and scope boundaries
+
+- UI-16 #17: owner confirms table sorting is implemented and ascending/descending toggles work as intended; issue closed completed.
+- DISC-01 #22: remains pending and unaccepted; proper RoboQuant and Claude-interface porting is unfinished.
+- LIB-01 #27: only canonical strategy identity and platform-specific implementations/versions are accepted. Strategy detail, Chart, Prop Firm, Risk refinement and Research Strategy Backtest variant remain incomplete.
+- CTX-02 #39: current plan is acceptable at a high level; this does not authorize code tasks, global installation, plugin installation, credential changes or deployment.
+- GOV-01 #1: core governance consolidation accepted after the final documentation consistency corrections. Historical migration across inaccessible conversations remains an explicit, unverified coverage limitation.
+
+### What did not change
+
+- No code, UI, CSS, JS, HTML, data, schema, Worker, D1, auth, provider credential, account, engine, VPS, broker, integration installation or deployment changed.
+- No tests, screenshots, backtests, trading runs or live capability are claimed.
+- PR #58 remains open and unmerged; owner acceptance of the master specification itself remains pending.
+- AI-05 implementation remains Planned/Backlog and requires separately reviewed design/security gates and explicit authorization.
+
