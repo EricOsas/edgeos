@@ -1,9 +1,12 @@
 # EdgeOS project instructions
 
-## Current directive — 2026-11-20: DeepAI / Myfxbook Free-only
+## Active constraints — Myfxbook Free-only decision (2026-11-20)
 
-Latest user authority: dedicated Myfxbook Workers Free + D1 Free staging implementation approved; remaining technical decisions delegated. **ZERO additional spend**, no Paid upgrade/overage/paid fallback; verify actual Workers/D1 Free plan before provisioning and stop if not Free. No production Worker/site changes or production deployment without final approval. Preserve preview branch disabled and untracked proposal bytes. Myfxbook is immediate priority; no research audit/engine/unrelated feature before it works and is accepted. Read [current state](docs/PROJECT-STATE.md), [decisions](docs/DECISIONS.md) and [requirement register](docs/requirements/REQUIREMENT-REGISTER.md). DeepAI signs **DeepAI**; only OpenCode signs OpenCode. Older agent/financial/approval wording below is dated history superseded for this scope.
+The owner's 2026-11-20 Myfxbook decision remains a **cost and security constraint**, not the current project-wide task order. Dedicated Workers Free + D1 Free staging only; **ZERO additional spend**, no Paid upgrade/overage/paid fallback. Verify the actual Workers/D1 plan before provisioning and stop if it is not Free. No production Worker/site change or production deployment without explicit final approval. Preserve the preview branch/proposal history and do not mix it into unrelated work.
 
+**Priority correction:** the 2026-11-20 statement that Myfxbook was the immediate priority and that no unrelated work could proceed before acceptance is superseded by later owner-directed work. Do not use it as the current task order. Follow the latest dated owner checkpoint in [PROJECT-STATE](docs/PROJECT-STATE.md), [ROADMAP](docs/ROADMAP.md), [BACKLOG](docs/BACKLOG.md) and the canonical GitHub Issues. Myfxbook retains its own current approval, cost, privacy and implementation gates.
+
+Read [current state](docs/PROJECT-STATE.md), [decisions](docs/DECISIONS.md) and [requirement register](docs/requirements/REQUIREMENT-REGISTER.md). DeepAI signs **DeepAI**; only OpenCode signs OpenCode.
 ## Governance audit and second-pass reconciliation — 2026-11-15
 
 [Master User Report and Fix Ledger](docs/USER-REPORT-AND-FIX-LEDGER.md) records traceable reports, decisions, verification and acceptance states across accessible EdgeOS history; inaccessible session/subagent material remains a declared coverage limit. GitHub Issues remain canonical (`EricOsas/edgeos`). OpenCode is current implementation agent.
@@ -16,7 +19,7 @@ Latest user authority: dedicated Myfxbook Workers Free + D1 Free staging impleme
 5. **Never Force-Push**: Do not force-push, rebase, or rewrite shared Git history.
 6. **Traceability**: Record each user report and implementation result in issues/project records; stop after bounded batch for user review.
 
-## Current account and release gates — 2026-11-15
+## Historical account and release checkpoint — 2026-11-15 (superseded)
 
 D-35 `01M7G3DDV41THVAKF110TYNZSN` is published / Awaiting User Verification; physical Tecno acceptance remains pending. VPN confirmation applies to D-35 only. Existing Myfxbook EA Publisher sync remains active; unresolved snapshot facts: 229 history rows, numeric `price` with unknown semantics, comments present, zero non-null `magic` and `volume`. Myfxbook Task 0 is approved; Tasks 1–8 planning may proceed while private-service/hosting/auth/cost choices stay unresolved candidates. `COARENA_API_KEY` is now valid in the Worker; the remaining AI blocker is the paid-model allowlist on a free-tier account (`402 payment_required`), corrected in source and awaiting Worker redeploy. See [PROJECT-STATE](docs/PROJECT-STATE.md).
 
