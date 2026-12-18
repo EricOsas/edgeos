@@ -546,11 +546,11 @@ Unavailable metrics are `N/A` with reason. R and capital denominators are never 
 The Validation SOP v2.4 controls:
 - Search/IS, OOS and HOLDOUT windows;
 - data status/provenance and era consumption;
-- stage 2, stage 3, stage 3S, stage 6, stage 4/4b;
+- stage 2, stage 3, stage 3S, stage 3X adversarial falsification, stage 6, stage 4/4b;
 - Stage 5 strategy risk and Stage 5b joint book sizing;
 - Stage 7 platform parity and Stage 8 forward evidence.
 
-The EdgeOS engine executes/records these contracts. The website presents them but does not create its own policy or silently waive gates.
+Stage 3X evidence includes causal-input timing audits, signal-versus-risk-overlay isolation, evidence-tiered execution realism, matched null/control experiments and regime/concentration diagnosis. EdgeOS must preserve each test's predeclared method, evidence tier, verdict and artifact identity; diagnostic controls cannot be presented as proof of an edge. The EdgeOS engine executes/records these contracts. The website presents them but does not create its own policy or silently waive gates.
 
 ### 8.3 Monte Carlo and uncertainty
 
