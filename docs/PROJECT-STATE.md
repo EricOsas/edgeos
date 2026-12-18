@@ -1,9 +1,22 @@
 # EdgeOS project state
+
+## 2026-12-18 — owner review reconciliation and governance consistency
+
+Documentation/issue-tracker batch only. No runtime assets, UI, data, schema, Worker, D1, auth, account, engine, VPS, broker or deployment changes.
+
+- UI-16 #17 table sorting is implemented and owner-verified; ascending/descending toggles work as intended. Issue closed as completed.
+- DISC-01 #22 remains pending and unaccepted. The owner says proper RoboQuant porting and Claude-interface porting are not finished.
+- LIB-01 #27 is only partially owner-verified: canonical strategy identity and platform-specific implementations/versions. The individual detail page is incomplete; Chart, Prop Firm, Risk and Risk refinements remain unfinished, and the Research Strategy Backtest variant port is not implemented.
+- CTX-02 #39: owner says the reviewed plan looks acceptable at a high level. No CTX-02 code task, global installation, provider probe, credential change or deployment is authorized by that review.
+- AI-05 #69 records the separate planned Claude-facing integration and managed MCP/plugin/skill catalogue: Caveman, Context-mode and Graphify as initial integrations; user-added integrations; automatic compatible updates; permission, isolation and rollback controls.
+- GOV-01 #1 core consolidation is owner-accepted subject to its documented history-coverage limitation. The audit's two wording ambiguities are corrected: AGENTS.md no longer presents the 2026-11-20 Myfxbook priority as current, and the dated 2026-11-18 PRIV-01 note in PROJECT-INDEX explicitly points to the 2026-11-19 closure.
+- Historical migration across inaccessible prior conversations is not proven exhaustive. The requirement register's coverage limitation remains.
+
 ## 2026-12-04 — refresh checkpoint; PRIV-01 closed; graph rebuilt
 
 Refresh only: no runtime asset, publication, account or data change in this batch.
 
-- PRIV-01 [#40](https://github.com/EricOsas/edgeos/issues/40) is CLOSED (2026-11-19, COMPLETED), so the 2026-11-17 publication-hold wording above is superseded. `docs/PROJECT-INDEX.md` still says live containment is pending; that line is stale.
+- PRIV-01 [#40](https://github.com/EricOsas/edgeos/issues/40) is CLOSED (2026-11-19, COMPLETED), so the 2026-11-17 publication-hold wording above is superseded. At this 2026-12-04 checkpoint, the 2026-11-18 PROJECT-INDEX entry still preserved the pre-containment status; the 2026-12-18 reconciliation now marks that dated status as historical and links the closure. No current publication hold remains.
 - Issue state verified live: 35 open. INT-02 #26 CLOSED; INF-01 #24 OPEN/blocked. New since the 2026-12-02 entry: PLAT-01 #45, WEB-01 #46, DATA-03 #48, CHART-01 #49.
 - Worktree `fix/accent-ring-mobile-meta` @ `c1dcfd1` (ahead 1) carries the uncommitted Strategy Research single-page workspace redesign (`index.html`, `js/app.js`, `css/app.css`), new [reference capture](research/REFERENCE-CAPTURE-2026-12-02.md) and [workspace design](specs/2026-12-03-strategy-workspace-design.md). Nothing pushed.
 - Graphify rebuilt from current source (previous graph was 2026-12-02 and predated the workspace edits): 2143 nodes / 5533 edges, code-only, zero external model tokens. Health warnings report 25 self-loops and 632 directed same-endpoint collapses; recorded, not diagnosed.
