@@ -338,7 +338,7 @@ A pass-rate estimate is not a firm guarantee and never certifies actual account 
 | Strategy cards, search/sort and exact platform selection | `PARTIAL / IMPLEMENTED` | Canonical version/config lineage and full owned-record distinction remain incomplete |
 | Source-grounded mechanism profiles and read-only parameters | `PARTIAL` | Full source/version/run mapping not available for every record |
 | Overview selected-strategy/platform scope | `SHIPPED — AWAITING OWNER VERIFICATION` in recorded D-31 evidence | Broader query contract and live account scopes remain unbuilt |
-| Results | `PARTIAL` | A RoboQuant Results batch is recorded in the repository; other diagnostics need source/engine coverage and owner acceptance |
+| Results | `PARTIAL` | A prior Results presentation batch is recorded in the repository; other diagnostics need source/engine coverage and owner acceptance |
 | Chart | `PARTIAL / PLANNED` | Equity curve exists; exact OHLC chart and run-bound event overlay remain planned |
 | Trades | `PARTIAL` | Trade rows exist only for supported strategies and platforms; several ledgers remain empty or event-only |
 | Risk | `PARTIAL` | Seeded client-only sequence stress exists; full bootstrap, path engine and advanced risk output not complete |
