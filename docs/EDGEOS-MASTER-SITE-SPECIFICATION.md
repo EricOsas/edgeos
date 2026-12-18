@@ -1,7 +1,8 @@
 # EdgeOS Master Site Specification and Capability Register
 
-**Version:** 1.0  
+**Version:** 1.1  
 **Baseline date:** 2026-12-17  
+**Last updated:** 2026-12-18  
 **Owner:** Eric  
 **Repository:** `EricOsas/edgeos`  
 **Purpose:** the single product-level definition of the entire EdgeOS site: what it is, what it currently contains, what each surface owns, the complete planned capability set, how the systems connect, and the evidence required to move a capability from planned to implemented.
@@ -100,6 +101,7 @@ The site must help the owner answer:
 10. **Missing data stays visible.** `UNAVAILABLE`, `PARTIAL`, `STALE`, `UNMATCHED`, `INSUFFICIENT`, `UNRESOLVED` and `BLOCKED` are real outcomes, not errors to hide.
 11. **Portfolio logic is joint.** Book risk uses same-account time-aligned outcomes and the Stage 5b joint calendar-day method, not sums of standalone Monte Carlo probabilities.
 12. **Simple site, deep evidence.** Keep the public-facing structure understandable. Put complex analysis behind clear progressive disclosure, not a confusing collection of disconnected dashboards.
+13. **Reference-neutral product identity.** The shipped site, visible help, production assets, runtime code/comments/identifiers and generated user-facing text describe EdgeOS in its own terms. Do not name external inspiration products, reproduce their branding or imply affiliation. Historical source provenance may remain in private, non-shipping research records where required; it must not leak into the product bundle or UI.
 
 ---
 
@@ -384,6 +386,21 @@ The compact Monitor has three primary modes:
 
 Forward testing is a separate, stricter comparison because it requires compatible implementation, execution, platform, feed and account/deployment mapping.
 
+### 6.2.1 Account-specific live candidate selection — LIVE-01
+
+This is the operator-facing selection workflow for a named account or hypothetical account scenario. It operationalizes the Live Validation and Maintenance standard; it does not invent a second ranking formula, health model or risk engine.
+
+- Start with an exact account/product, account size and currency, platform/broker where relevant, and a distinct phase such as evaluation or funded. Use the effective, source-verified rule version for that exact product and phase.
+- Build the candidate set from explicitly selected Library strategies or an eligible saved research group. Competition results, monthly awards, popularity and historic ranking may help discover candidates only; none grants eligibility or bypasses validation.
+- Show independent dimensions rather than one blended badge: historical validation, OOS evidence, implementation parity, demo/forward status, reconciled live performance, operational/runtime health, account/prop suitability and contribution to the selected joint book.
+- For each live sample, show the selected 100/200 completed-trade window, actual sample count, date span, exact deployment/version/config, source coverage, costs and reconciliation status. A calendar-day view is a separate view, never silently substituted for a trade-count window.
+- Where supported by the existing frozen reference distribution, compare the observed live rolling statistic and drawdown with its expected distribution. Keep the reference sample and live sample distinct; display method, horizon, percentile/interval, seed, sample sufficiency and calibration limitations. Do not copy fixed horizons or percentile cutoffs from an external demonstration into policy.
+- Use existing lifecycle states such as `LIVE-ELIGIBLE`, `LIVE-STABLE`, `WATCH`, `RESTRICTED`, `PAUSED`, `RECOVERY` and `INSUFFICIENT`, plus precise unranked reasons. A warning is a review trigger, not proof of alpha decay; no single percentile automatically suspends a strategy.
+- Compute account-specific legal sizing, combined exposure, breach/payout scenarios and marginal book contribution through the existing Stage 5b joint-book solver and verified product rules. Evaluation and funded phases remain separate. Do not sum standalone strategy probabilities or assign a size using a generic account ladder.
+- Present an ordered shortlist only within a declared account, phase, instrument, evidence lane and objective. Show why every candidate is included, excluded, restricted or unranked. Preserve alternatives and uncertainty; a top rank is not a universal winner.
+- Distinguish a hypothetical account-fit candidate from an actually `LIVE-ELIGIBLE` deployment. Actual live deployment still requires the exact historical, parity, forward, account and owner-authorization gates in the Live Validation and Maintenance standard.
+- The output is a recommendation and review surface. The owner selects and configures strategies in the native platform. EdgeOS does not enable/disable an EA, attach a strategy, change sizing, submit orders or automatically alter a running account.
+
 ### 6.3 Portfolio overview
 
 Portfolio is the parent of standard Accounts and Prop Firm Books. Target capabilities:
@@ -560,6 +577,8 @@ Maintain separate labels:
 
 A high score never overrides a failed SOP gate or an account constraint. Ranking requires compatible instrument, data, units, costs, sample, sizing and evidence lane. Stale, small-sample, unmatched and incomplete strategies remain unranked with a specific reason.
 
+The account-specific shortlist is a presentation/orchestration of these existing dimensions, not a new composite grade. Its authoritative performance and risk methods remain in the current validation standards and Stage 5b engine. The UI must expose the basis and failure reason, not conceal them behind a Good/Warning/Critical label or a single score.
+
 ---
 
 ## 9. AI capabilities and Builder workflow
@@ -652,6 +671,57 @@ Every AI numeric claim must be supported by a deterministic result or source rec
 
 If the tool output is unavailable or incomplete, the AI says so. It cannot invent a ranking, pass probability, risk figure or account balance.
 
+### 9.6 Provider, API connection and model registry
+
+The owner-facing Settings area must expose a provider registry and model-routing controls. This is a first-class EdgeOS capability, not a hidden server allowlist.
+
+Canonical structure:
+
+`Provider → API Connection → Credential Pool → Provider Model → Saved Model Combo → Task Route`
+
+- Support multiple providers and multiple API connections per provider. An API connection records its endpoint/API protocol, provider identity, supported authentication method, permitted data classes and connection health.
+- A connection may hold multiple independently managed API credentials. Credentials rotate round-robin within that connection; this is a separate routing layer from choosing a model. Support per-key health, rate-limit/backoff, invalid/revoked-key quarantine, circuit breaking, manual disable/re-enable, usage accounting and safe recovery. Never expose secret values to the browser or logs.
+- Discover and refresh provider models through the relevant connection where supported. Store a provider-scoped model identity, not just a display name. Identically named models from different providers remain distinct and appear under their own provider group in selectors.
+- Preserve verified model metadata: context/output limits, reasoning support, tool calling, structured output, vision, streaming and other capabilities. Unknown or unsupported features remain unavailable; the router must not assume that a model supports a feature because another provider's similarly named model does.
+- Provide two independently configured model combos: **Main** and **Sub / Audit**. The Main combo contains the primary model candidates. The Sub / Audit combo contains independent reviewer candidates. The exact provider-connection/model identity selected as Main cannot be selected as its own auditor. Where model lineage is known, flag or exclude the same underlying model family across different providers as non-independent unless the owner explicitly overrides the warning.
+- For each combo, support `ROUND_ROBIN` across healthy selected model routes and `ORDERED_FALLBACK` through an owner-defined sequence when a route is unavailable. Unavailability includes provider outage, model removal, authentication failure, exhausted quota/rate limit, capability mismatch or circuit-open state. Routing order and fallback reason must be inspectable.
+- Keep model routing, credential rotation and task suitability separate. A credential retry must not silently change the selected model; a model fallback must not silently change the task's required capability or privacy scope.
+- Each request records provider, connection, model, credential alias (never the key), route decision, attempt order, latency, token/usage response, failure code and fallback result. Redact prompts and private payloads from operational logs unless a separately approved retention policy explicitly permits them.
+- Provider connection controls are owner-authenticated and private. Revoke/disconnect, test connection, refresh model catalogue, edit aliases, set priority, inspect health and remove a credential without revealing its value.
+- Apply per-provider data-egress rules. Account statements, credentials, private strategy source, private MODELs and other protected data are not sent to an external model unless the owner has explicitly enabled that data class for that provider and the connection's terms/security review permits it. Secrets are never prompt content.
+- Free-only remains the default cost boundary. Paid endpoints, paid models, credits, usage tiers or overage must remain blocked unless the owner explicitly authorizes the provider and spend limit. No silent paid fallback.
+
+### 9.7 Optional dual-loop verification
+
+Dual-loop is an optional task policy, not a requirement to spend two model calls on every chat turn.
+
+- Simple conversation, definitions, direct lookups and straightforward calculations use the selected Main model alone unless the owner explicitly requests an audit.
+- When enabled, the task router sends advanced reasoning, research/validation, strategy or portfolio decisions, account/prop analysis, substantive web research, code/file changes and consequential tool workflows through a Main-plus-Sub review loop.
+- The Main model first produces a task plan, claims/evidence map and proposed tool/action sequence. The independent Sub model checks scope, assumptions, source sufficiency, data identity, calculations, policy constraints, missing tests and likely failure cases. It returns a structured `PASS`, `REVISE`, `BLOCK` or `UNRESOLVED` verdict with concrete findings.
+- The Main model must resolve findings and resubmit. For research or file/code work, the loop checks both the proposed method and the final evidence-backed result. For writes/actions, the audit reviews the proposed diff/action before any mutation; permission checks and owner approval still apply after audit and before execution.
+- After an approved change, run the required tests/verification and audit the resulting diff and evidence. An audit does not replace deterministic tests, validation gates, owner acceptance or explicit authorization.
+- Bound the number of review/revision rounds and preserve a trace of model identities/versions, findings, revisions, tool calls, evidence references and final verdict. Do not store or display hidden chain-of-thought; expose concise reasoning summaries, checks and unresolved findings only.
+- Main and Sub must be distinct provider-scoped model identities. Do not allow a model to approve its own output. Report known shared model-family or shared-provider limitations so the owner can judge reviewer independence.
+- If the required auditor is unavailable, rate-limited or incapable of the needed task, mark the task `AUDIT-UNAVAILABLE` or `UNRESOLVED` and stop before the gated response/action. Never silently fall back to an unaudited path. The user may explicitly choose to rerun without audit where the action and permission policy allow it.
+- Dual-loop review does not authorize account actions, live trading, secrets access, repository changes or publication. Existing approval boundaries remain controlling.
+
+### 9.8 Full AI agent harness
+
+The AI engine is intended to become a complete on-site agent workspace integrated with EdgeOS Research, Builder, Library, Portfolio and permitted local/on-site tooling. It must provide the capabilities below as real, testable functions, not decorative controls:
+
+- Project/workspace context with isolated folders and artifacts per conversation, research case and strategy; explicit ownership, versioning, attachment references and safe context restoration.
+- A visible task planner, multi-step task state, checkpoints, resumable work, cancellation, retries, task history and user notifications. Long-running work must be durable and must not be presented as completed until its evidence exists.
+- Capability-aware reasoning controls and effort budgets where the selected provider/model supports them. Show task plan, important decisions, evidence and completion status, not private chain-of-thought.
+- Typed tool/function calling with schemas, declared permissions, argument validation, time/resource budgets, provenance, audit logs and explicit handling of partial/failing tools.
+- Web search, page reading and compliant extraction/scraping with source URLs, retrieval dates, attribution, rate limits and site-access restrictions. Never bypass authentication, paywalls, robots controls, provider protections or terms.
+- A coding workspace with file explorer/editor, proposed and applied diffs, version history, patch review, test/command output and artifact downloads. Keep project boundaries and protected paths explicit.
+- A sandboxed command/tool runner for approved workspace tasks, with allowlisted paths/commands, bounded CPU/memory/time, restricted network egress, safe environment variables and immutable run logs. It is not a generic shell on the production Worker or a route into broker terminals.
+- Scheduled and event-triggered automations for approved research checks, recurring reports, data freshness/coverage checks, maintenance reminders and workspace tasks. Every automation has an owner, timezone, schedule, permissions, budget, status, logs, pause/cancel and failure notification. Schedules never place/modify/close trades, move capital, alter accounts or deploy code automatically.
+- Provider/model selection and optional dual-loop policies are shared across chat, agent tasks, coding and automations; task routes respect capability, privacy, cost and audit requirements.
+- Clear quota/budget controls, free-tier enforcement, explicit approval for paid usage and a visible record of provider/model consumption. No hidden paid fallback or unapproved recurring spend.
+
+The harness must run heavy compute and command execution outside the thin static-site/Worker request path. It must respect INF-01 authentication, tenant isolation, secret custody, retention and access-audit requirements. This is a product target, not a claim that the current Builder already has IDE or autonomous-agent capabilities.
+
 ---
 
 ## 10. VideoMind and strategy reconstruction
@@ -719,10 +789,12 @@ EdgeOS consumes the Live Validation and Maintenance standard:
 - daily account snapshots and reconciliation;
 - weekly live-vs-reference replay/parity;
 - rolling live health and uncertainty;
-- account/firm rule state and joint book risk;
+- independent historical, OOS, demo-forward, actual-live and operational rankings;
+- account/firm rule state, Stage 5b joint-book risk and account-specific candidate eligibility;
+- current shortlist inclusion/exclusion reasons, sizing basis, sample sufficiency and review history;
 - incident/change/retirement history.
 
-It presents alerts and recommendations. It does not place/modify/close orders, restart terminals, deploy binaries or alter risk controls.
+The Strategy Monitor's live-selection view must use the exact account, product, phase, deployment and rules version. It must keep measured strategy health, operational reliability, account fit and book contribution distinct. It shows modelled size and pass/payout outcomes only when the Stage 5b solver and verified rules support them. It presents alerts and recommendations; it does not enable/disable strategies, place/modify/close orders, restart terminals, deploy binaries, change inputs or alter risk controls.
 
 ---
 
@@ -771,6 +843,39 @@ Rules:
 - Search, OOS and HOLDOUT stay distinct;
 - private account exports remain private;
 - browser receives compressed summaries, fan bands and histogram bins, not thousands of raw Monte Carlo paths.
+
+### 13.1 Responsive chart and table fit policy
+
+Fit the available surface by default. Horizontal scrolling is a local exception for genuinely dense data, never the automatic answer to a layout that can be made to fit without losing meaning.
+
+**Charts**
+- Measure the actual content container, not only the viewport. Resize plots to available width and useful height while preserving the data, scale and aspect relationships.
+- Adapt tick density, date labels, axis margins, legend placement and annotation density to available space. Omit/reduce redundant labels before shrinking the plot or distorting its values.
+- Keep chart axes, units, source and selected period readable. Do not stretch a plot, change its values, or silently drop data points to force a fit.
+- Use a contained chart-specific pan/zoom interaction only when the user is exploring a longer series; do not let chart width create page-level horizontal overflow.
+
+**Tables**
+- Fit essential columns first. Use responsive column priorities, compact but legible spacing, wrapping for long text, and row-detail expansion or stacked presentation for lower-priority fields.
+- Keep critical identity, time, direction, size, P&L/risk, source and status fields visible where they are needed to interpret the row. Never hide a critical field without an accessible detail path.
+- Allow horizontal scrolling only inside a named table container when the table's minimum readable column widths genuinely exceed the available space, such as a dense execution/trade ledger. Preserve sticky headers and useful row/column identity; scrolling must not move the whole page sideways.
+
+**Monthly return heatmap**
+- Keep the twelve month columns and year total in a coherent year-by-month matrix. Use fluid column widths and responsive cell padding/type so the matrix expands to the useful width of large screens instead of remaining a small fixed-width block.
+- On narrow screens, compress to a tested readable minimum; if the cells cannot remain legible, use a clearly contained heatmap scroller or an equivalent stacked year/month presentation. Never clip month names or values, and do not shrink text until it becomes unusable.
+- Distinguish missing, no-trade, zero and incomplete periods. Preserve the exact units, return/P&L basis and data scope.
+
+**Acceptance**
+- Test phone, tablet, narrow desktop, standard desktop and wide monitors, with the sidebar both pinned and unpinned, light/dark themes and browser zoom.
+- No accidental page-level horizontal overflow. Every intentional inner scroller must have a named reason, keyboard access and a visible indication that more content exists.
+- Chart/table content, calculations, sort order, units and provenance remain unchanged by presentation-only fitting.
+
+### 13.2 Startup wordmark consistency
+
+The loading screen and sidebar must render the same canonical EdgeOS wordmark: one source of font, weight, letter spacing, case and letter shapes. Do not render a substitute font at boot and swap to a visually different mark when the application becomes ready. Avoid reliance on a late network-font swap for the brand mark; use the same stable asset/font fallback for both states.
+
+The outlined pre-fill state must be optically light, not a heavy hollow border. Reduce stroke weight to a subtle consistent treatment and make the fill transition smooth and controlled. The mark must not flash, disappear or change shape during the transition to the application. Respect reduced-motion settings with a static resolved mark.
+
+Acceptance covers cold/cache-warm loads, slow/unavailable font loading, boot-to-ready transition, failure/retry state, both themes, phone and desktop, and reduced motion. Keep the logo artwork and brand typography consistent across splash, sidebar and any compact mark.
 
 ---
 
@@ -908,6 +1013,8 @@ The issue status below reflects the GitHub tracker state inspected on 2026-12-17
 | DISC-01 | #22 | Product reference audit and UX/data architecture | Awaiting user verification | Design recorded; acceptance pending |
 | LIB-01 | #27 | Strategy Library and deep strategy detail | Awaiting user verification | Partial |
 | UI-22 | #36 | Progressive equity reveal | Awaiting user verification | Implementation/release evidence exists; acceptance pending |
+| UI-23 | Pending | Responsive chart/table fit policy and monthly heatmap sizing | Pending issue creation | Planned; no site-wide fit policy verified |
+| UI-24 | Pending | Shared startup/sidebar wordmark and refined fill transition | Pending issue creation | Planned; current splash has a separate outline/fill treatment |
 | WEB-01 | #46 | Modern-web baseline, semantic/CSP/security quality | Backlog | Planned |
 | CHART-01 | #49 | Exact run-bound OHLC strategy chart | Backlog | Planned/deferred |
 
@@ -937,6 +1044,10 @@ The issue status below reflects the GitHub tracker state inspected on 2026-12-17
 | OPS-01 | #34 | Production hardening, privacy, backup and operational evidence | Backlog | Planned |
 | PLAT-01 | #45 | Platform portability contract and five-level verification | Backlog | Documentation/contract exists; implementation not started |
 | VM-01 | #57 | VideoMind reconstruction, evidence parity and independent validation | Backlog | Not integrated; hosting/spend not authorized |
+| AI-02 | Pending | Multi-provider API connections, credential rotation and provider-scoped model combos | Pending issue creation | Planned; current production path uses one provider connection and fixed model allowlist |
+| AI-03 | Pending | Optional dual-loop model audit and revision workflow | Pending issue creation | Planned; no independent pre-action reviewer exists |
+| AI-04 | Pending | Full on-site agent harness, coding workspace, tool runner and scheduled automations | Pending issue creation | Planned; current Builder is a narrow advisory endpoint |
+| LIVE-01 | Pending | Account-specific live strategy candidate shortlist and eligibility view | Pending issue creation | Planned UI/orchestration; existing live methodology remains authoritative |
 
 ### 17.4 Product-level items not allowed to disappear
 
@@ -951,7 +1062,11 @@ The following capabilities remain in the product even if no separate open issue 
 - return distributions, bootstrap intervals and confidence;
 - historical prop challenge attempts and account fit;
 - multiple book combinations, correlation, overlap and constrained allocation;
-- AI evidence retrieval, tool invocation, code generation and result explanation;
+- AI evidence retrieval, provider/model routing, tool invocation, optional independent audit, code generation and result explanation;
+- project/chat/strategy workspaces, per-task artifacts, resumable task execution and scheduled research/report automations;
+- account-specific live strategy eligibility and operator review, backed by the existing live standard and Stage 5b;
+- responsive charts, tables and monthly performance matrix that fit the available content surface;
+- consistent startup/sidebar wordmark and fill animation;
 - local/on-site Python and native compile/parity workflow;
 - incident, approval and deployment audit.
 
@@ -969,10 +1084,11 @@ This is a dependency map, not permission to start every item.
 4. **Platform parity** — PLAT-01 and native adapter/compiler slices. Python reference and native implementation remain distinct.
 5. **Library and Overview data wiring** — LIB-01, UI-10/21/12, CHART-01. One canonical run/query powers all views.
 6. **Statistical risk and Portfolio/Prop** — Stage 5/5b engine, PORT-01 and product-specific rules. Joint account/book data and official rules are required.
-7. **AI Research Workbench and Builder** — AI-01/BUILD-01 consume the deterministic services and approved evidence; they do not precede or replace them.
-8. **Accounts and live monitoring** — INF-01/INT-01 plus the Live Validation and Maintenance standard. Start with read-only observation and reconciliation.
-9. **Overview intelligence/calendar** — OVW-01 with source, attribution, timezone and freshness verified.
-10. **Production hardening/backup and integration** — OPS-01, WEB-01 and release-specific tests.
+7. **AI provider and security foundation** — INF-01 and AI-02 establish owner-authenticated provider connections, secret custody, egress controls and cost limits before multi-provider use.
+8. **AI research, dual-loop and agent harness** — AI-01/AI-03/AI-04/BUILD-01 consume deterministic services and approved evidence; they do not precede or replace the engine, tests or owner gates.
+9. **Accounts, live monitoring and eligibility shortlist** — INF-01/INT-01, UI-10 and LIVE-01 consume the Live Validation and Maintenance standard, exact deployment evidence and Stage 5b; start read-only.
+10. **Responsive presentation and brand polish** — UI-12/UI-13/UI-16/UI-19/UI-23/UI-24 after shared layout contracts and existing chart/table owners are respected.
+11. **Overview intelligence/calendar and production hardening** — OVW-01/OPS-01/WEB-01 with source, attribution, privacy, backup and release evidence verified.
 
 Documentation, read-only audits and design can proceed before an implementation dependency is complete. A UI shell or local prototype does not remove the data/engine/security gate.
 
