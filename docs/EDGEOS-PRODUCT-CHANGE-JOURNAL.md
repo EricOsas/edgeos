@@ -71,3 +71,42 @@ The Master Site Specification is the current description of the whole product. T
 ## Future entries
 
 No feature may move to an implemented/accepted status in this journal without the evidence required by its module. Add each later implementation below this line in reverse chronological order, preserving all previous entries.
+
+---
+
+## 2026-12-18 — EDGEOS-MASTER-02 — Live eligibility, AI platform and responsive presentation refinements
+
+**Change type:** Product specification update  
+**Master specification:** Version 1.1, updated 2026-12-18  
+**PR:** https://github.com/EricOsas/edgeos/pull/58  
+**Branch:** docs/master-site-specification-2026-12-17  
+**Scope:** Requirements and backlog registration only. No runtime implementation.
+
+### Added and refined
+
+- **LIVE-01 (#59):** Account-specific live candidate shortlist. It operationalizes the existing Live Validation and Maintenance standard and Stage 5b. It does not add a competing ranking/Monte Carlo engine, use monthly competition results as eligibility proof, collapse independent health dimensions or create automated strategy suspension/execution.
+- **AI-02 (#60):** Provider/API connection registry, multiple server-side credentials per connection, independent credential round-robin, provider-scoped model catalogue, Main and Sub/Audit combos, model round-robin or ordered fallback, explicit availability/fallback records, data-egress controls and free-only cost gate.
+- **AI-03 (#61):** Optional Main/Sub dual-loop. Simple tasks may use one model. Relevant advanced tasks receive pre-action review, structured findings, bounded revision, fail-closed audit-unavailable behavior and post-change verification. Audit does not replace authorization or tests.
+- **AI-04 (#62):** Full on-site agent harness target: isolated workspaces/artifacts, task planning and resumability, typed tool calling, search/extraction, code workspace, sandboxed command runner and scheduled research/report/data-health automation. No broker execution or automatic account changes.
+- **UI-23 (#63):** Shared fit policy for charts, tables and monthly heatmap. Fit/reflow first; contained horizontal scrolling only for genuinely dense content; no calculation/provenance changes.
+- **UI-24 (#64):** One canonical startup/sidebar wordmark, consistent typography, lighter hollow outline, stable fill transition and reduced-motion behavior.
+- **BRAND-01 (#65):** Reference-neutral shipped product and runtime hygiene. The current JS source read found three direct external-reference name occurrences in comments/user-facing explanatory text; they require a bounded source cleanup and regression scan.
+
+### Reconciliation with existing requirements
+
+The live ranking methodology was already present in the companion standard and historic EdgeOS requirements audit: separate historical/OOS/demo/live/operational/account/book dimensions; 100/200 rolling windows; sample sufficiency; frozen reference distributions; dependence-preserving Monte Carlo; separate account and joint-book suitability. LIVE-01 adds the operator-facing account/phase shortlist and transparent inclusion/exclusion workflow, not a new formula or status system.
+
+AI-01's 17 research safeguards, deterministic metrics, numeric-claim validator, human thesis gates and data/secret boundaries remain controlling. AI-02 through AI-04 fill missing provider infrastructure, independent auditing and agent-runtime layers.
+
+### What did not change
+
+- No code, UI, CSS, JS, HTML, model calls or provider credentials changed.
+- No Worker, D1, database/schema, auth, egress, secret-storage or infrastructure change.
+- No external provider was connected and no paid usage/spend authorized.
+- No tests, screenshots, data imports, backtests, Monte Carlo runs or browser acceptance were claimed.
+- No broker, terminal, VPS, account or live-trading operation.
+- No merge, release or deployment.
+
+### Evidence and acceptance state
+
+The master specification is updated on the PR branch and linked to the seven open backlog issues above. PR #58 remains a documentation proposal pending owner review. Implementation status remains Planned/Backlog; owner acceptance is pending.
