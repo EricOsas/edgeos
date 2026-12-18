@@ -1019,6 +1019,7 @@ Existing issue status reflects tracker state inspected on 2026-12-17; newly adde
 
 | Stable ID | Issue | Capability | Tracker state | Product status |
 |---|---:|---|---|---|
+| UI-05 | #7 | Shared control states, pin/navigation visibility and option keys | Awaiting user verification | Delivered control subset; physical-device acceptance remains pending |
 | UI-09 | #10 | KPI definitions and drawdown peak/date/duration | Backlog | Planned |
 | UI-10 | #11 | Full Strategy Monitor modes and interactions | Awaiting user verification for D-31 subset | Partial; full scope remains planned |
 | UI-11 | #12 | Display controls | Ready | Partial/awaiting verification |
@@ -1095,6 +1096,12 @@ The following capabilities remain in the product even if no separate open issue 
 - incident, approval and deployment audit.
 
 Keep these in this master capability register even if their implementation issue is later split or renamed.
+
+### 17.5 Governance and continuity
+
+| Stable ID | Issue | Capability | Tracker state | Product status |
+|---|---:|---|---|---|
+| GOV-01 | #1 | Phase 0 project-record consolidation and execution tracking | Awaiting user verification | Governance documentation delivery is recorded on main; owner review/acceptance remains pending |
 
 ---
 
