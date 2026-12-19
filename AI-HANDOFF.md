@@ -1,3 +1,10 @@
+## 2026-12-19 — RoboQuant updated Showcase Results layout ported on `feat/roboquant-port-v2` (`2a7373c`)
+- **Outcome:** Batch 1 redo landed on temporary port branch `feat/roboquant-port-v2` (worktree `port-v2`). Subagents batch1a-v2/batch1b-v2 read the live RoboQuant `Showcase v1` run directly; patches in `logs/batch1a-v2/` and `logs/batch1b-v2/`; assistant integrated into `index.html`, `js/app.js`, `css/app.css` (`2a7373c`, +545/−33). Overlap on Win/Loss resolved: 1a-v2 owns `#detail-wl`; duplicate 1b-v2 `#detail-winloss` and ledger split dropped.
+- **Files:** `index.html`, `js/app.js`, `css/app.css`; verifier `logs/verify-batch1-v2.cjs`; evidence `logs/evidence/batch1-v2-{chrome150,chromium101}.json`, `logs/evidence/batch1-v2-shots/`.
+- **Verification:** `node --check js/app.js` pass; verifier `failCount=0` on Chrome 150 and Chromium 101 (1440/390 × light/dark + no-trades strategy). Tokens: app.css `db4458d05550`, app.js `370f06eed3a1`; attribution/accounts-view hashes unchanged. `port-v2` worktree clean except untracked logs.
+- **Blocker / uncertainty:** Chromium 101 cannot run the repo detail suite (Playwright 1.65 `Element.checkVisibility`), so the locator-free verifier is the 101 gate. Pushed only to `feat/roboquant-port-v2`; no merge/main push/deploy.
+- **Next gate:** batch 2 (2a Chart framework, 2b Risk Monte Carlo) → 3a/3b Prop Firm → docs/journals → admin report.
+
 ## 2026-12-14 (later) — branch reconciled with `main` `b1ec40f`; preview failure cause identified; evidence attached
 
 - **Outcome:** `fix/batch1-detail-basis-ci` merged `origin/main` `b1ec40f` (a11y/head commit that also edits `index.html`). Merge commit `1568b501df1b1dcd2bf850e19d0f96faee44f110`; no conflicts; main's edits and this branch's `js/app.js?v=5cfaed29f631` token both kept and the token still matches the merged bytes. `main` untouched at `b1ec40f7be33ad4a8d55031317d1fc7cbbbc665d`.

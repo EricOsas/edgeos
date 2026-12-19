@@ -1,5 +1,13 @@
 # EdgeOS changelog and evidence history
 
+## 2026-12-19 — RoboQuant updated Showcase Results layout ported on `feat/roboquant-port-v2` (`2a7373c`)
+- Branch/worktree `port-v2`; subagents `batch1a-v2` and `batch1b-v2` read the 2026-12-19 live RoboQuant Showcase v1 run directly; patches written under `logs/batch1a-v2/` and `logs/batch1b-v2/`, integrated by the single writer into `index.html`, `js/app.js`, `css/app.css` (3 files, +545/−33). Commit `2a7373c` pushed to remote `feat/roboquant-port-v2`.
+- Conflicting duplicate Win/Loss blocks resolved in favour of 1a-v2 (`#detail-wl`, big share %, 16px bar, counts); 1b-v2's duplicate `#detail-winloss`, ledger-carrying split and dead CSS dropped. 1b H2/H3/H4 + J1/J2/J5 applied.
+- Results order: rolls notice → top 7-cell stat grid → note → recent trades (newest 5, `All N trades` switches to Trades tab) → all metrics (12 cells) → commission → recovery/drawdown periods → excursions → Alpha/Beta → bootstrap intervals (5 columns) → trend regime → Win/Loss → trade return distribution (12 bins) → monthly heat → Net P&L by period (Hourly/Daily/Weekly/Yearly/Weekday) → EdgeOS-only extras.
+- Verification: `node --check js/app.js` pass; `node logs/verify-batch1-v2.cjs` (`failCount=0`) on Chrome 150 and Chromium 101 across 1440/390 × light/dark plus one no-trades strategy (4 profiles + no-trades); evidence `logs/evidence/batch1-v2-{chrome150,chromium101}.json`, screenshots `logs/evidence/batch1-v2-shots/`. Verified zero page errors, no horizontal overflow, `#detail-variant` hidden for non-variant strategies, `#detail-dd-canvas._equityLayout` present, phone period sublines via textContent, recent-all click round-trip.
+- Cache tokens now `app.css?v=db4458d05550`, `app.js?v=370f06eed3a1`; `js/attribution.js` `0dac0e0224bb` and `js/accounts-view.js` `4532374d57c0` unchanged.
+- Not merged to `main`; no publication/deployment. Next: batch 2 subagents (2a Chart, 2b Risk) then 3a/3b Prop Firm.
+
 ## 2026-12-14 (later) — PR #53 reconciled with main `b1ec40f`; preview failure cause; evidence published
 - Merged `origin/main` `b1ec40f` into `fix/batch1-detail-basis-ci` (merge `1568b50`). Only `index.html` overlapped; main's a11y/head edits and the branch's `js/app.js?v=5cfaed29f631` token both survive, and the token matches the merged bytes. `main` untouched at `b1ec40f`.
 - Cloudflare PR preview fails on every head for one reason: `npx wrangler preview` aborts because `wrangler.jsonc` has no `previews` block. Diagnosis only; adding it is an unauthorized production-config change. Main builds are unaffected.
