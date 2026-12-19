@@ -1,5 +1,15 @@
 # EdgeOS changelog and evidence history
 
+## 2026-12-19 — canonical product docs and worktree safety cleanup
+
+- Added the canonical [Master Site Specification](EDGEOS-MASTER-SITE-SPECIFICATION.md) v1.4 and [Product Change Journal](EDGEOS-PRODUCT-CHANGE-JOURNAL.md) to `main`. The project index links them; this file remains the commit/batch changelog.
+- Discontinued the separate Admins Journal proposal. Its still-valid content was checked against the master specification and the current Portfolio-Research Validation SOP v2.4 / Live Validation and Maintenance v1.0. Superseded rules and duplicates were not copied.
+- Preserved the 2026-11-17 account-publication audit in `docs/research/`, clearly marked as historical after PRIV-01 containment and owner acceptance on 2026-11-19.
+- Added BOOK-01 #70 for the Deployment Book Analytics specification delta. Its early prototype remains preserved on `feat/analytics-handout`; no runtime code or release was accepted.
+- Added QA-01 #71 for the small Strategy Detail source-sandbox correction, deferred until Agent B's active 2A/2B Chart/Risk work is reconciled. Do not run concurrent writes to those runtime files.
+- No live asset, engine, dataset, account, schema, Worker, D1, auth or deployment change.
+
+
 ## 2026-12-19 — owner workflow correction: direct main and live verification
 
 - Owner clarified the EdgeOS delivery loop: features go to `main` and the existing live site; the owner verifies the live result; reported bugs are fixed and republished or the faulty change is reverted.
