@@ -1,3 +1,10 @@
+## 2026-12-19 — VideoMind best-effort reconstruction
+
+- Added an explicit outcome-oriented rule: reconstruct missing code, glue steps and procedures from surrounding evidence and demonstrated outcomes where defensible; do not stop at avoidable gaps.
+- Label evidence as RECOVERED, RECONSTRUCTED, INFERRED or ASSUMPTION; state confidence, rationale, consequences and alternatives.
+- Deliver the strongest useful implementation/draft possible, test what can be tested, and report “What VideoMind did” plus “What remains unverified”.
+- Master Site Specification v1.9 and VM-01 #57 / AI-05 #69 updated. Documentation only; no runtime implementation or deployment.
+
 ## 2026-12-19 — VideoMind API default-goal adapter
 
 - The standalone VideoMind API currently documents a `goal` input, but EdgeOS users must not be required to type one. The EdgeOS adapter supplies an internal default content-to-artifact instruction or the engine API makes the field optional with that default.
