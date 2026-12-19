@@ -16,6 +16,19 @@ This is the current default for EdgeOS product work and supersedes older branch/
 
 The owner verifies the **live site**, not an isolated branch or PR preview. Automated tests are pre-release gates, not substitutes for owner verification.
 
+## Mandatory local-worktree reconciliation before writes or pushes (2026-12-19)
+
+A local clone, scratch copy, agent worktree or offline repo variant is never assumed to be current or authoritative.
+
+1. Before editing or pushing, preserve uncommitted and untracked work. Inspect `git status --short`, tracked diffs, untracked files and recent commits. Do not use `git reset --hard`, `git clean`, broad `git add -A`, or overwrite a worktree to make it resemble another copy.
+2. Fetch the remote and record the exact `origin/main` SHA. Compare the local base and every proposed changed path against that remote state. Do not trust a local branch name, old report or remembered SHA as proof of freshness.
+3. Reconcile only the explicitly authorized files/patch onto the latest `origin/main`. Preserve unrelated remote commits, documentation, issues, data and other agents' work. Do not push a whole local repository snapshot or an old local `main` over the remote.
+4. Stage explicit file paths only. Inspect the final staged diff and commit parent. A direct-main commit must descend from the freshly fetched `origin/main`; push only a normal fast-forward update containing the reviewed commits.
+5. If the remote moved, the local history diverged, the intended patch overlaps another active writer, or the final diff contains unexplained files, stop. Do not force-push, rebase shared history, reset, overwrite or resolve by preferring the local copy. Report the exact SHA, paths and conflict.
+6. Keep one runtime writer. Do not edit/push `index.html`, `js/app.js`, `css/app.css` or another shared runtime path while another agent owns that active batch. Wait for its reconciled handoff, then apply any separate correction to the new main state.
+7. Before any production publish, verify that the exact reviewed main commit is the source, required tests pass, the public asset allowlist is respected and the existing production base is fresh. A commit/push is not itself a publish or owner acceptance.
+
+
 ## Active constraints — Myfxbook Free-only decision (2026-11-20)
 
 The owner's 2026-11-20 Myfxbook decision remains a **cost and security constraint**, not the current project-wide task order. Dedicated Workers Free + D1 Free staging only; **ZERO additional spend**, no Paid upgrade/overage/paid fallback. Verify the actual Workers/D1 plan before provisioning and stop if it is not Free. Ordinary owner-directed feature batches follow the current direct-main/live verification model below. Protected operations and non-routine backend/security/account changes retain separate authorization gates. Preserve the preview branch/proposal history and do not mix it into unrelated work.
