@@ -362,3 +362,18 @@ The available GitHub connection does not expose branch-ref deletion. This pass t
 - No Agent B active Strategy Detail worktree/runtime files were edited.
 - No account data, strategy data, schema, Worker, D1, auth, broker, terminal, VPS or live trading action occurred.
 - No remote branch was deleted, force-updated or rewritten.
+
+
+## 2026-12-19 — VideoMind first-party AI plugin and inference binding
+
+Owner clarification recorded in [AI-05 #69](https://github.com/EricOsas/edgeos/issues/69) and [VM-01 #57](https://github.com/EricOsas/edgeos/issues/57).
+
+- VideoMind is to be exposed as a first-party plugin inside the EdgeOS AI infrastructure/catalogue. It accepts a playlist/video URL or video attachment plus a user-defined task goal.
+- An EdgeOS-invoked VideoMind job must use the provider connection and model selected by the active EdgeOS inference route at invocation. That exact provider/model identity is pinned for frame analysis, evidence interpretation and synthesis throughout the job.
+- Provider credential rotation may occur within the selected connection under AI-02, but provider/model changes, capability fallbacks and paid routes must never happen silently.
+- Vision/image capability is checked before starting a frame-based analysis. If unsupported, the job stops with a clear capability message until the user selects a compatible model.
+- EdgeOS plugin invocation reuses AI-02's provider credentials, egress permissions, consent, quotas and usage rules. Standalone VideoMind may retain its own provider configuration, but it cannot override EdgeOS routing when called as a plugin.
+- The Gold Profile Duo YouTube request is retained in VM-01 as an example user goal, not a hard-coded strategy workflow. Its rule extraction requires timestamped evidence, confidence and explicit/inferred distinctions, a specification, justified Python implementation, assumptions and unresolved questions. Missing rules/performance remain missing.
+- Authority split remains AI-05 (catalogue and invocation), AI-02 (provider/model routing), and VM-01 (video engine, evidence, reconstruction and parity).
+
+Master Site Specification updated to v1.6 in commit `79721820932ddccad42149bc776fdc6892923c6c`. Documentation and issue records only: no VideoMind code, hosting, provider keys, Worker/backend/schema/auth, spend or deployment changed.
