@@ -1,5 +1,13 @@
 # EdgeOS project index
 
+## 2026-12-19 — Portfolio-Research companion standards merged
+
+- Portfolio-Research [Validation SOP v2.4](https://github.com/EricOsas/Portfolio-Research/blob/main/research-standard/VALIDATION-SOP-v2.4.md) is on `main` via PR #4 merge `36f6603`.
+- [Live Validation and Maintenance v1.0](https://github.com/EricOsas/Portfolio-Research/blob/main/research-standard/LIVE-VALIDATION-AND-MAINTENANCE-v1.0.md) and [LIVE-RUNLOG template](https://github.com/EricOsas/Portfolio-Research/blob/main/research-standard/LIVE-RUNLOG-TEMPLATE-v1.0.md) are on `main` via PR #5 merge `09fe94e`; README numbering follow-up PR #7 merged as `8636247`.
+- PR #6 merged as `0a004e3` and narrowed the expensive report-build workflow triggers to six engine-input paths plus manual `workflow_dispatch`. Documentation and methodology changes no longer trigger the rebuild.
+- PR #2 was closed as superseded; no outstanding Portfolio-Research PRs were reported after this batch.
+- [EDGEOS-MASTER-06](EDGEOS-PRODUCT-CHANGE-JOURNAL.md) records the cross-repository changes and the remaining CI-run limitation. No EdgeOS runtime or engine change was made.
+
 ## 2026-12-18 — owner verification and current feature gates
 
 - [EdgeOS Master Site Specification and Capability Register](EDGEOS-MASTER-SITE-SPECIFICATION.md) is version 1.2 on this review branch; [Product Change Journal](EDGEOS-PRODUCT-CHANGE-JOURNAL.md) records this update append-only. PR #58 remains open and unmerged.
