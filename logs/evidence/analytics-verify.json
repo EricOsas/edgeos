@@ -1,0 +1,247 @@
+{
+  "cases": [
+    {
+      "profile": "desktop-dark",
+      "detail": {
+        "badge": "INFO",
+        "label": "Recorded export — informational, not a validation verdict",
+        "rows": [
+          "Sample size (closed trades ≥ 100) PASS 688 closed trades",
+          "Net P&L positive PASS recorded net P&L",
+          "Daily profit factor > 1 PASS 1.13",
+          "Expectancy positive PASS average event net P&L",
+          "Era split (Search / OOS / HOLDOUT) INSUFFICIENT not recorded in export",
+          "Validation stages 0–8 INFO not run — no manifest/RUNLOG in export"
+        ],
+        "exportBtn": true,
+        "exportText": "Export handout",
+        "overflow": 0,
+        "verdictVisible": true,
+        "tabs": 5
+      },
+      "book": {
+        "metrics": [
+          "Book net P&L +$73,470,724.90",
+          "Max drawdown $4,909,872.24",
+          "P&L / max DD +14.96",
+          "Daily Sharpe (252) +2.39",
+          "Sleeves 25",
+          "Joint calendar days 2,065",
+          "Overlap days (≥2 sleeves) 1,785",
+          "Max concurrent sleeves 25",
+          "Top sleeve |net| share 94.5%",
+          "Worst joint day −$1,977,446.10"
+        ],
+        "allocRows": 25,
+        "corrRows": 25,
+        "dq": 5,
+        "note": "2019-01-02 → 2026-11-18 · 25 sleeves · daily P&L summed by shared calendar date; days with no trades contribute zero.",
+        "overflow": 0,
+        "canvases": [
+          true,
+          true
+        ]
+      },
+      "errors": []
+    },
+    {
+      "profile": "desktop-light",
+      "detail": {
+        "badge": "INFO",
+        "label": "Recorded export — informational, not a validation verdict",
+        "rows": [
+          "Sample size (closed trades ≥ 100) PASS 688 closed trades",
+          "Net P&L positive PASS recorded net P&L",
+          "Daily profit factor > 1 PASS 1.13",
+          "Expectancy positive PASS average event net P&L",
+          "Era split (Search / OOS / HOLDOUT) INSUFFICIENT not recorded in export",
+          "Validation stages 0–8 INFO not run — no manifest/RUNLOG in export"
+        ],
+        "exportBtn": true,
+        "exportText": "Export handout",
+        "overflow": 0,
+        "verdictVisible": true,
+        "tabs": 5
+      },
+      "book": {
+        "metrics": [
+          "Book net P&L +$73,470,724.90",
+          "Max drawdown $4,909,872.24",
+          "P&L / max DD +14.96",
+          "Daily Sharpe (252) +2.39",
+          "Sleeves 25",
+          "Joint calendar days 2,065",
+          "Overlap days (≥2 sleeves) 1,785",
+          "Max concurrent sleeves 25",
+          "Top sleeve |net| share 94.5%",
+          "Worst joint day −$1,977,446.10"
+        ],
+        "allocRows": 25,
+        "corrRows": 25,
+        "dq": 5,
+        "note": "2019-01-02 → 2026-11-18 · 25 sleeves · daily P&L summed by shared calendar date; days with no trades contribute zero.",
+        "overflow": 0,
+        "canvases": [
+          true,
+          true
+        ]
+      },
+      "errors": []
+    },
+    {
+      "profile": "phone-dark",
+      "detail": {
+        "badge": "INFO",
+        "label": "Recorded export — informational, not a validation verdict",
+        "rows": [
+          "Sample size (closed trades ≥ 100) PASS 688 closed trades",
+          "Net P&L positive PASS recorded net P&L",
+          "Daily profit factor > 1 PASS 1.13",
+          "Expectancy positive PASS average event net P&L",
+          "Era split (Search / OOS / HOLDOUT) INSUFFICIENT not recorded in export",
+          "Validation stages 0–8 INFO not run — no manifest/RUNLOG in export"
+        ],
+        "exportBtn": true,
+        "exportText": "Export handout",
+        "overflow": 0,
+        "verdictVisible": true,
+        "tabs": 5
+      },
+      "book": {
+        "metrics": [
+          "Book net P&L +$73,470,724.90",
+          "Max drawdown $4,909,872.24",
+          "P&L / max DD +14.96",
+          "Daily Sharpe (252) +2.39",
+          "Sleeves 25",
+          "Joint calendar days 2,065",
+          "Overlap days (≥2 sleeves) 1,785",
+          "Max concurrent sleeves 25",
+          "Top sleeve |net| share 94.5%",
+          "Worst joint day −$1,977,446.10"
+        ],
+        "allocRows": 25,
+        "corrRows": 25,
+        "dq": 5,
+        "note": "2019-01-02 → 2026-11-18 · 25 sleeves · daily P&L summed by shared calendar date; days with no trades contribute zero.",
+        "overflow": 0,
+        "canvases": [
+          true,
+          true
+        ]
+      },
+      "errors": []
+    },
+    {
+      "profile": "phone-light",
+      "detail": {
+        "badge": "INFO",
+        "label": "Recorded export — informational, not a validation verdict",
+        "rows": [
+          "Sample size (closed trades ≥ 100) PASS 688 closed trades",
+          "Net P&L positive PASS recorded net P&L",
+          "Daily profit factor > 1 PASS 1.13",
+          "Expectancy positive PASS average event net P&L",
+          "Era split (Search / OOS / HOLDOUT) INSUFFICIENT not recorded in export",
+          "Validation stages 0–8 INFO not run — no manifest/RUNLOG in export"
+        ],
+        "exportBtn": true,
+        "exportText": "Export handout",
+        "overflow": 0,
+        "verdictVisible": true,
+        "tabs": 5
+      },
+      "book": {
+        "metrics": [
+          "Book net P&L +$73,470,724.90",
+          "Max drawdown $4,909,872.24",
+          "P&L / max DD +14.96",
+          "Daily Sharpe (252) +2.39",
+          "Sleeves 25",
+          "Joint calendar days 2,065",
+          "Overlap days (≥2 sleeves) 1,785",
+          "Max concurrent sleeves 25",
+          "Top sleeve |net| share 94.5%",
+          "Worst joint day −$1,977,446.10"
+        ],
+        "allocRows": 25,
+        "corrRows": 25,
+        "dq": 5,
+        "note": "2019-01-02 → 2026-11-18 · 25 sleeves · daily P&L summed by shared calendar date; days with no trades contribute zero.",
+        "overflow": 0,
+        "canvases": [
+          true,
+          true
+        ]
+      },
+      "errors": []
+    }
+  ],
+  "downloads": [
+    "edgeos-strategy-nq-precision-bot-p1.png",
+    "edgeos-strategy-nq-precision-bot-p2.png",
+    "edgeos-strategy-nq-precision-bot-p3.png",
+    "edgeos-strategy-nq-precision-bot-p4.png",
+    "edgeos-strategy-nq-precision-bot.pdf",
+    "edgeos-strategy-nq-precision-bot.json",
+    "edgeos-book-deployment-book-p1.png",
+    "edgeos-book-deployment-book-p2.png",
+    "edgeos-book-deployment-book-p3.png",
+    "edgeos-book-deployment-book-p4.png",
+    "edgeos-book-deployment-book.pdf",
+    "edgeos-book-deployment-book.json"
+  ],
+  "fails": [],
+  "strategyExport": {
+    "schema": "edgeos.analytics-handout/1",
+    "kind": "strategy",
+    "pngs": [
+      490239,
+      463636,
+      414630,
+      392083
+    ],
+    "pdfSize": 1352708,
+    "pdfHead": "%PDF-1.4",
+    "pdfPages": 4,
+    "jsonSize": 156078,
+    "base": "edgeos-strategy-nq-precision-bot",
+    "jsonOk": true,
+    "jsonHas": true
+  },
+  "strategyDownloads": [
+    "edgeos-strategy-nq-precision-bot-p1.png",
+    "edgeos-strategy-nq-precision-bot-p2.png",
+    "edgeos-strategy-nq-precision-bot-p3.png",
+    "edgeos-strategy-nq-precision-bot-p4.png",
+    "edgeos-strategy-nq-precision-bot.pdf",
+    "edgeos-strategy-nq-precision-bot.json"
+  ],
+  "mcState": {
+    "status": "Complete. Seed 2725844816 · deterministic from the sleeve set.",
+    "rows": 9,
+    "note": "Joint calendar-day block bootstrap, block lengths 5/10/20; most conservative block length reported. DD95* repeats the estimate on 500 outer samples of length 10 days. Not a forecast and not a compliance claim."
+  },
+  "bookDownloads": [
+    "edgeos-book-deployment-book-p1.png",
+    "edgeos-book-deployment-book-p2.png",
+    "edgeos-book-deployment-book-p3.png",
+    "edgeos-book-deployment-book-p4.png",
+    "edgeos-book-deployment-book.pdf",
+    "edgeos-book-deployment-book.json"
+  ],
+  "downloadSizes": {
+    "edgeos-strategy-nq-precision-bot-p1.png": 492617,
+    "edgeos-strategy-nq-precision-bot-p2.png": 466119,
+    "edgeos-strategy-nq-precision-bot-p3.png": 417089,
+    "edgeos-strategy-nq-precision-bot-p4.png": 394482,
+    "edgeos-strategy-nq-precision-bot.pdf": 1366450,
+    "edgeos-strategy-nq-precision-bot.json": 156099,
+    "edgeos-book-deployment-book-p1.png": 463297,
+    "edgeos-book-deployment-book-p2.png": 491544,
+    "edgeos-book-deployment-book-p3.png": 517405,
+    "edgeos-book-deployment-book-p4.png": 1111933,
+    "edgeos-book-deployment-book.pdf": 2041081,
+    "edgeos-book-deployment-book.json": 215729
+  }
+}

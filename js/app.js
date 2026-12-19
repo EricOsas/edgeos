@@ -645,6 +645,7 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
       STATE.strategies = payload.strategies || [];
       if (STATE.overviewStrategy) STATE.overviewStrategy = STATE.strategies.find(strategy => strategy.platform === STATE.overviewStrategy.platform && strategy.name === STATE.overviewStrategy.name) || null;
       STATE.platforms = payload.platforms || {};
+      STATE.generatedUtc = payload.generated_utc || "";
       const formattedUtc = fmtDate(payload.generated_utc);
       $("#freshness-time").textContent = formattedUtc;
       $("#src-strategy-count").textContent = (payload.strategies || []).length;
@@ -748,6 +749,187 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
     });
   }
 
+  /* ---- Deployment book analytics (Portfolio) ----
+     Joint calendar-day outcomes only. Sleeves are combined by shared date;
+     no independent strategy Monte Carlo is ever summed into a book result. */
+  let BOOK_KEYS = null, BOOK = null, BOOK_MC = null;
+  let BOOK_LIMITS = { dailyLossLimit: null, drawdownLimit: null };
+  function bookDefaultKeys() {
+    return portfolioStrategies().map((s) => s.platform + "::" + s.name);
+  }
+  function bookStoredKeys() {
+    try {
+      const raw = localStorage.getItem("edgeos:book:sleeves");
+      if (!raw) return null;
+      const arr = JSON.parse(raw);
+      return Array.isArray(arr) ? arr.filter((k) => typeof k === "string" && STATE.strategies.some((s) => s.platform + "::" + s.name === k)) : null;
+    } catch { return null; }
+  }
+  function renderBookSleeveList() {
+    const box = $("#book-sleeve-list");
+    if (!box) return;
+    const keys = BOOK_KEYS || [];
+    let html = "";
+    ["NT8", "MT5"].forEach((platform) => {
+      const members = STATE.strategies.filter((s) => s.platform === platform);
+      if (!members.length) return;
+      html += "<div class='book-sleeve-group'><p class='book-sleeve-platform'>" + esc(platform) + "</p>";
+      members.forEach((s) => {
+        const key = s.platform + "::" + s.name;
+        html += "<label class='book-sleeve'><input type='checkbox' value='" + esc(key) + "'" + (keys.includes(key) ? " checked" : "") + " /><span>" + esc(s.name) + "</span></label>";
+      });
+      html += "</div>";
+    });
+    box.innerHTML = html;
+    $$("#book-sleeve-list input[type=checkbox]").forEach((cb) => cb.addEventListener("change", () => {
+      BOOK_KEYS = $$("#book-sleeve-list input[type=checkbox]:checked").map((c) => c.value);
+      BOOK_MC = null;
+      try { localStorage.setItem("edgeos:book:sleeves", JSON.stringify(BOOK_KEYS)); } catch (_) { /* in-memory book still works */ }
+      renderBookAnalytics();
+    }));
+  }
+  function bookLimitValue(id) {
+    const el = $("#" + id);
+    if (!el || el.value === "") return null;
+    const v = Number(el.value);
+    return Number.isFinite(v) && v > 0 ? v : null;
+  }
+  function renderBookCharts(book) {
+    const eq = $("#book-eq-canvas"), dd = $("#book-dd-canvas");
+    if (!eq || !dd) return;
+    const draw = (canvas, values, color) => {
+      const dpr = Math.min(2, window.devicePixelRatio || 1);
+      const w = canvas.clientWidth || 520, h = 180;
+      canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
+      canvas.style.height = h + "px";
+      const ctx = canvas.getContext("2d");
+      if (!ctx) return;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, w, h);
+      const min = Math.min(0, ...values), max = Math.max(0, ...values);
+      const span = max - min || 1;
+      const x = (i) => 8 + (i / Math.max(1, values.length - 1)) * (w - 16);
+      const y = (v) => 8 + (1 - (v - min) / span) * (h - 16);
+      ctx.strokeStyle = "rgba(154,163,178,0.25)"; ctx.lineWidth = 1;
+      for (let g = 0; g <= 3; g++) { const gy = 8 + g * (h - 16) / 3; ctx.beginPath(); ctx.moveTo(8, gy); ctx.lineTo(w - 8, gy); ctx.stroke(); }
+      ctx.strokeStyle = color; ctx.lineWidth = 1.6; ctx.beginPath();
+      values.forEach((v, i) => { if (i === 0) ctx.moveTo(x(i), y(v)); else ctx.lineTo(x(i), y(v)); });
+      ctx.stroke();
+    };
+    draw(eq, book.equity, "#4b8ff7");
+    draw(dd, book.drawdown, "#d14d5c");
+  }
+  function renderBookMetrics(book) {
+    const list = $("#book-metrics"), note = $("#book-metrics-note");
+    if (!list) return;
+    const m = book;
+    const rows = [
+      ["Book net P&L", fmtUsd(m.net), clsSign(m.net)],
+      ["Max drawdown", fmtUsd(m.maxDrawdown, false), "neg"],
+      ["P&L / max DD", Number.isFinite(m.pnlToDD) ? fmtNum(m.pnlToDD) : "—", ""],
+      ["Daily Sharpe (252)", fmtNum(m.dailySharpe252), ""],
+      ["Sleeves", String(m.sleeves.length), ""],
+      ["Joint calendar days", m.activeDays.toLocaleString(), ""],
+      ["Overlap days (≥2 sleeves)", m.overlap.overlapDays.toLocaleString(), ""],
+      ["Max concurrent sleeves", String(m.overlap.maxConcurrent), ""],
+      ["Top sleeve |net| share", (m.concentration.topAbsNetShare * 100).toFixed(1) + "%", ""],
+      ["Worst joint day", fmtUsd(-m.worstDay, false), "neg"]
+    ];
+    list.replaceChildren(...rows.map(([label, value, tone]) => detailMetricCell(label, value, tone)));
+    if (note) note.textContent = m.first + " → " + m.last + " · " + m.sleeves.length + " sleeves · daily P&L summed by shared calendar date; days with no trades contribute zero.";
+    const alloc = $("#book-alloc-rows");
+    if (alloc) alloc.innerHTML = m.allocation.map((a) => {
+      const share = Number.isFinite(a.shareOfNet) ? (a.shareOfNet * 100).toFixed(1) + "%" : "—";
+      const vc = Number.isFinite(a.varianceContribution) ? (a.varianceContribution * 100).toFixed(1) + "%" : "—";
+      return "<tr><td>" + esc(a.platform + " · " + a.name) + "</td><td class='num " + clsSign(a.net) + "'>" + fmtUsd(a.net) + "</td><td class='num'>" + share + "</td><td class='num'>" + vc + "</td><td class='num'>" + a.activeDays.toLocaleString() + "</td><td>" + (a.tradesRows ? "yes" : "no") + "</td></tr>";
+    }).join("");
+    const corrHead = $("#book-corr-head"), corrRows = $("#book-corr-rows");
+    if (corrHead && corrRows) {
+      corrHead.innerHTML = "<tr><th>Sleeve</th>" + m.allocation.map((a) => "<th>" + esc(a.name.slice(0, 12)) + "</th>").join("") + "</tr>";
+      corrRows.innerHTML = m.correlations.map((row, i) => "<tr><td>" + esc(m.allocation[i].name) + "</td>" + row.map((v) => "<td class='num'>" + (Number.isFinite(v) ? v.toFixed(2) : "—") + "</td>").join("") + "</tr>").join("");
+    }
+    const dq = $("#book-dq");
+    if (dq) {
+      const items = [
+        ["Sleeves", String(m.dataQuality.sleeves)],
+        ["Reconciled to curve total", m.dataQuality.reconciled + " / " + m.dataQuality.sleeves],
+        ["With completed trade rows", m.dataQuality.withTradeRows + " / " + m.dataQuality.sleeves],
+        ["Curve/activity mismatch", m.dataQuality.mismatched.length ? m.dataQuality.mismatched.join(", ") : "none"],
+        ["No trade rows", m.dataQuality.withoutTradeRows.length ? m.dataQuality.withoutTradeRows.join(", ") : "none"]
+      ];
+      dq.innerHTML = items.map(([k, v]) => "<li><span>" + esc(k) + "</span><strong>" + esc(v) + "</strong></li>").join("");
+    }
+    renderBookCharts(m);
+  }
+  function renderBookMc(mc) {
+    const list = $("#book-mc-results"), note = $("#book-mc-note");
+    if (!list) return;
+    if (!mc) {
+      list.hidden = true;
+      list.replaceChildren();
+      if (note) note.textContent = "Not run yet. Block bootstrap preserves joint calendar-day co-movement; results are diagnostics, not forecasts or prop-compliance claims.";
+      return;
+    }
+    const rows = [
+      ["DD95 (block " + mc.conservativeBlock + " days)", fmtUsd(mc.dd95, false)],
+      ["DD95* (outer 90th pct)", fmtUsd(mc.dd95Star, false)],
+      ["p95 daily loss", fmtUsd(mc.p95DailyLoss, false)],
+      ["Daily loss expected shortfall (5%)", fmtUsd(-mc.es5Daily, false)],
+      ["Breach probability · drawdown limit", Number.isFinite(mc.breachDD) ? (mc.breachDD * 100).toFixed(1) + "%" : "—"],
+      ["Breach probability · daily limit", Number.isFinite(mc.breachDaily) ? (mc.breachDaily * 100).toFixed(1) + "%" : "—"],
+      ["Worst simulated path drawdown", fmtUsd(mc.worstPathDD, false)],
+      ["Paths / horizon", mc.paths.toLocaleString() + " / " + mc.horizon + " days"],
+      ["Seed", String(mc.seed)]
+    ];
+    list.replaceChildren(...rows.map(([label, value]) => {
+      const dt = document.createElement("dt"); dt.textContent = label;
+      const dd = document.createElement("dd"); dd.textContent = value;
+      const wrap = document.createElement("div"); wrap.append(dt, dd); return wrap;
+    }));
+    list.hidden = false;
+    if (note) note.textContent = "Joint calendar-day block bootstrap, block lengths 5/10/20; most conservative block length reported. DD95* repeats the estimate on " + mc.outerSamples + " outer samples of length " + mc.outerBlock + " days. Not a forecast and not a compliance claim.";
+  }
+  async function renderBookAnalytics() {
+    const metrics = $("#book-metrics");
+    if (!metrics) return;
+    if (!BOOK_KEYS) BOOK_KEYS = bookStoredKeys() || bookDefaultKeys();
+    renderBookSleeveList();
+    BOOK_LIMITS = { dailyLossLimit: bookLimitValue("book-daily-limit"), drawdownLimit: bookLimitValue("book-dd-limit") };
+    if (!BOOK_KEYS.length) {
+      BOOK = null; BOOK_MC = null;
+      metrics.replaceChildren(detailMetricCell("Select at least one sleeve to build a book.", ""));
+      const note = $("#book-metrics-note"); if (note) note.textContent = "";
+      renderBookMc(null);
+      return;
+    }
+    try {
+      const data = await loadStrategyTrades();
+      if (STATE.active !== "portfolio") return;
+      BOOK = EdgeOSAnalytics.buildBook(BOOK_KEYS, STATE.strategies, data, BOOK_LIMITS);
+      renderBookMetrics(BOOK);
+      renderBookMc(BOOK_MC);
+    } catch (error) {
+      metrics.replaceChildren(detailMetricCell("Book analytics could not load the daily activity.", ""));
+    }
+  }
+  function runBookMonteCarlo() {
+    if (!BOOK) return;
+    const status = $("#book-mc-status"), button = $("#book-mc-run");
+    if (!status || !button) return;
+    button.disabled = true;
+    status.textContent = "Running 5,000 joint calendar-day paths…";
+    setTimeout(() => {
+      try {
+        BOOK_MC = EdgeOSAnalytics.jointMonteCarlo(BOOK, {});
+        renderBookMc(BOOK_MC);
+        status.textContent = "Complete. Seed " + BOOK_MC.seed + " · deterministic from the sleeve set.";
+      } catch (error) {
+        status.textContent = "Joint book Monte Carlo failed: " + (error && error.message ? error.message : "unknown error");
+      } finally {
+        button.disabled = false;
+      }
+    }, 40);
+  }
   function setSection(id) {
     // Prop-firm books live within Portfolio; keep old bookmarks usable.
     if (id === "prop-firms") {
@@ -853,6 +1035,7 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
       else renderLiveMonitor();
     }
     else if (id === "research") renderResearch();
+    else if (id === "portfolio") renderBookAnalytics();
     else if (id === "settings" || id === "integrations") {
       renderIntegrations();
       loadConnections();
@@ -6943,8 +7126,34 @@ if (connectElement) connectElement.addEventListener("click", () => {
       ? "Daily net P&L aggregates from the recorded report. “Source events” counts exported events; “closed trade / exit rows” counts exit rows, not round-trip trades. Commission and positive active months are recorded for the full report."
       : "Daily net P&L aggregates over the selected period. “Source events” counts exported events; “closed trade / exit rows” counts exit rows, not round-trip trades. Commission and positive active months are not recalculated for a partial period.";
     renderTradeLedger(strategy, range);
+    renderDetailVerdict(strategy);
     renderDetailResultsSections(strategy);
     renderDetailResultsExtras(strategy);
+  }
+  /* Verdict: recorded-export evidence class with descriptive checks. Never a
+     SOP stage verdict — the export carries no manifest, era split or cost layers. */
+  function renderDetailVerdict(strategy) {
+    const badge = $("#detail-verdict-badge"), label = $("#detail-verdict-label"), note = $("#detail-verdict-note"), rows = $("#detail-verdict-rows");
+    if (!badge || !label || !rows) return;
+    if (!window.EdgeOSAnalytics) { badge.textContent = "UNAVAILABLE"; if (label) label.textContent = "Analytics module did not load"; rows.replaceChildren(); return; }
+    const payload = EdgeOSAnalytics.buildStrategyPayload(strategy, null, { generatedUtc: STATE.generatedUtc });
+    badge.textContent = payload.verdict.status;
+    badge.dataset.status = payload.verdict.status;
+    label.textContent = payload.verdict.label;
+    if (note) note.textContent = "Descriptive checks on the recorded export, not SOP stage verdicts. No immutable manifest, era split (Search/OOS/HOLDOUT) or cost layers are recorded, so no validation PASS/FAIL can be issued.";
+    rows.replaceChildren(...payload.verdict.checks.map((check) => {
+      const tr = document.createElement("tr");
+      const th = document.createElement("td"); th.textContent = check.label;
+      const st = document.createElement("td");
+      const pill = document.createElement("span");
+      pill.className = "verdict-status";
+      pill.dataset.status = check.status;
+      pill.textContent = check.status;
+      st.appendChild(pill);
+      const dt = document.createElement("td"); dt.className = "num"; dt.textContent = check.detail || "—";
+      tr.append(th, st, dt);
+      return tr;
+    }));
   }
 
   function detailDrawdownSeries(series) {
@@ -7496,6 +7705,51 @@ if (connectElement) connectElement.addEventListener("click", () => {
     if (history.state?.edgeosLibraryDetail?.fromList) { history.back(); return; }
     restoreLibraryList(libraryListReturn);
     try { history.replaceState({ edgeosLibraryList: libraryListReturn }, "", "#strategy-library"); } catch (_) { /* in-page Close still works */ }
+  });
+  $("#detail-export")?.addEventListener("click", async () => {
+    const strategy = STATE.detail, button = $("#detail-export");
+    if (!strategy || !button) return;
+    const label = button.textContent;
+    button.disabled = true;
+    button.textContent = "Preparing…";
+    try {
+      let entry = null;
+      try { const data = await loadStrategyTrades(); entry = data[strategy.platform + "::" + strategy.name] || null; } catch (_) { /* handout still renders the recorded metrics */ }
+      const payload = EdgeOSAnalytics.buildStrategyPayload(strategy, entry, { generatedUtc: STATE.generatedUtc });
+      await EdgeOSAnalytics.downloadHandout(payload);
+      button.textContent = "Export handout";
+    } catch (error) {
+      button.textContent = "Export failed — retry";
+      setTimeout(() => { button.textContent = label; }, 4000);
+    } finally {
+      button.disabled = false;
+      if (button.textContent === "Preparing…") button.textContent = label;
+    }
+  });
+  $("#book-mc-run")?.addEventListener("click", runBookMonteCarlo);
+  ["book-daily-limit", "book-dd-limit"].forEach((id) => $("#" + id)?.addEventListener("change", () => {
+    BOOK_MC = null;
+    renderBookAnalytics();
+  }));
+  $("#book-export")?.addEventListener("click", async () => {
+    const button = $("#book-export");
+    if (!button) return;
+    const label = button.textContent;
+    if (!BOOK) await renderBookAnalytics();
+    if (!BOOK) return;
+    button.disabled = true;
+    button.textContent = "Preparing…";
+    try {
+      const payload = EdgeOSAnalytics.buildBookPayload(BOOK, BOOK_MC, {});
+      await EdgeOSAnalytics.downloadHandout(payload);
+      button.textContent = label;
+    } catch (error) {
+      button.textContent = "Export failed — retry";
+      setTimeout(() => { button.textContent = label; }, 4000);
+    } finally {
+      button.disabled = false;
+      if (button.textContent === "Preparing…") button.textContent = label;
+    }
   });
 
   function updateRangeLabel() {

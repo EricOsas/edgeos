@@ -47,7 +47,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&family=Source+Serif+4:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/app.css?v=4fda3be358a9">
+<link rel="stylesheet" href="css/app.css?v=d7484099ae46">
 <script>
   if ('serviceWorker' in navigator) {
     const hadController = !!navigator.serviceWorker.controller;
@@ -313,6 +313,34 @@
           <div class="book-actions"><span class="pill neu">Not configured</span></div>
         </section>
       </div>
+      <section class="card book-analytics" id="book-analytics" aria-labelledby="book-analytics-heading">
+        <div class="card-head book-analytics-head">
+          <div class="equity-heading"><h2 id="book-analytics-heading">Deployment book analytics</h2><p id="book-analytics-note">Joint calendar-day outcomes from recorded daily P&amp;L. Select sleeves and optional account limits; no account balance, firm rule set or return base is inferred.</p></div>
+          <button class="btn ghost btn-sm" id="book-export" type="button">Export book handout</button>
+        </div>
+        <fieldset class="book-sleeves">
+          <legend>Sleeves</legend>
+          <div id="book-sleeve-list" class="book-sleeve-list"></div>
+        </fieldset>
+        <div class="book-limits">
+          <label class="book-limit" for="book-daily-limit">Daily loss limit (USD, optional)<input class="input" id="book-daily-limit" type="number" min="0" step="any" placeholder="Not set" /></label>
+          <label class="book-limit" for="book-dd-limit">Overall drawdown limit (USD, optional)<input class="input" id="book-dd-limit" type="number" min="0" step="any" placeholder="Not set" /></label>
+        </div>
+        <div class="book-run-row"><button class="btn ghost" id="book-mc-run" type="button">Run joint book Monte Carlo</button><p class="small muted-label" id="book-mc-status" role="status">Runs locally on explicit request; 5,000 joint calendar-day block-bootstrap paths.</p></div>
+        <dl class="showcase-metrics book-metrics" id="book-metrics"></dl>
+        <p class="chart-caption" id="book-metrics-note"></p>
+        <div class="book-charts">
+          <div class="book-chart"><h3>Book equity</h3><canvas id="book-eq-canvas" role="img" aria-label="Joint book cumulative net profit and loss"></canvas></div>
+          <div class="book-chart"><h3>Book drawdown</h3><canvas id="book-dd-canvas" role="img" aria-label="Joint book drawdown from the running peak"></canvas></div>
+        </div>
+        <div class="book-grid">
+          <div class="book-panel"><h3>Sleeve allocation and contribution</h3><div class="research-table-wrap" tabindex="0" role="region" aria-label="Sleeve allocation and contribution"><table class="research-dd-table"><thead><tr><th>Sleeve</th><th>Net P&amp;L</th><th>Share of net</th><th>Variance contribution</th><th>Active days</th><th>Trade rows</th></tr></thead><tbody id="book-alloc-rows"></tbody></table></div></div>
+          <div class="book-panel"><h3>Daily P&amp;L correlation</h3><div class="research-table-wrap" tabindex="0" role="region" aria-label="Daily P&amp;L correlation across sleeves"><table class="research-dd-table book-corr-table"><thead id="book-corr-head"></thead><tbody id="book-corr-rows"></tbody></table></div><p class="chart-caption">Pearson correlation on joint calendar days; non-active days contribute zero. Unavailable when a sleeve has no daily variation.</p></div>
+          <div class="book-panel"><h3>Joint book Monte Carlo</h3><dl class="research-risk-summary" id="book-mc-results"></dl><p class="chart-caption" id="book-mc-note">Not run yet. Block bootstrap preserves joint calendar-day co-movement; results are diagnostics, not forecasts or prop-compliance claims.</p></div>
+          <div class="book-panel"><h3>Data quality and reconciliation</h3><ul class="book-dq" id="book-dq"></ul></div>
+        </div>
+        <p class="small muted-label" id="book-footnote">Book-level numbers combine recorded daily P&amp;L by shared calendar date. Independent strategy Monte Carlo results are never summed or relabelled as book results.</p>
+      </section>
     </div>
     <div id="research" class="section" style="display:none">
       <div class="title-row"><div><h1>Strategy Research</h1><span class="title-sub">Per strategy: its source, its recorded run and its deployments.</span></div><div class="research-title-actions"><button class="btn ghost" id="research-new" type="button">Add strategy</button></div></div>
@@ -799,7 +827,7 @@
     <div id="detail" class="section" style="display:none">
       <div class="title-row">
         <div><h1 id="detail-title">Strategy</h1><span id="detail-sub"></span></div>
-        <div class="title-actions"><label class="detail-variant" id="detail-variant-wrap" hidden><span>Frequency tier</span><select id="detail-variant" aria-label="Frequency tier"></select></label><button class="btn ghost" id="detail-close">Close</button></div>
+        <div class="title-actions"><label class="detail-variant" id="detail-variant-wrap" hidden><span>Frequency tier</span><select id="detail-variant" aria-label="Frequency tier"></select></label><button class="btn ghost" id="detail-export" type="button">Export handout</button><button class="btn ghost" id="detail-close">Close</button></div>
       </div>
       <div class="detail-grid" id="detail-grid">
 
@@ -858,6 +886,17 @@
             <button id="detail-prop-tab" data-detail-tab="prop" role="tab" aria-controls="detail-prop" aria-selected="false" tabindex="-1">Prop Firm</button>
           </div>
           <div id="detail-results" role="tabpanel" aria-labelledby="detail-results-tab">
+            <section class="showcase-section verdict-block" id="detail-verdict" aria-labelledby="detail-verdict-title">
+              <h4 class="showcase-subhead" id="detail-verdict-title">Verdict</h4>
+              <div class="verdict-head"><span class="verdict-badge" id="detail-verdict-badge">INFO</span><p class="verdict-label" id="detail-verdict-label"></p></div>
+              <p class="chart-caption" id="detail-verdict-note"></p>
+              <div class="research-table-wrap" tabindex="0" role="region" aria-label="Recorded-run verdict checks">
+                <table class="research-dd-table verdict-table">
+                  <thead><tr><th>Check</th><th>Status</th><th>Recorded</th></tr></thead>
+                  <tbody id="detail-verdict-rows"></tbody>
+                </table>
+              </div>
+            </section>
             <dl class="showcase-metrics" id="detail-metrics"></dl>
             <p class="chart-caption" id="detail-metrics-note"></p>
             <p class="showcase-commission" id="detail-commission"></p>
@@ -1089,6 +1128,7 @@
 <div class="pull-refresh" id="pull-refresh" hidden role="status" aria-live="polite"><span class="pull-refresh-icon" aria-hidden="true"></span><span id="pull-refresh-text">Pull to refresh</span></div>
 <script src="js/attribution.js?v=0dac0e0224bb"></script>
 <script src="js/accounts-view.js?v=4532374d57c0"></script>
-<script src="js/app.js?v=f2ebcf58efe3"></script>
+<script src="js/analytics-book.js?v=9f1a7c06c607"></script>
+<script src="js/app.js?v=9c0ce28ee44f"></script>
 </body>
 </html>
