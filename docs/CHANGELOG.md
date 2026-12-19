@@ -1,5 +1,15 @@
 # EdgeOS changelog and evidence history
 
+## 2026-12-19 — static-check repair and remote branch audit
+
+- Kept `tests/strategy-data-check.mjs`; its completed-trade, 29-strategy, metric, source-hash and privacy invariants are relevant. Fixed only its source-slice boundary so the pure `strategyPeriodMetrics` function is evaluated without the browser-only `STATE` initializer.
+- Main commit `cb04bdd68b952ceff6b939ba3f39bd21f48b7366`; Static Checks run [#50499576813](https://github.com/EricOsas/edgeos/actions/runs/50499576813) passed all steps. QA-01 #71 closed. PR #53's production-code move/cache-token change is superseded.
+- Audited all 11 non-main branches and recorded exact contents, issue links and dispositions in EDGEOS-MASTER-08 of the Product Change Journal. Zero open PRs remain.
+- Nine redundant/superseded branches are ready for manual deletion; preserve `feat/analytics-handout` for BOOK-01 #70 and `feat/roboquant-port-v2` for LIB-01 #27 until their useful code is reconciled or deliberately retired.
+- Preserved the structured PRIV-01 historical addendum separately; updated Master Site Specification to v1.5 with MODEL/RUNLOG identity, FORM controls and SOP autonomy rules.
+- No feature UI was merged/deployed. Agent B's active runtime work was not touched.
+
+
 ## 2026-12-19 — canonical product docs and worktree safety cleanup
 
 - Added the canonical [Master Site Specification](EDGEOS-MASTER-SITE-SPECIFICATION.md) v1.4 and [Product Change Journal](EDGEOS-PRODUCT-CHANGE-JOURNAL.md) to `main`. The project index links them; this file remains the commit/batch changelog.
@@ -542,4 +552,4 @@ Cloud coverage remains 120 records / 6,943,180 bytes: 119 verbatim, one redacted
 Mobile Desktop-mode logo compression, equity-high dots and theme synchronization are accepted. UI-01/UI-02 stay closed/user-verified; TASK-02 stays open/awaiting physical Android Chrome touch-dismissal acceptance. DEP-01 is delivered/open/awaiting user acceptance of deployment work. Automated live Chrome checks remain limited by DNS and CUA connection failures; no fresh automated motion pass is claimed.
 
 Canonical instructions, backlog, roadmap, decisions, release report and signed batch report now use these acceptance boundaries and manual relay. This batch is documentation, evidence, integrity checks and GitHub coordination only: no here.now publication, site creation or queued UI/data implementation.
-\n- Updated `AGENTS.md` with a mandatory fresh-remote comparison and selective-patch protocol for local agent worktrees; no blind local snapshot pushes, force-pushes or concurrent runtime writes.\n
+- Updated `AGENTS.md` with a mandatory fresh-remote comparison and selective-patch protocol for local agent worktrees; no blind local snapshot pushes, force-pushes or concurrent runtime writes.

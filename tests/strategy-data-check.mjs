@@ -48,7 +48,10 @@ assert.equal(Object.values(data).filter(item => item.available).length, availabl
 console.log('PASS: 14,246 true completed trades; 29 strategy counts/net totals match; 15 explicit unavailable groups; six-field privacy allowlist and provenance hash pass.');
 const appSource = read('js/app.js').toString();
 assert(!appSource.includes('\uFFFD'), 'No replacement characters in runtime text');
-const metricSource = appSource.slice(appSource.indexOf('  function strategyPeriodMetrics('), appSource.indexOf('  async function renderDetailMetrics('));
+const metricStart = appSource.indexOf('  function strategyPeriodMetrics(');
+const metricEnd = appSource.indexOf('\n  function detailMetricRows(', metricStart);
+assert(metricStart >= 0 && metricEnd > metricStart, 'Isolate the pure daily-metric function from surrounding browser UI code');
+const metricSource = appSource.slice(metricStart, metricEnd);
 const summarize = vm.runInNewContext(metricSource + '\nstrategyPeriodMetrics');
 for (const strategy of strategies) {
   const calculated = summarize(data[strategy.platform + '::' + strategy.name].daily_activity);

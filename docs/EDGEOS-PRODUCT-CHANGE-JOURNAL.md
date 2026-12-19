@@ -286,3 +286,79 @@ The GitHub Actions push run for the PR #6 merge commit `0a004e3b44c808d924613032
 - No Apex-specific code was merged or deployed.
 - No Agent B active worktree was touched.
 - Owner acceptance of the current master specification still remains separate from this documentation commit and from future feature acceptance.
+
+
+## 2026-12-19 — EDGEOS-MASTER-08 — Static-check repair and full non-main branch audit
+
+**Change type:** Test correction, project-record reconciliation and branch disposition  
+**Master specification:** Version 1.5  
+**Scope:** Test-only code change and documentation/issue/branch audit. No feature UI merge or production deployment.
+
+### Static Checks — investigated and resolved
+
+- The failing `tests/strategy-data-check.mjs` check is relevant and was retained. It verifies the source-data hash/privacy allowlist, the published completed-trade records and their 29 strategy identities, daily metrics and edge cases, source profiles and unavailable states. Removing the test would remove real data-integrity/privacy protection.
+- Root cause was the test's source extraction boundary: it evaluated all code from `strategyPeriodMetrics(` through `renderDetailMetrics(` in a Node VM. That broad slice included the browser-only `initDetailBasisControls` initializer, which needs the DOM and global `STATE`.
+- Fixed at the test boundary only. The test now isolates the pure `strategyPeriodMetrics` function and asserts that both source boundaries exist. No production JS/HTML/CSS, calculation, assertion or privacy guard was changed.
+- Main commit: [`cb04bdd68b952ceff6b939ba3f39bd21f48b7366`](https://github.com/EricOsas/edgeos/commit/cb04bdd68b952ceff6b939ba3f39bd21f48b7366).
+- Exact-source Static Checks [run #50499576813](https://github.com/EricOsas/edgeos/actions/runs/50499576813) completed **successfully**; all workflow steps passed, including the repaired strategy-data test, publisher/privacy gates, Wrangler asset-ignore proof and cloud coverage. QA-01 #71 is closed as completed.
+- PR #53 / `fix/batch1-detail-basis-ci` is redundant. Its production-code move and cache-token bump are not needed after the test-only repair.
+
+### Additional still-valid Admins Journal decisions incorporated
+
+The separate Admins Journal is not restored. Its remaining current product decisions have been folded into Master Site Specification v1.5 or point to their existing standard/issue:
+- MODEL is private and implementation/version-specific; its revision/hash is pinned to the run; specification and strategy-code changes remain separate.
+- RUNLOG is append-only; the immutable machine-readable run manifest is the full reproduction record. Each book sleeve retains its own run/feed/strategy identity.
+- The FORM controls are exactly `Window 100/200` (default 100) and `Source Historical/Live`.
+- The agent applies SOP v2.4 methodology and does not ask the owner to choose metrics, thresholds, grids, seeds, block sizes, optimization objectives or verdicts. Owner input is limited to facts that cannot be safely inferred and specific authorization events.
+- The historical intent to let an Operations probe/AI autonomously change exposure, disable/flatten terminals or publish live strategy logic was **not** migrated as an approved capability. It is not authorized and conflicts with the current Live Validation and Maintenance v1.0 read-only EdgeOS boundary.
+
+### Non-main branch audit — 2026-12-19
+
+All 11 remote non-main refs were inspected against main at `6a709f621f658b2f7d71491637d8d813f1bc2be2`. The table records current branch tips and GitHub's compare result at that audit snapshot. Ahead/behind is commit history, not an acceptance or release status.
+
+| Branch | Tip SHA | Compare with main | What it holds / relevance | Issue or record | Disposition |
+|---|---|---:|---|---|---|
+| `audit/account-publication-2026-11-17` | `642c5ecd8939` | 1 ahead / 241 behind | Historical account-publication exposure audit and dated edits to continuity/deployment/project records. Sanitized report and structured addendum are on main; old stop/hold wording is superseded. | PRIV-01 #40; historical report and audit-addendum JSON | Redundant after preservation. Do not merge its stale checkpoint edits. Safe to delete. |
+| `docs/admins-journal-validation-policy-2026-12-16` | `60558056688b` | 10 ahead / 22 behind; no net file delta | Former Admins Journal; its file was removed from the branch tip. Current tree has no remaining file changes. Accepted decisions are in master v1.5 / SOP v2.4 / Live v1.0 / issues. | Master v1.5; SOP v2.4; Live v1.0; DATA-04 #56; VM-01 #57 | Superseded. Safe to delete. |
+| `docs/master-site-specification-2026-12-17` | `1ba6fb4bd833` | 20 ahead / 22 behind | Earlier Master Spec v1.3 and Product Journal copy, now replaced by main's v1.5 and current journal. | Master v1.5; Product Change Journal | Superseded; do not merge stale divergent docs. Safe to delete. |
+| `feat/analytics-handout` | `d5072baed81f` | 3 ahead / 8 behind | Portfolio book-analytics prototype, handout exporter, CSS/HTML/JS and branch-local browser proof. Latest commit is a merge of remote main into the feature branch; feature remains divergent. | BOOK-01 #70 / PORT-01 #32 | Keep as prototype reference. Not merge-ready; exact gaps are recorded in BOOK-01. |
+| `feat/myfxbook-free-backend` | `bb0befad8fee` | 0 ahead / 103 behind | No unique commits or changed files ahead of main; content is contained in main. | Existing Myfxbook issues and main history | Redundant. Safe to delete. |
+| `feat/roboquant-port-v2` | `a84182edd955` | 10 ahead / 8 behind | Results refresh plus Chart/Risk tab code and a running RoboQuant port journal. Latest commit merges remote main into this branch; branch remains divergent. Chart shows recorded-trade P&L by exit time, not OHLC price. Risk's per-trade IID bootstrap/reshuffle is not the v2.4 Stage 5 block-bootstrap/permutation contract. | LIB-01 #27; DISC-01 #22 | Keep as comparison source while Agent B owns overlapping Chart/Risk integration. Do not merge or deploy over the active work. |
+| `feat/ui-light-panels-logos-curves` | `7353eb0dec00` | 0 ahead / 97 behind | No unique commits or changed files ahead of main. | Existing UI/main history | Redundant. Safe to delete. |
+| `fix/accent-ring-mobile-meta` | `841571bd2f28` | 0 ahead / 25 behind | No unique commits or changed files ahead of main. | Existing UI/main history | Redundant. Safe to delete. |
+| `fix/apex-segment0-dates` | `89fbd99e382d` | 9 ahead / 24 behind | Apex EOD purchase/pass clock and Apex-specific tests only. | PR #54 closed by owner disposition; generic prop work remains PORT-01 #32 | Owner de-prioritized Apex; no merge. Safe to delete. |
+| `fix/batch1-detail-basis-ci` | `9b93519d8056` | 4 ahead / 24 behind | Proposed browser-initializer move and JS cache-token bump. | QA-01 #71 fixed directly in main by test-only commit `cb04bdd`; PR #53 closed | Superseded. Safe to delete. |
+| `fix/priv-01-account-publication` | `fe69f4e2ceaa` | 0 ahead / 226 behind | No unique commits or changed files ahead of main; containment fix is already in main and owner-accepted. | PRIV-01 #40 | Redundant. Safe to delete. |
+
+None of these branch refs is protected. The four PRs #53/#54/#55/#58 are closed; zero open EdgeOS PRs remain. The two branches with unique feature code that is still potentially useful are `feat/analytics-handout` and `feat/roboquant-port-v2`; both are deliberately retained. The analytics branch's latest tip `d5072baed81f` merged an older `origin/main` snapshot into the feature branch; it remains 3 commits ahead and 8 behind current main, so that merge did not make it safe to integrate. The other nine are marked safe for manual deletion after checking their exact names on the repository Branches page.
+
+### Prototype-level findings recorded in issues
+
+**BOOK-01 #70 — `feat/analytics-handout`:**
+- Candidate has a Portfolio card, joint daily book calculations, contribution/correlation/overlap/concentration, optional limits, joint block-bootstrap prototype and PNG/PDF/JSON handouts.
+- It derives the joint calendar from dates with activity in at least one sleeve and omits fully inactive trading days between observations, despite Stage 5b requiring no-trade days to be preserved.
+- Book identity is derived from sleeve keys; the current payload does not bind complete Strategy/Implementation/Version/Config/Run/Feed/account/rule revisions. Dates, currencies and trading-day clocks are not validated before summation.
+- It holds sleeves at exported P&L scale; no native sizing, allocation solver, legal increments, margin, contract economics or official firm rules are applied.
+- Monte Carlo runs in browser JavaScript rather than the deterministic Python/local compute engine required by the master architecture.
+- Keep the prototype; reconcile these gaps before implementation. Do not treat its informational report as an actual account book or Stage 5b verdict.
+
+**LIB-01 #27 — `feat/roboquant-port-v2`:**
+- Candidate's Results refresh and Chart/Risk UI are not in main/live.
+- Chart has only completed-trade net P&L and exported exit timestamps; market OHLC, prices, entry/exit prices and contract-roll data remain unavailable.
+- New Risk Monte Carlo uses individual P&L draws with/without replacement rather than the SOP v2.4 dependence-preserving 5/10/20-trade block bootstrap and 10,000 trade-order permutations.
+- The branch remains useful as a UI reference. Agent B's active work takes precedence; compare and selectively reuse after that work is reconciled, and bind Risk to the authoritative Stage 5 engine.
+
+### Historical audit preservation
+
+The branch's structured `auditAddendum2026_11_17` was copied to a dedicated sanitized JSON file on main. The old UI-ACC D-35 evidence JSON was not rewritten. The preserved addendum explicitly marks its exposure finding and stop state as historical; PRIV-01 #40 remains the current closure/acceptance authority. No raw account payload or financial value was copied.
+
+### Remote branch deletion
+
+The available GitHub connection does not expose branch-ref deletion. This pass therefore did not claim to delete any remote branch. Manual deletion is appropriate for the nine branches marked “Safe to delete” above, after confirming the names and statuses on GitHub. Keep `feat/analytics-handout` and `feat/roboquant-port-v2` until their prototypes are explicitly integrated or superseded.
+
+### What did not change
+
+- No runtime feature from either prototype was merged or deployed.
+- No Agent B active Strategy Detail worktree/runtime files were edited.
+- No account data, strategy data, schema, Worker, D1, auth, broker, terminal, VPS or live trading action occurred.
+- No remote branch was deleted, force-updated or rewritten.

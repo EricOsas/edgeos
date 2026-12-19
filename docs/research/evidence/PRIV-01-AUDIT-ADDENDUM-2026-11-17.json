@@ -1,0 +1,35 @@
+{
+  "record_type": "PRIV-01 historical audit addendum",
+  "recorded_at_utc": "2026-12-19",
+  "historical_event_date": "2026-11-17",
+  "status": "HISTORICAL — CONTAINMENT COMPLETED AND OWNER-ACCEPTED 2026-11-19",
+  "resolution_issue": "https://github.com/EricOsas/edgeos/issues/40",
+  "containment_reference": "docs/research/PRIV-01-CONTAINMENT-2026-11-18.md",
+  "owner_acceptance_date": "2026-11-19",
+  "original_2026_11_17_record": {
+    "canonicalIssue": "https://github.com/EricOsas/edgeos/issues/40",
+    "finding": "Potential public-data exposure confirmed by unauthenticated account asset retrieval; publication hold and user stop rule active",
+    "checkedAtUtc": "2026-11-17T11:55:05.941Z",
+    "accountAsset": "https://keen-mango-7h4k.here.now/data/accounts.json",
+    "unauthenticatedStatus": 200,
+    "authorizationAndCookiesSent": false,
+    "rawPayloadOrFinancialValuesPersisted": false,
+    "affectedCategories": [
+      "balance",
+      "equity",
+      "profit",
+      "open trades",
+      "open orders",
+      "recent history",
+      "daily observations"
+    ],
+    "cacheControl": "public, max-age=3600, stale-while-revalidate=86400",
+    "accessControlAllowOrigin": "*",
+    "sourceBoundary": "Exact D-35 publisher includes data/accounts.json in CORE_FILES; .assetsignore permits /data/**",
+    "manifestLimit": "Saved release records exact 29-asset owner equality but contains no enumerated owner manifest; current owner version was not fetched",
+    "historicalCorrection": "Original status awaits user verification is superseded by confirmed D-35 mobile acceptance. Physical Tecno Camon 12 / Android 9 remains pending. Original releaseSurface 27-asset and publication blocked fields describe earlier stages, not the successful 29-asset release; values preserved as dated history",
+    "report": "docs/research/ACCOUNT-PUBLICATION-BOUNDARY-2026-11-17.md",
+    "remediationAuthorized": false
+  },
+  "interpretation": "The original fields describe the finding as observed on 2026-11-17. The publication hold and remediationAuthorized=false are historical snapshot facts, not current instructions or status. Later containment and explicit user acceptance are recorded in PRIV-01 #40. Historical cache/readership/download uncertainty remains; no claim that prior copies were recalled."
+}
