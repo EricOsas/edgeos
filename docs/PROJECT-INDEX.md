@@ -2,11 +2,14 @@
 
 ## 2026-12-19 — canonical product records and owner review
 
-- [EdgeOS Master Site Specification and Capability Register](EDGEOS-MASTER-SITE-SPECIFICATION.md) is the single product/capability definition (v1.4).
+- [EdgeOS Master Site Specification and Capability Register](EDGEOS-MASTER-SITE-SPECIFICATION.md) is the single product/capability definition (v1.5).
 - [EdgeOS Product Change Journal](EDGEOS-PRODUCT-CHANGE-JOURNAL.md) is the single append-only product decision/implementation/evidence/acceptance journal.
 - `docs/CHANGELOG.md` remains the commit/batch implementation changelog; this index is navigation only. The separate Admins Journal proposal has been discontinued.
 - [BOOK-01 #70](https://github.com/EricOsas/edgeos/issues/70) tracks Deployment Book Analytics specification reconciliation. The `feat/analytics-handout` branch is preserved as an unaccepted prototype reference, not a feature ready to push or deploy.
-- [QA-01 #71](https://github.com/EricOsas/edgeos/issues/71) tracks the narrow Strategy Detail source-sandbox static-check correction after Agent B's active 2A/2B integration.
+- [LIB-01 #27](https://github.com/EricOsas/edgeos/issues/27): the unmerged `feat/roboquant-port-v2` branch contains additional Results/Chart/Risk content only; the five tab labels already exist on main. Its Chart has no OHLC bars; its Risk resampling is not the SOP v2.4 Stage 5 method. Keep it separate while Agent B completes the active Chart/Risk integration.
+- [PRIV-01 historical audit addendum](research/evidence/PRIV-01-AUDIT-ADDENDUM-2026-11-17.json) preserves the structured, sanitized 2026-11-17 finding with its later 2026-11-19 owner-accepted containment status.
+- Full branch-by-branch dispositions are recorded in [EDGEOS-PRODUCT-CHANGE-JOURNAL.md](EDGEOS-PRODUCT-CHANGE-JOURNAL.md), entry EDGEOS-MASTER-08. Nine redundant/superseded remote branch refs are ready for manual deletion; the Book Analytics and RoboQuant prototype branches are preserved.
+- [QA-01 #71](https://github.com/EricOsas/edgeos/issues/71) is closed after the test-only source-boundary correction on main; Static Checks run [#50499576813](https://github.com/EricOsas/edgeos/actions/runs/50499576813) passed all steps.
 - [PRIV-01 #40](https://github.com/EricOsas/edgeos/issues/40) is closed and owner-accepted; the November 17 audit is preserved as historical research evidence under `docs/research/`.
 
 
