@@ -2,6 +2,11 @@
 
 Living journal for the full 1:1 port of RoboQuant's strategy Showcase tab into EdgeOS. Updated at every batch boundary. Newest entry first.
 
+## 2026-12-19 — reconciled with origin/main `84b64dc` (merge `a84182e`)
+- `git fetch origin` showed origin/main advanced from base `4a8ca0f` to `84b64dc` (10 docs-only commits: AGENTS.md delivery/reconciliation rule, master spec, product journal, project index/state/roadmap, changelog, historical account-publication boundary). No runtime files touched remotely.
+- Merged origin/main into feat/roboquant-port-v2 (`a84182e`), one conflict in `docs/CHANGELOG.md` resolved keeping remote entries first then port batch 2/1 entries. Runtime files unchanged vs `bf1f1c9`; `node --check js/app.js` pass. Fast-forward push to remote feature branch only; no main push/merge/deploy.
+- Same docs-only merge applied to `feat/analytics-handout` (`d5072ba`), push fast-forward; remote note says Workstream B stays a preserved prototype (BOOK-01 #70), not accepted runtime.
+
 ## 2026-12-19 — batch 2 (Chart + Risk) integrated and pushed (`bf1f1c9`, `feat/roboquant-port-v2`)
 - Reference: batch 2a Chart subagent used static `logs/agent1/roboquant/chart.txt` + live notes (its RoboQuant tab vanished mid-run, marked not live-measured). Batch 2b Risk subagent derived formulas/tooltips from publicly fetchable RoboQuant production JS chunks (`rq-951.js` module 69780 tooltips, `rq-4497.js` risk stats `x`, Monte Carlo `k`, costs `nu`). Live tab offline. No auth/account/plan touched.
 - Chart (2a): EdgeOS has no OHLC bars/prices -> keeps reference frame (roll line, Fit/fullscreen toolbar, readout line, pager, `-1W -1D +1D +1W Go`, lazy notice, attribution slot); plots recorded completed-trade net P&L on exit timestamps; OHLC readout/candles/price markers/rolls/CME credit render explicit unavailable states.
