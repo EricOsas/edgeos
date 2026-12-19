@@ -1,5 +1,15 @@
 # EdgeOS project index
 
+## 2026-12-19 — canonical product records and owner review
+
+- [EdgeOS Master Site Specification and Capability Register](EDGEOS-MASTER-SITE-SPECIFICATION.md) is the single product/capability definition (v1.4).
+- [EdgeOS Product Change Journal](EDGEOS-PRODUCT-CHANGE-JOURNAL.md) is the single append-only product decision/implementation/evidence/acceptance journal.
+- `docs/CHANGELOG.md` remains the commit/batch implementation changelog; this index is navigation only. The separate Admins Journal proposal has been discontinued.
+- [BOOK-01 #70](https://github.com/EricOsas/edgeos/issues/70) tracks Deployment Book Analytics specification reconciliation. The `feat/analytics-handout` branch is preserved as an unaccepted prototype reference, not a feature ready to push or deploy.
+- [QA-01 #71](https://github.com/EricOsas/edgeos/issues/71) tracks the narrow Strategy Detail source-sandbox static-check correction after Agent B's active 2A/2B integration.
+- [PRIV-01 #40](https://github.com/EricOsas/edgeos/issues/40) is closed and owner-accepted; the November 17 audit is preserved as historical research evidence under `docs/research/`.
+
+
 ## 2026-12-18 — owner verification and capability-gate reconciliation
 
 - [UI-16 #17](https://github.com/EricOsas/edgeos/issues/17): table sorting and ascending/descending toggles owner-verified; issue closed as completed.
