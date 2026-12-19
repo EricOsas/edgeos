@@ -409,3 +409,16 @@ Master Site Specification advanced to v1.8. AI-05 #69 owns composer/plugin invoc
 ### Follow-up implementation detail — no user-required goal field
 
 The current standalone VideoMind README documents a required analysis `goal` input. This must not leak into EdgeOS UX. The EdgeOS adapter supplies an internal default content-to-artifact instruction when the user only selects `/VideoMind` and provides media; alternatively the engine API makes the field optional with that same default. Users are not asked to enter a goal to make the service run.
+
+
+## 2026-12-19 — VideoMind best-effort outcome reconstruction
+
+Owner clarified that VideoMind may receive additional instructions but must remain intuitive and outcome-oriented. Missing code or an incomplete explanation must not cause an avoidable stop.
+
+- Use all surrounding evidence to reconstruct missing glue/code/procedures where a defensible implementation can be inferred from demonstrated behaviour or outcomes.
+- Return the strongest practical draft, implementation or explanation rather than only placeholders/gap lists. If full execution is not supported, deliver partial code/interfaces/pseudocode and isolate the remaining unknown.
+- Distinguish RECOVERED, RECONSTRUCTED, INFERRED and ASSUMPTION elements, with evidence, confidence, rationale and impact. Where several interpretations exist, select a labelled best-fit primary result and record alternatives without asking the user to decide first.
+- Test what can be tested in the isolated sandbox and clearly state what actually ran, passed, failed or could not be tested.
+- Every report includes “What VideoMind did” and “What remains unverified”.
+
+This does not permit invented facts, original source claims, strategy rules, fills, market data, performance or certainty. Master Site Specification v1.9 and VM-01 #57/AI-05 #69 record the requirement.
