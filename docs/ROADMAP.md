@@ -1,5 +1,19 @@
 # EdgeOS roadmap
 
+## 2026-12-19 — current owner delivery model
+
+The owner has replaced the branch/PR-first review habit with direct delivery:
+- Work against `main`; one active runtime writer.
+- Do not open a feature branch/PR for ordinary EdgeOS tasks.
+- Complete the bounded change, test it, record the commit and publish the exact verified main commit to the existing live site.
+- The owner checks the live site. Bugs are fixed on main and republished; unsafe/uncertain changes are reverted and the last known-good version restored.
+- Issues/backlogs record requests and defects. CHANGELOG and append-only journals record decisions, batch scope, commits, tests, release identity and rollback.
+- PRs are exceptions for an explicit owner request, repository protection or external contributions.
+- Inspect before deleting old branches; preserve any unmerged work until it has been integrated or explicitly superseded.
+- Existing cost, security, privacy, credential, account, live-trading and destructive-operation gates remain in force.
+
+This supersedes the older entries below that make feature work wait in a branch or require PR approval as the normal delivery gate. Their technical evidence and historical release records remain history.
+
 ## 2026-11-30 — per-batch Cloudflare publication restored
 
 Latest owner direction supersedes the all-four-batches hold: deploy each completed, verified batch to the existing Cloudflare site. here.now retains its separate gate. Finish exact candidate/CI and fresh-base/private-path/live-byte checks before promoting main; all main commits trigger Workers Builds.
