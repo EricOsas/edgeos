@@ -1164,11 +1164,11 @@ Existing issue status reflects tracker state inspected on 2026-12-17; newly adde
 | OVW-01 | #33 | Overview intelligence and Economic Calendar | Backlog | Planned |
 | OPS-01 | #34 | Production hardening, privacy, backup and operational evidence | Backlog | Planned |
 | PLAT-01 | #45 | Platform portability contract and five-level verification | Backlog | Documentation/contract exists; implementation not started |
-| VM-01 | #57 | VideoMind reconstruction, evidence parity and independent validation | Backlog | First-party EdgeOS plugin requirement recorded; must use the active EdgeOS-selected provider/model per job; not integrated; hosting/spend not authorized |
+| VM-01 | #57 | VideoMind automatic content classification, content-to-artifact workflows, strategy reconstruction, evidence parity and independent validation | Backlog | Source-only invocation; automatic detailed deliverables, versioned workspace artifacts/journals and pinned EdgeOS inference model are specified; not integrated; hosting/spend not authorized |
 | AI-02 | #60 | Multi-provider API connections, credential rotation and provider-scoped model combos | Backlog | Planned; current production path uses one provider connection and fixed model allowlist |
 | AI-03 | #61 | Optional dual-loop model audit and revision workflow | Backlog | Planned; no independent pre-action reviewer exists |
 | AI-04 | #62 | Full on-site agent harness, coding workspace, tool runner and scheduled automations | Backlog | Planned; current Builder is a narrow advisory endpoint |
-| AI-05 | #69 | Claude-facing EdgeOS interface and managed MCP/plugin/skill catalogue, including first-party VideoMind plugin invocation | Backlog | Planned; catalogue and VideoMind invocation are not implemented; selected provider/model binding is specified |
+| AI-05 | #69 | Claude-facing EdgeOS interface and managed MCP/plugin/skill catalogue, including composer slash-drawer invocation | Backlog | Planned; shared slash drawer, leading command insertion, plugin management and VideoMind invocation are specified; not implemented |
 | LIVE-01 | #59 | Account-specific live strategy candidate shortlist and eligibility view | Backlog | Planned UI/orchestration; existing live methodology remains authoritative |
 | FAIL-01 | #66 | Evidence-led Strategy Failure Analysis and isolated diagnostic experiment plans | Backlog | Planned; no automated strategy repair or modification |
 
