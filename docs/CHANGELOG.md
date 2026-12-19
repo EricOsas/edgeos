@@ -1,3 +1,9 @@
+## 2026-12-19 — VideoMind API default-goal adapter
+
+- The standalone VideoMind API currently documents a `goal` input, but EdgeOS users must not be required to type one. The EdgeOS adapter supplies an internal default content-to-artifact instruction or the engine API makes the field optional with that default.
+- User-supplied composer text remains optional refinement. No preliminary clarification question is required.
+- Recorded in VM-01 #57 and Master Site Specification v1.8. Documentation only.
+
 ## 2026-12-19 — VideoMind automatic content-to-artifact workflow
 
 - Made the user goal optional: a source plus `/VideoMind` is sufficient to invoke automatic content classification and comprehensive deliverable generation.
