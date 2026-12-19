@@ -377,3 +377,16 @@ Owner clarification recorded in [AI-05 #69](https://github.com/EricOsas/edgeos/i
 - Authority split remains AI-05 (catalogue and invocation), AI-02 (provider/model routing), and VM-01 (video engine, evidence, reconstruction and parity).
 
 Master Site Specification updated to v1.6 in commit `79721820932ddccad42149bc776fdc6892923c6c`. Documentation and issue records only: no VideoMind code, hosting, provider keys, Worker/backend/schema/auth, spend or deployment changed.
+
+## 2026-12-19 — AI composer slash-drawer plugin invocation
+
+Owner clarified that plugin invocation must occur directly in the ordinary AI composer, not through a separate plugin page or dedicated VideoMind screen.
+
+- Typing `/` anywhere in the composer opens the shared plugins/skills/commands drawer at the insertion point.
+- Selecting VideoMind inserts `/VideoMind` at the very beginning of the composer content, even if the slash was typed after a URL or instructions.
+- Existing text, video/playlist URLs and attachments are preserved after the leading command token. Both command-first and content-first entry orders work.
+- Cancelling the drawer leaves existing composer content unchanged.
+- The leading token routes the submitted content to VideoMind; it is not part of the natural-language goal.
+- This is shared composer behavior for available plugins, skills and commands, governed by enabled status and permissions. VideoMind remains bound to the active EdgeOS provider/model as already specified.
+
+AI-05 #69 updated. Master Site Specification v1.7 records the shared composer interaction and VideoMind invocation details. UX specification only; no runtime implementation or deployment.
