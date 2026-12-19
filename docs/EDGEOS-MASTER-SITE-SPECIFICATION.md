@@ -1,6 +1,6 @@
 # EdgeOS Master Site Specification and Capability Register
 
-**Version:** 1.6  
+**Version:** 1.7  
 **Baseline date:** 2026-12-17  
 **Last updated:** 2026-12-19  
 **Owner:** Eric  
