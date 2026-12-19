@@ -8895,5 +8895,1462 @@ if (connectElement) connectElement.addEventListener("click", () => {
 
   if (document.body) rkInitHelp();
   else document.addEventListener("DOMContentLoaded", rkInitHelp);
+/* ============================================================================
+   Batch 3a — RoboQuant Prop Firm controls + challenge simulation engine.
+   Splice point: immediately before "\n  load();\n})();" in js/app.js, so this
+   runs inside the existing app.js IIFE and can read STATE, PROP_PRESETS,
+   detailSeries, loadStrategyTrades and strategyTradesData.
+
+   Contract emitted (also window.__prop3aResult()):
+     ok, reason, method, runs, trades, days, preset{firm,firmLabel,productLabel,
+     size,target,maxDaily,maxTotal,minDays,timeLimitDays,trailing}, stats{...},
+     attempts[{outcome,days,path,target,initialFloor}], windows[{startDate,outcome}],
+     failures{timeExpired,maxDrawdown,dailyLoss}, simulatedPassRate, breachRate,
+     timeoutRate, avgDaysToPass, historicalWindows, historicalPassed,
+     historicalPassRate, provenance{unavailable[],notes[]}.
+   Rates are fractions (0..1). Chrome 101 safe: no structuredClone, Array.at,
+   Object.hasOwn, optional-chaining on call results or :has/color-mix CSS.
+   ============================================================================ */
+  var PROP3A_SEED = 20261219;
+  var PROP3A_BLOCK = 5;
+  var PROP3A_NO_LIMIT_HORIZON = 250;
+  var PROP3A_SIMS_DEFAULT = 1000;
+  var PROP3A_SIMS_MIN = 100;
+  var PROP3A_SIMS_MAX = 5000;
+  var PROP3A_FIRM_LABEL = { "ftmo-2step": "FTMO", "apex-eod": "Apex Trader Funding" };
+  var prop3aState = { result: null, mult: 1, busy: false, key: "", token: 0 };
+
+  function prop3aId(id) { return document.getElementById(id); }
+  function prop3aNum(v) { var n = typeof v === "number" ? v : Number(v); return isFinite(n) ? n : null; }
+  function prop3aRound2(v) { return Math.round(v * 100) / 100; }
+  function prop3aVal(id) {
+    var el = prop3aId(id);
+    if (!el) return null;
+    var raw = String(el.value == null ? "" : el.value).trim();
+    if (!raw) return null;
+    var n = Number(raw);
+    return isFinite(n) ? n : null;
+  }
+  function prop3aFirm() {
+    var el = prop3aId("prop3a-firm");
+    var v = el ? String(el.value || "") : "";
+    return PROP_PRESETS[v] ? v : "ftmo-2step";
+  }
+  function prop3aPresetSize(firm, value) {
+    var preset = PROP_PRESETS[firm];
+    if (!preset) return null;
+    for (var i = 0; i < preset.sizes.length; i++) if (Number(preset.sizes[i].value) === Number(value)) return preset.sizes[i];
+    return null;
+  }
+  function prop3aShortMoney(v) {
+    var n = prop3aNum(v) || 0;
+    if (n >= 1000) return "$" + Math.round(n / 1000) + "K";
+    return "$" + Math.round(n);
+  }
+  function prop3aProductLabel(firm, sizeValue) {
+    var preset = PROP_PRESETS[firm];
+    if (!preset) return "";
+    var head = firm === "apex-eod" ? "EOD Evaluation" : "2-Step Challenge";
+    return head + " \u00b7 " + prop3aShortMoney(sizeValue);
+  }
+  function prop3aDrawdownOf(size) {
+    if (!size) return null;
+    return size.maxEod != null ? size.maxEod : size.maxTotal;
+  }
+
+  /* ---------- seeded PRNG (mulberry32) ---------- */
+  function prop3aRng(seed) {
+    var s = seed >>> 0;
+    return function () {
+      s = (s + 0x6D2B79F5) >>> 0;
+      var t = s;
+      t = Math.imul(t ^ (t >>> 15), t | 1);
+      t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+  function prop3aShuffle(arr, rand) {
+    for (var i = arr.length - 1; i > 0; i--) {
+      var j = Math.floor(rand() * (i + 1));
+      var tmp = arr[i]; arr[i] = arr[j]; arr[j] = tmp;
+    }
+  }
+
+  /* ---------- dense calendar-day series ----------
+     daily_activity has rows only on active days; the calendar span is filled
+     with net 0 / traded false so a calendar-day horizon and calendar-day
+     sampling are meaningful. No trading value is altered. */
+  function prop3aDenseDays(strategy) {
+    var key = strategy.platform + "::" + strategy.name;
+    var entry = strategyTradesData && strategyTradesData[key];
+    var rows = entry && Array.isArray(entry.daily_activity) ? entry.daily_activity : null;
+    var source = [];
+    var basis;
+    if (rows && rows.length) {
+      basis = "daily_activity";
+      for (var i = 0; i < rows.length; i++) {
+        var r = rows[i];
+        if (!r || !r.date) continue;
+        source.push({ date: String(r.date).slice(0, 10), net: Number(r.net_pnl) || 0, traded: Number(r.closed_rows) > 0 });
+      }
+    } else {
+      basis = "curve";
+      var curve = detailSeries(strategy);
+      if (!curve || !curve.length) return null;
+      var prev = 0;
+      for (var c = 0; c < curve.length; c++) {
+        var p = curve[c];
+        var net = c === 0 ? 0 : (Number(p.v) || 0) - prev;
+        prev = Number(p.v) || 0;
+        source.push({ date: String(p.d).slice(0, 10), net: c === 0 ? 0 : net, traded: net !== 0 && c > 0 });
+      }
+    }
+    source.sort(function (a, b) { return a.date < b.date ? -1 : a.date > b.date ? 1 : 0; });
+    if (source.length < 2) return null;
+    var byDate = {};
+    for (var s = 0; s < source.length; s++) byDate[source[s].date] = source[s];
+    var first = Date.parse(source[0].date + "T00:00:00Z");
+    var last = Date.parse(source[source.length - 1].date + "T00:00:00Z");
+    if (!isFinite(first) || !isFinite(last) || last <= first) return null;
+    var dense = [];
+    for (var t = first; t <= last; t += 86400000) {
+      var iso = new Date(t).toISOString().slice(0, 10);
+      var hit = byDate[iso];
+      dense.push(hit ? { date: iso, net: hit.net, traded: hit.traded } : { date: iso, net: 0, traded: false });
+    }
+    var tradedDays = 0;
+    for (var k = 0; k < dense.length; k++) if (dense[k].traded) tradedDays++;
+    return {
+      dense: dense, basis: basis, recordedDays: source.length, tradedDays: tradedDays,
+      firstDate: source[0].date, lastDate: source[source.length - 1].date,
+      rows: entry && Array.isArray(entry.rows) ? entry.rows.length : 0
+    };
+  }
+
+  /* ---------- one deterministic rule pass over a day picker ---------- */
+  function prop3aPass(cfg, horizon, pick, keepPath) {
+    var equity = cfg.size, peak = cfg.size, floor = cfg.initialFloor;
+    var path = keepPath ? [prop3aRound2(equity)] : null;
+    var tradedDays = 0, bestDay = 0, forgivenLeft = cfg.forgiven, steps = 0;
+    var outcome = null, reason = null, minEq = equity, maxEq = equity;
+    var push = function (v) { if (keepPath) path.push(v); };
+    for (var i = 0; i < horizon; i++) {
+      var day = pick(i);
+      if (!day) { outcome = "timeout"; reason = "noData"; break; }
+      steps++;
+      if (day.traded) tradedDays++;
+      var net = day.net * cfg.mult;
+      if (cfg.maxDaily !== null && -net > cfg.maxDaily) {
+        if (cfg.dailyBehavior === "fail") {
+          outcome = "breach"; reason = "dailyLoss";
+          equity = prop3aRound2(equity - cfg.maxDaily);
+          push(equity);
+          if (equity < minEq) minEq = equity;
+          if (equity > maxEq) maxEq = equity;
+          break;
+        }
+        if (forgivenLeft !== null) {
+          if (forgivenLeft <= 0) {
+            outcome = "breach"; reason = "dailyLoss";
+            equity = prop3aRound2(equity - cfg.maxDaily);
+            push(equity);
+            if (equity < minEq) minEq = equity;
+            if (equity > maxEq) maxEq = equity;
+            break;
+          }
+          forgivenLeft--;
+        }
+        net = -cfg.maxDaily;
+      }
+      equity = prop3aRound2(equity + net);
+      if (equity < minEq) minEq = equity;
+      if (equity > maxEq) maxEq = equity;
+      if (net > bestDay) bestDay = net;
+      push(equity);
+      if (equity <= floor) { outcome = "breach"; reason = "maxDrawdown"; break; }
+      if (equity > peak) {
+        peak = equity;
+        if (cfg.trailing) {
+          var next = Math.min(peak - cfg.maxTotal, cfg.size);
+          if (next > floor) floor = next;
+        }
+      }
+      if (cfg.target !== null && equity - cfg.size >= cfg.target) {
+        var enoughDays = tradedDays >= cfg.minDays;
+        var okConsistency = true;
+        if (cfg.consistency > 0) {
+          var profit = equity - cfg.size;
+          okConsistency = profit > 0 && (bestDay / profit) * 100 <= cfg.consistency;
+        }
+        if (enoughDays && okConsistency) { outcome = "pass"; reason = null; break; }
+      }
+    }
+    if (!outcome) { outcome = "timeout"; reason = "timeExpired"; }
+    return {
+      outcome: outcome, reason: reason, days: steps, path: path,
+      terminal: equity, minEq: minEq, maxEq: maxEq
+    };
+  }
+
+  function prop3aPicker(dense, method, rand) {
+    if (method === "reshuffle") {
+      var bag = dense.slice();
+      var at = bag.length;
+      return function () {
+        if (at >= bag.length) { prop3aShuffle(bag, rand); at = 0; }
+        return bag[at++];
+      };
+    }
+    var block = [], bi = 0;
+    return function () {
+      if (bi >= block.length) {
+        block = [];
+        var start = Math.floor(rand() * dense.length);
+        for (var k = 0; k < PROP3A_BLOCK; k++) block.push(dense[(start + k) % dense.length]);
+        bi = 0;
+      }
+      return block[bi++];
+    };
+  }
+
+  /* ---------- build the contract ---------- */
+  function prop3aCompute(strategy, cfg) {
+    var series = prop3aDenseDays(strategy);
+    if (!series || !series.dense || !series.dense.length) {
+      return { ok: false, reason: "No recorded daily activity or equity curve for this strategy, so the challenge simulation cannot run.", provenance: { unavailable: ["Recorded daily activity and equity curve"], notes: [] } };
+    }
+    var dense = series.dense;
+    var horizon = cfg.timeLimit === null ? Math.min(dense.length, PROP3A_NO_LIMIT_HORIZON) : Math.max(1, Math.min(Math.round(cfg.timeLimit), dense.length));
+    var preset = PROP_PRESETS[cfg.firm];
+    var runs = cfg.runs;
+    var rand = prop3aRng(PROP3A_SEED);
+    var failures = { timeExpired: 0, maxDrawdown: 0, dailyLoss: 0 };
+    var counts = { pass: 0, breach: 0, timeout: 0 };
+    var attempts = [], terminal = [], minEq = Infinity, maxEq = -Infinity;
+    var passDays = 0;
+    for (var r = 0; r < runs; r++) {
+      var res = prop3aPass(cfg, horizon, prop3aPicker(dense, cfg.method, rand), true);
+      attempts.push({
+        outcome: res.outcome, days: res.days, path: res.path,
+        target: prop3aRound2(cfg.size + (cfg.target === null ? 0 : cfg.target)),
+        initialFloor: prop3aRound2(cfg.initialFloor), reason: res.reason
+      });
+      counts[res.outcome] += 1;
+      terminal.push(res.terminal);
+      if (res.minEq < minEq) minEq = res.minEq;
+      if (res.maxEq > maxEq) maxEq = res.maxEq;
+      if (res.outcome === "pass") passDays += res.days;
+      else if (res.outcome === "breach") failures[res.reason === "dailyLoss" ? "dailyLoss" : "maxDrawdown"] += 1;
+      else failures.timeExpired += 1;
+    }
+    var windows = [];
+    var historicalPassed = 0;
+    var starts = dense.length - horizon + 1;
+    if (starts < 0) starts = 0;
+    for (var st = 0; st < starts; st++) {
+      var outcome = prop3aHistoricalWindow(cfg, dense, horizon, st);
+      if (outcome === "pass") historicalPassed++;
+      windows.push({ startDate: dense[st].date, outcome: outcome });
+    }
+    terminal.sort(function (a, b) { return a - b; });
+    var median = terminal.length === 0 ? null : (terminal.length % 2
+      ? terminal[(terminal.length - 1) / 2]
+      : prop3aRound2((terminal[terminal.length / 2 - 1] + terminal[terminal.length / 2]) / 2));
+
+    var unavailable = [
+      "Intraday MAE/MFE per trade: EdgeOS records end-of-day closes only, so a limit breached inside a session and recovered by the close is not visible.",
+      "Max loss per position: requires each trade's worst open loss (intraday MAE). The control is disabled and the rule is not evaluated.",
+      "Phase 2 (multi-phase challenge): requires an evaluation start/phase split; EdgeOS records one continuous backtest per strategy. The control is disabled.",
+      "Contract counts, OHLC, prices, slippage and per-contract commission: multipliers scale the recorded dollar P&L linearly instead of re-running contract sizing."
+    ];
+    if (!series.rows) unavailable.push("Per-trade rows (data/strategy-trades.json rows): this strategy carries daily_activity only, so trade count is unavailable.");
+
+    var notes = [];
+    notes.push("Simulation uses recorded close-to-close net P&L from data/strategy-trades.json " + series.basis + " (" + series.recordedDays + " activity days, " + series.firstDate + " to " + series.lastDate + ", expanded to " + dense.length + " calendar days; missing days carry $0 and do not count as trading days). Rules are evaluated at each daily close only.");
+    notes.push("Method " + (cfg.method === "reshuffle" ? "reshuffle: recorded calendar days are shuffled and replayed without replacement." : "block bootstrap: contiguous " + PROP3A_BLOCK + "-calendar-day blocks are drawn with replacement and concatenated.") + " Seed " + PROP3A_SEED + ".");
+    if (cfg.timeLimit === null) {
+      notes.push("Time limit left blank: simulated over a " + horizon + "-calendar-day cap (recorded span " + dense.length + " days) and counted as timed out if no verdict is reached.");
+    } else {
+      notes.push("Time limit " + horizon + " calendar days; an attempt still open at the end of the horizon is counted as timed out.");
+    }
+    notes.push(cfg.trailing
+      ? "Trailing drawdown: the loss floor trails the end-of-day high-water mark by " + prop3aRound2(cfg.maxTotal) + " and caps at the starting equity; it never moves down."
+      : "Static drawdown: fixed loss floor at account size minus max total loss.");
+    notes.push(cfg.dailyBehavior === "fail"
+      ? "Daily loss behavior: Fail challenge on daily loss; a day losing more than the limit breaches immediately."
+      : "Daily loss behavior: Pause until next session; a day losing more than the limit is capped at the limit and the challenge continues." + (cfg.forgiven === null ? " Forgiven breaches empty = unlimited." : " Forgiven breaches allowed: " + cfg.forgiven + "; the next one fails."));
+    if (cfg.consistency > 0) notes.push("Consistency limit " + cfg.consistency + "% checked only at the profit target; an unmet limit keeps the attempt open until it complies or the horizon ends.");
+    if (cfg.minDays > 0) notes.push("Minimum trading days " + cfg.minDays + ": counts simulated days with at least one closed trade.");
+    if (cfg.mult !== 1) notes.push("Position sizing multiplier " + cfg.mult + "x scales every recorded day's dollar P&L linearly; account size and dollar rules are unchanged.");
+    if (cfg.target !== null && cfg.target <= 0) notes.push("Profit target is 0, so no attempt can pass.");
+    if (preset && preset.kind === "eod") notes.push("Apex EOD threshold is enforced intraday by the firm; EdgeOS can only test it at recorded closes.");
+
+    var presetOut = {
+      firm: cfg.firm, firmLabel: PROP3A_FIRM_LABEL[cfg.firm] || cfg.firm, productLabel: cfg.productLabel,
+      size: cfg.size, target: cfg.target === null ? 0 : cfg.target, maxDaily: cfg.maxDaily,
+      maxTotal: cfg.maxTotal, minDays: cfg.minDays, timeLimitDays: horizon, trailing: cfg.trailing
+    };
+    var histRate = windows.length ? historicalPassed / windows.length : null;
+    return {
+      ok: true, reason: null, method: cfg.method, runs: runs, trades: series.rows || 0, days: dense.length,
+      preset: presetOut,
+      simulatedPassRate: counts.pass / runs,
+      breachRate: counts.breach / runs,
+      timeoutRate: counts.timeout / runs,
+      avgDaysToPass: counts.pass > 0 ? prop3aRound2(passDays / counts.pass) : null,
+      historicalWindows: windows.length,
+      historicalPassed: historicalPassed,
+      historicalPassRate: histRate,
+      failures: failures,
+      attempts: attempts,
+      windows: windows,
+      stats: {
+        medianTerminalEquity: median, minEquity: prop3aRound2(minEq), maxEquity: prop3aRound2(maxEq),
+        target: prop3aRound2(cfg.size + (cfg.target === null ? 0 : cfg.target)),
+        initialFloor: prop3aRound2(cfg.initialFloor)
+      },
+      provenance: { unavailable: unavailable, notes: notes }
+    };
+  }
+  function prop3aHistoricalWindow(cfg, dense, horizon, start) {
+    var res = prop3aPass(cfg, horizon, function (i) { return dense[start + i]; }, false);
+    return res.outcome;
+  }
+
+  /* ---------- live controls ---------- */
+  function prop3aPopulateProducts(firm, wantValue, silent) {
+    var preset = PROP_PRESETS[firm];
+    var product = prop3aId("prop3a-product");
+    if (!preset || !product) return;
+    var chosen = null;
+    for (var i = 0; i < preset.sizes.length; i++) if (Number(preset.sizes[i].value) === Number(wantValue)) chosen = preset.sizes[i];
+    if (!chosen) chosen = preset.sizes[Math.min(2, preset.sizes.length - 1)];
+    product.replaceChildren();
+    for (var s = 0; s < preset.sizes.length; s++) {
+      var size = preset.sizes[s];
+      product.appendChild(new Option(prop3aProductLabel(firm, size.value), String(size.value)));
+    }
+    product.value = String(chosen.value);
+    prop3aApplySize(firm, chosen.value, silent);
+  }
+  function prop3aApplySize(firm, sizeValue, silent) {
+    var preset = PROP_PRESETS[firm];
+    var size = prop3aPresetSize(firm, sizeValue) || (preset ? preset.sizes[0] : null);
+    if (!size) return;
+    var sizeEl = prop3aId("prop3a-size");
+    if (sizeEl) sizeEl.value = String(size.value);
+    prop3aSetMoney("target", size.target, size.value);
+    prop3aSetMoney("daily", size.maxDaily, size.value);
+    var dd = prop3aDrawdownOf(size);
+    prop3aSetMoney("total", dd, size.value);
+    var tl = prop3aId("prop3a-time-limit");
+    if (tl) tl.value = preset.kind === "eod" ? "30" : "";
+    var md = prop3aId("prop3a-min-days");
+    if (md) md.value = String(size.minDays == null ? 0 : size.minDays);
+    var tr = prop3aId("prop3a-trailing");
+    if (tr) tr.checked = preset.kind === "eod";
+    var edgeSize = prop3aId("prop-size");
+    if (!silent && edgeSize && edgeSize.value !== String(size.value)) {
+      edgeSize.value = String(size.value);
+      try { edgeSize.dispatchEvent(new Event("change", { bubbles: true })); } catch (e) { /* sync is best-effort */ }
+    }
+    prop3aUpdateNotes();
+  }
+  function prop3aSetMoney(which, amount, accountSize) {
+    var usdEl = prop3aId("prop3a-" + which + "-usd");
+    var pctEl = prop3aId("prop3a-" + which + "-pct");
+    var n = amount == null ? null : Number(amount);
+    if (usdEl) usdEl.value = n === null || !isFinite(n) ? "" : String(prop3aRound2(n));
+    if (pctEl) pctEl.value = n === null || !isFinite(n) || !(accountSize > 0) ? "" : String(prop3aRound2((n / accountSize) * 100));
+  }
+  function prop3aUpdateNotes() {
+    var firm = prop3aFirm();
+    var preset = PROP_PRESETS[firm];
+    if (!preset) return;
+    var meta = prop3aId("prop3a-meta");
+    if (meta) {
+      var sizeEl = prop3aId("prop3a-product");
+      var sizeVal = sizeEl ? Number(sizeEl.value) : 0;
+      var size = prop3aPresetSize(firm, sizeVal);
+      var bits = [];
+      if (size && size.maxContracts != null) bits.push(size.maxContracts + " max contracts");
+      var tl = prop3aVal("prop3a-time-limit");
+      bits.push(tl === null ? "No time limit" : tl + " days");
+      bits.push(prop3aId("prop3a-trailing") && prop3aId("prop3a-trailing").checked ? "EOD trailing drawdown" : "Static drawdown");
+      var md = prop3aVal("prop3a-min-days");
+      if (md) bits.push(md + " min trading days");
+      meta.textContent = bits.join(" \u00b7 ");
+    }
+    var methodHint = prop3aId("prop3a-method-hint");
+    if (methodHint) {
+      var m = prop3aId("prop3a-method");
+      methodHint.textContent = m && m.value === "reshuffle"
+        ? "Shuffles the recorded calendar days without replacement."
+        : "Samples contiguous \u00b7 " + PROP3A_BLOCK + "-day blocks with replacement to preserve short winning and losing streaks.";
+    }
+    var dailyHint = prop3aId("prop3a-daily-hint");
+    var behavior = prop3aId("prop3a-daily-behavior");
+    if (dailyHint) {
+      dailyHint.textContent = behavior && behavior.value === "fail"
+        ? "Fails the simulated challenge immediately when a day loses more than the limit."
+        : "Caps the simulated day at the limit and continues the challenge.";
+    }
+    var forgiven = prop3aId("prop3a-forgiven");
+    if (forgiven) forgiven.disabled = !!(behavior && behavior.value === "fail");
+    var note = prop3aId("prop3a-behavior-note");
+    if (note) {
+      note.textContent = behavior && behavior.value === "fail"
+        ? "Simulation: a daily loss breach fails the challenge immediately, matching the official hard rule. Forgiven breaches apply only to Pause until next session."
+        : "Simulation: a daily loss hit pauses the session and caps that day at the limit instead of failing. The firm's official rule treats a daily loss breach as a failure; the recorded-run table below is unchanged.";
+    }
+    var multInput = prop3aId("prop3a-mult-custom");
+    if (multInput && !multInput.value) multInput.placeholder = String(prop3aState.mult);
+  }
+  function prop3aSetMult(value, fromButton) {
+    var v = Number(value);
+    if (!isFinite(v) || v <= 0) v = 1;
+    v = Math.min(100, Math.max(0.01, v));
+    prop3aState.mult = prop3aRound2(v);
+    var buttons = document.querySelectorAll("#prop3a-mult [data-prop3a-mult]");
+    for (var i = 0; i < buttons.length; i++) {
+      var active = Number(buttons[i].getAttribute("data-prop3a-mult")) === prop3aState.mult;
+      buttons[i].setAttribute("aria-pressed", String(active));
+    }
+    if (fromButton) {
+      var custom = prop3aId("prop3a-mult-custom");
+      if (custom) custom.value = "";
+    }
+    prop3aMarkDirty();
+  }
+  function prop3aMarkDirty() {
+    var status = prop3aId("prop3a-status");
+    if (status && prop3aState.result) status.textContent = "Challenge settings changed. Press Re-run Analysis to recompute.";
+    prop3aUpdateNotes();
+  }
+
+  /* ---------- read config from controls ---------- */
+  function prop3aReadConfig() {
+    var firm = prop3aFirm();
+    var preset = PROP_PRESETS[firm];
+    if (!preset) return { error: "Preset unavailable." };
+    var size = prop3aVal("prop3a-size");
+    if (size === null || !(size > 0)) return { error: "Account size must be a positive number." };
+    var target = prop3aVal("prop3a-target-usd");
+    var maxDaily = prop3aVal("prop3a-daily-usd");
+    var maxTotal = prop3aVal("prop3a-total-usd");
+    if (maxTotal === null || maxTotal < 0) maxTotal = 0;
+    var timeLimit = prop3aVal("prop3a-time-limit");
+    if (timeLimit !== null && timeLimit <= 0) timeLimit = null;
+    var minDays = prop3aVal("prop3a-min-days");
+    if (minDays === null || minDays < 0) minDays = 0;
+    var consistency = prop3aVal("prop3a-consistency");
+    if (consistency === null || consistency < 0) consistency = 0;
+    if (consistency > 100) consistency = 100;
+    var forgiven = prop3aVal("prop3a-forgiven");
+    if (forgiven !== null && forgiven < 0) forgiven = 0;
+    if (forgiven !== null) forgiven = Math.floor(forgiven);
+    var runs = prop3aVal("prop3a-sims");
+    if (runs === null) runs = PROP3A_SIMS_DEFAULT;
+    runs = Math.max(PROP3A_SIMS_MIN, Math.min(PROP3A_SIMS_MAX, Math.round(runs)));
+    var behaviorEl = prop3aId("prop3a-daily-behavior");
+    var dailyBehavior = behaviorEl && behaviorEl.value === "fail" ? "fail" : "pause";
+    var methodEl = prop3aId("prop3a-method");
+    var method = methodEl && methodEl.value === "reshuffle" ? "reshuffle" : "block-bootstrap";
+    var trailingEl = prop3aId("prop3a-trailing");
+    var trailing = trailingEl ? !!trailingEl.checked : preset.kind === "eod";
+    var productEl = prop3aId("prop3a-product");
+    var sizeVal = productEl && Number(productEl.value) ? Number(productEl.value) : size;
+    return {
+      firm: firm, productLabel: prop3aProductLabel(firm, sizeVal),
+      size: size, target: target, maxDaily: maxDaily, maxTotal: maxTotal,
+      initialFloor: size - maxTotal,
+      timeLimit: timeLimit, minDays: Math.floor(minDays), consistency: consistency,
+      forgiven: dailyBehavior === "fail" ? null : forgiven,
+      dailyBehavior: dailyBehavior, method: method, trailing: trailing,
+      mult: prop3aState.mult, runs: runs
+    };
+  }
+
+  function prop3aRenderSummary(result) {
+    var status = prop3aId("prop3a-status");
+    var footer = prop3aId("prop3a-runfooter");
+    if (footer && result && result.ok) {
+      footer.textContent = Number(result.runs).toLocaleString("en-US") + " simulations \u00b7 " +
+        (result.trades ? Number(result.trades).toLocaleString("en-US") + " trades" : "trades unavailable") + " \u00b7 " +
+        Number(result.days).toLocaleString("en-US") + " days of data";
+    }
+    if (!status) return;
+    if (!result || !result.ok) {
+      status.textContent = "Simulation unavailable" + (result && result.reason ? ": " + result.reason : ".");
+      return;
+    }
+    var pct = function (v) { return v === null || v === undefined || !isFinite(v) ? "\u2014" : (v * 100).toFixed(1) + "%"; };
+    status.textContent = (result.method === "reshuffle" ? "Reshuffle" : "Block bootstrap") + ": " +
+      pct(result.simulatedPassRate) + " of " + Number(result.runs).toLocaleString("en-US") + " simulated attempts passed (" +
+      pct(result.breachRate) + " breached, " + pct(result.timeoutRate) + " timed out). Historical: " +
+      (result.historicalPassRate === null ? "\u2014" : pct(result.historicalPassRate)) +
+      " (" + result.historicalPassed + " of " + result.historicalWindows + " recorded start windows passed).";
+  }
+
+  async function prop3aRun() {
+    var strategy = STATE && STATE.detail;
+    var status = prop3aId("prop3a-status");
+    if (!strategy) { if (status) status.textContent = "Open a strategy to run the challenge simulation."; return; }
+    var cfg = prop3aReadConfig();
+    if (cfg.error) { if (status) status.textContent = "Simulation unavailable: " + cfg.error; return; }
+    var token = ++prop3aState.token;
+    prop3aState.busy = true;
+    if (status) status.textContent = "Running " + cfg.runs.toLocaleString("en-US") + " simulations\u2026";
+    try {
+      if (!strategyTradesData) { try { await loadStrategyTrades(); } catch (e) { /* fall back to curve */ } }
+      if (token !== prop3aState.token) return;
+      var result = prop3aCompute(strategy, cfg);
+      if (token !== prop3aState.token) return;
+      prop3aState.result = result;
+      window.__prop3aResult = function () { return prop3aState.result; };
+      prop3aState.key = strategy.platform + "::" + strategy.name;
+      prop3aRenderSummary(result);
+      try { document.dispatchEvent(new CustomEvent("edgeos-prop3a-result", { detail: result })); } catch (e) { /* custom event unsupported */ }
+    } catch (err) {
+      if (token !== prop3aState.token) return;
+      var failed = { ok: false, reason: "Simulation failed: " + (err && err.message ? err.message : String(err)), provenance: { unavailable: [], notes: [] } };
+      prop3aState.result = failed;
+      window.__prop3aResult = function () { return prop3aState.result; };
+      prop3aRenderSummary(failed);
+      try { document.dispatchEvent(new CustomEvent("edgeos-prop3a-result", { detail: failed })); } catch (e2) { /* ignore */ }
+    } finally {
+      if (token === prop3aState.token) prop3aState.busy = false;
+    }
+  }
+  function prop3aAutoRun() {
+    var panel = prop3aId("detail-prop");
+    if (!panel || panel.hidden) return;
+    if (prop3aState.busy) return;
+    var strategy = STATE && STATE.detail;
+    if (!strategy) return;
+    if (prop3aState.key === strategy.platform + "::" + strategy.name && prop3aState.result && prop3aState.result.ok) return;
+    prop3aRun();
+  }
+
+  /* ---------- wire controls ---------- */
+  function prop3aSyncFirmFromSelect() {
+    var ours = prop3aId("prop3a-firm");
+    if (!ours) return;
+    var edgeFirm = prop3aId("prop-firm");
+    if (edgeFirm && PROP_PRESETS[edgeFirm.value]) ours.value = edgeFirm.value;
+    var edgeSize = prop3aId("prop-size");
+    prop3aPopulateProducts(ours.value, edgeSize ? Number(edgeSize.value) : null);
+    prop3aMarkDirty();
+  }
+  function prop3aSyncSizeFromSelect() {
+    var edgeSize = prop3aId("prop-size");
+    var product = prop3aId("prop3a-product");
+    if (!edgeSize || !product) return;
+    var firm = prop3aFirm();
+    if (!prop3aPresetSize(firm, Number(edgeSize.value))) return;
+    product.value = String(Number(edgeSize.value));
+    prop3aApplySize(firm, Number(edgeSize.value));
+    prop3aMarkDirty();
+  }
+  function prop3aWire() {
+    if (!prop3aId("prop3a")) return;
+    var firmSelect = prop3aId("prop3a-firm");
+    if (firmSelect) {
+      firmSelect.addEventListener("change", function () {
+        var edgeFirm = prop3aId("prop-firm");
+        var want = PROP_PRESETS[firmSelect.value] ? firmSelect.value : "ftmo-2step";
+        if (edgeFirm && edgeFirm.value !== want) {
+          edgeFirm.value = want;
+          try { edgeFirm.dispatchEvent(new Event("change", { bubbles: true })); } catch (e) { prop3aSyncFirmFromSelect(); }
+          return;
+        }
+        prop3aSyncFirmFromSelect();
+      });
+    }
+    var edgeFirm = prop3aId("prop-firm");
+    if (edgeFirm) edgeFirm.addEventListener("change", function () {
+      var ours = prop3aId("prop3a-firm");
+      if (ours && PROP_PRESETS[edgeFirm.value]) {
+        ours.value = edgeFirm.value;
+        var edgeSize = prop3aId("prop-size");
+        prop3aPopulateProducts(ours.value, edgeSize ? Number(edgeSize.value) : null);
+        prop3aMarkDirty();
+      }
+    });
+    var productSelect = prop3aId("prop3a-product");
+    if (productSelect) productSelect.addEventListener("change", function () {
+      prop3aApplySize(prop3aFirm(), Number(productSelect.value));
+      prop3aMarkDirty();
+    });
+    var edgeSize = prop3aId("prop-size");
+    if (edgeSize) edgeSize.addEventListener("change", prop3aSyncSizeFromSelect);
+    var multHost = prop3aId("prop3a-mult");
+    if (multHost) multHost.addEventListener("click", function (event) {
+      var btn = event.target && event.target.closest ? event.target.closest("[data-prop3a-mult]") : null;
+      if (!btn) return;
+      prop3aSetMult(Number(btn.getAttribute("data-prop3a-mult")), true);
+    });
+    var custom = prop3aId("prop3a-mult-custom");
+    if (custom) custom.addEventListener("input", function () {
+      var v = Number(custom.value);
+      if (isFinite(v) && v > 0) {
+        prop3aState.mult = prop3aRound2(Math.min(100, Math.max(0.01, v)));
+        var buttons = document.querySelectorAll("#prop3a-mult [data-prop3a-mult]");
+        for (var i = 0; i < buttons.length; i++) buttons[i].setAttribute("aria-pressed", "false");
+        prop3aMarkDirty();
+      }
+    });
+    var runBtn = prop3aId("prop3a-run");
+    if (runBtn) runBtn.addEventListener("click", function () { prop3aRun(); });
+    var root = prop3aId("prop3a");
+    if (root) {
+      root.addEventListener("input", function (event) {
+        var t = event.target;
+        if (!t || !t.id) return;
+        var which = null;
+        if (t.id === "prop3a-target-usd") which = "target";
+        else if (t.id === "prop3a-target-pct") which = "target";
+        else if (t.id === "prop3a-daily-usd") which = "daily";
+        else if (t.id === "prop3a-daily-pct") which = "daily";
+        else if (t.id === "prop3a-total-usd") which = "total";
+        else if (t.id === "prop3a-total-pct") which = "total";
+        else if (t.id === "prop3a-size") which = "size";
+        if (which) prop3aSyncPair(which, t);
+        if (t.id !== "prop3a-mult-custom") prop3aMarkDirty();
+      });
+      root.addEventListener("change", function (event) {
+        var t = event.target;
+        if (!t) return;
+        if (t.id === "prop3a-daily-behavior" || t.id === "prop3a-method" || t.id === "prop3a-trailing" ||
+            t.id === "prop3a-time-limit" || t.id === "prop3a-min-days" || t.id === "prop3a-consistency" ||
+            t.id === "prop3a-forgiven" || t.id === "prop3a-sims") prop3aMarkDirty();
+      });
+    }
+    var edgeRows = prop3aId("prop-rule-rows");
+    if (edgeRows && typeof MutationObserver === "function") {
+      try {
+        var rowsMo = new MutationObserver(function () { prop3aAutoRun(); });
+        rowsMo.observe(edgeRows, { childList: true });
+      } catch (e) { /* observers are optional */ }
+    }
+    var panel = prop3aId("detail-prop");
+    if (panel && typeof MutationObserver === "function") {
+      try {
+        var panelMo = new MutationObserver(function () { if (!panel.hidden) prop3aAutoRun(); });
+        panelMo.observe(panel, { attributes: true, attributeFilter: ["hidden"] });
+      } catch (e2) { /* optional */ }
+    }
+    var tabs = prop3aId("detail-tabs");
+    if (tabs) tabs.addEventListener("click", function () {
+      setTimeout(prop3aAutoRun, 0);
+    });
+    window.addEventListener("hashchange", function () { setTimeout(prop3aAutoRun, 0); });
+  }
+  function prop3aSyncPair(which, target) {
+    var sizeEl = prop3aId("prop3a-size");
+    var size = sizeEl ? Number(sizeEl.value) : NaN;
+    if (!(size > 0)) return;
+    if (which === "size") {
+      var t = prop3aVal("prop3a-target-pct"), d = prop3aVal("prop3a-daily-pct"), tot = prop3aVal("prop3a-total-pct");
+      if (t !== null) { var te = prop3aId("prop3a-target-usd"); if (te) te.value = String(prop3aRound2(size * t / 100)); }
+      if (d !== null) { var de = prop3aId("prop3a-daily-usd"); if (de) de.value = String(prop3aRound2(size * d / 100)); }
+      if (tot !== null) { var ble = prop3aId("prop3a-total-usd"); if (ble) ble.value = String(prop3aRound2(size * tot / 100)); }
+      prop3aUpdateNotes();
+      return;
+    }
+    if (target.id === "prop3a-" + which + "-pct") {
+      var pct = prop3aNum(target.value);
+      var usdEl = prop3aId("prop3a-" + which + "-usd");
+      if (usdEl && pct !== null) usdEl.value = String(prop3aRound2(size * pct / 100));
+    } else if (target.id === "prop3a-" + which + "-usd") {
+      var usd = prop3aNum(target.value);
+      var pctEl = prop3aId("prop3a-" + which + "-pct");
+      if (pctEl && usd !== null) pctEl.value = String(prop3aRound2(usd / size * 100));
+    }
+  }
+
+  /* ---------- init ---------- */
+  window.__prop3aResult = window.__prop3aResult || function () { return prop3aState.result; };
+  prop3aWire();
+  (function prop3aBoot() {
+    if (!prop3aId("prop3a")) return;
+    var firm = PROP_PRESETS[propFirm] ? propFirm : "ftmo-2step";
+    var firmSelect = prop3aId("prop3a-firm");
+    if (firmSelect) firmSelect.value = firm;
+    prop3aPopulateProducts(firm, propSize, true);
+    var mult = prop3aId("prop3a-mult");
+    if (mult) {
+      var active = mult.querySelector('[data-prop3a-mult="1"]');
+      if (active) active.setAttribute("aria-pressed", "true");
+    }
+    prop3aUpdateNotes();
+  })();
+
+  /* ============================================================================
+     Batch 3b — RoboQuant Prop Firm results/visuals port (patch.js spliced
+     before load(); inside the existing app.js IIFE).
+
+     Rendering only. The challenge simulation itself is owned by patch 3a and
+     reaches this renderer through:
+       - document event "edgeos-prop3a-result" (e.detail = result contract)
+       - window.__prop3aResult() / window.__prop3aResult on #detail-prop open
+     With no result, an explicit unavailable state is shown; no numbers are
+     invented. Every displayed value comes from the contract object.
+     Rates are fractions (0..1); a value above 1 is treated as already percent.
+     Chrome 101 compatible: no structuredClone, Array.at, Object.hasOwn, :has,
+     color-mix, or Element.checkVisibility.
+     ============================================================================ */
+  var PROP3B_MAX_PATHS = 120;
+  var prop3bState = { result: null, filter: "all" };
+
+  function prop3bId(id) { return document.getElementById(id); }
+  function prop3bText(id, text) { var el = prop3bId(id); if (el) el.textContent = text == null ? "" : String(text); }
+  function prop3bNum(v) { return typeof v === "number" && isFinite(v) ? v : null; }
+
+  function prop3bRatePct(v) {
+    var n = prop3bNum(v);
+    if (n === null) return null;
+    return n <= 1 ? n * 100 : n;
+  }
+  function prop3bFmtPct(n, digits) {
+    if (n === null) return "\u2014";
+    return n.toFixed(digits == null ? 1 : digits) + "%";
+  }
+  function prop3bPct(v, digits) { return prop3bFmtPct(prop3bRatePct(v), digits); }
+  function prop3bPctOf(count, total) {
+    var c = prop3bNum(count), t = prop3bNum(total);
+    if (c === null || t === null || !(t > 0)) return null;
+    return (c / t) * 100;
+  }
+  function prop3bCountText(n) {
+    if (prop3bNum(n) === null) return "\u2014";
+    return Math.round(n).toLocaleString("en-US");
+  }
+  function prop3bMoney(v) {
+    var n = prop3bNum(v);
+    if (n === null) return "\u2014";
+    var abs = Math.abs(n);
+    var body = Number.isInteger(abs) ? abs.toLocaleString("en-US") : abs.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    return (n < 0 ? "-$" : "$") + body;
+  }
+  function prop3bCompactMoney(v) {
+    var n = prop3bNum(v);
+    if (n === null) return "\u2014";
+    var sign = n < 0 ? "-" : "";
+    var abs = Math.abs(n);
+    if (abs >= 1000000) return sign + "$" + (abs / 1000000).toFixed(abs % 1000000 === 0 ? 0 : 2) + "M";
+    if (abs >= 1000) return sign + "$" + (abs / 1000).toFixed(1).replace(/\.0$/, "") + "K";
+    return sign + "$" + Math.round(abs);
+  }
+
+  /* Outcome counts from attempts when recorded, else runs x contract rates. */
+  function prop3bOutcomeCounts(result) {
+    var attempts = result && Array.isArray(result.attempts) ? result.attempts : [];
+    var runs = prop3bNum(result && result.runs);
+    var counts = { pass: null, breach: null, timeout: null, total: runs !== null ? runs : (attempts.length || null) };
+    if (attempts.length) {
+      counts.pass = 0; counts.breach = 0; counts.timeout = 0;
+      attempts.forEach(function (a) {
+        var o = a && a.outcome;
+        if (o === "pass" || o === "breach" || o === "timeout") counts[o] += 1;
+      });
+      if (!counts.total) counts.total = attempts.length;
+      return counts;
+    }
+    var total = counts.total;
+    if (!(total > 0)) return counts;
+    var p = prop3bRatePct(result.simulatedPassRate);
+    var br = prop3bRatePct(result.breachRate);
+    var to = prop3bRatePct(result.timeoutRate);
+    if (p !== null) counts.pass = Math.round(total * p / 100);
+    if (br !== null) counts.breach = Math.round(total * br / 100);
+    if (to !== null) counts.timeout = Math.round(total * to / 100);
+    return counts;
+  }
+
+  /* Failure counts from result.failures; when absent, fall back to outcome counts. */
+  function prop3bFailureCounts(result, counts) {
+    var f = result && result.failures && typeof result.failures === "object" ? result.failures : {};
+    var dd = prop3bNum(f.maxDrawdown), daily = prop3bNum(f.dailyLoss), time = prop3bNum(f.timeExpired);
+    var provided = dd !== null || daily !== null || time !== null;
+    if (!provided) {
+      dd = counts && counts.breach !== null ? counts.breach : null;
+      time = counts && counts.timeout !== null ? counts.timeout : null;
+      daily = null;
+    }
+    return { maxDrawdown: dd, dailyLoss: daily, timeExpired: time, provided: provided };
+  }
+
+  function prop3bSample(list, max) {
+    if (list.length <= max) return list.slice();
+    var out = [];
+    var n = list.length;
+    for (var i = 0; i < max; i++) out.push(list[Math.floor(i * (n - 1) / (max - 1))]);
+    return out;
+  }
+
+  function prop3bColors() {
+    var cs = getComputedStyle(document.documentElement);
+    function v(name, fallback) {
+      var s = cs ? cs.getPropertyValue(name) : "";
+      s = s ? s.trim() : "";
+      return s || fallback;
+    }
+    return {
+      positive: v("--positive", "#15803d"),
+      negative: v("--negative", "#b91c1c"),
+      warning: v("--warning", "#b45309"),
+      accent: v("--accent", "#2563eb"),
+      text: v("--text", "#101726"),
+      muted: v("--muted", "#5a687c"),
+      rule: v("--rule", "#e2e7f0"),
+      surface: v("--surface", "#ffffff"),
+      font: v("--font-ui", "system-ui, sans-serif")
+    };
+  }
+  function prop3bOutcomeColor(outcome, colors) {
+    if (outcome === "pass") return colors.positive;
+    if (outcome === "breach") return colors.negative;
+    if (outcome === "timeout") return colors.warning;
+    return colors.muted;
+  }
+  function prop3bMethodLabel(method) {
+    if (method === "block-bootstrap") return "Block bootstrap";
+    if (method === "reshuffle") return "Reshuffle";
+    return "Method unavailable";
+  }
+  function prop3bMethodDesc(method) {
+    if (method === "block-bootstrap") return "Samples contiguous day blocks with replacement to preserve short winning and losing streaks.";
+    if (method === "reshuffle") return "Shuffles the recorded completed trades into new orders without replacement.";
+    return "The simulation result did not name its sampling method.";
+  }
+  function prop3bTrailingLabel(trailing) {
+    if (trailing === true) return "Trailing EOD drawdown";
+    if (trailing === false) return "Static drawdown";
+    return "Drawdown model unavailable";
+  }
+  function prop3bTrailingNote(trailing) {
+    if (trailing === true) return "The reference line shows the initial drawdown floor; under this preset each path's floor trails its end-of-day high-water mark.";
+    if (trailing === false) return "The reference line shows the initial drawdown floor; the drawdown floor is static under this preset.";
+    return "The reference line shows the initial drawdown floor; paths may carry their own trailing floor where the preset applies one.";
+  }
+
+  function prop3bSetupCanvas(canvas, cssW, cssH) {
+    var dpr = window.devicePixelRatio || 1;
+    if (!(dpr >= 1)) dpr = 1;
+    canvas.width = Math.max(1, Math.round(cssW * dpr));
+    canvas.height = Math.max(1, Math.round(cssH * dpr));
+    canvas.style.width = "100%";
+    canvas.style.height = cssH + "px";
+    var ctx = canvas.getContext("2d");
+    if (ctx) ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    return ctx;
+  }
+
+  function prop3bSetChip(id, label, tone) {
+    var el = prop3bId(id);
+    if (!el) return;
+    el.textContent = label;
+    el.className = "prop3b-chip" + (tone ? " prop3b-chip-" + tone : "");
+  }
+
+  function prop3bFilterButtons() {
+    var buttons = document.querySelectorAll("#prop3b-filters [data-prop3b-filter]");
+    for (var i = 0; i < buttons.length; i++) {
+      var b = buttons[i];
+      b.setAttribute("aria-pressed", String(b.getAttribute("data-prop3b-filter") === prop3bState.filter));
+    }
+  }
+
+  function prop3bRender(detail) {
+    var content = prop3bId("prop3b-content");
+    var empty = prop3bId("prop3b-empty");
+    if (!content || !empty) return;
+    var ok = !!(detail && detail.ok === true);
+    prop3bState.result = ok ? detail : null;
+    if (!ok) {
+      prop3bState.filter = "all";
+      content.hidden = true;
+      empty.hidden = false;
+      var reason = detail && detail.reason ? String(detail.reason) : "";
+      empty.textContent = "Prop challenge simulation result unavailable" + (reason ? ": " + reason : "") +
+        ". No simulated pass rates, equity paths or historical windows are shown. Run the local prop challenge simulation to populate this panel; the recorded-closes rule table above remains the only prop evaluation already computed.";
+      prop3bFilterButtons();
+      return;
+    }
+    empty.hidden = true;
+    content.hidden = false;
+    prop3bState.filter = "all";
+    prop3bFilterButtons();
+
+    var preset = detail.preset && typeof detail.preset === "object" ? detail.preset : {};
+    var stats = detail.stats && typeof detail.stats === "object" ? detail.stats : {};
+    var provenance = detail.provenance && typeof detail.provenance === "object" ? detail.provenance : {};
+    var runs = prop3bNum(detail.runs);
+    var pPct = prop3bRatePct(detail.simulatedPassRate);
+    var brPct = prop3bRatePct(detail.breachRate);
+    var toPct = prop3bRatePct(detail.timeoutRate);
+    var histPct = prop3bRatePct(detail.historicalPassRate);
+    var counts = prop3bOutcomeCounts(detail);
+    var fail = prop3bFailureCounts(detail, counts);
+    var total = counts.total;
+    var method = detail.method === "block-bootstrap" || detail.method === "reshuffle" ? detail.method : null;
+    var methodLabel = prop3bMethodLabel(method);
+    var trailing = typeof preset.trailing === "boolean" ? preset.trailing : null;
+
+    /* 1. Verdict + honest firm-ranking state. */
+    var pctPass = prop3bPctOf(counts.pass, total);
+    if (pctPass === null) pctPass = pPct;
+    var pctTimeout = prop3bPctOf(counts.timeout, total);
+    if (pctTimeout === null) pctTimeout = toPct;
+    var pctDd = prop3bPctOf(fail.maxDrawdown, total);
+    var pctDaily = prop3bPctOf(fail.dailyLoss, total);
+    if (pctDd === null && pctDaily === null) {
+      var breachPct = prop3bPctOf(counts.breach, total);
+      if (breachPct === null) breachPct = brPct;
+      pctDd = breachPct;
+      if (pctDd === null) pctDd = 0;
+    }
+    if (pctPass === null) pctPass = 0;
+    if (pctTimeout === null) pctTimeout = 0;
+    if (pctDaily === null) pctDaily = 0;
+
+    var verdictLabel, verdictTone, verdictReason;
+    if (pPct === null) {
+      verdictLabel = "UNAVAILABLE";
+      verdictTone = "neutral";
+      verdictReason = "Simulated pass rate unavailable for this result.";
+    } else {
+      if (pPct >= 60) { verdictLabel = "FAVORABLE"; verdictTone = "positive"; verdictReason = "High simulated pass probability."; }
+      else if (pPct >= 35) { verdictLabel = "POSSIBLE"; verdictTone = "warning"; verdictReason = "Moderate pass probability."; }
+      else { verdictLabel = "UNLIKELY"; verdictTone = "negative"; verdictReason = "Low simulated pass probability."; }
+
+      var reasons = [
+        { key: "timeExpired", name: "time expired", count: fail.timeExpired, advice: "Your strategy may not generate enough profit within the time window." },
+        { key: "maxDrawdown", name: "max drawdown", count: fail.maxDrawdown, advice: "Drawdown from peak exceeded the total loss limit." },
+        { key: "dailyLoss", name: "daily loss", count: fail.dailyLoss, advice: "A trading day exceeded the daily loss limit." }
+      ];
+      var dominant = null;
+      reasons.forEach(function (r) {
+        var c = prop3bNum(r.count);
+        if (c !== null && c > 0 && (!dominant || c > dominant.count)) dominant = { name: r.name, count: c, advice: r.advice };
+      });
+      if (dominant) {
+        var domPct = prop3bPctOf(dominant.count, total);
+        verdictReason += " The #1 reason for failure is " + dominant.name +
+          (domPct === null ? " (" + prop3bCountText(dominant.count) + " simulations)" : " (" + domPct.toFixed(0) + "% of simulations)") +
+          ". " + dominant.advice;
+      } else if (fail.provided) {
+        verdictReason += " No failure reasons were recorded in this simulation result.";
+      } else {
+        verdictReason += " Failure-reason breakdown unavailable for this result.";
+      }
+    }
+    prop3bSetChip("prop3b-verdict", verdictLabel, verdictTone);
+    prop3bText("prop3b-verdict-reason", verdictReason);
+    prop3bText("prop3b-ranking", "Ranking unavailable. EdgeOS has two recorded presets, FTMO 2-Step and Apex EOD; this simulation result provides no firm ranking or comparison data.");
+
+    /* 2. Simulated Pass Rate. */
+    prop3bText("prop3b-sim-rate", prop3bFmtPct(pPct));
+    prop3bText("prop3b-sim-caption", prop3bMethodDesc(method) + (runs !== null ? " Evaluated across " + prop3bCountText(runs) + " attempts." : " Attempt count unavailable."));
+    var avgDays = prop3bNum(detail.avgDaysToPass);
+    prop3bText("prop3b-sim-days", avgDays !== null
+      ? "When passing, takes " + avgDays.toFixed(1) + " calendar days on average."
+      : "Average calendar days to pass unavailable for this result.");
+
+    /* 3. Historical Pass Rate. */
+    var windows = Array.isArray(detail.windows) ? detail.windows.filter(Boolean) : [];
+    var histWindows = prop3bNum(detail.historicalWindows);
+    if (histWindows === null && windows.length) histWindows = windows.length;
+    var histPassed = prop3bNum(detail.historicalPassed);
+    if (histPassed === null && windows.length) {
+      histPassed = 0;
+      windows.forEach(function (w) { if (w && w.outcome === "pass") histPassed += 1; });
+    }
+    if (histPct === null && histPassed !== null && histWindows !== null) histPct = prop3bPctOf(histPassed, histWindows);
+    var histAvailable = histPct !== null && histWindows !== null && histWindows > 0;
+    prop3bText("prop3b-hist-rate", histAvailable ? prop3bFmtPct(histPct) : "\u2014");
+    prop3bText("prop3b-hist-caption", histAvailable
+      ? "Tests every possible " + (prop3bNum(preset.timeLimitDays) !== null ? prop3bNum(preset.timeLimitDays) + "-day " : "") + "window in recorded history. " + prop3bCountText(histPassed) + " of " + prop3bCountText(histWindows) + " recorded windows passed."
+      : "Historical pass rate unavailable for this result.");
+
+    /* 4. Why Challenges Fail. */
+    var failHead = "";
+    if (fail.maxDrawdown === null && fail.timeExpired === null && fail.dailyLoss === null) {
+      failHead = "Failure reasons unavailable for this simulation result.";
+    } else {
+      var topFail = null;
+      var opts = [
+        { name: "time expired", count: fail.timeExpired, advice: "Your strategy may not generate enough profit within the time window." },
+        { name: "max drawdown", count: fail.maxDrawdown, advice: "Drawdown from peak exceeded the total loss limit." },
+        { name: "daily loss", count: fail.dailyLoss, advice: "A trading day exceeded the daily loss limit." }
+      ];
+      var totalFails = 0;
+      opts.forEach(function (o) {
+        var c = prop3bNum(o.count);
+        if (c !== null && c > 0) { totalFails += c; if (!topFail || c > topFail.count) topFail = { name: o.name, count: c, advice: o.advice }; }
+      });
+      if (topFail) {
+        var tfPct = prop3bPctOf(topFail.count, total);
+        failHead = "The #1 reason for failure is " + topFail.name +
+          (tfPct === null ? " (" + prop3bCountText(topFail.count) + " simulations)." : " (" + tfPct.toFixed(0) + "% of simulations).") +
+          " " + topFail.advice;
+        if (totalFails === 0 && topFail) failHead = "";
+      } else {
+        failHead = "No failures were recorded in this simulation result.";
+      }
+    }
+    prop3bText("prop3b-fail-headline", failHead);
+
+    var bar = prop3bId("prop3b-failbar");
+    if (bar) {
+      while (bar.firstChild) bar.removeChild(bar.firstChild);
+      var segs = [
+        { label: "Passed", pct: pctPass, tone: "pass" },
+        { label: "Max drawdown breach", pct: pctDd, tone: "breach" }
+      ];
+      if (pctDaily > 0) segs.push({ label: "Daily loss breach", pct: pctDaily, tone: "daily" });
+      segs.push({ label: "Time expired", pct: pctTimeout, tone: "timeout" });
+      var sum = 0;
+      segs.forEach(function (s) { if (s.pct > 0) sum += s.pct; });
+      segs.forEach(function (s) {
+        if (!(s.pct > 0)) return;
+        var seg = document.createElement("span");
+        seg.className = "prop3b-failbar-seg prop3b-seg-" + s.tone;
+        seg.style.width = (sum > 0 ? (s.pct / sum) * 100 : 0) + "%";
+        seg.title = s.label + " " + prop3bFmtPct(s.pct);
+        bar.appendChild(seg);
+      });
+    }
+
+    var rowsHost = prop3bId("prop3b-fail-rows");
+    if (rowsHost) {
+      while (rowsHost.firstChild) rowsHost.removeChild(rowsHost.firstChild);
+      var addRow = function (name, pct, count, desc, tone) {
+        var row = document.createElement("div");
+        row.className = "prop3b-fail-row";
+        var dot = document.createElement("span");
+        dot.className = "prop3b-dot prop3b-seg-" + tone;
+        var main = document.createElement("div");
+        main.className = "prop3b-fail-main";
+        var title = document.createElement("strong");
+        title.textContent = name;
+        var sub = document.createElement("span");
+        sub.textContent = desc;
+        main.appendChild(title);
+        main.appendChild(sub);
+        var nums = document.createElement("div");
+        nums.className = "prop3b-fail-nums";
+        var pEl = document.createElement("strong");
+        pEl.textContent = prop3bFmtPct(pct);
+        var cEl = document.createElement("span");
+        cEl.textContent = prop3bNum(count) === null ? "\u2014" : prop3bCountText(count) + " simulations";
+        nums.appendChild(pEl);
+        nums.appendChild(cEl);
+        row.appendChild(dot);
+        row.appendChild(main);
+        row.appendChild(nums);
+        rowsHost.appendChild(row);
+      };
+      var pctForRow = pctPass;
+      addRow("Passed", pctForRow, counts.pass, "Hit profit target before time ran out", "pass");
+      if (fail.maxDrawdown !== null) {
+        var ddCount = fail.maxDrawdown;
+        var ddPct = prop3bPctOf(ddCount, total);
+        if (ddPct === null) ddPct = pctDd;
+        addRow("Max Drawdown Breach", ddPct, ddCount,
+          "Total drawdown from peak exceeded " + (prop3bNum(preset.maxTotal) !== null ? prop3bMoney(preset.maxTotal) : "the total loss limit"), "breach");
+      }
+      if (fail.dailyLoss !== null && fail.dailyLoss > 0) {
+        addRow("Daily Loss Breach", pctDaily, fail.dailyLoss,
+          "Daily loss exceeded " + (prop3bNum(preset.maxDaily) !== null ? prop3bMoney(preset.maxDaily) : "the daily loss limit"), "daily");
+      }
+      if (fail.timeExpired !== null) {
+        var tePct = prop3bPctOf(fail.timeExpired, total);
+        if (tePct === null) tePct = pctTimeout;
+        addRow("Time Expired", tePct, fail.timeExpired, "Didn't reach profit target within the time limit", "timeout");
+      }
+    }
+
+    /* 5. Challenge equity paths. */
+    var meta = prop3bId("prop3b-meta");
+    if (meta) {
+      while (meta.firstChild) meta.removeChild(meta.firstChild);
+      var chips = [methodLabel, prop3bTrailingLabel(trailing)];
+      if (preset.firmLabel || preset.productLabel || preset.firm) {
+        var pl = preset.productLabel || [preset.firmLabel || preset.firm, prop3bNum(preset.size) !== null ? prop3bMoney(preset.size) : null].filter(Boolean).join(" \u00b7 ");
+        if (pl) chips.push(String(pl));
+      } else if (preset.firm === undefined && prop3bNum(preset.size) !== null) {
+        chips.push(prop3bMoney(preset.size));
+      }
+      chips.forEach(function (label) {
+        var chip = document.createElement("span");
+        chip.className = "prop3b-chip prop3b-chip-soft";
+        chip.textContent = label;
+        meta.appendChild(chip);
+      });
+    }
+    prop3bText("prop3b-path-caption", "Each line is one challenge attempt sampled from the recorded daily P&L. Paths stop as soon as they pass, breach a rule, or reach the time limit.");
+
+    var statsHost = prop3bId("prop3b-stats");
+    if (statsHost) {
+      while (statsHost.firstChild) statsHost.removeChild(statsHost.firstChild);
+      var addStat = function (term, value, sub) {
+        var wrap = document.createElement("div");
+        wrap.className = "prop3b-stat";
+        var dt = document.createElement("dt");
+        dt.textContent = term;
+        var dd = document.createElement("dd");
+        var val = document.createElement("strong");
+        val.textContent = value;
+        var sm = document.createElement("span");
+        sm.textContent = sub;
+        dd.appendChild(val);
+        dd.appendChild(sm);
+        wrap.appendChild(dt);
+        wrap.appendChild(dd);
+        statsHost.appendChild(wrap);
+      };
+      var breakdown = (fail.maxDrawdown !== null && fail.dailyLoss !== null)
+        ? prop3bCountText(fail.dailyLoss) + " daily \u00b7 " + prop3bCountText(fail.maxDrawdown) + " max DD"
+        : (fail.maxDrawdown !== null ? prop3bCountText(fail.maxDrawdown) + " max DD" : "failure breakdown unavailable");
+      addStat("Pass probability", prop3bFmtPct(pPct), avgDays !== null ? avgDays.toFixed(1) + " avg calendar days to pass" : "average days to pass unavailable");
+      addStat("Rule-breach probability", prop3bPct(detail.breachRate), breakdown);
+      var horizon = prop3bNum(preset.timeLimitDays);
+      addStat("Timeout probability", prop3bPct(detail.timeoutRate), horizon !== null ? horizon + " calendar-day challenge horizon" : "challenge horizon unavailable");
+      var medEq = prop3bNum(stats.medianTerminalEquity);
+      addStat("Median terminal equity", prop3bMoney(medEq), runs !== null ? prop3bCountText(runs) + " simulated attempts" : "attempt count unavailable");
+    }
+
+    prop3bText("prop3b-attempt-count", total !== null ? prop3bCountText(total) + " simulations" : "simulation count unavailable");
+    var ocHost = prop3bId("prop3b-outcome-counts");
+    if (ocHost) {
+      while (ocHost.firstChild) ocHost.removeChild(ocHost.firstChild);
+      var addOutcome = function (label, count, rate) {
+        var row = document.createElement("div");
+        row.className = "prop3b-outcome-row";
+        var l = document.createElement("span");
+        l.textContent = label + " ";
+        var v = document.createElement("strong");
+        var pct = prop3bPctOf(count, total);
+        if (pct === null) pct = prop3bRatePct(rate);
+        v.textContent = (count === null ? "\u2014" : prop3bCountText(count)) + " (" + prop3bFmtPct(pct) + ")";
+        row.appendChild(l);
+        row.appendChild(v);
+        ocHost.appendChild(row);
+      };
+      addOutcome("Passed", counts.pass, detail.simulatedPassRate);
+      addOutcome("Rule breach", counts.breach, detail.breachRate);
+      addOutcome("Timed out", counts.timeout, detail.timeoutRate);
+    }
+
+    /* 7. Provenance / unavailable list. */
+    var provHost = prop3bId("prop3b-provenance-list");
+    if (provHost) {
+      while (provHost.firstChild) provHost.removeChild(provHost.firstChild);
+      var addLi = function (label, text) {
+        var li = document.createElement("li");
+        var strong = document.createElement("strong");
+        strong.textContent = label + ": ";
+        li.appendChild(strong);
+        li.appendChild(document.createTextNode(String(text)));
+        provHost.appendChild(li);
+      };
+      var unavailable = Array.isArray(provenance.unavailable) ? provenance.unavailable : [];
+      var notes = Array.isArray(provenance.notes) ? provenance.notes : [];
+      unavailable.forEach(function (item) { addLi("Unavailable", item); });
+      notes.forEach(function (item) { addLi("Note", item); });
+      if (!unavailable.length && !notes.length) {
+        var li = document.createElement("li");
+        li.textContent = "The simulation result carried no additional provenance notes.";
+        provHost.appendChild(li);
+      }
+    }
+
+    prop3bDrawAll();
+  }
+
+  /* -------------------------------------------------------------------------- */
+  function prop3bDrawPaths() {
+    var result = prop3bState.result;
+    var canvas = prop3bId("prop3b-path-canvas");
+    if (!canvas || !result) return;
+    var wrap = canvas.parentNode;
+    var cssW = wrap && wrap.clientWidth ? wrap.clientWidth : 0;
+    if (!(cssW > 0)) return;
+    var attempts = Array.isArray(result.attempts) ? result.attempts : [];
+    var filter = prop3bState.filter;
+    var filtered = attempts.filter(function (a) {
+      if (!a) return false;
+      return filter === "all" || a.outcome === filter;
+    });
+    var filteredAll = filtered;
+    var shown = prop3bSample(filtered, PROP3B_MAX_PATHS);
+    var preset = result.preset && typeof result.preset === "object" ? result.preset : {};
+    var stats = result.stats && typeof result.stats === "object" ? result.stats : {};
+    var colors = prop3bColors();
+
+    var horizon = prop3bNum(preset.timeLimitDays);
+    var maxLen = 0;
+    attempts.forEach(function (a) { if (a && Array.isArray(a.path) && a.path.length > maxLen) maxLen = a.path.length; });
+    if (!(horizon > 0)) horizon = maxLen > 0 ? maxLen - 1 : 0;
+
+    var target = prop3bNum(stats.target);
+    if (target === null && attempts.length) target = prop3bNum(attempts[0] && attempts[0].target);
+    var floor = prop3bNum(stats.initialFloor);
+    if (floor === null && attempts.length) floor = prop3bNum(attempts[0] && attempts[0].initialFloor);
+
+    var yMin = Infinity, yMax = -Infinity;
+    function see(v) { if (v !== null && isFinite(v)) { if (v < yMin) yMin = v; if (v > yMax) yMax = v; } }
+    see(target); see(floor);
+    shown.forEach(function (a) {
+      if (!a || !Array.isArray(a.path)) return;
+      a.path.forEach(function (v) { see(prop3bNum(v)); });
+    });
+    if (!(yMin < Infinity) || yMin === yMax) {
+      var base = prop3bNum(preset.size);
+      if (base === null) base = 0;
+      if (yMin === Infinity) { yMin = base - 100; yMax = base + 100; }
+      else { yMin -= 1; yMax += 1; }
+    }
+
+    var cssH = cssW < 480 ? 220 : 280;
+    var ctx = prop3bSetupCanvas(canvas, cssW, cssH);
+    if (!ctx) return;
+    var left = cssW < 420 ? 50 : 62, right = 12, top = 12, bottom = 26;
+    var plotW = Math.max(10, cssW - left - right);
+    var plotH = Math.max(10, cssH - top - bottom);
+    var pad = (yMax - yMin) * 0.08 || 1;
+    var lo = yMin - pad, hi = yMax + pad;
+    function xOf(day) {
+      if (!(horizon > 0)) return left + plotW / 2;
+      var d = day < 0 ? 0 : (day > horizon ? horizon : day);
+      return left + (d / horizon) * plotW;
+    }
+    function yOf(v) {
+      var c = v < lo ? lo : (v > hi ? hi : v);
+      return top + ((hi - c) / (hi - lo)) * plotH;
+    }
+
+    ctx.clearRect(0, 0, cssW, cssH);
+    ctx.font = "10px " + colors.font;
+    ctx.textBaseline = "middle";
+
+    /* Horizontal grid + y labels. */
+    var yTicks = 5;
+    for (var i = 0; i < yTicks; i++) {
+      var val = hi - ((hi - lo) * i / (yTicks - 1));
+      var y = top + (plotH * i / (yTicks - 1));
+      ctx.strokeStyle = colors.rule;
+      ctx.globalAlpha = 0.55;
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(left, y);
+      ctx.lineTo(left + plotW, y);
+      ctx.stroke();
+      ctx.globalAlpha = 1;
+      ctx.fillStyle = colors.muted;
+      ctx.textAlign = "right";
+      ctx.fillText(prop3bCompactMoney(val), left - 6, y);
+    }
+
+    /* Vertical grid + x labels (calendar day). */
+    var drawn = {};
+    for (var j = 0; j < 5; j++) {
+      var day = horizon > 0 ? Math.round(horizon * j / 4) : 0;
+      if (drawn[day]) continue;
+      drawn[day] = true;
+      var x = xOf(day);
+      ctx.strokeStyle = colors.rule;
+      ctx.globalAlpha = 0.4;
+      ctx.beginPath();
+      ctx.moveTo(x, top);
+      ctx.lineTo(x, top + plotH);
+      ctx.stroke();
+      ctx.globalAlpha = 1;
+      ctx.fillStyle = colors.muted;
+      ctx.textAlign = j === 0 ? "left" : (j === 4 ? "right" : "center");
+      ctx.fillText(String(day), x, top + plotH + 12);
+    }
+    ctx.textAlign = "center";
+    ctx.fillStyle = colors.muted;
+    ctx.fillText("Calendar day", left + plotW / 2, cssH - 6);
+
+    /* Reference lines: target + initial drawdown floor. */
+    function refLine(value, label, color) {
+      if (value === null) return;
+      if (value < lo || value > hi) return;
+      var y = yOf(value);
+      ctx.save();
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 1.2;
+      ctx.setLineDash([4, 4]);
+      ctx.beginPath();
+      ctx.moveTo(left, y);
+      ctx.lineTo(left + plotW, y);
+      ctx.stroke();
+      ctx.restore();
+      ctx.fillStyle = color;
+      ctx.textAlign = "right";
+      ctx.fillText(label, left + plotW - 2, y - 7);
+    }
+    refLine(target, "Target", colors.accent);
+    if (floor !== null) refLine(floor, "Initial DD floor", colors.negative);
+
+    /* Paths. */
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(left, top, plotW, plotH);
+    ctx.clip();
+    shown.forEach(function (a) {
+      if (!a || !Array.isArray(a.path) || !a.path.length) return;
+      ctx.strokeStyle = prop3bOutcomeColor(a.outcome, colors);
+      ctx.globalAlpha = 0.55;
+      ctx.lineWidth = 1.1;
+      ctx.beginPath();
+      var started = false;
+      for (var d = 0; d < a.path.length; d++) {
+        var v = prop3bNum(a.path[d]);
+        if (v === null) continue;
+        var px = xOf(d), py = yOf(v);
+        if (!started) { ctx.moveTo(px, py); started = true; } else ctx.lineTo(px, py);
+      }
+      if (started) ctx.stroke();
+    });
+    ctx.restore();
+    ctx.globalAlpha = 1;
+
+    /* Border. */
+    ctx.strokeStyle = colors.rule;
+    ctx.lineWidth = 1;
+    ctx.strokeRect(left + 0.5, top + 0.5, plotW - 1, plotH - 1);
+
+    var note;
+    if (!attempts.length) {
+      note = "No simulated equity paths were supplied in this result.";
+    } else if (!shown.length) {
+      note = "No simulated paths match the selected filter.";
+    } else {
+      note = "Showing " + shown.length + " representative path" + (shown.length === 1 ? "" : "s") + " of " + filteredAll.length + " attempt" + (filteredAll.length === 1 ? "" : "s") + " in this filter.";
+    }
+    note += " EdgeOS recorded data has no intraday MAE/MFE, contract counts, OHLC or prices: each path plots one end-of-day equity point per recorded day, so a limit breached inside a session and recovered by the close is not visible. " + prop3bTrailingNote(preset.trailing);
+    prop3bText("prop3b-chart-note", note);
+  }
+
+  function prop3bDrawTimeline() {
+    var result = prop3bState.result;
+    var canvas = prop3bId("prop3b-timeline-canvas");
+    var wrap = prop3bId("prop3b-timeline");
+    var empty = prop3bId("prop3b-timeline-empty");
+    var meta = prop3bId("prop3b-timeline-meta");
+    if (!canvas || !wrap) return;
+    var windows = result && Array.isArray(result.windows) ? result.windows.filter(Boolean) : [];
+    var has = windows.length > 0;
+    if (empty) empty.hidden = has;
+    wrap.hidden = !has;
+    if (!has) {
+      if (meta) meta.textContent = "";
+      return;
+    }
+    var cssW = wrap.clientWidth;
+    if (!(cssW > 0)) return;
+    var colors = prop3bColors();
+    var gap = 1;
+    var cell = cssW < 420 ? 9 : 12;
+    var cols = Math.max(1, Math.floor((cssW + gap) / (cell + gap)));
+    var rows = Math.ceil(windows.length / cols);
+    var h = rows * (cell + gap) - gap;
+    var ctx = prop3bSetupCanvas(canvas, cssW, h);
+    if (!ctx) return;
+    ctx.clearRect(0, 0, cssW, h);
+    for (var i = 0; i < windows.length; i++) {
+      var w = windows[i];
+      var col = i % cols, row = Math.floor(i / cols);
+      var outcome = w && w.outcome;
+      var color = prop3bOutcomeColor(outcome, colors);
+      ctx.globalAlpha = (outcome === "pass" || outcome === "breach" || outcome === "timeout") ? 0.85 : 0.32;
+      ctx.fillStyle = color;
+      ctx.fillRect(col * (cell + gap), row * (cell + gap), cell, cell);
+    }
+    ctx.globalAlpha = 1;
+    if (meta) {
+      var dates = [];
+      windows.forEach(function (win) { if (win && win.startDate) dates.push(String(win.startDate)); });
+      dates.sort();
+      var range = dates.length ? dates[0] + " \u2192 " + dates[dates.length - 1] + " \u00b7 " : "";
+      meta.textContent = range + windows.length + " recorded start window" + (windows.length === 1 ? "" : "s") + " tested";
+    }
+  }
+
+  function prop3bPanelVisible() {
+    var panel = prop3bId("detail-prop");
+    return !!(panel && !panel.hidden);
+  }
+  function prop3bDrawAll() {
+    if (!prop3bPanelVisible()) return;
+    if (!prop3bState.result) return;
+    prop3bDrawPaths();
+    prop3bDrawTimeline();
+  }
+  var prop3bDrawQueued = false;
+  function prop3bQueueDraw() {
+    if (prop3bDrawQueued) return;
+    prop3bDrawQueued = true;
+    var run = function () { prop3bDrawQueued = false; prop3bDrawAll(); };
+    if (window.requestAnimationFrame) window.requestAnimationFrame(run); else setTimeout(run, 16);
+  }
+
+  function prop3bPullFromWindow() {
+    var fn = window.__prop3aResult;
+    var result = null;
+    try {
+      if (typeof fn === "function") result = fn();
+      else if (fn && typeof fn === "object") result = fn;
+    } catch (e) { result = null; }
+    if (result && typeof result === "object") prop3bRender(result);
+  }
+
+  (function prop3bInit() {
+    var panel = prop3bId("detail-prop");
+    if (!panel) return;
+    document.addEventListener("edgeos-prop3a-result", function (e) {
+      prop3bRender(e && e.detail ? e.detail : null);
+    });
+    var filters = prop3bId("prop3b-filters");
+    if (filters) {
+      filters.addEventListener("click", function (e) {
+        var btn = e.target && e.target.closest ? e.target.closest("[data-prop3b-filter]") : null;
+        if (!btn) return;
+        var f = btn.getAttribute("data-prop3b-filter");
+        prop3bState.filter = (f === "pass" || f === "breach" || f === "timeout") ? f : "all";
+        prop3bFilterButtons();
+        prop3bDrawPaths();
+      });
+    }
+    window.addEventListener("resize", prop3bQueueDraw);
+    if (typeof ResizeObserver === "function") {
+      try {
+        var ro = new ResizeObserver(prop3bQueueDraw);
+        ro.observe(panel);
+      } catch (e) { /* resize listener still covers it */ }
+    }
+    if (typeof MutationObserver === "function") {
+      try {
+        var mo = new MutationObserver(function () {
+          if (!panel.hidden) {
+            prop3bPullFromWindow();
+            prop3bQueueDraw();
+          }
+        });
+        mo.observe(panel, { attributes: true, attributeFilter: ["hidden"] });
+        var themeMo = new MutationObserver(prop3bQueueDraw);
+        themeMo.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme", "class", "style"] });
+      } catch (e) { /* drawing still runs on render/open */ }
+    }
+    if (!panel.hidden) {
+      prop3bPullFromWindow();
+      prop3bDrawAll();
+    }
+  })();
   load();
 })();

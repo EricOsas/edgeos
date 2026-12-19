@@ -47,7 +47,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&family=Source+Serif+4:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/app.css?v=6c35e1d5903b">
+<link rel="stylesheet" href="css/app.css?v=e97fb09f1bad">
 <script>
   if ('serviceWorker' in navigator) {
     const hadController = !!navigator.serviceWorker.controller;
@@ -1131,7 +1131,136 @@
             </details>
           </div>
           <div id="detail-prop" role="tabpanel" aria-labelledby="detail-prop-tab" hidden>
-            <div class="prop-controls">
+                        <div id="prop3a" class="prop3a" aria-labelledby="prop3a-title">
+              <section class="prop3a-section" aria-labelledby="prop3a-title">
+                <header class="prop3a-head">
+                  <h3 class="prop3a-title" id="prop3a-title">Challenge Rules</h3>
+                  <p class="prop3a-sub">Configure your prop firm challenge parameters</p>
+                </header>
+                <p class="prop3a-note">The simulation applies this strategy&#39;s recorded daily P&amp;L, in dollars, to any account size. Account size only sets the dollar rules. EdgeOS records no contract count, so contract sizing is not re-created.</p>
+                <p class="prop3a-note prop3a-unavail" id="prop3a-preset-note">Only the two published presets EdgeOS carries (FTMO 2-Step and Apex EOD) are available. Other firms, products and plan-gated features from the reference are unavailable here.</p>
+                <div class="prop3a-grid prop3a-grid-select">
+                  <label class="prop3a-field" for="prop3a-firm">Prop firm
+                    <select class="prop3a-input" id="prop3a-firm">
+                      <option value="ftmo-2step">FTMO</option>
+                      <option value="apex-eod">Apex Trader Funding</option>
+                    </select>
+                  </label>
+                  <div class="prop3a-field prop3a-product-wrap">
+                    <label class="prop3a-label-row" for="prop3a-product">Challenge product <span class="prop3a-badge" id="prop3a-badge">Official preset</span></label>
+                    <select class="prop3a-input" id="prop3a-product" aria-describedby="prop3a-meta"></select>
+                  </div>
+                </div>
+                <p class="prop3a-meta" id="prop3a-meta"></p>
+                <p class="prop3a-note" id="prop3a-behavior-note"></p>
+                <fieldset class="prop3a-official" id="prop3a-official">
+                  <legend>Official rules</legend>
+                  <div class="prop3a-grid prop3a-grid-rules">
+                    <label class="prop3a-field" for="prop3a-size">Account Size <span class="prop3a-unit">$</span>
+                      <input class="prop3a-input" id="prop3a-size" type="number" min="1" step="1000" inputmode="decimal">
+                    </label>
+                    <label class="prop3a-field" for="prop3a-time-limit">Time Limit <span class="prop3a-unit">days</span>
+                      <input class="prop3a-input" id="prop3a-time-limit" type="number" min="1" step="1" inputmode="numeric" placeholder="Unlimited">
+                    </label>
+                    <label class="prop3a-field" for="prop3a-target-pct">Profit Target <span class="prop3a-unit">%</span>
+                      <input class="prop3a-input" id="prop3a-target-pct" type="number" min="0" step="0.1" inputmode="decimal">
+                    </label>
+                    <label class="prop3a-field" for="prop3a-target-usd">Profit Target <span class="prop3a-unit">$</span>
+                      <input class="prop3a-input" id="prop3a-target-usd" type="number" min="0" step="1" inputmode="decimal">
+                    </label>
+                    <label class="prop3a-field" for="prop3a-daily-pct">Max Daily Loss <span class="prop3a-unit">%</span>
+                      <input class="prop3a-input" id="prop3a-daily-pct" type="number" min="0" step="0.1" inputmode="decimal">
+                    </label>
+                    <label class="prop3a-field" for="prop3a-daily-usd">Max Daily Loss <span class="prop3a-unit">$</span>
+                      <input class="prop3a-input" id="prop3a-daily-usd" type="number" min="0" step="1" inputmode="decimal">
+                    </label>
+                    <label class="prop3a-field" for="prop3a-total-pct">Max Total Loss <span class="prop3a-unit">%</span>
+                      <input class="prop3a-input" id="prop3a-total-pct" type="number" min="0" step="0.1" inputmode="decimal">
+                    </label>
+                    <label class="prop3a-field" for="prop3a-total-usd">Max Total Loss <span class="prop3a-unit">$</span>
+                      <input class="prop3a-input" id="prop3a-total-usd" type="number" min="0" step="1" inputmode="decimal">
+                    </label>
+                    <label class="prop3a-field" for="prop3a-sims">Simulations
+                      <input class="prop3a-input" id="prop3a-sims" type="number" min="100" max="5000" step="100" value="1000" inputmode="numeric">
+                    </label>
+                  </div>
+                </fieldset>
+              </section>
+
+              <section class="prop3a-section" aria-labelledby="prop3a-model-title">
+                <header class="prop3a-head">
+                  <h3 class="prop3a-title" id="prop3a-model-title">Simulation model &amp; challenge conditions</h3>
+                </header>
+                <div class="prop3a-grid prop3a-grid-2">
+                  <label class="prop3a-field" for="prop3a-method">Sampling method
+                    <select class="prop3a-input" id="prop3a-method">
+                      <option value="block-bootstrap">Block bootstrap</option>
+                      <option value="reshuffle">Reshuffle</option>
+                    </select>
+                    <span class="prop3a-hint" id="prop3a-method-hint">Samples contiguous day blocks with replacement to preserve short winning and losing streaks.</span>
+                  </label>
+                  <label class="prop3a-field" for="prop3a-min-days">Minimum trading days
+                    <input class="prop3a-input" id="prop3a-min-days" type="number" min="0" step="1" inputmode="numeric">
+                    <span class="prop3a-hint">Counts days with at least one closed trade. Set to 0 to disable.</span>
+                  </label>
+                  <label class="prop3a-field" for="prop3a-consistency">Consistency limit (%)
+                    <input class="prop3a-input" id="prop3a-consistency" type="number" min="0" max="100" step="0.1" value="0" inputmode="decimal">
+                    <span class="prop3a-hint">Maximum share of total profit from the best day. Set to 0 to disable. Checked at the profit target; an unmet limit keeps the attempt open rather than failing it.</span>
+                  </label>
+                  <label class="prop3a-field" for="prop3a-daily-behavior">Daily loss behavior
+                    <select class="prop3a-input" id="prop3a-daily-behavior">
+                      <option value="pause">Pause until next session</option>
+                      <option value="fail">Fail challenge on daily loss</option>
+                    </select>
+                    <span class="prop3a-hint" id="prop3a-daily-hint">Caps the simulated day at the limit and continues the challenge.</span>
+                  </label>
+                  <label class="prop3a-field" for="prop3a-forgiven">Forgiven daily-loss breaches
+                    <input class="prop3a-input" id="prop3a-forgiven" type="number" min="0" step="1" inputmode="numeric" placeholder="Unlimited">
+                    <span class="prop3a-hint">Breaches capped at the limit before the next one fails the challenge. Empty = unlimited.</span>
+                  </label>
+                  <label class="prop3a-field" for="prop3a-posloss">Max loss per position ($)
+                    <input class="prop3a-input" id="prop3a-posloss" type="number" min="0" step="1" value="0" disabled>
+                    <span class="prop3a-hint prop3a-unavail" id="prop3a-posloss-note">Unavailable: requires each trade&#39;s worst open loss (intraday MAE). EdgeOS records completed-trade net P&amp;L only, so this rule cannot be evaluated.</span>
+                  </label>
+                  <label class="prop3a-check" for="prop3a-trailing">
+                    <input type="checkbox" id="prop3a-trailing">
+                    <span class="prop3a-check-text">Trailing drawdown
+                      <span class="prop3a-hint">Off uses a fixed loss floor. On trails the EOD high-water mark and caps at starting equity. Evaluated at daily closes only.</span>
+                    </span>
+                  </label>
+                </div>
+              </section>
+
+              <section class="prop3a-section" aria-labelledby="prop3a-sizing-title">
+                <header class="prop3a-head">
+                  <h3 class="prop3a-title" id="prop3a-sizing-title">Position Sizing</h3>
+                </header>
+                <p class="prop3a-note" id="prop3a-sizing-note">1x = the recorded trade size in this export. Multipliers scale the recorded simulated dollar P&amp;L linearly; contract rounding and per-contract commission are not modelled.</p>
+                <div class="prop3a-mult-row" role="group" aria-label="Position sizing multiplier" id="prop3a-mult">
+                  <button type="button" class="prop3a-mult" data-prop3a-mult="0.5" aria-pressed="false">0.5x</button>
+                  <button type="button" class="prop3a-mult" data-prop3a-mult="0.75" aria-pressed="false">0.75x</button>
+                  <button type="button" class="prop3a-mult" data-prop3a-mult="1" aria-pressed="true">1x</button>
+                  <button type="button" class="prop3a-mult" data-prop3a-mult="1.5" aria-pressed="false">1.5x</button>
+                  <button type="button" class="prop3a-mult" data-prop3a-mult="2" aria-pressed="false">2x</button>
+                  <button type="button" class="prop3a-mult" data-prop3a-mult="3" aria-pressed="false">3x</button>
+                </div>
+                <label class="prop3a-field prop3a-custom" for="prop3a-mult-custom">Custom position sizing multiplier
+                  <span class="prop3a-mult-wrap"><input class="prop3a-input" id="prop3a-mult-custom" type="number" min="0.01" step="0.01" placeholder="1" inputmode="decimal"><span class="prop3a-x">x</span></span>
+                </label>
+                <label class="prop3a-check" for="prop3a-phase2">
+                  <input type="checkbox" id="prop3a-phase2" disabled>
+                  <span class="prop3a-check-text">Enable Phase 2 (multi-phase challenge)
+                    <span class="prop3a-hint prop3a-unavail" id="prop3a-phase2-note">Unavailable: EdgeOS records one continuous backtest per strategy with no Phase 1/Phase 2 split or evaluation date.</span>
+                  </span>
+                </label>
+                <div class="prop3a-actions">
+                  <button id="prop3a-run" class="btn ghost prop3a-run" type="button">Re-run Analysis</button>
+                  <p class="prop3a-runfooter" id="prop3a-runfooter" role="status">1,000 simulations &middot; trades unavailable &middot; days unavailable</p>
+                </div>
+                <p class="prop3a-status" id="prop3a-status" role="status" aria-live="polite">Open the Prop Firm tab on a strategy to run the local challenge simulation.</p>
+              </section>
+            </div>
+<div class="prop-controls">
               <div class="lib-choice prop-path-group" role="group" aria-label="Evaluation path">
                 <button type="button" class="prop-path" id="prop-path-challenge" data-prop-path="challenge" aria-pressed="true">Challenge</button>
                 <button type="button" class="prop-path" id="prop-path-funded" data-prop-path="funded" aria-pressed="false">Funded</button>
@@ -1164,6 +1293,39 @@
             </div>
             <dl class="research-risk-summary" id="prop-summary" hidden></dl>
             <p class="small muted-label" id="prop-provenance"></p>
+            <section id="prop3b-results" class="prop3b-results" aria-label="Prop challenge simulation results">
+              <div id="prop3b-empty" class="prop3b-empty" role="status">Prop challenge simulation result unavailable. No simulated pass rates, equity paths or historical windows are shown.</div>
+              <div id="prop3b-content" hidden>
+                <section class="prop3b-section" aria-labelledby="prop3b-verdict-title">
+                  <div class="prop3b-verdict-row"><div><p class="prop3b-eyebrow">Simulation verdict</p><h2 id="prop3b-verdict-title">Challenge outcome</h2><p id="prop3b-verdict-reason" class="prop3b-muted"></p></div><span id="prop3b-verdict" class="prop3b-chip prop3b-chip-neutral">UNAVAILABLE</span></div>
+                  <div class="prop3b-rank"><h3>Best prop firm for this strategy</h3><p id="prop3b-ranking">Ranking unavailable.</p></div>
+                </section>
+                <div class="prop3b-metrics">
+                  <section class="prop3b-metric"><p class="prop3b-eyebrow">Simulated Pass Rate</p><strong id="prop3b-sim-rate">&mdash;</strong><p id="prop3b-sim-caption" class="prop3b-muted"></p><p id="prop3b-sim-days" class="prop3b-small"></p></section>
+                  <section class="prop3b-metric"><p class="prop3b-eyebrow">Historical Pass Rate</p><strong id="prop3b-hist-rate">&mdash;</strong><p id="prop3b-hist-caption" class="prop3b-muted"></p></section>
+                </div>
+                <section class="prop3b-section" aria-labelledby="prop3b-fail-title"><p class="prop3b-eyebrow">Failure analysis</p><h2 id="prop3b-fail-title">Why Challenges Fail</h2><p id="prop3b-fail-headline" class="prop3b-muted"></p><div id="prop3b-failbar" class="prop3b-failbar" aria-label="Simulation outcome proportions"></div><div id="prop3b-fail-rows" class="prop3b-fail-rows"></div></section>
+                <section class="prop3b-section" aria-labelledby="prop3b-path-title">
+                  <div class="prop3b-heading"><div><p class="prop3b-eyebrow">Simulation paths</p><h2 id="prop3b-path-title">Challenge equity paths</h2></div><div id="prop3b-meta" class="prop3b-meta"></div></div>
+                  <p id="prop3b-path-caption" class="prop3b-muted"></p>
+                  <div id="prop3b-filters" class="prop3b-filters" role="group" aria-label="Filter challenge paths"><button type="button" data-prop3b-filter="all" aria-pressed="true">All</button><button type="button" data-prop3b-filter="pass" aria-pressed="false">Passed</button><button type="button" data-prop3b-filter="breach" aria-pressed="false">Breached</button><button type="button" data-prop3b-filter="timeout" aria-pressed="false">Timed out</button></div>
+                  <dl id="prop3b-stats" class="prop3b-stats"></dl>
+                  <div class="prop3b-outcomes"><div><strong>All simulated attempts</strong><span id="prop3b-attempt-count"></span></div><div id="prop3b-outcome-counts"></div></div>
+                  <div class="prop3b-canvas-wrap"><canvas id="prop3b-path-canvas" role="img" aria-label="Simulated challenge equity paths"></canvas></div>
+                  <div class="prop3b-legend"><span><i class="pass"></i>Passed</span><span><i class="breach"></i>Rule breach</span><span><i class="timeout"></i>Timed out</span></div>
+                  <p id="prop3b-chart-note" class="prop3b-small"></p>
+                </section>
+                <section class="prop3b-section" aria-labelledby="prop3b-timeline-title">
+                  <p class="prop3b-eyebrow">Recorded history</p><h2 id="prop3b-timeline-title">Historical Timeline</h2>
+                  <p class="prop3b-muted">Each square = 'if you started the challenge on this date, would you pass?'</p>
+                  <div id="prop3b-timeline-empty" class="prop3b-empty" hidden>Historical windows unavailable for this result.</div>
+                  <div id="prop3b-timeline" class="prop3b-timeline-wrap"><canvas id="prop3b-timeline-canvas" role="img" aria-label="Historical challenge outcome by start date"></canvas></div>
+                  <div id="prop3b-timeline-meta" class="prop3b-timeline-meta"></div>
+                  <div class="prop3b-legend"><span><i class="pass"></i>Passed</span><span><i class="breach"></i>Rule breach</span><span><i class="timeout"></i>Timed out</span><span><i class="neutral"></i>Unavailable</span></div>
+                </section>
+                <section class="prop3b-section prop3b-provenance"><p class="prop3b-eyebrow">Data limits</p><h2>Provenance &amp; unavailable inputs</h2><ul id="prop3b-provenance-list"></ul></section>
+              </div>
+            </section>
           </div>
         </section>
       </div>
@@ -1173,6 +1335,6 @@
 <div class="pull-refresh" id="pull-refresh" hidden role="status" aria-live="polite"><span class="pull-refresh-icon" aria-hidden="true"></span><span id="pull-refresh-text">Pull to refresh</span></div>
 <script src="js/attribution.js?v=0dac0e0224bb"></script>
 <script src="js/accounts-view.js?v=4532374d57c0"></script>
-<script src="js/app.js?v=61c4b2db7ed4"></script>
+<script src="js/app.js?v=bb5ffd3dc49c"></script>
 </body>
 </html>
