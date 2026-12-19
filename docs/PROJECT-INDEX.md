@@ -2,7 +2,7 @@
 
 ## 2026-12-19 — canonical product records and owner review
 
-- [EdgeOS Master Site Specification and Capability Register](EDGEOS-MASTER-SITE-SPECIFICATION.md) is the single product/capability definition (v1.5).
+- [EdgeOS Master Site Specification and Capability Register](EDGEOS-MASTER-SITE-SPECIFICATION.md) is the single product/capability definition (v1.6).
 - [EdgeOS Product Change Journal](EDGEOS-PRODUCT-CHANGE-JOURNAL.md) is the single append-only product decision/implementation/evidence/acceptance journal.
 - `docs/CHANGELOG.md` remains the commit/batch implementation changelog; this index is navigation only. The separate Admins Journal proposal has been discontinued.
 - [AI-05 #69](https://github.com/EricOsas/edgeos/issues/69) now includes VideoMind as a first-party EdgeOS AI plugin; [VM-01 #57](https://github.com/EricOsas/edgeos/issues/57) governs its reconstruction/evidence engine. EdgeOS plugin jobs must use the provider connection/model selected at invocation via AI-02 #60, pinned for the job; no silent model/provider fallback. Master Site Specification is v1.6.
