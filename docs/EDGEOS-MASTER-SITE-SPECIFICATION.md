@@ -1,6 +1,6 @@
 # EdgeOS Master Site Specification and Capability Register
 
-**Version:** 1.8  
+**Version:** 1.9  
 **Baseline date:** 2026-12-17  
 **Last updated:** 2026-12-19  
 **Owner:** Eric  
@@ -848,6 +848,21 @@ VideoMind's default job is to deliver the complete substantive work product impl
 - **Mixed playlists:** inspect every accessible item, produce per-video timestamped reports and a consolidated synthesis, reconcile repeated or complementary information, retain source attribution for contradictions, and report total coverage and unavailable segments.
 
 Do not ask the user clarifying questions before or during a job. Continue with all available material when details are missing, conflicting, illegible or unrecoverable; record the exact unknown, evidence gap and effect on the output. A technical/permission/provider failure may block the affected processing stage, but must be reported clearly and cannot trigger a silent model/provider or paid fallback. Optional composer instructions refine the default workflow.
+
+### Best-effort reconstruction when source material is incomplete
+
+VideoMind must work toward the demonstrated or discussed outcome, not stop at the first missing code block, unclear step or unspoken implementation detail.
+
+- Combine all available evidence: preceding/following frames, transcript, captions, OCR, visible outputs, UI state, demonstrations, examples, formulas, file trees, neighboring code and other videos in the same playlist.
+- Reconstruct missing pieces where a defensible implementation can be derived from the demonstrated behavior or stated outcome. For coding material, write missing glue, functions, configuration or equivalent implementation needed to make the demonstrated project coherent. For a strategy, infer the most defensible rule interpretation from the described setup and observed examples, then encode established and inferred components separately. For an interview or technical discussion, connect related statements and explain the implied outcome without presenting unstated claims as quotations or facts.
+- Do not leave a gap as a bare placeholder when a useful best-effort completion is possible. Produce the strongest workable draft, implementation, procedure or explanation supported by the evidence.
+- Tag every material reconstructed element as RECOVERED (directly visible/source evidence), RECONSTRUCTED (combined across source fragments), INFERRED (best-fit interpretation), or ASSUMPTION (chosen implementation detail not determined by the source). Link these to timestamps/files/evidence and state confidence, rationale and impact.
+- When multiple interpretations are plausible, choose a clearly labelled primary interpretation to complete the draft and record the credible alternatives and what evidence would distinguish them. Do not ask the user to choose before returning the available result.
+- If executable code is not fully justified, still produce the best supported architecture, pseudocode, interfaces, stubs or partial implementation, isolate the unknown branch and identify exactly what is needed to finish it. Do not fabricate missing source and label it as recovered code.
+- Test reconstructed code and workflows as far as the isolated sandbox and available dependencies permit. Report which checks ran, which passed/failed, what was not testable and whether the implementation is exact, reconstructed or behaviorally equivalent. Never claim successful execution, parity or validation without evidence.
+- Reports must include a **What VideoMind did** section: content inspected and coverage, material recovered, elements reconstructed or inferred, artifacts/files created, assumptions selected, code/tests executed, limitations and remaining gaps. Include a concise **What remains unverified** section.
+
+This is an outcome-oriented best-effort rule, not permission to invent facts, source quotations, market data, fills, performance, original code or certainty.
 
 ### Artifact delivery, ingestion and journal
 
