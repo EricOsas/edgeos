@@ -1,3 +1,9 @@
+## 2026-12-19 — AI composer slash-drawer invocation UX
+
+- Specified a shared slash-command drawer in the ordinary AI composer. Selecting a plugin inserts its command token at the start of the composer regardless of where the slash was typed; existing URLs, attachments and instructions remain intact.
+- Added VideoMind as the concrete `/VideoMind` example. Both command-first and content-first entry order are supported; cancelling the drawer preserves composer text.
+- AI-05 #69 and Master Site Specification v1.7 updated. Planning/documentation only; no runtime code or deployment.
+
 ## 2026-12-19 — VideoMind AI plugin integration requirement
 
 - Recorded VideoMind as a first-party plugin in the EdgeOS AI catalogue. Playlist/video URLs and uploaded video attachments are accepted with user-defined analysis goals.
