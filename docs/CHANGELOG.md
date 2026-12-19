@@ -1,3 +1,11 @@
+## 2026-12-19 — VideoMind AI plugin integration requirement
+
+- Recorded VideoMind as a first-party plugin in the EdgeOS AI catalogue. Playlist/video URLs and uploaded video attachments are accepted with user-defined analysis goals.
+- Specified that EdgeOS-invoked VideoMind jobs use and pin the active EdgeOS-selected provider connection/model for all inference stages; capability-check vision support and prohibit silent model/provider or paid fallbacks.
+- Reused AI-02 provider credentials, privacy/egress, quotas and usage controls. Standalone VideoMind configuration remains separate and cannot override EdgeOS routing.
+- Linked AI-05 #69 (plugin/catalogue), AI-02 #60 (provider/model routing) and VM-01 #57 (engine/evidence/reconstruction). Master Site Specification v1.6 and Product Change Journal updated; sample Gold Profile Duo goal retained as an example, not a hard-coded workflow.
+- Documentation/issues only. No VideoMind code, hosting, provider credentials, spend, runtime, Worker/backend/schema/auth changes or deployment.
+
 # EdgeOS changelog and evidence history
 
 ## 2026-12-19 — static-check repair and remote branch audit
