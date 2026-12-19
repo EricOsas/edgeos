@@ -404,3 +404,8 @@ Owner clarified that invoking `/VideoMind` with a source is sufficient. A task p
 - Save and journal versioned artifacts in the user's isolated EdgeOS workspace. Strategy drafts do not automatically pass validation, become production-approved, deploy or execute.
 
 Master Site Specification advanced to v1.8. AI-05 #69 owns composer/plugin invocation; AI-02 #60 owns selected inference routing; VM-01 #57 owns content classification, evidence, artifact generation and reconstruction. No runtime code, provider credentials, hosting, spend, backend or deployment changed.
+
+
+### Follow-up implementation detail — no user-required goal field
+
+The current standalone VideoMind README documents a required analysis `goal` input. This must not leak into EdgeOS UX. The EdgeOS adapter supplies an internal default content-to-artifact instruction when the user only selects `/VideoMind` and provides media; alternatively the engine API makes the field optional with that same default. Users are not asked to enter a goal to make the service run.
