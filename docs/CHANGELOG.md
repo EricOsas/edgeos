@@ -1,5 +1,14 @@
 # EdgeOS changelog and evidence history
 
+## 2026-12-19 — owner workflow correction: direct main and live verification
+
+- Owner clarified the EdgeOS delivery loop: features go to `main` and the existing live site; the owner verifies the live result; reported bugs are fixed and republished or the faulty change is reverted.
+- Prior branch/PR-first practice created four open PRs and 11 non-main remote branches at the time of this review. This was process overhead, not a product requirement.
+- `AGENTS.md` and `docs/ROADMAP.md` now set `main` as the normal integration/release source, require one active writer, disallow ordinary long-lived feature branches/PRs, and keep issues/backlogs/journals as the complaint, task and audit records.
+- CI, diff review, UI evidence and privacy/security checks remain pre-release gates. The live site, not a PR preview, is the owner's acceptance surface.
+- Protected operations (secrets, paid spend, accounts/brokers, trading, schema/data migration, destructive deletion and security boundaries) retain their specific authorization gates.
+- Existing open PRs and remote branches are being triaged individually. No unmerged work or potentially unique branch content is blindly deleted; changes must be integrated, explicitly superseded or preserved before branch removal.
+
 ## 2026-12-18 — owner review reconciliation and GOV-01 documentation correction
 
 - Recorded owner verification: UI-16 #17 table sorting and asc/desc toggles accepted; issue closed completed. DISC-01 #22 remains pending because RoboQuant and Claude-interface porting are unfinished. LIB-01 #27 acceptance is limited to canonical strategy identity and platform-specific implementations/versions; Chart, Prop Firm, Risk refinements and Research Strategy Backtest port remain unfinished.
