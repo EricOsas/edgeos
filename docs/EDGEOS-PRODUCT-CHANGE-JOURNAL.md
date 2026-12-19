@@ -390,3 +390,17 @@ Owner clarified that plugin invocation must occur directly in the ordinary AI co
 - This is shared composer behavior for available plugins, skills and commands, governed by enabled status and permissions. VideoMind remains bound to the active EdgeOS provider/model as already specified.
 
 AI-05 #69 updated. Master Site Specification v1.7 records the shared composer interaction and VideoMind invocation details. UX specification only; no runtime implementation or deployment.
+
+
+## 2026-12-19 — VideoMind automatic content-to-artifact workflow
+
+Owner clarified that invoking `/VideoMind` with a source is sufficient. A task prompt is optional, not mandatory. VideoMind must infer the content type and produce the complete substantive deliverable implied by the source without preliminary questions.
+
+- Interviews/discussions: detailed chronological and topic-indexed coverage of every substantive point, speaker positions, evidence, examples, counterarguments, disagreements, decisions, recommendations and action points.
+- Coding tutorials/demonstrations: reconstruct the complete demonstrated project, files, dependencies, configuration and run instructions; distinguish exact recovered source from inferred equivalents and explicitly mark unrecoverable code.
+- Trading strategies/automated systems: extract spoken and displayed logic, setups, all available rules/parameters/metrics/testing methodologies, create a source-linked structured MODEL/specification and methodology register, create a versioned draft strategy record in the user's EdgeOS workspace, journal provenance and generate Python reference code/tests where established.
+- Technical/educational/process content: create detailed lessons, methods, architectures, runbooks, procedures and useful code/configuration artifacts. Mixed playlists receive per-video coverage and a combined synthesis.
+- Continue despite missing/conflicting/illegible evidence and record gaps/impact instead of asking follow-up questions. Never invent missing logic, code, metrics, results or source facts.
+- Save and journal versioned artifacts in the user's isolated EdgeOS workspace. Strategy drafts do not automatically pass validation, become production-approved, deploy or execute.
+
+Master Site Specification advanced to v1.8. AI-05 #69 owns composer/plugin invocation; AI-02 #60 owns selected inference routing; VM-01 #57 owns content classification, evidence, artifact generation and reconstruction. No runtime code, provider credentials, hosting, spend, backend or deployment changed.
