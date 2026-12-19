@@ -1,0 +1,288 @@
+# EdgeOS Product Change Journal
+
+**Purpose:** append-only record of material product-specification, implementation, verification, acceptance and release changes.  
+**Companion:** [EdgeOS Master Site Specification and Capability Register](EDGEOS-MASTER-SITE-SPECIFICATION.md)  
+**Owner:** Eric  
+**Repository:** `EricOsas/edgeos`
+
+The Master Site Specification is the current description of the whole product. This journal records what changed and the evidence supporting each state transition. GitHub issues/backlogs remain the execution tracker; they do not replace either document.
+
+---
+
+## Journal rules
+
+1. Append entries. Do not rewrite historical entries to make a later state look as if it always existed.
+2. Update the Master Site Specification's current capability row when a status changes.
+3. Record implementation state and owner-acceptance state separately.
+4. A PR merge is not a live deployment. A deployment is not user acceptance. A test pass is only evidence for the tests actually run.
+5. For UI changes, require phone and desktop evidence, light/dark and keyboard/reduced-motion checks where applicable, exact commit SHA, diff and CI.
+6. For data/analytics, record input hashes, schema/engine version, run IDs, sample, units, provenance and deterministic reproduction.
+7. For account/live behavior, record private deployment identity and use the Live Validation and Maintenance standard. Never place secrets or account statements in this public-facing journal.
+8. For backend/security/runtime changes, record permission model, privacy tests, rollback and owner authorization.
+9. Keep rejected/superseded work and the reason. Do not silently delete or revive it.
+10. New feature proposals get a stable ID and entry in the Master Site Specification before an implementation issue is opened.
+
+---
+
+## Entry template
+
+### YYYY-MM-DD — [stable ID] — [change title]
+
+**Change type:** specification / implementation / verification / owner acceptance / release / correction / rejection  
+**Capability IDs:**  
+**Issue(s):**  
+**Prior state:**  
+**New state:**  
+**Scope delivered:**  
+**What did not change:**  
+**Implementation:** repository / branch / commit / PR  
+**Tests and exact results:**  
+**Browser/device evidence:**  
+**Data/run/source evidence:**  
+**Deployment/release evidence:**  
+**Owner acceptance:** accepted / pending / rejected / not requested  
+**Remaining gaps:**  
+**Rollback/recovery:**  
+**Related decisions and prior entries:**
+
+---
+
+## 2026-12-17 — EDGEOS-MASTER-01 — Whole-site capability register established
+
+**Change type:** specification  
+**Capability IDs:** all current site/module IDs listed in `docs/EDGEOS-MASTER-SITE-SPECIFICATION.md`  
+**Issue(s):** references existing tracker issues; no issue status was changed by this documentation entry  
+**Prior state:** product requirements, design documents, issues, implementation journals and backlogs existed across multiple files. There was no single current document defining the entire site and the distinction between current implementation and planned scope.  
+**New state:** `docs/EDGEOS-MASTER-SITE-SPECIFICATION.md` is the master whole-site specification and capability register. It includes the site map, research/execution identity model, UI surfaces, AI/Builder, Python engine, analytics/Monte Carlo, Portfolio/Prop Firm, Accounts/integrations, data policy, local/on-site actions, security and dependencies.  
+**Scope delivered:** read-only consolidation of existing EdgeOS records and requirements. Added explicit update rules so new features enter the master register and implemented features change status only after evidence is verified.  
+**What did not change:** no runtime code, site navigation, CSS/JS, database/schema, Worker, D1, credentials, account connection, research engine, datasets, trading logic, VPS deployment or site release. No issue/backlog was closed or reordered.  
+**Implementation:** branch `docs/master-site-specification-2026-12-17`; commit `9364ae87f9c2fa0756ba81be27b11a573a4c2c3a`; [PR #58](https://github.com/EricOsas/edgeos/pull/58) (open, not merged).  
+**Tests and exact results:** document and source cross-check only; no application tests are applicable because no application code changed.  
+**Browser/device evidence:** none; no UI changed.  
+**Data/run/source evidence:** source review included the current issues list and existing architecture, project-state, user-report ledger, feature matrix, RoboQuant adaptation, Claude/RoboQuant petition, Strategy Library and Monitor specs, data/portfolio plans and the Portfolio-Research Weeks 1–3 live reports.  
+**Deployment/release evidence:** none.  
+**Owner acceptance:** pending.  
+**Remaining gaps:** FTMO and current Moneta 1-Phase account-specific evidence remain pending owner submission. Current live account data remains outside this repository document. Some older implementation status records need fresh code/release re-verification before promotion to `SHIPPED — VERIFIED`.  
+**Rollback/recovery:** revert the documentation commit; no runtime rollback is needed.  
+**Related decisions and prior entries:** `docs/PROJECT-STATE.md`, `docs/PROJECT-INDEX.md`, `docs/USER-REPORT-AND-FIX-LEDGER.md`, `docs/research/CLAUDE-ROBOQUANT-PETITION-2026-12-01.md`, `docs/research/ROBOQUANT-EDGEOS-ADAPTATION-PLAN-2026-11-10.md`, `docs/research/PRODUCT-FEATURE-MATRIX.md`, `docs/research/STRATEGY-MONITOR-AND-LIBRARY-ARCHITECTURE.md`, `docs/research/STRATEGY-LIBRARY-DESIGN.md`, `docs/ARCHITECTURE.md`, and linked GitHub issues.
+
+---
+
+## Future entries
+
+No feature may move to an implemented/accepted status in this journal without the evidence required by its module. Add each later implementation below this line in reverse chronological order, preserving all previous entries.
+
+---
+
+## 2026-12-18 — EDGEOS-MASTER-02 — Live eligibility, AI platform and responsive presentation refinements
+
+**Change type:** Product specification update  
+**Master specification:** Version 1.1, updated 2026-12-18  
+**PR:** https://github.com/EricOsas/edgeos/pull/58  
+**Branch:** docs/master-site-specification-2026-12-17  
+**Scope:** Requirements and backlog registration only. No runtime implementation.
+
+### Added and refined
+
+- **LIVE-01 (#59):** Account-specific live candidate shortlist. It operationalizes the existing Live Validation and Maintenance standard and Stage 5b. It does not add a competing ranking/Monte Carlo engine, use monthly competition results as eligibility proof, collapse independent health dimensions or create automated strategy suspension/execution.
+- **AI-02 (#60):** Provider/API connection registry, multiple server-side credentials per connection, independent credential round-robin, provider-scoped model catalogue, Main and Sub/Audit combos, model round-robin or ordered fallback, explicit availability/fallback records, data-egress controls and free-only cost gate.
+- **AI-03 (#61):** Optional Main/Sub dual-loop. Simple tasks may use one model. Relevant advanced tasks receive pre-action review, structured findings, bounded revision, fail-closed audit-unavailable behavior and post-change verification. Audit does not replace authorization or tests.
+- **AI-04 (#62):** Full on-site agent harness target: isolated workspaces/artifacts, task planning and resumability, typed tool calling, search/extraction, code workspace, sandboxed command runner and scheduled research/report/data-health automation. No broker execution or automatic account changes.
+- **UI-23 (#63):** Shared fit policy for charts, tables and monthly heatmap. Fit/reflow first; contained horizontal scrolling only for genuinely dense content; no calculation/provenance changes.
+- **UI-24 (#64):** One canonical startup/sidebar wordmark, consistent typography, lighter hollow outline, stable fill transition and reduced-motion behavior.
+- **BRAND-01 (#65):** Reference-neutral shipped product and runtime hygiene. The current JS source read found three direct external-reference name occurrences in comments/user-facing explanatory text; they require a bounded source cleanup and regression scan.
+
+### Reconciliation with existing requirements
+
+The live ranking methodology was already present in the companion standard and historic EdgeOS requirements audit: separate historical/OOS/demo/live/operational/account/book dimensions; 100/200 rolling windows; sample sufficiency; frozen reference distributions; dependence-preserving Monte Carlo; separate account and joint-book suitability. LIVE-01 adds the operator-facing account/phase shortlist and transparent inclusion/exclusion workflow, not a new formula or status system.
+
+AI-01's 17 research safeguards, deterministic metrics, numeric-claim validator, human thesis gates and data/secret boundaries remain controlling. AI-02 through AI-04 fill missing provider infrastructure, independent auditing and agent-runtime layers.
+
+### What did not change
+
+- No code, UI, CSS, JS, HTML, model calls or provider credentials changed.
+- No Worker, D1, database/schema, auth, egress, secret-storage or infrastructure change.
+- No external provider was connected and no paid usage/spend authorized.
+- No tests, screenshots, data imports, backtests, Monte Carlo runs or browser acceptance were claimed.
+- No broker, terminal, VPS, account or live-trading operation.
+- No merge, release or deployment.
+
+### Evidence and acceptance state
+
+The master specification is updated on the PR branch and linked to the seven open backlog issues above. PR #58 remains a documentation proposal pending owner review. Implementation status remains Planned/Backlog; owner acceptance is pending.
+
+
+---
+
+## 2026-12-18 — EDGEOS-MASTER-03 — Adversarial validation evidence contract
+
+**Change type:** Product specification alignment  
+**Master specification:** Version 1.1, updated 2026-12-18  
+**PR:** https://github.com/EricOsas/edgeos/pull/58  
+**Scope:** Documentation only. No runtime implementation.
+
+### Added
+
+- EdgeOS historical validation contract now explicitly includes Validation SOP Stage 3X.
+- Research engine must preserve predeclared causal-timing audits, risk-overlay isolation, execution-evidence tiers, matched null/control tests and regime/concentration diagnostics.
+- Each Stage 3X test retains its own method, evidence tier, verdict, limitations and immutable artifact identity.
+- Randomization, permutation and noise tests must not be presented as standalone proof of a genuine trading edge.
+
+### Reconciliation
+
+This does not create a second validation engine or alter existing Stage 3/3S, Monte Carlo, OOS/HOLDOUT or live-maintenance rules. The Portfolio-Research SOP remains the methodology authority; EdgeOS consumes and presents its evidence.
+
+### What did not change
+
+- No code, schema, Worker, D1, auth, provider, account, data, VPS, broker or deployment change.
+- No test or strategy result was run.
+- No merge, release or deployment.
+- Owner acceptance pending.
+
+
+---
+
+## 2026-12-18 — EDGEOS-MASTER-04 — Strategy Failure Analysis and candidate-origin correction
+
+**Change type:** Approved planned capability and product-scope correction  
+**Master specification:** Version 1.1, updated 2026-12-18  
+**PR:** https://github.com/EricOsas/edgeos/pull/58  
+**Tracker:** https://github.com/EricOsas/edgeos/issues/66  
+**Scope:** Documentation and issue-tracker update only. No runtime implementation.
+
+### Added
+
+- Registered **FAIL-01 — Strategy Failure Analysis** as a planned capability.
+- The diagnostic report separates structural decay, regime/sample concentration, execution mismatch, data defects, risk-overlay/sizing effects, implementation/parity mismatch, deployment/operational mismatch, account constraints and insufficient evidence.
+- Reports must bind findings to exact strategy/version/config/run/data/evidence identities, preserve baselines and trial accounting, state uncertainty and limitations, and recommend isolated falsifiable experiments.
+- FAIL-01 consumes the existing Validation SOP, research engine and live-maintenance evidence contracts. It cannot autonomously edit, repair, optimize, replace or promote a strategy.
+- Clarified strategy origins and analysis: strategies are created/imported by the owner or generated by EdgeOS AI. They are individually analyzed, compared and ranked on compatible evidence.
+
+### Product-scope correction
+
+A prior LIVE-01 draft contained borrowed wording about monthly winners, popularity and competition placement as candidate-discovery signals. The owner clarified that this community-competition concept has no counterpart in EdgeOS. That wording is withdrawn and superseded in the current master specification and LIVE-01 issue. EdgeOS does not operate a community-submission contest, monthly winner/award or popularity-voting mechanism. Candidate eligibility and ranking are based on the strategy's own declared scope and evidence, not contest status or community popularity.
+
+### What did not change
+
+- No code, UI, CSS, JS, HTML, schema, Worker, D1, auth, provider, account, data, engine, VPS, broker or deployment change.
+- No strategy was tested, modified, optimized, promoted or run.
+- No test, screenshot, validation result or production capability is claimed.
+- No merge, release or deployment.
+- Owner acceptance of PR #58 remains pending; FAIL-01 implementation remains Planned/Backlog.
+---
+
+## 2026-12-18 — EDGEOS-MASTER-05 — Claude integration and managed MCP/plugin/skill catalogue; owner verification reconciliation
+
+**Change type:** Planned capability addition and owner-verification status correction  
+**Master specification:** Version 1.2, updated 2026-12-18  
+**PR:** https://github.com/EricOsas/edgeos/pull/58  
+**Tracker:** [AI-05 #69](https://github.com/EricOsas/edgeos/issues/69); related [CTX-02 #39](https://github.com/EricOsas/edgeos/issues/39), [AI-01 #30](https://github.com/EricOsas/edgeos/issues/30), [AI-02 #60](https://github.com/EricOsas/edgeos/issues/60), [DISC-01 #22](https://github.com/EricOsas/edgeos/issues/22), [LIB-01 #27](https://github.com/EricOsas/edgeos/issues/27), [UI-16 #17](https://github.com/EricOsas/edgeos/issues/17)  
+**Scope:** Specification, issue tracking and review-status corrections only. No runtime implementation.
+
+### Added
+
+- Registered **AI-05 — Claude-facing EdgeOS interface and managed MCP/plugin/skill catalogue**.
+- Initial first-class tools: Caveman, Context-mode and Graphify.
+- Added a user-facing way to add/manage supported integrations, with source/version/compatibility/permission visibility, automatic compatible updates, verification, audit history and rollback.
+- Linked AI-05 to CTX-02 project isolation, AI-01 research gates, AI-02 provider/model connections and DISC-01 reference/interface research. AI-05 does not replace those scopes.
+- Required direct review of Claude's current relevant interface/features before selecting EdgeOS equivalents. No assumption that all Claude functionality should be copied.
+
+### Owner verification and scope boundaries
+
+- UI-16 #17: owner confirms table sorting is implemented and ascending/descending toggles work as intended; issue closed completed.
+- DISC-01 #22: remains pending and unaccepted; proper RoboQuant and Claude-interface porting is unfinished.
+- LIB-01 #27: only canonical strategy identity and platform-specific implementations/versions are accepted. Strategy detail, Chart, Prop Firm, Risk refinement and Research Strategy Backtest variant remain incomplete.
+- CTX-02 #39: current plan is acceptable at a high level; this does not authorize code tasks, global installation, plugin installation, credential changes or deployment.
+- GOV-01 #1: core governance consolidation accepted after the final documentation consistency corrections. Historical migration across inaccessible conversations remains an explicit, unverified coverage limitation.
+
+### What did not change
+
+- No code, UI, CSS, JS, HTML, data, schema, Worker, D1, auth, provider credential, account, engine, VPS, broker, integration installation or deployment changed.
+- No tests, screenshots, backtests, trading runs or live capability are claimed.
+- PR #58 remains open and unmerged; owner acceptance of the master specification itself remains pending.
+- AI-05 implementation remains Planned/Backlog and requires separately reviewed design/security gates and explicit authorization.
+---
+
+## 2026-12-19 — EDGEOS-MASTER-06 — Portfolio-Research validation standards merged; report CI inputs narrowed
+
+**Change type:** Companion-standard status and dependency update  
+**Master specification:** Version 1.3, updated 2026-12-19  
+**PR:** https://github.com/EricOsas/edgeos/pull/58  
+**External repository:** https://github.com/EricOsas/Portfolio-Research  
+**Scope:** Cross-repository documentation reconciliation. No EdgeOS runtime change.
+
+### Companion standards now on main
+
+- Portfolio-Research PR #4 merged as `36f6603`: `research-standard/VALIDATION-SOP-v2.4.md`, MODEL/RUNLOG v2.4 templates and associated research-standard materials now reside on `main`.
+- PR #5 merged as `09fe94e`: Live Validation and Maintenance v1.0 plus its runlog template, README references and CHANGELOG are on `main`. The standard is additive and defers historical methodology, gates and thresholds to SOP v2.4.
+- PR #7 merged as `8636247`: corrected duplicate README step numbering introduced by the live-standard insertion.
+- EdgeOS now links to the canonical files on Portfolio-Research `main`, rather than describing PR #4 and PR #5 as open.
+
+### Report-build workflow boundary
+
+- PR #6 merged as `0a004e3`: `.github/workflows/build-equity-reports.yml` now uses six narrow `push.paths` entries: `trades/**`, `analysis/*.py`, `analysis/strategies.json`, `analysis/requirements.txt`, `strategies/mt5/**`, and the workflow file itself. `workflow_dispatch` remains available.
+- Documentation, `research-standard/**`, `AI-HANDOFF.md`, methodology additions and unrelated workflow edits no longer trigger the 180-minute report rebuild.
+- Repo-root-relative engine paths were checked; no analysis-engine path rewrite or repo rearrangement was needed.
+- YAML parsing, AST parsing and the update-standard cache refresh were reported complete. One workflow run triggered by the workflow-file edit was still in progress at the time of the owner's report; this journal does not claim the report rebuild completed.
+
+### Superseded PR
+
+- PR #2 (`fix/reorganized-trade-inputs-and-monthly-metrics`) was closed without merge. It was based on the pre-reorganization folder layout, had hard conflicts, would have reverted the narrowed workflow triggers, and its material calculation features were already present on current `main`. This is a superseded historical branch, not an outstanding implementation request.
+
+### What did not change
+
+- No EdgeOS runtime, UI, account data, schemas, Worker, D1, credentials, trading engine, dataset or deployment changed.
+- SOP v2.4's recorded SHA-256 remains `975729a1797b17682dff0d26afacb1777c8f033e03653ff5d08f87dedff8f9b4` according to the owner; it was not re-authored in this EdgeOS documentation update.
+- No local execution of the 180-minute report rebuild is claimed. The GitHub-only rebuild result remains subject to its workflow run.
+- Portfolio-Research reports zero open remote PRs after this batch.
+
+### Post-report CI verification — 2026-12-19
+
+The GitHub Actions push run for the PR #6 merge commit `0a004e3b44c808d924613032a638edc2df6ce6ce` has since completed successfully: [run 50490638133](https://github.com/EricOsas/Portfolio-Research/actions/runs/50490638133), conclusion `success`. This closes the outstanding in-progress status noted above. It is a GitHub workflow result; no local 180-minute rebuild was run or claimed.
+
+
+
+## 2026-12-19 — EDGEOS-MASTER-07 — Owner reconciliation: canonical master, book analytics scope and Prop Firm priority
+
+**Change type:** Product specification and governance reconciliation  
+**Master specification:** Version 1.4  
+**Scope:** Documentation, issue tracking and historical record preservation only. No EdgeOS runtime release.
+
+### Canonical records
+
+- `docs/EDGEOS-MASTER-SITE-SPECIFICATION.md` is the single current site/product capability specification.
+- `docs/EDGEOS-PRODUCT-CHANGE-JOURNAL.md` is its append-only product decision, implementation, evidence and acceptance journal.
+- `docs/PROJECT-INDEX.md` is the navigation/index only. `docs/CHANGELOG.md` remains the commit/batch implementation changelog.
+- The separate `docs/admin/ADMINS-JOURNAL.md` proposal is discontinued. PR #55 is superseded. Its unique decisions were checked against the master spec, Validation SOP v2.4 and Live Validation and Maintenance v1.0. No distinct unsuperseded decision required a separate admin journal. Older v2.1/v2.2/v2.3 methodology notes are historical; the current companion authority is v2.4.
+- Existing owner-approved rules retained include one validation standard across execution locations, Python as the reference research implementation, separately identified platform implementations, feed status/provenance rules, strategy-native risk, Stage 5b joint-book sizing, the separate grading dimensions and the `RECON_PARITY` exception. Where the current external standards carry exact methodology/thresholds, EdgeOS links to them rather than duplicating and drifting.
+
+### Deployment Book Analytics — BOOK-01 #70
+
+- Retained as an important planned Portfolio capability.
+- Its candidate branch `feat/analytics-handout` is an early prototype only. It is not a complete specification, accepted product implementation or release candidate.
+- The scope is now explicitly reconciled with Validation SOP v2.4 Stage 5/5b and Live Validation and Maintenance v1.0 book construction, review and maintenance. It must preserve strategy/sleeve/run/feed/account identities; separate research, demo/forward and actual-account evidence; use synchronized joint calendar-day series; reuse the mandated Stage 5b sizing and simulation rather than create a parallel method; retain read-only account boundaries; and export only immutable, provenance-bound results.
+- No runtime/engine/account/backend/schema/Worker/D1/auth/deployment implementation was performed or authorized. A focused specification/acceptance delta is required before implementation.
+
+### Prop Firm correction
+
+- The screenshot reviewed on 2026-12-19 shows an Apex EOD preset applied to a recorded Showcase research run; it does not establish an Apex account or live trading.
+- The owner states Apex is not jurisdiction-eligible/currently preferred and must not receive default or priority focus. Future firm discovery must distinguish jurisdiction eligibility, verified product rules and owner priority. The generic Prop Firm capability remains; Apex-specific clock enhancements are not prioritized.
+
+### Agent B and CI sequencing
+
+- Agent B owns the active Strategy Detail Chart/Risk integration sequence. No parallel edits to its active runtime files were made.
+- PR #53's narrow source-sandbox test correction is retained as QA-01 #71 and deferred until Agent B reconciles its 2A/2B work to the latest `main`. Recheck the defect then and apply only the needed patch directly to current `main`.
+- RoboQuant port branch work remains preserved; it is not merged or overwritten by this documentation pass.
+
+### Historical privacy audit
+
+- The 2026-11-17 account-publication audit is preserved under `docs/research/` as historical evidence. PRIV-01 #40 was later contained on both origins and explicitly owner-accepted on 2026-11-19. The old audit's November 17 stop/hold language is not current operating status.
+- Historical limitations (possible prior downloads/cache, unknown readership/first exposure) remain disclosed; no claim of recall or historical-copy removal is made.
+
+### What did not change
+
+- No live site asset, runtime UI, trade/account data, schema, Worker, D1, authentication, broker/VPS, strategy engine or account was changed.
+- No book analytics code was merged or deployed.
+- No Apex-specific code was merged or deployed.
+- No Agent B active worktree was touched.
+- Owner acceptance of the current master specification still remains separate from this documentation commit and from future feature acceptance.

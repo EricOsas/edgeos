@@ -1,9 +1,41 @@
 # EdgeOS project instructions
 
-## Current directive — 2026-11-20: DeepAI / Myfxbook Free-only
+## Owner delivery model — direct main/live verification (2026-12-19)
 
-Latest user authority: dedicated Myfxbook Workers Free + D1 Free staging implementation approved; remaining technical decisions delegated. **ZERO additional spend**, no Paid upgrade/overage/paid fallback; verify actual Workers/D1 Free plan before provisioning and stop if not Free. No production Worker/site changes or production deployment without final approval. Preserve preview branch disabled and untracked proposal bytes. Myfxbook is immediate priority; no research audit/engine/unrelated feature before it works and is accepted. Read [current state](docs/PROJECT-STATE.md), [decisions](docs/DECISIONS.md) and [requirement register](docs/requirements/REQUIREMENT-REGISTER.md). DeepAI signs **DeepAI**; only OpenCode signs OpenCode. Older agent/financial/approval wording below is dated history superseded for this scope.
+This is the current default for EdgeOS product work and supersedes older branch/PR-first review habits.
 
+1. **One source of truth:** `main` is the integration branch and the source for the live site. Do not create a long-lived feature branch or pull request for an ordinary EdgeOS feature, fix or bounded batch. Do not leave completed work stranded in a PR awaiting review.
+2. **One active writer:** only one implementation writer edits the shared EdgeOS runtime/worktree at a time. Work in the normal main checkout. A temporary local scratch copy may be used for investigation, but it must not become a lingering remote branch or parallel runtime writer.
+3. **Finish and verify the batch:** make a small coherent change, inspect the diff, run the relevant tests and full required static/security checks, and capture desktop/mobile plus theme evidence for UI changes. Do not weaken tests or fabricate missing data/evidence.
+4. **Commit directly to main:** use a clear commit message for each coherent batch. Update the relevant issue, CHANGELOG and append-only journal with the commit SHA, actual scope, test results, remaining gaps and rollback/revert reference. Issues record requests/bugs; journals record decisions and evidence; commits record exact code changes.
+5. **Publish for owner verification:** for an owner-directed site/runtime feature, after required checks pass, publish the exact main commit to the existing production site and verify the deployed asset/behavior. This is the owner's standing direction for ordinary feature batches; do not wait for a PR review. The user then verifies the live result and reports defects.
+6. **Fix or revert:** fix reported defects directly on main in a new bounded commit and republish. If a safe correction cannot be made promptly, revert the faulty commit and republish the last known-good state. Preserve the original commit and journal the correction; do not rewrite shared history.
+7. **PR exception only:** use a pull request only when the owner explicitly requests one, a platform/repository protection rule requires it, or an external contribution cannot be applied directly. A PR is not the normal user-acceptance mechanism.
+8. **Branch hygiene:** do not accumulate remote feature branches. Delete a temporary branch after its changes are integrated or explicitly superseded, but first inspect it for unmerged work. Never blindly delete a branch that may contain the only copy of useful work.
+9. **Protected operations remain separately gated:** this standing release model does not authorize paid spend, secrets/credential changes, account or broker access, live trading, schema/data migrations, destructive deletion, or changes to auth/security boundaries without the specific authorization those operations require. Never create a second production site.
+
+The owner verifies the **live site**, not an isolated branch or PR preview. Automated tests are pre-release gates, not substitutes for owner verification.
+
+## Mandatory local-worktree reconciliation before writes or pushes (2026-12-19)
+
+A local clone, scratch copy, agent worktree or offline repo variant is never assumed to be current or authoritative.
+
+1. Before editing or pushing, preserve uncommitted and untracked work. Inspect `git status --short`, tracked diffs, untracked files and recent commits. Do not use `git reset --hard`, `git clean`, broad `git add -A`, or overwrite a worktree to make it resemble another copy.
+2. Fetch the remote and record the exact `origin/main` SHA. Compare the local base and every proposed changed path against that remote state. Do not trust a local branch name, old report or remembered SHA as proof of freshness.
+3. Reconcile only the explicitly authorized files/patch onto the latest `origin/main`. Preserve unrelated remote commits, documentation, issues, data and other agents' work. Do not push a whole local repository snapshot or an old local `main` over the remote.
+4. Stage explicit file paths only. Inspect the final staged diff and commit parent. A direct-main commit must descend from the freshly fetched `origin/main`; push only a normal fast-forward update containing the reviewed commits.
+5. If the remote moved, the local history diverged, the intended patch overlaps another active writer, or the final diff contains unexplained files, stop. Do not force-push, rebase shared history, reset, overwrite or resolve by preferring the local copy. Report the exact SHA, paths and conflict.
+6. Keep one runtime writer. Do not edit/push `index.html`, `js/app.js`, `css/app.css` or another shared runtime path while another agent owns that active batch. Wait for its reconciled handoff, then apply any separate correction to the new main state.
+7. Before any production publish, verify that the exact reviewed main commit is the source, required tests pass, the public asset allowlist is respected and the existing production base is fresh. A commit/push is not itself a publish or owner acceptance.
+
+
+## Active constraints — Myfxbook Free-only decision (2026-11-20)
+
+The owner's 2026-11-20 Myfxbook decision remains a **cost and security constraint**, not the current project-wide task order. Dedicated Workers Free + D1 Free staging only; **ZERO additional spend**, no Paid upgrade/overage/paid fallback. Verify the actual Workers/D1 plan before provisioning and stop if it is not Free. Ordinary owner-directed feature batches follow the current direct-main/live verification model below. Protected operations and non-routine backend/security/account changes retain separate authorization gates. Preserve the preview branch/proposal history and do not mix it into unrelated work.
+
+**Priority correction:** the 2026-11-20 statement that Myfxbook was the immediate priority and that no unrelated work could proceed before acceptance is superseded by later owner-directed work. Do not use it as the current task order. Follow the latest dated owner checkpoint in [PROJECT-STATE](docs/PROJECT-STATE.md), [ROADMAP](docs/ROADMAP.md), [BACKLOG](docs/BACKLOG.md) and the canonical GitHub Issues. Myfxbook retains its own current approval, cost, privacy and implementation gates.
+
+Read [current state](docs/PROJECT-STATE.md), [decisions](docs/DECISIONS.md) and [requirement register](docs/requirements/REQUIREMENT-REGISTER.md). DeepAI signs **DeepAI**; only OpenCode signs OpenCode.
 ## Governance audit and second-pass reconciliation — 2026-11-15
 
 [Master User Report and Fix Ledger](docs/USER-REPORT-AND-FIX-LEDGER.md) records traceable reports, decisions, verification and acceptance states across accessible EdgeOS history; inaccessible session/subagent material remains a declared coverage limit. GitHub Issues remain canonical (`EricOsas/edgeos`). OpenCode is current implementation agent.
@@ -14,9 +46,9 @@ Latest user authority: dedicated Myfxbook Workers Free + D1 Free staging impleme
 3. **Design Approval Gate**: Accounts and Claude-style Builder restructures require written design specs and explicit user approval before implementation.
 4. **Myfxbook Task 0 approved**: Encrypted Myfxbook site credential/session storage, EA Publisher primary, optional MT5 native path only with existing investor credentials, no EdgeOS broker-password custody and read-only sync are settled. GitHub App OAuth, EU Node 24, SQLite, hosting provider, egress policy, region, cost limits, backups and retention remain candidates, so Tasks 1–8 planning may proceed but no hosting spend or new authenticated connector is authorized.
 5. **Never Force-Push**: Do not force-push, rebase, or rewrite shared Git history.
-6. **Traceability**: Record each user report and implementation result in issues/project records; stop after bounded batch for user review.
+6. **Traceability**: Record each user report and implementation result in issues/project records; stop after bounded batch for owner live verification. Do not use a PR queue as the verification gate.
 
-## Current account and release gates — 2026-11-15
+## Historical account and release checkpoint — 2026-11-15 (superseded)
 
 D-35 `01M7G3DDV41THVAKF110TYNZSN` is published / Awaiting User Verification; physical Tecno acceptance remains pending. VPN confirmation applies to D-35 only. Existing Myfxbook EA Publisher sync remains active; unresolved snapshot facts: 229 history rows, numeric `price` with unknown semantics, comments present, zero non-null `magic` and `volume`. Myfxbook Task 0 is approved; Tasks 1–8 planning may proceed while private-service/hosting/auth/cost choices stay unresolved candidates. `COARENA_API_KEY` is now valid in the Worker; the remaining AI blocker is the paid-model allowlist on a free-tier account (`402 payment_required`), corrected in source and awaiting Worker redeploy. See [PROJECT-STATE](docs/PROJECT-STATE.md).
 

@@ -1,5 +1,34 @@
 # EdgeOS changelog and evidence history
 
+## 2026-12-19 — canonical product docs and worktree safety cleanup
+
+- Added the canonical [Master Site Specification](EDGEOS-MASTER-SITE-SPECIFICATION.md) v1.4 and [Product Change Journal](EDGEOS-PRODUCT-CHANGE-JOURNAL.md) to `main`. The project index links them; this file remains the commit/batch changelog.
+- Discontinued the separate Admins Journal proposal. Its still-valid content was checked against the master specification and the current Portfolio-Research Validation SOP v2.4 / Live Validation and Maintenance v1.0. Superseded rules and duplicates were not copied.
+- Preserved the 2026-11-17 account-publication audit in `docs/research/`, clearly marked as historical after PRIV-01 containment and owner acceptance on 2026-11-19.
+- Added BOOK-01 #70 for the Deployment Book Analytics specification delta. Its early prototype remains preserved on `feat/analytics-handout`; no runtime code or release was accepted.
+- Added QA-01 #71 for the small Strategy Detail source-sandbox correction, deferred until Agent B's active 2A/2B Chart/Risk work is reconciled. Do not run concurrent writes to those runtime files.
+- No live asset, engine, dataset, account, schema, Worker, D1, auth or deployment change.
+
+
+## 2026-12-19 — owner workflow correction: direct main and live verification
+
+- Owner clarified the EdgeOS delivery loop: features go to `main` and the existing live site; the owner verifies the live result; reported bugs are fixed and republished or the faulty change is reverted.
+- Prior branch/PR-first practice created four open PRs and 11 non-main remote branches at the time of this review. This was process overhead, not a product requirement.
+- `AGENTS.md` and `docs/ROADMAP.md` now set `main` as the normal integration/release source, require one active writer, disallow ordinary long-lived feature branches/PRs, and keep issues/backlogs/journals as the complaint, task and audit records.
+- CI, diff review, UI evidence and privacy/security checks remain pre-release gates. The live site, not a PR preview, is the owner's acceptance surface.
+- Protected operations (secrets, paid spend, accounts/brokers, trading, schema/data migration, destructive deletion and security boundaries) retain their specific authorization gates.
+- Existing open PRs and remote branches are being triaged individually. No unmerged work or potentially unique branch content is blindly deleted; changes must be integrated, explicitly superseded or preserved before branch removal.
+
+## 2026-12-18 — owner review reconciliation and GOV-01 documentation correction
+
+- Recorded owner verification: UI-16 #17 table sorting and asc/desc toggles accepted; issue closed completed. DISC-01 #22 remains pending because RoboQuant and Claude-interface porting are unfinished. LIB-01 #27 acceptance is limited to canonical strategy identity and platform-specific implementations/versions; Chart, Prop Firm, Risk refinements and Research Strategy Backtest port remain unfinished.
+- Recorded CTX-02 #39 high-level plan review without authorizing code tasks or global installation. Created [AI-05 #69](https://github.com/EricOsas/edgeos/issues/69) for the planned Claude-facing EdgeOS interface and managed MCP/plugin/skill catalogue, including Caveman, Context-mode, Graphify, user-added integrations and automatic compatible updates.
+- Corrected AGENTS.md so the 2026-11-20 Myfxbook Free-only decision remains a cost/security constraint but no longer overrides later owner-directed task ordering.
+- Clarified the dated 2026-11-18 PRIV-01 pre-containment entry in PROJECT-INDEX.md; it was superseded by issue #40's 2026-11-19 completed closure. Updated PROJECT-STATE.md and the current index to state that chronology accurately.
+- Owner accepted the core GOV-01 consolidation with the limitation that inaccessible historical conversations have not been exhaustively migrated. No claim of complete historical recovery.
+- Documentation and issue-tracker changes only. No runtime/UI/data/schema/Worker/D1/auth/account/engine/VPS/broker or deployment change. No tests, screenshots, trading runs or live capability are claimed by this record.
+
+
 ## 2026-12-19 — RoboQuant Chart + Risk tabs ported on `feat/roboquant-port-v2` (`bf1f1c9`)
 - Batch 2 runtime commit `bf1f1c9` (3 files, +1333/-3): Chart tab (2a) keeps reference frame, plots recorded completed-trade net P&L on exit timestamps, explicit unavailable states for OHLC bars/prices/rolls/CME credit; Risk tab (2b) adds commission line, Advanced Risk Metrics grid with tooltips, dd95 line, Monte Carlo reshuffle/bootstrap toggle, Sims/Seed/Run controls, results grid and path chart; engine replicates RoboQuant bundle module 16554, outputs USD from zero baseline with explicit unavailable percent states.
 - Verification: subagent selfchecks 0 failures; `node logs/verify-batch2.cjs` -> chrome150 failCount=0, chromium101 failCount=0; `node logs/verify-batch1-v2.cjs` failCount=0 both; `node --test tests/*.test.mjs` 279/279. Evidence under `logs/evidence/batch2-*`. Tokens js/app.js?v=61c4b2db7ed4, css/app.css?v=6c35e1d5903b.
@@ -529,3 +558,4 @@ Cloud coverage remains 120 records / 6,943,180 bytes: 119 verbatim, one redacted
 Mobile Desktop-mode logo compression, equity-high dots and theme synchronization are accepted. UI-01/UI-02 stay closed/user-verified; TASK-02 stays open/awaiting physical Android Chrome touch-dismissal acceptance. DEP-01 is delivered/open/awaiting user acceptance of deployment work. Automated live Chrome checks remain limited by DNS and CUA connection failures; no fresh automated motion pass is claimed.
 
 Canonical instructions, backlog, roadmap, decisions, release report and signed batch report now use these acceptance boundaries and manual relay. This batch is documentation, evidence, integrity checks and GitHub coordination only: no here.now publication, site creation or queued UI/data implementation.
+\n- Updated `AGENTS.md` with a mandatory fresh-remote comparison and selective-patch protocol for local agent worktrees; no blind local snapshot pushes, force-pushes or concurrent runtime writes.\n
