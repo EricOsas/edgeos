@@ -2,7 +2,7 @@
 
 ## 2026-12-19 — canonical product records and owner review
 
-- [EdgeOS Master Site Specification and Capability Register](EDGEOS-MASTER-SITE-SPECIFICATION.md) is the single product/capability definition (v1.6).
+- [EdgeOS Master Site Specification and Capability Register](EDGEOS-MASTER-SITE-SPECIFICATION.md) is the single product/capability definition (v1.7).
 - [EdgeOS Product Change Journal](EDGEOS-PRODUCT-CHANGE-JOURNAL.md) is the single append-only product decision/implementation/evidence/acceptance journal.
 - `docs/CHANGELOG.md` remains the commit/batch implementation changelog; this index is navigation only. The separate Admins Journal proposal has been discontinued.
 - [AI-05 #69](https://github.com/EricOsas/edgeos/issues/69) defines the shared AI-composer slash drawer. Selecting VideoMind inserts `/VideoMind` at the beginning of the existing composer content; URLs, attachments and instructions are preserved. [VM-01 #57](https://github.com/EricOsas/edgeos/issues/57) governs reconstruction/evidence; jobs use the provider/model selected at invocation via AI-02 #60, pinned for the job. Master Site Specification is v1.7.
