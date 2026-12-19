@@ -1,5 +1,10 @@
 # EdgeOS changelog and evidence history
 
+## 2026-12-19 — RoboQuant Chart + Risk tabs ported on `feat/roboquant-port-v2` (`bf1f1c9`)
+- Batch 2 runtime commit `bf1f1c9` (3 files, +1333/-3): Chart tab (2a) keeps reference frame, plots recorded completed-trade net P&L on exit timestamps, explicit unavailable states for OHLC bars/prices/rolls/CME credit; Risk tab (2b) adds commission line, Advanced Risk Metrics grid with tooltips, dd95 line, Monte Carlo reshuffle/bootstrap toggle, Sims/Seed/Run controls, results grid and path chart; engine replicates RoboQuant bundle module 16554, outputs USD from zero baseline with explicit unavailable percent states.
+- Verification: subagent selfchecks 0 failures; `node logs/verify-batch2.cjs` -> chrome150 failCount=0, chromium101 failCount=0; `node logs/verify-batch1-v2.cjs` failCount=0 both; `node --test tests/*.test.mjs` 279/279. Evidence under `logs/evidence/batch2-*`. Tokens js/app.js?v=61c4b2db7ed4, css/app.css?v=6c35e1d5903b.
+- Provenance limit: RoboQuant live tab offline during batch 2; Chart used static `chart.txt` capture, Risk used fetched public RoboQuant JS chunks. Not live-measured. Pushed only to `feat/roboquant-port-v2`; no merge/main push/deploy.
+
 ## 2026-12-19 — RoboQuant updated Showcase Results layout ported on `feat/roboquant-port-v2` (`2a7373c`)
 - Branch/worktree `port-v2`; subagents `batch1a-v2` and `batch1b-v2` read the 2026-12-19 live RoboQuant Showcase v1 run directly; patches written under `logs/batch1a-v2/` and `logs/batch1b-v2/`, integrated by the single writer into `index.html`, `js/app.js`, `css/app.css` (3 files, +545/−33). Commit `2a7373c` pushed to remote `feat/roboquant-port-v2`.
 - Conflicting duplicate Win/Loss blocks resolved in favour of 1a-v2 (`#detail-wl`, big share %, 16px bar, counts); 1b-v2's duplicate `#detail-winloss`, ledger-carrying split and dead CSS dropped. 1b H2/H3/H4 + J1/J2/J5 applied.

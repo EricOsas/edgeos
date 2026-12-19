@@ -2,6 +2,26 @@
 
 Living journal for the full 1:1 port of RoboQuant's strategy Showcase tab into EdgeOS. Updated at every batch boundary. Newest entry first.
 
+## 2026-12-19 — batch 2 (Chart + Risk) integrated and pushed (`bf1f1c9`, `feat/roboquant-port-v2`)
+- Reference: batch 2a Chart subagent used static `logs/agent1/roboquant/chart.txt` + live notes (its RoboQuant tab vanished mid-run, marked not live-measured). Batch 2b Risk subagent derived formulas/tooltips from publicly fetchable RoboQuant production JS chunks (`rq-951.js` module 69780 tooltips, `rq-4497.js` risk stats `x`, Monte Carlo `k`, costs `nu`). Live tab offline. No auth/account/plan touched.
+- Chart (2a): EdgeOS has no OHLC bars/prices -> keeps reference frame (roll line, Fit/fullscreen toolbar, readout line, pager, `-1W -1D +1D +1W Go`, lazy notice, attribution slot); plots recorded completed-trade net P&L on exit timestamps; OHLC readout/candles/price markers/rolls/CME credit render explicit unavailable states.
+- Risk (2b): adds `#detail-risk-costs` commission line, Advanced Risk Metrics grid (`#detail-rk-ror`, `#detail-rk-ev`, `#detail-rk-kelly`, `#detail-rk-payoff` + `RK_HELP`), `#detail-rk-dd95`, Monte Carlo block (`reshuffle`/`bootstrap` toggle `#detail-mc-mode`, Sims `#detail-mc-sims` 100-20000, Seed `#detail-mc-seed2` default 41729, Run `#detail-mc-run2`, `#detail-mc-result-grid`, `#detail-mc-chart`). MC engine replicates bundle module 16554 (LCG `1664525*state+0x3c6ef35f`, Fenwick w/o replacement, CDF w/ replacement, 140 steps), USD from zero baseline; percent RoR/return/% DD unavailable; fixed `# RoboQuant showcase port — running journal, 2026-12-08
+
+Living journal for the full 1:1 port of RoboQuant's strategy Showcase tab into EdgeOS. Updated at every batch boundary. Newest entry first.
+
+-on-percent bug (tracks `medianMaxDdUsd`), signed USD range, blue original-strategy legend path; old `#detail-mc-detail` kept hidden so load-time listener attaches.
+- Integration: `logs/integrate-batch2.cjs` appended both patches before `load();` and both CSS, bumped `?v=`. Tokens js `61c4b2db7ed4`, css `6c35e1d5903b`, html `ffd36b697dc0`.
+- Verification: subagent selfchecks 0 failures (2a 28/28x4 NQ + 12/12x4 GoldX9; 2b 45/45x4 NQ + 8/8x4 GoldX9); integrated `logs/verify-batch2.cjs` failCount=0 Chrome 150 + Chromium 101; `logs/verify-batch1-v2.cjs` re-run failCount=0 both; `node --test tests/*.test.mjs` 279/279; evidence `logs/evidence/batch2-{chrome150,chromium101}.json` + shots. Observed NQ: commission -$2999.68, EV $11, Kelly 10.0%, Payoff 0.14, boot median +$7830 range -$7870..+$21360 P(profit) 81% maxDD $7246.
+- Dead ends: Chromium 101 repo detail suite fails on Playwright 1.65 `Element.checkVisibility` -> locator-free verifier with init shim; `tools.browse` pair-offline -> only in-app browser reaches authenticated RoboQuant tabs.
+- Next: batch 3a/3b Prop Firm subagents.
+
+## 2026-12-19 — batch 1 redo integrated and pushed (`2a7373c`, `feat/roboquant-port-v2`)
+- Live reference re-read directly by subagents 1a-v2/1b-v2 on tab `tab_00817995`/`tab_422a80c5` (RoboQuant Showcase v1, ET Noise-Band run). Older `results.txt` capture is stale; live Results now has roll notice, 7-cell top grid with sublines, recent-trades list, 12-cell all-metrics, commission, recovery/DD periods, excursions/Alpha-Beta/bootstrap/regime unavailable rows, Win/Loss share bar, 12-bin return distribution, monthly heat, period table.
+- Integration: assistant applied `logs/batch1a-v2/{patch.html,patch.js,patch.css}` and `logs/batch1b-v2/` H2/H3/H4 + J1/J2/J5 on top of old port. Overlap resolution: 1a-v2 owns Win/Loss (`#detail-wl`); dropped 1b-v2 H1/H5/J3/J4 and dead `#detail-winloss*` CSS.
+- Verification: `logs/verify-batch1-v2.cjs` failCount=0 Chrome 150 + Chromium 101 (1440/390, light/dark, with-trades + no-trades); evidence JSON + 12 screenshots under `logs/evidence/`; `node --check js/app.js` pass.
+- Commit `2a7373c` pushed to remote branch `feat/roboquant-port-v2` (no merge, no main push, no deploy). Tokens app.js `370f06eed3a1`, app.css `db4458d05550`.
+- Next: batch 2a (Chart) + 2b (Risk) subagents launched 2026-12-19; 3a/3b Prop Firm after that.
+
 ## Batch plan (owner-directed, two subagents at a time)
 
 | Batch | Scope | State |
