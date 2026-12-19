@@ -1,3 +1,11 @@
+## 2026-12-19 — VideoMind automatic content-to-artifact workflow
+
+- Made the user goal optional: a source plus `/VideoMind` is sufficient to invoke automatic content classification and comprehensive deliverable generation.
+- Specified detailed interview/discussion breakdowns, complete coding-project reconstruction, trading-system extraction and encoding, technical/educational runbooks, and per-video plus consolidated playlist outputs.
+- Added automatic versioned artifact creation and journal/provenance recording in the isolated EdgeOS workspace; no preliminary clarification questions. Unknowns remain explicit rather than guessed.
+- Strategy content produces a draft MODEL/strategy record and Python implementation where supported, without automatic validation, production promotion or live execution.
+- Master Site Specification v1.8, AI-05 #69 and VM-01 #57 updated. Documentation/issues only; no runtime implementation or deployment.
+
 ## 2026-12-19 — AI composer slash-drawer invocation UX
 
 - Specified a shared slash-command drawer in the ordinary AI composer. Selecting a plugin inserts its command token at the start of the composer regardless of where the slash was typed; existing URLs, attachments and instructions remain intact.
