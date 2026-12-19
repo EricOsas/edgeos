@@ -1,6 +1,6 @@
 # EdgeOS Master Site Specification and Capability Register
 
-**Version:** 1.2  
+**Version:** 1.3  
 **Baseline date:** 2026-12-17  
 **Last updated:** 2026-12-18  
 **Owner:** Eric  
@@ -9,7 +9,7 @@
 
 This is not just a roadmap or a list of new ideas. It covers the existing site, accepted product decisions, partial implementations, outstanding requirements and future capabilities. New planned capabilities are added here before implementation. As work is completed and verified, this register is updated to reflect the actual site state.
 
-**Companion authority:** [Historical Validation SOP v2.4 — Portfolio-Research PR #4](https://github.com/EricOsas/Portfolio-Research/pull/4) and [Live Validation and Maintenance v1.0 — Portfolio-Research PR #5](https://github.com/EricOsas/Portfolio-Research/pull/5). Both documentation PRs are open and stacked; their merge into the public repository's main branch is still pending. These standards define reusable research and post-backtest operating methodology. This document defines how EdgeOS presents, orchestrates, stores, protects and consumes that methodology.
+**Companion authority:** [Historical Validation SOP v2.4](https://github.com/EricOsas/Portfolio-Research/blob/main/research-standard/VALIDATION-SOP-v2.4.md) is on Portfolio-Research `main` via PR #4 merge commit [`36f6603`](https://github.com/EricOsas/Portfolio-Research/commit/36f6603f67b3296020b6a9b5c16d658b95c8cd88). [Live Validation and Maintenance v1.0](https://github.com/EricOsas/Portfolio-Research/blob/main/research-standard/LIVE-VALIDATION-AND-MAINTENANCE-v1.0.md) and its [runlog template](https://github.com/EricOsas/Portfolio-Research/blob/main/research-standard/LIVE-RUNLOG-TEMPLATE-v1.0.md) are on `main` via PR #5 merge commit [`09fe94e`](https://github.com/EricOsas/Portfolio-Research/commit/09fe94ee63f2e9498c92962831bb5e0f9cdf4ce2). README numbering correction PR #7 merged as [`8636247`](https://github.com/EricOsas/Portfolio-Research/commit/86362477d4eaab377e362627125c10c879aa2b92). These standards define reusable research and post-backtest operating methodology. This document defines how EdgeOS presents, orchestrates, stores, protects and consumes that methodology. The separate build-workflow trigger change merged in PR #6 as [`0a004e3`](https://github.com/EricOsas/Portfolio-Research/commit/0a004e3b44c808d924613032a638edc2df6ce6ce); it narrows expensive report rebuilds to declared engine inputs and retains manual `workflow_dispatch`.
 
 ---
 
