@@ -47,7 +47,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&family=Source+Serif+4:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/app.css?v=4fda3be358a9">
+<link rel="stylesheet" href="css/app.css?v=db4458d05550">
 <script>
   if ('serviceWorker' in navigator) {
     const hadController = !!navigator.serviceWorker.controller;
@@ -858,17 +858,20 @@
             <button id="detail-prop-tab" data-detail-tab="prop" role="tab" aria-controls="detail-prop" aria-selected="false" tabindex="-1">Prop Firm</button>
           </div>
           <div id="detail-results" role="tabpanel" aria-labelledby="detail-results-tab">
-            <dl class="showcase-metrics" id="detail-metrics"></dl>
+            <p class="showcase-rolls" id="detail-rolls"></p>
+            <dl class="showcase-metrics showcase-top-grid" id="detail-metrics"></dl>
             <p class="chart-caption" id="detail-metrics-note"></p>
+            <section class="showcase-section" id="detail-recent" aria-labelledby="detail-recent-title" hidden>
+              <h4 class="showcase-subhead" id="detail-recent-title">Recent trades</h4>
+              <ol class="recent-trades" id="detail-recent-list"></ol>
+              <p class="recent-trades-foot"><button type="button" class="link-button" id="detail-recent-all"></button><span class="chart-caption" id="detail-recent-note"></span></p>
+            </section>
+            <section class="showcase-section" id="detail-all-metrics" aria-labelledby="detail-all-metrics-title" hidden>
+              <h4 class="showcase-subhead" id="detail-all-metrics-title">All metrics</h4>
+              <dl class="showcase-metrics showcase-all-grid" id="detail-all-metrics-list"></dl>
+              <p class="chart-caption" id="detail-all-metrics-note"></p>
+            </section>
             <p class="showcase-commission" id="detail-commission"></p>
-            <h4 class="showcase-subhead" id="detail-ratios-title">Return and risk ratios</h4>
-            <dl class="showcase-metrics" id="detail-ratios" aria-labelledby="detail-ratios-title"></dl>
-            <p class="chart-caption" id="detail-ratios-note"></p>
-            <div id="detail-ledger" hidden>
-              <h4 class="showcase-subhead" id="detail-ledger-title">Trade ledger</h4>
-              <dl class="showcase-metrics" id="detail-ledger-metrics"></dl>
-              <div class="showcase-split" id="detail-ledger-split"></div>
-            </div>
 
             <section class="showcase-section" id="detail-distribution" aria-labelledby="detail-distribution-title" hidden>
               <h4 class="showcase-subhead" id="detail-distribution-title">Daily P&amp;L distribution</h4>
@@ -956,14 +959,20 @@
               <p class="chart-caption" id="detail-holding-note"></p>
               <ul class="dist-rows" id="detail-holding-rows"></ul>
             </section>
+            <section class="showcase-section" id="detail-wl" aria-labelledby="detail-wl-title">
+              <h4 class="showcase-subhead" id="detail-wl-title">Win / Loss</h4>
+              <div class="showcase-split" id="detail-wl-split"></div>
+            </section>
             <!-- Trade return distribution -->
             <section class="showcase-section" id="detail-trade-return" aria-labelledby="detail-trade-return-title" hidden>
-              <h4 class="showcase-subhead" id="detail-trade-return-title">Trade return distribution</h4>
+              <h4 class="showcase-subhead" id="detail-trade-return-title">Trade return distribution (USD)</h4>
               <p class="showcase-unavailable" id="detail-tr-empty" hidden></p>
               <div id="detail-tr-body">
-                <div class="tr-hist" id="detail-tr-hist" role="img"></div>
-                <div class="tr-axis" id="detail-tr-axis" aria-hidden="true"></div>
-                <dl class="showcase-metrics" id="detail-tr-stats"></dl>
+                <div class="tr-card">
+                  <div class="tr-hist" id="detail-tr-hist" role="img"></div>
+                  <div class="tr-axis" id="detail-tr-axis" aria-hidden="true"></div>
+                  <dl class="showcase-metrics" id="detail-tr-stats"></dl>
+                </div>
                 <p class="chart-caption" id="detail-tr-note"></p>
               </div>
             </section>
@@ -971,7 +980,7 @@
             <section class="showcase-section" id="detail-monthly" aria-labelledby="detail-monthly-title" hidden>
               <h4 class="showcase-subhead" id="detail-monthly-title">Monthly returns</h4>
               <p class="chart-caption" id="detail-monthly-note"></p>
-              <div class="research-table-wrap" tabindex="0" role="region" aria-label="Monthly net profit and loss by year">
+              <div class="research-table-wrap monthly-card" tabindex="0" role="region" aria-label="Monthly net profit and loss by year">
                 <table class="research-dd-table monthly-table">
                   <thead id="detail-monthly-head"></thead>
                   <tbody id="detail-monthly-rows"></tbody>
@@ -987,19 +996,21 @@
             <section class="showcase-section" id="detail-period" aria-labelledby="detail-period-heading" hidden>
               <h4 class="showcase-subhead" id="detail-period-heading">Net P&amp;L by period</h4>
               <p class="chart-caption" id="detail-period-note-top">Closed-trade net P&amp;L as recorded in the export, grouped by the recorded exit time without timezone conversion. Commission is included where the export folds it into the trade's net P&amp;L. Weeks start Monday. Only periods with closed trades are shown.</p>
-              <div class="lib-choice period-modes" id="detail-period-modes" role="group" aria-label="Net P&amp;L period">
-                <button type="button" data-period-mode="hourly" aria-pressed="false">Hourly</button>
-                <button type="button" data-period-mode="daily" aria-pressed="false">Daily</button>
-                <button type="button" data-period-mode="weekly" aria-pressed="false">Weekly</button>
-                <button type="button" data-period-mode="yearly" class="active" aria-pressed="true">Yearly</button>
-                <button type="button" data-period-mode="weekday" aria-pressed="false">Weekday</button>
+              <div class="period-controls">
+                <div class="lib-choice period-modes" id="detail-period-modes" role="group" aria-label="Net P&amp;L period">
+                  <button type="button" data-period-mode="hourly" aria-pressed="false">Hourly</button>
+                  <button type="button" data-period-mode="daily" aria-pressed="false">Daily</button>
+                  <button type="button" data-period-mode="weekly" aria-pressed="false">Weekly</button>
+                  <button type="button" data-period-mode="yearly" class="active" aria-pressed="true">Yearly</button>
+                  <button type="button" data-period-mode="weekday" aria-pressed="false">Weekday</button>
+                </div>
+                <p class="period-total"><span>Total net P&amp;L</span> <strong id="detail-period-total"></strong></p>
               </div>
               <p class="showcase-unavailable" id="detail-period-empty" hidden></p>
               <div id="detail-period-body">
-                <div class="period-total"><span>Total net P&amp;L</span><strong id="detail-period-total"></strong></div>
-                <h5 class="period-title" id="detail-period-title"></h5>
-                <div class="research-table-wrap" tabindex="0" role="region" aria-label="Net profit and loss grouped by period">
+                <div class="period-table-box" tabindex="0" role="region" aria-label="Net profit and loss grouped by period">
                   <table class="research-dd-table period-table">
+                    <caption class="sr-only" id="detail-period-title"></caption>
                     <thead><tr><th>Period</th><th>Net P&amp;L</th><th>Trades</th><th>Win rate</th><th>Avg / trade</th></tr></thead>
                     <tbody id="detail-period-rows"></tbody>
                   </table>
@@ -1089,6 +1100,6 @@
 <div class="pull-refresh" id="pull-refresh" hidden role="status" aria-live="polite"><span class="pull-refresh-icon" aria-hidden="true"></span><span id="pull-refresh-text">Pull to refresh</span></div>
 <script src="js/attribution.js?v=0dac0e0224bb"></script>
 <script src="js/accounts-view.js?v=4532374d57c0"></script>
-<script src="js/app.js?v=5cfaed29f631"></script>
+<script src="js/app.js?v=370f06eed3a1"></script>
 </body>
 </html>

@@ -6231,9 +6231,9 @@ if (connectElement) connectElement.addEventListener("click", () => {
   /* Continuous alpha ramp, fitted from the reference: a = 0.15 + 0.6 * |v| / maxAbs,
      capped at 0.75. Colours are the theme's own positive/negative rgb tokens. */
   function monthlyHeatTone(value, maxAbs) {
-    if (!Number.isFinite(value) || !(maxAbs > 0) || value === 0) return "";
+    if (!Number.isFinite(value) || !(maxAbs > 0)) return "";
     var alpha = Math.min(0.75, 0.15 + 0.6 * Math.abs(value) / maxAbs);
-    return { cls: value > 0 ? "heat-pos" : "heat-neg", a: alpha.toFixed(3) };
+    return { cls: value < 0 ? "heat-neg" : "heat-pos", a: alpha.toFixed(3) };
   }
 
   function renderTradeReturnDistribution(rows) {
@@ -6286,7 +6286,7 @@ if (connectElement) connectElement.addEventListener("click", () => {
     var axis = $("#detail-tr-axis");
     if (axis) {
       axis.innerHTML = "<span>" + esc(compactUsd(min)) + "</span>" +
-        (min < 0 && max > 0 ? "<span>$0</span>" : "") +
+        (min < 0 && max > 0 ? "<span class='tr-axis-zero' style='left:" + zero.toFixed(2) + "%'>$0</span>" : "") +
         "<span>" + esc(compactUsd(max)) + "</span>";
     }
     var statsList = $("#detail-tr-stats");
@@ -6360,8 +6360,10 @@ if (connectElement) connectElement.addEventListener("click", () => {
     var section = $("#detail-period"), body = $("#detail-period-body"), empty = $("#detail-period-empty");
     if (!section) return;
     var rows = detailPeriodRows, i, valid = 0, total = 0;
+    var totalEl = $("#detail-period-total");
     for (i = 0; i < rows.length; i += 1) if (Number.isFinite(rows[i].net_pnl)) { valid += 1; total += rows[i].net_pnl; }
     if (!valid) {
+      if (totalEl) { totalEl.textContent = ""; totalEl.className = ""; }
       if (body) body.hidden = true;
       if (empty) {
         empty.hidden = false;
@@ -6371,7 +6373,6 @@ if (connectElement) connectElement.addEventListener("click", () => {
       return;
     }
     var groups = detailPeriodGroups(rows, DETAIL_PERIOD_MODE);
-    var totalEl = $("#detail-period-total");
     if (totalEl) {
       totalEl.textContent = fmtUsd(total);
       totalEl.className = clsSign(total);
@@ -6381,11 +6382,14 @@ if (connectElement) connectElement.addEventListener("click", () => {
     var tbody = $("#detail-period-rows");
     if (tbody) tbody.innerHTML = groups.map(function (group) {
       var avg = group.count ? group.net / group.count : 0;
-      return "<tr><th scope='row'>" + esc(group.label) + "</th>" +
+      var winRate = (group.count ? (group.wins / group.count * 100).toFixed(1) : "0.0") + "%";
+      return "<tr><th scope='row'>" + esc(group.label) +
+        "<div class='period-sub'><div>" + group.count.toLocaleString() + " trades · " + winRate + " wins</div>" +
+        "<div>Avg / trade " + fmtUsd(avg) + "</div></div></th>" +
         "<td class='" + clsSign(group.net) + "'>" + fmtUsd(group.net) + "</td>" +
-        "<td>" + group.count.toLocaleString() + "</td>" +
-        "<td>" + (group.count ? (group.wins / group.count * 100).toFixed(1) : "0.0") + "%</td>" +
-        "<td class='" + clsSign(avg) + "'>" + fmtUsd(avg) + "</td></tr>";
+        "<td class='period-hide-sm'>" + group.count.toLocaleString() + "</td>" +
+        "<td class='period-hide-sm'>" + winRate + "</td>" +
+        "<td class='period-hide-sm " + clsSign(avg) + "'>" + fmtUsd(avg) + "</td></tr>";
     }).join("");
     var note = $("#detail-period-note");
     if (note) note.textContent = DETAIL_PERIOD_MODE === "weekday"
@@ -7617,5 +7621,301 @@ if (connectElement) connectElement.addEventListener("click", () => {
   }, true);
   stripLegacyAccountQuery();
   if (document.documentElement.dataset.startup === "boot") document.documentElement.dataset.startup = "data";
+  /* ============================================================================
+     Batch 1a-v2 — RoboQuant Results TOP HALF port (updated reference).
+
+     Insert inside the app.js IIFE immediately before the final `  load();` line.
+     Duplicate function declarations hoist; these later declarations win, so the
+     original Results helpers below stay untouched for everything else.
+
+     Overrides:
+       renderDetailMetrics   -> new top half orchestration
+       renderWinLossSplit    -> big share % + unlabelled 16px bar + counts
+       renderDetailBootstrap -> "Bootstrap Confidence Intervals (95%)", Mean column,
+                                unavailable rows kept explicit
+     New helpers: detailScopedTradeRows, detailRecentStamp, detailOrderResultsSections.
+
+     All values derive from EdgeOS data only; missing inputs render an explicit
+     unavailable state naming the missing input.
+     ============================================================================ */
+  const DETAIL_SHORT_MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sept", "Oct", "Nov", "Dec"];
+
+  function detailStatCell(label, value, sub, tone) {
+    const cell = document.createElement("div");
+    cell.className = "showcase-metric";
+    const dt = document.createElement("dt");
+    dt.textContent = label;
+    const dd = document.createElement("dd");
+    dd.textContent = value;
+    if (tone) dd.classList.add(tone);
+    cell.append(dt, dd);
+    if (sub) {
+      const small = document.createElement("span");
+      small.className = "showcase-metric-sub";
+      small.textContent = sub;
+      cell.append(small);
+    }
+    return cell;
+  }
+
+  /* Recorded rows for the current range. Exit timestamps are used exactly as exported. */
+  function detailScopedTradeRows(strategy, data) {
+    const entry = data && data[strategy.platform + "::" + strategy.name];
+    if (!entry || !entry.available || !Array.isArray(entry.rows) || !entry.rows.length) return [];
+    if (!entry.rows.every(row => Number.isFinite(row.net_pnl) && typeof row.exit_timestamp === "string")) return [];
+    if (STATE.timeRange === "all") return entry.rows.slice();
+    const dates = new Set(detailSeries(strategy).map(point => point.d));
+    return entry.rows.filter(row => dates.has(row.exit_timestamp.slice(0, 10)));
+  }
+
+  /* "02 Oct, 10:01" from the exported timestamp, without Date parsing or timezone shift. */
+  function detailRecentStamp(value) {
+    const match = /^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})/.exec(String(value || ""));
+    if (!match) return String(value || "—");
+    const month = DETAIL_SHORT_MONTHS[Number(match[2]) - 1] || match[2];
+    return match[3] + " " + month + ", " + match[4] + ":" + match[5];
+  }
+
+  /* Reference top-half order from the live updated Results tab; EdgeOS-only extras
+     follow the reference 1b blocks. Runs after every Results renderer has filled in. */
+  function detailOrderResultsSections() {
+    const host = $("#detail-results");
+    if (!host) return;
+    const order = [
+      "detail-rolls", "detail-metrics", "detail-metrics-note",
+      "detail-recent", "detail-all-metrics", "detail-commission",
+      "detail-recovery", "detail-excursions", "detail-alpha-beta", "detail-interval",
+      "detail-regime", "detail-wl", "detail-trade-return", "detail-monthly", "detail-period",
+      "detail-distribution", "detail-breakdown", "detail-timing", "detail-yearly", "detail-holding"
+    ];
+    order.forEach(id => {
+      const node = document.getElementById(id);
+      if (node && node.parentElement === host) host.appendChild(node);
+    });
+  }
+
+  async function renderDetailMetrics(strategy) {
+    const list = $("#detail-metrics"), note = $("#detail-metrics-note");
+    if (!list) return;
+    const range = STATE.timeRange;
+    let s = strategy;
+    if (range !== "all") {
+      list.replaceChildren(detailMetricCell("Loading period metrics…", ""));
+      if (note) note.textContent = "";
+      try {
+        const data = await loadStrategyTrades();
+        if (STATE.detail !== strategy || STATE.timeRange !== range) return;
+        const activity = data[strategy.platform + "::" + strategy.name]?.daily_activity;
+        if (!Array.isArray(activity) || !activity.every(day => typeof day.date === "string" && Number.isFinite(day.net_pnl) && Number.isInteger(day.source_events) && day.source_events >= 0 && Number.isInteger(day.closed_rows) && day.closed_rows >= 0)) throw new Error("Invalid daily activity");
+        const dates = new Set(equityCurve([strategy]).map(point => point.d));
+        s = {...strategy, ...strategyPeriodMetrics(activity.filter(day => dates.has(day.date)))};
+        renderStrategyCurve(strategy);
+      } catch {
+        if (STATE.detail !== strategy || STATE.timeRange !== range) return;
+        list.replaceChildren(detailMetricCell("Period metrics could not load. Select the period again to retry.", ""));
+        if (note) note.textContent = "";
+        return;
+      }
+    }
+
+    const rolls = $("#detail-rolls");
+    if (rolls) {
+      rolls.textContent = "Contract rolls: unavailable — the NinjaTrader export records no contract-roll events or roll gap, so rolled contracts and roll dates cannot be listed.";
+    }
+
+    let data = null;
+    try { data = await loadStrategyTrades(); } catch (_) { data = null; }
+    if (STATE.detail !== strategy || STATE.timeRange !== range) return;
+    const scoped = data ? detailScopedTradeRows(strategy, data) : [];
+    const m = scoped.length ? tradeLedgerMetrics(scoped) : null;
+    const netTotal = scoped.reduce((total, row) => total + row.net_pnl, 0);
+    const hasRange = Number.isFinite(Number(s.daily_sharpe_252));
+    const payoffText = m && m.payoff !== null ? m.payoff.toFixed(2) : "—";
+
+    /* Top 7-cell grid: reference labels and sublines, EdgeOS values where recorded. */
+    const topCells = [
+      detailStatCell("Net P&L", m ? fmtUsd(netTotal) : "—", "Return % unavailable — no account equity", m ? clsSign(netTotal) : ""),
+      detailStatCell("Total Trades", m ? m.count.toLocaleString() : "—", m ? m.wins.toLocaleString() + " trades won" : "no closed-trade rows"),
+      detailStatCell("Win Rate", m ? m.winRate.toFixed(1) + "%" : "—", "Avg R:R " + payoffText),
+      detailStatCell("Profit Factor", m && m.profitFactor !== null ? m.profitFactor.toFixed(2) : "—", m ? "Expectancy " + fmtUsd(m.expectancy) : "no closed-trade rows"),
+      detailStatCell("Max DD", Number.isFinite(Number(s.max_drawdown_usd)) ? fmtUsd(-Number(s.max_drawdown_usd), false) : "—", "Calmar unavailable — needs CAGR", "neg"),
+      detailStatCell("Sharpe", hasRange ? Number(s.daily_sharpe_252).toFixed(2) : "—", "Daily series (252)"),
+      detailStatCell("Sortino", "—", "Not recorded in export")
+    ];
+    list.replaceChildren(...topCells);
+    if (note) {
+      note.textContent = "Computed from the recorded closed-trade rows, which are already net of commission. Return %, CAGR and Calmar need an account-equity base this export does not carry; Sortino is not recorded. Max DD is the recorded dollar drawdown (not a percentage).";
+    }
+
+    /* Recent trades: newest exit first, five rows, recorded clock string untouched. */
+    const recentSection = $("#detail-recent"), recentList = $("#detail-recent-list"),
+      recentAll = $("#detail-recent-all"), recentNote = $("#detail-recent-note");
+    if (recentSection && recentList) {
+      if (!m) {
+        recentList.replaceChildren();
+        recentSection.hidden = true;
+      } else {
+        const ordered = scoped.slice().sort((a, b) => {
+          const left = String(a.exit_timestamp), right = String(b.exit_timestamp);
+          return left < right ? 1 : left > right ? -1 : 0;
+        });
+        const rowsHtml = ordered.slice(0, 5).map(row => {
+          const side = String(row.side || "").toUpperCase() === "SHORT" ? "Short"
+            : String(row.side || "").toUpperCase() === "LONG" ? "Long" : String(row.side || "—");
+          return "<li><span class='recent-date'>" + esc(detailRecentStamp(row.exit_timestamp)) + "</span>" +
+            "<span class='recent-side'>" + esc(side) + "</span>" +
+            "<span class='recent-pnl " + clsSign(row.net_pnl) + "'>" + esc(fmtUsd(row.net_pnl)) + "</span></li>";
+        }).join("");
+        recentList.innerHTML = rowsHtml;
+        if (recentAll) {
+          recentAll.textContent = "All " + m.count.toLocaleString() + " trades";
+          recentAll.onclick = () => { const tab = $("#detail-trades-tab"); if (tab) tab.click(); };
+        }
+        if (recentNote) recentNote.textContent = "Most recent closed trades first, by exported exit timestamp with no timezone conversion.";
+        recentSection.hidden = false;
+      }
+    }
+
+    /* All metrics: reference 12-cell order; missing inputs stay "—". */
+    const allList = $("#detail-all-metrics-list"), allSection = $("#detail-all-metrics"), allNote = $("#detail-all-metrics-note");
+    if (allList) {
+      const cells = m ? [
+        detailStatCell("Return %", "—", "no account equity"),
+        detailStatCell("Sortino", "—", "not recorded"),
+        detailStatCell("Calmar", "—", "needs CAGR"),
+        detailStatCell("Expectancy", fmtUsd(m.expectancy), "", clsSign(m.expectancy)),
+        detailStatCell("Avg Win", fmtUsd(m.avgWin), "", "pos"),
+        detailStatCell("Avg Loss", fmtUsd(-m.avgLoss, false), "", "neg"),
+        detailStatCell("Avg R:R", payoffText, "", ""),
+        detailStatCell("Win Streak", String(m.winStreak), "", ""),
+        detailStatCell("Loss Streak", String(m.lossStreak), "", ""),
+        detailStatCell("Largest Win", fmtUsd(m.largestWin), "", "pos"),
+        detailStatCell("Largest Loss", fmtUsd(m.largestLoss, false), "", "neg"),
+        detailStatCell("CAGR", "—", "no starting capital")
+      ] : [];
+      if (m) {
+        allList.replaceChildren(...cells);
+        if (allNote) allNote.textContent = "Unavailable: Return % (no account-equity base), Sortino (not recorded), Calmar (needs CAGR), CAGR (no starting capital). Values are net USD P&L per closed trade.";
+        if (allSection) allSection.hidden = false;
+      } else {
+        allList.replaceChildren(detailStatCell("Closed trades", "—", "no valid closed-trade rows in this range"));
+        if (allSection) allSection.hidden = false;
+      }
+    }
+
+    /* Win / Loss split: updated design from the live updated Results tab. */
+    const wlHost = $("#detail-wl-split"), wlSection = $("#detail-wl");
+    if (wlHost) {
+      renderWinLossSplit(wlHost, m || { wins: 0, losses: 0 });
+      if (wlSection) wlSection.hidden = false;
+    }
+
+    renderDetailResultsSections(strategy);
+    renderDetailResultsExtras(strategy);
+    detailOrderResultsSections();
+  }
+
+  /* Win / Loss: big win-share percentage, unlabelled 16px bar, counts below.
+     Values come from tradeLedgerMetrics over the scoped recorded rows. */
+  function renderWinLossSplit(container, m) {
+    container.replaceChildren();
+    const total = (m.wins || 0) + (m.losses || 0);
+    if (!total) {
+      const empty = document.createElement("p");
+      empty.className = "chart-caption";
+      empty.textContent = "No non-zero closed trades to split in this range.";
+      container.append(empty);
+      return;
+    }
+    const winShare = m.wins / total * 100, lossShare = 100 - winShare;
+    const share = document.createElement("strong");
+    share.className = "showcase-wl-share";
+    share.textContent = Math.round(winShare) + "%";
+    const bar = document.createElement("div");
+    bar.className = "showcase-split-bar showcase-wl-bar";
+    bar.setAttribute("role", "img");
+    bar.setAttribute("aria-label", m.wins.toLocaleString() + " wins and " + m.losses.toLocaleString() + " losses (" + Math.round(winShare) + "% / " + Math.round(lossShare) + "%)");
+    const win = document.createElement("span");
+    win.className = "showcase-split-win";
+    win.style.width = winShare.toFixed(2) + "%";
+    const loss = document.createElement("span");
+    loss.className = "showcase-split-loss";
+    loss.style.width = lossShare.toFixed(2) + "%";
+    bar.append(win, loss);
+    const counts = document.createElement("p");
+    counts.className = "showcase-wl-counts";
+    const winCount = document.createElement("span");
+    winCount.className = "wl-wins";
+    winCount.textContent = m.wins.toLocaleString() + " wins";
+    const lossCount = document.createElement("span");
+    lossCount.className = "wl-losses";
+    lossCount.textContent = m.losses.toLocaleString() + " losses";
+    counts.append(winCount, lossCount);
+    const caption = document.createElement("p");
+    caption.className = "chart-caption showcase-wl-note";
+    caption.textContent = "Share of non-zero closed trades: " + m.wins.toLocaleString() + " wins / " + total.toLocaleString() + " trades. Net P&L is recorded per trade; the export carries no percentage-return base.";
+    container.append(share, bar, counts, caption);
+  }
+
+  /* Bootstrap confidence intervals (95%): reference title, 5 columns with Mean
+     (resample mean), reference row order, explicit unavailable rows. */
+  function renderDetailBootstrap(rows) {
+    const body = $("#detail-interval-rows"), section = $("#detail-interval"), note = $("#detail-interval-note");
+    if (!body || !section) return;
+    const title = $("#detail-interval-title");
+    if (title) title.textContent = "Bootstrap Confidence Intervals (95%)";
+    const thead = section.querySelector("thead");
+    if (thead) thead.innerHTML = "<tr><th>Metric</th><th>Mean</th><th>Low (2.5%)</th><th>Median</th><th>High (97.5%)</th></tr>";
+    const values = rows.map(row => row.net_pnl).filter(Number.isFinite);
+    if (values.length < 20) { section.hidden = true; return; }
+    const paths = 2000, state = { value: 41729 };
+    const random = () => { state.value ^= state.value << 13; state.value ^= state.value >>> 17; state.value ^= state.value << 5; return (state.value >>> 0) / 4294967296; };
+    const sample = new Array(values.length);
+    const draws = { expectancy: [], winRate: [], profitFactor: [], total: [], drawdown: [] };
+    for (let path = 0; path < paths; path++) {
+      for (let index = 0; index < values.length; index++) sample[index] = values[Math.floor(random() * values.length)];
+      const pathMetrics = detailBootstrapMetrics(sample);
+      draws.expectancy.push(pathMetrics.expectancy);
+      draws.winRate.push(pathMetrics.winRate);
+      if (pathMetrics.profitFactor !== null) draws.profitFactor.push(pathMetrics.profitFactor);
+      draws.total.push(pathMetrics.total);
+      draws.drawdown.push(pathMetrics.drawdown);
+    }
+    const percentile = (list, part) => {
+      if (!list.length) return null;
+      const sorted = list.slice().sort((a, b) => a - b);
+      return sorted[Math.max(0, Math.ceil(part * sorted.length) - 1)];
+    };
+    const mean = list => list.length ? list.reduce((total, value) => total + value, 0) / list.length : null;
+    const rowsOut = [
+      ["Sharpe", null, null],
+      ["Sortino", null, null],
+      ["Max DD %", null, null],
+      ["Total Return %", null, null],
+      ["Win Rate", draws.winRate, value => (value * 100).toFixed(1) + "%"],
+      ["Profit Factor", draws.profitFactor, value => value.toFixed(2)],
+      ["Expectancy", draws.expectancy, value => fmtUsd(value)],
+      ["Total P&L", draws.total, value => fmtUsd(value)],
+      ["Max DD ($)", draws.drawdown, value => fmtUsd(-value, false)]
+    ];
+    body.innerHTML = rowsOut.map(([label, list, format]) => {
+      if (!list) {
+        return "<tr><th scope='row'>" + esc(label) + "</th>" +
+          "<td>—</td><td>—</td><td>—</td><td>—</td></tr>";
+      }
+      const middle = mean(list), low = percentile(list, 0.025), median = percentile(list, 0.5), high = percentile(list, 0.975);
+      return "<tr><th scope='row'>" + esc(label) + "</th>" +
+        "<td>" + esc(middle === null ? "—" : format(middle)) + "</td>" +
+        "<td>" + esc(low === null ? "—" : format(low)) + "</td>" +
+        "<td>" + esc(median === null ? "—" : format(median)) + "</td>" +
+        "<td>" + esc(high === null ? "—" : format(high)) + "</td></tr>";
+    }).join("");
+    if (note) note.textContent = paths.toLocaleString() + " trade-shuffle resamples with replacement of the " +
+      values.length.toLocaleString() + " recorded closed-trade rows (seed 41729). " +
+      "Mean is the resample mean; Low/Median/High are the 2.5th, 50th and 97.5th percentiles. Drawdown is measured inside each resampled sequence. " +
+      "Sharpe, Sortino, Max DD % and Total Return % cannot be resampled: there is no dated return series, no account-equity base and no market-bar series in this export. " +
+      "Bounds describe this recorded sample, not a forecast.";
+    section.hidden = false;
+  }
   load();
 })();
