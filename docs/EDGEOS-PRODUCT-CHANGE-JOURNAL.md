@@ -201,4 +201,38 @@ A prior LIVE-01 draft contained borrowed wording about monthly winners, populari
 - No tests, screenshots, backtests, trading runs or live capability are claimed.
 - PR #58 remains open and unmerged; owner acceptance of the master specification itself remains pending.
 - AI-05 implementation remains Planned/Backlog and requires separately reviewed design/security gates and explicit authorization.
+---
+
+## 2026-12-19 — EDGEOS-MASTER-06 — Portfolio-Research validation standards merged; report CI inputs narrowed
+
+**Change type:** Companion-standard status and dependency update  
+**Master specification:** Version 1.3, updated 2026-12-19  
+**PR:** https://github.com/EricOsas/edgeos/pull/58  
+**External repository:** https://github.com/EricOsas/Portfolio-Research  
+**Scope:** Cross-repository documentation reconciliation. No EdgeOS runtime change.
+
+### Companion standards now on main
+
+- Portfolio-Research PR #4 merged as `36f6603`: `research-standard/VALIDATION-SOP-v2.4.md`, MODEL/RUNLOG v2.4 templates and associated research-standard materials now reside on `main`.
+- PR #5 merged as `09fe94e`: Live Validation and Maintenance v1.0 plus its runlog template, README references and CHANGELOG are on `main`. The standard is additive and defers historical methodology, gates and thresholds to SOP v2.4.
+- PR #7 merged as `8636247`: corrected duplicate README step numbering introduced by the live-standard insertion.
+- EdgeOS now links to the canonical files on Portfolio-Research `main`, rather than describing PR #4 and PR #5 as open.
+
+### Report-build workflow boundary
+
+- PR #6 merged as `0a004e3`: `.github/workflows/build-equity-reports.yml` now uses six narrow `push.paths` entries: `trades/**`, `analysis/*.py`, `analysis/strategies.json`, `analysis/requirements.txt`, `strategies/mt5/**`, and the workflow file itself. `workflow_dispatch` remains available.
+- Documentation, `research-standard/**`, `AI-HANDOFF.md`, methodology additions and unrelated workflow edits no longer trigger the 180-minute report rebuild.
+- Repo-root-relative engine paths were checked; no analysis-engine path rewrite or repo rearrangement was needed.
+- YAML parsing, AST parsing and the update-standard cache refresh were reported complete. One workflow run triggered by the workflow-file edit was still in progress at the time of the owner's report; this journal does not claim the report rebuild completed.
+
+### Superseded PR
+
+- PR #2 (`fix/reorganized-trade-inputs-and-monthly-metrics`) was closed without merge. It was based on the pre-reorganization folder layout, had hard conflicts, would have reverted the narrowed workflow triggers, and its material calculation features were already present on current `main`. This is a superseded historical branch, not an outstanding implementation request.
+
+### What did not change
+
+- No EdgeOS runtime, UI, account data, schemas, Worker, D1, credentials, trading engine, dataset or deployment changed.
+- SOP v2.4's recorded SHA-256 remains `975729a1797b17682dff0d26afacb1777c8f033e03653ff5d08f87dedff8f9b4` according to the owner; it was not re-authored in this EdgeOS documentation update.
+- No local execution of the 180-minute report rebuild is claimed. The GitHub-only rebuild result remains subject to its workflow run.
+- Portfolio-Research reports zero open remote PRs after this batch.
 
