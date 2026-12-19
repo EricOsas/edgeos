@@ -1,5 +1,13 @@
 # EdgeOS changelog and evidence history
 
+## 2026-12-19 — RoboQuant showcase port batch 3: Prop Firm tab (branch `feat/roboquant-port-v2`)
+
+- Branch-only port of RoboQuant's Prop Firm showcase tab; no `main` change, no deployment, no runtime allowlist/config/auth/data change.
+- Commit `19967c8` on `feat/roboquant-port-v2` (`index.html`, `js/app.js`, `css/app.css`, +1809/−3): `logs/batch3a/` control block + deterministic block-bootstrap engine over recorded `daily_activity` closes emits `edgeos-prop3a-result` / `window.__prop3aResult()`; `logs/batch3b/` results renderer paints verdict, Simulated/Historical pass rates, Why Challenges Fail split bar, challenge equity paths canvas + filter chips, Historical Timeline heatmap and provenance. Existing `.prop-controls`/`#prop-rule-rows`/`#prop-summary` evaluation remains intact.
+- Verification: `logs/verify-batch3.cjs` failCount=0 Chrome 150 + Chromium 101 (NQ + Gold X9 × 1440/390 × light/dark); batch 1/2 verifiers still failCount=0 both engines; `node --check js/app.js` pass; Node tests 279/279. Evidence `logs/evidence/batch3-{chrome150,chromium101}.json`, `logs/evidence/batch3-shots/`.
+- Limits: RoboQuant live tab offline → control copy from static `prop.txt`, not live-measured. EdgeOS has no intraday MAE/MFE/OHLC/contract counts; those controls/rules show explicit unavailable states. Gold X9 recorded `daily_activity` totals ~$85.1M, flagged as data anomaly.
+- Reconciled with origin/main `777bb26` (docs + `tests/strategy-data-check.mjs` boundary only; runtime files unchanged).
+
 ## 2026-12-19 — static-check repair and remote branch audit
 
 - Kept `tests/strategy-data-check.mjs`; its completed-trade, 29-strategy, metric, source-hash and privacy invariants are relevant. Fixed only its source-slice boundary so the pure `strategyPeriodMetrics` function is evaluated without the browser-only `STATE` initializer.
