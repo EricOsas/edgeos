@@ -2929,3 +2929,282 @@ dialog.settings-sheet .title-actions { width: auto; margin: 0; justify-content: 
   #detail-tr-stats dt { font-size: 9px; }
   #detail-tr-stats dd { font-size: 10.5px; }
 }
+
+/* Batch 2a — css/app.css delta. Append at end of file; every rule is scoped to
+   the new Chart tab blocks inside #detail-chart. Theme tokens only. */
+
+#detail-chart-rolls {
+  margin: 0 0 12px;
+  padding: 10px 12px;
+  border: 1px solid var(--rule);
+  border-radius: 10px;
+  background: var(--recessed);
+  font-size: 11.5px;
+  line-height: 1.5;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+
+#detail-chart .chart-shell {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+
+#detail-chart .chart-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 10px;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+
+#detail-chart .chart-readout {
+  margin: 0;
+  flex: 1 1 220px;
+  min-width: 0;
+  font: 500 11.5px/1.5 "IBM Plex Mono", monospace;
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+
+#detail-chart .chart-tools {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+}
+
+#detail-chart .chart-tool {
+  min-height: 32px;
+  padding: 4px 12px;
+  font-size: 11.5px;
+  white-space: nowrap;
+}
+
+#detail-chart .chart-stage {
+  min-width: 0;
+}
+
+#detail-chart .chart-trade-wrap {
+  position: relative;
+  height: 420px;
+  width: 100%;
+  max-width: 100%;
+  border: 1px solid var(--rule);
+  border-radius: 10px;
+  background: var(--recessed);
+  overflow: hidden;
+}
+
+#detail-chart .chart-trade-wrap canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: pan-y;
+}
+
+#detail-chart .chart-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 10px;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+
+#detail-chart .chart-pager,
+#detail-chart .chart-zoom {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+
+#detail-chart .chart-step {
+  min-width: 34px;
+  min-height: 32px;
+  padding: 4px 10px;
+  justify-content: center;
+  font-size: 15px;
+  line-height: 1;
+}
+
+#detail-chart .chart-page {
+  min-width: 68px;
+  text-align: center;
+  white-space: nowrap;
+  font: 500 12px/1.4 "IBM Plex Mono", monospace;
+  font-variant-numeric: tabular-nums;
+  color: var(--text);
+}
+
+#detail-chart .chart-shift,
+#detail-chart #detail-chart-go {
+  min-height: 32px;
+  padding: 4px 9px;
+  font: 500 11.5px/1 "IBM Plex Mono", monospace;
+}
+
+#detail-chart button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+#detail-chart #detail-chart-status {
+  margin-top: 0;
+}
+
+#detail-chart #detail-chart-notice,
+#detail-chart #detail-chart-credit,
+#detail-chart #detail-chart-note {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+#detail-chart .chart-shell.is-unavailable .chart-foot,
+#detail-chart .chart-shell.is-unavailable .chart-trade-wrap {
+  display: none;
+}
+
+#detail-chart .chart-shell.is-fullscreen {
+  position: fixed;
+  inset: 0;
+  z-index: 420;
+  padding: 16px;
+  gap: 12px;
+  background: var(--surface);
+  overflow: hidden;
+}
+
+#detail-chart .chart-shell.is-fullscreen .chart-stage {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 0;
+  min-height: 0;
+}
+
+#detail-chart .chart-shell.is-fullscreen .chart-trade-wrap {
+  flex: 1 1 0;
+  height: auto;
+  min-height: 0;
+}
+
+@media (max-width: 560px) {
+  #detail-chart .chart-trade-wrap {
+    height: 300px;
+  }
+  #detail-chart .chart-readout {
+    flex-basis: 100%;
+  }
+  #detail-chart .chart-page {
+    min-width: 58px;
+  }
+}
+
+/* ============================================================================
+   Batch 2b — RoboQuant updated Risk tab port (patch.css).
+   Appended to css/app.css in the temp copy. Every selector is scoped under
+   #detail-risk or its popup #detail-risk-help-pop. Tokens only.
+   Chrome 101 safe: no color-mix, no :has, no nesting.
+   ============================================================================ */
+
+/* Commission line (reference nu: muted line, Commission value emphasized). */
+#detail-risk .showcase-commission { margin: 6px 0 12px; }
+#detail-risk #detail-risk-costs { margin: 6px 0 12px; }
+#detail-risk .showcase-rk-cost-amt { color: var(--negative); font-weight: 600; font-variant-numeric: tabular-nums; }
+
+/* Heading + 4-cell grid: 2 columns below 640px, 4 columns at 640px+. */
+#detail-risk .showcase-rk-head { font-size: 11px; font-weight: 600; line-height: 1.4; color: var(--text); margin: 0 0 8px; }
+#detail-risk .showcase-rk-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1px; background: var(--rule); border-radius: 6px; overflow: hidden; }
+@media (min-width: 640px) {
+  #detail-risk .showcase-rk-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+#detail-risk .showcase-rk-cell { min-width: 0; padding: 8px 10px; background: var(--surface); }
+#detail-risk .showcase-rk-label { font-size: 10px; line-height: 1.35; color: var(--muted); margin: 0 0 2px; }
+#detail-risk .showcase-rk-value { font-size: 12px; font-weight: 600; line-height: 1.4; color: var(--text); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+#detail-risk .showcase-rk-value.pos { color: var(--positive); }
+#detail-risk .showcase-rk-value.neg { color: var(--negative); }
+#detail-risk .showcase-rk-value.warn { color: var(--warning); }
+
+/* Dotted help trigger (reference: cursor-help + dotted bottom border). */
+#detail-risk .showcase-rk-help { cursor: help; border-bottom: 1px dotted var(--muted); padding-bottom: 1px; border-radius: 2px; }
+#detail-risk .showcase-rk-help:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* 95th-percentile simulated drawdown line + unavailable-basis note. */
+#detail-risk .showcase-rk-dd95 { margin: 6px 0 0; font-size: 10px; line-height: 1.45; color: var(--muted); }
+#detail-risk .showcase-rk-dd95-value { color: var(--text); font-weight: 500; font-variant-numeric: tabular-nums; }
+#detail-risk .chart-caption.showcase-rk-note { margin: 6px 0 0; font-size: 10px; line-height: 1.45; color: var(--muted); }
+
+/* Monte Carlo block. */
+#detail-risk #detail-risk-mc { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--rule); }
+#detail-risk .showcase-mc-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 0 0 8px; }
+#detail-risk .showcase-mc-title { margin: 0; }
+#detail-risk .showcase-mc-mode { display: inline-flex; align-items: center; height: 24px; border: 1px solid var(--rule); border-radius: 6px; overflow: hidden; }
+#detail-risk .showcase-mc-mode button { height: 100%; padding: 0 8px; font-size: 11px; line-height: 1; color: var(--muted); text-transform: capitalize; cursor: pointer; }
+#detail-risk .showcase-mc-mode button:hover { background: var(--recessed); color: var(--text); }
+#detail-risk .showcase-mc-mode button.active,
+#detail-risk .showcase-mc-mode button[aria-pressed="true"] { background: var(--nav-active); color: var(--accent); }
+#detail-risk .showcase-mc-mode button:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; border-radius: 0; }
+#detail-risk .showcase-mc-sims { display: inline-flex; align-items: center; gap: 6px; font-size: 11px; line-height: 1.2; color: var(--muted); }
+#detail-risk .showcase-mc-sims input { height: 24px; width: 80px; padding: 0 6px; border: 1px solid var(--rule); border-radius: 6px; background: var(--recessed); color: var(--text); font-size: 11px; font-variant-numeric: tabular-nums; }
+#detail-risk #detail-mc-seed2 { width: 96px; }
+#detail-risk .showcase-mc-run { height: 24px; padding: 0 10px; border: 1px solid var(--rule); border-radius: 6px; background: var(--recessed); color: var(--accent); font-size: 10px; font-weight: 500; line-height: 1; cursor: pointer; }
+#detail-risk .showcase-mc-run:hover:not(:disabled) { border-color: var(--accent); background: var(--nav-active); }
+#detail-risk .showcase-mc-run:disabled { opacity: 0.6; cursor: default; }
+#detail-risk .chart-caption.showcase-mc-status { margin: 0 0 8px; font-size: 11px; line-height: 1.45; }
+
+/* Results grid (same 2/4 column grid, tighter cells). */
+#detail-risk .showcase-mc-results { margin: 0 0 10px; }
+#detail-risk .showcase-mc-results .showcase-rk-cell { padding: 6px 8px; }
+#detail-risk .showcase-mc-results .showcase-rk-value { font-size: 11px; }
+
+/* Path chart. */
+#detail-risk .showcase-mc-chart-wrap { display: block; min-width: 0; }
+#detail-risk .showcase-mc-legend { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; margin: 0 0 6px; font-size: 10px; line-height: 1.4; color: var(--muted); }
+#detail-risk .showcase-mc-legend-item { display: inline-flex; align-items: center; gap: 6px; }
+#detail-risk .showcase-mc-legend .swatch { display: inline-block; width: 16px; height: 3px; border-radius: 999px; flex: none; }
+#detail-risk .showcase-mc-legend .swatch-original { background: var(--text); }
+#detail-risk .showcase-mc-legend .swatch-samples { background: linear-gradient(90deg, #38bdf8, #f472b6, #fbbf24); }
+#detail-risk .showcase-mc-legend .swatch-median { background: repeating-linear-gradient(90deg, var(--muted) 0 4px, transparent 4px 7px); }
+#detail-risk .showcase-mc-plot { position: relative; height: 240px; min-width: 0; overflow: hidden; }
+#detail-risk .showcase-mc-svg { display: block; width: 100%; height: 100%; color: var(--muted); }
+#detail-risk .showcase-mc-svg .mc-original { stroke: var(--text); }
+#detail-risk .showcase-mc-svg .mc-median { stroke: var(--text); }
+#detail-risk .showcase-mc-svg .mc-band { stroke: var(--muted); }
+#detail-risk .showcase-mc-svg .mc-sample { stroke-width: 1; }
+/* Sample palette: 600s in light, 300s in dark (default). Chrome 101 safe. */
+#detail-risk .showcase-mc-svg .mc-sample-0 { stroke: #38bdf8; }
+#detail-risk .showcase-mc-svg .mc-sample-1 { stroke: #818cf8; }
+#detail-risk .showcase-mc-svg .mc-sample-2 { stroke: #f472b6; }
+#detail-risk .showcase-mc-svg .mc-sample-3 { stroke: #fbbf24; }
+#detail-risk .showcase-mc-svg .mc-sample-4 { stroke: #4ade80; }
+#detail-risk .showcase-mc-svg .mc-sample-5 { stroke: #fb923c; }
+#detail-risk .showcase-mc-svg .mc-sample-6 { stroke: #a78bfa; }
+#detail-risk .showcase-mc-svg .mc-sample-7 { stroke: #2dd4bf; }
+[data-theme="light"] #detail-risk .showcase-mc-svg .mc-sample-0 { stroke: #0284c7; }
+[data-theme="light"] #detail-risk .showcase-mc-svg .mc-sample-1 { stroke: #4f46e5; }
+[data-theme="light"] #detail-risk .showcase-mc-svg .mc-sample-2 { stroke: #db2777; }
+[data-theme="light"] #detail-risk .showcase-mc-svg .mc-sample-3 { stroke: #d97706; }
+[data-theme="light"] #detail-risk .showcase-mc-svg .mc-sample-4 { stroke: #16a34a; }
+[data-theme="light"] #detail-risk .showcase-mc-svg .mc-sample-5 { stroke: #ea580c; }
+[data-theme="light"] #detail-risk .showcase-mc-svg .mc-sample-6 { stroke: #7c3aed; }
+[data-theme="light"] #detail-risk .showcase-mc-svg .mc-sample-7 { stroke: #0d9488; }
+#detail-risk .showcase-mc-axis { display: flex; justify-content: space-between; gap: 8px; margin-top: 4px; font-size: 9px; line-height: 1.3; color: var(--muted); font-variant-numeric: tabular-nums; font-family: "IBM Plex Mono", ui-monospace, monospace; }
+#detail-risk .showcase-mc-foot { margin: 2px 0 0; font-size: 9px; line-height: 1.45; color: var(--muted); opacity: 0.85; overflow-wrap: anywhere; }
+@media (max-width: 520px) {
+  #detail-risk .showcase-mc-plot { height: 200px; }
+}
+
+/* Help popover: fixed, clamped to viewport by JS; never widens the page. */
+#detail-risk-help-pop { position: fixed; z-index: 400; box-sizing: border-box; width: max-content; max-width: min(320px, calc(100vw - 16px)); padding: 10px 12px; border: 1px solid var(--rule); border-radius: 8px; background: var(--surface); color: var(--text); box-shadow: 0 8px 24px rgb(0 0 0 / 28%); font-family: var(--font-ui); font-size: 11px; line-height: 1.45; pointer-events: none; }
+#detail-risk-help-pop[hidden] { display: none; }
+#detail-risk-help-pop p { margin: 0; }
+#detail-risk-help-pop .showcase-help-label { font-size: 12px; font-weight: 600; color: var(--text); }
+#detail-risk-help-pop .showcase-help-summary { margin-top: 2px; color: var(--muted); }
+#detail-risk-help-pop .showcase-help-formula { margin: 6px 0 0; padding: 6px 8px; border-radius: 6px; background: var(--recessed); font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: 10px; line-height: 1.4; color: var(--text); white-space: pre-wrap; overflow-wrap: anywhere; word-break: break-word; }
+#detail-risk-help-pop .showcase-help-note { margin-top: 6px; font-size: 10px; color: var(--muted); }

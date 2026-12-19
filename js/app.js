@@ -7917,5 +7917,983 @@ if (connectElement) connectElement.addEventListener("click", () => {
       "Bounds describe this recorded sample, not a forecast.";
     section.hidden = false;
   }
+  /* ============================================================================
+     Batch 2a — RoboQuant Chart tab port (EdgeOS recorded-trade chart).
+
+     RoboQuant's Chart tab draws exchange OHLC candles with trade markers. EdgeOS
+     records no market bars, prices or contract-roll events, so this panel keeps
+     the reference frame (roll line, toolbar with Fit + full screen, readout line,
+     attribution, pager, window controls, lazy notice) and plots only real
+     recorded closed-trade net P&L on recorded exit timestamps. Every missing
+     input renders an explicit unavailable state; nothing is fabricated.
+     ============================================================================ */
+  const DETAIL_CHART_MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  const CHART_STATE = { key: "", rows: [], end: -1, count: 50, focus: null, hover: -1 };
+
+  function detailChartParse(ts) {
+    const m = /^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})(?::(\d{2}))?/.exec(String(ts || ""));
+    if (!m) return null;
+    return Date.UTC(+m[1], +m[2] - 1, +m[3], +m[4], +m[5], +(m[6] || 0));
+  }
+  function detailChartStamp(ts) {
+    const m = /^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})/.exec(String(ts || ""));
+    if (!m) return String(ts || "—");
+    return m[3] + " " + (DETAIL_CHART_MONTHS[+m[2] - 1] || m[2]) + " " + m[1] + " " + m[4] + ":" + m[5];
+  }
+  function detailChartWindow() {
+    const rows = CHART_STATE.rows, total = rows.length;
+    if (!total) return { shown: [], start: 0, end: -1 };
+    const end = Math.max(0, Math.min(total - 1, CHART_STATE.end < 0 ? total - 1 : CHART_STATE.end));
+    const count = Math.max(1, Math.min(total, CHART_STATE.count || 50));
+    const start = Math.max(0, end - count + 1);
+    return { shown: rows.slice(start, end + 1).map((row, i) => ({ row, index: start + i })), start, end };
+  }
+  function detailChartTheme() {
+    const css = getComputedStyle(document.documentElement);
+    const get = (name, fallback) => css.getPropertyValue(name).trim() || fallback;
+    return {
+      pos: get("--positive", "#3a9b76"), neg: get("--negative", "#d14d5c"),
+      rule: get("--rule", "#272c36"), muted: get("--muted", "#9aa1ae"),
+      text: get("--text", "#e9ebef"), accent: get("--accent", "#4b8ff7")
+    };
+  }
+  function detailChartFocus(win) {
+    const total = CHART_STATE.rows.length;
+    if (!total) return null;
+    const pick = CHART_STATE.hover >= 0 ? CHART_STATE.hover : (CHART_STATE.focus == null ? win.end : CHART_STATE.focus);
+    const row = CHART_STATE.rows[pick];
+    return row ? { row, index: pick } : null;
+  }
+  function detailChartReadout() {
+    const readout = $("#detail-chart-readout"), page = $("#detail-chart-page");
+    const total = CHART_STATE.rows.length, win = detailChartWindow();
+    const index = total ? (CHART_STATE.hover >= 0 ? CHART_STATE.hover : CHART_STATE.focus != null ? CHART_STATE.focus : win.end) : -1;
+    if (page) page.textContent = total ? (index + 1) + " / " + total : "– / –";
+    if (!readout) return;
+    const f = detailChartFocus(win);
+    if (!f) { readout.textContent = "OHLC readout unavailable — no market bars recorded"; return; }
+    const row = f.row;
+    readout.textContent = "Trade " + (f.index + 1) + " / " + total + " · " + String(row.side || "—") + " · " +
+      String(row.instrument || "—") + " · Qty " + row.quantity + " · " + detailChartStamp(row.exit_timestamp) +
+      " · Net " + fmtUsd(row.net_pnl);
+  }
+  function detailChartDraw() {
+    const canvas = $("#detail-chart-canvas");
+    if (!canvas || !CHART_STATE.rows.length) return;
+    const wrap = canvas.parentElement;
+    const w = wrap.clientWidth || 0, h = wrap.clientHeight || 0;
+    if (!w || !h) return;
+    const dpr = window.devicePixelRatio || 1;
+    canvas.width = Math.round(w * dpr);
+    canvas.height = Math.round(h * dpr);
+    canvas.style.width = "100%";
+    canvas.style.height = "100%";
+    const ctx = canvas.getContext("2d");
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, w, h);
+    const win = detailChartWindow();
+    if (!win.shown.length) return;
+    const theme = detailChartTheme();
+    const left = w <= 600 ? 56 : 86, right = 12, top = 14, bottom = 28;
+    const plotW = Math.max(10, w - left - right), plotH = Math.max(10, h - top - bottom);
+    const pts = win.shown;
+    const times = pts.map(p => detailChartParse(p.row.exit_timestamp));
+    const useTime = times.every(t => t != null);
+    const t0 = useTime ? times[0] : 0, tSpan = useTime ? (times[times.length - 1] - t0) || 1 : 1;
+    const xAt = i => left + (pts.length === 1 ? plotW / 2 : (useTime ? (times[i] - t0) / tSpan : i / (pts.length - 1)) * plotW);
+    const vals = pts.map(p => Number(p.row.net_pnl));
+    let minV = Math.min(0, ...vals), maxV = Math.max(0, ...vals);
+    if (minV === maxV) { maxV += 1; minV -= 1; }
+    const span = maxV - minV, lo = minV - span * 0.08, hi = maxV + span * 0.08;
+    const yAt = v => top + (1 - (v - lo) / (hi - lo)) * plotH;
+    canvas._chartLayout = { start: win.start, end: win.end, xs: pts.map((_, i) => xAt(i)) };
+    ctx.font = "10px \"IBM Plex Mono\", monospace";
+    ctx.lineWidth = 1;
+    for (let k = 0; k <= 4; k++) {
+      const v = lo + (hi - lo) * (k / 4), y = Math.round(yAt(v)) + 0.5;
+      ctx.strokeStyle = theme.rule;
+      ctx.beginPath(); ctx.moveTo(left, y); ctx.lineTo(w - right, y); ctx.stroke();
+      ctx.fillStyle = theme.muted; ctx.textAlign = "right"; ctx.textBaseline = "middle";
+      ctx.fillText(fmtUsd(v, false), left - 8, y);
+    }
+    const zy = Math.round(yAt(0)) + 0.5;
+    ctx.strokeStyle = theme.muted;
+    ctx.beginPath(); ctx.moveTo(left, zy); ctx.lineTo(w - right, zy); ctx.stroke();
+    const labelCount = Math.max(1, Math.min(5, Math.floor(plotW / 96) + 1));
+    ctx.fillStyle = theme.muted; ctx.textBaseline = "top"; ctx.textAlign = "center";
+    const seen = {};
+    for (let k = 0; k < labelCount; k++) {
+      const i = labelCount === 1 ? 0 : Math.round(k * (pts.length - 1) / (labelCount - 1));
+      const d = String(pts[i].row.exit_timestamp || "").slice(0, 10);
+      if (seen[d]) continue;
+      seen[d] = true;
+      ctx.fillText(d, xAt(i), top + plotH + 8);
+    }
+    const bw = Math.max(2, Math.min(14, plotW / pts.length * 0.62));
+    const focusIdx = CHART_STATE.hover >= 0 ? CHART_STATE.hover : (CHART_STATE.focus != null ? CHART_STATE.focus : win.end);
+    pts.forEach((p, i) => {
+      const v = Number(p.row.net_pnl), x = xAt(i), y = yAt(v), y0 = yAt(0);
+      ctx.fillStyle = v >= 0 ? theme.pos : theme.neg;
+      ctx.globalAlpha = p.index === focusIdx ? 1 : 0.72;
+      ctx.fillRect(Math.round(x - bw / 2), Math.round(Math.min(y, y0)), Math.max(1, Math.round(bw)), Math.max(1, Math.round(Math.abs(y0 - y))));
+      ctx.globalAlpha = 1;
+    });
+    if (CHART_STATE.hover >= win.start && CHART_STATE.hover <= win.end) {
+      const hx = Math.round(xAt(CHART_STATE.hover - win.start)) + 0.5;
+      ctx.strokeStyle = theme.accent;
+      ctx.setLineDash([3, 3]);
+      ctx.beginPath(); ctx.moveTo(hx, top); ctx.lineTo(hx, top + plotH); ctx.stroke();
+      ctx.setLineDash([]);
+    }
+    canvas.setAttribute("aria-label", "Recorded closed-trade net P&L, " + pts.length + " trades from " +
+      String(pts[0].row.exit_timestamp || "").slice(0, 10) + " to " + String(pts[pts.length - 1].row.exit_timestamp || "").slice(0, 10) +
+      ". No OHLC market bars are recorded.");
+  }
+  function detailChartUpdate() {
+    const total = CHART_STATE.rows.length;
+    if (!total) { detailChartUnavailable("No completed trades are available to plot."); return; }
+    const win = detailChartWindow(), shown = win.shown.length;
+    const notice = $("#detail-chart-notice");
+    if (notice) notice.textContent = shown >= total
+      ? "Showing " + total + " of " + total + " trades: the chart has loaded every recorded trade."
+      : "Showing " + shown + " of " + total + " trades: the chart has loaded the " + shown + " most recent recorded trades. Scroll to load more trades.";
+    detailChartReadout();
+    detailChartDraw();
+  }
+  function detailChartUnavailable(message) {
+    const shell = $("#detail-chart-shell"), status = $("#detail-chart-status"), wrap = $("#detail-chart-wrap");
+    if (shell && shell.classList.contains("is-fullscreen")) detailChartToggleFull(false);
+    if (shell) shell.classList.add("is-unavailable");
+    if (status) { status.hidden = false; status.textContent = message; }
+    if (wrap) wrap.hidden = true;
+    $$("#detail-chart-shell button").forEach(b => { b.disabled = true; });
+    const readout = $("#detail-chart-readout"); if (readout) readout.textContent = "OHLC readout unavailable — no market bars recorded";
+    const page = $("#detail-chart-page"); if (page) page.textContent = "– / –";
+    const notice = $("#detail-chart-notice"); if (notice) notice.textContent = "";
+    const canvas = $("#detail-chart-canvas"); if (canvas) canvas._chartLayout = null;
+  }
+  function detailChartReady() {
+    const shell = $("#detail-chart-shell"), status = $("#detail-chart-status"), wrap = $("#detail-chart-wrap");
+    if (shell) shell.classList.remove("is-unavailable");
+    if (status) { status.hidden = true; status.textContent = ""; }
+    if (wrap) wrap.hidden = false;
+    $$("#detail-chart-shell button").forEach(b => { b.disabled = false; });
+  }
+  function detailChartFit() {
+    const total = CHART_STATE.rows.length;
+    if (!total) return;
+    CHART_STATE.count = total;
+    CHART_STATE.end = total - 1;
+    CHART_STATE.focus = null;
+    CHART_STATE.hover = -1;
+    detailChartUpdate();
+  }
+  function detailChartStep(delta) {
+    const total = CHART_STATE.rows.length;
+    if (!total) return;
+    const win = detailChartWindow();
+    const base = CHART_STATE.focus != null ? CHART_STATE.focus : win.end;
+    const next = Math.max(0, Math.min(total - 1, base + delta));
+    CHART_STATE.focus = next;
+    CHART_STATE.hover = -1;
+    if (next < win.start) CHART_STATE.end = Math.min(total - 1, next + CHART_STATE.count - 1);
+    else if (next > win.end) CHART_STATE.end = next;
+    detailChartUpdate();
+  }
+  function detailChartShift(days) {
+    const rows = CHART_STATE.rows;
+    if (!rows.length || !days) return;
+    const win = detailChartWindow();
+    const base = detailChartParse(rows[win.end].exit_timestamp);
+    if (base == null) return;
+    const target = base + days * 86400000;
+    let end = win.end;
+    if (days > 0) {
+      while (end + 1 < rows.length && (detailChartParse(rows[end + 1].exit_timestamp) ?? Infinity) <= target) end++;
+    } else {
+      while (end > 0 && (detailChartParse(rows[end].exit_timestamp) ?? -Infinity) > target) end--;
+    }
+    CHART_STATE.end = end;
+    CHART_STATE.focus = null;
+    CHART_STATE.hover = -1;
+    detailChartUpdate();
+  }
+  function detailChartLoadEarlier() {
+    const total = CHART_STATE.rows.length, win = detailChartWindow();
+    if (!total || win.start === 0) return;
+    CHART_STATE.count = Math.min(total, (win.end - win.start + 1) + 25);
+    detailChartUpdate();
+  }
+  function detailChartToggleFull(force) {
+    const shell = $("#detail-chart-shell"), button = $("#detail-chart-fullscreen");
+    if (!shell || !button) return;
+    const next = force != null ? !!force : !shell.classList.contains("is-fullscreen");
+    shell.classList.toggle("is-fullscreen", next);
+    button.setAttribute("aria-pressed", String(next));
+    button.title = next ? "Restore chart from full screen" : "Maximize chart to full screen";
+    button.textContent = next ? "Exit full screen" : "Full screen";
+    if (next) CHART_STATE.hover = -1;
+    if (CHART_STATE.rows.length) { detailChartReadout(); detailChartDraw(); }
+  }
+  function detailChartPointer(event) {
+    const canvas = $("#detail-chart-canvas"), layout = canvas && canvas._chartLayout;
+    if (!layout || !layout.xs.length) return;
+    const rect = canvas.getBoundingClientRect();
+    const x = event.clientX - rect.left;
+    let best = -1, dist = Infinity;
+    layout.xs.forEach((px, i) => { const d = Math.abs(px - x); if (d < dist) { dist = d; best = i; } });
+    const idx = best >= 0 ? layout.start + best : -1;
+    if (idx !== CHART_STATE.hover) { CHART_STATE.hover = idx; detailChartReadout(); detailChartDraw(); }
+  }
+  async function renderDetailChart() {
+    const strategy = STATE.detail;
+    const shell = $("#detail-chart-shell"), status = $("#detail-chart-status");
+    if (!strategy || !shell || !status) return;
+    const key = strategy.platform + "::" + strategy.name + "|" + STATE.timeRange;
+    const fresh = CHART_STATE.key !== key;
+    if (fresh) {
+      CHART_STATE.key = key; CHART_STATE.rows = []; CHART_STATE.end = -1; CHART_STATE.count = 50;
+      CHART_STATE.focus = null; CHART_STATE.hover = -1;
+      if (shell.classList.contains("is-fullscreen")) detailChartToggleFull(false);
+    }
+    const rolls = $("#detail-chart-rolls");
+    if (rolls) rolls.textContent = "Contract rolls: unavailable — the export records no contract-roll events or roll gap, so rolled contracts and roll dates cannot be plotted.";
+    if (fresh || !CHART_STATE.rows.length) {
+      status.hidden = false; status.textContent = "Loading completed trades…";
+      const wrap = $("#detail-chart-wrap"); if (wrap) wrap.hidden = true;
+    }
+    try {
+      const range = STATE.timeRange;
+      const data = await loadStrategyTrades();
+      if (STATE.detail !== strategy || STATE.detailTab !== "chart" || STATE.timeRange !== range || CHART_STATE.key !== key) return;
+      const entry = data[strategy.platform + "::" + strategy.name];
+      if (!entry || entry.platform !== strategy.platform || entry.strategy !== strategy.name || !Array.isArray(entry.rows)) throw new Error("Invalid trade data");
+      if (!entry.available) {
+        CHART_STATE.rows = []; CHART_STATE.end = -1;
+        detailChartUnavailable("No completed trade rows and no OHLC market bars are recorded for this report, so the Chart tab has nothing to plot. Prices, candles, entry/exit price markers and contract-roll gaps are unavailable. The daily equity curve sits in the card above.");
+        return;
+      }
+      const dates = new Set(detailSeries(strategy).map(point => point.d));
+      const rows = (range === "all" ? entry.rows : entry.rows.filter(row => dates.has(row.exit_timestamp.slice(0, 10))))
+        .slice().sort((a, b) => String(a.exit_timestamp).localeCompare(String(b.exit_timestamp)));
+      if (!rows.every(row => Number.isFinite(row.net_pnl) && Number.isFinite(row.quantity) && row.quantity > 0 && [row.entry_timestamp, row.exit_timestamp, row.instrument, row.side].every(value => typeof value === "string"))) throw new Error("Invalid trade rows");
+      if (!rows.length) {
+        CHART_STATE.rows = []; CHART_STATE.end = -1;
+        detailChartUnavailable("No completed trades fall inside the selected period, so there are no recorded trade points to plot. The equity curve sits in the card above.");
+        return;
+      }
+      CHART_STATE.rows = rows;
+      if (CHART_STATE.end < 0 || CHART_STATE.end >= rows.length) {
+        CHART_STATE.end = rows.length - 1;
+        CHART_STATE.count = Math.min(rows.length, 50);
+      }
+      detailChartReady();
+      detailChartUpdate();
+    } catch (_) {
+      strategyTradesPromise = null;
+      if (STATE.detail !== strategy || STATE.detailTab !== "chart") return;
+      CHART_STATE.rows = []; CHART_STATE.end = -1;
+      detailChartUnavailable("Completed trades could not load, so the recorded trade chart cannot be drawn. Select the Chart tab again to retry.");
+    }
+  }
+
+  /* Batch 2a hooks: the later binding wraps setDetailTab for every caller (tab
+     click, renderDetail, variant change); time-range changes redraw separately. */
+  const detailChartSetDetailTab = setDetailTab;
+  setDetailTab = function (tab) {
+    detailChartSetDetailTab(tab);
+    if (tab === "chart") { if (STATE.detail) renderDetailChart(); }
+    else { const shell = $("#detail-chart-shell"); if (shell && shell.classList.contains("is-fullscreen")) detailChartToggleFull(false); }
+  };
+  $$("#detail-time-range .time-btn[data-range]").forEach(btn => btn.addEventListener("click", () => {
+    if (STATE.detail && STATE.detailTab === "chart") renderDetailChart();
+  }));
+  $("#detail-chart-fit")?.addEventListener("click", detailChartFit);
+  $("#detail-chart-fullscreen")?.addEventListener("click", () => detailChartToggleFull());
+  $("#detail-chart-prev")?.addEventListener("click", () => detailChartStep(-1));
+  $("#detail-chart-next")?.addEventListener("click", () => detailChartStep(1));
+  $("#detail-chart-go")?.addEventListener("click", () => {
+    if (!CHART_STATE.rows.length) return;
+    CHART_STATE.end = CHART_STATE.rows.length - 1;
+    CHART_STATE.focus = null;
+    CHART_STATE.hover = -1;
+    detailChartUpdate();
+  });
+  $$("#detail-chart-shell .chart-shift").forEach(btn => btn.addEventListener("click", () => {
+    if (CHART_STATE.rows.length) detailChartShift(Number(btn.dataset.chartShift) || 0);
+  }));
+  const detailChartCanvas = $("#detail-chart-canvas");
+  if (detailChartCanvas) {
+    detailChartCanvas.addEventListener("pointermove", detailChartPointer);
+    detailChartCanvas.addEventListener("pointerleave", () => {
+      if (CHART_STATE.hover !== -1) { CHART_STATE.hover = -1; detailChartReadout(); detailChartDraw(); }
+    });
+    detailChartCanvas.addEventListener("wheel", event => {
+      if (!CHART_STATE.rows.length) return;
+      if (event.deltaX < 0 || event.deltaY < 0) { event.preventDefault(); detailChartLoadEarlier(); }
+    }, { passive: false });
+  }
+  document.addEventListener("keydown", event => {
+    if (event.key === "Escape" && $("#detail-chart-shell")?.classList.contains("is-fullscreen")) {
+      event.preventDefault();
+      detailChartToggleFull(false);
+    }
+  });
+  if (window.MutationObserver) {
+    new MutationObserver(() => {
+      if (STATE.detailTab === "chart" && STATE.active === "detail" && CHART_STATE.rows.length) detailChartDraw();
+    }).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+  }
+  if (window.ResizeObserver) {
+    const detailChartWrap = $("#detail-chart-wrap");
+    if (detailChartWrap) {
+      let chartResizeFrame = 0;
+      new ResizeObserver(() => {
+        if (chartResizeFrame) return;
+        chartResizeFrame = requestAnimationFrame(() => {
+          chartResizeFrame = 0;
+          if (STATE.detailTab === "chart" && STATE.active === "detail" && CHART_STATE.rows.length) detailChartDraw();
+        });
+      }).observe(detailChartWrap);
+    }
+  }
+
+  /* ============================================================================
+     Batch 2b — RoboQuant updated Risk tab port (patch.js appended before load();).
+
+     Overrides the hoisted `renderDetailRisk` declared earlier in this IIFE, so
+     the Risk tab renders the reference layout: commission line, Advanced Risk
+     Metrics 4-cell grid, 95th-percentile simulated drawdown line, Monte Carlo
+     block (reshuffle/bootstrap toggle, Simulations + Seed inputs, Run, results
+     grid, path chart). The old hidden `#detail-mc-detail` stays in the DOM only
+     so its load-time `#detail-mc-run` listener keeps attaching safely; it is
+     never shown and its handler receives no clicks.
+
+     Every number is computed locally from data/strategy-trades.json rows. The
+     export has no account-equity/starting-capital base, so Risk of Ruin, return
+     percentages and percentage drawdowns are unavailable and shown as "—"; the
+     Monte Carlo runs in USD from the recorded zero baseline (peak-to-trough USD
+     drawdown, P(profit) = share of paths ending above 0).
+
+     No Element.checkVisibility, no Array.prototype.toSorted, no color-mix:
+     Chrome 101 compatible.
+     ============================================================================ */
+  const RK_HELP = {
+    risk_of_ruin: {
+      label: "Risk of Ruin",
+      summary: "Chance the account would hit zero if the same trades came in a random order with repeats.",
+      formula: "RoR = #(paths where equity ≤ 0 at any point) ÷ #paths\neach path: start at E₀ and add the N trade P&Ls in a simulated order",
+      note: "Computed in your browser from per-trade P&L starting at the run's initial capital. Needs ≥ 5 trades. The risk card uses 2000 paths drawn with replacement; the Monte Carlo panel uses your chosen number of paths, reshuffled (same trades, new order) or bootstrapped (drawn with replacement)."
+    },
+    expectancy: {
+      label: "Expectancy",
+      summary: "Average money you can expect to make or lose per trade.",
+      formula: "Expectancy = W × AvgWin − (1 − W) × |AvgLoss|, W = win rate",
+      note: "A trade with net P&L of exactly 0 counts as a loss."
+    },
+    kelly: {
+      label: "Kelly Fraction",
+      summary: "Theoretical share of capital to risk per trade to maximize long-run growth. Most traders use a fraction of it.",
+      formula: "Kelly = W − (1 − W) ÷ Payoff, Payoff = AvgWin ÷ |AvgLoss|",
+      note: 'Computed in your browser from the reported win rate and averages. Full Kelly; negative means no edge. Shows "–" when the payoff is 0 or undefined.'
+    },
+    payoff: {
+      label: "Payoff Ratio (Avg R:R)",
+      summary: "How big the average win is compared with the average loss.",
+      formula: "Payoff = AvgWin ÷ |AvgLoss|",
+      note: 'With no losing trades it is undefined and shows "–".'
+    },
+    dd95: {
+      label: "95th-percentile Drawdown",
+      summary: "A bad-but-plausible drawdown: 95% of simulated trade sequences had a smaller worst drop.",
+      formula: "DD95 = 95th percentile of max DD % over 2000 resampled paths (ruined path = 100%)",
+      note: "Computed in your browser from per-trade P&L (closed trades only) starting at the run's initial capital. Needs ≥ 5 trades."
+    },
+    monte_carlo: {
+      label: "Monte Carlo",
+      summary: "Re-runs your trades in many random orders to show the range of outcomes luck alone could produce.",
+      formula: "Reshuffle: random permutation of the N trades (same final P&L, different path)\nBootstrap: N trades drawn with replacement\nBands = 5/25/50/75/95th percentiles of return %; P(profit) = share of paths ending above E₀",
+      note: "Computed in your browser from per-trade P&L starting at the run's initial capital. Needs ≥ 5 trades."
+    }
+  };
+
+  const RK_MC_DEFAULT_SIMS = 1000;
+  const RK_MC_MIN_SIMS = 100;
+  const RK_MC_MAX_SIMS = 20000;
+  const RK_MC_STEP = 100;
+  const RK_DEFAULT_SEED = 41729;
+  const RK_MAX_SEED = 4294967295;
+  const RK_MAX_TRADE_EVALS = 40000000;
+  const RK_MAX_SAMPLE_PATHS = 60;
+
+  /* ---------------------------------------------------------------------------
+     Monte Carlo engine (USD baseline, zero starting equity).
+
+     Reference algorithm (RoboQuant bundle module 16554, function k):
+       - LCG: state = (1664525*state + 0x3c6ef35f) mod 2^32, uniform = state/2^32
+       - seed = (0x9e3779b1 * tradeCount + 40503 * sims + (bootstrap ? 1 : 0))
+         (EdgeOS keeps an explicit user seed, default 41729, mixed in with ^.)
+       - reshuffle: weighted draw without replacement via a Fenwick tree
+       - bootstrap: weighted draw with replacement via CDF inverse (binary search)
+       - per path: start at initial capital, add N draws, track equity peak,
+         max DD fraction = (peak - equity) / peak, ruin when equity <= 0
+       - steps = 0..min(N,140) mapped to Math.round(e/o * N)
+       - returns p5/p25/p50/p75/p95, samples (up to 60 paths), finalP5/P50/P95,
+         probProfit, riskOfRuin, medianMaxDdPct, sims, method, trades
+
+     EdgeOS has no starting capital (E0), so initialCapital is 0 and results are
+     in USD: equity value = net USD P&L from the recorded zero baseline, and the
+     max drawdown is reported both as a fraction of the running peak and as USD
+     peak-to-trough (medianMaxDdPct / medianMaxDdUsd). P(profit) is the share of
+     paths ending > 0 (threshold 0 = start baseline).
+     --------------------------------------------------------------------------- */
+  function rkLcg(state) {
+    let t = state >>> 0;
+    return () => { t = (1664525 * t + 0x3c6ef35f) >>> 0; return t / 0x100000000; };
+  }
+  function rkFenwick(values, counts, total, rng) {
+    const n = counts.length;
+    const tree = new Float64Array(n + 1);
+    let size = 1;
+    while (size * 2 <= n) size *= 2;
+    let remaining = total;
+    return {
+      reset() {
+        tree.fill(0);
+        for (let i = 0; i < n; i++) tree[i + 1] = counts[i];
+        for (let i = 1; i <= n; i++) { const j = i + (i & -i); if (j <= n) tree[j] += tree[i]; }
+        remaining = total;
+      },
+      draw() {
+        let target = Math.floor(rng() * remaining);
+        let idx = 0;
+        for (let step = size; step > 0; step >>= 1) {
+          const next = idx + step;
+          if (next <= n && tree[next] <= target) { idx = next; target -= tree[next]; }
+        }
+        for (let i = idx + 1; i <= n; i += i & -i) tree[i] -= 1;
+        remaining -= 1;
+        return values[idx];
+      }
+    };
+  }
+  function rkCdf(values, counts, total, rng) {
+    const n = counts.length;
+    const cdf = new Float64Array(n);
+    let running = 0;
+    for (let i = 0; i < n; i++) { running += counts[i]; cdf[i] = running; }
+    return () => {
+      const target = Math.floor(rng() * total);
+      let lo = 0, hi = n - 1;
+      while (lo < hi) { const mid = (lo + hi) >> 1; if (cdf[mid] > target) hi = mid; else lo = mid + 1; }
+      return values[lo];
+    };
+  }
+  function rkQuantile(sorted, q) {
+    return sorted[Math.max(0, Math.min(sorted.length - 1, Math.floor(sorted.length * q)))];
+  }
+  function rkSortedNumbers(arr) {
+    return Float64Array.from(arr).sort();
+  }
+
+  /* Build the trade multiset once per scope: sorted unique P&L values + counts. */
+  function rkMultiset(rows) {
+    const map = new Map();
+    for (const row of rows) {
+      const v = row.net_pnl;
+      map.set(v, (map.get(v) || 0) + 1);
+    }
+    const values = Float64Array.from(map.keys()).sort();
+    const counts = new Float64Array(values.length);
+    for (let i = 0; i < values.length; i++) counts[i] = map.get(values[i]);
+    return { values, counts, n: rows.length, total: rows.length };
+  }
+
+  /* Runs the reference Monte Carlo on a per-trade P&L multiset in USD. */
+  function rkMonteCarlo(multiset, sims, method, seed) {
+    const n = multiset.n;
+    if (n < 5) return null;
+    let seedBase = (0x9e3779b1 * n + 40503 * sims + (method === "bootstrap" ? 1 : 0)) >>> 0;
+    seedBase = (seedBase ^ ((seed || RK_DEFAULT_SEED) >>> 0)) >>> 0;
+    if (!seedBase) seedBase = 1;
+    const rng = rkLcg(seedBase);
+    const stepsN = Math.min(n, 140);
+    const steps = [];
+    for (let e = 0; e <= stepsN; e++) steps.push(Math.round(e / stepsN * n));
+    const stepCount = steps.length;
+    const bands = [];
+    for (let i = 0; i < stepCount; i++) bands.push(new Float64Array(sims));
+    const finals = new Float64Array(sims);
+    const maxDdPct = new Float64Array(sims);
+    const maxDdUsd = new Float64Array(sims);
+    let ruined = 0;
+    const stride = Math.max(1, Math.floor(sims / RK_MAX_SAMPLE_PATHS));
+    const samples = [];
+    const withReplacement = method === "bootstrap";
+    const cdfDraw = withReplacement ? rkCdf(multiset.values, multiset.counts, multiset.total, rng) : null;
+    const fenwick = withReplacement ? null : rkFenwick(multiset.values, multiset.counts, multiset.total, rng);
+    for (let s = 0; s < sims; s++) {
+      if (fenwick) fenwick.reset();
+      let equity = 0, peak = 0, dd = 0, ddUsd = 0, wasRuined = false, stepIdx = 0;
+      if (steps[0] === 0) { bands[0][s] = 0; stepIdx = 1; }
+      const sample = s % stride === 0 && samples.length < RK_MAX_SAMPLE_PATHS ? [0] : null;
+      for (let t = 0; t < n; t++) {
+        equity += cdfDraw ? cdfDraw() : fenwick.draw();
+        if (equity > peak) peak = equity;
+        const drop = peak - equity;
+        if (drop > ddUsd) ddUsd = drop;
+        const frac = peak > 0 ? drop / peak : (equity < 0 ? 1 : 0);
+        if (frac > dd) dd = frac;
+        if (equity <= 0) wasRuined = true;
+        while (stepIdx < stepCount && steps[stepIdx] === t + 1) {
+          bands[stepIdx][s] = equity;
+          if (sample) sample.push(equity);
+          stepIdx++;
+        }
+      }
+      finals[s] = equity;
+      maxDdPct[s] = 100 * dd;
+      maxDdUsd[s] = ddUsd;
+      if (wasRuined) ruined++;
+      if (sample) samples.push(sample);
+    }
+    const bandSorted = bands.map(rkSortedNumbers);
+    const sortedFinal = rkSortedNumbers(finals);
+    const sortedDdPct = rkSortedNumbers(maxDdPct);
+    const sortedDdUsd = rkSortedNumbers(maxDdUsd);
+    let profit = 0;
+    for (let i = 0; i < sims; i++) if (finals[i] > 0) profit++;
+    return {
+      steps, sims, method, trades: n,
+      p5: bandSorted.map(a => rkQuantile(a, 0.05)),
+      p25: bandSorted.map(a => rkQuantile(a, 0.25)),
+      p50: bandSorted.map(a => rkQuantile(a, 0.50)),
+      p75: bandSorted.map(a => rkQuantile(a, 0.75)),
+      p95: bandSorted.map(a => rkQuantile(a, 0.95)),
+      samples,
+      finalP5: rkQuantile(sortedFinal, 0.05),
+      finalP50: rkQuantile(sortedFinal, 0.50),
+      finalP95: rkQuantile(sortedFinal, 0.95),
+      probProfit: profit / sims,
+      riskOfRuin: ruined / sims,
+      medianMaxDdPct: rkQuantile(sortedDdPct, 0.50),
+      medianMaxDdUsd: rkQuantile(sortedDdUsd, 0.50)
+    };
+  }
+
+  /* Risk card stats: same formulas as the reference (module 16554, function x):
+     W = win rate, AvgWin/AvgLoss = averages, Payoff = AvgWin / |AvgLoss|,
+     Kelly = W - (1 - W) / Payoff. Expectancy comes from the same ledger metrics
+     as the Results tab. Risk of Ruin needs E0, so it is never estimated here. */
+  function rkRiskStats(metrics) {
+    const w = (metrics.winRate || 0) / 100;
+    const avgWin = metrics.avgWin || 0;
+    const avgLoss = Math.abs(metrics.avgLoss || 0);
+    const payoff = avgLoss > 0 ? avgWin / avgLoss : null;
+    const kellyPct = payoff && payoff > 0 ? 100 * (w - (1 - w) / payoff) : null;
+    return { kellyPct, payoff, expectancy: metrics.expectancy || 0 };
+  }
+
+  /* 2000-path bootstrap drawdown in USD from the zero baseline, for the
+     "95th-percentile simulated drawdown" line. Deterministic per trade count
+     (reference LCG seed 7919 * N); the percentage form needs E0. */
+  function rkDrawdown95Usd(multiset) {
+    if (multiset.n < 5) return null;
+    const paths = 2000;
+    const rng = rkLcg((7919 * multiset.n) >>> 0);
+    const draw = rkCdf(multiset.values, multiset.counts, multiset.total, rng);
+    const dd = [];
+    for (let p = 0; p < paths; p++) {
+      let equity = 0, peak = 0, worst = 0;
+      for (let t = 0; t < multiset.n; t++) {
+        equity += draw();
+        if (equity > peak) peak = equity;
+        const amount = peak - equity;
+        if (amount > worst) worst = amount;
+      }
+      dd.push(worst);
+    }
+    dd.sort((a, b) => a - b);
+    return dd[Math.min(dd.length - 1, Math.floor(0.95 * paths))];
+  }
+
+  /* ---------------------------------------------------------------------------
+     DOM rendering
+     --------------------------------------------------------------------------- */
+  function rkEl(tag, className, text) {
+    const el = document.createElement(tag);
+    if (className) el.className = className;
+    if (text !== undefined) el.textContent = text;
+    return el;
+  }
+  function rkUsdSigned(v) {
+    if (!Number.isFinite(v)) return "—";
+    return (v < 0 ? "-" : "+") + "$" + Math.abs(v).toFixed(0);
+  }
+  function rkUsdPlain(v) {
+    if (!Number.isFinite(v)) return "—";
+    return (v < 0 ? "-" : "") + "$" + Math.abs(v).toFixed(0);
+  }
+  function rkUsdCompact(v) {
+    if (!Number.isFinite(v)) return "—";
+    const sign = v < 0 ? "-" : "";
+    const a = Math.abs(v);
+    if (a >= 1e6) return sign + "$" + (a / 1e6).toFixed(2) + "M";
+    if (a >= 1e3) return sign + "$" + (a / 1e3).toFixed(1) + "K";
+    return sign + "$" + a.toFixed(0);
+  }
+
+  /* Help popovers: one shared element appended to body; shown on hover/focus
+     of any [data-help] trigger and positioned fixed inside the viewport. */
+  let rkHelpPop = null;
+  let rkHelpOwner = null;
+  function rkCloseHelp() {
+    if (rkHelpPop) rkHelpPop.hidden = true;
+    if (rkHelpOwner) rkHelpOwner.setAttribute("aria-expanded", "false");
+    rkHelpOwner = null;
+  }
+  function rkShowHelp(trigger) {
+    if (!rkHelpPop || !trigger) return;
+    const info = RK_HELP[trigger.dataset.help];
+    if (!info) return;
+    rkHelpPop.replaceChildren();
+    rkHelpPop.append(rkEl("p", "showcase-help-label", info.label));
+    if (info.summary) rkHelpPop.append(rkEl("p", "showcase-help-summary", info.summary));
+    if (info.formula) rkHelpPop.append(rkEl("pre", "showcase-help-formula", info.formula));
+    if (info.note) rkHelpPop.append(rkEl("p", "showcase-help-note", info.note));
+    rkHelpPop.hidden = false;
+    rkHelpOwner = trigger;
+    trigger.setAttribute("aria-expanded", "true");
+    const r = trigger.getBoundingClientRect();
+    const pop = rkHelpPop;
+    const pw = pop.offsetWidth || 280, ph = pop.offsetHeight || 120;
+    let left = r.left + r.width / 2 - pw / 2;
+    const maxLeft = Math.max(8, innerWidth - pw - 8);
+    if (left < 8) left = 8;
+    if (left > maxLeft) left = maxLeft;
+    let top = r.top - ph - 8;
+    if (top < 8) top = r.bottom + 8;
+    const maxTop = Math.max(8, innerHeight - ph - 8);
+    if (top > maxTop) top = maxTop;
+    pop.style.left = Math.round(left) + "px";
+    pop.style.top = Math.round(top) + "px";
+  }
+  function rkInitHelp() {
+    if (rkHelpPop || !document.body) return;
+    rkHelpPop = rkEl("div", "showcase-help-pop");
+    rkHelpPop.id = "detail-risk-help-pop";
+    rkHelpPop.setAttribute("role", "tooltip");
+    rkHelpPop.hidden = true;
+    document.body.append(rkHelpPop);
+    document.addEventListener("pointerover", e => {
+      const trigger = e.target && e.target.closest ? e.target.closest("[data-help]") : null;
+      if (trigger) rkShowHelp(trigger);
+    });
+    document.addEventListener("pointerout", e => {
+      const trigger = e.target && e.target.closest ? e.target.closest("[data-help]") : null;
+      if (trigger && trigger === rkHelpOwner) rkCloseHelp();
+    });
+    document.addEventListener("focusin", e => {
+      const trigger = e.target && e.target.closest ? e.target.closest("[data-help]") : null;
+      if (trigger) rkShowHelp(trigger);
+    });
+    document.addEventListener("focusout", e => {
+      const trigger = e.target && e.target.closest ? e.target.closest("[data-help]") : null;
+      if (trigger && trigger === rkHelpOwner) rkCloseHelp();
+    });
+    document.addEventListener("keydown", e => {
+      if (e.key === "Escape" && rkHelpOwner) rkCloseHelp();
+    });
+    window.addEventListener("resize", () => { if (rkHelpOwner) rkCloseHelp(); });
+  }
+
+  function rkSetCell(id, text, tone) {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.textContent = text;
+    el.className = "showcase-rk-value" + (tone ? " " + tone : "");
+  }
+
+  function rkPaintCosts(el, commission) {
+    const amount = rkEl("span", "showcase-rk-cost-amt", (commission >= 0 ? "+$" : "-$") + Math.abs(commission).toFixed(2));
+    el.replaceChildren(document.createTextNode("Commission "), amount, document.createTextNode(" · included in Net P&L"));
+    el.hidden = false;
+  }
+
+  /* Results grid for the Monte Carlo block. All figures are USD because E0 is
+     absent: median net P&L, signed 5–95% USD range, P(profit) share ending > 0,
+     and median peak-to-trough max drawdown in USD. */
+  function rkRenderMcResults(output) {
+    const grid = document.getElementById("detail-mc-result-grid");
+    if (!grid) return;
+    const cells = [
+      { label: "Median return (USD)", value: rkUsdSigned(output.finalP50), tone: output.finalP50 >= 0 ? "pos" : "neg" },
+      { label: "5–95% range (USD)", value: rkUsdSigned(output.finalP5) + " … " + rkUsdSigned(output.finalP95), tone: "" },
+      { label: "P(profit)", value: (100 * output.probProfit).toFixed(0) + "%", tone: output.probProfit >= 0.5 ? "pos" : "warn" },
+      { label: "Median max DD (USD)", value: "$" + Math.abs(output.medianMaxDdUsd).toFixed(0), tone: "neg" }
+    ];
+    grid.replaceChildren(...cells.map(c => {
+      const cell = rkEl("div", "showcase-rk-cell");
+      cell.append(rkEl("div", "showcase-rk-label", c.label));
+      cell.append(rkEl("div", "showcase-rk-value" + (c.tone ? " " + c.tone : ""), c.value));
+      return cell;
+    }));
+  }
+
+  function rkOriginalSeries(rows, steps) {
+    const cum = [0];
+    for (const row of rows) cum.push(cum[cum.length - 1] + row.net_pnl);
+    return steps.map(s => cum[Math.max(0, Math.min(s, rows.length))]);
+  }
+
+  /* Monte Carlo chart: SVG, x = trade # (0..N), y = USD P&L from zero baseline. */
+  function rkRenderMcChart(output, rows) {
+    const host = document.getElementById("detail-mc-chart");
+    if (!host) return;
+    host.replaceChildren();
+    if (!output) return;
+    const steps = output.steps;
+    const lastStep = steps[steps.length - 1] || 1;
+    const original = rows && rows.length ? rkOriginalSeries(rows, steps) : null;
+    let min = Infinity, max = -Infinity;
+    const hit = v => { if (v < min) min = v; if (v > max) max = v; };
+    for (const arr of [output.p5, output.p95, ...output.samples]) for (const v of arr) hit(v);
+    if (original) for (const v of original) hit(v);
+    hit(0);
+    if (!Number.isFinite(min) || !Number.isFinite(max)) { min = -1; max = 1; }
+    if (min === max) { min -= 1; max += 1; }
+    const pad = (max - min) * 0.06;
+    min -= pad; max += pad;
+    const y = v => (1 - (v - min) / (max - min)) * 300;
+    const path = arr => arr.map((v, i) => (i ? "L" : "M") + (steps[Math.min(i, steps.length - 1)] / lastStep * 1000).toFixed(1) + " " + y(v).toFixed(1)).join(" ");
+    const svgNS = "http://www.w3.org/2000/svg";
+    const make = (name, attrs) => {
+      const el = document.createElementNS(svgNS, name);
+      for (const k in attrs) el.setAttribute(k, attrs[k]);
+      return el;
+    };
+    const wrap = rkEl("div", "showcase-mc-chart-wrap");
+    const legend = rkEl("div", "showcase-mc-legend");
+    const legendItem = (cls, text) => {
+      const item = rkEl("span", "showcase-mc-legend-item");
+      item.append(rkEl("i", "swatch " + cls), document.createTextNode(text));
+      return item;
+    };
+    legend.append(
+      legendItem("swatch-original", "Original strategy"),
+      legendItem("swatch-samples", "Simulated paths (" + output.samples.length + " of " + output.sims.toLocaleString() + " shown)"),
+      legendItem("swatch-median", "Median")
+    );
+    const plot = rkEl("div", "showcase-mc-plot");
+    const svg = make("svg", { viewBox: "0 0 1000 300", preserveAspectRatio: "none", width: "100%", height: "100%", "aria-hidden": "true", class: "showcase-mc-svg" });
+    for (let t = 0; t <= 4; t++) {
+      const gv = min + (max - min) * t / 4;
+      svg.append(make("line", { x1: 0, x2: 1000, y1: y(gv).toFixed(1), y2: y(gv).toFixed(1), stroke: "currentColor", "stroke-opacity": "0.08", "vector-effect": "non-scaling-stroke" }));
+    }
+    svg.append(make("line", { x1: 0, x2: 1000, y1: y(0).toFixed(1), y2: y(0).toFixed(1), stroke: "currentColor", "stroke-opacity": "0.45", "stroke-dasharray": "4 4", "vector-effect": "non-scaling-stroke" }));
+    output.samples.forEach((arr, i) => {
+      svg.append(make("path", { d: path(arr), fill: "none", stroke: "currentColor", "stroke-width": "1", "stroke-opacity": "0.5", "vector-effect": "non-scaling-stroke", class: "mc-sample mc-sample-" + (i % 8) }));
+    });
+    svg.append(make("path", { d: path(output.p95), fill: "none", stroke: "currentColor", "stroke-opacity": "0.25", "stroke-width": "1", "vector-effect": "non-scaling-stroke", class: "mc-band" }));
+    svg.append(make("path", { d: path(output.p5), fill: "none", stroke: "currentColor", "stroke-opacity": "0.25", "stroke-width": "1", "vector-effect": "non-scaling-stroke", class: "mc-band" }));
+    svg.append(make("path", { d: path(output.p50), fill: "none", stroke: "currentColor", "stroke-opacity": "0.7", "stroke-width": "1.2", "stroke-dasharray": "5 4", "vector-effect": "non-scaling-stroke", class: "mc-median" }));
+    if (original) svg.append(make("path", { d: path(original), fill: "none", stroke: "currentColor", "stroke-width": "2.5", "vector-effect": "non-scaling-stroke", class: "mc-original" }));
+    plot.append(svg);
+    const axis = rkEl("div", "showcase-mc-axis");
+    for (let t = 0; t <= 4; t++) {
+      const v = min + (max - min) * t / 4;
+      axis.append(rkEl("span", "", (v < 0 ? "-" : "+") + "$" + Math.abs(v).toFixed(0)));
+    }
+    wrap.append(legend, plot, axis, rkEl("p", "showcase-mc-foot", "USD net P&L from the recorded zero baseline (dashed = start) · Trade # (0 to " + lastStep.toLocaleString() + ") · " + output.method + " · 5–95% outline"));
+    host.append(wrap);
+  }
+
+  /* ---------------------------------------------------------------------------
+     State + render
+     --------------------------------------------------------------------------- */
+  const detailRiskUi = { mode: "bootstrap", sims: RK_MC_DEFAULT_SIMS, seed: RK_DEFAULT_SEED, rows: null, multiset: null, busy: false };
+
+  function rkReadSims() {
+    const input = document.getElementById("detail-mc-sims");
+    let v = Number(input ? input.value : detailRiskUi.sims);
+    if (!Number.isFinite(v) || v <= 0) v = RK_MC_DEFAULT_SIMS;
+    v = Math.round(v / RK_MC_STEP) * RK_MC_STEP;
+    v = Math.max(RK_MC_MIN_SIMS, Math.min(RK_MC_MAX_SIMS, v));
+    detailRiskUi.sims = v;
+    if (input && String(v) !== input.value) input.value = String(v);
+    return v;
+  }
+  function rkReadSeed() {
+    const input = document.getElementById("detail-mc-seed2");
+    let v = Number(input ? input.value : detailRiskUi.seed);
+    if (!Number.isFinite(v)) v = RK_DEFAULT_SEED;
+    v = Math.floor(Math.max(1, Math.min(RK_MAX_SEED, v)));
+    detailRiskUi.seed = v;
+    if (input && String(v) !== input.value) input.value = String(v);
+    return v;
+  }
+
+  function rkSetMode(mode) {
+    detailRiskUi.mode = mode === "reshuffle" ? "reshuffle" : "bootstrap";
+    document.querySelectorAll("#detail-mc-mode [data-mc-mode]").forEach(b => {
+      const on = b.dataset.mcMode === detailRiskUi.mode;
+      b.classList.toggle("active", on);
+      b.setAttribute("aria-pressed", String(on));
+    });
+    const out = document.getElementById("detail-mc-out");
+    if (out) out.hidden = true;
+    const st = document.getElementById("detail-mc-run-status");
+    if (st) st.textContent = "Press Run to simulate.";
+  }
+
+  document.addEventListener("click", e => {
+    const btn = e.target && e.target.closest ? e.target.closest("#detail-mc-mode [data-mc-mode]") : null;
+    if (!btn || detailRiskUi.busy) return;
+    rkSetMode(btn.dataset.mcMode);
+  });
+
+  async function rkRunMonteCarlo() {
+    if (detailRiskUi.busy) return;
+    const status = document.getElementById("detail-mc-run-status");
+    const out = document.getElementById("detail-mc-out");
+    if (!detailRiskUi.multiset || detailRiskUi.multiset.n < 5) {
+      if (status) status.textContent = "Advanced risk analytics need at least 5 trades with per-trade data in this scope.";
+      return;
+    }
+    const sims = rkReadSims();
+    const seed = rkReadSeed();
+    if (detailRiskUi.multiset.n * sims > RK_MAX_TRADE_EVALS) {
+      if (status) status.textContent = "Scope is limited to 40 million trade evaluations per request: lower Simulations or narrow the range.";
+      return;
+    }
+    detailRiskUi.busy = true;
+    const runBtn = document.getElementById("detail-mc-run2");
+    if (runBtn) runBtn.disabled = true;
+    if (status) status.textContent = "Running…";
+    try {
+      await new Promise(resolve => setTimeout(resolve, 0));
+      const started = Date.now();
+      const output = rkMonteCarlo(detailRiskUi.multiset, sims, detailRiskUi.mode, seed);
+      if (!output) throw new Error("Monte Carlo returned no output");
+      rkRenderMcResults(output);
+      rkRenderMcChart(output, detailRiskUi.rows);
+      if (out) out.hidden = false;
+      if (status) status.textContent = output.sims.toLocaleString() + " simulated paths · " + output.trades.toLocaleString() + " trades per path · " + output.method + " · seed " + seed + " · " + (Date.now() - started) + " ms · USD zero baseline, no starting capital recorded.";
+    } catch (err) {
+      if (status) status.textContent = "Monte Carlo could not run: " + String(err && err.message || err);
+    } finally {
+      detailRiskUi.busy = false;
+      if (runBtn) runBtn.disabled = false;
+    }
+  }
+
+  /* Bind the new Run button + input clamps once (guarded by _rkBound). */
+  function rkBindControls() {
+    const run = document.getElementById("detail-mc-run2");
+    if (run && !run._rkBound) {
+      run._rkBound = true;
+      run.addEventListener("click", () => { rkRunMonteCarlo(); });
+    }
+    const sims = document.getElementById("detail-mc-sims");
+    if (sims && !sims._rkBound) {
+      sims._rkBound = true;
+      sims.addEventListener("change", rkReadSims);
+    }
+    const seed = document.getElementById("detail-mc-seed2");
+    if (seed && !seed._rkBound) {
+      seed._rkBound = true;
+      seed.addEventListener("change", rkReadSeed);
+    }
+  }
+
+  async function renderDetailRisk() {
+    rkInitHelp();
+    rkBindControls();
+    const strategy = STATE.detail;
+    if (!strategy) return;
+    const status = document.getElementById("detail-risk-status");
+    const oldDd = document.getElementById("detail-dd-detail"), oldMc = document.getElementById("detail-mc-detail");
+    const costs = document.getElementById("detail-risk-costs");
+    const metricsBox = document.getElementById("detail-risk-metrics");
+    const mcBox = document.getElementById("detail-risk-mc");
+    if (status) status.textContent = "Loading completed trades…";
+    [oldDd, oldMc, costs, metricsBox, mcBox].forEach(el => { if (el) el.hidden = true; });
+    detailRiskUi.rows = null;
+    detailRiskUi.multiset = null;
+    try {
+      const data = await loadStrategyTrades();
+      if (STATE.detail !== strategy || STATE.detailTab !== "risk") return;
+      const entry = data[strategy.platform + "::" + strategy.name];
+      if (!entry || entry.platform !== strategy.platform || entry.strategy !== strategy.name || !Array.isArray(entry.rows)) throw new Error("Invalid trade data");
+      if (!entry.available) {
+        if (status) status.textContent = "Completed trades are unavailable for this report. Its source records individual deal cashflows and daily activity, not completed trade rows, so risk metrics and Monte Carlo cannot be computed. No risk values are estimated.";
+        return;
+      }
+      const commission = Number(strategy.commission_cashflow_sum_usd);
+      if (costs && Number.isFinite(commission) && commission !== 0) rkPaintCosts(costs, commission);
+      const dates = new Set(detailSeries(strategy).map(point => point.d));
+      const rows = (STATE.timeRange === "all" ? entry.rows : entry.rows.filter(row => dates.has(row.exit_timestamp.slice(0, 10))))
+        .slice().sort((a, b) => a.exit_timestamp.localeCompare(b.exit_timestamp));
+      if (!rows.length) {
+        if (status) status.textContent = "No completed trades fall inside the selected period, so risk metrics and Monte Carlo cannot be computed for it.";
+        return;
+      }
+      if (!rows.every(row => Number.isFinite(row.net_pnl))) throw new Error("Invalid trade rows");
+      const scopeText = rows.length.toLocaleString() + " completed trades · " + (STATE.timeRange === "all" ? "all recorded dates" : "selected period, by exit date");
+      if (rows.length < 5) {
+        if (status) status.textContent = scopeText + " · Advanced risk analytics need at least 5 trades with per-trade data.";
+        return;
+      }
+      detailRiskUi.rows = rows;
+      detailRiskUi.multiset = rkMultiset(rows);
+      const risk = researchRisk(rows);
+      if (status) status.textContent = scopeText + ". Timestamps as exported; timezone not converted.";
+
+      const m = tradeLedgerMetrics(rows);
+      const stats = rkRiskStats(m);
+      /* Risk of Ruin needs E0 (starting capital); the export carries none, so
+         the card shows the reference's null form "—" rather than a USD guess. */
+      rkSetCell("detail-rk-ror", "—", "");
+      rkSetCell("detail-rk-ev", rkUsdPlain(stats.expectancy), stats.expectancy >= 0 ? "pos" : "neg");
+      rkSetCell("detail-rk-kelly", stats.kellyPct === null ? "—" : stats.kellyPct.toFixed(1) + "%", "");
+      rkSetCell("detail-rk-payoff", stats.payoff === null ? "—" : stats.payoff.toFixed(2), "");
+      const dd95 = rkDrawdown95Usd(detailRiskUi.multiset);
+      const dd95El = document.getElementById("detail-rk-dd95");
+      if (dd95El) dd95El.textContent = dd95 === null ? "—" : "$" + Math.abs(dd95).toFixed(0) + " USD (zero baseline)";
+      if (metricsBox) metricsBox.hidden = false;
+
+      const out = document.getElementById("detail-mc-out");
+      if (out) out.hidden = true;
+      rkSetMode(detailRiskUi.mode);
+      if (mcBox) mcBox.hidden = false;
+
+      /* EdgeOS-only extra below the reference blocks: drawdown periods table. */
+      const body = document.getElementById("detail-dd-rows");
+      if (body) {
+        body.replaceChildren();
+        risk.episodes.slice(0, 10).forEach(episode => {
+          const tr = document.createElement("tr");
+          [fmtUsd(episode.depth, false), episode.peak, episode.trough, episode.recovery || "Not recovered at end of record", episode.recoveryTrades ?? "Not recovered"].forEach(value => {
+            const td = document.createElement("td");
+            td.textContent = value;
+            tr.append(td);
+          });
+          body.append(tr);
+        });
+      }
+      const ddStatus = document.getElementById("detail-dd-status");
+      if (ddStatus) ddStatus.textContent = risk.episodes.length
+        ? "Deepest " + Math.min(10, risk.episodes.length) + " of " + risk.episodes.length + " drawdown periods. Durations use completed-trade counts, not inferred calendar time."
+        : "No trade-close drawdown in this recorded scope.";
+      if (oldDd) oldDd.hidden = false;
+    } catch {
+      strategyTradesPromise = null;
+      if (STATE.detail !== strategy || STATE.detailTab !== "risk") return;
+      if (status) status.textContent = "Risk analysis could not load because the completed trades could not be read. Select the Risk tab again to retry.";
+    }
+  }
+
+  if (document.body) rkInitHelp();
+  else document.addEventListener("DOMContentLoaded", rkInitHelp);
   load();
 })();

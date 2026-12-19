@@ -47,7 +47,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&family=Source+Serif+4:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/app.css?v=db4458d05550">
+<link rel="stylesheet" href="css/app.css?v=6c35e1d5903b">
 <script>
   if ('serviceWorker' in navigator) {
     const hadController = !!navigator.serviceWorker.controller;
@@ -1024,7 +1024,39 @@
             </section>
           </div>
           <div id="detail-chart" role="tabpanel" aria-labelledby="detail-chart-tab" hidden>
-            <p class="showcase-unavailable" id="detail-chart-status">Market bars and trade markers are not recorded for this report, so there is no price chart to draw. The equity curve sits in the card above.</p>
+            <p class="showcase-rolls" id="detail-chart-rolls">Contract rolls: unavailable — the export records no contract-roll events or roll gap, so rolled contracts and roll dates cannot be plotted.</p>
+            <div class="chart-shell" id="detail-chart-shell">
+              <div class="chart-toolbar" id="detail-chart-toolbar">
+                <p class="chart-readout" id="detail-chart-readout">OHLC readout unavailable — no market bars recorded</p>
+                <div class="chart-tools" role="group" aria-label="Chart toolbar">
+                  <button type="button" class="btn ghost chart-tool" id="detail-chart-fit" title="Fit entire recorded trade set in view">Fit</button>
+                  <button type="button" class="btn ghost chart-tool" id="detail-chart-fullscreen" aria-pressed="false" title="Maximize chart to full screen">Full screen</button>
+                </div>
+              </div>
+              <div class="chart-stage" id="detail-chart-stage">
+                <div class="chart-wrap chart-trade-wrap" id="detail-chart-wrap">
+                  <canvas id="detail-chart-canvas" role="img" aria-label="Recorded closed-trade net P&amp;L per trade"></canvas>
+                </div>
+                <p class="showcase-unavailable" id="detail-chart-status">Market bars and trade markers are not recorded for this report, so there is no price chart to draw. The equity curve sits in the card above.</p>
+              </div>
+              <div class="chart-foot">
+                <div class="chart-pager" role="group" aria-label="Trade pager">
+                  <button type="button" class="btn ghost chart-step" id="detail-chart-prev" aria-label="Previous recorded trade">&#8249;</button>
+                  <span class="chart-page" id="detail-chart-page" aria-live="polite">– / –</span>
+                  <button type="button" class="btn ghost chart-step" id="detail-chart-next" aria-label="Next recorded trade">&#8250;</button>
+                </div>
+                <div class="chart-zoom" role="group" aria-label="Chart window controls">
+                  <button type="button" class="btn ghost chart-shift" data-chart-shift="-7" title="Shift window one week earlier" aria-label="Shift window one week earlier">-1W</button>
+                  <button type="button" class="btn ghost chart-shift" data-chart-shift="-1" title="Shift window one day earlier" aria-label="Shift window one day earlier">-1D</button>
+                  <button type="button" class="btn ghost chart-shift" data-chart-shift="1" title="Shift window one day later" aria-label="Shift window one day later">+1D</button>
+                  <button type="button" class="btn ghost chart-shift" data-chart-shift="7" title="Shift window one week later" aria-label="Shift window one week later">+1W</button>
+                  <button type="button" class="btn ghost" id="detail-chart-go" title="Jump to newest recorded trade" aria-label="Jump to newest recorded trade">Go</button>
+                </div>
+              </div>
+              <p class="chart-caption" id="detail-chart-notice"></p>
+              <p class="chart-caption" id="detail-chart-credit">Market data attribution unavailable — no exchange bars or prices are recorded; the reference's CME attribution ("Market data © Chicago Mercantile Exchange Inc.") does not apply to this report.</p>
+              <p class="chart-caption" id="detail-chart-note">Chart plots recorded closed-trade net P&amp;L per trade (USD) on a time axis of recorded exit timestamps; the readout shows those recorded fields, not OHLC. No OHLC bars, prices, bid/ask, entry/exit price markers or contract-roll gaps are recorded in this export. Times are the exported clock strings without timezone conversion.</p>
+            </div>
           </div>
           <div id="detail-trades" role="tabpanel" aria-labelledby="detail-trades-tab" hidden>
             <p class="chart-caption" id="detail-trades-status" role="status"></p>
@@ -1038,6 +1070,47 @@
           </div>
           <div id="detail-risk" role="tabpanel" aria-labelledby="detail-risk-tab" hidden>
             <p class="showcase-unavailable" id="detail-risk-status"></p>
+            <p class="showcase-commission" id="detail-risk-costs" hidden></p>
+            <div id="detail-risk-metrics" hidden>
+              <p class="showcase-rk-head">Advanced Risk Metrics</p>
+              <div class="showcase-rk-grid" id="detail-risk-grid">
+                <div class="showcase-rk-cell">
+                  <div class="showcase-rk-label"><span class="showcase-rk-help" tabindex="0" data-help="risk_of_ruin">Risk of Ruin</span></div>
+                  <div class="showcase-rk-value" id="detail-rk-ror">&mdash;</div>
+                </div>
+                <div class="showcase-rk-cell">
+                  <div class="showcase-rk-label"><span class="showcase-rk-help" tabindex="0" data-help="expectancy">Expected Value / trade</span></div>
+                  <div class="showcase-rk-value" id="detail-rk-ev">&mdash;</div>
+                </div>
+                <div class="showcase-rk-cell">
+                  <div class="showcase-rk-label"><span class="showcase-rk-help" tabindex="0" data-help="kelly">Kelly Fraction</span></div>
+                  <div class="showcase-rk-value" id="detail-rk-kelly">&mdash;</div>
+                </div>
+                <div class="showcase-rk-cell">
+                  <div class="showcase-rk-label"><span class="showcase-rk-help" tabindex="0" data-help="payoff">Payoff Ratio</span></div>
+                  <div class="showcase-rk-value" id="detail-rk-payoff">&mdash;</div>
+                </div>
+              </div>
+              <p class="showcase-rk-dd95" id="detail-risk-dd95-line"><span class="showcase-rk-help" tabindex="0" data-help="dd95">95th-percentile simulated drawdown</span>: <span class="showcase-rk-dd95-value" id="detail-rk-dd95"></span></p>
+              <p class="chart-caption showcase-rk-note" id="detail-risk-note">Risk of Ruin and percentage return need a starting-capital base this export does not carry, so Risk of Ruin shows &mdash;. Simulated drawdown and Monte Carlo run in USD from the recorded zero baseline instead of a percentage of account equity.</p>
+            </div>
+            <div id="detail-risk-mc" hidden>
+              <div class="showcase-mc-head">
+                <span class="showcase-rk-head showcase-mc-title"><span class="showcase-rk-help" tabindex="0" data-help="monte_carlo">Monte Carlo</span></span>
+                <div class="showcase-mc-mode" id="detail-mc-mode" role="group" aria-label="Monte Carlo resampling method">
+                  <button type="button" data-mc-mode="reshuffle" aria-pressed="false" title="Random order of the same trades (path/sequence risk)">reshuffle</button>
+                  <button type="button" data-mc-mode="bootstrap" aria-pressed="true" title="Resample trades with replacement (outcome risk)">bootstrap</button>
+                </div>
+                <label class="showcase-mc-sims" for="detail-mc-sims">Simulations <input id="detail-mc-sims" type="number" min="100" max="20000" step="100" value="1000"></label>
+                <label class="showcase-mc-sims" for="detail-mc-seed2">Seed <input id="detail-mc-seed2" type="number" min="1" max="4294967295" step="1" value="41729" title="Random seed (1–4294967295)"></label>
+                <button type="button" id="detail-mc-run2" class="showcase-mc-run">Run</button>
+              </div>
+              <p class="chart-caption showcase-mc-status" id="detail-mc-run-status" role="status">Press Run to simulate.</p>
+              <div id="detail-mc-out" hidden>
+                <div class="showcase-rk-grid showcase-mc-results" id="detail-mc-result-grid"></div>
+                <div id="detail-mc-chart"></div>
+              </div>
+            </div>
             <details class="research-risk-detail" id="detail-dd-detail" open hidden>
               <summary id="detail-dd-toggle">Drawdown periods</summary>
               <p id="detail-dd-status" class="small muted-label"></p>
@@ -1100,6 +1173,6 @@
 <div class="pull-refresh" id="pull-refresh" hidden role="status" aria-live="polite"><span class="pull-refresh-icon" aria-hidden="true"></span><span id="pull-refresh-text">Pull to refresh</span></div>
 <script src="js/attribution.js?v=0dac0e0224bb"></script>
 <script src="js/accounts-view.js?v=4532374d57c0"></script>
-<script src="js/app.js?v=370f06eed3a1"></script>
+<script src="js/app.js?v=61c4b2db7ed4"></script>
 </body>
 </html>
