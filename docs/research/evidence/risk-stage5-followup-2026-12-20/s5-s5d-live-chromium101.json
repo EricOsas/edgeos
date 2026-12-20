@@ -1,0 +1,28 @@
+{
+  "label": "s5d-live-chromium101",
+  "version": "101.0.4950.0",
+  "cases": [
+    {
+      "tag": "desktop-1440-light",
+      "errors": [],
+      "fails": []
+    },
+    {
+      "tag": "desktop-1440-dark",
+      "errors": [],
+      "fails": []
+    },
+    {
+      "tag": "phone-390-light",
+      "errors": [],
+      "fails": []
+    },
+    {
+      "tag": "phone-390-dark",
+      "errors": [],
+      "fails": []
+    }
+  ],
+  "fails": [],
+  "ok": true
+}
