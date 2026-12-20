@@ -9177,6 +9177,8 @@ if (connectElement) connectElement.addEventListener("click", () => {
     rk5State.busy = false;
     rk5State.ctx = null;
     rk5SetBusy(false);
+    const runBtn = document.getElementById("detail-rk-run");
+    if (runBtn) runBtn.disabled = true;
     if (status) status.textContent = "Loading completed trades…";
     [oldDd, costs, metricsBox, mcBox].forEach(el => { if (el) el.hidden = true; });
     if (out) out.hidden = true;
