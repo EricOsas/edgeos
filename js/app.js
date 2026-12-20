@@ -697,11 +697,16 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
   const listSortValues = new WeakMap();
   const librarySortModes = {
     "name-asc": ["name", 1], "name-desc": ["name", -1], "pnl-asc": ["pnl", 1], "pnl-desc": ["pnl", -1],
-    "trades-asc": ["trades", 1], "trades-desc": ["trades", -1]
+    "dd-asc": ["dd", 1], "dd-desc": ["dd", -1], "pf-asc": ["pf", 1], "pf-desc": ["pf", -1],
+    "sharpe-asc": ["sharpe", 1], "sharpe-desc": ["sharpe", -1],
+    "trades-asc": ["trades", 1], "trades-desc": ["trades", -1],
+    "date-asc": ["date", 1], "date-desc": ["date", -1]
   };
   const accountSortModes = {
     provider: ["original", 1], "name-asc": ["name", 1], "name-desc": ["name", -1],
-    "sync-asc": ["sync", 1], "sync-desc": ["sync", -1], "positions-asc": ["positions", 1], "positions-desc": ["positions", -1]
+    "sync-asc": ["sync", 1], "sync-desc": ["sync", -1], "positions-asc": ["positions", 1], "positions-desc": ["positions", -1],
+    "balance-asc": ["balance", 1], "balance-desc": ["balance", -1], "equity-asc": ["equity", 1], "equity-desc": ["equity", -1],
+    "closed-asc": ["closed", 1], "closed-desc": ["closed", -1]
   };
   let librarySort = "name-asc", accountListSort = "provider";
   function listSortMode(modes, value, fallback) {
@@ -727,6 +732,29 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
   }
   function announceListSort(control, status, count, noun) {
     if (status && control.selectedOptions[0]) status.textContent = "Sorted by " + control.selectedOptions[0].textContent.trim() + ", " + count + " " + noun + ".";
+  }
+  function markListSortHead(container, [key, direction]) {
+    if (!container) return;
+    container.querySelectorAll(".list-head-cell[data-sort-key]").forEach(cell => {
+      const active = cell.dataset.sortKey === key;
+      cell.setAttribute("aria-sort", active ? (direction === 1 ? "ascending" : "descending") : "none");
+    });
+  }
+  function nextListSortMode(current, button) {
+    const fallback = button.dataset.sortDefault, alternate = button.dataset.sortAlt;
+    return current === fallback ? alternate : fallback;
+  }
+  function listSortHeadCells(columns, current, modes) {
+    const active = (modes[current] || [])[0], direction = (modes[current] || [])[1];
+    return columns.map(column => {
+      const isActive = column.key === active;
+      const aria = isActive ? (direction === 1 ? "ascending" : "descending") : "none";
+      const label = column.sortable === false
+        ? esc(column.label)
+        : "<button type='button' class='list-sort-btn' data-sort-default='" + column.defaultMode + "' data-sort-alt='" + column.altMode + "'>" +
+          esc(column.label) + "<span class='sort-mark' aria-hidden='true'></span></button>";
+      return "<div class='list-head-cell" + (column.num ? " num" : "") + "' role='columnheader' data-sort-key='" + column.key + "' aria-sort='" + aria + "'>" + label + "</div>";
+    }).join("");
   }
 
   function saveDrillDownParent(state, url) {
@@ -1271,16 +1299,21 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
   let ACC_VIEW_MODE = (() => {
     try {
       const stored = localStorage.getItem(ACC_VIEW_MODE_KEY);
-      return stored === "tiles" ? "tiles" : "cards";
+      return stored === "tiles" || stored === "list" ? stored : "cards";
     } catch { return "cards"; }
   })();
   let ACC_SOURCE = { provider: null, connectionId: null };
   const ACC_OPENING = { rows: [], loaded: false };
   function syncAccViewRadios() {
     $$("input[data-acc-view]").forEach((input) => { input.checked = input.dataset.accView === ACC_VIEW_MODE; });
+    $$("[data-acc-view-btn]").forEach((button) => {
+      const selected = button.dataset.accViewBtn === ACC_VIEW_MODE;
+      button.setAttribute("aria-pressed", String(selected));
+      button.classList.toggle("is-active", selected);
+    });
   }
   function accSetViewMode(mode) {
-    ACC_VIEW_MODE = mode === "tiles" ? "tiles" : "cards";
+    ACC_VIEW_MODE = mode === "tiles" || mode === "list" ? mode : "cards";
     try { localStorage.setItem(ACC_VIEW_MODE_KEY, ACC_VIEW_MODE); } catch {}
     syncAccViewRadios();
     renderAccountList();
@@ -1565,7 +1598,7 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
     const cardsWrap = $("#acc-cards-wrap");
     if (!cardsWrap) return;
     cardsWrap.hidden = false;
-    cardsWrap.className = "acc-cards " + (mode === "tiles" ? "tiles" : "cards");
+    cardsWrap.className = "acc-cards " + (mode === "tiles" || mode === "list" ? mode : "cards");
   }
   function accHideViews() {
     const cardsWrap = $("#acc-cards-wrap");
@@ -1581,7 +1614,10 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
       const sync = typeof account.lastSuccessAt === "string" && /(?:Z|[+-]\d{2}:\d{2})$/i.test(account.lastSuccessAt)
         ? Date.parse(account.lastSuccessAt) : NaN;
       listSortValues.set(node, { original: index, name: account.maskedBrokerId,
-        sync: Number.isFinite(sync) ? sync : null, positions: Number.isInteger(account.positionsCount) ? account.positionsCount : null });
+        sync: Number.isFinite(sync) ? sync : null, positions: Number.isInteger(account.positionsCount) ? account.positionsCount : null,
+        balance: Number.isFinite(account.balance) ? account.balance : null,
+        equity: Number.isFinite(account.equity) ? account.equity : null,
+        closed: accTradeRows(account.recentHistory).length });
       const open = () => openAccount(account, { source: node });
       node.addEventListener("click", open);
       node.addEventListener("keydown", (event) => {
@@ -1594,7 +1630,7 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
   function accDrawSpark(canvas, series) {
     if (!canvas || !canvas.parentElement || !canvas.parentElement.clientWidth) return;
     const w = canvas.parentElement.clientWidth;
-    const h = ACC_VIEW_MODE === "tiles" ? 44 : 116;
+    const h = ACC_VIEW_MODE === "tiles" || ACC_VIEW_MODE === "list" ? 44 : 116;
     const dpr = window.devicePixelRatio || 1;
     const ctx = canvas.getContext("2d");
     canvas.width = Math.round(w * dpr);
@@ -1772,8 +1808,34 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
       return;
     }
     const cards = $("#acc-cards-wrap");
+    const listView = ACC_VIEW_MODE === "list";
     if (cards) {
-      cards.innerHTML = accounts.map((account, index) => {
+      cards.replaceChildren();
+      if (listView) {
+        cards.className = "acc-cards list";
+        const head = document.createElement("div");
+        head.className = "list-head acc-list-head";
+        head.setAttribute("role", "row");
+        head.innerHTML = listSortHeadCells([
+          { key: "name", label: "Account", defaultMode: "name-asc", altMode: "name-desc" },
+          { key: "curve", label: "Curve", sortable: false },
+          { key: "balance", label: "Balance", num: true, defaultMode: "balance-desc", altMode: "balance-asc" },
+          { key: "equity", label: "Equity", num: true, defaultMode: "equity-desc", altMode: "equity-asc" },
+          { key: "last", label: "Last traded", sortable: false },
+          { key: "closed", label: "Closed", num: true, defaultMode: "closed-desc", altMode: "closed-asc" }
+        ], accountListSort, accountSortModes);
+        head.addEventListener("click", event => {
+          const button = event.target.closest(".list-sort-btn");
+          if (!button) return;
+          accountListSort = nextListSortMode(accountListSort, button);
+          reorderListNodes(cards, accountSortModes[accountListSort]);
+          markListSortHead(cards, accountSortModes[accountListSort]);
+          const select = $("#acc-sort");
+          if (select) select.value = accountListSort;
+        });
+        cards.appendChild(head);
+      }
+      const rowsHtml = accounts.map((account, index) => {
         const fresh = accFreshnessClass(account.freshness);
         const trades = accTradeRows(account.recentHistory).length;
         const series = accEquitySeries(account);
@@ -1781,7 +1843,18 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
         const last = series.length ? accChartLabel(Date.parse(series[series.length - 1].d)) : "—";
         const period = series.length ? (first === last ? first : first + " – " + last) : "No closed trades to chart";
         const lastTraded = String(account.lastTradeText || "—").replace(/\s+broker$/, "").replace(/\s+/g, " ");
-        return "<button type='button' class='acc-card' data-acc='" + index + "' aria-label='Open " + esc(account.maskedBrokerId) + "'>" +
+        const openLabel = "<button type='button' class='acc-card" + (listView ? " acc-row" : "") + "' data-acc='" + index + "' aria-label='Open " + esc(account.maskedBrokerId) + "'>";
+        if (listView) {
+          return openLabel +
+            "<span class='acc-card-top'><span class='acc-card-id'><strong>" + esc(account.maskedBrokerId) + "</strong><span class='acc-card-ccy'>" + esc(account.currency || "—") + "</span></span>" +
+            "<span class='pill " + fresh + "'>" + esc(account.freshnessText || "Unknown") + "</span></span>" +
+            "<span class='acc-card-spark'><canvas data-acc-spark='" + index + "' role='img' aria-label='" + (trades ? "Realized P&amp;L curve for " + trades + " closed trades" : "No closed trades to chart") + "'></canvas></span>" +
+            "<span class='acc-row-cell num'><em>Balance</em><b>" + (account.balance == null ? "—" : fmtUsd(account.balance, false)) + "</b></span>" +
+            "<span class='acc-row-cell num'><em>Equity</em><b>" + (account.equity == null ? "—" : fmtUsd(account.equity, false)) + "</b></span>" +
+            "<span class='acc-row-cell'><em>Last traded</em><b class='fig-text'>" + esc(lastTraded) + "</b></span>" +
+            "<span class='acc-row-cell num'><em>Closed</em><b>" + trades + "</b></span></button>";
+        }
+        return openLabel +
           "<span class='acc-card-top'><span class='acc-card-id'><strong>" + esc(account.maskedBrokerId) + "</strong><span class='acc-card-ccy'>" + esc(account.currency || "—") + "</span></span>" +
           "<span class='pill " + fresh + "'>" + esc(account.freshnessText || "Unknown") + "</span></span>" +
           "<span class='acc-card-curve'><span class='acc-card-spark'><canvas data-acc-spark='" + index + "' role='img' aria-label='" + (trades ? "Realized P&amp;L curve for " + trades + " closed trades" : "No closed trades to chart") + "'></canvas></span>" +
@@ -1792,8 +1865,10 @@ const STATE = { strategies: [], platforms: {}, active: "overview", overviewStrat
           "<span><em>Closed</em><b>" + trades + "</b></span></span>" +
           "</button>";
       }).join("");
+      cards.insertAdjacentHTML("beforeend", rowsHtml);
       accBindAccountButtons(cards, accounts);
       reorderListNodes(cards, accountSortModes[accountListSort]);
+      markListSortHead(cards, accountSortModes[accountListSort]);
     }
     accShowView(ACC_VIEW_MODE);
     if (cards) accDrawCardSparks(cards, accounts);
@@ -2641,6 +2716,7 @@ if (connectElement) connectElement.addEventListener("click", () => {
   $$("input[data-acc-view]").forEach((input) => {
     input.addEventListener("change", () => { if (input.checked) accSetViewMode(input.dataset.accView); });
   });
+  $$("[data-acc-view-btn]").forEach((button) => button.addEventListener("click", () => accSetViewMode(button.dataset.accViewBtn)));
   const accountOptions = $("#acc-options"), accountOptionsToggle = $("#acc-options-toggle"), accountSortControl = $("#acc-sort");
   accountOptionsToggle.addEventListener("click", () => {
     accountSortControl.value = accountListSort;
@@ -3458,11 +3534,39 @@ if (connectElement) connectElement.addEventListener("click", () => {
     if (files) parts.push(files + " local file" + (files === 1 ? "" : "s"));
     return parts.join(" · ");
   }
+  const researchSortModes = {
+    "name-asc": ["name", 1], "name-desc": ["name", -1],
+    "pnl-desc": ["pnl", -1], "pnl-asc": ["pnl", 1],
+    "dd-desc": ["dd", -1], "dd-asc": ["dd", 1],
+    "sharpe-desc": ["sharpe", -1], "sharpe-asc": ["sharpe", 1],
+    "trades-desc": ["trades", -1], "trades-asc": ["trades", 1]
+  };
+  let researchIndexSort = "name-asc";
+  function srIndexView() {
+    let saved;
+    try { saved = localStorage.getItem("edgeos:research:view:v1"); } catch (_) { /* optional preference */ }
+    return saved === "list" ? "list" : "cards";
+  }
+  function setSrIndexView(view) {
+    try { localStorage.setItem("edgeos:research:view:v1", view === "list" ? "list" : "cards"); } catch (_) { /* selection still works in memory */ }
+    renderResearchIndex();
+  }
+  function syncSrViewButtons() {
+    const view = srIndexView();
+    $$("[data-sr-view-btn]").forEach(button => {
+      const selected = button.dataset.srViewBtn === view;
+      button.setAttribute("aria-pressed", String(selected));
+      button.classList.toggle("is-active", selected);
+    });
+    const select = $("#research-index-sort");
+    if (select) select.value = researchIndexSort;
+  }
   function renderResearchIndex() {
     const grid = $("#research-index-grid");
     if (!grid) return;
     srLoadStores();
     srSeedAdded();
+    const view = srIndexView();
     const query = ($("#research-index-search")?.value || "").trim().toLowerCase();
     const platform = $("#research-index-platform")?.value || "all";
     if (!chatLoaded) loadChatHistory();
@@ -3471,37 +3575,82 @@ if (connectElement) connectElement.addEventListener("click", () => {
       .filter(row => platform === "all" || row.impls.some(impl => impl.platform === platform))
       .filter(row => !query || (row.name + " " + row.impls.map(impl => impl.instrument || "").join(" ")).toLowerCase().includes(query));
     grid.replaceChildren();
+    grid.className = "lib-cards " + view + " sr-grid";
     SR_PLOTS.clear();
-    rows.forEach(row => {
+    syncSrViewButtons();
+    if (view === "list") {
+      const head = document.createElement("div");
+      head.className = "list-head sr-list-head";
+      head.setAttribute("role", "row");
+      head.innerHTML = listSortHeadCells([
+        { key: "name", label: "Listing", defaultMode: "name-asc", altMode: "name-desc" },
+        { key: "curve", label: "Curve", sortable: false },
+        { key: "pnl", label: "Net P&L", num: true, defaultMode: "pnl-desc", altMode: "pnl-asc" },
+        { key: "dd", label: "Max DD", num: true, defaultMode: "dd-desc", altMode: "dd-asc" },
+        { key: "sharpe", label: "Sharpe", num: true, defaultMode: "sharpe-desc", altMode: "sharpe-asc" },
+        { key: "trades", label: "Trades", num: true, defaultMode: "trades-desc", altMode: "trades-asc" },
+        { key: "actions", label: "Actions", sortable: false }
+      ], researchIndexSort, researchSortModes);
+      head.addEventListener("click", event => {
+        const button = event.target.closest(".list-sort-btn");
+        if (!button) return;
+        researchIndexSort = nextListSortMode(researchIndexSort, button);
+        reorderListNodes(grid, researchSortModes[researchIndexSort]);
+        markListSortHead(grid, researchSortModes[researchIndexSort]);
+        const select = $("#research-index-sort");
+        if (select) select.value = researchIndexSort;
+      });
+      grid.appendChild(head);
+    }
+    rows.forEach((row, index) => {
       const primary = row.impls.find(impl => impl.platform === "MT5") || row.impls[0];
       const curve = Array.isArray(primary.curve) && primary.curve.length > 1 ? primary.curve : null;
       const period = primary.first_date && primary.last_date
         ? primary.first_date.slice(0, 7) + " – " + primary.last_date.slice(0, 7)
         : "Coverage unavailable";
       const card = document.createElement("article");
-      card.className = "lib-card sr-card";
+      card.className = "lib-card sr-card" + (view === "list" ? " lib-row sr-row" : "");
       card.dataset.strategyName = row.name;
+      listSortValues.set(card, { original: index, name: row.name,
+        pnl: Number.isFinite(primary.total_net_pnl_usd) ? primary.total_net_pnl_usd : null,
+        dd: Number.isFinite(primary.max_drawdown_usd) ? primary.max_drawdown_usd : null,
+        sharpe: Number.isFinite(primary.daily_sharpe_252) ? primary.daily_sharpe_252 : null,
+        trades: Number.isFinite(primary.closed_trades) ? primary.closed_trades : null });
       const started = srCasesFor(row.name).length > 0;
-      card.innerHTML =
+      const listing =
         "<div class='lib-identity'><div class='lib-card-top'><div class='lib-card-title'><strong>" + esc(row.name) + "</strong></div>" +
         "<div class='lib-card-side'>" + row.impls.map(impl => "<span class='platform-tag'>" + esc(impl.platform) + "</span>").join("") + "</div></div>" +
         "<div class='lib-card-meta'>" + esc(primary.instrument || "Instrument unavailable") + " · " +
         (Number.isFinite(primary.closed_trades) ? primary.closed_trades.toLocaleString("en-US") + " closed trades" : "Trades unavailable") + " · " +
         (row.impls.length > 1 ? row.impls.length + " builds" : primary.platform + " only") + "</div>" +
-        "<div class='lib-card-period'>" + esc(period) + "</div></div>" +
-        "<figure class='lib-curve'><div class='lib-curve-plot'>" +
+        "<div class='lib-card-period'>" + esc(period) + "</div></div>";
+      const curveMarkup = "<figure class='lib-curve'><div class='lib-curve-plot'>" +
         (curve ? "<canvas role='img' aria-label='Recorded P&amp;L curve, " + esc(period) + "'></canvas>" : "<span class='lib-curve-missing'>Curve unavailable</span>") +
-        "</div></figure>" +
-        "<div class='lib-figs'>" +
-        "<div class='lib-fig'><em>Net P&amp;L</em><b class='" + (Number.isFinite(primary.total_net_pnl_usd) ? clsSign(primary.total_net_pnl_usd) : "") + "'>" + (Number.isFinite(primary.total_net_pnl_usd) ? fmtUsd(primary.total_net_pnl_usd) : "—") + "</b></div>" +
-        "<div class='lib-fig'><em>Max DD</em><b class='neg'>" + (Number.isFinite(primary.max_drawdown_usd) ? fmtUsd(primary.max_drawdown_usd, false) : "—") + "</b></div>" +
-        "<div class='lib-fig'><em>Sharpe</em><b>" + fmtNum(primary.daily_sharpe_252) + "</b></div>" +
-        "<div class='lib-fig'><em>Trades</em><b>" + (Number.isFinite(primary.closed_trades) ? primary.closed_trades.toLocaleString("en-US") : "—") + "</b></div>" +
-        "</div>" +
-        "<p class='sr-card-reason'>" + esc(srCardReason(row)) + "</p>" +
-        "<div class='sr-card-foot'><span class='sr-state is-saved'>In research</span>" +
-        "<div class='sr-card-actions'><button class='sr-card-remove' type='button'>Remove</button>" +
-        "<button class='sr-card-btn' type='button' data-action='open'>" + (row.impls.length > 1 ? "Choose build" : "Open research") + "</button></div></div>";
+        "</div></figure>";
+      const actions = "<button class='sr-card-remove' type='button'>Remove</button>" +
+        "<button class='sr-card-btn' type='button' data-action='open'>" + (row.impls.length > 1 ? "Choose build" : "Open research") + "</button>";
+      if (view === "list") {
+        card.innerHTML = listing +
+          "<div class='sr-row-curve' aria-hidden='true'>" +
+          (curve ? "<canvas></canvas>" : "<span class='lib-curve-missing'>Curve unavailable</span>") + "</div>" +
+          "<div class='lib-row-cell num'><span class='lib-row-label'>Net P&L</span><b class='" + (Number.isFinite(primary.total_net_pnl_usd) ? clsSign(primary.total_net_pnl_usd) : "") + "'>" + (Number.isFinite(primary.total_net_pnl_usd) ? fmtUsd(primary.total_net_pnl_usd) : "—") + "</b></div>" +
+          "<div class='lib-row-cell num'><span class='lib-row-label'>Max DD</span><b class='neg'>" + (Number.isFinite(primary.max_drawdown_usd) ? fmtUsd(primary.max_drawdown_usd, false) : "—") + "</b></div>" +
+          "<div class='lib-row-cell num'><span class='lib-row-label'>Sharpe</span><b>" + fmtNum(primary.daily_sharpe_252) + "</b></div>" +
+          "<div class='lib-row-cell num'><span class='lib-row-label'>Trades</span><b>" + (Number.isFinite(primary.closed_trades) ? primary.closed_trades.toLocaleString("en-US") : "—") + "</b></div>" +
+          "<div class='sr-row-actions'>" + actions + "</div>";
+        card.querySelector(".sr-card-reason")?.remove();
+      } else {
+        card.innerHTML = listing + curveMarkup +
+          "<div class='lib-figs'>" +
+          "<div class='lib-fig'><em>Net P&amp;L</em><b class='" + (Number.isFinite(primary.total_net_pnl_usd) ? clsSign(primary.total_net_pnl_usd) : "") + "'>" + (Number.isFinite(primary.total_net_pnl_usd) ? fmtUsd(primary.total_net_pnl_usd) : "—") + "</b></div>" +
+          "<div class='lib-fig'><em>Max DD</em><b class='neg'>" + (Number.isFinite(primary.max_drawdown_usd) ? fmtUsd(primary.max_drawdown_usd, false) : "—") + "</b></div>" +
+          "<div class='lib-fig'><em>Sharpe</em><b>" + fmtNum(primary.daily_sharpe_252) + "</b></div>" +
+          "<div class='lib-fig'><em>Trades</em><b>" + (Number.isFinite(primary.closed_trades) ? primary.closed_trades.toLocaleString("en-US") : "—") + "</b></div>" +
+          "</div>" +
+          "<p class='sr-card-reason'>" + esc(srCardReason(row)) + "</p>" +
+          "<div class='sr-card-foot'><span class='sr-state is-saved'>In research</span>" +
+          "<div class='sr-card-actions'>" + actions + "</div></div>";
+      }
       if (curve) {
         const canvas = card.querySelector("canvas");
         if (canvas) SR_PLOTS.set(canvas, curve);
@@ -3510,6 +3659,8 @@ if (connectElement) connectElement.addEventListener("click", () => {
       card.querySelector(".sr-card-remove").addEventListener("click", () => srRemoveStrategy(row.name));
       grid.append(card);
     });
+    reorderListNodes(grid, researchSortModes[researchIndexSort]);
+    markListSortHead(grid, researchSortModes[researchIndexSort]);
     const empty = $("#sr-index-empty");
     if (empty) empty.hidden = srAdded.items.length > 0;
     const status = $("#research-index-status");
@@ -3977,6 +4128,13 @@ if (connectElement) connectElement.addEventListener("click", () => {
   /* ---- events ---- */
   $("#research-index-search")?.addEventListener("input", renderResearchIndex);
   $("#research-index-platform")?.addEventListener("change", renderResearchIndex);
+  $("#research-index-sort")?.addEventListener("change", event => {
+    researchIndexSort = listSortMode(researchSortModes, event.target.value, "name-asc");
+    const count = reorderListNodes($("#research-index-grid"), researchSortModes[researchIndexSort]);
+    markListSortHead($("#research-index-grid"), researchSortModes[researchIndexSort]);
+    announceListSort(event.target, $("#research-index-status"), count, "research strategies");
+  });
+  $$("[data-sr-view-btn]").forEach(button => button.addEventListener("click", () => setSrIndexView(button.dataset.srViewBtn)));
   $("#sr-back")?.addEventListener("click", () => {
     if (researchDirty && !confirm("Discard the unsaved project changes?")) return;
     researchDirty = false;
@@ -5562,12 +5720,12 @@ if (connectElement) connectElement.addEventListener("click", () => {
     if (!STATE.libView) {
       let saved;
       try { saved = localStorage.getItem("edgeos:library:view:v2"); } catch (_) { /* optional preference */ }
-      STATE.libView = saved === "tiles" ? "tiles" : "cards";
+      STATE.libView = saved === "tiles" || saved === "list" ? saved : "cards";
     }
     return STATE.libView;
   }
   function setLibView(view) {
-    STATE.libView = view === "tiles" ? "tiles" : "cards";
+    STATE.libView = view === "tiles" || view === "list" ? view : "cards";
     try { localStorage.setItem("edgeos:library:view:v2", STATE.libView); } catch (_) { /* selection still works in memory */ }
     renderLibrary(); // View changes retain completed reveal keys.
   }
@@ -5811,6 +5969,11 @@ if (connectElement) connectElement.addEventListener("click", () => {
     $$("#lib-options input[data-lib-view]").forEach(input => { input.checked = input.dataset.libView === view; input.autofocus = compact && input.checked; });
     const sort = $("#lib-sort");
     if (sort) { sort.value = librarySort; sort.autofocus = !compact; }
+    $$("[data-lib-view-btn]").forEach(button => {
+      const selected = button.dataset.libViewBtn === view;
+      button.setAttribute("aria-pressed", String(selected));
+      button.classList.toggle("is-active", selected);
+    });
   }
   /* Small phones keep the platform filter inside the options card; wider
      screens keep the single group in the command row. One node moves, never duplicates. */
@@ -5870,7 +6033,7 @@ if (connectElement) connectElement.addEventListener("click", () => {
     STATE.detail = null;
     STATE.libSubTab = "library";
     if (list) {
-      STATE.libView = list.view === "tiles" ? "tiles" : "cards";
+      STATE.libView = list.view === "tiles" || list.view === "list" ? list.view : "cards";
       STATE.libPlatform = ["MT5", "NT8"].includes(list.platform) ? list.platform : "all";
       STATE.libFamilyChoice = { ...list.choices };
       librarySort = listSortMode(librarySortModes, list.sort, "name-asc");
@@ -5890,6 +6053,30 @@ if (connectElement) connectElement.addEventListener("click", () => {
     const view = libView(), rows = libraryRows(), groups = libraryGroups(rows);
     cardsBox.className = "lib-cards " + view;
     updateLibraryControls();
+    if (view === "list") {
+      const head = document.createElement("div");
+      head.className = "list-head lib-list-head";
+      head.setAttribute("role", "row");
+      head.innerHTML = listSortHeadCells([
+        { key: "name", label: "Listing", defaultMode: "name-asc", altMode: "name-desc" },
+        { key: "curve", label: "Curve", sortable: false },
+        { key: "pnl", label: "Net P&L", num: true, defaultMode: "pnl-desc", altMode: "pnl-asc" },
+        { key: "dd", label: "Max DD", num: true, defaultMode: "dd-desc", altMode: "dd-asc" },
+        { key: "pf", label: "Daily PF", num: true, defaultMode: "pf-desc", altMode: "pf-asc" },
+        { key: "sharpe", label: "Sharpe", num: true, defaultMode: "sharpe-desc", altMode: "sharpe-asc" },
+        { key: "trades", label: "Trades", num: true, defaultMode: "trades-desc", altMode: "trades-asc" }
+      ], librarySort, librarySortModes);
+      head.addEventListener("click", event => {
+        const button = event.target.closest(".list-sort-btn");
+        if (!button) return;
+        librarySort = nextListSortMode(librarySort, button);
+        reorderListNodes(cardsBox, librarySortModes[librarySort]);
+        markListSortHead(cardsBox, librarySortModes[librarySort]);
+        const select = $("#lib-sort");
+        if (select) select.value = librarySort;
+      });
+      cardsBox.appendChild(head);
+    }
     const count = $("#lib-result-count"), empty = $("#lib-empty");
     const filtering = Boolean(STATE.libFilter || (STATE.libPlatform && STATE.libPlatform !== "all"));
     if (count) {
@@ -5902,7 +6089,7 @@ if (connectElement) connectElement.addEventListener("click", () => {
       const s = family ? selectedFamilyStrategy(group) : group.members[0];
       const openDetail = () => openLibraryDetail(s, group.key);
       const card = document.createElement("article"), key = group.key + "::" + s.name, curve = libraryCurve(s);
-      card.className = "lib-card" + (family ? " lib-family" : "");
+      card.className = "lib-card" + (family ? " lib-family" : "") + (view === "list" ? " lib-row" : "");
       if (family) {
         card.dataset.family = group.key;
         card.setAttribute("role", "group");
@@ -5914,6 +6101,10 @@ if (connectElement) connectElement.addEventListener("click", () => {
       const title = family ? group.family : strategyDisplayName(s);
       listSortValues.set(card, { original: index, name: title,
         pnl: Number.isFinite(s.total_net_pnl_usd) ? s.total_net_pnl_usd : null,
+        dd: Number.isFinite(s.max_drawdown_usd) ? s.max_drawdown_usd : null,
+        pf: Number.isFinite(s.daily_profit_factor) ? s.daily_profit_factor : null,
+        sharpe: Number.isFinite(s.daily_sharpe_252) ? s.daily_sharpe_252 : null,
+        date: typeof s.last_date === "string" ? s.last_date : null,
         trades: Number.isFinite(s.trades) ? s.trades : null });
       let meta = esc(s.instrument) + " <span aria-hidden='true'>·</span> " + s.trades + " trades";
       const platformTag = "<span class='platform-tag'>" + esc(s.platform) + "</span>";
@@ -5942,7 +6133,15 @@ if (connectElement) connectElement.addEventListener("click", () => {
       const plot = curve
         ? "<canvas" + (view === "cards" ? " role='img' aria-label='Recorded P&amp;L curve, " + esc(period) + "'" : "") + "></canvas>"
         : "<span class='lib-curve-missing'>Curve unavailable</span>";
-      if (view === "tiles") {
+      if (view === "list") {
+        card.innerHTML = identity +
+          "<div class='lib-row-curve' aria-hidden='true'>" + plot + "</div>" +
+          "<div class='lib-row-cell num'><span class='lib-row-label'>Net P&L</span><b class='" + clsSign(money(s.total_net_pnl_usd)) + "'>" + fmtUsd(s.total_net_pnl_usd) + "</b></div>" +
+          "<div class='lib-row-cell num'><span class='lib-row-label'>Max DD</span><b class='neg'>" + fmtUsd(money(s.max_drawdown_usd), false) + "</b></div>" +
+          "<div class='lib-row-cell num'><span class='lib-row-label'>Daily PF</span><b>" + fmtNum(s.daily_profit_factor) + "</b></div>" +
+          "<div class='lib-row-cell num'><span class='lib-row-label'>Sharpe</span><b>" + fmtNum(s.daily_sharpe_252) + "</b></div>" +
+          "<div class='lib-row-cell num'><span class='lib-row-label'>Trades</span><b>" + (Number.isFinite(s.trades) ? s.trades.toLocaleString("en-US") : "—") + "</b></div>";
+      } else if (view === "tiles") {
         card.innerHTML = identity + "<div class='lib-tile-curve' aria-hidden='true'>" + plot + "</div>" + figures;
       } else {
         card.innerHTML = identity + "<figure class='lib-curve'><div class='lib-curve-plot'>" + plot + "</div></figure>" + figures;
@@ -5966,9 +6165,10 @@ if (connectElement) connectElement.addEventListener("click", () => {
       const canvas = card.querySelector("canvas");
       if (!canvas || !curve) return;
       if (view === "cards") LIB_PLOTS.set(canvas, { key: "cards:" + key, series: curve });
-      else LIB_TILE_PLOTS.set(canvas, { key: "tiles:" + key, series: curve });
+      else LIB_TILE_PLOTS.set(canvas, { key: view + ":" + key, series: curve });
     });
     reorderListNodes(cardsBox, librarySortModes[librarySort]);
+    markListSortHead(cardsBox, librarySortModes[librarySort]);
     observeLibraryCurves();
   }
   function finishEquityReveals() {
@@ -7470,9 +7670,11 @@ if (connectElement) connectElement.addEventListener("click", () => {
     if (event.target.id === "lib-sort") {
       librarySort = listSortMode(librarySortModes, event.target.value, "name-asc");
       const count = reorderListNodes($("#library-cards"), librarySortModes[librarySort]);
+      markListSortHead($("#library-cards"), librarySortModes[librarySort]);
       announceListSort(event.target, $("#lib-sort-status"), count, "strategy groups");
     }
   });
+  $$("[data-lib-view-btn]").forEach(button => button.addEventListener("click", () => setLibView(button.dataset.libViewBtn)));
   libraryOptions.addEventListener("close", () => { libraryOptions.returnValue = ""; libraryOptionsToggle.setAttribute("aria-expanded", "false"); });
 
   $("#btn-refresh").addEventListener("click", async () => {

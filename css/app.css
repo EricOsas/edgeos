@@ -3395,3 +3395,59 @@ dialog.settings-sheet .title-actions { width: auto; margin: 0; justify-content: 
 @media (max-width: 360px) {
   .prop3b-metrics { grid-template-columns: minmax(0, 1fr); }
 }
+
+/* View switch: Tiles / Cards / List */
+.view-switch { display: inline-flex; align-items: center; gap: 2px; padding: 2px; border: 1px solid var(--rule); border-radius: 9px; background: var(--recessed); }
+.view-switch button { display: inline-flex; align-items: center; justify-content: center; min-width: 30px; min-height: 30px; padding: 4px; border: 0; border-radius: 6px; background: transparent; color: var(--muted); cursor: pointer; }
+.view-switch button svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.view-switch button:hover { color: var(--text); background: var(--hover-surface); }
+.view-switch button[aria-pressed="true"] { color: var(--text); background: var(--surface); }
+.view-switch button:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+:root[data-theme="dark"] .view-switch button[aria-pressed="true"] { background: var(--raised); }
+
+/* List view + sortable column headers (Library, Research, Accounts) */
+.lib-cards.list, .sr-grid.list, .acc-cards.list { display: block; }
+.list-head { display: grid; align-items: center; gap: 12px; padding: 0 14px 8px; border-bottom: 1px solid var(--rule); color: var(--muted); font-size: 9.5px; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; }
+.list-head-cell { min-width: 0; }
+.list-head-cell.num { text-align: right; }
+.list-head-cell[aria-sort="ascending"], .list-head-cell[aria-sort="descending"] { color: var(--accent); }
+.list-sort-btn { display: inline-flex; align-items: center; gap: 4px; padding: 4px 0; border: 0; background: transparent; color: inherit; font: inherit; letter-spacing: inherit; text-transform: inherit; cursor: pointer; }
+.list-sort-btn:hover { color: var(--text); }
+.list-sort-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.list-head-cell[aria-sort="ascending"] .sort-mark::before { content: "↑"; }
+.list-head-cell[aria-sort="descending"] .sort-mark::before { content: "↓"; }
+
+.lib-list-head, .lib-cards.list .lib-row { grid-template-columns: minmax(150px, 1.7fr) 92px minmax(80px, 1fr) minmax(80px, .9fr) minmax(64px, .7fr) minmax(60px, .65fr) minmax(56px, .6fr); }
+.sr-list-head, .sr-grid.list .sr-row { grid-template-columns: minmax(150px, 1.7fr) 92px minmax(80px, 1fr) minmax(80px, .9fr) minmax(60px, .65fr) minmax(56px, .6fr) auto; }
+.acc-list-head, .acc-cards.list .acc-row { grid-template-columns: minmax(0, 1.5fr) 92px minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.1fr) 70px; }
+.lib-cards.list .lib-row, .sr-grid.list .sr-row, .acc-cards.list .acc-row { display: grid; align-items: center; gap: 12px; padding: 10px 14px; border-radius: 10px; }
+.lib-row .lib-row-curve, .sr-row .sr-row-curve { width: 92px; height: 44px; min-width: 0; overflow: hidden; }
+.lib-row .lib-row-curve canvas, .sr-row .sr-row-curve canvas { display: block; width: 92px; height: 44px; }
+.acc-row .acc-card-spark { width: 92px; height: 44px; }
+.lib-row .lib-row-cell, .sr-row .lib-row-cell, .acc-row-cell { min-width: 0; text-align: right; font-variant-numeric: tabular-nums; }
+.lib-row .lib-row-cell b, .sr-row .lib-row-cell b, .acc-row-cell b { display: block; font-size: 12px; font-weight: 600; overflow-wrap: anywhere; }
+.lib-row-label { display: none; }
+.acc-row-cell em { display: none; }
+.acc-row-cell .fig-text { font-size: 11px; font-weight: 500; line-height: 1.35; }
+.acc-row .acc-card-top { min-width: 0; }
+.lib-cards.list .lib-row .lib-card-meta { margin-top: 2px; }
+.lib-cards.list .lib-row .lib-card-top { align-items: center; flex-wrap: wrap; gap: 6px 8px; }
+.sr-row .sr-row-actions { display: flex; align-items: center; justify-content: flex-end; gap: 6px; flex-wrap: wrap; }
+.sr-row .sr-row-curve .lib-curve-missing { display: flex; align-items: center; justify-content: center; height: 100%; font-size: 9px; }
+
+@media (max-width: 760px) {
+  .list-head { display: none; }
+  .lib-cards.list .lib-row, .sr-grid.list .sr-row, .acc-cards.list .acc-row { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 12px; padding: 12px; }
+  .lib-cards.list .lib-row > .lib-identity, .sr-grid.list .sr-row > .lib-identity, .acc-cards.list .acc-row > .acc-card-top { grid-column: 1 / -1; }
+  .lib-row .lib-row-curve, .sr-row .sr-row-curve, .acc-row .acc-card-spark { grid-column: 1 / -1; width: 100%; }
+  .lib-row .lib-row-curve canvas, .sr-row .sr-row-curve canvas { width: 100%; height: 44px; }
+  .lib-row .lib-row-cell, .sr-row .lib-row-cell, .acc-row-cell { text-align: left; }
+  .lib-row-label, .acc-row-cell em { display: block; margin-bottom: 2px; font-style: normal; font-size: 9px; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; color: var(--muted); }
+  .sr-row .sr-row-actions { grid-column: 1 / -1; justify-content: flex-start; }
+  .sr-row .sr-row-actions .sr-card-btn { flex: 1 1 auto; min-height: 36px; }
+}
+
+/* Strategy detail: sticky Showcase run header + tabs while scrolling the card */
+#detail-showcase { --showcase-pad: 20px; }
+:where(.canvas.narrow) #detail-showcase { --showcase-pad: 16px; }
+.showcase-sticky { position: sticky; top: 0; z-index: 6; margin: calc(var(--showcase-pad) * -1) calc(var(--showcase-pad) * -1) 0; padding: 16px var(--showcase-pad) 0; background: var(--surface); border-radius: 14px 14px 0 0; }

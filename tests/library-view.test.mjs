@@ -20,11 +20,11 @@ function runtime(failingStorage=false){
 }
 const plain=value=>JSON.parse(JSON.stringify(value));
 
-test('Library migrates the removed List/Grid preference to Cards',()=>{
- const r=runtime();assert.equal(r.libView(),'cards');
+test('Library honours a stored List preference and falls back to Cards otherwise',()=>{
+ const r=runtime();assert.equal(r.libView(),'list');
 });
-test('only Tiles and Cards remain selectable; the removed List mode falls back to Cards',()=>{
- const r=runtime();for(const mode of ['tiles','cards','list','grid']){r.setLibView(mode);assert.equal(r.libView(),mode==='tiles'?'tiles':'cards');}
+test('Tiles, Cards and List are selectable; unknown modes fall back to Cards',()=>{
+ const r=runtime();for(const mode of ['tiles','cards','list','grid']){r.setLibView(mode);assert.equal(r.libView(),mode==='tiles'||mode==='list'?mode:'cards');}
 });
 test('view selection still works when harmless preference storage is unavailable',()=>{
  const r=runtime(true);r.setLibView('tiles');assert.equal(r.libView(),'tiles');r.setLibView('cards');assert.equal(r.libView(),'cards');
