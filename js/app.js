@@ -7511,85 +7511,6 @@ if (connectElement) connectElement.addEventListener("click", () => {
   $("#detail-trades-next").addEventListener("click", () => { STATE.tradePage++; renderStrategyTrades(); });
   $("#detail-trades-retry").addEventListener("click", renderStrategyTrades);
 
-  /* Risk tab: same recorded-scope rules as the trade ledger. Trade-close drawdown
-     periods and sequence stress are computed only where completed trades exist. */
-  let detailRiskScope = null;
-  async function renderDetailRisk() {
-    const strategy = STATE.detail;
-    if (!strategy) return;
-    const status = $("#detail-risk-status"), dd = $("#detail-dd-detail"), mc = $("#detail-mc-detail");
-    status.textContent = "Loading completed trades…";
-    dd.hidden = mc.hidden = true;
-    detailRiskScope = null;
-    try {
-      const data = await loadStrategyTrades();
-      if (STATE.detail !== strategy || STATE.detailTab !== "risk") return;
-      const entry = data[strategy.platform + "::" + strategy.name];
-      if (!entry || entry.platform !== strategy.platform || entry.strategy !== strategy.name || !Array.isArray(entry.rows)) throw new Error("Invalid trade data");
-      if (!entry.available) {
-        status.textContent = "Completed trades are unavailable for this report. Its source records individual deal cashflows and daily activity, not completed trade rows, so trade-close drawdown periods and sequence stress cannot be computed. No risk values are estimated.";
-        return;
-      }
-      const dates = new Set(detailSeries(strategy).map(point => point.d));
-      const rows = (STATE.timeRange === "all" ? entry.rows : entry.rows.filter(row => dates.has(row.exit_timestamp.slice(0, 10))))
-        .slice().sort((a, b) => a.exit_timestamp.localeCompare(b.exit_timestamp));
-      if (!rows.length) {
-        status.textContent = "No completed trades fall inside the selected period, so drawdown periods and sequence stress cannot be computed for it.";
-        return;
-      }
-      if (!rows.every(row => Number.isFinite(row.net_pnl))) throw new Error("Invalid trade rows");
-      detailRiskScope = rows;
-      const risk = researchRisk(rows);
-      status.textContent = rows.length.toLocaleString() + " completed trades · " + (STATE.timeRange === "all" ? "all recorded dates" : "selected period, by exit date") + ". Timestamps as exported; timezone not converted.";
-      const body = $("#detail-dd-rows");
-      body.replaceChildren();
-      risk.episodes.slice(0, 10).forEach(episode => {
-        const tr = document.createElement("tr");
-        [fmtUsd(episode.depth, false), episode.peak, episode.trough, episode.recovery || "Not recovered at end of record", episode.recoveryTrades ?? "Not recovered"].forEach(value => {
-          const td = document.createElement("td");
-          td.textContent = value;
-          tr.append(td);
-        });
-        body.append(tr);
-      });
-      $("#detail-dd-status").textContent = risk.episodes.length
-        ? "Deepest " + Math.min(10, risk.episodes.length) + " of " + risk.episodes.length + " drawdown periods. Durations use completed-trade counts, not inferred calendar time."
-        : "No trade-close drawdown in this recorded scope.";
-      dd.hidden = mc.hidden = false;
-      $("#detail-mc-results").hidden = true;
-      $("#detail-mc-status").textContent = "Runs locally on explicit request. Simulation results are not saved as recorded performance.";
-    } catch {
-      strategyTradesPromise = null;
-      if (STATE.detail !== strategy || STATE.detailTab !== "risk") return;
-      status.textContent = "Risk analysis could not load because the completed trades could not be read. Select the Risk tab again to retry.";
-    }
-  }
-  $("#detail-mc-run").addEventListener("click", () => {
-    const status = $("#detail-mc-status"), results = $("#detail-mc-results");
-    results.hidden = true;
-    if (!detailRiskScope?.length) {
-      status.textContent = "No validated completed-trade scope is available.";
-      return;
-    }
-    try {
-      const thresholdText = $("#detail-mc-threshold").value, threshold = thresholdText === "" ? null : Number(thresholdText);
-      if (threshold !== null && (!Number.isFinite(threshold) || threshold <= 0)) throw new Error("Invalid threshold");
-      const output = researchSequenceStress(detailRiskScope, Number($("#detail-mc-paths").value), Number($("#detail-mc-seed").value));
-      const fields = [
-        ["Simulated drawdown · P05", fmtUsd(output.p05, false)],
-        ["Simulated drawdown · median", fmtUsd(output.median, false)],
-        ["Simulated drawdown · P95", fmtUsd(output.p95, false)],
-        ["Worst simulated drawdown", fmtUsd(output.worst, false)]
-      ];
-      if (threshold !== null) fields.push(["Paths exceeding " + fmtUsd(threshold, false), output.drawdowns.filter(value => value > threshold).length + " of " + output.paths]);
-      researchMetricList(results, fields);
-      results.hidden = false;
-      status.textContent = output.paths + " simulated paths · seed " + output.seed + " · " + output.algorithm + " · " + detailRiskScope.length + " recorded trades per path · unchanged final net P&L " + fmtUsd(output.finalNet) + ". Nearest-rank percentiles; trade-close drawdown from a zero initial baseline. No prop pass/fail conclusion.";
-    } catch {
-      status.textContent = "Enter 32–1,000 paths, a seed from 1 to 4,294,967,295 and a positive optional threshold. Scope is limited to 5 million trade evaluations per request.";
-    }
-  });
-
   /* monitor sort: one native select, so the tile grid never fakes a table header */
   function syncMonitorSort() {
     const select = $("#monitor-sort");
@@ -8461,31 +8382,39 @@ if (connectElement) connectElement.addEventListener("click", () => {
   }
 
   /* ============================================================================
-     Batch 2b — RoboQuant updated Risk tab port (patch.js appended before load();).
+     Stage 5 — strategy risk profile (Validation SOP v2.4 §12.4, Slice 1).
 
-     Overrides the hoisted `renderDetailRisk` declared earlier in this IIFE, so
-     the Risk tab renders the reference layout: commission line, Advanced Risk
-     Metrics 4-cell grid, 95th-percentile simulated drawdown line, Monte Carlo
-     block (reshuffle/bootstrap toggle, Simulations + Seed inputs, Run, results
-     grid, path chart). The old hidden `#detail-mc-detail` stays in the DOM only
-     so its load-time `#detail-mc-run` listener keeps attaching safely; it is
-     never shown and its handler receives no clicks.
+     Evidence is the recorded completed-trade sample for the selected scope.
+     Nothing runs on load: both methods start only on an explicit Run, are
+     time-sliced with progress and Cancel, and are cached against the exact
+     identity that produced them.
 
-     Every number is computed locally from data/strategy-trades.json rows. The
-     export has no account-equity/starting-capital base, so Risk of Ruin, return
-     percentages and percentage drawdowns are unavailable and shown as "—"; the
-     Monte Carlo runs in USD from the recorded zero baseline (peak-to-trough USD
-     drawdown, P(profit) = share of paths ending above 0).
+     Method A — dependence-preserving block bootstrap: 5,000 deterministic
+     paths at block lengths 5/10/20 trades; conservative DD95 is the largest of
+     the three. Path length L = round(N x 252 / D) trades, D = recorded
+     trading-day count (zero-trade days preserved). DD95*: 500 outer block-10
+     resamples x 5,000 inner block-10 paths, 90th percentile of the 500 DD95
+     estimates.
 
-     No Element.checkVisibility, no Array.prototype.toSorted, no color-mix:
-     Chrome 101 compatible.
+     Method B — 10,000 deterministic trade-order permutations without
+     replacement. Fixed-size systems permute the exact realized net P&L, so the
+     multiset and the final aggregate P&L are preserved. Variable sizing needs
+     the native sizing formula; where the export cannot reconstruct it the
+     permutation result is UNAVAILABLE, never approximated by shuffling dollars.
+
+     Seeds: int(sha256(strategy_version + config_hash + feed_revision_hash +
+     cost_hash + stage_code)[:8], 16), one stage code per method, no manual
+     seed. Missing identity components are recorded as missing, never invented.
+
+     Chrome 101 compatible: no color-mix, no :has, no structuredClone,
+     no Array.prototype.toSorted, no Object.hasOwn.
      ============================================================================ */
   const RK_HELP = {
     risk_of_ruin: {
       label: "Risk of Ruin",
-      summary: "Chance the account would hit zero if the same trades came in a random order with repeats.",
-      formula: "RoR = #(paths where equity ≤ 0 at any point) ÷ #paths\neach path: start at E₀ and add the N trade P&Ls in a simulated order",
-      note: "Computed in your browser from per-trade P&L starting at the run's initial capital. Needs ≥ 5 trades. The risk card uses 2000 paths drawn with replacement; the Monte Carlo panel uses your chosen number of paths, reshuffled (same trades, new order) or bootstrapped (drawn with replacement)."
+      summary: "Chance the strategy would exhaust a defensible capital base.",
+      formula: "RoR = #(paths where equity ≤ ruin level) ÷ #paths",
+      note: "UNAVAILABLE here. No verified ruin definition is recorded, and most reports carry no reference balance to apply one to. Nothing is estimated or back-filled."
     },
     expectancy: {
       label: "Expectancy",
@@ -8506,221 +8435,371 @@ if (connectElement) connectElement.addEventListener("click", () => {
       note: 'With no losing trades it is undefined and shows "–".'
     },
     dd95: {
-      label: "95th-percentile Drawdown",
-      summary: "A bad-but-plausible drawdown: 95% of simulated trade sequences had a smaller worst drop.",
-      formula: "DD95 = 95th percentile of max DD % over 2000 resampled paths (ruined path = 100%)",
-      note: "Computed in your browser from per-trade P&L (closed trades only) starting at the run's initial capital. Needs ≥ 5 trades."
+      label: "Conservative DD95",
+      summary: "A bad-but-plausible drawdown, kept conservative across three block lengths.",
+      formula: "DD95(b) = 95th percentile of path max drawdown over 5,000 block-bootstrap paths\nconservative DD95 = max over b = 5, 10, 20 trades\nL = round(N × 252 ÷ D) trades per path",
+      note: "Blocks keep short runs of consecutive recorded trades together, so serial dependence survives resampling. USD from the recorded zero baseline; a percentage form needs a reference balance."
     },
-    monte_carlo: {
-      label: "Monte Carlo",
-      summary: "Re-runs your trades in many random orders to show the range of outcomes luck alone could produce.",
-      formula: "Reshuffle: random permutation of the N trades (same final P&L, different path)\nBootstrap: N trades drawn with replacement\nBands = 5/25/50/75/95th percentiles of return %; P(profit) = share of paths ending above E₀",
-      note: "Computed in your browser from per-trade P&L starting at the run's initial capital. Needs ≥ 5 trades."
+    stage5: {
+      label: "Stage 5 risk profile",
+      summary: "Both SOP v2.4 Monte Carlo methods on the recorded sample: dependence-preserving block bootstrap and trade-order permutations.",
+      formula: "A: 5,000 paths × blocks 5/10/20; DD95* = 90th percentile of 500 outer block-10 resamples × 5,000 inner paths\nB: 10,000 permutations without replacement of the same realized trades",
+      note: "Runs only on explicit Run, is cancellable, and is cached against the exact identity. Every result carries its evidence class; a legacy/recorded sample is not a research validation gate."
     }
   };
 
-  const RK_MC_DEFAULT_SIMS = 1000;
-  const RK_MC_MIN_SIMS = 100;
-  const RK_MC_MAX_SIMS = 20000;
-  const RK_MC_STEP = 100;
-  const RK_DEFAULT_SEED = 41729;
-  const RK_MAX_SEED = 4294967295;
-  const RK_MAX_TRADE_EVALS = 40000000;
-  const RK_MAX_SAMPLE_PATHS = 60;
+  /* RISK5-ENGINE-START */
+  const RK5 = {
+    blocks: [5, 10, 20],
+    paths: 5000,
+    outer: 500,
+    outerBlock: 10,
+    innerBlock: 10,
+    permutations: 10000,
+    samplePaths: 60,
+    stageA: "stage5-block-bootstrap-v1",
+    stageB: "stage5-trade-order-permutations-v1"
+  };
+  const RK5_SHA_K = ("428a2f98 71374491 b5c0fbcf e9b5dba5 3956c25b 59f111f1 923f82a4 ab1c5ed5 " +
+    "d807aa98 12835b01 243185be 550c7dc3 72be5d74 80deb1fe 9bdc06a7 c19bf174 " +
+    "e49b69c1 efbe4786 0fc19dc6 240ca1cc 2de92c6f 4a7484aa 5cb0a9dc 76f988da " +
+    "983e5152 a831c66d b00327c8 bf597fc7 c6e00bf3 d5a79147 06ca6351 14292967 " +
+    "27b70a85 2e1b2138 4d2c6dfc 53380d13 650a7354 766a0abb 81c2c92e 92722c85 " +
+    "a2bfe8a1 a81a664b c24b8b70 c76c51a3 d192e819 d6990624 f40e3585 106aa070 " +
+    "19a4c116 1e376c08 2748774c 34b0bcb5 391c0cb3 4ed8aa4a 5b9cca4f 682e6ff3 " +
+    "748f82ee 78a5636f 84c87814 8cc70208 90befffa a4506ceb bef9a3f7 c67178f2").split(" ").map(h => parseInt(h, 16));
 
-  /* ---------------------------------------------------------------------------
-     Monte Carlo engine (USD baseline, zero starting equity).
-
-     Reference algorithm (RoboQuant bundle module 16554, function k):
-       - LCG: state = (1664525*state + 0x3c6ef35f) mod 2^32, uniform = state/2^32
-       - seed = (0x9e3779b1 * tradeCount + 40503 * sims + (bootstrap ? 1 : 0))
-         (EdgeOS keeps an explicit user seed, default 41729, mixed in with ^.)
-       - reshuffle: weighted draw without replacement via a Fenwick tree
-       - bootstrap: weighted draw with replacement via CDF inverse (binary search)
-       - per path: start at initial capital, add N draws, track equity peak,
-         max DD fraction = (peak - equity) / peak, ruin when equity <= 0
-       - steps = 0..min(N,140) mapped to Math.round(e/o * N)
-       - returns p5/p25/p50/p75/p95, samples (up to 60 paths), finalP5/P50/P95,
-         probProfit, riskOfRuin, medianMaxDdPct, sims, method, trades
-
-     EdgeOS has no starting capital (E0), so initialCapital is 0 and results are
-     in USD: equity value = net USD P&L from the recorded zero baseline, and the
-     max drawdown is reported both as a fraction of the running peak and as USD
-     peak-to-trough (medianMaxDdPct / medianMaxDdUsd). P(profit) is the share of
-     paths ending > 0 (threshold 0 = start baseline).
-     --------------------------------------------------------------------------- */
-  function rkLcg(state) {
-    let t = state >>> 0;
-    return () => { t = (1664525 * t + 0x3c6ef35f) >>> 0; return t / 0x100000000; };
-  }
-  function rkFenwick(values, counts, total, rng) {
-    const n = counts.length;
-    const tree = new Float64Array(n + 1);
-    let size = 1;
-    while (size * 2 <= n) size *= 2;
-    let remaining = total;
-    return {
-      reset() {
-        tree.fill(0);
-        for (let i = 0; i < n; i++) tree[i + 1] = counts[i];
-        for (let i = 1; i <= n; i++) { const j = i + (i & -i); if (j <= n) tree[j] += tree[i]; }
-        remaining = total;
-      },
-      draw() {
-        let target = Math.floor(rng() * remaining);
-        let idx = 0;
-        for (let step = size; step > 0; step >>= 1) {
-          const next = idx + step;
-          if (next <= n && tree[next] <= target) { idx = next; target -= tree[next]; }
-        }
-        for (let i = idx + 1; i <= n; i += i & -i) tree[i] -= 1;
-        remaining -= 1;
-        return values[idx];
+  /* Pure-JS SHA-256: crypto.subtle is unavailable on insecure origins and in
+     vm-based tests. Inputs here are short, so the 64-bit length high word is 0. */
+  function rkSha256Hex(input) {
+    const str = String(input);
+    const bytes = [];
+    for (let i = 0; i < str.length; i++) {
+      const c = str.charCodeAt(i);
+      if (c < 0x80) bytes.push(c);
+      else if (c < 0x800) bytes.push(0xc0 | (c >> 6), 0x80 | (c & 63));
+      else if (c < 0xd800 || c >= 0xe000) bytes.push(0xe0 | (c >> 12), 0x80 | ((c >> 6) & 63), 0x80 | (c & 63));
+      else {
+        const cp = 0x10000 + ((c - 0xd800) << 10) + (str.charCodeAt(++i) - 0xdc00);
+        bytes.push(0xf0 | (cp >> 18), 0x80 | ((cp >> 12) & 63), 0x80 | ((cp >> 6) & 63), 0x80 | (cp & 63));
       }
-    };
+    }
+    const bitLength = bytes.length * 8;
+    bytes.push(0x80);
+    while (bytes.length % 64 !== 56) bytes.push(0);
+    bytes.push(0, 0, 0, 0, (bitLength >>> 24) & 255, (bitLength >>> 16) & 255, (bitLength >>> 8) & 255, bitLength & 255);
+    let h0 = 0x6a09e667, h1 = 0xbb67ae85, h2 = 0x3c6ef372, h3 = 0xa54ff53a;
+    let h4 = 0x510e527f, h5 = 0x9b05688c, h6 = 0x1f83d9ab, h7 = 0x5be0cd19;
+    const w = new Uint32Array(64);
+    const rotr = (x, n) => (x >>> n) | (x << (32 - n));
+    for (let off = 0; off < bytes.length; off += 64) {
+      for (let i = 0; i < 16; i++) {
+        const p = off + i * 4;
+        w[i] = ((bytes[p] << 24) | (bytes[p + 1] << 16) | (bytes[p + 2] << 8) | bytes[p + 3]) >>> 0;
+      }
+      for (let i = 16; i < 64; i++) {
+        const s0 = rotr(w[i - 15], 7) ^ rotr(w[i - 15], 18) ^ (w[i - 15] >>> 3);
+        const s1 = rotr(w[i - 2], 17) ^ rotr(w[i - 2], 19) ^ (w[i - 2] >>> 10);
+        w[i] = (w[i - 16] + s0 + w[i - 7] + s1) >>> 0;
+      }
+      let a = h0, b = h1, c = h2, d = h3, e = h4, f = h5, g = h6, h = h7;
+      for (let i = 0; i < 64; i++) {
+        const S1 = rotr(e, 6) ^ rotr(e, 11) ^ rotr(e, 25);
+        const ch = (e & f) ^ (~e & g);
+        const t1 = (h + S1 + ch + RK5_SHA_K[i] + w[i]) >>> 0;
+        const S0 = rotr(a, 2) ^ rotr(a, 13) ^ rotr(a, 22);
+        const maj = (a & b) ^ (a & c) ^ (b & c);
+        const t2 = (S0 + maj) >>> 0;
+        h = g; g = f; f = e; e = (d + t1) >>> 0; d = c; c = b; b = a; a = (t1 + t2) >>> 0;
+      }
+      h0 = (h0 + a) >>> 0; h1 = (h1 + b) >>> 0; h2 = (h2 + c) >>> 0; h3 = (h3 + d) >>> 0;
+      h4 = (h4 + e) >>> 0; h5 = (h5 + f) >>> 0; h6 = (h6 + g) >>> 0; h7 = (h7 + h) >>> 0;
+    }
+    return [h0, h1, h2, h3, h4, h5, h6, h7].map(v => ("00000000" + v.toString(16)).slice(-8)).join("");
   }
-  function rkCdf(values, counts, total, rng) {
-    const n = counts.length;
-    const cdf = new Float64Array(n);
-    let running = 0;
-    for (let i = 0; i < n; i++) { running += counts[i]; cdf[i] = running; }
-    return () => {
-      const target = Math.floor(rng() * total);
-      let lo = 0, hi = n - 1;
-      while (lo < hi) { const mid = (lo + hi) >> 1; if (cdf[mid] > target) hi = mid; else lo = mid + 1; }
-      return values[lo];
-    };
+
+  /* Same LCG as the recorded reference implementation, so a seed reproduces
+     the same stream across runs and browsers. */
+  function rk5Rng(seed) {
+    let state = seed >>> 0;
+    if (!state) state = 1;
+    return () => { state = (1664525 * state + 0x3c6ef35f) >>> 0; return state / 0x100000000; };
   }
-  function rkQuantile(sorted, q) {
+  /* Nearest-rank percentile on an ascending array-like. */
+  function rk5Quantile(sorted, q) {
     return sorted[Math.max(0, Math.min(sorted.length - 1, Math.floor(sorted.length * q)))];
   }
-  function rkSortedNumbers(arr) {
-    return Float64Array.from(arr).sort();
+  function rk5Percentiles(sorted) {
+    const out = {};
+    [0.01, 0.05, 0.10, 0.25, 0.50, 0.75, 0.90, 0.95, 0.99].forEach(q => { out[String(Math.round(q * 100))] = rk5Quantile(sorted, q); });
+    return out;
   }
 
-  /* Build the trade multiset once per scope: sorted unique P&L values + counts. */
-  function rkMultiset(rows) {
-    const map = new Map();
-    for (const row of rows) {
-      const v = row.net_pnl;
-      map.set(v, (map.get(v) || 0) + 1);
-    }
-    const values = Float64Array.from(map.keys()).sort();
-    const counts = new Float64Array(values.length);
-    for (let i = 0; i < values.length; i++) counts[i] = map.get(values[i]);
-    return { values, counts, n: rows.length, total: rows.length };
-  }
-
-  /* Runs the reference Monte Carlo on a per-trade P&L multiset in USD. */
-  function rkMonteCarlo(multiset, sims, method, seed) {
-    const n = multiset.n;
-    if (n < 5) return null;
-    let seedBase = (0x9e3779b1 * n + 40503 * sims + (method === "bootstrap" ? 1 : 0)) >>> 0;
-    seedBase = (seedBase ^ ((seed || RK_DEFAULT_SEED) >>> 0)) >>> 0;
-    if (!seedBase) seedBase = 1;
-    const rng = rkLcg(seedBase);
-    const stepsN = Math.min(n, 140);
-    const steps = [];
-    for (let e = 0; e <= stepsN; e++) steps.push(Math.round(e / stepsN * n));
-    const stepCount = steps.length;
-    const bands = [];
-    for (let i = 0; i < stepCount; i++) bands.push(new Float64Array(sims));
-    const finals = new Float64Array(sims);
-    const maxDdPct = new Float64Array(sims);
-    const maxDdUsd = new Float64Array(sims);
-    let ruined = 0;
-    const stride = Math.max(1, Math.floor(sims / RK_MAX_SAMPLE_PATHS));
-    const samples = [];
-    const withReplacement = method === "bootstrap";
-    const cdfDraw = withReplacement ? rkCdf(multiset.values, multiset.counts, multiset.total, rng) : null;
-    const fenwick = withReplacement ? null : rkFenwick(multiset.values, multiset.counts, multiset.total, rng);
-    for (let s = 0; s < sims; s++) {
-      if (fenwick) fenwick.reset();
-      let equity = 0, peak = 0, dd = 0, ddUsd = 0, wasRuined = false, stepIdx = 0;
-      if (steps[0] === 0) { bands[0][s] = 0; stepIdx = 1; }
-      const sample = s % stride === 0 && samples.length < RK_MAX_SAMPLE_PATHS ? [0] : null;
-      for (let t = 0; t < n; t++) {
-        equity += cdfDraw ? cdfDraw() : fenwick.draw();
-        if (equity > peak) peak = equity;
-        const drop = peak - equity;
-        if (drop > ddUsd) ddUsd = drop;
-        const frac = peak > 0 ? drop / peak : (equity < 0 ? 1 : 0);
-        if (frac > dd) dd = frac;
-        if (equity <= 0) wasRuined = true;
-        while (stepIdx < stepCount && steps[stepIdx] === t + 1) {
-          bands[stepIdx][s] = equity;
-          if (sample) sample.push(equity);
-          stepIdx++;
-        }
-      }
-      finals[s] = equity;
-      maxDdPct[s] = 100 * dd;
-      maxDdUsd[s] = ddUsd;
-      if (wasRuined) ruined++;
-      if (sample) samples.push(sample);
-    }
-    const bandSorted = bands.map(rkSortedNumbers);
-    const sortedFinal = rkSortedNumbers(finals);
-    const sortedDdPct = rkSortedNumbers(maxDdPct);
-    const sortedDdUsd = rkSortedNumbers(maxDdUsd);
-    let profit = 0;
-    for (let i = 0; i < sims; i++) if (finals[i] > 0) profit++;
+  /* Identity manifest: only values the record actually carries. */
+  function rkStage5Identity(strategy, profile, rows) {
+    const missing = [];
+    const configPayload = profile && Array.isArray(profile.parameters) && profile.parameters.length
+      ? JSON.stringify({ platform: strategy.platform, instrument: strategy.instrument || null, parameters: profile.parameters }) : null;
+    if (!configPayload) missing.push("config_hash — no recorded parameter set in the strategy profile");
+    const feedPayload = rows.length
+      ? rows.map(row => row.exit_timestamp + "\u0001" + row.net_pnl).join("\u0002") : null;
+    if (!feedPayload) missing.push("feed_revision_hash — no completed trades in this scope");
+    const commission = Number(strategy.commission_cashflow_sum_usd);
+    const costPayload = Number.isFinite(commission)
+      ? commission.toFixed(2) + "|" + String((strategy.quality && strategy.quality.profit_semantics) || "")
+      : null;
+    if (!costPayload) missing.push("cost_hash — no recorded commission or profit semantics");
+    missing.push("strategy_version — no version field in the recorded export or the Library record");
     return {
-      steps, sims, method, trades: n,
-      p5: bandSorted.map(a => rkQuantile(a, 0.05)),
-      p25: bandSorted.map(a => rkQuantile(a, 0.25)),
-      p50: bandSorted.map(a => rkQuantile(a, 0.50)),
-      p75: bandSorted.map(a => rkQuantile(a, 0.75)),
-      p95: bandSorted.map(a => rkQuantile(a, 0.95)),
-      samples,
-      finalP5: rkQuantile(sortedFinal, 0.05),
-      finalP50: rkQuantile(sortedFinal, 0.50),
-      finalP95: rkQuantile(sortedFinal, 0.95),
-      probProfit: profit / sims,
-      riskOfRuin: ruined / sims,
-      medianMaxDdPct: rkQuantile(sortedDdPct, 0.50),
-      medianMaxDdUsd: rkQuantile(sortedDdUsd, 0.50)
+      strategyKey: strategy.platform + "::" + strategy.name,
+      platform: strategy.platform,
+      instrument: strategy.instrument || null,
+      evidenceClass: "LEGACY-RISK-EVIDENCE",
+      evidenceBasis: "Recorded completed-trade export (NT8 Strategy Analyzer / MT5 normalized ledger). Risk-only profile; not a research validation gate.",
+      identityComplete: false,
+      components: {
+        strategy_version: null,
+        config_hash: configPayload ? rkSha256Hex(configPayload) : null,
+        feed_revision_hash: feedPayload ? rkSha256Hex(feedPayload) : null,
+        cost_hash: costPayload ? rkSha256Hex(costPayload) : null
+      },
+      missing,
+      concatOrder: "strategy_version|config_hash|feed_revision_hash|cost_hash|stage_code",
+      encoding: "UTF-8; absent component encoded as the empty string; components joined by |"
+    };
+  }
+  function rkStage5Seed(identity, stageCode) {
+    const c = identity.components;
+    const text = [
+      c.strategy_version === null ? "" : c.strategy_version,
+      c.config_hash === null ? "" : c.config_hash,
+      c.feed_revision_hash === null ? "" : c.feed_revision_hash,
+      c.cost_hash === null ? "" : c.cost_hash,
+      stageCode
+    ].join("|");
+    const seed = parseInt(rkSha256Hex(text).slice(0, 8), 16) >>> 0;
+    return seed || 1;
+  }
+
+  /* Max drawdown in USD from the recorded zero baseline, plus the worst losing
+     streak and the trade counts to trough and to recovery. */
+  function rk5PathMetrics(values, length) {
+    let equity = 0, peak = 0, dd = 0, troughAt = 0, recoveryAt = null, peakAtTrough = 0, tracking = false;
+    let streak = 0, worstStreak = 0;
+    for (let i = 0; i < length; i++) {
+      const v = values[i];
+      equity += v;
+      if (equity >= peak) peak = equity;
+      if (v < 0) { streak++; if (streak > worstStreak) worstStreak = streak; } else streak = 0;
+      const drop = peak - equity;
+      if (drop > dd) { dd = drop; troughAt = i + 1; peakAtTrough = peak; tracking = true; recoveryAt = null; }
+      else if (tracking && equity >= peakAtTrough) { recoveryAt = i + 1; tracking = false; }
+    }
+    return { maxDd: dd, worstStreak, troughAt, recoveryAt, final: equity };
+  }
+
+  /* One year of observed activity, in trades: round(N x 252 / D). D counts
+     every recorded trading day in scope, zero-trade days included. */
+  function rk5PathLength(tradeCount, tradingDays) {
+    return tradingDays > 0 ? Math.round(tradeCount * 252 / tradingDays) : 0;
+  }
+
+  /* Fill `out` with `length` trades drawn as whole consecutive blocks of
+     `block` trades. Blocks wrap at the sample end only through the start index,
+     so every copied run stays contiguous in the source. */
+  function rk5FillBlocks(src, block, length, rng, out) {
+    const maxStart = src.length - block;
+    if (maxStart < 0) throw new Error("Block length exceeds sample length");
+    let filled = 0;
+    while (filled < length) {
+      const start = Math.floor(rng() * (maxStart + 1));
+      const take = Math.min(block, length - filled);
+      for (let k = 0; k < take; k++) out[filled++] = src[start + k];
+    }
+    return out;
+  }
+
+  async function rk5BlockBootstrap(src, block, length, seed, options, ctl) {
+    const opts = options || {};
+    const paths = opts.paths || RK5.paths;
+    if (!(block > 0) || block > src.length || block > length) throw new Error("Block length exceeds sample length");
+    const rng = rk5Rng(seed);
+    const path = new Float64Array(length);
+    const dds = new Float64Array(paths);
+    let steps = null, bands = null, samples = null, stride = 1;
+    if (opts.bands) {
+      const stepsN = Math.max(1, Math.min(length, 140));
+      steps = [];
+      for (let e = 0; e <= stepsN; e++) steps.push(Math.round(e / stepsN * length));
+      bands = steps.map(() => new Float64Array(paths));
+      stride = Math.max(1, Math.floor(paths / RK5.samplePaths));
+      samples = [];
+    }
+    for (let p = 0; p < paths; p++) {
+      rk5FillBlocks(src, block, length, rng, path);
+      dds[p] = rk5PathMetrics(path, length).maxDd;
+      if (bands) {
+        let equity = 0, stepIdx = 0;
+        if (steps[0] === 0) { bands[0][p] = 0; stepIdx = 1; }
+        const sample = p % stride === 0 && samples.length < RK5.samplePaths ? [0] : null;
+        for (let i = 0; i < length; i++) {
+          equity += path[i];
+          while (stepIdx < steps.length && steps[stepIdx] === i + 1) {
+            bands[stepIdx][p] = equity;
+            if (sample) sample.push(equity);
+            stepIdx++;
+          }
+        }
+        if (sample) samples.push(sample);
+      }
+      if (ctl && (p & 511) === 511) await ctl.tick(p + 1, paths);
+    }
+    const sorted = Float64Array.from(dds).sort();
+    const result = {
+      block, paths, length,
+      dd95: rk5Quantile(sorted, 0.95),
+      p50: rk5Quantile(sorted, 0.50),
+      p99: rk5Quantile(sorted, 0.99),
+      percentiles: rk5Percentiles(sorted)
+    };
+    if (bands) {
+      const sortedBands = bands.map(arr => Float64Array.from(arr).sort());
+      result.chart = {
+        steps, sims: paths, method: "block bootstrap · " + block + "-trade blocks",
+        p5: sortedBands.map(a => rk5Quantile(a, 0.05)),
+        p25: sortedBands.map(a => rk5Quantile(a, 0.25)),
+        p50: sortedBands.map(a => rk5Quantile(a, 0.50)),
+        p75: sortedBands.map(a => rk5Quantile(a, 0.75)),
+        p95: sortedBands.map(a => rk5Quantile(a, 0.95)),
+        samples
+      };
+    }
+    return result;
+  }
+
+  async function rk5Dd95Star(src, length, seed, ctl, options) {
+    const opts = options || {};
+    const outer = opts.outer || RK5.outer;
+    const paths = opts.paths || RK5.paths;
+    const outerBlock = opts.outerBlock || RK5.outerBlock;
+    const innerBlock = opts.innerBlock || RK5.innerBlock;
+    const rng = rk5Rng(seed);
+    const sample = new Float64Array(src.length);
+    const path = new Float64Array(length);
+    const inner = new Float64Array(paths);
+    const estimates = new Float64Array(outer);
+    for (let o = 0; o < outer; o++) {
+      rk5FillBlocks(src, outerBlock, src.length, rng, sample);
+      for (let p = 0; p < paths; p++) {
+        rk5FillBlocks(sample, innerBlock, length, rng, path);
+        inner[p] = rk5PathMetrics(path, length).maxDd;
+      }
+      inner.sort();
+      estimates[o] = rk5Quantile(inner, 0.95);
+      if (ctl) await ctl.tick(o + 1, outer);
+    }
+    const sorted = Float64Array.from(estimates).sort();
+    return {
+      outer, paths, outerBlock, innerBlock,
+      dd95Star: rk5Quantile(sorted, 0.90),
+      median: rk5Quantile(sorted, 0.50),
+      p05: rk5Quantile(sorted, 0.05)
     };
   }
 
-  /* Risk card stats: same formulas as the reference (module 16554, function x):
-     W = win rate, AvgWin/AvgLoss = averages, Payoff = AvgWin / |AvgLoss|,
-     Kelly = W - (1 - W) / Payoff. Expectancy comes from the same ledger metrics
-     as the Results tab. Risk of Ruin needs E0, so it is never estimated here. */
-  function rkRiskStats(metrics) {
-    const w = (metrics.winRate || 0) / 100;
-    const avgWin = metrics.avgWin || 0;
-    const avgLoss = Math.abs(metrics.avgLoss || 0);
-    const payoff = avgLoss > 0 ? avgWin / avgLoss : null;
-    const kellyPct = payoff && payoff > 0 ? 100 * (w - (1 - w) / payoff) : null;
-    return { kellyPct, payoff, expectancy: metrics.expectancy || 0 };
+  async function rk5Permutations(src, seed, ctl, options) {
+    const opts = options || {};
+    const paths = opts.paths || RK5.permutations;
+    const n = src.length;
+    if (n < 2) throw new Error("Permutations need at least 2 trades");
+    const rng = rk5Rng(seed);
+    const work = Float64Array.from(src);
+    const dds = new Float64Array(paths), streaks = new Float64Array(paths), troughs = new Float64Array(paths);
+    const recoveries = [];
+    for (let p = 0; p < paths; p++) {
+      for (let i = n - 1; i > 0; i--) {
+        const j = Math.floor(rng() * (i + 1));
+        const t = work[i]; work[i] = work[j]; work[j] = t;
+      }
+      const m = rk5PathMetrics(work, n);
+      dds[p] = m.maxDd; streaks[p] = m.worstStreak; troughs[p] = m.troughAt;
+      if (m.recoveryAt !== null) recoveries.push(m.recoveryAt);
+      if (ctl && (p & 255) === 255) await ctl.tick(p + 1, paths);
+    }
+    const historical = rk5PathMetrics(src, n);
+    const lastFinal = rk5PathMetrics(work, n).final;
+    recoveries.sort((a, b) => a - b);
+    return {
+      paths,
+      finalNet: historical.final,
+      lastFinal,
+      historical: { maxDd: historical.maxDd, worstStreak: historical.worstStreak, troughAt: historical.troughAt, recoveryAt: historical.recoveryAt },
+      percentiles: {
+        maxDd: rk5Percentiles(Float64Array.from(dds).sort()),
+        streak: rk5Percentiles(Float64Array.from(streaks).sort()),
+        trough: rk5Percentiles(Float64Array.from(troughs).sort()),
+        recovery: rk5Percentiles(recoveries)
+      },
+      recoveredShare: recoveries.length / paths
+    };
+  }
+  async function rk5Analyse(ctx, ctl, setPhase, options) {
+    const tune = options || {};
+    const result = {
+      identity: ctx.identity,
+      scope: ctx.scope,
+      seeds: {},
+      methodA: { available: false, blocks: [], unavailable: [] },
+      methodB: { available: false },
+      historical: rk5PathMetrics(ctx.values, ctx.values.length),
+      unavailable: []
+    };
+    result.seeds.methodA = rkStage5Seed(ctx.identity, RK5.stageA);
+    result.seeds.methodB = rkStage5Seed(ctx.identity, RK5.stageB);
+
+    const usable = RK5.blocks.filter(b => b <= ctx.values.length && b <= ctx.length && b > 0);
+    RK5.blocks.forEach(b => {
+      if (usable.indexOf(b) < 0) result.methodA.unavailable.push(b + "-trade blocks — block length exceeds the " + ctx.values.length + "-trade sample or the " + ctx.length + "-trade path length.");
+    });
+    if (!(ctx.length > 0)) {
+      result.methodA.unavailable.push("Block bootstrap — the recorded scope has no trading days, so the 252-day path length cannot be derived.");
+    } else if (usable.length) {
+      setPhase("Block bootstrap");
+      let chart = null;
+      for (let i = 0; i < usable.length; i++) {
+        const run = await rk5BlockBootstrap(ctx.values, usable[i], ctx.length, result.seeds.methodA, { paths: tune.paths, bands: usable[i] === RK5.innerBlock }, ctl);
+        result.methodA.blocks.push(run);
+        if (run.chart) chart = run.chart;
+        await ctl.tick(i + 1, usable.length);
+      }
+      result.methodA.conservativeDd95 = result.methodA.blocks.reduce((worst, run) => Math.max(worst, run.dd95), 0);
+      result.methodA.chart = chart;
+      setPhase("DD95*");
+      result.methodA.dd95Star = await rk5Dd95Star(ctx.values, ctx.length, result.seeds.methodA, ctl, { outer: tune.outer, paths: tune.paths });
+      result.methodA.available = true;
+    }
+
+    setPhase("Trade-order permutations");
+    if (ctx.variable) {
+      result.methodB.reason = "UNAVAILABLE — this report sizes each trade differently (" + ctx.quantityNote + "). The SOP requires permuting normalized per-unit outcomes and reapplying the frozen native sizing formula; the export records no per-trade stop distance, range or contract specification, so that formula cannot be reconstructed. Dollar P&L is not shuffled in its place.";
+    } else if (ctx.values.length < 2) {
+      result.methodB.reason = "UNAVAILABLE — fewer than 2 completed trades in this scope.";
+    } else {
+      const perms = await rk5Permutations(ctx.values, result.seeds.methodB, ctl, { paths: tune.permutations });
+      perms.available = true;
+      result.methodB = perms;
+    }
+
+    result.unavailable = result.unavailable.concat(ctx.unavailable);
+    result.methodA.unavailable.forEach(line => result.unavailable.push(line));
+    if (result.methodB.reason) result.unavailable.push(result.methodB.reason);
+    return result;
   }
 
-  /* 2000-path bootstrap drawdown in USD from the zero baseline, for the
-     "95th-percentile simulated drawdown" line. Deterministic per trade count
-     (reference LCG seed 7919 * N); the percentage form needs E0. */
-  function rkDrawdown95Usd(multiset) {
-    if (multiset.n < 5) return null;
-    const paths = 2000;
-    const rng = rkLcg((7919 * multiset.n) >>> 0);
-    const draw = rkCdf(multiset.values, multiset.counts, multiset.total, rng);
-    const dd = [];
-    for (let p = 0; p < paths; p++) {
-      let equity = 0, peak = 0, worst = 0;
-      for (let t = 0; t < multiset.n; t++) {
-        equity += draw();
-        if (equity > peak) peak = equity;
-        const amount = peak - equity;
-        if (amount > worst) worst = amount;
-      }
-      dd.push(worst);
-    }
-    dd.sort((a, b) => a - b);
-    return dd[Math.min(dd.length - 1, Math.floor(0.95 * paths))];
-  }
+  /* RISK5-ENGINE-END */
 
   /* ---------------------------------------------------------------------------
-     DOM rendering
+     DOM helpers
      --------------------------------------------------------------------------- */
   function rkEl(tag, className, text) {
     const el = document.createElement(tag);
@@ -8728,21 +8807,9 @@ if (connectElement) connectElement.addEventListener("click", () => {
     if (text !== undefined) el.textContent = text;
     return el;
   }
-  function rkUsdSigned(v) {
-    if (!Number.isFinite(v)) return "—";
-    return (v < 0 ? "-" : "+") + "$" + Math.abs(v).toFixed(0);
-  }
   function rkUsdPlain(v) {
     if (!Number.isFinite(v)) return "—";
     return (v < 0 ? "-" : "") + "$" + Math.abs(v).toFixed(0);
-  }
-  function rkUsdCompact(v) {
-    if (!Number.isFinite(v)) return "—";
-    const sign = v < 0 ? "-" : "";
-    const a = Math.abs(v);
-    if (a >= 1e6) return sign + "$" + (a / 1e6).toFixed(2) + "M";
-    if (a >= 1e3) return sign + "$" + (a / 1e3).toFixed(1) + "K";
-    return sign + "$" + a.toFixed(0);
   }
 
   /* Help popovers: one shared element appended to body; shown on hover/focus
@@ -8815,31 +8882,48 @@ if (connectElement) connectElement.addEventListener("click", () => {
     el.textContent = text;
     el.className = "showcase-rk-value" + (tone ? " " + tone : "");
   }
-
   function rkPaintCosts(el, commission) {
     const amount = rkEl("span", "showcase-rk-cost-amt", (commission >= 0 ? "+$" : "-$") + Math.abs(commission).toFixed(2));
     el.replaceChildren(document.createTextNode("Commission "), amount, document.createTextNode(" · included in Net P&L"));
     el.hidden = false;
   }
+  /* Risk card stats: W = win rate, Payoff = AvgWin / |AvgLoss|,
+     Kelly = W - (1 - W) / Payoff. Expectancy comes from the same ledger
+     metrics as the Results tab. */
+  function rkRiskStats(metrics) {
+    const w = (metrics.winRate || 0) / 100;
+    const avgWin = metrics.avgWin || 0;
+    const avgLoss = Math.abs(metrics.avgLoss || 0);
+    const payoff = avgLoss > 0 ? avgWin / avgLoss : null;
+    const kellyPct = payoff && payoff > 0 ? 100 * (w - (1 - w) / payoff) : null;
+    return { kellyPct, payoff, expectancy: metrics.expectancy || 0 };
+  }
 
-  /* Results grid for the Monte Carlo block. All figures are USD because E0 is
-     absent: median net P&L, signed 5–95% USD range, P(profit) share ending > 0,
-     and median peak-to-trough max drawdown in USD. */
-  function rkRenderMcResults(output) {
-    const grid = document.getElementById("detail-mc-result-grid");
-    if (!grid) return;
-    const cells = [
-      { label: "Median return (USD)", value: rkUsdSigned(output.finalP50), tone: output.finalP50 >= 0 ? "pos" : "neg" },
-      { label: "5–95% range (USD)", value: rkUsdSigned(output.finalP5) + " … " + rkUsdSigned(output.finalP95), tone: "" },
-      { label: "P(profit)", value: (100 * output.probProfit).toFixed(0) + "%", tone: output.probProfit >= 0.5 ? "pos" : "warn" },
-      { label: "Median max DD (USD)", value: "$" + Math.abs(output.medianMaxDdUsd).toFixed(0), tone: "neg" }
-    ];
-    grid.replaceChildren(...cells.map(c => {
-      const cell = rkEl("div", "showcase-rk-cell");
-      cell.append(rkEl("div", "showcase-rk-label", c.label));
-      cell.append(rkEl("div", "showcase-rk-value" + (c.tone ? " " + c.tone : ""), c.value));
-      return cell;
-    }));
+  function rk5Table(host, head, rows) {
+    if (!host) return;
+    const table = host.parentNode && host.parentNode.tagName === "TABLE" ? host.parentNode : null;
+    const thead = rkEl("thead"), htr = rkEl("tr");
+    head.forEach(h => htr.append(rkEl("th", "", h)));
+    thead.append(htr);
+    if (table) {
+      if (table.tHead) table.replaceChild(thead, table.tHead);
+      else table.insertBefore(thead, host);
+      host.replaceChildren();
+    }
+    rows.forEach(cells => {
+      const tr = rkEl("tr");
+      cells.forEach(cell => tr.append(rkEl("td", "", cell)));
+      host.append(tr);
+    });
+  }
+  function rk5MetricList(host, fields) {
+    if (!host) return;
+    host.replaceChildren();
+    fields.forEach(pair => {
+      const row = rkEl("div"), dt = rkEl("dt", "", pair[0]), dd = rkEl("dd", "", pair[1]);
+      row.append(dt, dd);
+      host.append(row);
+    });
   }
 
   function rkOriginalSeries(rows, steps) {
@@ -8847,10 +8931,9 @@ if (connectElement) connectElement.addEventListener("click", () => {
     for (const row of rows) cum.push(cum[cum.length - 1] + row.net_pnl);
     return steps.map(s => cum[Math.max(0, Math.min(s, rows.length))]);
   }
-
-  /* Monte Carlo chart: SVG, x = trade # (0..N), y = USD P&L from zero baseline. */
-  function rkRenderMcChart(output, rows) {
-    const host = document.getElementById("detail-mc-chart");
+  /* Block-bootstrap fan: SVG, x = trade # (0..L), y = USD P&L from zero. */
+  function rk5RenderChart(output, rows) {
+    const host = document.getElementById("detail-rk-chart");
     if (!host) return;
     host.replaceChildren();
     if (!output) return;
@@ -8859,7 +8942,7 @@ if (connectElement) connectElement.addEventListener("click", () => {
     const original = rows && rows.length ? rkOriginalSeries(rows, steps) : null;
     let min = Infinity, max = -Infinity;
     const hit = v => { if (v < min) min = v; if (v > max) max = v; };
-    for (const arr of [output.p5, output.p95, ...output.samples]) for (const v of arr) hit(v);
+    for (const arr of [output.p5, output.p95].concat(output.samples)) for (const v of arr) hit(v);
     if (original) for (const v of original) hit(v);
     hit(0);
     if (!Number.isFinite(min) || !Number.isFinite(max)) { min = -1; max = 1; }
@@ -8882,8 +8965,8 @@ if (connectElement) connectElement.addEventListener("click", () => {
       return item;
     };
     legend.append(
-      legendItem("swatch-original", "Original strategy"),
-      legendItem("swatch-samples", "Simulated paths (" + output.samples.length + " of " + output.sims.toLocaleString() + " shown)"),
+      legendItem("swatch-original", "Recorded order"),
+      legendItem("swatch-samples", "Block-bootstrap paths (" + output.samples.length + " of " + output.sims.toLocaleString() + " shown)"),
       legendItem("swatch-median", "Median")
     );
     const plot = rkEl("div", "showcase-mc-plot");
@@ -8911,100 +8994,170 @@ if (connectElement) connectElement.addEventListener("click", () => {
   }
 
   /* ---------------------------------------------------------------------------
-     State + render
+     State, run control and render
      --------------------------------------------------------------------------- */
-  const detailRiskUi = { mode: "bootstrap", sims: RK_MC_DEFAULT_SIMS, seed: RK_DEFAULT_SEED, rows: null, multiset: null, busy: false };
-
-  function rkReadSims() {
-    const input = document.getElementById("detail-mc-sims");
-    let v = Number(input ? input.value : detailRiskUi.sims);
-    if (!Number.isFinite(v) || v <= 0) v = RK_MC_DEFAULT_SIMS;
-    v = Math.round(v / RK_MC_STEP) * RK_MC_STEP;
-    v = Math.max(RK_MC_MIN_SIMS, Math.min(RK_MC_MAX_SIMS, v));
-    detailRiskUi.sims = v;
-    if (input && String(v) !== input.value) input.value = String(v);
-    return v;
+  const rk5State = { token: 0, busy: false, ctx: null, cache: new Map() };
+  let rk5ProfilesPromise = null;
+  function rk5LoadProfiles() {
+    if (!rk5ProfilesPromise) {
+      rk5ProfilesPromise = fetch("data/strategy-profiles.json?v=61e88761b181")
+        .then(response => response.ok ? response.json() : null)
+        .catch(() => null);
+    }
+    return rk5ProfilesPromise;
   }
-  function rkReadSeed() {
-    const input = document.getElementById("detail-mc-seed2");
-    let v = Number(input ? input.value : detailRiskUi.seed);
-    if (!Number.isFinite(v)) v = RK_DEFAULT_SEED;
-    v = Math.floor(Math.max(1, Math.min(RK_MAX_SEED, v)));
-    detailRiskUi.seed = v;
-    if (input && String(v) !== input.value) input.value = String(v);
-    return v;
+  function rk5SetBusy(busy) {
+    const run = document.getElementById("detail-rk-run");
+    const cancel = document.getElementById("detail-rk-cancel");
+    if (run) { run.disabled = busy; run.textContent = busy ? "Running…" : "Run"; }
+    if (cancel) cancel.hidden = !busy;
   }
-
-  function rkSetMode(mode) {
-    detailRiskUi.mode = mode === "reshuffle" ? "reshuffle" : "bootstrap";
-    document.querySelectorAll("#detail-mc-mode [data-mc-mode]").forEach(b => {
-      const on = b.dataset.mcMode === detailRiskUi.mode;
-      b.classList.toggle("active", on);
-      b.setAttribute("aria-pressed", String(on));
-    });
-    const out = document.getElementById("detail-mc-out");
-    if (out) out.hidden = true;
-    const st = document.getElementById("detail-mc-run-status");
-    if (st) st.textContent = "Press Run to simulate.";
+  function rk5Cache(ctx, result) {
+    const cache = rk5State.cache;
+    cache.set(ctx.key, result);
+    if (cache.size > 8) cache.delete(cache.keys().next().value);
   }
 
-  document.addEventListener("click", e => {
-    const btn = e.target && e.target.closest ? e.target.closest("#detail-mc-mode [data-mc-mode]") : null;
-    if (!btn || detailRiskUi.busy) return;
-    rkSetMode(btn.dataset.mcMode);
-  });
+  function rk5Render(result) {
+    const a = result.methodA, b = result.methodB;
+    const grid = document.getElementById("detail-rk-summary");
+    if (grid) {
+      const cells = [
+        { label: "Conservative DD95", value: a.available ? rkUsdPlain(a.conservativeDd95) : "UNAVAILABLE", tone: a.available ? "neg" : "warn" },
+        { label: "DD95*", value: a.available && a.dd95Star ? rkUsdPlain(a.dd95Star.dd95Star) : "UNAVAILABLE", tone: a.available ? "neg" : "warn" },
+        { label: "Historical max DD", value: rkUsdPlain(result.historical.maxDd), tone: "neg" },
+        { label: "Shuffled max DD · P50", value: b.available ? rkUsdPlain(b.percentiles.maxDd["50"]) : "UNAVAILABLE", tone: b.available ? "neg" : "warn" }
+      ];
+      grid.replaceChildren(...cells.map(c => {
+        const cell = rkEl("div", "showcase-rk-cell");
+        cell.append(rkEl("div", "showcase-rk-label", c.label));
+        cell.append(rkEl("div", "showcase-rk-value" + (c.tone ? " " + c.tone : ""), c.value));
+        return cell;
+      }));
+    }
 
-  async function rkRunMonteCarlo() {
-    if (detailRiskUi.busy) return;
-    const status = document.getElementById("detail-mc-run-status");
-    const out = document.getElementById("detail-mc-out");
-    if (!detailRiskUi.multiset || detailRiskUi.multiset.n < 5) {
-      if (status) status.textContent = "Advanced risk analytics need at least 5 trades with per-trade data in this scope.";
+    const dd95El = document.getElementById("detail-rk-dd95");
+    if (dd95El) dd95El.textContent = a.available ? rkUsdPlain(a.conservativeDd95) + " USD · " + a.blocks.length + " block lengths · zero baseline" : "unavailable for this scope";
+
+    const id = result.identity;
+    const c = id.components;
+    rk5MetricList(document.getElementById("detail-rk-manifest"), [
+      ["Evidence class", id.evidenceClass + " · " + (id.identityComplete ? "complete identity" : "identity incomplete")],
+      ["Strategy", id.strategyKey + " · " + (id.instrument || "instrument not recorded")],
+      ["Scope", result.scope],
+      ["Sample", result.scopeDetail],
+      ["Path length", a.available ? a.blocks[0].length + " trades (round(N × 252 ÷ D))" : "not derived"],
+      ["Seeds", "A " + result.seeds.methodA + " · B " + result.seeds.methodB],
+      ["strategy_version", c.strategy_version === null ? "missing — recorded as absent" : c.strategy_version],
+      ["config_hash", c.config_hash || "missing"],
+      ["feed_revision_hash", c.feed_revision_hash || "missing"],
+      ["cost_hash", c.cost_hash || "missing"],
+      ["Seed input order", id.concatOrder + " · " + id.encoding],
+      ["Mean / median trade P&L", result.meanMedian]
+    ]);
+
+    rk5Table(document.getElementById("detail-rk-blocks"),
+      ["Block", "Paths", "Path length", "DD95", "P50", "P99"],
+      a.blocks.map(run => [run.block + " trades", run.paths.toLocaleString(), run.length.toLocaleString(), rkUsdPlain(run.dd95), rkUsdPlain(run.p50), rkUsdPlain(run.p99)])
+        .concat(a.available ? [["DD95*", (a.dd95Star.outer * a.dd95Star.paths).toLocaleString() + " inner", a.blocks[0].length.toLocaleString(), rkUsdPlain(a.dd95Star.dd95Star), "median " + rkUsdPlain(a.dd95Star.median), "p05 " + rkUsdPlain(a.dd95Star.p05)]] : []));
+
+    const hist = result.historical;
+    const rows = [];
+    const push = (label, key, historical, usd) => {
+      if (!b.available) { rows.push([label, historical, "—", "—", "—", "—"]); return; }
+      const p = b.percentiles[key];
+      const fmt = usd ? rkUsdPlain : String;
+      rows.push([label, historical, fmt(p["50"]), fmt(p["90"]), fmt(p["95"]), fmt(p["99"])]);
+    };
+    push("Max drawdown (USD)", "maxDd", rkUsdPlain(hist.maxDd), true);
+    push("Longest losing streak (trades)", "streak", String(hist.worstStreak));
+    push("Trades to trough", "trough", String(hist.troughAt));
+    push("Trades trough → recovery", "recovery", hist.recoveryAt === null ? "not recovered" : String(hist.recoveryAt - hist.troughAt));
+    rk5Table(document.getElementById("detail-rk-perms"),
+      ["Metric", "Recorded", "P50", "P90", "P95", "P99"],
+      rows);
+
+    rk5RenderChart(a.chart, result.rows);
+
+    const list = document.getElementById("detail-rk-unavailable");
+    if (list) {
+      list.replaceChildren();
+      result.unavailable.forEach(line => list.append(rkEl("li", "", line)));
+    }
+  }
+
+  async function rk5Run() {
+    if (rk5State.busy) return;
+    const ctx = rk5State.ctx;
+    const status = document.getElementById("detail-rk-status");
+    const out = document.getElementById("detail-rk-out");
+    if (!ctx) {
+      if (status) status.textContent = "Open the Risk tab for a strategy with completed trades first.";
       return;
     }
-    const sims = rkReadSims();
-    const seed = rkReadSeed();
-    if (detailRiskUi.multiset.n * sims > RK_MAX_TRADE_EVALS) {
-      if (status) status.textContent = "Scope is limited to 40 million trade evaluations per request: lower Simulations or narrow the range.";
-      return;
-    }
-    detailRiskUi.busy = true;
-    const runBtn = document.getElementById("detail-mc-run2");
-    if (runBtn) runBtn.disabled = true;
-    if (status) status.textContent = "Running…";
-    try {
-      await new Promise(resolve => setTimeout(resolve, 0));
-      const started = Date.now();
-      const output = rkMonteCarlo(detailRiskUi.multiset, sims, detailRiskUi.mode, seed);
-      if (!output) throw new Error("Monte Carlo returned no output");
-      rkRenderMcResults(output);
-      rkRenderMcChart(output, detailRiskUi.rows);
+    const cached = rk5State.cache.get(ctx.key);
+    if (cached) {
+      rk5Render(cached);
       if (out) out.hidden = false;
-      if (status) status.textContent = output.sims.toLocaleString() + " simulated paths · " + output.trades.toLocaleString() + " trades per path · " + output.method + " · seed " + seed + " · " + (Date.now() - started) + " ms · USD zero baseline, no starting capital recorded.";
+      if (status) status.textContent = "Cached Stage 5 profile for this exact scope and identity. Change scope, identity or method to invalidate it.";
+      return;
+    }
+    const token = ++rk5State.token;
+    rk5State.busy = true;
+    rk5SetBusy(true);
+    let phase = "Stage 5";
+    const started = Date.now();
+    let lastYield = 0;
+    const ctl = {
+      async tick(done, total) {
+        const now = Date.now();
+        if (now - lastYield < 50 && done < total) return;
+        lastYield = now;
+        if (rk5State.token !== token) throw new Error("cancelled");
+        if (status) status.textContent = phase + " · " + Math.round(100 * done / total) + "%";
+        await new Promise(resolve => setTimeout(resolve, 0));
+      }
+    };
+    try {
+      const result = await rk5Analyse(ctx, ctl, name => { phase = name; });
+      if (rk5State.token !== token) return;
+      result.rows = ctx.rows;
+      result.scopeDetail = ctx.scopeDetail;
+      result.meanMedian = ctx.meanMedian;
+      rk5Cache(ctx, result);
+      rk5Render(result);
+      if (out) out.hidden = false;
+      if (status) status.textContent = "Stage 5 profile complete in " + (Date.now() - started) + " ms · " + result.identity.evidenceClass + " · seeds A " + result.seeds.methodA + " / B " + result.seeds.methodB + " · no manual seed, no saved performance.";
     } catch (err) {
-      if (status) status.textContent = "Monte Carlo could not run: " + String(err && err.message || err);
+      if (rk5State.token === token) {
+        const cancelled = String(err && err.message) === "cancelled";
+        if (status) status.textContent = cancelled ? "Stage 5 run cancelled. No partial result is kept." : "Stage 5 could not run: " + String(err && err.message || err);
+      }
     } finally {
-      detailRiskUi.busy = false;
-      if (runBtn) runBtn.disabled = false;
+      if (rk5State.token === token) {
+        rk5State.busy = false;
+        rk5SetBusy(false);
+      }
     }
   }
 
-  /* Bind the new Run button + input clamps once (guarded by _rkBound). */
   function rkBindControls() {
-    const run = document.getElementById("detail-mc-run2");
+    const run = document.getElementById("detail-rk-run");
     if (run && !run._rkBound) {
       run._rkBound = true;
-      run.addEventListener("click", () => { rkRunMonteCarlo(); });
+      run.addEventListener("click", () => { rk5Run(); });
     }
-    const sims = document.getElementById("detail-mc-sims");
-    if (sims && !sims._rkBound) {
-      sims._rkBound = true;
-      sims.addEventListener("change", rkReadSims);
-    }
-    const seed = document.getElementById("detail-mc-seed2");
-    if (seed && !seed._rkBound) {
-      seed._rkBound = true;
-      seed.addEventListener("change", rkReadSeed);
+    const cancel = document.getElementById("detail-rk-cancel");
+    if (cancel && !cancel._rkBound) {
+      cancel._rkBound = true;
+      cancel.addEventListener("click", () => {
+        if (!rk5State.busy) return;
+        rk5State.token++;
+        rk5State.busy = false;
+        rk5SetBusy(false);
+        const status = document.getElementById("detail-rk-status");
+        if (status) status.textContent = "Stage 5 run cancelled. No partial result is kept.";
+      });
     }
   }
 
@@ -9014,68 +9167,64 @@ if (connectElement) connectElement.addEventListener("click", () => {
     const strategy = STATE.detail;
     if (!strategy) return;
     const status = document.getElementById("detail-risk-status");
-    const oldDd = document.getElementById("detail-dd-detail"), oldMc = document.getElementById("detail-mc-detail");
+    const oldDd = document.getElementById("detail-dd-detail");
     const costs = document.getElementById("detail-risk-costs");
     const metricsBox = document.getElementById("detail-risk-metrics");
     const mcBox = document.getElementById("detail-risk-mc");
+    const out = document.getElementById("detail-rk-out");
+    const runStatus = document.getElementById("detail-rk-status");
+    rk5State.token++;
+    rk5State.busy = false;
+    rk5State.ctx = null;
+    rk5SetBusy(false);
     if (status) status.textContent = "Loading completed trades…";
-    [oldDd, oldMc, costs, metricsBox, mcBox].forEach(el => { if (el) el.hidden = true; });
-    detailRiskUi.rows = null;
-    detailRiskUi.multiset = null;
+    [oldDd, costs, metricsBox, mcBox].forEach(el => { if (el) el.hidden = true; });
+    if (out) out.hidden = true;
     try {
       const data = await loadStrategyTrades();
       if (STATE.detail !== strategy || STATE.detailTab !== "risk") return;
-      const entry = data[strategy.platform + "::" + strategy.name];
+      const key = strategy.platform + "::" + strategy.name;
+      const entry = data[key];
       if (!entry || entry.platform !== strategy.platform || entry.strategy !== strategy.name || !Array.isArray(entry.rows)) throw new Error("Invalid trade data");
       if (!entry.available) {
-        if (status) status.textContent = "Completed trades are unavailable for this report. Its source records individual deal cashflows and daily activity, not completed trade rows, so risk metrics and Monte Carlo cannot be computed. No risk values are estimated.";
+        if (status) status.textContent = "Completed trades are unavailable for this report. Its source records individual deal cashflows and daily activity, not completed trade rows, so no risk profile can be computed. No risk values are estimated.";
         return;
       }
       const commission = Number(strategy.commission_cashflow_sum_usd);
       if (costs && Number.isFinite(commission) && commission !== 0) rkPaintCosts(costs, commission);
       const dates = new Set(detailSeries(strategy).map(point => point.d));
-      const rows = (STATE.timeRange === "all" ? entry.rows : entry.rows.filter(row => dates.has(row.exit_timestamp.slice(0, 10))))
-        .slice().sort((a, b) => a.exit_timestamp.localeCompare(b.exit_timestamp));
+      const allRows = entry.rows.slice().sort((a, b) => a.exit_timestamp.localeCompare(b.exit_timestamp));
+      const rows = STATE.timeRange === "all" ? allRows : allRows.filter(row => dates.has(row.exit_timestamp.slice(0, 10)));
       if (!rows.length) {
-        if (status) status.textContent = "No completed trades fall inside the selected period, so risk metrics and Monte Carlo cannot be computed for it.";
+        if (status) status.textContent = "No completed trades fall inside the selected period, so no risk profile can be computed for it.";
         return;
       }
       if (!rows.every(row => Number.isFinite(row.net_pnl))) throw new Error("Invalid trade rows");
+      const activity = (entry.daily_activity || []).filter(day => STATE.timeRange === "all" || dates.has(day.date));
       const scopeText = rows.length.toLocaleString() + " completed trades · " + (STATE.timeRange === "all" ? "all recorded dates" : "selected period, by exit date");
-      if (rows.length < 5) {
-        if (status) status.textContent = scopeText + " · Advanced risk analytics need at least 5 trades with per-trade data.";
-        return;
-      }
-      detailRiskUi.rows = rows;
-      detailRiskUi.multiset = rkMultiset(rows);
-      const risk = researchRisk(rows);
       if (status) status.textContent = scopeText + ". Timestamps as exported; timezone not converted.";
 
       const m = tradeLedgerMetrics(rows);
       const stats = rkRiskStats(m);
-      /* Risk of Ruin needs E0 (starting capital); the export carries none, so
-         the card shows the reference's null form "—" rather than a USD guess. */
+      /* Risk of Ruin needs a capital base and a ruin definition; the export
+         carries neither, so the card keeps the reference null form "—". */
       rkSetCell("detail-rk-ror", "—", "");
       rkSetCell("detail-rk-ev", rkUsdPlain(stats.expectancy), stats.expectancy >= 0 ? "pos" : "neg");
       rkSetCell("detail-rk-kelly", stats.kellyPct === null ? "—" : stats.kellyPct.toFixed(1) + "%", "");
       rkSetCell("detail-rk-payoff", stats.payoff === null ? "—" : stats.payoff.toFixed(2), "");
-      const dd95 = rkDrawdown95Usd(detailRiskUi.multiset);
       const dd95El = document.getElementById("detail-rk-dd95");
-      if (dd95El) dd95El.textContent = dd95 === null ? "—" : "$" + Math.abs(dd95).toFixed(0) + " USD (zero baseline)";
+      if (dd95El) dd95El.textContent = "press Run";
       if (metricsBox) metricsBox.hidden = false;
-
-      const out = document.getElementById("detail-mc-out");
-      if (out) out.hidden = true;
-      rkSetMode(detailRiskUi.mode);
       if (mcBox) mcBox.hidden = false;
+      if (runStatus) runStatus.textContent = "Press Run to compute both SOP v2.4 methods for this scope. Results are cached against the exact identity.";
 
-      /* EdgeOS-only extra below the reference blocks: drawdown periods table. */
+      const risk = researchRisk(rows);
       const body = document.getElementById("detail-dd-rows");
       if (body) {
         body.replaceChildren();
         risk.episodes.slice(0, 10).forEach(episode => {
           const tr = document.createElement("tr");
-          [fmtUsd(episode.depth, false), episode.peak, episode.trough, episode.recovery || "Not recovered at end of record", episode.recoveryTrades ?? "Not recovered"].forEach(value => {
+          [fmtUsd(episode.depth, false), episode.peak, episode.trough, episode.recovery || "Not recovered at end of record", episode.recoveryTrades === null ? "Not recovered" : episode.recoveryTrades].forEach(value => {
             const td = document.createElement("td");
             td.textContent = value;
             tr.append(td);
@@ -9085,9 +9234,46 @@ if (connectElement) connectElement.addEventListener("click", () => {
       }
       const ddStatus = document.getElementById("detail-dd-status");
       if (ddStatus) ddStatus.textContent = risk.episodes.length
-        ? "Deepest " + Math.min(10, risk.episodes.length) + " of " + risk.episodes.length + " drawdown periods. Durations use completed-trade counts, not inferred calendar time."
+        ? "Deepest " + Math.min(10, risk.episodes.length) + " of " + risk.episodes.length + " drawdown periods. Durations use completed-trade counts; calendar durations need a day-preserving path and are deferred."
         : "No trade-close drawdown in this recorded scope.";
       if (oldDd) oldDd.hidden = false;
+
+      const profiles = await rk5LoadProfiles();
+      if (STATE.detail !== strategy || STATE.detailTab !== "risk") return;
+      const values = Float64Array.from(rows.map(row => row.net_pnl));
+      const days = activity.length;
+      const length = rk5PathLength(values.length, days);
+      const quantities = rows.map(row => row.quantity);
+      const distinct = quantities.filter((q, i) => quantities.indexOf(q) === i);
+      const variable = distinct.length > 1;
+      const sortedPnl = Array.from(values).sort((a, b) => a - b);
+      const meanPnl = rows.reduce((total, row) => total + row.net_pnl, 0) / rows.length;
+      const identity = rkStage5Identity(strategy, profiles ? profiles[key] : null, rows);
+      const settings = (strategy.quality && strategy.quality.settings) || {};
+      const balance = Number(settings.initial_deposit || settings.starting_balance);
+      const unavailable = [
+        "Risk of Ruin / percentage returns — " + (Number.isFinite(balance) && balance > 0
+          ? "a reference balance of " + rkUsdPlain(balance) + " is recorded, but no verified ruin definition (level and treatment of open exposure) is supplied, so no ruin probability is estimated."
+          : "no reference balance is recorded for this scope, and no verified ruin definition is supplied."),
+        "Cumulative account/firm drawdown breach probability — no verified account or firm drawdown limit is supplied, so no breach probability is computed from either method.",
+        "Daily-loss breach probability — no verified daily-loss threshold is supplied, and date-preserving daily aggregation of bootstrap paths is deferred to the next slice; historical daily activity is reported separately, never from shuffled paths.",
+        "Cost stress (gross / 1x / 2x) and break-even cost multiple — the export records one aggregate commission figure only; per-trade spread and slippage are not recorded, so the cost layers cannot be scaled or solved.",
+        "MAE/MFE, MFE capture, trade duration and exit-reason P&L — the completed-trade export carries no intratrade excursion, bar data or exit-reason field.",
+        "63/126-trading-day rolling annualized Sharpe and rolling standard deviation versus a frozen baseline — deferred; no baseline Run ID/hash is frozen for this scope yet.",
+        "Hour-of-entry, weekday and month expectancy buckets with 95% block-bootstrap confidence intervals — deferred to the next slice; no bucket recommendation is made.",
+        "Worst week and worst month — deferred with the calendar aggregation above; the recorded worst day is available from daily activity.",
+        "Drawdown recovery durations in calendar days — the recorded table counts completed trades; calendar durations need a day-preserving path."
+      ];
+      rk5State.ctx = {
+        key: [key, STATE.timeRange, length, values.length, days, identity.components.config_hash, identity.components.feed_revision_hash, identity.components.cost_hash, variable ? "variable" : "fixed"].join("|"),
+        identity, values, rows, length, days, variable,
+        quantityNote: variable ? distinct.length + " distinct quantities from " + Math.min.apply(null, distinct) + " to " + Math.max.apply(null, distinct) : "",
+        scope: scopeText,
+        scopeDetail: values.length.toLocaleString() + " trades · " + days.toLocaleString() + " recorded trading days · " + (variable ? "variable sizing" : "fixed size " + distinct[0]),
+        meanMedian: rkUsdPlain(meanPnl) + " / " + rkUsdPlain(rk5Quantile(sortedPnl, 0.5)),
+        unavailable
+      };
+      rk5SetBusy(false);
     } catch {
       strategyTradesPromise = null;
       if (STATE.detail !== strategy || STATE.detailTab !== "risk") return;

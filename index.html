@@ -47,7 +47,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&family=Source+Serif+4:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/app.css?v=ae8e68e67dc0">
+<link rel="stylesheet" href="css/app.css?v=90a11d7b737e">
 <script>
   if ('serviceWorker' in navigator) {
     const hadController = !!navigator.serviceWorker.controller;
@@ -458,7 +458,7 @@
                       <div class="sr-rpanel" role="tabpanel" id="sr-rtab-risk" aria-labelledby="sr-rtab-risk-btn" hidden>
                         <p class="showcase-unavailable">Reshuffle and bootstrap risk analysis is not built yet. It is the next slice of the strategy page; no risk values are estimated in the meantime. Drawdown periods below come from this build's recorded completed trades.</p>
                         <details class="research-risk-detail" open><summary id="research-dd-toggle">Drawdown periods</summary><p id="research-dd-status" class="small muted-label"></p><div class="research-table-wrap" tabindex="0" role="region" aria-label="Ranked trade-close drawdown periods"><table class="research-dd-table"><thead><tr><th>Depth USD</th><th>Peak (exported)</th><th>Trough (exported)</th><th>Recovery (exported)</th><th>Trades to recover</th></tr></thead><tbody id="research-dd-rows"></tbody></table></div></details>
-                        <details class="research-risk-detail"><summary id="research-mc-toggle">Monte Carlo &middot; sequence stress</summary>
+                        <details class="research-risk-detail"><summary id="research-mc-toggle">Sequence stress &middot; legacy shuffle probe (not Stage 5)</summary>
                           <p class="small muted-label">Shuffles the same completed trades without replacement. Each path retains recorded trade P&amp;L/costs and the same final net P&amp;L; only ordering changes. This tests sequence sensitivity, not independence, future profitability, intratrade risk or prop compliance.</p>
                           <div class="research-fields"><div><label for="research-mc-paths">Simulated paths (32&ndash;1,000)</label><input id="research-mc-paths" class="input" type="number" min="32" max="1000" step="1" value="500"></div><div><label for="research-mc-seed">Random seed</label><input id="research-mc-seed" class="input" type="number" min="1" max="4294967295" step="1" value="41729"></div></div>
                           <label for="research-mc-threshold">Optional drawdown threshold (USD, not a prop rule)</label><input id="research-mc-threshold" class="input" type="number" min="0.01" step="any" placeholder="Leave blank to omit breach analysis">
@@ -1123,24 +1123,26 @@
                   <div class="showcase-rk-value" id="detail-rk-payoff">&mdash;</div>
                 </div>
               </div>
-              <p class="showcase-rk-dd95" id="detail-risk-dd95-line"><span class="showcase-rk-help" tabindex="0" data-help="dd95">95th-percentile simulated drawdown</span>: <span class="showcase-rk-dd95-value" id="detail-rk-dd95"></span></p>
-              <p class="chart-caption showcase-rk-note" id="detail-risk-note">Risk of Ruin and percentage return need a starting-capital base this export does not carry, so Risk of Ruin shows &mdash;. Simulated drawdown and Monte Carlo run in USD from the recorded zero baseline instead of a percentage of account equity.</p>
+              <p class="showcase-rk-dd95" id="detail-risk-dd95-line"><span class="showcase-rk-help" tabindex="0" data-help="dd95">Conservative DD95 (block bootstrap)</span>: <span class="showcase-rk-dd95-value" id="detail-rk-dd95"></span></p>
+              <p class="chart-caption showcase-rk-note" id="detail-risk-note">Risk of Ruin and percentage returns need a reference balance and a verified ruin definition this export does not carry, so Risk of Ruin shows &mdash;. Simulated drawdown runs in USD from the recorded zero baseline.</p>
             </div>
             <div id="detail-risk-mc" hidden>
               <div class="showcase-mc-head">
-                <span class="showcase-rk-head showcase-mc-title"><span class="showcase-rk-help" tabindex="0" data-help="monte_carlo">Monte Carlo</span></span>
-                <div class="showcase-mc-mode" id="detail-mc-mode" role="group" aria-label="Monte Carlo resampling method">
-                  <button type="button" data-mc-mode="reshuffle" aria-pressed="false" title="Random order of the same trades (path/sequence risk)">reshuffle</button>
-                  <button type="button" data-mc-mode="bootstrap" aria-pressed="true" title="Resample trades with replacement (outcome risk)">bootstrap</button>
-                </div>
-                <label class="showcase-mc-sims" for="detail-mc-sims">Simulations <input id="detail-mc-sims" type="number" min="100" max="20000" step="100" value="1000"></label>
-                <label class="showcase-mc-sims" for="detail-mc-seed2">Seed <input id="detail-mc-seed2" type="number" min="1" max="4294967295" step="1" value="41729" title="Random seed (1–4294967295)"></label>
-                <button type="button" id="detail-mc-run2" class="showcase-mc-run">Run</button>
+                <span class="showcase-rk-head showcase-mc-title"><span class="showcase-rk-help" tabindex="0" data-help="stage5">Stage 5 risk profile</span></span>
+                <button type="button" id="detail-rk-run" class="showcase-mc-run">Run</button>
+                <button type="button" id="detail-rk-cancel" class="showcase-mc-run" hidden>Cancel</button>
               </div>
-              <p class="chart-caption showcase-mc-status" id="detail-mc-run-status" role="status">Press Run to simulate.</p>
-              <div id="detail-mc-out" hidden>
-                <div class="showcase-rk-grid showcase-mc-results" id="detail-mc-result-grid"></div>
-                <div id="detail-mc-chart"></div>
+              <p class="chart-caption showcase-mc-status" id="detail-rk-status" role="status">Press Run to compute both SOP v2.4 methods for this scope.</p>
+              <div id="detail-rk-out" hidden>
+                <dl class="research-risk-summary" id="detail-rk-manifest"></dl>
+                <div class="showcase-rk-grid showcase-mc-results" id="detail-rk-summary"></div>
+                <p class="showcase-rk-head">Block bootstrap &middot; per block length</p>
+                <div class="research-table-wrap" tabindex="0" role="region" aria-label="Block-bootstrap drawdown by block length"><table class="research-dd-table"><thead><tr><th>Block</th><th>Paths</th><th>Path length</th><th>DD95</th><th>P50</th><th>P99</th></tr></thead><tbody id="detail-rk-blocks"></tbody></table></div>
+                <p class="showcase-rk-head">Trade-order permutations &middot; sequence sensitivity only</p>
+                <div class="research-table-wrap" tabindex="0" role="region" aria-label="Permutation drawdown and streak diagnostics"><table class="research-dd-table"><thead><tr><th>Metric</th><th>Recorded</th><th>P50</th><th>P90</th><th>P95</th><th>P99</th></tr></thead><tbody id="detail-rk-perms"></tbody></table></div>
+                <div id="detail-rk-chart"></div>
+                <p class="showcase-rk-head">Unavailable or deferred in this slice</p>
+                <ul class="rk5-unavailable" id="detail-rk-unavailable"></ul>
               </div>
             </div>
             <details class="research-risk-detail" id="detail-dd-detail" open hidden>
@@ -1152,14 +1154,6 @@
                   <tbody id="detail-dd-rows"></tbody>
                 </table>
               </div>
-            </details>
-            <details class="research-risk-detail" id="detail-mc-detail" open hidden>
-              <summary id="detail-mc-toggle">Monte Carlo &middot; sequence stress</summary>
-              <p class="small muted-label">Shuffles the same completed trades without replacement. Each path retains recorded trade P&amp;L/costs and the same final net P&amp;L; only ordering changes. This tests sequence sensitivity, not independence, future profitability, intratrade risk or prop compliance.</p>
-              <div class="research-fields"><div><label for="detail-mc-paths">Simulated paths (32&ndash;1,000)</label><input id="detail-mc-paths" class="input" type="number" min="32" max="1000" step="1" value="500"></div><div><label for="detail-mc-seed">Random seed</label><input id="detail-mc-seed" class="input" type="number" min="1" max="4294967295" step="1" value="41729"></div></div>
-              <label for="detail-mc-threshold">Optional drawdown threshold (USD, not a prop rule)</label><input id="detail-mc-threshold" class="input" type="number" min="0.01" step="any" placeholder="Leave blank to omit breach analysis">
-              <button id="detail-mc-run" class="btn ghost" type="button">Run sequence stress</button><p id="detail-mc-status" class="small" role="status">Runs locally on explicit request. Simulation results are not saved as recorded performance.</p>
-              <dl id="detail-mc-results" class="research-risk-summary" hidden></dl>
             </details>
           </div>
           <div id="detail-prop" role="tabpanel" aria-labelledby="detail-prop-tab" hidden>
@@ -1367,6 +1361,6 @@
 <div class="pull-refresh" id="pull-refresh" hidden role="status" aria-live="polite"><span class="pull-refresh-icon" aria-hidden="true"></span><span id="pull-refresh-text">Pull to refresh</span></div>
 <script src="js/attribution.js?v=0dac0e0224bb"></script>
 <script src="js/accounts-view.js?v=4532374d57c0"></script>
-<script src="js/app.js?v=39338712d49e"></script>
+<script src="js/app.js?v=69d895e02d61"></script>
 </body>
 </html>

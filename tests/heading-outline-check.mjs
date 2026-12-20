@@ -97,7 +97,7 @@ assert.ok(csp, 'CSP meta tag missing');
 const inlineScripts = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m => m[1]);
 assert.equal(inlineScripts.length, 2, 'expected exactly the two known inline scripts');
 for (const code of inlineScripts) {
-  const hash = 'sha256-' + createHash('sha256').update(code, 'utf8').digest('base64');
+  const hash = 'sha256-' + createHash('sha256').update(code.replace(/\r\n/g, '\n'), 'utf8').digest('base64');
   assert.ok(csp.includes(`'${hash}'`), `CSP is missing the hash for the inline script starting: ${code.trim().slice(0, 48)}`);
 }
 for (const needle of ["default-src 'self'", "script-src 'self'", "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",

@@ -44,6 +44,8 @@ jobs:
           node --check docs/prototypes/mobile-adaptive-source.mjs
       - name: Check Research case model
         run: node --test tests/research-cases.test.mjs
+      - name: Check Stage 5 risk profile engine
+        run: node --test tests/risk-stage5.test.mjs
       - name: Check AI proxy allowlist and defaults
         run: |
           node --check services/ai/coarena.mjs

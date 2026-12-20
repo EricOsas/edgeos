@@ -3200,6 +3200,13 @@ dialog.settings-sheet .title-actions { width: auto; margin: 0; justify-content: 
   #detail-risk .showcase-mc-plot { height: 200px; }
 }
 
+#detail-risk .rk5-unavailable { margin: 0 0 12px; padding-left: 16px; font-size: 10px; line-height: 1.5; color: var(--muted); }
+#detail-risk .rk5-unavailable li { margin: 0 0 3px; }
+#detail-risk #detail-rk-manifest { margin: 0 0 10px; }
+#detail-risk #detail-rk-blocks-anchor,
+#detail-risk #detail-rk-out .showcase-rk-head { margin-top: 12px; }
+#detail-risk #detail-rk-out .research-table-wrap { margin: 0 0 10px; }
+#detail-risk #detail-rk-chart { margin: 4px 0 8px; }
 /* Help popover: fixed, clamped to viewport by JS; never widens the page. */
 #detail-risk-help-pop { position: fixed; z-index: 400; box-sizing: border-box; width: max-content; max-width: min(320px, calc(100vw - 16px)); padding: 10px 12px; border: 1px solid var(--rule); border-radius: 8px; background: var(--surface); color: var(--text); box-shadow: 0 8px 24px rgb(0 0 0 / 28%); font-family: var(--font-ui); font-size: 11px; line-height: 1.45; pointer-events: none; }
 #detail-risk-help-pop[hidden] { display: none; }
