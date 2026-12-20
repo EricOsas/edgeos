@@ -1,3 +1,38 @@
+## 2026-12-19 — VideoMind best-effort reconstruction
+
+- Added an explicit outcome-oriented rule: reconstruct missing code, glue steps and procedures from surrounding evidence and demonstrated outcomes where defensible; do not stop at avoidable gaps.
+- Label evidence as RECOVERED, RECONSTRUCTED, INFERRED or ASSUMPTION; state confidence, rationale, consequences and alternatives.
+- Deliver the strongest useful implementation/draft possible, test what can be tested, and report “What VideoMind did” plus “What remains unverified”.
+- Master Site Specification v1.9 and VM-01 #57 / AI-05 #69 updated. Documentation only; no runtime implementation or deployment.
+
+## 2026-12-19 — VideoMind API default-goal adapter
+
+- The standalone VideoMind API currently documents a `goal` input, but EdgeOS users must not be required to type one. The EdgeOS adapter supplies an internal default content-to-artifact instruction or the engine API makes the field optional with that default.
+- User-supplied composer text remains optional refinement. No preliminary clarification question is required.
+- Recorded in VM-01 #57 and Master Site Specification v1.8. Documentation only.
+
+## 2026-12-19 — VideoMind automatic content-to-artifact workflow
+
+- Made the user goal optional: a source plus `/VideoMind` is sufficient to invoke automatic content classification and comprehensive deliverable generation.
+- Specified detailed interview/discussion breakdowns, complete coding-project reconstruction, trading-system extraction and encoding, technical/educational runbooks, and per-video plus consolidated playlist outputs.
+- Added automatic versioned artifact creation and journal/provenance recording in the isolated EdgeOS workspace; no preliminary clarification questions. Unknowns remain explicit rather than guessed.
+- Strategy content produces a draft MODEL/strategy record and Python implementation where supported, without automatic validation, production promotion or live execution.
+- Master Site Specification v1.8, AI-05 #69 and VM-01 #57 updated. Documentation/issues only; no runtime implementation or deployment.
+
+## 2026-12-19 — AI composer slash-drawer invocation UX
+
+- Specified a shared slash-command drawer in the ordinary AI composer. Selecting a plugin inserts its command token at the start of the composer regardless of where the slash was typed; existing URLs, attachments and instructions remain intact.
+- Added VideoMind as the concrete `/VideoMind` example. Both command-first and content-first entry order are supported; cancelling the drawer preserves composer text.
+- AI-05 #69 and Master Site Specification v1.7 updated. Planning/documentation only; no runtime code or deployment.
+
+## 2026-12-19 — VideoMind AI plugin integration requirement
+
+- Recorded VideoMind as a first-party plugin in the EdgeOS AI catalogue. Playlist/video URLs and uploaded video attachments are accepted with user-defined analysis goals.
+- Specified that EdgeOS-invoked VideoMind jobs use and pin the active EdgeOS-selected provider connection/model for all inference stages; capability-check vision support and prohibit silent model/provider or paid fallbacks.
+- Reused AI-02 provider credentials, privacy/egress, quotas and usage controls. Standalone VideoMind configuration remains separate and cannot override EdgeOS routing.
+- Linked AI-05 #69 (plugin/catalogue), AI-02 #60 (provider/model routing) and VM-01 #57 (engine/evidence/reconstruction). Master Site Specification v1.6 and Product Change Journal updated; sample Gold Profile Duo goal retained as an example, not a hard-coded workflow.
+- Documentation/issues only. No VideoMind code, hosting, provider credentials, spend, runtime, Worker/backend/schema/auth changes or deployment.
+
 # EdgeOS changelog and evidence history
 
 ## 2026-12-19 — RoboQuant showcase port batch 3: Prop Firm tab (branch `feat/roboquant-port-v2`)

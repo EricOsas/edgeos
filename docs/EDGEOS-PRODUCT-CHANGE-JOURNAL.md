@@ -362,3 +362,63 @@ The available GitHub connection does not expose branch-ref deletion. This pass t
 - No Agent B active Strategy Detail worktree/runtime files were edited.
 - No account data, strategy data, schema, Worker, D1, auth, broker, terminal, VPS or live trading action occurred.
 - No remote branch was deleted, force-updated or rewritten.
+
+
+## 2026-12-19 — VideoMind first-party AI plugin and inference binding
+
+Owner clarification recorded in [AI-05 #69](https://github.com/EricOsas/edgeos/issues/69) and [VM-01 #57](https://github.com/EricOsas/edgeos/issues/57).
+
+- VideoMind is to be exposed as a first-party plugin inside the EdgeOS AI infrastructure/catalogue. It accepts a playlist/video URL or video attachment plus a user-defined task goal.
+- An EdgeOS-invoked VideoMind job must use the provider connection and model selected by the active EdgeOS inference route at invocation. That exact provider/model identity is pinned for frame analysis, evidence interpretation and synthesis throughout the job.
+- Provider credential rotation may occur within the selected connection under AI-02, but provider/model changes, capability fallbacks and paid routes must never happen silently.
+- Vision/image capability is checked before starting a frame-based analysis. If unsupported, the job stops with a clear capability message until the user selects a compatible model.
+- EdgeOS plugin invocation reuses AI-02's provider credentials, egress permissions, consent, quotas and usage rules. Standalone VideoMind may retain its own provider configuration, but it cannot override EdgeOS routing when called as a plugin.
+- The Gold Profile Duo YouTube request is retained in VM-01 as an example user goal, not a hard-coded strategy workflow. Its rule extraction requires timestamped evidence, confidence and explicit/inferred distinctions, a specification, justified Python implementation, assumptions and unresolved questions. Missing rules/performance remain missing.
+- Authority split remains AI-05 (catalogue and invocation), AI-02 (provider/model routing), and VM-01 (video engine, evidence, reconstruction and parity).
+
+Master Site Specification updated to v1.6 in commit `79721820932ddccad42149bc776fdc6892923c6c`. Documentation and issue records only: no VideoMind code, hosting, provider keys, Worker/backend/schema/auth, spend or deployment changed.
+
+## 2026-12-19 — AI composer slash-drawer plugin invocation
+
+Owner clarified that plugin invocation must occur directly in the ordinary AI composer, not through a separate plugin page or dedicated VideoMind screen.
+
+- Typing `/` anywhere in the composer opens the shared plugins/skills/commands drawer at the insertion point.
+- Selecting VideoMind inserts `/VideoMind` at the very beginning of the composer content, even if the slash was typed after a URL or instructions.
+- Existing text, video/playlist URLs and attachments are preserved after the leading command token. Both command-first and content-first entry orders work.
+- Cancelling the drawer leaves existing composer content unchanged.
+- The leading token routes the submitted content to VideoMind; it is not part of the natural-language goal.
+- This is shared composer behavior for available plugins, skills and commands, governed by enabled status and permissions. VideoMind remains bound to the active EdgeOS provider/model as already specified.
+
+AI-05 #69 updated. Master Site Specification v1.7 records the shared composer interaction and VideoMind invocation details. UX specification only; no runtime implementation or deployment.
+
+
+## 2026-12-19 — VideoMind automatic content-to-artifact workflow
+
+Owner clarified that invoking `/VideoMind` with a source is sufficient. A task prompt is optional, not mandatory. VideoMind must infer the content type and produce the complete substantive deliverable implied by the source without preliminary questions.
+
+- Interviews/discussions: detailed chronological and topic-indexed coverage of every substantive point, speaker positions, evidence, examples, counterarguments, disagreements, decisions, recommendations and action points.
+- Coding tutorials/demonstrations: reconstruct the complete demonstrated project, files, dependencies, configuration and run instructions; distinguish exact recovered source from inferred equivalents and explicitly mark unrecoverable code.
+- Trading strategies/automated systems: extract spoken and displayed logic, setups, all available rules/parameters/metrics/testing methodologies, create a source-linked structured MODEL/specification and methodology register, create a versioned draft strategy record in the user's EdgeOS workspace, journal provenance and generate Python reference code/tests where established.
+- Technical/educational/process content: create detailed lessons, methods, architectures, runbooks, procedures and useful code/configuration artifacts. Mixed playlists receive per-video coverage and a combined synthesis.
+- Continue despite missing/conflicting/illegible evidence and record gaps/impact instead of asking follow-up questions. Never invent missing logic, code, metrics, results or source facts.
+- Save and journal versioned artifacts in the user's isolated EdgeOS workspace. Strategy drafts do not automatically pass validation, become production-approved, deploy or execute.
+
+Master Site Specification advanced to v1.8. AI-05 #69 owns composer/plugin invocation; AI-02 #60 owns selected inference routing; VM-01 #57 owns content classification, evidence, artifact generation and reconstruction. No runtime code, provider credentials, hosting, spend, backend or deployment changed.
+
+
+### Follow-up implementation detail — no user-required goal field
+
+The current standalone VideoMind README documents a required analysis `goal` input. This must not leak into EdgeOS UX. The EdgeOS adapter supplies an internal default content-to-artifact instruction when the user only selects `/VideoMind` and provides media; alternatively the engine API makes the field optional with that same default. Users are not asked to enter a goal to make the service run.
+
+
+## 2026-12-19 — VideoMind best-effort outcome reconstruction
+
+Owner clarified that VideoMind may receive additional instructions but must remain intuitive and outcome-oriented. Missing code or an incomplete explanation must not cause an avoidable stop.
+
+- Use all surrounding evidence to reconstruct missing glue/code/procedures where a defensible implementation can be inferred from demonstrated behaviour or outcomes.
+- Return the strongest practical draft, implementation or explanation rather than only placeholders/gap lists. If full execution is not supported, deliver partial code/interfaces/pseudocode and isolate the remaining unknown.
+- Distinguish RECOVERED, RECONSTRUCTED, INFERRED and ASSUMPTION elements, with evidence, confidence, rationale and impact. Where several interpretations exist, select a labelled best-fit primary result and record alternatives without asking the user to decide first.
+- Test what can be tested in the isolated sandbox and clearly state what actually ran, passed, failed or could not be tested.
+- Every report includes “What VideoMind did” and “What remains unverified”.
+
+This does not permit invented facts, original source claims, strategy rules, fills, market data, performance or certainty. Master Site Specification v1.9 and VM-01 #57/AI-05 #69 record the requirement.

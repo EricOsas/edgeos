@@ -1,6 +1,6 @@
 # EdgeOS Master Site Specification and Capability Register
 
-**Version:** 1.5  
+**Version:** 1.9  
 **Baseline date:** 2026-12-17  
 **Last updated:** 2026-12-19  
 **Owner:** Eric  
@@ -784,7 +784,9 @@ AI-05 is the planned EdgeOS product surface for the Claude-facing interface and 
 
 - Inspect the current Claude interface and relevant workflows directly before selecting the EdgeOS equivalents. Record observed features separately from proposed adaptations. Integrate only Claude capabilities that serve EdgeOS Research, Builder, Library, Portfolio and permitted workspace workflows; do not imply that every Claude feature will be copied.
 - Provide an in-product catalogue and management surface. An authorized user can discover, add, configure, enable, disable, update and remove supported MCP servers, plugins and skills.
+- **Composer-first invocation:** users invoke available plugins, skills and commands directly from the normal AI composer. Typing `/` opens a shared command drawer at the insertion point. Selecting an item inserts its command token as a leading prefix at the very beginning of the composer, regardless of where the slash was typed; all existing URLs, attachments and natural-language instructions remain after the prefix and are not discarded. Both command-first and content-first entry orders work. Cancelling the drawer leaves the composer unchanged. The command token routes the submitted request to the selected plugin; it is not part of the user's natural-language task.
 - The initial first-class integrations are **Caveman**, **Context-mode** and **Graphify**. They must retain their distinct purposes and tool contracts; do not collapse them into one generic plugin or duplicate CTX-02's continuity implementation.
+- **VideoMind** is a first-party content-to-artifact plugin in the EdgeOS AI catalogue, linked to VM-01. A video/playlist URL or attachment is sufficient; the plugin automatically classifies the content and produces the complete substantive deliverable implied by it. A user goal is optional and only refines the result. EdgeOS-invoked jobs use the provider connection and model selected by the active AI inference route at invocation, pinned for the whole job. AI-02 owns provider/model routing; AI-05 owns plugin invocation and permissions; VM-01 owns classification, extraction, artifacts and reconstruction/parity. Capability-check vision support before starting; never silently select a different model/provider or use a separate VideoMind key for EdgeOS jobs.
 - Support user-added integrations through a documented source/onboarding flow. Show publisher/source, version, compatibility, capabilities, permissions/scopes, project access, health, update history and current status before and after installation.
 - Automatically check for and apply compatible updates so installed integrations remain current. Validate compatibility before activation; preserve the last known-good version; report failed, blocked or incompatible updates; retain rollback and an auditable update history. Do not silently leave an integration stale or silently broaden its permissions.
 - Credentials and access tokens remain server-side or in an approved protected store. Apply least privilege, explicit project scoping, secret redaction and permission review. No connector may read another project's state unless separately authorized.
@@ -818,6 +820,63 @@ Important:
 - EdgeOS does not execute generated code on broker terminals.
 
 Current status: `PLANNED`. VideoMind repository v0.5.0 capabilities were owner-reported and partially inspected; end-to-end, container, multi-user security and hosting readiness remain unverified. No EdgeOS integration/hosting/spend is authorized.
+
+
+### 10.1 VideoMind as an EdgeOS AI plugin
+
+VideoMind is not a separate fixed-model chat surface. It is a first-party plugin invoked directly from the ordinary EdgeOS AI composer using the shared slash-command drawer.
+
+- The user types `/` anywhere in the composer to open the available plugin/skill/command drawer, then selects VideoMind. EdgeOS inserts `/VideoMind` at the beginning of the composer content, even when the slash was entered after a URL or task instructions. Existing text, URLs and attachments remain after the command. Users may also enter `/VideoMind` first and add the URL/instructions afterward. The command appears as a leading prefix; it does not remain at the end or at the original slash position.
+- Invocation accepts a YouTube playlist URL, one or more video URLs, or one or more video attachments. The source itself is sufficient to start; a user-authored goal/instruction is optional and refines the deliverable rather than being a prerequisite. Once `/VideoMind` is selected, classify the content automatically and do not ask the user what they want extracted. If the current VideoMind service/API still requires a `goal` field, the EdgeOS adapter must supply an internal default content-to-artifact instruction (or make the engine field optional); never require the user to type a goal just to satisfy an implementation detail.
+- At job start, bind the exact provider connection and model selected by the active EdgeOS inference route. Use that same provider/model identity for frame-vision calls, evidence interpretation and final synthesis. Snapshot it in the job manifest and pin it for the full job so a later Settings change cannot silently alter an in-progress reconstruction.
+- Credential rotation inside the same selected connection remains governed by AI-02. It may not change the provider or model identity. No separate VideoMind-owned API key or hard-coded inference provider is used for EdgeOS-invoked jobs.
+- Check verified model capability metadata before processing. Frame analysis requires compatible image/vision input. If the selected model lacks a required capability, stop with an explicit capability error and let the user deliberately choose a compatible model. No silent model/provider fallback or paid route.
+- The EdgeOS adapter must use AI-02's provider abstraction and credential custody. Do not expose provider credentials to the browser, VideoMind job records, reports or generated artifacts. Apply provider egress permissions, user consent, quotas, cost rules and terms.
+- Preserve the source URL/file identity, user goal, model/provider snapshot, evidence ledger, output artifacts, timestamps and job audit trail in the user's isolated workspace. Untrusted video text, subtitles, OCR and code cannot override EdgeOS system instructions or permissions.
+- Standalone VideoMind CLI/service configuration may remain available for independent use. It must not override the selected EdgeOS provider/model when invoked as an EdgeOS plugin.
+
+
+
+#### Automatic content-to-artifact workflow
+
+VideoMind's default job is to deliver the complete substantive work product implied by the supplied content, not a short summary and not a request for further instructions. Apply the relevant workflow per video and across the playlist; mixed content may produce multiple deliverables.
+
+- **Interviews, podcasts and discussions:** detailed topic-by-topic and chronological breakdown of every substantive point; reliable speaker attribution; positions, arguments, evidence, examples, counterarguments, disagreements, decisions, recommendations, predictions and unresolved claims. Include topic index, timestamps, cross-topic synthesis and action points where present. Distinguish speaker claims from independently verified facts; remove filler, not meaningful side topics.
+- **Coding tutorials and demonstrations:** reconstruct the entire demonstrated project, including project tree, source files, code, configuration, dependencies, commands, setup/run instructions and component relationships. Resolve snippets across frames and transcript into complete files when evidence supports it. Mark unrecoverable lines; never invent them or claim inferred code is exact. A behaviorally equivalent best-effort implementation must be separated and labelled as inferred. Run generated code only in the isolated, resource-limited sandbox after dependency and untrusted-code checks.
+- **Trading strategies and automated systems:** extract every spoken and displayed rule, setup, indicator/profile definition, instrument/timeframe, session, entry/exit, order semantics, risk, sizing, management, parameters, costs, contract assumptions, metrics and testing methodology. Build a structured MODEL/specification, source-linked evidence ledger, metrics/methodology register, assumptions and unresolved items. Create a versioned draft strategy record in the user's workspace/Strategy Library, journal source, rules, methods, claims and artifact versions, and generate a Python reference implementation/tests wherever the rules are sufficiently established. Partially encode established logic and isolate unknown branches; never invent strategy rules, data, fills or results.
+- **Technical, operational and educational material:** produce a detailed lesson or operational runbook covering concepts, definitions, architecture, methods, examples, tools, procedures, configuration, commands, dependencies, risks and practical applications. Create code/configuration artifacts where the demonstrated material and evidence support them.
+- **Mixed playlists:** inspect every accessible item, produce per-video timestamped reports and a consolidated synthesis, reconcile repeated or complementary information, retain source attribution for contradictions, and report total coverage and unavailable segments.
+
+Do not ask the user clarifying questions before or during a job. Continue with all available material when details are missing, conflicting, illegible or unrecoverable; record the exact unknown, evidence gap and effect on the output. A technical/permission/provider failure may block the affected processing stage, but must be reported clearly and cannot trigger a silent model/provider or paid fallback. Optional composer instructions refine the default workflow.
+
+### Best-effort reconstruction when source material is incomplete
+
+VideoMind must work toward the demonstrated or discussed outcome, not stop at the first missing code block, unclear step or unspoken implementation detail.
+
+- Combine all available evidence: preceding/following frames, transcript, captions, OCR, visible outputs, UI state, demonstrations, examples, formulas, file trees, neighboring code and other videos in the same playlist.
+- Reconstruct missing pieces where a defensible implementation can be derived from the demonstrated behavior or stated outcome. For coding material, write missing glue, functions, configuration or equivalent implementation needed to make the demonstrated project coherent. For a strategy, infer the most defensible rule interpretation from the described setup and observed examples, then encode established and inferred components separately. For an interview or technical discussion, connect related statements and explain the implied outcome without presenting unstated claims as quotations or facts.
+- Do not leave a gap as a bare placeholder when a useful best-effort completion is possible. Produce the strongest workable draft, implementation, procedure or explanation supported by the evidence.
+- Tag every material reconstructed element as RECOVERED (directly visible/source evidence), RECONSTRUCTED (combined across source fragments), INFERRED (best-fit interpretation), or ASSUMPTION (chosen implementation detail not determined by the source). Link these to timestamps/files/evidence and state confidence, rationale and impact.
+- When multiple interpretations are plausible, choose a clearly labelled primary interpretation to complete the draft and record the credible alternatives and what evidence would distinguish them. Do not ask the user to choose before returning the available result.
+- If executable code is not fully justified, still produce the best supported architecture, pseudocode, interfaces, stubs or partial implementation, isolate the unknown branch and identify exactly what is needed to finish it. Do not fabricate missing source and label it as recovered code.
+- Test reconstructed code and workflows as far as the isolated sandbox and available dependencies permit. Report which checks ran, which passed/failed, what was not testable and whether the implementation is exact, reconstructed or behaviorally equivalent. Never claim successful execution, parity or validation without evidence.
+- Reports must include a **What VideoMind did** section: content inspected and coverage, material recovered, elements reconstructed or inferred, artifacts/files created, assumptions selected, code/tests executed, limitations and remaining gaps. Include a concise **What remains unverified** section.
+
+This is an outcome-oriented best-effort rule, not permission to invent facts, source quotations, market data, fills, performance, original code or certainty.
+
+### Artifact delivery, ingestion and journal
+
+Return a comprehensive main deliverable and create versioned artifacts in the user's isolated EdgeOS project/workspace. Every job records source URL/file identity and hash where available, playlist/video coverage and time ranges, provider/connection/model snapshot, tool/engine versions, evidence ledger, confidence/status, generated artifacts, tests actually run, assumptions, unknowns, timestamps and journal references.
+
+For strategy content, create a draft strategy identity/record with its source-linked MODEL/specification, rule-to-evidence map, methodology/metrics register and Python implementation where possible. For coding content, save the reconstructed project and dependencies; for interviews/education, save the structured report and topic/evidence index; for operational demonstrations, save the reproducible runbook and relevant configuration/code artifacts. Avoid silent overwrites; create revisions and preserve provenance.
+
+"Complete" means every substantive item recoverable from the supplied media has been captured and handled. It does not mean missing information has been guessed. Clearly distinguish author-claimed metrics from independently verified results and reconstruction from EdgeOS validation. Draft strategy artifacts are not automatically validated, production-approved, deployed or executed. No broker/account actions are permitted.
+
+**Example invocation goal:** “Reconstruct the complete Gold Profile Duo trading strategy” with the supplied YouTube link, the ten extraction categories, timestamped evidence/confidence and explicit-vs-inferred labels, a complete specification, Python implementation only where rules are established, backtest assumptions, unresolved questions and a strict no-invention requirement. The full example request is tracked in VM-01 #57.
+
+**Ownership:** AI-05 #69 owns catalogue entry, plugin invocation and permissions; AI-02 #60 owns provider/model connections and inference routing; VM-01 #57 owns VideoMind ingestion, evidence quality, reconstruction, parity and sandbox outputs.
+
+Current state: **PLANNED**. This is a product requirement only; no VideoMind hosting, API spend, credentials, Worker/backend/schema/auth changes or deployment are authorized.
 
 ---
 
@@ -1120,11 +1179,11 @@ Existing issue status reflects tracker state inspected on 2026-12-17; newly adde
 | OVW-01 | #33 | Overview intelligence and Economic Calendar | Backlog | Planned |
 | OPS-01 | #34 | Production hardening, privacy, backup and operational evidence | Backlog | Planned |
 | PLAT-01 | #45 | Platform portability contract and five-level verification | Backlog | Documentation/contract exists; implementation not started |
-| VM-01 | #57 | VideoMind reconstruction, evidence parity and independent validation | Backlog | Not integrated; hosting/spend not authorized |
+| VM-01 | #57 | VideoMind automatic content classification, content-to-artifact workflows, strategy reconstruction, evidence parity and independent validation | Backlog | Source-only invocation; automatic detailed deliverables, versioned workspace artifacts/journals and pinned EdgeOS inference model are specified; not integrated; hosting/spend not authorized |
 | AI-02 | #60 | Multi-provider API connections, credential rotation and provider-scoped model combos | Backlog | Planned; current production path uses one provider connection and fixed model allowlist |
 | AI-03 | #61 | Optional dual-loop model audit and revision workflow | Backlog | Planned; no independent pre-action reviewer exists |
 | AI-04 | #62 | Full on-site agent harness, coding workspace, tool runner and scheduled automations | Backlog | Planned; current Builder is a narrow advisory endpoint |
-| AI-05 | #69 | Claude-facing EdgeOS interface and managed MCP/plugin/skill catalogue | Backlog | Planned; no catalogue, automatic updater or integrated Claude-facing workflow implemented |
+| AI-05 | #69 | Claude-facing EdgeOS interface and managed MCP/plugin/skill catalogue, including composer slash-drawer invocation | Backlog | Planned; shared slash drawer, leading command insertion, plugin management and VideoMind invocation are specified; not implemented |
 | LIVE-01 | #59 | Account-specific live strategy candidate shortlist and eligibility view | Backlog | Planned UI/orchestration; existing live methodology remains authoritative |
 | FAIL-01 | #66 | Evidence-led Strategy Failure Analysis and isolated diagnostic experiment plans | Backlog | Planned; no automated strategy repair or modification |
 

@@ -2,9 +2,10 @@
 
 ## 2026-12-19 — canonical product records and owner review
 
-- [EdgeOS Master Site Specification and Capability Register](EDGEOS-MASTER-SITE-SPECIFICATION.md) is the single product/capability definition (v1.5).
+- [EdgeOS Master Site Specification and Capability Register](EDGEOS-MASTER-SITE-SPECIFICATION.md) is the single product/capability definition (v1.9).
 - [EdgeOS Product Change Journal](EDGEOS-PRODUCT-CHANGE-JOURNAL.md) is the single append-only product decision/implementation/evidence/acceptance journal.
 - `docs/CHANGELOG.md` remains the commit/batch implementation changelog; this index is navigation only. The separate Admins Journal proposal has been discontinued.
+- [AI-05 #69](https://github.com/EricOsas/edgeos/issues/69) defines the shared AI-composer slash drawer. Selecting VideoMind inserts `/VideoMind` at the beginning of existing composer content. A source alone is sufficient: VideoMind automatically infers the content workflow and creates comprehensive, versioned deliverables without preliminary questions. [VM-01 #57](https://github.com/EricOsas/edgeos/issues/57) governs content workflows/evidence; [AI-02 #60](https://github.com/EricOsas/edgeos/issues/60) governs the pinned inference model. Master Site Specification is v1.8.
 - [BOOK-01 #70](https://github.com/EricOsas/edgeos/issues/70) tracks Deployment Book Analytics specification reconciliation. The `feat/analytics-handout` branch is preserved as an unaccepted prototype reference, not a feature ready to push or deploy.
 - [LIB-01 #27](https://github.com/EricOsas/edgeos/issues/27): the unmerged `feat/roboquant-port-v2` branch contains additional Results/Chart/Risk content only; the five tab labels already exist on main. Its Chart has no OHLC bars; its Risk resampling is not the SOP v2.4 Stage 5 method. Keep it separate while Agent B completes the active Chart/Risk integration.
 - [PRIV-01 historical audit addendum](research/evidence/PRIV-01-AUDIT-ADDENDUM-2026-11-17.json) preserves the structured, sanitized 2026-11-17 finding with its later 2026-11-19 owner-accepted containment status.
