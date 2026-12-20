@@ -47,7 +47,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&family=Source+Serif+4:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/app.css?v=90a11d7b737e">
+<link rel="stylesheet" href="css/app.css?v=6487cff9c979">
 <script>
   if ('serviceWorker' in navigator) {
     const hadController = !!navigator.serviceWorker.controller;
@@ -1133,8 +1133,13 @@
                 <button type="button" id="detail-rk-cancel" class="showcase-mc-run" hidden>Cancel</button>
               </div>
               <p class="chart-caption showcase-mc-status" id="detail-rk-status" role="status">Press Run to compute both SOP v2.4 methods for this scope.</p>
+              <section class="rk5-config" id="detail-rk-config" aria-label="Stage 5 configuration">
+                <p class="showcase-rk-head">Configuration <span class="rk5-config-note">SOP v2.4 §12.4 · parameters fixed, no manual seed or override</span></p>
+                <dl class="rk5-config-list" id="detail-rk-config-list"></dl>
+              </section>
               <div id="detail-rk-out" hidden>
-                <dl class="research-risk-summary" id="detail-rk-manifest"></dl>
+                <p class="showcase-rk-head">Manifest <span class="rk5-config-note">identity and provenance of this result</span></p>
+                <dl class="rk5-manifest" id="detail-rk-manifest"></dl>
                 <div class="showcase-rk-grid showcase-mc-results" id="detail-rk-summary"></div>
                 <p class="showcase-rk-head">Block bootstrap &middot; per block length</p>
                 <div class="research-table-wrap" tabindex="0" role="region" aria-label="Block-bootstrap drawdown by block length"><table class="research-dd-table"><thead><tr><th>Block</th><th>Paths</th><th>Path length</th><th>DD95</th><th>P50</th><th>P99</th></tr></thead><tbody id="detail-rk-blocks"></tbody></table></div>
@@ -1361,6 +1366,6 @@
 <div class="pull-refresh" id="pull-refresh" hidden role="status" aria-live="polite"><span class="pull-refresh-icon" aria-hidden="true"></span><span id="pull-refresh-text">Pull to refresh</span></div>
 <script src="js/attribution.js?v=0dac0e0224bb"></script>
 <script src="js/accounts-view.js?v=4532374d57c0"></script>
-<script src="js/app.js?v=85e7928bfd81"></script>
+<script src="js/app.js?v=82fca71b78d8"></script>
 </body>
 </html>

@@ -3207,6 +3207,21 @@ dialog.settings-sheet .title-actions { width: auto; margin: 0; justify-content: 
 #detail-risk #detail-rk-out .showcase-rk-head { margin-top: 12px; }
 #detail-risk #detail-rk-out .research-table-wrap { margin: 0 0 10px; }
 #detail-risk #detail-rk-chart { margin: 4px 0 8px; }
+#detail-risk .rk5-config { margin: 0 0 12px; }
+#detail-risk .rk5-config-note { font-weight: 400; color: var(--muted); font-size: 10px; }
+#detail-risk .rk5-config-list,
+#detail-risk .rk5-manifest { margin: 0 0 12px; border-top: 1px solid var(--rule); }
+#detail-risk .rk5-config-list > div,
+#detail-risk .rk5-manifest > div { display: grid; grid-template-columns: minmax(110px, 32%) minmax(0, 1fr); gap: 10px; padding: 6px 0; border-bottom: 1px solid var(--rule); align-items: baseline; }
+#detail-risk .rk5-config-list dt,
+#detail-risk .rk5-manifest dt { font-size: 10px; line-height: 1.45; color: var(--muted); }
+#detail-risk .rk5-config-list dd,
+#detail-risk .rk5-manifest dd { margin: 0; font-size: 10px; line-height: 1.5; color: var(--text); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+@media (max-width: 520px) {
+  #detail-risk .rk5-config-list > div,
+  #detail-risk .rk5-manifest > div { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+}
+#detail-risk #detail-rk-out .showcase-rk-head { margin-top: 12px; }
 /* Help popover: fixed, clamped to viewport by JS; never widens the page. */
 #detail-risk-help-pop { position: fixed; z-index: 400; box-sizing: border-box; width: max-content; max-width: min(320px, calc(100vw - 16px)); padding: 10px 12px; border: 1px solid var(--rule); border-radius: 8px; background: var(--surface); color: var(--text); box-shadow: 0 8px 24px rgb(0 0 0 / 28%); font-family: var(--font-ui); font-size: 11px; line-height: 1.45; pointer-events: none; }
 #detail-risk-help-pop[hidden] { display: none; }

@@ -8926,6 +8926,28 @@ if (connectElement) connectElement.addEventListener("click", () => {
     });
   }
 
+  /* Fixed SOP v2.4 §12.4 configuration, shown before Run and bound to this scope. */
+  function rk5ConfigRows(ctx) {
+    const rows = [
+      ["Method A · block bootstrap", RK5.paths.toLocaleString() + " deterministic paths · blocks " + RK5.blocks.join(" / ") + " trades · DD95 = 95th percentile of path max drawdown · conservative DD95 = max over blocks"],
+      ["Path length L", ctx ? rk5PathLength(ctx.values.length, ctx.days).toLocaleString() + " trades = round(" + ctx.values.length.toLocaleString() + " × 252 ÷ " + ctx.days.toLocaleString() + " recorded trading days)" : "round(N × 252 ÷ D) from recorded trading days"],
+      ["DD95*", RK5.outer + " outer block-" + RK5.outerBlock + " resamples × " + RK5.paths.toLocaleString() + " inner paths · 90th percentile of the " + RK5.outer + " DD95 estimates"],
+      ["Method B · permutations", RK5.permutations.toLocaleString() + " permutations without replacement of recorded trade outcomes · sequence sensitivity only"],
+      ["Percentiles", "1 / 5 / 10 / 25 / 50 / 75 / 90 / 95 / 99 (nearest rank)"],
+      ["Seed", "int(sha256(strategy_version|config_hash|feed_revision_hash|cost_hash|stage_code)[:8], 16) · no manual seed"],
+      ["Stage codes", RK5.stageA + " · " + RK5.stageB],
+      ["Seeds A / B", ctx ? rkStage5Seed(ctx.identity, RK5.stageA).toLocaleString() + " / " + rkStage5Seed(ctx.identity, RK5.stageB).toLocaleString() + " (decimal, same inputs as the formula)" : "computed from the identity components when the scope loads"],
+      ["Evidence class", ctx ? ctx.identity.evidenceClass + " · " + (ctx.identity.missing.length ? "identity incomplete — " + ctx.identity.missing.join("; ") : "identity complete") : "LEGACY-RISK-EVIDENCE · risk-only profile, not a research gate"],
+      ["Identity hashes", ctx ? "config " + String(ctx.identity.components.config_hash || "—").slice(0, 16) + " · feed " + String(ctx.identity.components.feed_revision_hash || "—").slice(0, 16) + " · cost " + String(ctx.identity.components.cost_hash || "—").slice(0, 16) + " · strategy_version —" : "sha256 of recorded config, feed and cost inputs"],
+      ["Capital basis", "USD drawdown from the recorded zero baseline · no starting capital, ruin threshold, margin or prop limit invented"],
+      ["Recorded scope", ctx ? ctx.scope + " · " + ctx.scopeDetail : "from recorded completed trades and trading days"]
+    ];
+    return rows;
+  }
+  function rk5RenderConfig(ctx) {
+    rk5MetricList(document.getElementById("detail-rk-config-list"), rk5ConfigRows(ctx));
+  }
+
   function rkOriginalSeries(rows, steps) {
     const cum = [0];
     for (const row of rows) cum.push(cum[cum.length - 1] + row.net_pnl);
@@ -9218,6 +9240,7 @@ if (connectElement) connectElement.addEventListener("click", () => {
       if (dd95El) dd95El.textContent = "press Run";
       if (metricsBox) metricsBox.hidden = false;
       if (mcBox) mcBox.hidden = false;
+      rk5RenderConfig(rk5State.ctx);
       if (runStatus) runStatus.textContent = "Press Run to compute both SOP v2.4 methods for this scope. Results are cached against the exact identity.";
 
       const risk = researchRisk(rows);
@@ -9275,6 +9298,7 @@ if (connectElement) connectElement.addEventListener("click", () => {
         meanMedian: rkUsdPlain(meanPnl) + " / " + rkUsdPlain(rk5Quantile(sortedPnl, 0.5)),
         unavailable
       };
+      rk5RenderConfig(rk5State.ctx);
       rk5SetBusy(false);
     } catch {
       strategyTradesPromise = null;
