@@ -8438,7 +8438,7 @@ if (connectElement) connectElement.addEventListener("click", () => {
       label: "Conservative DD95",
       summary: "A bad-but-plausible drawdown, kept conservative across three block lengths.",
       formula: "DD95(b) = 95th percentile of path max drawdown over 5,000 block-bootstrap paths\nconservative DD95 = max over b = 5, 10, 20 trades\nL = round(N × 252 ÷ D) trades per path",
-      note: "Blocks keep short runs of consecutive recorded trades together, so serial dependence survives resampling. USD from the recorded zero baseline; a percentage form needs a reference balance."
+      note: "Blocks keep short runs of consecutive recorded trades together, so serial dependence survives resampling. Absolute USD drawdown of cumulative recorded net trade P&L from a zero P&L baseline, not account-equity or percentage drawdown; a percentage form needs a reference balance."
     },
     stage5: {
       label: "Stage 5 risk profile",
@@ -8519,10 +8519,10 @@ if (connectElement) connectElement.addEventListener("click", () => {
   }
 
   /* Same LCG as the recorded reference implementation, so a seed reproduces
-     the same stream across runs and browsers. */
+     the same stream across runs and browsers. State 0 is a valid start; the
+     SOP seed is used exactly as computed, with no zero-to-one remap. */
   function rk5Rng(seed) {
     let state = seed >>> 0;
-    if (!state) state = 1;
     return () => { state = (1664525 * state + 0x3c6ef35f) >>> 0; return state / 0x100000000; };
   }
   /* Nearest-rank percentile on an ascending array-like. */
@@ -8578,7 +8578,7 @@ if (connectElement) connectElement.addEventListener("click", () => {
       stageCode
     ].join("|");
     const seed = parseInt(rkSha256Hex(text).slice(0, 8), 16) >>> 0;
-    return seed || 1;
+    return seed;
   }
 
   /* Max drawdown in USD from the recorded zero baseline, plus the worst losing
@@ -8598,10 +8598,63 @@ if (connectElement) connectElement.addEventListener("click", () => {
     return { maxDd: dd, worstStreak, troughAt, recoveryAt, final: equity };
   }
 
-  /* One year of observed activity, in trades: round(N x 252 / D). D counts
-     every recorded trading day in scope, zero-trade days included. */
+  /* One year of observed activity, in trades: round(N x 252 / D). D must be a
+     complete platform trading-day count for the selected scope, including
+     zero-trade sessions. */
   function rk5PathLength(tradeCount, tradingDays) {
     return tradingDays > 0 ? Math.round(tradeCount * 252 / tradingDays) : 0;
+  }
+
+  /* Trading-day denominator D for Method A. A verified calendar is declared per
+     platform in the same clock as the exported timestamps: `boundary` is the
+     time at which a session rolls to the next trading date ("00:00" means the
+     timestamp's own date), and `sessions` lists every trading date in scope,
+     including zero-trade and partial sessions, excluding holidays and closed
+     weekends. Weekday rules and active strategy dates never define D. */
+  function rk5SessionDate(timestamp, calendar) {
+    const text = String(timestamp || "");
+    const date = text.slice(0, 10);
+    const time = text.slice(11, 16) || "00:00";
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return null;
+    const boundary = calendar.boundary || "00:00";
+    let target = date;
+    if (boundary !== "00:00" && time >= boundary) {
+      const t = Date.parse(date + "T00:00:00Z");
+      if (!isFinite(t)) return null;
+      target = new Date(t + 86400000).toISOString().slice(0, 10);
+    }
+    const sessions = calendar.sessions;
+    let lo = 0, hi = sessions.length;
+    while (lo < hi) {
+      const mid = (lo + hi) >> 1;
+      if (sessions[mid] < target) lo = mid + 1; else hi = mid;
+    }
+    return lo < sessions.length && sessions[lo] === target ? target : null;
+  }
+  function rk5TradingDayBasis(platform, timestamps, calendar) {
+    const missing = "UNAVAILABLE — no verified " + platform + " trading-day calendar is recorded for this scope. The exported daily_activity is a generic Monday–Friday calendar unioned with event dates (build_strategy_trades.py), not platform session rules, so D cannot be established and Method A path length/results are not computed.";
+    if (!calendar || !Array.isArray(calendar.sessions) || !calendar.sessions.length) return { available: false, days: null, reason: missing };
+    if (calendar.platform !== platform) return { available: false, days: null, reason: "UNAVAILABLE — the declared trading-day calendar is for " + String(calendar.platform) + ", not " + platform + "." };
+    const sessions = calendar.sessions.slice().sort();
+    if (!timestamps || !timestamps.length) return { available: false, days: null, reason: "UNAVAILABLE — the selected scope has no completed trades, so no trading-day range exists." };
+    let first = null, last = null;
+    for (const ts of timestamps) {
+      const session = rk5SessionDate(ts, { boundary: calendar.boundary, sessions });
+      if (!session) return { available: false, days: null, reason: "UNAVAILABLE — timestamp " + String(ts) + " does not fall in a declared " + platform + " trading session." };
+      if (first === null || session < first) first = session;
+      if (last === null || session > last) last = session;
+    }
+    let days = 0;
+    for (const session of sessions) if (session >= first && session <= last) days++;
+    if (!(days > 0)) return { available: false, days: null, reason: "UNAVAILABLE — the declared calendar has no " + platform + " sessions inside the selected scope." };
+    return { available: true, days, firstSession: first, lastSession: last, boundary: calendar.boundary || "00:00", basis: platform + " declared session calendar · boundary " + (calendar.boundary || "00:00") + " in export clock" };
+  }
+  function rk5ActivityDayCounts(activity) {
+    let active = 0, zero = 0;
+    for (const day of (activity || [])) {
+      if (Number(day && day.closed_rows) > 0 || Number(day && day.source_events) > 0) active++; else zero++;
+    }
+    return { recorded: active + zero, active, zero };
   }
 
   /* Fill `out` with `length` trades drawn as whole consecutive blocks of
@@ -8757,26 +8810,31 @@ if (connectElement) connectElement.addEventListener("click", () => {
     result.seeds.methodA = rkStage5Seed(ctx.identity, RK5.stageA);
     result.seeds.methodB = rkStage5Seed(ctx.identity, RK5.stageB);
 
-    const usable = RK5.blocks.filter(b => b <= ctx.values.length && b <= ctx.length && b > 0);
-    RK5.blocks.forEach(b => {
-      if (usable.indexOf(b) < 0) result.methodA.unavailable.push(b + "-trade blocks — block length exceeds the " + ctx.values.length + "-trade sample or the " + ctx.length + "-trade path length.");
-    });
-    if (!(ctx.length > 0)) {
-      result.methodA.unavailable.push("Block bootstrap — the recorded scope has no trading days, so the 252-day path length cannot be derived.");
-    } else if (usable.length) {
-      setPhase("Block bootstrap");
-      let chart = null;
-      for (let i = 0; i < usable.length; i++) {
-        const run = await rk5BlockBootstrap(ctx.values, usable[i], ctx.length, result.seeds.methodA, { paths: tune.paths, bands: usable[i] === RK5.innerBlock }, ctl);
-        result.methodA.blocks.push(run);
-        if (run.chart) chart = run.chart;
-        await ctl.tick(i + 1, usable.length);
+    const tradingReady = !!(ctx.trading && ctx.trading.available) && ctx.length > 0;
+    const usable = tradingReady ? RK5.blocks.filter(b => b <= ctx.values.length && b <= ctx.length && b > 0) : [];
+    if (!ctx.trading || !ctx.trading.available) {
+      result.methodA.unavailable.push(ctx.trading && ctx.trading.reason ? ctx.trading.reason : "UNAVAILABLE — the trading-day denominator D is not established for this scope, so Method A path length/results are not computed.");
+    } else if (!(ctx.length > 0)) {
+      result.methodA.unavailable.push("UNAVAILABLE — the selected scope has no established trading days, so the 252-day path length cannot be derived.");
+    } else {
+      RK5.blocks.forEach(b => {
+        if (usable.indexOf(b) < 0) result.methodA.unavailable.push(b + "-trade blocks — block length exceeds the " + ctx.values.length + "-trade sample or the " + ctx.length + "-trade path length.");
+      });
+      if (usable.length) {
+        setPhase("Block bootstrap");
+        let chart = null;
+        for (let i = 0; i < usable.length; i++) {
+          const run = await rk5BlockBootstrap(ctx.values, usable[i], ctx.length, result.seeds.methodA, { paths: tune.paths, bands: usable[i] === RK5.innerBlock }, ctl);
+          result.methodA.blocks.push(run);
+          if (run.chart) chart = run.chart;
+          await ctl.tick(i + 1, usable.length);
+        }
+        result.methodA.conservativeDd95 = result.methodA.blocks.reduce((worst, run) => Math.max(worst, run.dd95), 0);
+        result.methodA.chart = chart;
+        setPhase("DD95*");
+        result.methodA.dd95Star = await rk5Dd95Star(ctx.values, ctx.length, result.seeds.methodA, ctl, { outer: tune.outer, paths: tune.paths });
+        result.methodA.available = true;
       }
-      result.methodA.conservativeDd95 = result.methodA.blocks.reduce((worst, run) => Math.max(worst, run.dd95), 0);
-      result.methodA.chart = chart;
-      setPhase("DD95*");
-      result.methodA.dd95Star = await rk5Dd95Star(ctx.values, ctx.length, result.seeds.methodA, ctl, { outer: tune.outer, paths: tune.paths });
-      result.methodA.available = true;
     }
 
     setPhase("Trade-order permutations");
@@ -8928,9 +8986,18 @@ if (connectElement) connectElement.addEventListener("click", () => {
 
   /* Fixed SOP v2.4 §12.4 configuration, shown before Run and bound to this scope. */
   function rk5ConfigRows(ctx) {
+    const trading = ctx ? ctx.trading : null;
+    const dText = trading
+      ? (trading.available ? trading.days.toLocaleString() + " trading days · " + trading.basis : trading.reason)
+      : "UNAVAILABLE — declared trading-day calendar is not loaded for this scope";
+    const lText = trading && trading.available
+      ? rk5PathLength(ctx.values.length, trading.days).toLocaleString() + " trades = round(" + ctx.values.length.toLocaleString() + " × 252 ÷ " + trading.days.toLocaleString() + " trading days)"
+      : "UNAVAILABLE — trading-day count D is not established";
     const rows = [
       ["Method A · block bootstrap", RK5.paths.toLocaleString() + " deterministic paths · blocks " + RK5.blocks.join(" / ") + " trades · DD95 = 95th percentile of path max drawdown · conservative DD95 = max over blocks"],
-      ["Path length L", ctx ? rk5PathLength(ctx.values.length, ctx.days).toLocaleString() + " trades = round(" + ctx.values.length.toLocaleString() + " × 252 ÷ " + ctx.days.toLocaleString() + " recorded trading days)" : "round(N × 252 ÷ D) from recorded trading days"],
+      ["Sample size N", ctx ? ctx.values.length.toLocaleString() + " completed trades in the selected scope" : "completed trades in the selected scope"],
+      ["Trading days D", dText],
+      ["Path length L", lText],
       ["DD95*", RK5.outer + " outer block-" + RK5.outerBlock + " resamples × " + RK5.paths.toLocaleString() + " inner paths · 90th percentile of the " + RK5.outer + " DD95 estimates"],
       ["Method B · permutations", RK5.permutations.toLocaleString() + " permutations without replacement of recorded trade outcomes · sequence sensitivity only"],
       ["Percentiles", "1 / 5 / 10 / 25 / 50 / 75 / 90 / 95 / 99 (nearest rank)"],
@@ -8939,8 +9006,8 @@ if (connectElement) connectElement.addEventListener("click", () => {
       ["Seeds A / B", ctx ? rkStage5Seed(ctx.identity, RK5.stageA).toLocaleString() + " / " + rkStage5Seed(ctx.identity, RK5.stageB).toLocaleString() + " (decimal, same inputs as the formula)" : "computed from the identity components when the scope loads"],
       ["Evidence class", ctx ? ctx.identity.evidenceClass + " · " + (ctx.identity.missing.length ? "identity incomplete — " + ctx.identity.missing.join("; ") : "identity complete") : "LEGACY-RISK-EVIDENCE · risk-only profile, not a research gate"],
       ["Identity hashes", ctx ? "config " + String(ctx.identity.components.config_hash || "—").slice(0, 16) + " · feed " + String(ctx.identity.components.feed_revision_hash || "—").slice(0, 16) + " · cost " + String(ctx.identity.components.cost_hash || "—").slice(0, 16) + " · strategy_version —" : "sha256 of recorded config, feed and cost inputs"],
-      ["Capital basis", "USD drawdown from the recorded zero baseline · no starting capital, ruin threshold, margin or prop limit invented"],
-      ["Recorded scope", ctx ? ctx.scope + " · " + ctx.scopeDetail : "from recorded completed trades and trading days"]
+      ["Drawdown basis", "Absolute USD drawdown of cumulative recorded net trade P&L from a zero cumulative-P&L baseline — not account-equity drawdown, not percentage drawdown; no starting capital, margin or account balance is inferred."],
+      ["Recorded scope", ctx ? ctx.scope + " · " + ctx.scopeDetail : "from recorded completed trades"]
     ];
     return rows;
   }
@@ -9011,7 +9078,7 @@ if (connectElement) connectElement.addEventListener("click", () => {
       const v = min + (max - min) * t / 4;
       axis.append(rkEl("span", "", (v < 0 ? "-" : "+") + "$" + Math.abs(v).toFixed(0)));
     }
-    wrap.append(legend, plot, axis, rkEl("p", "showcase-mc-foot", "USD net P&L from the recorded zero baseline (dashed = start) · Trade # (0 to " + lastStep.toLocaleString() + ") · " + output.method + " · 5–95% outline"));
+    wrap.append(legend, plot, axis, rkEl("p", "showcase-mc-foot", "Cumulative net trade P&L in USD from a zero start — not account equity (dashed = start) · Trade # (0 to " + lastStep.toLocaleString() + ") · " + output.method + " · 5–95% outline"));
     host.append(wrap);
   }
 
@@ -9045,10 +9112,10 @@ if (connectElement) connectElement.addEventListener("click", () => {
     const grid = document.getElementById("detail-rk-summary");
     if (grid) {
       const cells = [
-        { label: "Conservative DD95", value: a.available ? rkUsdPlain(a.conservativeDd95) : "UNAVAILABLE", tone: a.available ? "neg" : "warn" },
-        { label: "DD95*", value: a.available && a.dd95Star ? rkUsdPlain(a.dd95Star.dd95Star) : "UNAVAILABLE", tone: a.available ? "neg" : "warn" },
-        { label: "Historical max DD", value: rkUsdPlain(result.historical.maxDd), tone: "neg" },
-        { label: "Shuffled max DD · P50", value: b.available ? rkUsdPlain(b.percentiles.maxDd["50"]) : "UNAVAILABLE", tone: b.available ? "neg" : "warn" }
+        { label: "Conservative DD95 (P&L USD)", value: a.available ? rkUsdPlain(a.conservativeDd95) : "UNAVAILABLE", tone: a.available ? "neg" : "warn" },
+        { label: "DD95* (P&L USD)", value: a.available && a.dd95Star ? rkUsdPlain(a.dd95Star.dd95Star) : "UNAVAILABLE", tone: a.available ? "neg" : "warn" },
+        { label: "Historical max P&L drawdown (USD)", value: rkUsdPlain(result.historical.maxDd), tone: "neg" },
+        { label: "Shuffled max P&L drawdown · P50", value: b.available ? rkUsdPlain(b.percentiles.maxDd["50"]) : "UNAVAILABLE", tone: b.available ? "neg" : "warn" }
       ];
       grid.replaceChildren(...cells.map(c => {
         const cell = rkEl("div", "showcase-rk-cell");
@@ -9059,7 +9126,7 @@ if (connectElement) connectElement.addEventListener("click", () => {
     }
 
     const dd95El = document.getElementById("detail-rk-dd95");
-    if (dd95El) dd95El.textContent = a.available ? rkUsdPlain(a.conservativeDd95) + " USD · " + a.blocks.length + " block lengths · zero baseline" : "unavailable for this scope";
+    if (dd95El) dd95El.textContent = a.available ? rkUsdPlain(a.conservativeDd95) + " USD · " + a.blocks.length + " block lengths · absolute USD P&L drawdown from zero" : "UNAVAILABLE — trading-day count D not established";
 
     const id = result.identity;
     const c = id.components;
@@ -9068,7 +9135,8 @@ if (connectElement) connectElement.addEventListener("click", () => {
       ["Strategy", id.strategyKey + " · " + (id.instrument || "instrument not recorded")],
       ["Scope", result.scope],
       ["Sample", result.scopeDetail],
-      ["Path length", a.available ? a.blocks[0].length + " trades (round(N × 252 ÷ D))" : "not derived"],
+      ["Path length", a.available ? a.blocks[0].length + " trades (round(N × 252 ÷ D))" : "UNAVAILABLE — " + (a.unavailable[0] || "trading-day count D not established")],
+      ["Drawdown basis", "Absolute USD drawdown of cumulative recorded net trade P&L from a zero cumulative-P&L baseline — not account-equity drawdown, not percentage drawdown"],
       ["Seeds", "A " + result.seeds.methodA + " · B " + result.seeds.methodB],
       ["strategy_version", c.strategy_version === null ? "missing — recorded as absent" : c.strategy_version],
       ["config_hash", c.config_hash || "missing"],
@@ -9078,10 +9146,12 @@ if (connectElement) connectElement.addEventListener("click", () => {
       ["Mean / median trade P&L", result.meanMedian]
     ]);
 
+    const blockRows = a.blocks.map(run => [run.block + " trades", run.paths.toLocaleString(), run.length.toLocaleString(), rkUsdPlain(run.dd95), rkUsdPlain(run.p50), rkUsdPlain(run.p99)])
+      .concat(a.available ? [["DD95*", (a.dd95Star.outer * a.dd95Star.paths).toLocaleString() + " inner", a.blocks[0].length.toLocaleString(), rkUsdPlain(a.dd95Star.dd95Star), "median " + rkUsdPlain(a.dd95Star.median), "p05 " + rkUsdPlain(a.dd95Star.p05)]] : []);
+    if (!blockRows.length) blockRows.push(["UNAVAILABLE — " + (a.unavailable[0] || "trading-day count D not established"), "—", "—", "—", "—", "—"]);
     rk5Table(document.getElementById("detail-rk-blocks"),
       ["Block", "Paths", "Path length", "DD95", "P50", "P99"],
-      a.blocks.map(run => [run.block + " trades", run.paths.toLocaleString(), run.length.toLocaleString(), rkUsdPlain(run.dd95), rkUsdPlain(run.p50), rkUsdPlain(run.p99)])
-        .concat(a.available ? [["DD95*", (a.dd95Star.outer * a.dd95Star.paths).toLocaleString() + " inner", a.blocks[0].length.toLocaleString(), rkUsdPlain(a.dd95Star.dd95Star), "median " + rkUsdPlain(a.dd95Star.median), "p05 " + rkUsdPlain(a.dd95Star.p05)]] : []));
+      blockRows);
 
     const hist = result.historical;
     const rows = [];
@@ -9266,8 +9336,10 @@ if (connectElement) connectElement.addEventListener("click", () => {
       const profiles = await rk5LoadProfiles();
       if (STATE.detail !== strategy || STATE.detailTab !== "risk") return;
       const values = Float64Array.from(rows.map(row => row.net_pnl));
-      const days = activity.length;
-      const length = rk5PathLength(values.length, days);
+      const trading = rk5TradingDayBasis(strategy.platform, rows.map(row => row.exit_timestamp), entry.trading_calendar || null);
+      const activityCounts = rk5ActivityDayCounts(activity);
+      const days = trading.available ? trading.days : null;
+      const length = trading.available ? rk5PathLength(values.length, trading.days) : null;
       const quantities = rows.map(row => row.quantity);
       const distinct = quantities.filter((q, i) => quantities.indexOf(q) === i);
       const variable = distinct.length > 1;
@@ -9290,11 +9362,11 @@ if (connectElement) connectElement.addEventListener("click", () => {
         "Drawdown recovery durations in calendar days — the recorded table counts completed trades; calendar durations need a day-preserving path."
       ];
       rk5State.ctx = {
-        key: [key, STATE.timeRange, length, values.length, days, identity.components.config_hash, identity.components.feed_revision_hash, identity.components.cost_hash, variable ? "variable" : "fixed"].join("|"),
-        identity, values, rows, length, days, variable,
+        key: [key, STATE.timeRange, trading.available ? length : "unavailable", values.length, trading.available ? days : "unavailable", identity.components.config_hash, identity.components.feed_revision_hash, identity.components.cost_hash, variable ? "variable" : "fixed"].join("|"),
+        identity, values, rows, length, days, variable, trading,
         quantityNote: variable ? distinct.length + " distinct quantities from " + Math.min.apply(null, distinct) + " to " + Math.max.apply(null, distinct) : "",
         scope: scopeText,
-        scopeDetail: values.length.toLocaleString() + " trades · " + days.toLocaleString() + " recorded trading days · " + (variable ? "variable sizing" : "fixed size " + distinct[0]),
+        scopeDetail: values.length.toLocaleString() + " trades · " + (trading.available ? days.toLocaleString() + " trading days (D)" : "trading days D UNAVAILABLE") + " · " + activityCounts.active.toLocaleString() + " active / " + activityCounts.zero.toLocaleString() + " zero-trade recorded activity rows · " + (variable ? "variable sizing" : "fixed size " + distinct[0]),
         meanMedian: rkUsdPlain(meanPnl) + " / " + rkUsdPlain(rk5Quantile(sortedPnl, 0.5)),
         unavailable
       };

@@ -9,7 +9,7 @@ function engine() {
   const start = source.indexOf('  /* RISK5-ENGINE-START */');
   const end = source.indexOf('  /* RISK5-ENGINE-END */');
   assert(start >= 0 && end > start, 'Stage 5 engine block exists');
-  return vm.runInNewContext(source.slice(start, end) + '\n({RK5, rkSha256Hex, rkStage5Identity, rkStage5Seed, rk5PathLength, rk5PathMetrics, rk5FillBlocks, rk5Rng, rk5Quantile, rk5Percentiles, rk5BlockBootstrap, rk5Dd95Star, rk5Permutations, rk5Analyse})');
+  return vm.runInNewContext(source.slice(start, end) + '\n({RK5, rkSha256Hex, rkStage5Identity, rkStage5Seed, rk5PathLength, rk5SessionDate, rk5TradingDayBasis, rk5ActivityDayCounts, rk5PathMetrics, rk5FillBlocks, rk5Rng, rk5Quantile, rk5Percentiles, rk5BlockBootstrap, rk5Dd95Star, rk5Permutations, rk5Analyse})');
 }
 const num = v => Number(v);
 const fixture = (n, step = 7) => Array.from({ length: n }, (_, i) => ((i * step) % 23) - 11);
@@ -27,6 +27,7 @@ function context(api, values, extra = {}) {
     rows,
     length: api.rk5PathLength(values.length, 60),
     days: 60,
+    trading: { available: true, days: 60, basis: 'test declared session calendar' },
     variable: false,
     quantityNote: '',
     scope: values.length + ' completed trades',
@@ -62,7 +63,7 @@ test('Stage 5 identity records missing version and derives reproducible method s
   const b = api.rkStage5Seed(identity, api.RK5.stageB);
   assert.equal(a, api.rkStage5Seed(api.rkStage5Identity(strategy, profile, rows), api.RK5.stageA));
   assert.notEqual(a, b);
-  assert(Number.isInteger(a) && a > 0 && a <= 0xffffffff);
+  assert(Number.isInteger(a) && a >= 0 && a <= 0xffffffff);
   const changed = api.rkStage5Identity({ ...strategy, commission_cashflow_sum_usd: -250 }, profile, rows);
   assert.notEqual(api.rkStage5Seed(changed, api.RK5.stageA), a);
   const otherFeed = api.rkStage5Identity(strategy, profile, rows.slice(1));
@@ -85,14 +86,99 @@ test('Path metrics match a hand-worked drawdown fixture', () => {
   assert.equal(open.recoveryAt, null);
 });
 
-test('Path length is round(N x 252 / D) from the recorded trading-day count', () => {
+test('Path length is round(N x 252 / D) only from an established trading-day count D', () => {
   const api = engine();
   assert.equal(api.rk5PathLength(1066, 1783), 151);
   assert.equal(api.rk5PathLength(1760, 1786), 248);
   assert.equal(api.rk5PathLength(10, 0), 0);
-  // Zero-trade days are already inside D, so they lengthen the path only by count.
   assert.equal(api.rk5PathLength(100, 252), 100);
   assert.equal(api.rk5PathLength(100, 504), 50);
+});
+
+test('Zero SHA-256 prefix seed is preserved exactly and zero is a valid RNG state', () => {
+  const start = source.indexOf('  /* RISK5-ENGINE-START */');
+  const end = source.indexOf('  /* RISK5-ENGINE-END */');
+  const zeroApi = vm.runInNewContext(source.slice(start, end) +
+    '\n;rkSha256Hex = function () { return "00000000" + "0".repeat(56); }; ({RK5, rkStage5Seed, rk5Rng});');
+  const identity = { components: { strategy_version: null, config_hash: null, feed_revision_hash: null, cost_hash: null } };
+  assert.equal(zeroApi.rkStage5Seed(identity, zeroApi.RK5.stageA), 0);
+  assert.equal(zeroApi.rkStage5Seed(identity, zeroApi.RK5.stageB), 0);
+  const rng0 = zeroApi.rk5Rng(0);
+  assert.equal(rng0(), ((0 * 1664525 + 0x3c6ef35f) >>> 0) / 0x100000000);
+  assert.notEqual(zeroApi.rk5Rng(0)(), zeroApi.rk5Rng(1)());
+});
+
+test('Trading-day basis honours platform session boundaries, holidays, zero-trade sessions and the selected period', () => {
+  const api = engine();
+  const nt8 = {
+    platform: 'NT8', boundary: '17:00',
+    sessions: ['2020-12-30', '2020-12-31', '2021-01-04', '2021-01-05']
+  };
+  assert.equal(api.rk5SessionDate('2020-12-31T16:59:59', nt8), '2020-12-31');
+  assert.equal(api.rk5SessionDate('2020-12-30T17:00:00', nt8), '2020-12-31');
+  assert.equal(api.rk5SessionDate('2021-01-03T18:00:00', nt8), '2021-01-04');
+  assert.equal(api.rk5SessionDate('2021-01-01T10:00:00', nt8), null, 'exchange holiday rejected');
+  assert.equal(api.rk5SessionDate('2021-01-02T10:00:00', nt8), null, 'closed weekend rejected');
+
+  const full = api.rk5TradingDayBasis('NT8', ['2020-12-30T10:00:00', '2021-01-05T10:00:00'], nt8);
+  assert.equal(full.available, true);
+  assert.equal(full.days, 4, 'includes zero-trade sessions 2020-12-31 and 2021-01-04');
+  assert.match(full.basis, /NT8 declared session calendar/);
+  assert.equal(api.rk5PathLength(10, full.days), 630);
+
+  const period = api.rk5TradingDayBasis('NT8', ['2021-01-04T10:00:00', '2021-01-05T10:00:00'], nt8);
+  assert.equal(period.available, true);
+  assert.equal(period.days, 2, 'selected-period filtering keeps only its own sessions');
+  assert.equal(full.days, 4, 'a filtered scope never mutates the full-scope count');
+
+  const activeOnly = api.rk5TradingDayBasis('NT8', ['2020-12-30T10:00:00', '2021-01-05T10:00:00'], nt8);
+  assert.equal(activeOnly.days, 4, 'D is not inferred from dates that traded');
+  assert.equal(api.rk5ActivityDayCounts([
+    { date: '2020-12-30', closed_rows: 2, source_events: 4 },
+    { date: '2020-12-31', closed_rows: 0, source_events: 0 },
+    { date: '2021-01-04', closed_rows: 1, source_events: 2 }
+  ]).active, 2);
+  assert.equal(api.rk5ActivityDayCounts([
+    { date: '2020-12-30', closed_rows: 2, source_events: 4 },
+    { date: '2020-12-31', closed_rows: 0, source_events: 0 }
+  ]).zero, 1, 'zero-trade rows are counted separately');
+
+  const mt5 = { platform: 'MT5', boundary: '00:00', sessions: ['2021-12-31', '2022-01-03'] };
+  assert.equal(api.rk5SessionDate('2021-12-31T23:59:00', mt5), '2021-12-31');
+  const mt5Scope = api.rk5TradingDayBasis('MT5', ['2021-12-31T23:59:00', '2022-01-03T00:01:00'], mt5);
+  assert.equal(mt5Scope.days, 2, 'broker session boundary keeps year-end dates on their own server day');
+  assert.doesNotMatch(mt5Scope.basis, /Monday-Friday/);
+
+  const mismatched = api.rk5TradingDayBasis('NT8', ['2020-12-30T10:00:00'], mt5);
+  assert.equal(mismatched.available, false);
+  assert.match(mismatched.reason, /^UNAVAILABLE/);
+});
+
+test('Runtime data without a verified platform calendar keeps Method A path length and results UNAVAILABLE', async () => {
+  const api = engine();
+  const data = JSON.parse(fs.readFileSync(new URL('../data/strategy-trades.json', import.meta.url), 'utf8'));
+  for (const key of ['NT8::Sigma ORB', 'MT5::NQ Precision Bot']) {
+    const entry = data[key];
+    const platform = entry.platform;
+    assert.equal(entry.trading_calendar, undefined, key + ' carries no verified session calendar');
+    const basis = api.rk5TradingDayBasis(platform, entry.rows.map(row => row.exit_timestamp), entry.trading_calendar || null);
+    assert.equal(basis.available, false, key + ' D is not approximated');
+    assert.match(basis.reason, /^UNAVAILABLE/);
+    assert.match(basis.reason, /Monday–Friday calendar/);
+    assert.equal(basis.days, null);
+  }
+
+  const values = fixture(40);
+  const ctx = context(api, values, {
+    length: null,
+    days: null,
+    trading: { available: false, days: null, reason: 'UNAVAILABLE — test missing platform calendar' }
+  });
+  const result = await api.rk5Analyse(ctx, tick, () => {}, { paths: 32, outer: 3, permutations: 20 });
+  assert.equal(result.methodA.available, false);
+  assert.equal(result.methodA.blocks.length, 0);
+  assert(result.methodA.unavailable.includes('UNAVAILABLE — test missing platform calendar'));
+  assert.equal(result.methodB.available, true, 'Method B still runs for fixed-size trades');
 });
 
 test('Block resampling copies only whole consecutive source blocks', () => {
