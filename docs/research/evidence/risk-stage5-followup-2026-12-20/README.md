@@ -76,3 +76,18 @@ Browsers: Chrome 150.0.7871.24 (`C:/Users/Administrator/.cache/puppeteer/chrome/
 ## Not tested / limits
 
 No real platform session calendar exists for NT8 or MT5 scopes, so Method A stays UNAVAILABLE on live data by design; the boundary/zero-trade/holiday behaviour is proven on fixture calendars in the engine test. Physical phone acceptance, actual NT8/MT5 timezone/holiday calendars and Stage 5b/BOOK-01 are not included.
+
+## RK5-FOLLOWUP-02 — strict trading-calendar validation (2026-12-21, `a46fc09`)
+
+Admin review of RK5-FOLLOWUP-01 required one correction: the future trading-calendar path must fail closed instead of defaulting a missing boundary to midnight or repairing malformed session lists. `js/app.js` now requires:
+
+- an explicit `calendar.boundary` (`HH:MM`, `00:00`–`23:59`); missing or empty boundaries are `UNAVAILABLE` and never default to midnight; explicit `00:00` stays valid;
+- `calendar.sessions` as real `YYYY-MM-DD` dates in strictly ascending order; invalid dates, duplicates and unsorted entries are rejected with specific reasons and are not sorted or deduplicated;
+- export timestamps matching `YYYY-MM-DD HH:MM[:SS]` (or `T` separator) with a real date and a valid clock time; missing or malformed times are rejected, never replaced with midnight;
+- all failures reported as `UNAVAILABLE` with the exact reason, leaving D and L unavailable and Method A unexecuted; Method B and historical metrics are unchanged.
+
+`tests/risk-stage5.test.mjs` grew from 14 to 16 tests, adding missing/empty boundary, extra invalid boundary formats (`17:60`, `17:00:00`), non-leap `2021-02-29`, adjacent and non-adjacent duplicate dates, unsorted sessions, and a dedicated timestamp-validation test (time-less, out-of-range, non-numeric, impossible-date and null timestamps, plus explicit `00:00` acceptance).
+
+Verification on `a46fc09`: `node --test tests/*.test.mjs` 297/297; heading-outline/CSP, publish-check and strategy-data-check PASS; CI Static checks [50728730854](https://github.com/EricOsas/edgeos/actions/runs/50728730854) success. Browser matrix `verify-s5.cjs` (desktop 1440×900 + phone 390×844, light/dark, config-before-Run, Method A UNAVAILABLE, Method B ran, variable sizing) `ok:true, fails:[]` for local and live on Chrome 150.0.7871.24 and Chromium 101.0.4950.0: `s5-s5f-{local,live}-{chrome150,chromium101}.json`.
+
+Live Worker `https://edgeos-ai.osamwonyi10.workers.dev/` version `ed034619-6b2a-4740-a2c4-c13517f2cc2c`; LF-normalised sha256 prefixes: `index.html` `3ebc96bd12e40d00`, `js/app.js` `8f894d0a90f2f048` (matches `index.html` token `8f894d0a90f2`), `css/app.css` `6487cff9c9794a11`.
