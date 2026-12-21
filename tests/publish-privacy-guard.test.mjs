@@ -119,16 +119,18 @@ assert.match(publisherSource, /Private data path must not be published/, 'publis
 // 2. Worker asset funnel keeps a closed allowlist instead of a broad data allow.
 assert.ok(!/^!\/data\/\*\*$/m.test(assetsIgnore), '.assetsignore must not allow all of /data/**');
 const negations = [...assetsIgnore.matchAll(/^!(.+)$/gm)].map(entry => entry[1].trim());
+const PUBLIC_CANDLE_DIRS = ['data/candles/DE40', 'data/candles/EURJPY', 'data/candles/GBPJPY', 'data/candles/GC', 'data/candles/NQ', 'data/candles/USDJPY', 'data/candles/USTEC', 'data/candles/XAUUSD'];
 const approvedNegations = new Set([
   '/index.html', '/css', '/css/app.css', '/css/design-tokens.css', '/js', '/js/app.js', '/js/attribution.js', '/js/accounts-view.js',
-  '/sw.js', '/data', '/data/candles', '/assets', '/assets/logos', '/assets/logos/metatrader5.png', '/assets/logos/myfxbook.png', ...PUBLIC_DATA.map(file => `/${file}`), ...PUBLIC_CANDLES.map(file => `/${file}`)
+  '/sw.js', '/data', '/data/candles', ...PUBLIC_CANDLE_DIRS.map(file => `/${file}`), '/assets', '/assets/logos', '/assets/logos/metatrader5.png', '/assets/logos/myfxbook.png', ...PUBLIC_DATA.map(file => `/${file}`), ...PUBLIC_CANDLES.map(file => `/${file}`)
 ]);
 for (const rule of negations) {
   assert.ok(approvedNegations.has(rule), `.assetsignore must not add an unapproved allow rule: !${rule}`);
 }
 const allowedData = negations.filter(rule => rule.startsWith('/data/')).map(rule => rule.slice(1));
 assert.deepEqual(allowedData.filter(rule => !rule.startsWith('data/candles/')).sort(), [...PUBLIC_DATA, 'data/candles'].sort(), 'Worker asset allowlist must name exactly the approved public data files');
-assert.deepEqual(allowedData.filter(rule => rule.startsWith('data/candles/')).sort(), [...PUBLIC_CANDLES].sort(), 'Worker asset allowlist must name exactly the approved candle files');
+assert.deepEqual(allowedData.filter(rule => PUBLIC_CANDLE_DIRS.includes(rule)).sort(), [...PUBLIC_CANDLE_DIRS].sort(), 'Worker asset allowlist must unignore exactly the approved candle symbol directories');
+assert.deepEqual(allowedData.filter(rule => rule.startsWith('data/candles/') && !PUBLIC_CANDLE_DIRS.includes(rule)).sort(), [...PUBLIC_CANDLES].sort(), 'Worker asset allowlist must name exactly the approved candle files');
 assert.deepEqual(negations.slice().sort(), [...approvedNegations].sort(), 'Worker asset allowlist must name exactly the referenced public assets');
 assert.ok(!negations.some(rule => /[*?[\]]/.test(rule) && rule.startsWith('/data')), '.assetsignore must not use wildcards under /data');
 assert.ok(!negations.some(rule => /[*?\[\]]/.test(rule)), '.assetsignore must not use wildcard allow rules');

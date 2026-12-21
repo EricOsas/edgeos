@@ -13,6 +13,14 @@
 !/data/strategy-trades.json
 !/data/strategy-profiles.json
 !/data/candles
+!/data/candles/DE40
+!/data/candles/EURJPY
+!/data/candles/GBPJPY
+!/data/candles/GC
+!/data/candles/NQ
+!/data/candles/USDJPY
+!/data/candles/USTEC
+!/data/candles/XAUUSD
 !/data/candles/DE40/2018.bin
 !/data/candles/DE40/2019.bin
 !/data/candles/DE40/2020.bin
