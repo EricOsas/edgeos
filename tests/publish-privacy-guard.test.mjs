@@ -15,7 +15,8 @@ const publisherSource = fs.readFileSync(publisherPath, 'utf8');
 const assetsIgnore = fs.readFileSync(path.join(root, '.assetsignore'), 'utf8');
 
 const PUBLIC_DATA = ['data/strategies.json', 'data/strategy-trades.json', 'data/strategy-profiles.json'];
-const PUBLIC_CANDLES = [
+// Candle assets stay committed locally but must never be allowlisted for public publication.
+const CANDLE_PATHS = [
   'data/candles/DE40/2018.bin',
   'data/candles/DE40/2019.bin',
   'data/candles/DE40/2020.bin',
@@ -119,18 +120,16 @@ assert.match(publisherSource, /Private data path must not be published/, 'publis
 // 2. Worker asset funnel keeps a closed allowlist instead of a broad data allow.
 assert.ok(!/^!\/data\/\*\*$/m.test(assetsIgnore), '.assetsignore must not allow all of /data/**');
 const negations = [...assetsIgnore.matchAll(/^!(.+)$/gm)].map(entry => entry[1].trim());
-const PUBLIC_CANDLE_DIRS = ['data/candles/DE40', 'data/candles/EURJPY', 'data/candles/GBPJPY', 'data/candles/GC', 'data/candles/NQ', 'data/candles/USDJPY', 'data/candles/USTEC', 'data/candles/XAUUSD'];
 const approvedNegations = new Set([
   '/index.html', '/css', '/css/app.css', '/css/design-tokens.css', '/js', '/js/app.js', '/js/attribution.js', '/js/accounts-view.js',
-  '/sw.js', '/data', '/data/candles', ...PUBLIC_CANDLE_DIRS.map(file => `/${file}`), '/assets', '/assets/logos', '/assets/logos/metatrader5.png', '/assets/logos/myfxbook.png', ...PUBLIC_DATA.map(file => `/${file}`), ...PUBLIC_CANDLES.map(file => `/${file}`)
+  '/sw.js', '/data', '/assets', '/assets/logos', '/assets/logos/metatrader5.png', '/assets/logos/myfxbook.png', ...PUBLIC_DATA.map(file => `/${file}`)
 ]);
 for (const rule of negations) {
   assert.ok(approvedNegations.has(rule), `.assetsignore must not add an unapproved allow rule: !${rule}`);
 }
 const allowedData = negations.filter(rule => rule.startsWith('/data/')).map(rule => rule.slice(1));
-assert.deepEqual(allowedData.filter(rule => !rule.startsWith('data/candles/')).sort(), [...PUBLIC_DATA, 'data/candles'].sort(), 'Worker asset allowlist must name exactly the approved public data files');
-assert.deepEqual(allowedData.filter(rule => PUBLIC_CANDLE_DIRS.includes(rule)).sort(), [...PUBLIC_CANDLE_DIRS].sort(), 'Worker asset allowlist must unignore exactly the approved candle symbol directories');
-assert.deepEqual(allowedData.filter(rule => rule.startsWith('data/candles/') && !PUBLIC_CANDLE_DIRS.includes(rule)).sort(), [...PUBLIC_CANDLES].sort(), 'Worker asset allowlist must name exactly the approved candle files');
+assert.deepEqual(allowedData.sort(), [...PUBLIC_DATA].sort(), 'Worker asset allowlist must name exactly the approved public data files');
+assert.ok(!negations.some(rule => rule === '/data/candles' || rule.startsWith('/data/candles/')), 'candle assets must remain excluded from publication');
 assert.deepEqual(negations.slice().sort(), [...approvedNegations].sort(), 'Worker asset allowlist must name exactly the referenced public assets');
 assert.ok(!negations.some(rule => /[*?[\]]/.test(rule) && rule.startsWith('/data')), '.assetsignore must not use wildcards under /data');
 assert.ok(!negations.some(rule => /[*?\[\]]/.test(rule)), '.assetsignore must not use wildcard allow rules');
@@ -238,7 +237,7 @@ if (wranglerVersion.status !== 0) {
   const DECOYS = ['data/accounts.json', 'js/credentials.json', 'js/private-data.json', 'css/private.css', 'data/account-exports/2026-11.json'];
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'edgeos-wrangler-manifest-'));
   try {
-    for (const file of [...EXPECTED_PUBLIC, ...DECOYS]) {
+    for (const file of [...EXPECTED_PUBLIC, ...DECOYS, ...CANDLE_PATHS]) {
       const target = path.join(dir, file);
       fs.mkdirSync(path.dirname(target), { recursive: true });
       fs.writeFileSync(target, '{"synthetic":"dummy"}');
@@ -256,7 +255,10 @@ if (wranglerVersion.status !== 0) {
     for (const decoy of DECOYS) {
       assert.ok(ignored.has(decoy), `Wrangler must exclude private asset: ${decoy}`);
     }
-    console.log(`publish-privacy-guard: Wrangler ${wranglerVersion.stdout.trim()} collected ${included.length} assets: ${included.join(', ')}`);
+    for (const candle of CANDLE_PATHS) {
+      assert.ok(ignored.has(candle), `Wrangler must exclude candle asset: ${candle}`);
+    }
+    console.log(`publish-privacy-guard: Wrangler ${wranglerVersion.stdout.trim()} collected ${included.length} assets and excluded ${CANDLE_PATHS.length} candle assets`);
   } finally {
     assert.ok(path.resolve(dir).startsWith(path.resolve(os.tmpdir())), 'refusing to remove a path outside the temp directory');
     fs.rmSync(dir, { recursive: true, force: true });
