@@ -91,3 +91,16 @@ Admin review of RK5-FOLLOWUP-01 required one correction: the future trading-cale
 Verification on `a46fc09`: `node --test tests/*.test.mjs` 297/297; heading-outline/CSP, publish-check and strategy-data-check PASS; CI Static checks [50728730854](https://github.com/EricOsas/edgeos/actions/runs/50728730854) success. Browser matrix `verify-s5.cjs` (desktop 1440×900 + phone 390×844, light/dark, config-before-Run, Method A UNAVAILABLE, Method B ran, variable sizing) `ok:true, fails:[]` for local and live on Chrome 150.0.7871.24 and Chromium 101.0.4950.0: `s5-s5f-{local,live}-{chrome150,chromium101}.json`.
 
 Live Worker `https://edgeos-ai.osamwonyi10.workers.dev/` version `ed034619-6b2a-4740-a2c4-c13517f2cc2c`; LF-normalised sha256 prefixes: `index.html` `3ebc96bd12e40d00`, `js/app.js` `8f894d0a90f2f048` (matches `index.html` token `8f894d0a90f2`), `css/app.css` `6487cff9c9794a11`.
+
+
+## RK5-FOLLOWUP-03 — exact export-clock timestamp grammar (2026-12-21, `145bd73`)
+
+Final strict-parser correction: `RK5_TIMESTAMP` now accepts exactly `YYYY-MM-DD HH:MM`, `YYYY-MM-DD HH:MM:SS`, and the same two formats with `T`, using an exact full-string match with no trailing line terminator allowed. It rejects `Z` suffixes, numeric timezone offsets, fractional seconds, leading/trailing whitespace, trailing newline/carriage-return characters and malformed clock components; date/clock range validation and explicit calendar boundary/sorted-unique session validation are unchanged. No UTC suffix is interpreted as an export-clock timestamp.
+
+`tests/risk-stage5.test.mjs` grew from 16 to 18 tests, adding grammar rejection cases plus a real-data assertion that all 14,246 current `exit_timestamp` values across 29 strategies match the exact grammar and are valid under a session date parser.
+
+Verification on `145bd73`: `node --test tests/*.test.mjs` 299/299; heading-outline/CSP, publish-check and strategy-data-check PASS; CI Static checks [50734576921](https://github.com/EricOsas/edgeos/actions/runs/50734576921) success. Browser matrix `verify-s5.cjs` `ok:true, fails:[]` for local and live on Chrome 150.0.7871.24 and Chromium 101.0.4950.0: `s5-s5f-{local,live}-{chrome150,chromium101}.json` plus refreshed shots.
+
+Live Worker `https://edgeos-ai.osamwonyi10.workers.dev/` version `36daf5b3-69a5-4604-99ae-1cad146e1d7f`; LF-normalised sha256 prefixes: `index.html` `7b98f497004aae03`, `js/app.js` `169ffb9a48bd037f` (matches `index.html` token `169ffb9a48bd`), `css/app.css` `6487cff9c9794a11`.
+
+Candle data publication/access status for separate owner review (unchanged by this task): 73 files / 67,036,580 bytes under `data/candles/` remain allowlisted in `.assetsignore`; live `data/candles/manifest.json` returns HTTP 200 listing 8 symbols and sample binaries return HTTP 200 (`NQ/2026.bin` 1,053,568 bytes, `XAUUSD/2024.bin` 1,026,845 bytes, `GC/2018.bin` 698,372 bytes). No candle files were modified, removed, expanded or reuploaded; DATA-04 provider-permission reconciliation remains an owner decision.
