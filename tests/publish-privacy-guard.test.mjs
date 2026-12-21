@@ -15,6 +15,82 @@ const publisherSource = fs.readFileSync(publisherPath, 'utf8');
 const assetsIgnore = fs.readFileSync(path.join(root, '.assetsignore'), 'utf8');
 
 const PUBLIC_DATA = ['data/strategies.json', 'data/strategy-trades.json', 'data/strategy-profiles.json'];
+const PUBLIC_CANDLES = [
+  'data/candles/DE40/2018.bin',
+  'data/candles/DE40/2019.bin',
+  'data/candles/DE40/2020.bin',
+  'data/candles/DE40/2021.bin',
+  'data/candles/DE40/2022.bin',
+  'data/candles/DE40/2023.bin',
+  'data/candles/DE40/2024.bin',
+  'data/candles/DE40/2025.bin',
+  'data/candles/DE40/2026.bin',
+  'data/candles/EURJPY/2018.bin',
+  'data/candles/EURJPY/2019.bin',
+  'data/candles/EURJPY/2020.bin',
+  'data/candles/EURJPY/2021.bin',
+  'data/candles/EURJPY/2022.bin',
+  'data/candles/EURJPY/2023.bin',
+  'data/candles/EURJPY/2024.bin',
+  'data/candles/EURJPY/2025.bin',
+  'data/candles/EURJPY/2026.bin',
+  'data/candles/GBPJPY/2018.bin',
+  'data/candles/GBPJPY/2019.bin',
+  'data/candles/GBPJPY/2020.bin',
+  'data/candles/GBPJPY/2021.bin',
+  'data/candles/GBPJPY/2022.bin',
+  'data/candles/GBPJPY/2023.bin',
+  'data/candles/GBPJPY/2024.bin',
+  'data/candles/GBPJPY/2025.bin',
+  'data/candles/GBPJPY/2026.bin',
+  'data/candles/GC/2018.bin',
+  'data/candles/GC/2019.bin',
+  'data/candles/GC/2020.bin',
+  'data/candles/GC/2021.bin',
+  'data/candles/GC/2022.bin',
+  'data/candles/GC/2023.bin',
+  'data/candles/GC/2024.bin',
+  'data/candles/GC/2025.bin',
+  'data/candles/GC/2026.bin',
+  'data/candles/NQ/2018.bin',
+  'data/candles/NQ/2019.bin',
+  'data/candles/NQ/2020.bin',
+  'data/candles/NQ/2021.bin',
+  'data/candles/NQ/2022.bin',
+  'data/candles/NQ/2023.bin',
+  'data/candles/NQ/2024.bin',
+  'data/candles/NQ/2025.bin',
+  'data/candles/NQ/2026.bin',
+  'data/candles/USDJPY/2018.bin',
+  'data/candles/USDJPY/2019.bin',
+  'data/candles/USDJPY/2020.bin',
+  'data/candles/USDJPY/2021.bin',
+  'data/candles/USDJPY/2022.bin',
+  'data/candles/USDJPY/2023.bin',
+  'data/candles/USDJPY/2024.bin',
+  'data/candles/USDJPY/2025.bin',
+  'data/candles/USDJPY/2026.bin',
+  'data/candles/USTEC/2018.bin',
+  'data/candles/USTEC/2019.bin',
+  'data/candles/USTEC/2020.bin',
+  'data/candles/USTEC/2021.bin',
+  'data/candles/USTEC/2022.bin',
+  'data/candles/USTEC/2023.bin',
+  'data/candles/USTEC/2024.bin',
+  'data/candles/USTEC/2025.bin',
+  'data/candles/USTEC/2026.bin',
+  'data/candles/XAUUSD/2018.bin',
+  'data/candles/XAUUSD/2019.bin',
+  'data/candles/XAUUSD/2020.bin',
+  'data/candles/XAUUSD/2021.bin',
+  'data/candles/XAUUSD/2022.bin',
+  'data/candles/XAUUSD/2023.bin',
+  'data/candles/XAUUSD/2024.bin',
+  'data/candles/XAUUSD/2025.bin',
+  'data/candles/XAUUSD/2026.bin',
+  'data/candles/manifest.json',
+];
+
 const FORBIDDEN = [
   'data/accounts.json', 'data/account-exports/2026-11.json', 'data/snapshots/daily.json',
   'data/private/ledger.json', '.env', '.env.local', 'js/credentials.json', 'data/secrets.json',
@@ -45,13 +121,14 @@ assert.ok(!/^!\/data\/\*\*$/m.test(assetsIgnore), '.assetsignore must not allow 
 const negations = [...assetsIgnore.matchAll(/^!(.+)$/gm)].map(entry => entry[1].trim());
 const approvedNegations = new Set([
   '/index.html', '/css', '/css/app.css', '/css/design-tokens.css', '/js', '/js/app.js', '/js/attribution.js', '/js/accounts-view.js',
-  '/sw.js', '/data', '/assets', '/assets/logos', '/assets/logos/metatrader5.png', '/assets/logos/myfxbook.png', ...PUBLIC_DATA.map(file => `/${file}`)
+  '/sw.js', '/data', '/data/candles', '/assets', '/assets/logos', '/assets/logos/metatrader5.png', '/assets/logos/myfxbook.png', ...PUBLIC_DATA.map(file => `/${file}`), ...PUBLIC_CANDLES.map(file => `/${file}`)
 ]);
 for (const rule of negations) {
   assert.ok(approvedNegations.has(rule), `.assetsignore must not add an unapproved allow rule: !${rule}`);
 }
 const allowedData = negations.filter(rule => rule.startsWith('/data/')).map(rule => rule.slice(1));
-assert.deepEqual(allowedData.sort(), [...PUBLIC_DATA].sort(), 'Worker asset allowlist must name exactly the approved public data files');
+assert.deepEqual(allowedData.filter(rule => !rule.startsWith('data/candles/')).sort(), [...PUBLIC_DATA, 'data/candles'].sort(), 'Worker asset allowlist must name exactly the approved public data files');
+assert.deepEqual(allowedData.filter(rule => rule.startsWith('data/candles/')).sort(), [...PUBLIC_CANDLES].sort(), 'Worker asset allowlist must name exactly the approved candle files');
 assert.deepEqual(negations.slice().sort(), [...approvedNegations].sort(), 'Worker asset allowlist must name exactly the referenced public assets');
 assert.ok(!negations.some(rule => /[*?[\]]/.test(rule) && rule.startsWith('/data')), '.assetsignore must not use wildcards under /data');
 assert.ok(!negations.some(rule => /[*?\[\]]/.test(rule)), '.assetsignore must not use wildcard allow rules');

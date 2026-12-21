@@ -8041,17 +8041,23 @@ if (connectElement) connectElement.addEventListener("click", () => {
     section.hidden = false;
   }
   /* ============================================================================
-     Batch 2a — RoboQuant Chart tab port (EdgeOS recorded-trade chart).
+     Batch 2a + candles — RoboQuant-style Chart tab port.
 
-     RoboQuant's Chart tab draws exchange OHLC candles with trade markers. EdgeOS
-     records no market bars, prices or contract-roll events, so this panel keeps
-     the reference frame (roll line, toolbar with Fit + full screen, readout line,
-     attribution, pager, window controls, lazy notice) and plots only real
-     recorded closed-trade net P&L on recorded exit timestamps. Every missing
-     input renders an explicit unavailable state; nothing is fabricated.
+     Draws 5-minute OHLC candles from data/candles/<SYMBOL>/<YYYY>.bin (gzip-compressed, built
+     from canonical M1 datasets by scripts/build_candles.py) with recorded closed
+     trade entry/exit markers on top. Clock: New York wall clock stored as
+     pseudo-UTC by the builder; trade markers use recorded timestamps without
+     timezone conversion. Contract-roll events are not recorded and stay an
+     explicit unavailable line. Nothing here invents prices or gaps.
      ============================================================================ */
   const DETAIL_CHART_MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-  const CHART_STATE = { key: "", rows: [], end: -1, count: 50, focus: null, hover: -1 };
+  const DETAIL_CHART_SYMBOLS = ["XAUUSD", "USTEC", "DE40", "USDJPY", "EURJPY", "GBPJPY", "NQ", "GC"];
+  const CHART_STATE = {
+    key: "", symbol: "", decimals: 3, rows: [], end: -1, count: 50, focus: null, hover: -1,
+    hoverBar: -1, hoverTrade: -1, bars: [], years: "", rangeKey: "", loading: false, error: "", shiftDays: 0
+  };
+  const CHART_BARS_CACHE = {};
+  let CHART_CATALOG = null;
 
   function detailChartParse(ts) {
     const m = /^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})(?::(\d{2}))?/.exec(String(ts || ""));
@@ -8062,6 +8068,13 @@ if (connectElement) connectElement.addEventListener("click", () => {
     const m = /^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})/.exec(String(ts || ""));
     if (!m) return String(ts || "—");
     return m[3] + " " + (DETAIL_CHART_MONTHS[+m[2] - 1] || m[2]) + " " + m[1] + " " + m[4] + ":" + m[5];
+  }
+  function detailChartSymbol(instrument) {
+    const text = String(instrument || "").toUpperCase();
+    for (const sym of DETAIL_CHART_SYMBOLS) {
+      if (text === sym || text.startsWith(sym + " ")) return sym;
+    }
+    return "";
   }
   function detailChartWindow() {
     const rows = CHART_STATE.rows, total = rows.length;
@@ -8077,28 +8090,117 @@ if (connectElement) connectElement.addEventListener("click", () => {
     return {
       pos: get("--positive", "#3a9b76"), neg: get("--negative", "#d14d5c"),
       rule: get("--rule", "#272c36"), muted: get("--muted", "#9aa1ae"),
-      text: get("--text", "#e9ebef"), accent: get("--accent", "#4b8ff7")
+      text: get("--text", "#e9ebef"), accent: get("--accent", "#4b8ff7"), surface: get("--surface", "#11151c")
     };
   }
-  function detailChartFocus(win) {
+  function detailChartFocus() {
     const total = CHART_STATE.rows.length;
     if (!total) return null;
-    const pick = CHART_STATE.hover >= 0 ? CHART_STATE.hover : (CHART_STATE.focus == null ? win.end : CHART_STATE.focus);
+    const win = detailChartWindow();
+    const pick = CHART_STATE.focus != null ? CHART_STATE.focus : win.end;
     const row = CHART_STATE.rows[pick];
     return row ? { row, index: pick } : null;
+  }
+  async function detailChartCatalog() {
+    if (CHART_CATALOG) return CHART_CATALOG;
+    const res = await fetch("data/candles/manifest.json");
+    if (!res.ok) throw new Error("catalog " + res.status);
+    CHART_CATALOG = await res.json();
+    return CHART_CATALOG;
+  }
+  function detailChartGunzip(buffer) {
+    if (typeof DecompressionStream === "undefined") return Promise.reject(new Error("gzip unsupported"));
+    const stream = new Blob([buffer]).stream().pipeThrough(new DecompressionStream("gzip"));
+    return new Response(stream).arrayBuffer();
+  }
+  function detailChartDecodeBars(buffer) {
+    const view = new DataView(buffer);
+    const magic = String.fromCharCode(view.getUint8(0), view.getUint8(1), view.getUint8(2), view.getUint8(3));
+    if (magic !== "EOC1") throw new Error("bar format");
+    const decimals = view.getUint8(4);
+    const count = view.getUint32(8, true);
+    const bars = new Array(count);
+    let off = 16;
+    for (let i = 0; i < count; i++, off += 24) {
+      bars[i] = {
+        t: view.getUint32(off, true) * 60000,
+        o: view.getInt32(off + 4, true) / 1000, h: view.getInt32(off + 8, true) / 1000,
+        l: view.getInt32(off + 12, true) / 1000, c: view.getInt32(off + 16, true) / 1000,
+        v: view.getUint32(off + 20, true)
+      };
+    }
+    return { decimals, bars };
+  }
+  async function detailChartBarYear(symbol, year) {
+    const key = symbol + "::" + year;
+    if (key in CHART_BARS_CACHE) return CHART_BARS_CACHE[key];
+    const promise = (async () => {
+      const res = await fetch("data/candles/" + symbol + "/" + year + ".bin");
+      if (!res.ok) throw new Error("bars " + symbol + " " + year + " HTTP " + res.status);
+      let buf = await res.arrayBuffer();
+      const head = new Uint8Array(buf, 0, Math.min(2, buf.byteLength));
+      if (head.length >= 2 && head[0] === 0x1f && head[1] === 0x8b) buf = await detailChartGunzip(buf);
+      return detailChartDecodeBars(buf);
+    })();
+    CHART_BARS_CACHE[key] = promise;
+    try { return await promise; } catch (error) { delete CHART_BARS_CACHE[key]; throw error; }
+  }
+  function detailChartRange() {
+    const win = detailChartWindow();
+    if (!win.shown.length) return null;
+    let lo = Infinity, hi = -Infinity;
+    for (const point of win.shown) {
+      const a = detailChartParse(point.row.entry_timestamp);
+      const b = detailChartParse(point.row.exit_timestamp);
+      const start = a != null ? a : b, end = b != null ? b : a;
+      if (start != null && start < lo) lo = start;
+      if (end != null && end > hi) hi = end;
+    }
+    if (!isFinite(lo) || !isFinite(hi)) return null;
+    const pad = 2 * 86400000, shift = (CHART_STATE.shiftDays || 0) * 86400000;
+    return { lo: lo - pad + shift, hi: hi + pad + shift };
+  }
+  function detailChartYears(range) {
+    if (!range) return [];
+    const years = [];
+    const y0 = new Date(range.lo).getUTCFullYear(), y1 = new Date(range.hi).getUTCFullYear();
+    for (let y = y0; y <= y1; y++) years.push(y);
+    return years;
+  }
+  function detailChartPrice(value) {
+    return Number(value).toFixed(CHART_STATE.decimals);
   }
   function detailChartReadout() {
     const readout = $("#detail-chart-readout"), page = $("#detail-chart-page");
     const total = CHART_STATE.rows.length, win = detailChartWindow();
-    const index = total ? (CHART_STATE.hover >= 0 ? CHART_STATE.hover : CHART_STATE.focus != null ? CHART_STATE.focus : win.end) : -1;
-    if (page) page.textContent = total ? (index + 1) + " / " + total : "– / –";
+    const focus = detailChartFocus();
+    if (page) page.textContent = total ? ((focus ? focus.index : win.end) + 1) + " / " + total : "– / –";
     if (!readout) return;
-    const f = detailChartFocus(win);
-    if (!f) { readout.textContent = "OHLC readout unavailable — no market bars recorded"; return; }
-    const row = f.row;
-    readout.textContent = "Trade " + (f.index + 1) + " / " + total + " · " + String(row.side || "—") + " · " +
-      String(row.instrument || "—") + " · Qty " + row.quantity + " · " + detailChartStamp(row.exit_timestamp) +
-      " · Net " + fmtUsd(row.net_pnl);
+    const canvas = $("#detail-chart-canvas");
+    const layout = canvas && canvas._chartLayout;
+    if (CHART_STATE.hoverTrade >= 0 && CHART_STATE.rows[CHART_STATE.hoverTrade] && layout && layout.marks) {
+      const mark = layout.marks.filter(m => m.tradeIndex === CHART_STATE.hoverTrade)[0];
+      const row = CHART_STATE.rows[CHART_STATE.hoverTrade];
+      if (row && mark && mark.bar) {
+        const b = mark.bar;
+        readout.textContent = "Trade " + (CHART_STATE.hoverTrade + 1) + " / " + total + " · " + String(row.side || "—") + " · " +
+          String(row.instrument || "—") + " · Qty " + row.quantity + " · " + detailChartStamp(row.exit_timestamp) +
+          " · Net " + fmtUsd(row.net_pnl) + "  |  O " + detailChartPrice(b.o) + " H " + detailChartPrice(b.h) +
+          " L " + detailChartPrice(b.l) + " C " + detailChartPrice(b.c);
+        return;
+      }
+    }
+    if (layout && layout.candles && layout.candles.length) {
+      const idx = CHART_STATE.hoverBar >= 0 && CHART_STATE.hoverBar < layout.candles.length ? CHART_STATE.hoverBar : layout.candles.length - 1;
+      const b = layout.candles[idx];
+      const change = b.c - b.o, pct = b.o ? change / b.o * 100 : 0;
+      const sign = change >= 0 ? "+" : "";
+      readout.textContent = "O " + detailChartPrice(b.o) + " H " + detailChartPrice(b.h) + " L " + detailChartPrice(b.l) +
+        " C " + detailChartPrice(b.c) + "  " + sign + detailChartPrice(change) + " (" + sign + pct.toFixed(2) + "%)  · " +
+        detailChartStamp(new Date(b.t).toISOString().slice(0, 19).replace("T", " "));
+      return;
+    }
+    readout.textContent = CHART_STATE.loading ? "Loading 5-minute bars…" : (CHART_STATE.error || "OHLC readout unavailable — no market bars loaded");
   }
   function detailChartDraw() {
     const canvas = $("#detail-chart-canvas");
@@ -8114,63 +8216,139 @@ if (connectElement) connectElement.addEventListener("click", () => {
     const ctx = canvas.getContext("2d");
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, w, h);
-    const win = detailChartWindow();
-    if (!win.shown.length) return;
+    const range = detailChartRange(), bars = CHART_STATE.bars;
+    canvas._chartLayout = null;
+    if (!range || !bars.length) return;
+    let i0 = 0, i1 = bars.length;
+    while (i0 < i1) { const mid = (i0 + i1) >> 1; if (bars[mid].t < range.lo) i0 = mid + 1; else i1 = mid; }
+    const startIdx = i0;
+    i1 = bars.length;
+    while (i0 < i1) { const mid = (i0 + i1) >> 1; if (bars[mid].t <= range.hi) i0 = mid + 1; else i1 = mid; }
+    const view = bars.slice(startIdx, i0);
+    if (!view.length) {
+      ctx.fillStyle = detailChartTheme().muted;
+      ctx.font = "11px \"IBM Plex Mono\", monospace";
+      ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      ctx.fillText("No 5-minute bars in the visible window. Use Go or Fit to return to the trades.", w / 2, h / 2);
+      return;
+    }
     const theme = detailChartTheme();
-    const left = w <= 600 ? 56 : 86, right = 12, top = 14, bottom = 28;
+    const left = w <= 600 ? 54 : 78, right = 10, top = 12, bottom = 26;
     const plotW = Math.max(10, w - left - right), plotH = Math.max(10, h - top - bottom);
-    const pts = win.shown;
-    const times = pts.map(p => detailChartParse(p.row.exit_timestamp));
-    const useTime = times.every(t => t != null);
-    const t0 = useTime ? times[0] : 0, tSpan = useTime ? (times[times.length - 1] - t0) || 1 : 1;
-    const xAt = i => left + (pts.length === 1 ? plotW / 2 : (useTime ? (times[i] - t0) / tSpan : i / (pts.length - 1)) * plotW);
-    const vals = pts.map(p => Number(p.row.net_pnl));
-    let minV = Math.min(0, ...vals), maxV = Math.max(0, ...vals);
-    if (minV === maxV) { maxV += 1; minV -= 1; }
-    const span = maxV - minV, lo = minV - span * 0.08, hi = maxV + span * 0.08;
-    const yAt = v => top + (1 - (v - lo) / (hi - lo)) * plotH;
-    canvas._chartLayout = { start: win.start, end: win.end, xs: pts.map((_, i) => xAt(i)) };
+    const targetCandles = Math.max(8, Math.floor(plotW / 4));
+    const step = view.length > targetCandles ? Math.ceil(view.length / targetCandles) : 1;
+    const candles = [];
+    let minL = Infinity, maxH = -Infinity;
+    for (let i = 0; i < view.length; i += step) {
+      const chunkEnd = Math.min(view.length, i + step);
+      let hi = -Infinity, lo = Infinity, v = 0;
+      for (let k = i; k < chunkEnd; k++) {
+        const b = view[k];
+        if (b.h > hi) hi = b.h;
+        if (b.l < lo) lo = b.l;
+        if (b.v) v += b.v;
+      }
+      const c = { t: view[i].t, o: view[i].o, h: hi, l: lo, c: view[chunkEnd - 1].c, v };
+      c._barIndex = i;
+      candles.push(c);
+      if (hi > maxH) maxH = hi;
+      if (lo < minL) minL = lo;
+    }
+    if (!(maxH > minL)) { maxH += 1; minL -= 1; }
+    const span = maxH - minL, lo = minL - span * 0.07, hi = maxH + span * 0.07;
+    const yAt = value => top + (1 - (value - lo) / (hi - lo)) * plotH;
+    const slot = plotW / candles.length;
+    const xAt = idx => left + (idx + 0.5) * slot;
+    const bodyW = Math.max(1, Math.min(14, slot * 0.64));
     ctx.font = "10px \"IBM Plex Mono\", monospace";
     ctx.lineWidth = 1;
     for (let k = 0; k <= 4; k++) {
-      const v = lo + (hi - lo) * (k / 4), y = Math.round(yAt(v)) + 0.5;
+      const value = lo + (hi - lo) * (k / 4), y = Math.round(yAt(value)) + 0.5;
       ctx.strokeStyle = theme.rule;
       ctx.beginPath(); ctx.moveTo(left, y); ctx.lineTo(w - right, y); ctx.stroke();
       ctx.fillStyle = theme.muted; ctx.textAlign = "right"; ctx.textBaseline = "middle";
-      ctx.fillText(fmtUsd(v, false), left - 8, y);
+      ctx.fillText(detailChartPrice(value), left - 6, y);
     }
-    const zy = Math.round(yAt(0)) + 0.5;
-    ctx.strokeStyle = theme.muted;
-    ctx.beginPath(); ctx.moveTo(left, zy); ctx.lineTo(w - right, zy); ctx.stroke();
-    const labelCount = Math.max(1, Math.min(5, Math.floor(plotW / 96) + 1));
+    const labelCount = Math.max(1, Math.min(6, Math.floor(plotW / 110) + 1));
     ctx.fillStyle = theme.muted; ctx.textBaseline = "top"; ctx.textAlign = "center";
-    const seen = {};
     for (let k = 0; k < labelCount; k++) {
-      const i = labelCount === 1 ? 0 : Math.round(k * (pts.length - 1) / (labelCount - 1));
-      const d = String(pts[i].row.exit_timestamp || "").slice(0, 10);
-      if (seen[d]) continue;
-      seen[d] = true;
-      ctx.fillText(d, xAt(i), top + plotH + 8);
+      const idx = labelCount === 1 ? 0 : Math.round(k * (candles.length - 1) / (labelCount - 1));
+      const d = new Date(candles[idx].t);
+      const label = d.getUTCDate() + " " + DETAIL_CHART_MONTHS[d.getUTCMonth()] + (slot < 10 ? " " + String(d.getUTCHours()).padStart(2, "0") + ":" + String(d.getUTCMinutes()).padStart(2, "0") : "");
+      ctx.fillText(label, xAt(idx), top + plotH + 8);
     }
-    const bw = Math.max(2, Math.min(14, plotW / pts.length * 0.62));
-    const focusIdx = CHART_STATE.hover >= 0 ? CHART_STATE.hover : (CHART_STATE.focus != null ? CHART_STATE.focus : win.end);
-    pts.forEach((p, i) => {
-      const v = Number(p.row.net_pnl), x = xAt(i), y = yAt(v), y0 = yAt(0);
-      ctx.fillStyle = v >= 0 ? theme.pos : theme.neg;
-      ctx.globalAlpha = p.index === focusIdx ? 1 : 0.72;
-      ctx.fillRect(Math.round(x - bw / 2), Math.round(Math.min(y, y0)), Math.max(1, Math.round(bw)), Math.max(1, Math.round(Math.abs(y0 - y))));
-      ctx.globalAlpha = 1;
+    candles.forEach((b, idx) => {
+      const x = Math.round(xAt(idx)) + 0.5;
+      const up = b.c >= b.o;
+      const color = up ? theme.pos : theme.neg;
+      ctx.strokeStyle = color;
+      ctx.fillStyle = color;
+      ctx.beginPath(); ctx.moveTo(x, yAt(b.h)); ctx.lineTo(x, yAt(b.l)); ctx.stroke();
+      const yO = yAt(b.o), yC = yAt(b.c);
+      const topBody = Math.min(yO, yC), bodyH = Math.max(1, Math.abs(yC - yO));
+      ctx.fillRect(Math.round(x - bodyW / 2), Math.round(topBody), Math.max(1, Math.round(bodyW)), Math.round(bodyH));
     });
-    if (CHART_STATE.hover >= win.start && CHART_STATE.hover <= win.end) {
-      const hx = Math.round(xAt(CHART_STATE.hover - win.start)) + 0.5;
+    const findBarIdx = t => {
+      let a = 0, b = view.length;
+      while (a < b) { const mid = (a + b) >> 1; if (view[mid].t < t) a = mid + 1; else b = mid; }
+      if (a >= view.length) a = view.length - 1;
+      if (a > 0 && Math.abs(view[a - 1].t - t) < Math.abs(view[a].t - t)) a--;
+      return a;
+    };
+    const marks = [];
+    const win = detailChartWindow();
+    const focus = detailChartFocus();
+    win.shown.forEach(point => {
+      const row = point.row;
+      const entryT = detailChartParse(row.entry_timestamp), exitT = detailChartParse(row.exit_timestamp);
+      if (entryT == null || exitT == null) return;
+      if (exitT < range.lo || entryT > range.hi) return;
+      const entryBarIdx = findBarIdx(entryT), exitBarIdx = findBarIdx(exitT);
+      const entryCandle = Math.min(candles.length - 1, Math.floor(entryBarIdx / step));
+      const exitCandle = Math.min(candles.length - 1, Math.floor(exitBarIdx / step));
+      const entryBar = view[entryBarIdx], exitBar = view[exitBarIdx];
+      const side = String(row.side || "").toUpperCase();
+      const long = side === "LONG" || side === "BUY" || side === "B";
+      const xE = xAt(entryCandle), xX = xAt(exitCandle);
+      const yE = yAt(entryBar.c), yX = yAt(exitBar.c);
+      const focused = focus && focus.index === point.index;
+      ctx.globalAlpha = focused ? 1 : 0.78;
+      ctx.strokeStyle = focused ? theme.accent : theme.text;
+      ctx.lineWidth = focused ? 1.4 : 1;
+      ctx.setLineDash([3, 2]);
+      ctx.beginPath(); ctx.moveTo(xE, yE); ctx.lineTo(xX, yX); ctx.stroke();
+      ctx.setLineDash([]);
+      const color = long ? theme.pos : theme.neg;
+      ctx.fillStyle = color;
+      if (long) {
+        ctx.beginPath(); ctx.moveTo(xE, yE - 2); ctx.lineTo(xE - 4, yE - 9); ctx.lineTo(xE + 4, yE - 9); ctx.closePath(); ctx.fill();
+      } else {
+        ctx.beginPath(); ctx.moveTo(xE, yE + 2); ctx.lineTo(xE - 4, yE + 9); ctx.lineTo(xE + 4, yE + 9); ctx.closePath(); ctx.fill();
+      }
+      ctx.fillStyle = Number(row.net_pnl) >= 0 ? theme.pos : theme.neg;
+      ctx.beginPath(); ctx.moveTo(xX, yX - 4); ctx.lineTo(xX + 4, yX); ctx.lineTo(xX, yX + 4); ctx.lineTo(xX - 4, yX); ctx.closePath(); ctx.fill();
+      ctx.globalAlpha = 1;
+      marks.push({ tradeIndex: point.index, x: xX, y: yX, bar: exitBar });
+      marks.push({ tradeIndex: point.index, x: xE, y: yE, bar: entryBar });
+    });
+    let hoverMark = -1;
+    if (CHART_STATE.hoverTrade >= 0) {
+      marks.forEach(m => { if (m.tradeIndex === CHART_STATE.hoverTrade) hoverMark = m.tradeIndex; });
+    }
+    if (CHART_STATE.hoverBar >= 0 && CHART_STATE.hoverBar < candles.length) {
+      const hx = Math.round(xAt(CHART_STATE.hoverBar)) + 0.5;
       ctx.strokeStyle = theme.accent;
+      ctx.globalAlpha = 0.55;
       ctx.setLineDash([3, 3]);
       ctx.beginPath(); ctx.moveTo(hx, top); ctx.lineTo(hx, top + plotH); ctx.stroke();
       ctx.setLineDash([]);
+      ctx.globalAlpha = 1;
     }
-    canvas.setAttribute("aria-label", "Recorded closed-trade net P&L, " + pts.length + " trades from " +
-      String(pts[0].row.exit_timestamp || "").slice(0, 10) + " to " + String(pts[pts.length - 1].row.exit_timestamp || "").slice(0, 10) +
-      ". No OHLC market bars are recorded.");
+    canvas._chartLayout = { candles, marks, xs: candles.map((_, idx) => xAt(idx)), start: 0, end: 0, hoverTrade: hoverMark };
+    const sym = CHART_STATE.symbol || "market";
+    canvas.setAttribute("aria-label", sym + " 5-minute candlestick chart, " + view.length + " bars with " +
+      win.shown.length + " recorded trades overlaid from " + detailChartStamp(new Date(range.lo).toISOString().slice(0, 19).replace("T", " ")) +
+      " to " + detailChartStamp(new Date(range.hi).toISOString().slice(0, 19).replace("T", " ")) + ".");
   }
   function detailChartUpdate() {
     const total = CHART_STATE.rows.length;
@@ -8178,10 +8356,45 @@ if (connectElement) connectElement.addEventListener("click", () => {
     const win = detailChartWindow(), shown = win.shown.length;
     const notice = $("#detail-chart-notice");
     if (notice) notice.textContent = shown >= total
-      ? "Showing " + total + " of " + total + " trades: the chart has loaded every recorded trade."
-      : "Showing " + shown + " of " + total + " trades: the chart has loaded the " + shown + " most recent recorded trades. Scroll to load more trades.";
+      ? "Showing " + total + " of " + total + " trades: the chart has loaded the bars for every recorded trade."
+      : "Showing " + shown + " of " + total + " trades: the chart has loaded the bars for " + shown + " of them. Scroll to load more bars.";
     detailChartReadout();
     detailChartDraw();
+    detailChartEnsureBars();
+  }
+  async function detailChartEnsureBars() {
+    const symbol = CHART_STATE.symbol, range = detailChartRange(), owner = CHART_STATE.key;
+    if (!symbol || !range) return;
+    const years = detailChartYears(range);
+    const key = owner + "|" + symbol + "|" + years.join(",");
+    if (CHART_STATE.rangeKey === key && !CHART_STATE.loading) return;
+    CHART_STATE.rangeKey = key;
+    CHART_STATE.loading = true;
+    CHART_STATE.error = "";
+    detailChartReadout();
+    try {
+      const catalog = await detailChartCatalog();
+      const meta = catalog.symbols && catalog.symbols[symbol];
+      if (!meta) throw new Error("no candle catalog entry for " + symbol);
+      const have = years.filter(y => meta.years && meta.years[String(y)]);
+      if (!have.length) throw new Error("no candle files for " + symbol + " in " + years.join("-"));
+      const decoded = await Promise.all(have.map(y => detailChartBarYear(symbol, y)));
+      if (CHART_STATE.key !== owner || CHART_STATE.symbol !== symbol) return;
+      const bars = [];
+      decoded.forEach(part => { CHART_STATE.decimals = part.decimals; for (const b of part.bars) bars.push(b); });
+      bars.sort((a, b) => a.t - b.t);
+      CHART_STATE.bars = bars;
+      CHART_STATE.years = have.join(",");
+      CHART_STATE.loading = false;
+      detailChartDraw();
+      detailChartReadout();
+    } catch (error) {
+      if (CHART_STATE.key !== owner || CHART_STATE.symbol !== symbol) return;
+      CHART_STATE.loading = false;
+      CHART_STATE.error = "Market bars could not load: " + (error && error.message ? error.message : "unavailable");
+      detailChartDraw();
+      detailChartReadout();
+    }
   }
   function detailChartUnavailable(message) {
     const shell = $("#detail-chart-shell"), status = $("#detail-chart-status"), wrap = $("#detail-chart-wrap");
@@ -8190,7 +8403,7 @@ if (connectElement) connectElement.addEventListener("click", () => {
     if (status) { status.hidden = false; status.textContent = message; }
     if (wrap) wrap.hidden = true;
     $$("#detail-chart-shell button").forEach(b => { b.disabled = true; });
-    const readout = $("#detail-chart-readout"); if (readout) readout.textContent = "OHLC readout unavailable — no market bars recorded";
+    const readout = $("#detail-chart-readout"); if (readout) readout.textContent = "OHLC readout unavailable";
     const page = $("#detail-chart-page"); if (page) page.textContent = "– / –";
     const notice = $("#detail-chart-notice"); if (notice) notice.textContent = "";
     const canvas = $("#detail-chart-canvas"); if (canvas) canvas._chartLayout = null;
@@ -8209,6 +8422,9 @@ if (connectElement) connectElement.addEventListener("click", () => {
     CHART_STATE.end = total - 1;
     CHART_STATE.focus = null;
     CHART_STATE.hover = -1;
+    CHART_STATE.hoverBar = -1;
+    CHART_STATE.hoverTrade = -1;
+    CHART_STATE.shiftDays = 0;
     detailChartUpdate();
   }
   function detailChartStep(delta) {
@@ -8219,26 +8435,28 @@ if (connectElement) connectElement.addEventListener("click", () => {
     const next = Math.max(0, Math.min(total - 1, base + delta));
     CHART_STATE.focus = next;
     CHART_STATE.hover = -1;
+    CHART_STATE.hoverBar = -1;
+    CHART_STATE.hoverTrade = -1;
+    CHART_STATE.shiftDays = 0;
     if (next < win.start) CHART_STATE.end = Math.min(total - 1, next + CHART_STATE.count - 1);
     else if (next > win.end) CHART_STATE.end = next;
     detailChartUpdate();
   }
   function detailChartShift(days) {
-    const rows = CHART_STATE.rows;
-    if (!rows.length || !days) return;
-    const win = detailChartWindow();
-    const base = detailChartParse(rows[win.end].exit_timestamp);
-    if (base == null) return;
-    const target = base + days * 86400000;
-    let end = win.end;
-    if (days > 0) {
-      while (end + 1 < rows.length && (detailChartParse(rows[end + 1].exit_timestamp) ?? Infinity) <= target) end++;
-    } else {
-      while (end > 0 && (detailChartParse(rows[end].exit_timestamp) ?? -Infinity) > target) end--;
-    }
-    CHART_STATE.end = end;
+    if (!CHART_STATE.rows.length || !days) return;
+    CHART_STATE.shiftDays = (CHART_STATE.shiftDays || 0) + days;
+    CHART_STATE.hoverBar = -1;
+    CHART_STATE.hoverTrade = -1;
+    detailChartUpdate();
+  }
+  function detailChartGo() {
+    if (!CHART_STATE.rows.length) return;
+    CHART_STATE.end = CHART_STATE.rows.length - 1;
     CHART_STATE.focus = null;
     CHART_STATE.hover = -1;
+    CHART_STATE.hoverBar = -1;
+    CHART_STATE.hoverTrade = -1;
+    CHART_STATE.shiftDays = 0;
     detailChartUpdate();
   }
   function detailChartLoadEarlier() {
@@ -8255,18 +8473,30 @@ if (connectElement) connectElement.addEventListener("click", () => {
     button.setAttribute("aria-pressed", String(next));
     button.title = next ? "Restore chart from full screen" : "Maximize chart to full screen";
     button.textContent = next ? "Exit full screen" : "Full screen";
-    if (next) CHART_STATE.hover = -1;
+    if (next) CHART_STATE.hoverBar = -1;
     if (CHART_STATE.rows.length) { detailChartReadout(); detailChartDraw(); }
   }
   function detailChartPointer(event) {
     const canvas = $("#detail-chart-canvas"), layout = canvas && canvas._chartLayout;
-    if (!layout || !layout.xs.length) return;
+    if (!layout || !layout.xs || !layout.xs.length) return;
     const rect = canvas.getBoundingClientRect();
-    const x = event.clientX - rect.left;
+    const x = event.clientX - rect.left, y = event.clientY - rect.top;
+    let nearTrade = -1, bestDist = 15;
+    if (layout.marks) {
+      for (const mark of layout.marks) {
+        const d = Math.abs(mark.x - x) + Math.abs(mark.y - y) * 0.5;
+        if (d < bestDist) { bestDist = d; nearTrade = mark.tradeIndex; }
+      }
+    }
     let best = -1, dist = Infinity;
     layout.xs.forEach((px, i) => { const d = Math.abs(px - x); if (d < dist) { dist = d; best = i; } });
-    const idx = best >= 0 ? layout.start + best : -1;
-    if (idx !== CHART_STATE.hover) { CHART_STATE.hover = idx; detailChartReadout(); detailChartDraw(); }
+    const barIdx = best;
+    if (barIdx !== CHART_STATE.hoverBar || nearTrade !== CHART_STATE.hoverTrade) {
+      CHART_STATE.hoverBar = barIdx;
+      CHART_STATE.hoverTrade = nearTrade;
+      detailChartReadout();
+      detailChartDraw();
+    }
   }
   async function renderDetailChart() {
     const strategy = STATE.detail;
@@ -8275,8 +8505,9 @@ if (connectElement) connectElement.addEventListener("click", () => {
     const key = strategy.platform + "::" + strategy.name + "|" + STATE.timeRange;
     const fresh = CHART_STATE.key !== key;
     if (fresh) {
-      CHART_STATE.key = key; CHART_STATE.rows = []; CHART_STATE.end = -1; CHART_STATE.count = 50;
-      CHART_STATE.focus = null; CHART_STATE.hover = -1;
+      CHART_STATE.key = key; CHART_STATE.symbol = ""; CHART_STATE.rows = []; CHART_STATE.end = -1; CHART_STATE.count = 50;
+      CHART_STATE.focus = null; CHART_STATE.hover = -1; CHART_STATE.hoverBar = -1; CHART_STATE.hoverTrade = -1;
+      CHART_STATE.bars = []; CHART_STATE.years = ""; CHART_STATE.rangeKey = ""; CHART_STATE.shiftDays = 0; CHART_STATE.loading = false;
       if (shell.classList.contains("is-fullscreen")) detailChartToggleFull(false);
     }
     const rolls = $("#detail-chart-rolls");
@@ -8293,7 +8524,7 @@ if (connectElement) connectElement.addEventListener("click", () => {
       if (!entry || entry.platform !== strategy.platform || entry.strategy !== strategy.name || !Array.isArray(entry.rows)) throw new Error("Invalid trade data");
       if (!entry.available) {
         CHART_STATE.rows = []; CHART_STATE.end = -1;
-        detailChartUnavailable("No completed trade rows and no OHLC market bars are recorded for this report, so the Chart tab has nothing to plot. Prices, candles, entry/exit price markers and contract-roll gaps are unavailable. The daily equity curve sits in the card above.");
+        detailChartUnavailable("No completed trade rows are recorded for this report, so there are no trade markers to plot. The daily equity curve sits in the card above.");
         return;
       }
       const dates = new Set(detailSeries(strategy).map(point => point.d));
@@ -8310,13 +8541,29 @@ if (connectElement) connectElement.addEventListener("click", () => {
         CHART_STATE.end = rows.length - 1;
         CHART_STATE.count = Math.min(rows.length, 50);
       }
+      CHART_STATE.symbol = detailChartSymbol(rows[0].instrument);
+      if (!CHART_STATE.symbol) {
+        CHART_STATE.bars = []; CHART_STATE.symbol = "";
+        detailChartUnavailable("No 5-minute market bars are served for instrument " + String(rows[0].instrument || "—") + ". The recorded trades sit in the Trades tab and the equity curve in the card above.");
+        return;
+      }
       detailChartReady();
       detailChartUpdate();
+      const credit = $("#detail-chart-credit");
+      if (credit) {
+        try {
+          const catalog = await detailChartCatalog();
+          const meta = catalog.symbols && catalog.symbols[CHART_STATE.symbol];
+          if (meta && meta.attribution && STATE.detail === strategy && CHART_STATE.symbol === detailChartSymbol(rows[0].instrument)) credit.textContent = meta.attribution;
+        } catch (_) { /* the load error path reports missing catalogs in the readout */ }
+      }
+      const note = $("#detail-chart-note");
+      if (note) note.textContent = "Candles are 5-minute OHLC bars aggregated from the canonical M1 dataset for " + CHART_STATE.symbol + " on the New York clock. Trade markers show recorded entry (triangle) and exit (diamond) timestamps at the nearest bar's close; the marker line joins them. The readout follows the cursor bar (O/H/L/C, change versus open) or the trade under the cursor. Times use the recorded clock without timezone conversion. Contract-roll gaps are not recorded.";
     } catch (_) {
       strategyTradesPromise = null;
       if (STATE.detail !== strategy || STATE.detailTab !== "chart") return;
       CHART_STATE.rows = []; CHART_STATE.end = -1;
-      detailChartUnavailable("Completed trades could not load, so the recorded trade chart cannot be drawn. Select the Chart tab again to retry.");
+      detailChartUnavailable("Completed trades could not load, so the chart cannot be drawn. Select the Chart tab again to retry.");
     }
   }
 
@@ -8335,13 +8582,7 @@ if (connectElement) connectElement.addEventListener("click", () => {
   $("#detail-chart-fullscreen")?.addEventListener("click", () => detailChartToggleFull());
   $("#detail-chart-prev")?.addEventListener("click", () => detailChartStep(-1));
   $("#detail-chart-next")?.addEventListener("click", () => detailChartStep(1));
-  $("#detail-chart-go")?.addEventListener("click", () => {
-    if (!CHART_STATE.rows.length) return;
-    CHART_STATE.end = CHART_STATE.rows.length - 1;
-    CHART_STATE.focus = null;
-    CHART_STATE.hover = -1;
-    detailChartUpdate();
-  });
+  $("#detail-chart-go")?.addEventListener("click", detailChartGo);
   $$("#detail-chart-shell .chart-shift").forEach(btn => btn.addEventListener("click", () => {
     if (CHART_STATE.rows.length) detailChartShift(Number(btn.dataset.chartShift) || 0);
   }));
@@ -8349,7 +8590,9 @@ if (connectElement) connectElement.addEventListener("click", () => {
   if (detailChartCanvas) {
     detailChartCanvas.addEventListener("pointermove", detailChartPointer);
     detailChartCanvas.addEventListener("pointerleave", () => {
-      if (CHART_STATE.hover !== -1) { CHART_STATE.hover = -1; detailChartReadout(); detailChartDraw(); }
+      if (CHART_STATE.hoverBar !== -1 || CHART_STATE.hoverTrade !== -1) {
+        CHART_STATE.hoverBar = -1; CHART_STATE.hoverTrade = -1; detailChartReadout(); detailChartDraw();
+      }
     });
     detailChartCanvas.addEventListener("wheel", event => {
       if (!CHART_STATE.rows.length) return;
@@ -8611,12 +8854,38 @@ if (connectElement) connectElement.addEventListener("click", () => {
      timestamp's own date), and `sessions` lists every trading date in scope,
      including zero-trade and partial sessions, excluding holidays and closed
      weekends. Weekday rules and active strategy dates never define D. */
+  const RK5_BOUNDARY = /^([01]\d|2[0-3]):[0-5]\d$/;
+  /* A declared calendar is only usable when its boundary is a real HH:MM clock
+     and its sessions are real, unique ISO dates. Malformed declarations fail
+     closed instead of inflating D or mis-sorting timestamps by string order. */
+  function rk5CalendarError(platform, calendar) {
+    const boundary = calendar.boundary === undefined ? "00:00" : calendar.boundary;
+    if (typeof boundary !== "string" || !RK5_BOUNDARY.test(boundary)) {
+      return "UNAVAILABLE — the declared " + platform + " trading-day calendar boundary " + JSON.stringify(boundary) + " is not a valid HH:MM clock time.";
+    }
+    const seen = new Set();
+    for (const session of calendar.sessions) {
+      if (typeof session !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(session)) {
+        return "UNAVAILABLE — the declared " + platform + " trading-day calendar contains an invalid session date " + JSON.stringify(session) + ".";
+      }
+      const t = Date.parse(session + "T00:00:00Z");
+      if (!isFinite(t) || new Date(t).toISOString().slice(0, 10) !== session) {
+        return "UNAVAILABLE — the declared " + platform + " trading-day calendar contains the non-existent date " + session + ".";
+      }
+      if (seen.has(session)) {
+        return "UNAVAILABLE — the declared " + platform + " trading-day calendar lists " + session + " more than once, so D would be inflated.";
+      }
+      seen.add(session);
+    }
+    return null;
+  }
   function rk5SessionDate(timestamp, calendar) {
     const text = String(timestamp || "");
     const date = text.slice(0, 10);
     const time = text.slice(11, 16) || "00:00";
     if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return null;
     const boundary = calendar.boundary || "00:00";
+    if (!RK5_BOUNDARY.test(boundary)) return null;
     let target = date;
     if (boundary !== "00:00" && time >= boundary) {
       const t = Date.parse(date + "T00:00:00Z");
@@ -8635,6 +8904,8 @@ if (connectElement) connectElement.addEventListener("click", () => {
     const missing = "UNAVAILABLE — no verified " + platform + " trading-day calendar is recorded for this scope. The exported daily_activity is a generic Monday–Friday calendar unioned with event dates (build_strategy_trades.py), not platform session rules, so D cannot be established and Method A path length/results are not computed.";
     if (!calendar || !Array.isArray(calendar.sessions) || !calendar.sessions.length) return { available: false, days: null, reason: missing };
     if (calendar.platform !== platform) return { available: false, days: null, reason: "UNAVAILABLE — the declared trading-day calendar is for " + String(calendar.platform) + ", not " + platform + "." };
+    const invalid = rk5CalendarError(platform, calendar);
+    if (invalid) return { available: false, days: null, reason: invalid };
     const sessions = calendar.sessions.slice().sort();
     if (!timestamps || !timestamps.length) return { available: false, days: null, reason: "UNAVAILABLE — the selected scope has no completed trades, so no trading-day range exists." };
     let first = null, last = null;

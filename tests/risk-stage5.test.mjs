@@ -154,6 +154,26 @@ test('Trading-day basis honours platform session boundaries, holidays, zero-trad
   assert.match(mismatched.reason, /^UNAVAILABLE/);
 });
 
+test('Malformed declared calendars fail closed instead of inflating or mis-sorting D', () => {
+  const api = engine();
+  const ts = ['2021-01-04T10:00:00', '2021-01-05T10:00:00'];
+  const bad = [
+    [{ platform: 'NT8', boundary: '5pm', sessions: ['2021-01-04', '2021-01-05'] }, /boundary/],
+    [{ platform: 'NT8', boundary: '24:00', sessions: ['2021-01-04', '2021-01-05'] }, /boundary/],
+    [{ platform: 'NT8', boundary: '17:00', sessions: ['2021-01-04', '2021-02-30'] }, /non-existent/],
+    [{ platform: 'NT8', boundary: '17:00', sessions: ['2021-01-04', '01/05/2021'] }, /invalid session date/],
+    [{ platform: 'NT8', boundary: '17:00', sessions: ['2021-01-04', '2021-01-05', '2021-01-04'] }, /more than once/]
+  ];
+  for (const [calendar, pattern] of bad) {
+    const basis = api.rk5TradingDayBasis('NT8', ts, calendar);
+    assert.equal(basis.available, false, JSON.stringify(calendar));
+    assert.equal(basis.days, null);
+    assert.match(basis.reason, /^UNAVAILABLE/);
+    assert.match(basis.reason, pattern);
+  }
+  assert.equal(api.rk5SessionDate('2021-01-04T10:00:00', { boundary: 'nope', sessions: ['2021-01-04'] }), null, 'malformed boundary never silently compares');
+});
+
 test('Runtime data without a verified platform calendar keeps Method A path length and results UNAVAILABLE', async () => {
   const api = engine();
   const data = JSON.parse(fs.readFileSync(new URL('../data/strategy-trades.json', import.meta.url), 'utf8'));

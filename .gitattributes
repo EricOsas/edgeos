@@ -5,3 +5,5 @@ docs/requirements/CORRECTED-PRODUCT-DIRECTION-2026-11-07.md -text whitespace=cr-
 docs/requirements/REVISED-PRODUCT-ARCHITECTURE-2026-11-07.md -text whitespace=cr-at-eol
 # Preserve original archive EOF blank lines along with source bytes.
 docs/archive/local-history/** -text whitespace=cr-at-eol,-blank-at-eof
+# Gzip-compressed candle bars must round-trip byte-exact.
+data/candles/**/*.bin -text

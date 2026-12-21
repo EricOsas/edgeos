@@ -1059,7 +1059,7 @@
             <p class="showcase-rolls" id="detail-chart-rolls">Contract rolls: unavailable — the export records no contract-roll events or roll gap, so rolled contracts and roll dates cannot be plotted.</p>
             <div class="chart-shell" id="detail-chart-shell">
               <div class="chart-toolbar" id="detail-chart-toolbar">
-                <p class="chart-readout" id="detail-chart-readout">OHLC readout unavailable — no market bars recorded</p>
+                <p class="chart-readout" id="detail-chart-readout">Loading 5-minute market bars…</p>
                 <div class="chart-tools" role="group" aria-label="Chart toolbar">
                   <button type="button" class="btn ghost chart-tool" id="detail-chart-fit" title="Fit entire recorded trade set in view">Fit</button>
                   <button type="button" class="btn ghost chart-tool" id="detail-chart-fullscreen" aria-pressed="false" title="Maximize chart to full screen">Full screen</button>
@@ -1069,7 +1069,7 @@
                 <div class="chart-wrap chart-trade-wrap" id="detail-chart-wrap">
                   <canvas id="detail-chart-canvas" role="img" aria-label="Recorded closed-trade net P&amp;L per trade"></canvas>
                 </div>
-                <p class="showcase-unavailable" id="detail-chart-status">Market bars and trade markers are not recorded for this report, so there is no price chart to draw. The equity curve sits in the card above.</p>
+                <p class="showcase-unavailable" id="detail-chart-status">Loading completed trades…</p>
               </div>
               <div class="chart-foot">
                 <div class="chart-pager" role="group" aria-label="Trade pager">
@@ -1086,8 +1086,8 @@
                 </div>
               </div>
               <p class="chart-caption" id="detail-chart-notice"></p>
-              <p class="chart-caption" id="detail-chart-credit">Market data attribution unavailable — no exchange bars or prices are recorded; the reference's CME attribution ("Market data © Chicago Mercantile Exchange Inc.") does not apply to this report.</p>
-              <p class="chart-caption" id="detail-chart-note">Chart plots recorded closed-trade net P&amp;L per trade (USD) on a time axis of recorded exit timestamps; the readout shows those recorded fields, not OHLC. No OHLC bars, prices, bid/ask, entry/exit price markers or contract-roll gaps are recorded in this export. Times are the exported clock strings without timezone conversion.</p>
+              <p class="chart-caption" id="detail-chart-credit">Market data attribution loads with the served bars for the selected instrument.</p>
+              <p class="chart-caption" id="detail-chart-note">Chart plots 5-minute OHLC candles from served market data with recorded closed-trade entry and exit markers overlaid. Times use the recorded clock without timezone conversion.</p>
             </div>
           </div>
           <div id="detail-trades" role="tabpanel" aria-labelledby="detail-trades-tab" hidden>
@@ -1366,6 +1366,6 @@
 <div class="pull-refresh" id="pull-refresh" hidden role="status" aria-live="polite"><span class="pull-refresh-icon" aria-hidden="true"></span><span id="pull-refresh-text">Pull to refresh</span></div>
 <script src="js/attribution.js?v=0dac0e0224bb"></script>
 <script src="js/accounts-view.js?v=4532374d57c0"></script>
-<script src="js/app.js?v=97e815bfd4de"></script>
+<script src="js/app.js?v=cc045302ca08"></script>
 </body>
 </html>
