@@ -8855,15 +8855,26 @@ if (connectElement) connectElement.addEventListener("click", () => {
      including zero-trade and partial sessions, excluding holidays and closed
      weekends. Weekday rules and active strategy dates never define D. */
   const RK5_BOUNDARY = /^([01]\d|2[0-3]):[0-5]\d$/;
-  /* A declared calendar is only usable when its boundary is a real HH:MM clock
-     and its sessions are real, unique ISO dates. Malformed declarations fail
-     closed instead of inflating D or mis-sorting timestamps by string order. */
+  const RK5_TIMESTAMP = /^(\d{4}-\d{2}-\d{2})[ T](\d{2}):(\d{2})(?::(\d{2})(?:\.\d+)?)?Z?$/;
+  /* A declared calendar is only usable when its boundary is an explicit real
+     HH:MM clock and its sessions are real ISO dates in strictly ascending order.
+     Malformed declarations fail closed instead of defaulting to midnight,
+     repairing order or inflating D. */
   function rk5CalendarError(platform, calendar) {
-    const boundary = calendar.boundary === undefined ? "00:00" : calendar.boundary;
-    if (typeof boundary !== "string" || !RK5_BOUNDARY.test(boundary)) {
+    if (!calendar || typeof calendar !== "object") {
+      return "UNAVAILABLE — the declared " + platform + " trading-day calendar is missing.";
+    }
+    const boundary = calendar.boundary;
+    if (typeof boundary !== "string" || !boundary.length) {
+      return "UNAVAILABLE — the declared " + platform + " trading-day calendar must state an explicit HH:MM session boundary; a missing boundary never defaults to midnight.";
+    }
+    if (!RK5_BOUNDARY.test(boundary)) {
       return "UNAVAILABLE — the declared " + platform + " trading-day calendar boundary " + JSON.stringify(boundary) + " is not a valid HH:MM clock time.";
     }
-    const seen = new Set();
+    if (!Array.isArray(calendar.sessions) || !calendar.sessions.length) {
+      return "UNAVAILABLE — the declared " + platform + " trading-day calendar lists no session dates.";
+    }
+    let previous = null;
     for (const session of calendar.sessions) {
       if (typeof session !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(session)) {
         return "UNAVAILABLE — the declared " + platform + " trading-day calendar contains an invalid session date " + JSON.stringify(session) + ".";
@@ -8872,25 +8883,30 @@ if (connectElement) connectElement.addEventListener("click", () => {
       if (!isFinite(t) || new Date(t).toISOString().slice(0, 10) !== session) {
         return "UNAVAILABLE — the declared " + platform + " trading-day calendar contains the non-existent date " + session + ".";
       }
-      if (seen.has(session)) {
+      if (previous !== null && session === previous) {
         return "UNAVAILABLE — the declared " + platform + " trading-day calendar lists " + session + " more than once, so D would be inflated.";
       }
-      seen.add(session);
+      if (previous !== null && session < previous) {
+        return "UNAVAILABLE — the declared " + platform + " trading-day calendar is not in strictly ascending session order at " + session + "; malformed calendars are not repaired.";
+      }
+      previous = session;
     }
     return null;
   }
   function rk5SessionDate(timestamp, calendar) {
-    const text = String(timestamp || "");
-    const date = text.slice(0, 10);
-    const time = text.slice(11, 16) || "00:00";
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return null;
-    const boundary = calendar.boundary || "00:00";
-    if (!RK5_BOUNDARY.test(boundary)) return null;
+    if (!calendar || !Array.isArray(calendar.sessions)) return null;
+    const boundary = calendar.boundary;
+    if (typeof boundary !== "string" || !RK5_BOUNDARY.test(boundary)) return null;
+    const match = RK5_TIMESTAMP.exec(String(timestamp === undefined || timestamp === null ? "" : timestamp));
+    if (!match) return null;
+    const date = match[1];
+    const day = Date.parse(date + "T00:00:00Z");
+    if (!isFinite(day) || new Date(day).toISOString().slice(0, 10) !== date) return null;
+    if (Number(match[2]) > 23 || Number(match[3]) > 59 || (match[4] !== undefined && Number(match[4]) > 59)) return null;
+    const time = match[2] + ":" + match[3];
     let target = date;
     if (boundary !== "00:00" && time >= boundary) {
-      const t = Date.parse(date + "T00:00:00Z");
-      if (!isFinite(t)) return null;
-      target = new Date(t + 86400000).toISOString().slice(0, 10);
+      target = new Date(day + 86400000).toISOString().slice(0, 10);
     }
     const sessions = calendar.sessions;
     let lo = 0, hi = sessions.length;
@@ -8906,19 +8922,19 @@ if (connectElement) connectElement.addEventListener("click", () => {
     if (calendar.platform !== platform) return { available: false, days: null, reason: "UNAVAILABLE — the declared trading-day calendar is for " + String(calendar.platform) + ", not " + platform + "." };
     const invalid = rk5CalendarError(platform, calendar);
     if (invalid) return { available: false, days: null, reason: invalid };
-    const sessions = calendar.sessions.slice().sort();
+    const sessions = calendar.sessions;
     if (!timestamps || !timestamps.length) return { available: false, days: null, reason: "UNAVAILABLE — the selected scope has no completed trades, so no trading-day range exists." };
     let first = null, last = null;
     for (const ts of timestamps) {
-      const session = rk5SessionDate(ts, { boundary: calendar.boundary, sessions });
-      if (!session) return { available: false, days: null, reason: "UNAVAILABLE — timestamp " + String(ts) + " does not fall in a declared " + platform + " trading session." };
+      const session = rk5SessionDate(ts, calendar);
+      if (!session) return { available: false, days: null, reason: "UNAVAILABLE — timestamp " + JSON.stringify(ts) + " cannot be reliably assigned to a declared " + platform + " trading session; export timestamps must be valid YYYY-MM-DD HH:MM[:SS] values." };
       if (first === null || session < first) first = session;
       if (last === null || session > last) last = session;
     }
     let days = 0;
     for (const session of sessions) if (session >= first && session <= last) days++;
     if (!(days > 0)) return { available: false, days: null, reason: "UNAVAILABLE — the declared calendar has no " + platform + " sessions inside the selected scope." };
-    return { available: true, days, firstSession: first, lastSession: last, boundary: calendar.boundary || "00:00", basis: platform + " declared session calendar · boundary " + (calendar.boundary || "00:00") + " in export clock" };
+    return { available: true, days, firstSession: first, lastSession: last, boundary: calendar.boundary, basis: platform + " declared session calendar · boundary " + calendar.boundary + " in export clock" };
   }
   function rk5ActivityDayCounts(activity) {
     let active = 0, zero = 0;

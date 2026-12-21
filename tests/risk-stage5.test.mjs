@@ -158,11 +158,18 @@ test('Malformed declared calendars fail closed instead of inflating or mis-sorti
   const api = engine();
   const ts = ['2021-01-04T10:00:00', '2021-01-05T10:00:00'];
   const bad = [
+    [{ platform: 'NT8', sessions: ['2021-01-04', '2021-01-05'] }, /explicit HH:MM session boundary/],
+    [{ platform: 'NT8', boundary: '', sessions: ['2021-01-04', '2021-01-05'] }, /explicit HH:MM session boundary/],
     [{ platform: 'NT8', boundary: '5pm', sessions: ['2021-01-04', '2021-01-05'] }, /boundary/],
     [{ platform: 'NT8', boundary: '24:00', sessions: ['2021-01-04', '2021-01-05'] }, /boundary/],
+    [{ platform: 'NT8', boundary: '17:60', sessions: ['2021-01-04', '2021-01-05'] }, /boundary/],
+    [{ platform: 'NT8', boundary: '17:00:00', sessions: ['2021-01-04', '2021-01-05'] }, /boundary/],
     [{ platform: 'NT8', boundary: '17:00', sessions: ['2021-01-04', '2021-02-30'] }, /non-existent/],
+    [{ platform: 'NT8', boundary: '17:00', sessions: ['2021-02-29'] }, /non-existent/],
     [{ platform: 'NT8', boundary: '17:00', sessions: ['2021-01-04', '01/05/2021'] }, /invalid session date/],
-    [{ platform: 'NT8', boundary: '17:00', sessions: ['2021-01-04', '2021-01-05', '2021-01-04'] }, /more than once/]
+    [{ platform: 'NT8', boundary: '17:00', sessions: ['2021-01-04', '2021-01-04', '2021-01-05'] }, /more than once/],
+    [{ platform: 'NT8', boundary: '17:00', sessions: ['2021-01-05', '2021-01-04'] }, /strictly ascending/],
+    [{ platform: 'NT8', boundary: '17:00', sessions: ['2021-01-04', '2021-01-05', '2021-01-04'] }, /strictly ascending/]
   ];
   for (const [calendar, pattern] of bad) {
     const basis = api.rk5TradingDayBasis('NT8', ts, calendar);
@@ -172,6 +179,28 @@ test('Malformed declared calendars fail closed instead of inflating or mis-sorti
     assert.match(basis.reason, pattern);
   }
   assert.equal(api.rk5SessionDate('2021-01-04T10:00:00', { boundary: 'nope', sessions: ['2021-01-04'] }), null, 'malformed boundary never silently compares');
+});
+
+test('Malformed or time-less export timestamps fail closed instead of defaulting to midnight', () => {
+  const api = engine();
+  const calendar = { platform: 'NT8', boundary: '17:00', sessions: ['2021-01-04', '2021-01-05'] };
+  for (const ts of ['2021-01-04', '2021-01-04 10', '2021-01-04 25:00:00', '2021-01-04 ab:cd:ef', '2021-01-04T10:00:99', '2021-02-30 10:00:00', null, '']) {
+    assert.equal(api.rk5SessionDate(ts, calendar), null, JSON.stringify(ts));
+    const basis = api.rk5TradingDayBasis('NT8', [ts], calendar);
+    assert.equal(basis.available, false, JSON.stringify(ts));
+    assert.equal(basis.days, null);
+    assert.match(basis.reason, /^UNAVAILABLE/);
+    assert.match(basis.reason, /timestamp/);
+  }
+  assert.equal(api.rk5SessionDate('2021-01-04 16:59:59', calendar), '2021-01-04');
+  assert.equal(api.rk5SessionDate('2021-01-04 17:00:00', calendar), '2021-01-05');
+  assert.equal(api.rk5SessionDate('2021-01-04 10:00:00', { sessions: ['2021-01-04'] }), null, 'missing boundary rejected here too');
+  assert.equal(api.rk5TradingDayBasis('NT8', ['2021-01-04 10:00:00'], calendar).available, true);
+  const midnight = { platform: 'MT5', boundary: '00:00', sessions: ['2021-12-31', '2022-01-03'] };
+  const explicit = api.rk5TradingDayBasis('MT5', ['2021-12-31 23:59:00', '2022-01-03 00:01:00'], midnight);
+  assert.equal(explicit.available, true);
+  assert.equal(explicit.boundary, '00:00');
+  assert.match(explicit.basis, /boundary 00:00/);
 });
 
 test('Runtime data without a verified platform calendar keeps Method A path length and results UNAVAILABLE', async () => {
