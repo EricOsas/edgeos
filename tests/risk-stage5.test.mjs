@@ -203,6 +203,49 @@ test('Malformed or time-less export timestamps fail closed instead of defaulting
   assert.match(explicit.basis, /boundary 00:00/);
 });
 
+test('Export timestamps accept only the exact export-clock grammar', () => {
+  const api = engine();
+  const calendar = { platform: 'NT8', boundary: '17:00', sessions: ['2021-01-04', '2021-01-05'] };
+  for (const ts of ['2021-01-04 10:00', '2021-01-04 10:00:59', '2021-01-04T10:00', '2021-01-04T10:00:59']) {
+    assert.equal(api.rk5SessionDate(ts, calendar), '2021-01-04', ts);
+  }
+  assert.equal(api.rk5SessionDate('2021-01-04T17:00:00', calendar), '2021-01-05', 'NT8 boundary still rolls forward');
+  for (const ts of [
+    '2021-01-04 10:00:00Z', '2021-01-04T10:00:00Z', '2021-01-04 10:00Z',
+    '2021-01-04 10:00:00+02:00', '2021-01-04T10:00+02:00',
+    '2021-01-04 10:00:00.5', '2021-01-04 10:00:59.999',
+    ' 2021-01-04 10:00:00', '2021-01-04 10:00:00 ', '2021-01-04 10:00:00\n', '2021-01-04 10:00:00\r', '2021-01-04 10:00:00\r\n',
+    '2021-01-04 24:00:00', '2021-01-04 10:60:00', '2021-01-04 10:00:60', '2021-01-04 10'
+  ]) {
+    assert.equal(api.rk5SessionDate(ts, calendar), null, JSON.stringify(ts));
+    const basis = api.rk5TradingDayBasis('NT8', [ts], calendar);
+    assert.equal(basis.available, false, JSON.stringify(ts));
+    assert.equal(basis.days, null);
+    assert.match(basis.reason, /^UNAVAILABLE/);
+    assert.match(basis.reason, /timestamp/);
+  }
+  const explicit = { platform: 'MT5', boundary: '00:00', sessions: ['2021-12-31', '2022-01-03'] };
+  assert.equal(api.rk5SessionDate('2022-01-03T00:00', explicit), '2022-01-03', 'explicit midnight still valid');
+});
+
+test('Every current real exit_timestamp matches the exact export-clock grammar', () => {
+  const api = engine();
+  const data = JSON.parse(fs.readFileSync(new URL('../data/strategy-trades.json', import.meta.url), 'utf8'));
+  const grammar = /^(\d{4}-\d{2}-\d{2})[ T](\d{2}):(\d{2})(?::(\d{2}))?(?![\s\S])/;
+  let rows = 0;
+  for (const key of Object.keys(data)) {
+    const platform = data[key].platform;
+    const stamps = (data[key].rows || []).map(row => row.exit_timestamp);
+    const matchable = stamps.filter(ts => typeof ts === 'string' && grammar.test(ts));
+    assert.equal(matchable.length, stamps.length, key + ' has only exact-grammar exit timestamps');
+    rows += stamps.length;
+    if (!stamps.length) continue;
+    const calendar = { platform, boundary: '00:00', sessions: [...new Set(stamps.map(ts => ts.slice(0, 10)))].sort() };
+    for (const ts of stamps) assert.ok(api.rk5SessionDate(ts, calendar), key + ' ' + ts);
+  }
+  assert.equal(rows, 14246, 'verified current real exit_timestamp row count');
+});
+
 test('Runtime data without a verified platform calendar keeps Method A path length and results UNAVAILABLE', async () => {
   const api = engine();
   const data = JSON.parse(fs.readFileSync(new URL('../data/strategy-trades.json', import.meta.url), 'utf8'));

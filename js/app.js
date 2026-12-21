@@ -8855,7 +8855,7 @@ if (connectElement) connectElement.addEventListener("click", () => {
      including zero-trade and partial sessions, excluding holidays and closed
      weekends. Weekday rules and active strategy dates never define D. */
   const RK5_BOUNDARY = /^([01]\d|2[0-3]):[0-5]\d$/;
-  const RK5_TIMESTAMP = /^(\d{4}-\d{2}-\d{2})[ T](\d{2}):(\d{2})(?::(\d{2})(?:\.\d+)?)?Z?$/;
+  const RK5_TIMESTAMP = /^(\d{4}-\d{2}-\d{2})[ T](\d{2}):(\d{2})(?::(\d{2}))?(?![\s\S])/;
   /* A declared calendar is only usable when its boundary is an explicit real
      HH:MM clock and its sessions are real ISO dates in strictly ascending order.
      Malformed declarations fail closed instead of defaulting to midnight,
