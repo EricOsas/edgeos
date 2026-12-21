@@ -1,0 +1,909 @@
+{
+ "directive": "CANDLE-PUBLICATION-FIX-01",
+ "predecessorAudit": "CANDLE-PUBLICATION-REVIEW-01 (commit 9cf9ca0462816e8c90ff48c3bf4590cf4b0a8a33)",
+ "fixCommit": "78cb354f6e519348d0a4ffdd07a9e6b438109805",
+ "fixCommitPushedTo": "origin/main",
+ "ci": {
+  "run": 50762421112,
+  "name": "Static checks",
+  "conclusion": "success",
+  "url": "https://github.com/EricOsas/edgeos/actions/runs/50762421112"
+ },
+ "worker": {
+  "name": "edgeos-ai",
+  "version": "d4a3064f-ff5e-4723-977d-91134a0ef19b",
+  "url": "https://edgeos-ai.osamwonyi10.workers.dev/",
+  "deployedAtUtc": "2026-12-21T08:46:57Z",
+  "archive": "git -c core.autocrlf=false -c core.eol=lf archive --format=zip 78cb354f6e519348d0a4ffdd07a9e6b438109805"
+ },
+ "changedFiles": [
+  {
+   "path": ".assetsignore",
+   "change": "removed 82 candle allowlist negations"
+  },
+  {
+   "path": "tests/publish-privacy-guard.test.mjs",
+   "change": "enforce candle assets excluded; CANDLE_PATHS list kept as exclusion assertions"
+  }
+ ],
+ "unchanged": {
+  "candleFiles": 73,
+  "candleBytes": 67036580,
+  "gitTrackedDataDiff": "none",
+  "runtimeChartFiles": "none"
+ },
+ "tests": {
+  "publishPrivacyGuard": "1/1 pass; Wrangler 4.176.0 collected 12 assets and excluded 73 candle assets",
+  "fullSuite": "299/299 pass, 0 fail (26.6s)"
+ },
+ "before": {
+  "probeDateUtc": "2026-12-21T07:51Z-08:12Z (audit)",
+  "files": 73,
+  "headStatus": {
+   "200": 73
+  },
+  "types": [
+   "application/octet-stream",
+   "application/json"
+  ]
+ },
+ "afterImmediateHead": {
+  "probedAtUtc": "2026-12-21T08:47:52Z-08:48Z",
+  "files": 73,
+  "status": {
+   "404": 73
+  },
+  "contentType": "application/json; charset=utf-8",
+  "cacheControl": "no-store"
+ },
+ "after15minGet": {
+  "probedAtUtc": "2026-12-21T09:02:55.490733+00:00",
+  "files": 73,
+  "status": {
+   "404": 73
+  },
+  "contentType": "application/json; charset=utf-8",
+  "cacheControl": "no-store",
+  "cvOrEtag": null,
+  "body": "{\"error\":\"not-found\",\"message\":\"Unknown route\"}",
+  "results": [
+   {
+    "path": "data/candles/manifest.json",
+    "status": "HTTP/1.1 404 Not Found",
+    "content_type": "application/json; charset=utf-8",
+    "content_length": "47",
+    "cache_control": "no-store",
+    "cf_cache_status": null,
+    "etag": null,
+    "body_len": 47,
+    "body_preview": "{\"error\":\"not-found\",\"message\":\"Unknown route\"}"
+   },
+   {
+    "path": "data/candles/DE40/2018.bin",
+    "status": "HTTP/1.1 404 Not Found",
+    "content_type": "application/json; charset=utf-8",
+    "content_length": "47",
+    "cache_control": "no-store",
+    "cf_cache_status": null,
+    "etag": null,
+    "body_len": 47,
+    "body_preview": "{\"error\":\"not-found\",\"message\":\"Unknown route\"}"
+   },
+   {
+    "path": "data/candles/DE40/2019.bin",
+    "status": "HTTP/1.1 404 Not Found",
+    "content_type": "application/json; charset=utf-8",
+    "content_length": "47",
+    "cache_control": "no-store",
+    "cf_cache_status": null,
+    "etag": null,
+    "body_len": 47,
+    "body_preview": "{\"error\":\"not-found\",\"message\":\"Unknown route\"}"
+   },
+   {
+    "path": "data/candles/DE40/2020.bin",
+    "status": "HTTP/1.1 404 Not Found",
+    "content_type": "application/json; charset=utf-8",
+    "content_length": "47",
+    "cache_control": "no-store",
+    "cf_cache_status": null,
+    "etag": null,
+    "body_len": 47,
+    "body_preview": "{\"error\":\"not-found\",\"message\":\"Unknown route\"}"
+   },
+   {
+    "path": "data/candles/DE40/2021.bin",
+    "status": "HTTP/1.1 404 Not Found",
+    "content_type": "application/json; charset=utf-8",
+    "content_length": "47",
+    "cache_control": "no-store",
+    "cf_cache_status": null,
+    "etag": null,
+    "body_len": 47,
+    "body_preview": "{\"error\":\"not-found\",\"message\":\"Unknown route\"}"
+   },
+   {
+    "path": "data/candles/DE40/2022.bin",
+    "status": "HTTP/1.1 404 Not Found",
+    "content_type": "application/json; charset=utf-8",
+    "content_length": "47",
+    "cache_control": "no-store",
+    "cf_cache_status": null,
+    "etag": null,
+    "body_len": 47,
+    "body_preview": "{\"error\":\"not-found\",\"message\":\"Unknown route\"}"
+   },
+   {
+    "path": "data/candles/DE40/2023.bin",
+    "status": "HTTP/1.1 404 Not Found",
+    "content_type": "application/json; charset=utf-8",
+    "content_length": "47",
+    "cache_control": "no-store",
+    "cf_cache_status": null,
+    "etag": null,
+    "body_len": 47,
+    "body_preview": "{\"error\":\"not-found\",\"message\":\"Unknown route\"}"
+   },
+   {
+    "path": "data/candles/DE40/2024.bin",
+    "status": "HTTP/1.1 404 Not Found",
+    "content_type": "application/json; charset=utf-8",
+    "content_length": "47",
+    "cache_control": "no-store",
+    "cf_cache_status": null,
+    "etag": null,
+    "body_len": 47,
+    "body_preview": "{\"error\":\"not-found\",\"message\":\"Unknown route\"}"
+   },
+   {
+    "path": "data/candles/DE40/2025.bin",
+    "status": "HTTP/1.1 404 Not Found",
+    "content_type": "application/json; charset=utf-8",
+    "content_length": "47",
+    "cache_control": "no-store",
+    "cf_cache_status": null,
+    "etag": null,
+    "body_len": 47,
+    "body_preview": "{\"error\":\"not-found\",\"message\":\"Unknown route\"}"
+   },
+   {
+    "path": "data/candles/DE40/2026.bin",
+    "status": "HTTP/1.1 404 Not Found",
+    "content_type": "application/json; charset=utf-8",
+    "content_length": "47",
+    "cache_control": "no-store",
+    "cf_cache_status": null,
+    "etag": null,
+    "body_len": 47,
+    "body_preview": "{\"error\":\"not-found\",\"message\":\"Unknown route\"}"
+   },
+   {
+    "path": "data/candles/EURJPY/2018.bin",
+    "status": "HTTP/1.1 404 Not Found",
+    "content_type": "application/json; charset=utf-8",
+    "content_length": "47",
+    "cache_control": "no-store",
+    "cf_cache_status": null,
+    "etag": null,
+    "body_len": 47,
+    "body_preview": "{\"error\":\"not-found\",\"message\":\"Unknown route\"}"
+   },
+   {
+    "path": "data/candles/EURJPY/2019.bin",
+    "status": "HTTP/1.1 404 Not Found",
+    "content_type": "application/json; charset=utf-8",
+    "content_length": "47",
+    "cache_control": "no-store",
+    "cf_cache_status": null,
+    "etag": null,
+    "body_len": 47,
+    "body_preview": "{\"error\":\"not-found\",\"message\":\"Unknown route\"}"
+   },
+   {
+    "path": "data/candles/EURJPY/2020.bin",
+    "status": "HTTP/1.1 404 Not Found",
+    "content_type": "application/json; charset=utf-8",
+    "content_length": "47",
+    "cache_control": "no-store",
+    "cf_cache_status": null,
+    "etag": null,
+    "body_len": 47,
+    "body_preview": "{\"error\":\"not-found\",\"message\":\"Unknown route\"}"
+   },
+   {
+    "path": "data/candles/EURJPY/2021.bin",
+    "status": "HTTP/1.1 404 Not Found",
+    "content_type": "application/json; charset=utf-8",
+    "content_length": "47",
+    "cache_control": "no-store",
+    "cf_cache_status": null,
+    "etag": null,
+    "body_len": 47,
+    "body_preview": "{\"error\":\"not-found\",\"message\":\"Unknown route\"}"
+   },
+   {
+    "path": "data/candles/EURJPY/2022.bin",
+    "status": "HTTP/1.1 404 Not Found",
+    "content_type": "application/json; charset=utf-8",
+    "content_length": "47",
+    "cache_control": "no-store",
+    "cf_cache_status": null,
+    "etag": null,
+    "body_len": 47,
+    "body_preview": "{\"error\":\"not-found\",\"message\":\"Unknown route\"}"
+   },
+   {
+    "path": "data/candles/EURJPY/2023.bin",
+    "status": "HTTP/1.1 404 Not Found",
+    "content_type": "application/json; charset=utf-8",
+    "content_length": "47",
+    "cache_control": "no-store",
+    "cf_cache_status": null,
+    "etag": null,
+    "body_len": 47,
+    "body_preview": "{\"error\":\"not-found\",\"message\":\"Unknown route\"}"
+   },
+   {
+    "path": "data/candles/EURJPY/2024.bin",
+    "status": "HTTP/1.1 404 Not Found",
+    "content_type": "application/json; charset=utf-8",
+    "content_length": "47",
+    "cache_control": "no-store",
+    "cf_cache_status": null,
+    "etag": null,
+    "body_len": 47,
+    "body_preview": "{\"error\":\"not-found\",\"message\":\"Unknown route\"}"
+   },
+   {
+    "path": "data/candles/EURJPY/2025.bin",
+    "status": "HTTP/1.1 404 Not Found",
+    "content_type": "application/json; charset=utf-8",
+    "content_length": "47",
+    "cache_control": "no-store",
+    "cf_cache_status": null,
+    "etag": null,
+    "body_len": 47,
+    "body_preview": "{\"error\":\"not-found\",\"message\":\"Unknown route\"}"
+   },
+   {
+    "path": "data/candles/EURJPY/2026.bin",
+    "status": "HTTP/1.1 404 Not Found",
+    "content_type": "application/json; charset=utf-8",
+    "content_length": "47",
+    "cache_control": "no-store",
+    "cf_cache_status": null,
+    "etag": null,
+    "body_len": 47,
+    "body_preview": "{\"error\":\"not-found\",\"message\":\"Unknown route\"}"
+   },
+   {
+    "path": "data/candles/GBPJPY/2018.bin",
+    "status": "HTTP/1.1 404 Not Found",
+    "content_type": "application/json; charset=utf-8",
+    "content_length": "47",
+    "cache_control": "no-store",
+    "cf_cache_status": null,
+    "etag": null,
+    "body_len": 47,
+    "body_preview": "{\"error\":\"not-found\",\"message\":\"Unknown route\"}"
+   },
+   {
+    "path": "data/candles/GBPJPY/2019.bin",
+    "status": "HTTP/1.1 404 Not Found",
+    "content_type": "application/json; charset=utf-8",
+    "content_length": "47",
+    "cache_control": "no-store",
+    "cf_cache_status": null,
+    "etag": null,
+    "body_len": 47,
+    "body_preview": "{\"error\":\"not-found\",\"message\":\"Unknown route\"}"
+   },
+   {
+    "path": "data/candles/GBPJPY/2020.bin",
+    "status": "HTTP/1.1 404 Not Found",
+    "content_type": "application/json; charset=utf-8",
+    "content_length": "47",
+    "cache_control": "no-store",
+    "cf_cache_status": null,
+    "etag": null,
+    "body_len": 47,
+    "body_preview": "{\"error\":\"not-found\",\"message\":\"Unknown route\"}"
+   },
+   {
+    "path": "data/candles/GBPJPY/2021.bin",
+    "status": "HTTP/1.1 404 Not Found",
+    "content_type": "application/json; charset=utf-8",
+    "content_length": "47",
+    "cache_control": "no-store",
+    "cf_cache_status": null,
+    "etag": null,
+    "body_len": 47,
+    "body_preview": "{\"error\":\"not-found\",\"message\":\"Unknown route\"}"
+   },
+   {
+    "path": "data/candles/GBPJPY/2022.bin",
+    "status": "HTTP/1.1 404 Not Found",
+    "content_type": "application/json; charset=utf-8",
+    "content_length": "47",
+    "cache_control": "no-store",
+    "cf_cache_status": null,
+    "etag": null,
+    "body_len": 47,
+    "body_preview": "{\"error\":\"not-found\",\"message\":\"Unknown route\"}"
+   },
+   {
+    "path": "data/candles/GBPJPY/2023.bin",
+    "status": "HTTP/1.1 404 Not Found",
+    "content_type": "application/json; charset=utf-8",
+    "content_length": "47",
+    "cache_control": "no-store",
+    "cf_cache_status": null,
+    "etag": null,
+    "body_len": 47,
+    "body_preview": "{\"error\":\"not-found\",\"message\":\"Unknown route\"}"
+   },
+   {
+    "path": "data/candles/GBPJPY/2024.bin",
+    "status": "HTTP/1.1 404 Not Found",
+    "content_type": "application/json; charset=utf-8",
+    "content_length": "47",
+    "cache_control": "no-store",
+    "cf_cache_status": null,
+    "etag": null,
+    "body_len": 47,
+    "body_preview": "{\"error\":\"not-found\",\"message\":\"Unknown route\"}"
+   },
+   {
+    "path": "data/candles/GBPJPY/2025.bin",
+    "status": "HTTP/1.1 404 Not Found",
+    "content_type": "application/json; charset=utf-8",
+    "content_length": "47",
+    "cache_control": "no-store",
+    "cf_cache_status": null,
+    "etag": null,
+    "body_len": 47,
+    "body_preview": "{\"error\":\"not-found\",\"message\":\"Unknown route\"}"
+   },
+   {
+    "path": "data/candles/GBPJPY/2026.bin",
+    "status": "HTTP/1.1 404 Not Found",
+    "content_type": "application/json; charset=utf-8",
+    "content_length": "47",
+    "cache_control": "no-store",
+    "cf_cache_status": null,
+    "etag": null,
+    "body_len": 47,
+    "body_preview": "{\"error\":\"not-found\",\"message\":\"Unknown route\"}"
+   },
+   {
+    "path": "data/candles/GC/2018.bin",
+    "status": "HTTP/1.1 404 Not Found",
+    "content_type": "application/json; charset=utf-8",
+    "content_length": "47",
+    "cache_control": "no-store",
+    "cf_cache_status": null,
+    "etag": null,
+    "body_len": 47,
+    "body_preview": "{\"error\":\"not-found\",\"message\":\"Unknown route\"}"
+   },
+   {
+    "path": "data/candles/GC/2019.bin",
+    "status": "HTTP/1.1 404 Not Found",
+    "content_type": "application/json; charset=utf-8",
+    "content_length": "47",
+    "cache_control": "no-store",
+    "cf_cache_status": null,
+    "etag": null,
+    "body_len": 47,
+    "body_preview": "{\"error\":\"not-found\",\"message\":\"Unknown route\"}"
+   },
+   {
+    "path": "data/candles/GC/2020.bin",
+    "status": "HTTP/1.1 404 Not Found",
+    "content_type": "application/json; charset=utf-8",
+    "content_length": "47",
+    "cache_control": "no-store",
+    "cf_cache_status": null,
+    "etag": null,
+    "body_len": 47,
+    "body_preview": "{\"error\":\"not-found\",\"message\":\"Unknown route\"}"
+   },
+   {
+    "path": "data/candles/GC/2021.bin",
+    "status": "HTTP/1.1 404 Not Found",
+    "content_type": "application/json; charset=utf-8",
+    "content_length": "47",
+    "cache_control": "no-store",
+    "cf_cache_status": null,
+    "etag": null,
+    "body_len": 47,
+    "body_preview": "{\"error\":\"not-found\",\"message\":\"Unknown route\"}"
+   },
+   {
+    "path": "data/candles/GC/2022.bin",
+    "status": "HTTP/1.1 404 Not Found",
+    "content_type": "application/json; charset=utf-8",
+    "content_length": "47",
+    "cache_control": "no-store",
+    "cf_cache_status": null,
+    "etag": null,
+    "body_len": 47,
+    "body_preview": "{\"error\":\"not-found\",\"message\":\"Unknown route\"}"
+   },
+   {
+    "path": "data/candles/GC/2023.bin",
+    "status": "HTTP/1.1 404 Not Found",
+    "content_type": "application/json; charset=utf-8",
+    "content_length": "47",
+    "cache_control": "no-store",
+    "cf_cache_status": null,
+    "etag": null,
+    "body_len": 47,
+    "body_preview": "{\"error\":\"not-found\",\"message\":\"Unknown route\"}"
+   },
+   {
+    "path": "data/candles/GC/2024.bin",
+    "status": "HTTP/1.1 404 Not Found",
+    "content_type": "application/json; charset=utf-8",
+    "content_length": "47",
+    "cache_control": "no-store",
+    "cf_cache_status": null,
+    "etag": null,
+    "body_len": 47,
+    "body_preview": "{\"error\":\"not-found\",\"message\":\"Unknown route\"}"
+   },
+   {
+    "path": "data/candles/GC/2025.bin",
+    "status": "HTTP/1.1 404 Not Found",
+    "content_type": "application/json; charset=utf-8",
+    "content_length": "47",
+    "cache_control": "no-store",
+    "cf_cache_status": null,
+    "etag": null,
+    "body_len": 47,
+    "body_preview": "{\"error\":\"not-found\",\"message\":\"Unknown route\"}"
+   },
+   {
+    "path": "data/candles/GC/2026.bin",
+    "status": "HTTP/1.1 404 Not Found",
+    "content_type": "application/json; charset=utf-8",
+    "content_length": "47",
+    "cache_control": "no-store",
+    "cf_cache_status": null,
+    "etag": null,
+    "body_len": 47,
+    "body_preview": "{\"error\":\"not-found\",\"message\":\"Unknown route\"}"
+   },
+   {
+    "path": "data/candles/NQ/2018.bin",
+    "status": "HTTP/1.1 404 Not Found",
+    "content_type": "application/json; charset=utf-8",
+    "content_length": "47",
+    "cache_control": "no-store",
+    "cf_cache_status": null,
+    "etag": null,
+    "body_len": 47,
+    "body_preview": "{\"error\":\"not-found\",\"message\":\"Unknown route\"}"
+   },
+   {
+    "path": "data/candles/NQ/2019.bin",
+    "status": "HTTP/1.1 404 Not Found",
+    "content_type": "application/json; charset=utf-8",
+    "content_length": "47",
+    "cache_control": "no-store",
+    "cf_cache_status": null,
+    "etag": null,
+    "body_len": 47,
+    "body_preview": "{\"error\":\"not-found\",\"message\":\"Unknown route\"}"
+   },
+   {
+    "path": "data/candles/NQ/2020.bin",
+    "status": "HTTP/1.1 404 Not Found",
+    "content_type": "application/json; charset=utf-8",
+    "content_length": "47",
+    "cache_control": "no-store",
+    "cf_cache_status": null,
+    "etag": null,
+    "body_len": 47,
+    "body_preview": "{\"error\":\"not-found\",\"message\":\"Unknown route\"}"
+   },
+   {
+    "path": "data/candles/NQ/2021.bin",
+    "status": "HTTP/1.1 404 Not Found",
+    "content_type": "application/json; charset=utf-8",
+    "content_length": "47",
+    "cache_control": "no-store",
+    "cf_cache_status": null,
+    "etag": null,
+    "body_len": 47,
+    "body_preview": "{\"error\":\"not-found\",\"message\":\"Unknown route\"}"
+   },
+   {
+    "path": "data/candles/NQ/2022.bin",
+    "status": "HTTP/1.1 404 Not Found",
+    "content_type": "application/json; charset=utf-8",
+    "content_length": "47",
+    "cache_control": "no-store",
+    "cf_cache_status": null,
+    "etag": null,
+    "body_len": 47,
+    "body_preview": "{\"error\":\"not-found\",\"message\":\"Unknown route\"}"
+   },
+   {
+    "path": "data/candles/NQ/2023.bin",
+    "status": "HTTP/1.1 404 Not Found",
+    "content_type": "application/json; charset=utf-8",
+    "content_length": "47",
+    "cache_control": "no-store",
+    "cf_cache_status": null,
+    "etag": null,
+    "body_len": 47,
+    "body_preview": "{\"error\":\"not-found\",\"message\":\"Unknown route\"}"
+   },
+   {
+    "path": "data/candles/NQ/2024.bin",
+    "status": "HTTP/1.1 404 Not Found",
+    "content_type": "application/json; charset=utf-8",
+    "content_length": "47",
+    "cache_control": "no-store",
+    "cf_cache_status": null,
+    "etag": null,
+    "body_len": 47,
+    "body_preview": "{\"error\":\"not-found\",\"message\":\"Unknown route\"}"
+   },
+   {
+    "path": "data/candles/NQ/2025.bin",
+    "status": "HTTP/1.1 404 Not Found",
+    "content_type": "application/json; charset=utf-8",
+    "content_length": "47",
+    "cache_control": "no-store",
+    "cf_cache_status": null,
+    "etag": null,
+    "body_len": 47,
+    "body_preview": "{\"error\":\"not-found\",\"message\":\"Unknown route\"}"
+   },
+   {
+    "path": "data/candles/NQ/2026.bin",
+    "status": "HTTP/1.1 404 Not Found",
+    "content_type": "application/json; charset=utf-8",
+    "content_length": "47",
+    "cache_control": "no-store",
+    "cf_cache_status": null,
+    "etag": null,
+    "body_len": 47,
+    "body_preview": "{\"error\":\"not-found\",\"message\":\"Unknown route\"}"
+   },
+   {
+    "path": "data/candles/USDJPY/2018.bin",
+    "status": "HTTP/1.1 404 Not Found",
+    "content_type": "application/json; charset=utf-8",
+    "content_length": "47",
+    "cache_control": "no-store",
+    "cf_cache_status": null,
+    "etag": null,
+    "body_len": 47,
+    "body_preview": "{\"error\":\"not-found\",\"message\":\"Unknown route\"}"
+   },
+   {
+    "path": "data/candles/USDJPY/2019.bin",
+    "status": "HTTP/1.1 404 Not Found",
+    "content_type": "application/json; charset=utf-8",
+    "content_length": "47",
+    "cache_control": "no-store",
+    "cf_cache_status": null,
+    "etag": null,
+    "body_len": 47,
+    "body_preview": "{\"error\":\"not-found\",\"message\":\"Unknown route\"}"
+   },
+   {
+    "path": "data/candles/USDJPY/2020.bin",
+    "status": "HTTP/1.1 404 Not Found",
+    "content_type": "application/json; charset=utf-8",
+    "content_length": "47",
+    "cache_control": "no-store",
+    "cf_cache_status": null,
+    "etag": null,
+    "body_len": 47,
+    "body_preview": "{\"error\":\"not-found\",\"message\":\"Unknown route\"}"
+   },
+   {
+    "path": "data/candles/USDJPY/2021.bin",
+    "status": "HTTP/1.1 404 Not Found",
+    "content_type": "application/json; charset=utf-8",
+    "content_length": "47",
+    "cache_control": "no-store",
+    "cf_cache_status": null,
+    "etag": null,
+    "body_len": 47,
+    "body_preview": "{\"error\":\"not-found\",\"message\":\"Unknown route\"}"
+   },
+   {
+    "path": "data/candles/USDJPY/2022.bin",
+    "status": "HTTP/1.1 404 Not Found",
+    "content_type": "application/json; charset=utf-8",
+    "content_length": "47",
+    "cache_control": "no-store",
+    "cf_cache_status": null,
+    "etag": null,
+    "body_len": 47,
+    "body_preview": "{\"error\":\"not-found\",\"message\":\"Unknown route\"}"
+   },
+   {
+    "path": "data/candles/USDJPY/2023.bin",
+    "status": "HTTP/1.1 404 Not Found",
+    "content_type": "application/json; charset=utf-8",
+    "content_length": "47",
+    "cache_control": "no-store",
+    "cf_cache_status": null,
+    "etag": null,
+    "body_len": 47,
+    "body_preview": "{\"error\":\"not-found\",\"message\":\"Unknown route\"}"
+   },
+   {
+    "path": "data/candles/USDJPY/2024.bin",
+    "status": "HTTP/1.1 404 Not Found",
+    "content_type": "application/json; charset=utf-8",
+    "content_length": "47",
+    "cache_control": "no-store",
+    "cf_cache_status": null,
+    "etag": null,
+    "body_len": 47,
+    "body_preview": "{\"error\":\"not-found\",\"message\":\"Unknown route\"}"
+   },
+   {
+    "path": "data/candles/USDJPY/2025.bin",
+    "status": "HTTP/1.1 404 Not Found",
+    "content_type": "application/json; charset=utf-8",
+    "content_length": "47",
+    "cache_control": "no-store",
+    "cf_cache_status": null,
+    "etag": null,
+    "body_len": 47,
+    "body_preview": "{\"error\":\"not-found\",\"message\":\"Unknown route\"}"
+   },
+   {
+    "path": "data/candles/USDJPY/2026.bin",
+    "status": "HTTP/1.1 404 Not Found",
+    "content_type": "application/json; charset=utf-8",
+    "content_length": "47",
+    "cache_control": "no-store",
+    "cf_cache_status": null,
+    "etag": null,
+    "body_len": 47,
+    "body_preview": "{\"error\":\"not-found\",\"message\":\"Unknown route\"}"
+   },
+   {
+    "path": "data/candles/USTEC/2018.bin",
+    "status": "HTTP/1.1 404 Not Found",
+    "content_type": "application/json; charset=utf-8",
+    "content_length": "47",
+    "cache_control": "no-store",
+    "cf_cache_status": null,
+    "etag": null,
+    "body_len": 47,
+    "body_preview": "{\"error\":\"not-found\",\"message\":\"Unknown route\"}"
+   },
+   {
+    "path": "data/candles/USTEC/2019.bin",
+    "status": "HTTP/1.1 404 Not Found",
+    "content_type": "application/json; charset=utf-8",
+    "content_length": "47",
+    "cache_control": "no-store",
+    "cf_cache_status": null,
+    "etag": null,
+    "body_len": 47,
+    "body_preview": "{\"error\":\"not-found\",\"message\":\"Unknown route\"}"
+   },
+   {
+    "path": "data/candles/USTEC/2020.bin",
+    "status": "HTTP/1.1 404 Not Found",
+    "content_type": "application/json; charset=utf-8",
+    "content_length": "47",
+    "cache_control": "no-store",
+    "cf_cache_status": null,
+    "etag": null,
+    "body_len": 47,
+    "body_preview": "{\"error\":\"not-found\",\"message\":\"Unknown route\"}"
+   },
+   {
+    "path": "data/candles/USTEC/2021.bin",
+    "status": "HTTP/1.1 404 Not Found",
+    "content_type": "application/json; charset=utf-8",
+    "content_length": "47",
+    "cache_control": "no-store",
+    "cf_cache_status": null,
+    "etag": null,
+    "body_len": 47,
+    "body_preview": "{\"error\":\"not-found\",\"message\":\"Unknown route\"}"
+   },
+   {
+    "path": "data/candles/USTEC/2022.bin",
+    "status": "HTTP/1.1 404 Not Found",
+    "content_type": "application/json; charset=utf-8",
+    "content_length": "47",
+    "cache_control": "no-store",
+    "cf_cache_status": null,
+    "etag": null,
+    "body_len": 47,
+    "body_preview": "{\"error\":\"not-found\",\"message\":\"Unknown route\"}"
+   },
+   {
+    "path": "data/candles/USTEC/2023.bin",
+    "status": "HTTP/1.1 404 Not Found",
+    "content_type": "application/json; charset=utf-8",
+    "content_length": "47",
+    "cache_control": "no-store",
+    "cf_cache_status": null,
+    "etag": null,
+    "body_len": 47,
+    "body_preview": "{\"error\":\"not-found\",\"message\":\"Unknown route\"}"
+   },
+   {
+    "path": "data/candles/USTEC/2024.bin",
+    "status": "HTTP/1.1 404 Not Found",
+    "content_type": "application/json; charset=utf-8",
+    "content_length": "47",
+    "cache_control": "no-store",
+    "cf_cache_status": null,
+    "etag": null,
+    "body_len": 47,
+    "body_preview": "{\"error\":\"not-found\",\"message\":\"Unknown route\"}"
+   },
+   {
+    "path": "data/candles/USTEC/2025.bin",
+    "status": "HTTP/1.1 404 Not Found",
+    "content_type": "application/json; charset=utf-8",
+    "content_length": "47",
+    "cache_control": "no-store",
+    "cf_cache_status": null,
+    "etag": null,
+    "body_len": 47,
+    "body_preview": "{\"error\":\"not-found\",\"message\":\"Unknown route\"}"
+   },
+   {
+    "path": "data/candles/USTEC/2026.bin",
+    "status": "HTTP/1.1 404 Not Found",
+    "content_type": "application/json; charset=utf-8",
+    "content_length": "47",
+    "cache_control": "no-store",
+    "cf_cache_status": null,
+    "etag": null,
+    "body_len": 47,
+    "body_preview": "{\"error\":\"not-found\",\"message\":\"Unknown route\"}"
+   },
+   {
+    "path": "data/candles/XAUUSD/2018.bin",
+    "status": "HTTP/1.1 404 Not Found",
+    "content_type": "application/json; charset=utf-8",
+    "content_length": "47",
+    "cache_control": "no-store",
+    "cf_cache_status": null,
+    "etag": null,
+    "body_len": 47,
+    "body_preview": "{\"error\":\"not-found\",\"message\":\"Unknown route\"}"
+   },
+   {
+    "path": "data/candles/XAUUSD/2019.bin",
+    "status": "HTTP/1.1 404 Not Found",
+    "content_type": "application/json; charset=utf-8",
+    "content_length": "47",
+    "cache_control": "no-store",
+    "cf_cache_status": null,
+    "etag": null,
+    "body_len": 47,
+    "body_preview": "{\"error\":\"not-found\",\"message\":\"Unknown route\"}"
+   },
+   {
+    "path": "data/candles/XAUUSD/2020.bin",
+    "status": "HTTP/1.1 404 Not Found",
+    "content_type": "application/json; charset=utf-8",
+    "content_length": "47",
+    "cache_control": "no-store",
+    "cf_cache_status": null,
+    "etag": null,
+    "body_len": 47,
+    "body_preview": "{\"error\":\"not-found\",\"message\":\"Unknown route\"}"
+   },
+   {
+    "path": "data/candles/XAUUSD/2021.bin",
+    "status": "HTTP/1.1 404 Not Found",
+    "content_type": "application/json; charset=utf-8",
+    "content_length": "47",
+    "cache_control": "no-store",
+    "cf_cache_status": null,
+    "etag": null,
+    "body_len": 47,
+    "body_preview": "{\"error\":\"not-found\",\"message\":\"Unknown route\"}"
+   },
+   {
+    "path": "data/candles/XAUUSD/2022.bin",
+    "status": "HTTP/1.1 404 Not Found",
+    "content_type": "application/json; charset=utf-8",
+    "content_length": "47",
+    "cache_control": "no-store",
+    "cf_cache_status": null,
+    "etag": null,
+    "body_len": 47,
+    "body_preview": "{\"error\":\"not-found\",\"message\":\"Unknown route\"}"
+   },
+   {
+    "path": "data/candles/XAUUSD/2023.bin",
+    "status": "HTTP/1.1 404 Not Found",
+    "content_type": "application/json; charset=utf-8",
+    "content_length": "47",
+    "cache_control": "no-store",
+    "cf_cache_status": null,
+    "etag": null,
+    "body_len": 47,
+    "body_preview": "{\"error\":\"not-found\",\"message\":\"Unknown route\"}"
+   },
+   {
+    "path": "data/candles/XAUUSD/2024.bin",
+    "status": "HTTP/1.1 404 Not Found",
+    "content_type": "application/json; charset=utf-8",
+    "content_length": "47",
+    "cache_control": "no-store",
+    "cf_cache_status": null,
+    "etag": null,
+    "body_len": 47,
+    "body_preview": "{\"error\":\"not-found\",\"message\":\"Unknown route\"}"
+   },
+   {
+    "path": "data/candles/XAUUSD/2025.bin",
+    "status": "HTTP/1.1 404 Not Found",
+    "content_type": "application/json; charset=utf-8",
+    "content_length": "47",
+    "cache_control": "no-store",
+    "cf_cache_status": null,
+    "etag": null,
+    "body_len": 47,
+    "body_preview": "{\"error\":\"not-found\",\"message\":\"Unknown route\"}"
+   },
+   {
+    "path": "data/candles/XAUUSD/2026.bin",
+    "status": "HTTP/1.1 404 Not Found",
+    "content_type": "application/json; charset=utf-8",
+    "content_length": "47",
+    "cache_control": "no-store",
+    "cf_cache_status": null,
+    "etag": null,
+    "body_len": 47,
+    "body_preview": "{\"error\":\"not-found\",\"message\":\"Unknown route\"}"
+   }
+  ]
+ },
+ "hereNow": {
+  "manifest": "404",
+  "DE40/2018.bin": "404"
+ },
+ "previewUrls": {
+  "wranglerJsoncPreviewUrls": "unset",
+  "versionsView": "no preview URL printed",
+  "deploymentsList": "no preview URL printed",
+  "finding": "No Worker preview/version URL configured or advertised for this deployment"
+ },
+ "unrelated": {
+  "root": "121377 bytes SHA-256 7b98f497004aae03 (unchanged)",
+  "js/app.js": "597786 bytes SHA-256 169ffb9a48bd037f (unchanged)",
+  "css/app.css": "214980 bytes SHA-256 6487cff9c9794a11 (unchanged)",
+  "resources": {
+   "data/strategies.json": 200,
+   "data/strategy-trades.json": 200,
+   "data/strategy-profiles.json": 200,
+   "api/ai/health": 200
+  },
+  "browser": "EdgeOS \u2014 Overview loaded via chrome-devtools; 6 app requests 200; data/candles/manifest.json 404 no-store; console 503 on /api/ai/models pre-existing unrelated upstream"
+ },
+ "pending": [
+  "24h re-exposure probe due after 2026-12-22T08:46:57Z",
+  "third-party copies already downloaded cannot be recalled"
+ ],
+ "rollback": {
+  "steps": [
+   "git revert 78cb354f6e519348d0a4ffdd07a9e6b438109805",
+   "push normal (no force)",
+   "deploy Worker from exact LF git archive of revert commit per docs/DEPLOYMENT.md",
+   "verify version and probes; note rollback restores public delivery of the 73 files"
+  ]
+ }
+}
