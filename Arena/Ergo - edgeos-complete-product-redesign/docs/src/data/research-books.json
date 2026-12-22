@@ -1,0 +1,85 @@
+[
+  {
+    "platform": "NT8",
+    "role": "Standard live",
+    "strategies": [
+      "Opening-Shock Continuation",
+      "Overnight Bias ORB",
+      "Sigma ORB",
+      "Vault Break"
+    ]
+  },
+  {
+    "platform": "NT8",
+    "role": "Challenge",
+    "strategies": [
+      "FVG Duo",
+      "Flash ORB",
+      "Gold ORB (RBE)",
+      "Sigma ORB"
+    ]
+  },
+  {
+    "platform": "NT8",
+    "role": "Funded",
+    "strategies": [
+      "NQ Precision Bot",
+      "Opening-Shock Continuation",
+      "Sigma ORB",
+      "Vault Break"
+    ],
+    "note": "Statistical screen only. NQ Precision Bot fails Tradeify's microscalping rule."
+  },
+  {
+    "platform": "NT8",
+    "role": "Recovery score",
+    "strategies": [
+      "Flash ORB",
+      "Gold ORB (RBE)",
+      "Opening-Shock Continuation",
+      "Sigma ORB"
+    ],
+    "note": "A ranking label, not approval to trade near the loss limit."
+  },
+  {
+    "platform": "MT5",
+    "role": "Standard live",
+    "strategies": [
+      "Gold X9",
+      "GotobiFix EURJPY",
+      "GotobiFix USDJPY",
+      "Tokyo Coil"
+    ]
+  },
+  {
+    "platform": "MT5",
+    "role": "Challenge",
+    "strategies": [
+      "Gold X9",
+      "GotobiFix EURJPY",
+      "GotobiFix USDJPY",
+      "Open Drive"
+    ]
+  },
+  {
+    "platform": "MT5",
+    "role": "Funded",
+    "strategies": [
+      "Flash ORB",
+      "Gold ORB (RBE)",
+      "GotobiFix USDJPY",
+      "Tokyo Coil"
+    ]
+  },
+  {
+    "platform": "MT5",
+    "role": "Recovery score",
+    "strategies": [
+      "Gold ORB (RBE)",
+      "GotobiFix EURJPY",
+      "Tokyo Coil",
+      "Vault Break"
+    ],
+    "note": "Not a near-floor recovery recommendation."
+  }
+]

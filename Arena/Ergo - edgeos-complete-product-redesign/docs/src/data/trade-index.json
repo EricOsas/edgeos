@@ -1,0 +1,72 @@
+[
+  {
+    "slug": "nt8-sigma-orb",
+    "key": "NT8::Sigma ORB",
+    "rows": 1066
+  },
+  {
+    "slug": "nt8-fvg-duo",
+    "key": "NT8::FVG Duo",
+    "rows": 1407
+  },
+  {
+    "slug": "nt8-gold-orb-rbe",
+    "key": "NT8::Gold ORB (RBE)",
+    "rows": 1216
+  },
+  {
+    "slug": "nt8-open-drive",
+    "key": "NT8::Open Drive",
+    "rows": 1760
+  },
+  {
+    "slug": "nt8-overnight-bias-orb",
+    "key": "NT8::Overnight Bias ORB",
+    "rows": 673
+  },
+  {
+    "slug": "nt8-flash-orb",
+    "key": "NT8::Flash ORB",
+    "rows": 1207
+  },
+  {
+    "slug": "nt8-vault-break",
+    "key": "NT8::Vault Break",
+    "rows": 1443
+  },
+  {
+    "slug": "nt8-vwap-pullback",
+    "key": "NT8::VWAP Pullback",
+    "rows": 657
+  },
+  {
+    "slug": "nt8-opening-shock-continuation",
+    "key": "NT8::Opening-Shock Continuation",
+    "rows": 482
+  },
+  {
+    "slug": "mt5-gotobifix-eurjpy",
+    "key": "MT5::GotobiFix EURJPY",
+    "rows": 946
+  },
+  {
+    "slug": "mt5-gotobifix-gbpjpy",
+    "key": "MT5::GotobiFix GBPJPY",
+    "rows": 953
+  },
+  {
+    "slug": "mt5-gotobifix-usdjpy",
+    "key": "MT5::GotobiFix USDJPY",
+    "rows": 952
+  },
+  {
+    "slug": "nt8-nq-precision-bot",
+    "key": "NT8::NQ Precision Bot",
+    "rows": 688
+  },
+  {
+    "slug": "mt5-nq-precision-bot",
+    "key": "MT5::NQ Precision Bot",
+    "rows": 796
+  }
+]

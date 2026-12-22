@@ -1,0 +1,176 @@
+[
+  {
+    "slug": "mt5-gold-x9-very-high",
+    "key": "MT5::Gold X9 (Very high)",
+    "rawPoints": 1795,
+    "normalizedPoints": 1632
+  },
+  {
+    "slug": "mt5-gold-x9-high",
+    "key": "MT5::Gold X9 (High)",
+    "rawPoints": 1795,
+    "normalizedPoints": 908
+  },
+  {
+    "slug": "mt5-gold-x9-moderate",
+    "key": "MT5::Gold X9 (Moderate)",
+    "rawPoints": 1795,
+    "normalizedPoints": 878
+  },
+  {
+    "slug": "mt5-gold-x9-low",
+    "key": "MT5::Gold X9 (Low)",
+    "rawPoints": 1795,
+    "normalizedPoints": 812
+  },
+  {
+    "slug": "mt5-gold-x9-extremely-low",
+    "key": "MT5::Gold X9 (Extremely low)",
+    "rawPoints": 1795,
+    "normalizedPoints": 232
+  },
+  {
+    "slug": "mt5-tokyo-coil",
+    "key": "MT5::Tokyo Coil",
+    "rawPoints": 1795,
+    "normalizedPoints": 782
+  },
+  {
+    "slug": "nt8-sigma-orb",
+    "key": "NT8::Sigma ORB",
+    "rawPoints": 2052,
+    "normalizedPoints": 1040
+  },
+  {
+    "slug": "nt8-fvg-duo",
+    "key": "NT8::FVG Duo",
+    "rawPoints": 2052,
+    "normalizedPoints": 1339
+  },
+  {
+    "slug": "nt8-gold-orb-rbe",
+    "key": "NT8::Gold ORB (RBE)",
+    "rawPoints": 2052,
+    "normalizedPoints": 901
+  },
+  {
+    "slug": "nt8-open-drive",
+    "key": "NT8::Open Drive",
+    "rawPoints": 2052,
+    "normalizedPoints": 1760
+  },
+  {
+    "slug": "mt5-noise-band-momentum",
+    "key": "MT5::Noise Band Momentum",
+    "rawPoints": 1795,
+    "normalizedPoints": 791
+  },
+  {
+    "slug": "nt8-overnight-bias-orb",
+    "key": "NT8::Overnight Bias ORB",
+    "rawPoints": 2052,
+    "normalizedPoints": 606
+  },
+  {
+    "slug": "mt5-open-drive",
+    "key": "MT5::Open Drive",
+    "rawPoints": 1795,
+    "normalizedPoints": 1753
+  },
+  {
+    "slug": "mt5-gold-orb-rbe",
+    "key": "MT5::Gold ORB (RBE)",
+    "rawPoints": 1795,
+    "normalizedPoints": 861
+  },
+  {
+    "slug": "nt8-flash-orb",
+    "key": "NT8::Flash ORB",
+    "rawPoints": 2052,
+    "normalizedPoints": 1207
+  },
+  {
+    "slug": "mt5-fvg-duo",
+    "key": "MT5::FVG Duo",
+    "rawPoints": 1795,
+    "normalizedPoints": 1191
+  },
+  {
+    "slug": "nt8-vault-break",
+    "key": "NT8::Vault Break",
+    "rawPoints": 2052,
+    "normalizedPoints": 685
+  },
+  {
+    "slug": "mt5-overnight-bias-orb",
+    "key": "MT5::Overnight Bias ORB",
+    "rawPoints": 1795,
+    "normalizedPoints": 643
+  },
+  {
+    "slug": "mt5-vault-break",
+    "key": "MT5::Vault Break",
+    "rawPoints": 1795,
+    "normalizedPoints": 731
+  },
+  {
+    "slug": "nt8-vwap-pullback",
+    "key": "NT8::VWAP Pullback",
+    "rawPoints": 2052,
+    "normalizedPoints": 657
+  },
+  {
+    "slug": "nt8-opening-shock-continuation",
+    "key": "NT8::Opening-Shock Continuation",
+    "rawPoints": 2052,
+    "normalizedPoints": 482
+  },
+  {
+    "slug": "mt5-gotobifix-eurjpy",
+    "key": "MT5::GotobiFix EURJPY",
+    "rawPoints": 1795,
+    "normalizedPoints": 488
+  },
+  {
+    "slug": "mt5-gotobifix-gbpjpy",
+    "key": "MT5::GotobiFix GBPJPY",
+    "rawPoints": 1795,
+    "normalizedPoints": 488
+  },
+  {
+    "slug": "mt5-gotobifix-usdjpy",
+    "key": "MT5::GotobiFix USDJPY",
+    "rawPoints": 1795,
+    "normalizedPoints": 488
+  },
+  {
+    "slug": "mt5-opening-shock-continuation",
+    "key": "MT5::Opening-Shock Continuation",
+    "rawPoints": 1795,
+    "normalizedPoints": 495
+  },
+  {
+    "slug": "mt5-sigma-orb",
+    "key": "MT5::Sigma ORB",
+    "rawPoints": 1795,
+    "normalizedPoints": 1728
+  },
+  {
+    "slug": "mt5-flash-orb",
+    "key": "MT5::Flash ORB",
+    "rawPoints": 1795,
+    "normalizedPoints": 1140
+  },
+  {
+    "slug": "nt8-nq-precision-bot",
+    "key": "NT8::NQ Precision Bot",
+    "rawPoints": 2052,
+    "normalizedPoints": 688
+  },
+  {
+    "slug": "mt5-nq-precision-bot",
+    "key": "MT5::NQ Precision Bot",
+    "rawPoints": 1795,
+    "normalizedPoints": 795
+  }
+]
