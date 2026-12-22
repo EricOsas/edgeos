@@ -1,0 +1,54 @@
+"use client";
+
+import Link from "next/link";
+import { AlertTriangle, ArrowRight, ArrowUpRight, CheckCircle2, ChevronDown, CircleDollarSign, FileClock, ShieldAlert } from "lucide-react";
+import { useMemo, useState } from "react";
+import { EmptyState, PageHeader, SectionHeader } from "./ui";
+import { accounts, researchBooks, the5ersCadence } from "@/lib/research";
+import { getStrategy } from "@/lib/strategies";
+import { suitabilityChecks } from "@/lib/suitability";
+import { money, percent, strategyHref } from "@/lib/format";
+
+export function AccountsWorkspace({ initialAccount }: { initialAccount?: string }) {
+  const [selectedId, setSelectedId] = useState(accounts.some((account) => account.id === initialAccount) ? initialAccount! : "the5ers");
+  const [status, setStatus] = useState("All");
+  const [platform, setPlatform] = useState("All");
+  const [bookChoice, setBookChoice] = useState("configured");
+  const account = accounts.find((item) => item.id === selectedId) ?? accounts[0];
+  const filtered = accounts.filter((item) => (status === "All" || item.status === status) && (platform === "All" || item.platform === platform));
+  const selectedBook = researchBooks.find((book) => book.id === bookChoice);
+  const sleeveIds = selectedBook?.sleeveIds ?? account.sleeveIds;
+  const checks = useMemo(() => suitabilityChecks(account, sleeveIds, account.id === "the5ers" ? 52.78 : 100), [account, sleeveIds]);
+
+  return <div className="page-wrap">
+    <PageHeader title="Accounts and prop firms" description="Account rules, configured books and dated evidence remain separate" actions={<Link href={`/deployments?account=${account.id}`} className="btn btn-primary">Create deployment plan<ArrowRight size={14} /></Link>} />
+    <div className="grid gap-5 xl:grid-cols-[330px_minmax(0,1fr)]">
+      <aside>
+        <div className="panel mb-2 flex gap-2 p-2"><select className="select" value={status} onChange={(event) => setStatus(event.target.value)} aria-label="Account status"><option>All</option><option>Live</option><option>Configured</option><option>Simulation only</option></select><select className="select" value={platform} onChange={(event) => setPlatform(event.target.value)} aria-label="Account platform"><option>All</option><option>MT5</option><option>NT8</option></select></div>
+        <div className="panel overflow-hidden">{filtered.map((item) => <button key={item.id} onClick={() => { setSelectedId(item.id); setBookChoice("configured"); }} className={`w-full border-b border-[var(--line)] p-3.5 text-left last:border-0 ${item.id === selectedId ? "bg-[rgba(var(--accent-rgb),.06)]" : "hover:bg-[var(--surface-hover)]"}`}><div className="flex items-center gap-2"><span className={`status-dot ${item.status === "Live" ? "text-accent" : item.status === "Configured" ? "text-warning" : "text-muted"}`} /><span className="flex-1 text-xs font-medium">{item.firm}</span><span className="badge">{item.platform}</span></div><div className="mt-1.5 text-[11px] text-soft">{item.name}</div><div className="mt-2 flex items-center justify-between gap-2 text-[9px] text-muted"><span>{item.kind}</span><span>{item.balance === null ? "Balance —" : money(item.balance, 2)}</span></div></button>)}{!filtered.length && <div className="p-5 text-center text-xs text-soft">No accounts match these filters.</div>}</div>
+        <div className="notice mt-3"><ShieldAlert size={15} className="mt-0.5 shrink-0 text-warning" /><span>Live and configured real-money accounts can trade real funds through external terminals. EdgeOS monitors and supports decisions; it does not place orders.</span></div>
+      </aside>
+
+      <main className="min-w-0">
+        <div className="panel">
+          <div className="flex flex-col gap-3 border-b border-[var(--line)] p-4 sm:flex-row sm:items-start"><div><div className="flex flex-wrap items-center gap-2"><h2 className="text-lg font-medium tracking-[-.02em]">{account.firm} · {account.name}</h2><span className={`badge ${account.status === "Live" ? "badge-accent" : account.status === "Configured" ? "badge-warning" : ""}`}>{account.status}</span></div><div className="mt-1 text-[11px] text-muted">{account.accountLabel} · {account.stage}</div></div><a href={account.source} target="_blank" rel="noreferrer" className="btn btn-sm sm:ml-auto">Open source<ArrowUpRight size={12} /></a></div>
+          <div className="grid grid-cols-2 gap-px bg-[var(--line)] lg:grid-cols-4">{account.headline.map((item) => <div key={item.label} className="bg-[var(--bg-elevated)] p-4"><div className="text-[9px] uppercase tracking-wider text-muted">{item.label}</div><div className="metric mt-1.5 text-sm text-[var(--text)]">{item.value}</div></div>)}</div>
+          <div className="grid gap-4 p-4 sm:grid-cols-[1fr_1.2fr]"><div><div className="section-label">Last recorded balance</div><div className="metric mt-2 text-xl">{account.balance === null ? "Unavailable" : money(account.balance, 2)}</div><div className="mt-1 text-[10px] text-muted">{account.balanceAsOf ?? "No current balance evidence is presented"}</div></div><div><div className="section-label">Risk configuration</div><p className="mt-2 text-[11px] leading-relaxed text-soft">{account.riskModel}</p></div></div>
+        </div>
+
+        <section className="workspace-section"><SectionHeader label="Account rules" title="The constraints that actually apply here" copy="Do not transfer these limits to another firm or account stage." /><div className="panel overflow-hidden"><table className="data-table"><tbody>{account.rules.map((rule) => <tr key={rule.label}><td className="primary-cell w-[35%]">{rule.label}</td><td>{rule.value}{rule.note && <div className="mt-0.5 text-[10px] text-muted">{rule.note}</div>}</td></tr>)}</tbody></table></div></section>
+
+        <section className="workspace-section"><SectionHeader label="Book suitability" title="Check a configured or published book" copy="Explicit rule checks only. A green check is not account approval." action={<select className="select w-auto max-w-[260px]" value={bookChoice} onChange={(event) => setBookChoice(event.target.value)}><option value="configured">Configured account book</option>{researchBooks.filter((book) => book.platform === account.platform).map((book) => <option key={book.id} value={book.id}>{book.name}</option>)}</select>} />
+          <div className="grid gap-4 lg:grid-cols-[1fr_1fr]"><div className="panel divide-y divide-[var(--line)]">{checks.map((check) => <div key={check.label} className="flex items-start gap-2.5 p-3"><span className={`mt-1 status-dot ${check.status === "pass" ? "text-accent" : check.status === "fail" ? "text-danger" : "text-warning"}`} /><div><div className="text-[11px] font-medium">{check.label}</div><p className="mt-0.5 text-[10px] leading-relaxed text-soft">{check.detail}</p></div></div>)}</div><div className="panel divide-y divide-[var(--line)]">{sleeveIds.map((id) => { const strategy = getStrategy(id)!; return <Link key={id} href={strategyHref(id)} className="flex items-center gap-3 px-3 py-2.5 hover:bg-[var(--surface-hover)]"><div className="min-w-0 flex-1"><div className="truncate text-[11px] font-medium">{strategy.name}</div><div className="text-[9px] text-muted">{strategy.instrument}</div></div><ArrowRight size={12} className="text-muted" /></Link>; })}</div></div>
+        </section>
+
+        {account.id === "the5ers" && <section className="workspace-section"><SectionHeader label="Risk / cadence trade-off" title="What faster funding costs in breach probability" copy="Published 5,000-path estimates. The current 0.15% dial is a policy choice, not an optimal-return claim." /><div className="panel table-scroll"><table className="data-table min-w-[640px]"><thead><tr><th>Risk / sleeve</th><th className="text-right">Reach funded</th><th className="text-right">Evaluation breach</th><th className="text-right">First payout</th><th className="text-right">Median days</th></tr></thead><tbody>{the5ersCadence.map((row) => <tr key={row.risk} className={row.risk === .15 ? "bg-[rgba(var(--accent-rgb),.05)]" : ""}><td className="data-cell primary-cell">{row.risk.toFixed(2)}%{row.risk === .15 && <span className="badge badge-accent ml-2">Current</span>}</td><td className="data-cell text-right">{percent(row.reachFunded)}</td><td className="data-cell text-right text-warning">{percent(row.breach)}</td><td className="data-cell text-right">{percent(row.payout)}</td><td className="data-cell text-right">{row.days}</td></tr>)}</tbody></table></div></section>}
+
+        <section className="workspace-section"><SectionHeader label="Stored history" title="Dated operational evidence" copy="Terminal captures and parity reviews prove different things. Open the original record before treating an issue as resolved." /><div className="space-y-2">{account.evidence.map((item) => <details key={item.title} className="panel group overflow-hidden"><summary className="flex cursor-pointer list-none items-center gap-3 p-3.5 hover:bg-[var(--surface-hover)]"><FileClock size={15} className="shrink-0 text-accent" /><div className="min-w-0 flex-1"><div className="text-xs font-medium">{item.title}</div><div className="mt-0.5 text-[10px] text-muted">{item.date}</div></div><ChevronDown size={14} className="text-muted transition-transform group-open:rotate-180" /></summary><div className="border-t border-[var(--line)] p-4"><p className="text-[11px] leading-relaxed text-soft">{item.detail}</p><a href={item.href} target="_blank" rel="noreferrer" className="mt-3 inline-flex items-center gap-1 text-[11px] text-accent">Read original evidence<ArrowUpRight size={12} /></a></div></details>)}</div></section>
+
+        <section className="workspace-section"><SectionHeader label="Known limits" title="What remains unverified" /><div className="space-y-2">{account.limitations.map((limitation) => <div key={limitation} className="notice notice-warning"><AlertTriangle size={14} className="mt-0.5 shrink-0" />{limitation}</div>)}</div></section>
+      </main>
+    </div>
+    <section className="workspace-section"><SectionHeader label="Evidence types" title="What an account state means" /><div className="grid gap-3 md:grid-cols-3">{[{ icon: CircleDollarSign, title: "Balance", copy: "Shown only with a dated capture. An empty balance is not zero and a connected terminal is not proof of complete history." },{ icon: CheckCircle2, title: "Configured", copy: "A book, EA preset or terminal manifest can be ready without any trade having executed. Moneta is in this state." },{ icon: ShieldAlert, title: "Live", copy: "Live status points to terminal evidence, not autonomous EdgeOS execution. Review captures, open issues and source files." }].map((item) => <div className="surface-soft p-4" key={item.title}><item.icon size={17} className="text-accent" /><div className="mt-3 text-xs font-medium">{item.title}</div><p className="mt-1.5 text-[11px] leading-relaxed text-soft">{item.copy}</p></div>)}</div></section>
+  </div>;
+}
