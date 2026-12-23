@@ -1,3 +1,12 @@
+## 2026-12-23 — Restored pending UI polish fixes & Per-trade range behavior on `main`
+
+- **Restored from lost `port-v2` worktree notes (excluding rejected flat Overview KPI bar):**
+  - `index.html`: moved `#acc-how-card` inside `#acc-source-view` so it hides past the Sources page; bumped cache tokens `css/app.css?v=95bb5730cc70`, `js/app.js?v=3bdf6365c492`.
+  - `css/app.css`: added `.showcase-sticky` opaque shield, `36px`/`28px` toolbar control parity, Library list `.lib-card-side` overlap fix + `.list-head` spacing, Card/Tile density tracks, `.recent-trades` centering, responsive `table-layout: fixed` `.monthly-table`, right-aligned `.lib-selectors`/`.dd-pager-actions`/`.research-actions`, flattened `#acc-provider-view .acc-provider-head` + bordered `.login-grid > *`, `.prop-sub` subtitle styling, clean single-chevron styling for `#monitor-sort` & Gold X9 frequency `<select>`, and full-width row reflow for expanded `#lib-filter`.
+  - `js/app.js`: split `#prop-summary` date / `"peak to trough"` qualifiers into `<span class="prop-sub">`; fixed `detailPerTradeSeries()` to filter trades to `STATE.timeRange` and removed the capture listener that forced `STATE.detailBasis = "daily"` on range clicks.
+- **Verification:** `node --check js/app.js` PASS; `tests/heading-outline-check.mjs` PASS (CSP hashes verified); `tests/strategy-data-check.mjs` PASS (14,246 trades / 29 strategies); `tests/library-view.test.mjs` PASS (12/12).
+- **Left queued for Kimi overhaul:** canonical single-variant portfolio aggregation (`Gold X9` 5-tier sum in `build_data.py`), richer Overview card layout, duplicate View options cleanup inside `#lib-options`.
+
 ## 2026-12-23 — Ported archived OpenCode fixes, deleted `_archive/`
 
 - **Archived work reconciled & cleared:** Audited `C:\Users\Administrator\Documents\Websites\_archive\edgeos-opencode-worktrees-2026-12-22\`. Ported the 3 valuable unmerged fixes from `fix-priv-01-remediation`:

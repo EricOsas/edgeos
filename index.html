@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="description" content="EdgeOS — private trading research and operating system">
+<meta name="description" content="EdgeOS â€” private trading research and operating system">
 <meta name="color-scheme" content="dark light">
 <meta name="edgeos-ai-endpoint" content="https://edgeos-ai.osamwonyi10.workers.dev">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
@@ -26,7 +26,7 @@
   .card-head h2:not(.acc-page-title) { font-size: 16px; font-weight: 600; color: var(--text); letter-spacing: 0; overflow-wrap: anywhere; }
   :where(.canvas.compact) .card-head h2:not(.acc-page-title) { font-size: 14px; }
 </style>
-<title>EdgeOS — Overview</title>
+<title>EdgeOS â€” Overview</title>
 <script>
   const startupRoot = document.documentElement;
   startupRoot.classList.add('app-loading');
@@ -47,7 +47,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&family=Source+Serif+4:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/app.css?v=6487cff9c979">
+<link rel="stylesheet" href="css/app.css?v=95bb5730cc70">
 <script>
   if ('serviceWorker' in navigator) {
     const hadController = !!navigator.serviceWorker.controller;
@@ -66,7 +66,7 @@
     <span class="startup-logo-fill">edge<span>os</span></span>
     <span class="startup-logo-outline">edge<span>os</span></span>
   </div>
-  <span id="app-startup-status" class="sr-only" role="status">Loading EdgeOS…</span>
+  <span id="app-startup-status" class="sr-only" role="status">Loading EdgeOSâ€¦</span>
   <div id="app-startup-error" hidden>
     <p role="alert">EdgeOS could not start.</p>
     <button class="btn ghost" id="app-startup-reload" type="button">Reload page</button>
@@ -202,7 +202,7 @@
         <div class="lib-search-panel" id="lib-search-panel" hidden>
           <div class="lib-search-field">
             <label for="lib-filter" class="sr-only">Search strategies by name, platform or instrument</label>
-            <input id="lib-filter" name="strategy-search" type="search" placeholder="Search strategies…" maxlength="120" autocomplete="off" autocapitalize="none" spellcheck="false">
+            <input id="lib-filter" name="strategy-search" type="search" placeholder="Search strategiesâ€¦" maxlength="120" autocomplete="off" autocapitalize="none" spellcheck="false">
             <button type="button" class="lib-search-clear" id="lib-search-clear" aria-label="Clear search" title="Clear search" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg></button>
           </div>
         </div>
@@ -223,12 +223,12 @@
         <div class="lib-options-head"><h1 id="lib-options-title">Library options</h1><form method="dialog"><button type="submit" value="close" class="lib-icon" aria-label="Close Library options"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg></button></form></div>
         <label class="list-sort-field" for="lib-sort">Sort by
           <select id="lib-sort">
-            <option value="name-asc">Name · A–Z</option><option value="name-desc">Name · Z–A</option>
-            <option value="pnl-desc">Recorded net P&amp;L · high to low</option><option value="pnl-asc">Recorded net P&amp;L · low to high</option>
-            <option value="dd-desc">Max drawdown · largest first</option><option value="dd-asc">Max drawdown · smallest first</option>
-            <option value="pf-desc">Daily profit factor · high to low</option><option value="pf-asc">Daily profit factor · low to high</option>
-            <option value="sharpe-desc">Sharpe · high to low</option><option value="sharpe-asc">Sharpe · low to high</option>
-            <option value="trades-desc">Trade count · high to low</option><option value="trades-asc">Trade count · low to high</option>
+            <option value="name-asc">Name Â· Aâ€“Z</option><option value="name-desc">Name Â· Zâ€“A</option>
+            <option value="pnl-desc">Recorded net P&amp;L Â· high to low</option><option value="pnl-asc">Recorded net P&amp;L Â· low to high</option>
+            <option value="dd-desc">Max drawdown Â· largest first</option><option value="dd-asc">Max drawdown Â· smallest first</option>
+            <option value="pf-desc">Daily profit factor Â· high to low</option><option value="pf-asc">Daily profit factor Â· low to high</option>
+            <option value="sharpe-desc">Sharpe Â· high to low</option><option value="sharpe-asc">Sharpe Â· low to high</option>
+            <option value="trades-desc">Trade count Â· high to low</option><option value="trades-asc">Trade count Â· low to high</option>
             <option value="date-desc">Latest recorded period first</option><option value="date-asc">Oldest recorded period first</option>
           </select>
         </label>
@@ -282,7 +282,7 @@
           </div>
           <div class="chat-context" id="chat-context" hidden>
             <a id="chat-context-link" href="#research"></a>
-            <span class="small muted-label">Local association · no automatic data sharing</span>
+            <span class="small muted-label">Local association Â· no automatic data sharing</span>
           </div>
           <div class="chat" id="chat">
             <div class="chat-head" id="chat-head" hidden>
@@ -290,14 +290,14 @@
               <span class="small muted-label">Advisory review</span>
             </div>
             <div class="chat-hero" id="chat-hero">
-              <span class="pill neu" id="ai-status">Checking AI…</span>
+              <span class="pill neu" id="ai-status">Checking AIâ€¦</span>
               <p class="chat-greeting">What would you like to work through?</p>
             </div>
             <div class="chat-gap"></div>
             <div class="chat-thread" id="ai-thread" role="log" aria-live="polite"></div>
             <div class="chat-dock" id="chat-dock">
             <form class="chat-composer" id="ai-form">
-              <textarea id="ai-input" rows="1" placeholder="Describe a strategy hypothesis…" aria-label="Strategy thesis" aria-describedby="ai-note" disabled></textarea>
+              <textarea id="ai-input" rows="1" placeholder="Describe a strategy hypothesisâ€¦" aria-label="Strategy thesis" aria-describedby="ai-note" disabled></textarea>
               <div class="chat-actions">
                 <span class="chat-send">
                   <select id="ai-model" name="model" aria-label="Model" disabled><option>Not connected</option></select>
@@ -346,11 +346,11 @@
                 <label class="sr-search"><span class="sr-only">Search research strategies</span><input id="research-index-search" type="search" placeholder="Search your research" maxlength="160"></label>
                 <select id="research-index-platform" aria-label="Filter by implementation"><option value="all">All implementations</option><option value="NT8">NinjaTrader 8</option><option value="MT5">MetaTrader 5</option></select>
                 <select id="research-index-sort" aria-label="Sort research strategies">
-                  <option value="name-asc">Sort: Name · A–Z</option><option value="name-desc">Sort: Name · Z–A</option>
-                  <option value="pnl-desc">Sort: Net P&amp;L · high to low</option><option value="pnl-asc">Sort: Net P&amp;L · low to high</option>
-                  <option value="dd-desc">Sort: Max DD · largest first</option><option value="dd-asc">Sort: Max DD · smallest first</option>
-                  <option value="sharpe-desc">Sort: Sharpe · high to low</option><option value="sharpe-asc">Sort: Sharpe · low to high</option>
-                  <option value="trades-desc">Sort: Trade count · high to low</option><option value="trades-asc">Sort: Trade count · low to high</option>
+                  <option value="name-asc">Sort: Name Â· Aâ€“Z</option><option value="name-desc">Sort: Name Â· Zâ€“A</option>
+                  <option value="pnl-desc">Sort: Net P&amp;L Â· high to low</option><option value="pnl-asc">Sort: Net P&amp;L Â· low to high</option>
+                  <option value="dd-desc">Sort: Max DD Â· largest first</option><option value="dd-asc">Sort: Max DD Â· smallest first</option>
+                  <option value="sharpe-desc">Sort: Sharpe Â· high to low</option><option value="sharpe-asc">Sort: Sharpe Â· low to high</option>
+                  <option value="trades-desc">Sort: Trade count Â· high to low</option><option value="trades-asc">Sort: Trade count Â· low to high</option>
                 </select>
                 <div class="view-switch" role="group" aria-label="Research view">
                   <button type="button" data-sr-view-btn="cards" aria-pressed="true" aria-label="Card view" title="Card view"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="8" height="16" rx="1.5"/><rect x="13" y="4" width="8" height="16" rx="1.5"/><path d="m5 13 2-3 2 1m6 4 2-3 2 1"/></svg></button>
@@ -358,7 +358,7 @@
                 </div>
               </div>
             </div>
-            <p class="sr-index-hint">Only strategies you add appear here, one card each. Opening a card picks the build — NT8, MT5 or both — before the record files, preset and deployments open.</p>
+            <p class="sr-index-hint">Only strategies you add appear here, one card each. Opening a card picks the build â€” NT8, MT5 or both â€” before the record files, preset and deployments open.</p>
             <p class="sr-index-hint">Files, notes and linked AI sessions stay in this browser; recorded results remain references to the Strategy Library. Keep credentials and proprietary source out of project files.</p>
             <div id="research-index-grid" class="lib-cards cards sr-grid"></div>
             <div class="sr-index-empty" id="sr-index-empty" hidden>
@@ -544,10 +544,10 @@
                 <section class="sr-frame" aria-labelledby="sr-meta-heading">
                   <div class="sr-frame-head"><div><h3 id="sr-meta-heading">Metadata</h3><p class="sr-frame-sub">Read from the exact Library record and this browser's project store.</p></div></div>
                   <dl class="sr-meta-list">
-                    <div><dt>Strategy ID</dt><dd id="sr-meta-id">—</dd></div>
-                    <div><dt>Files</dt><dd id="sr-meta-files">—</dd></div>
-                    <div><dt>Recorded period</dt><dd id="sr-meta-period">—</dd></div>
-                    <div><dt>Attached records</dt><dd id="sr-meta-records">—</dd></div>
+                    <div><dt>Strategy ID</dt><dd id="sr-meta-id">â€”</dd></div>
+                    <div><dt>Files</dt><dd id="sr-meta-files">â€”</dd></div>
+                    <div><dt>Recorded period</dt><dd id="sr-meta-period">â€”</dd></div>
+                    <div><dt>Attached records</dt><dd id="sr-meta-records">â€”</dd></div>
                   </dl>
                 </section>
                 <section class="sr-frame sr-danger" aria-labelledby="sr-danger-heading">
@@ -578,8 +578,7 @@
           </form>
           <div id="acc-provider-grid" class="src-grid" role="list" aria-label="Account sources"></div>
         </div>
-      </div>
-      <details class="acc-disclosure" id="acc-how-card">
+        <details class="acc-disclosure" id="acc-how-card">
  <summary><strong>How linking works</strong></summary>
  <div class="acc-disclosure-body acc-how-body">
  <p class="acc-how-lead">EdgeOS reads accounts through Myfxbook. The Myfxbook site credential is stored encrypted; EdgeOS never receives or stores a broker password. Sync is explicit and read-only, so research and prop-firm books never become account executions.</p>
@@ -591,9 +590,10 @@
  <p class="acc-how-note">Direct MT5 is not available on this deployment. Portfolio holds Accounts and optional prop-firm books separately.</p>
  </div>
  </details>
+      </div>
  <div id="acc-provider-view" hidden>
         <div class="card acc-provider-head">
-          <div class="card-head"><div class="acc-provider-title"><div class="acc-provider-copy"><h2 class="acc-page-title" id="acc-provider-name">Choose a login</h2><p class="small muted-label" id="acc-provider-sub"></p></div></div><span class="pill neu" id="acc-provider-state">—</span></div>
+          <div class="card-head"><div class="acc-provider-title"><div class="acc-provider-copy"><h2 class="acc-page-title" id="acc-provider-name">Choose a login</h2><p class="small muted-label" id="acc-provider-sub"></p></div></div><span class="pill neu" id="acc-provider-state">â€”</span></div>
           <div id="acc-login-list" class="login-grid" role="list" aria-label="Provider logins"></div>
           <p class="small muted" id="acc-provider-note" hidden></p>
         </div>
@@ -601,7 +601,7 @@
           <div class="card-head">
             <div><h2 id="acc-accounts-heading">Accounts</h2><p class="small muted-label" id="acc-accounts-caption"></p></div>
             <div class="acc-list-tools">
-              <span class="pill neu" id="acc-list-count">—</span>
+              <span class="pill neu" id="acc-list-count">â€”</span>
               <div class="view-switch" role="group" aria-label="Accounts view">
                 <button type="button" data-acc-view-btn="tiles" aria-pressed="false" aria-label="Tiles view" title="Tiles view"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="5" height="6" rx="1"/><rect x="3" y="14" width="5" height="6" rx="1"/><path d="M12 5h9M12 9h6M12 15h9M12 19h6"/></svg></button>
                 <button type="button" data-acc-view-btn="cards" aria-pressed="true" aria-label="Card view" title="Card view"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="8" height="16" rx="1.5"/><rect x="13" y="4" width="8" height="16" rx="1.5"/><path d="m5 13 2-3 2 1m6 4 2-3 2 1"/></svg></button>
@@ -615,12 +615,12 @@
             <label class="list-sort-field" for="acc-sort">Sort by
               <select id="acc-sort" autofocus>
                 <option value="provider">Provider order</option>
-                <option value="name-asc">Name · A–Z</option><option value="name-desc">Name · Z–A</option>
-                <option value="sync-desc">Successful sync · newest first</option><option value="sync-asc">Successful sync · oldest first</option>
-                <option value="positions-desc">Open positions · high to low</option><option value="positions-asc">Open positions · low to high</option>
-                <option value="balance-desc">Balance · high to low</option><option value="balance-asc">Balance · low to high</option>
-                <option value="equity-desc">Equity · high to low</option><option value="equity-asc">Equity · low to high</option>
-                <option value="closed-desc">Closed trades · high to low</option><option value="closed-asc">Closed trades · low to high</option>
+                <option value="name-asc">Name Â· Aâ€“Z</option><option value="name-desc">Name Â· Zâ€“A</option>
+                <option value="sync-desc">Successful sync Â· newest first</option><option value="sync-asc">Successful sync Â· oldest first</option>
+                <option value="positions-desc">Open positions Â· high to low</option><option value="positions-asc">Open positions Â· low to high</option>
+                <option value="balance-desc">Balance Â· high to low</option><option value="balance-asc">Balance Â· low to high</option>
+                <option value="equity-desc">Equity Â· high to low</option><option value="equity-asc">Equity Â· low to high</option>
+                <option value="closed-desc">Closed trades Â· high to low</option><option value="closed-asc">Closed trades Â· low to high</option>
               </select>
             </label>
             <p id="acc-sort-status" class="sr-only" role="status"></p>
@@ -660,11 +660,11 @@
             <label class="open-table-sort list-sort-field" for="acc-open-sort" hidden>Sort by
               <select id="acc-open-sort">
                 <option value="snapshot">Snapshot order</option>
-                <option value="symbol-asc">Instrument · A–Z</option><option value="symbol-desc">Instrument · Z–A</option>
-                <option value="side-asc">Side · A–Z</option><option value="side-desc">Side · Z–A</option>
-                <option value="price-asc">Price · low to high</option><option value="price-desc">Price · high to low</option>
-                <option value="profit-asc">Profit · low to high</option><option value="profit-desc">Profit · high to low</option>
-                <option value="time-asc">Time within each clock · oldest first</option><option value="time-desc">Time within each clock · newest first</option>
+                <option value="symbol-asc">Instrument Â· Aâ€“Z</option><option value="symbol-desc">Instrument Â· Zâ€“A</option>
+                <option value="side-asc">Side Â· Aâ€“Z</option><option value="side-desc">Side Â· Zâ€“A</option>
+                <option value="price-asc">Price Â· low to high</option><option value="price-desc">Price Â· high to low</option>
+                <option value="profit-asc">Profit Â· low to high</option><option value="profit-desc">Profit Â· high to low</option>
+                <option value="time-asc">Time within each clock Â· oldest first</option><option value="time-desc">Time within each clock Â· newest first</option>
               </select>
             </label>
             <p class="small muted-label" id="acc-open-clock-note" hidden>Positions use broker-local time; pending orders use UTC. Time sorting stays within each clock.</p>
@@ -708,16 +708,16 @@
             <strong>Accounts integrations</strong>
             <span class="small muted-label">Myfxbook, Direct MT5</span>
           </span>
-          <span class="int-entry-go" aria-hidden="true">Open →</span>
+          <span class="int-entry-go" aria-hidden="true">Open â†’</span>
         </button>
       </div>
       <div class="grid">
         <div class="card">
           <div class="card-head"><h2>Data &amp; Sync</h2></div>
           <p class="small">Source: EricOsas/Portfolio-Research (NT8 + MT5 export reports)</p>
-          <p class="small">Strategy count: <span id="src-strategy-count">—</span></p>
-          <p class="small">Last build: <span id="src-last-build">—</span></p>
-          <div class="freshness" style="margin-top:10px;">Updated <span id="freshness-time">—</span></div>
+          <p class="small">Strategy count: <span id="src-strategy-count">â€”</span></p>
+          <p class="small">Last build: <span id="src-last-build">â€”</span></p>
+          <div class="freshness" style="margin-top:10px;">Updated <span id="freshness-time">â€”</span></div>
           <button class="btn-refresh" id="btn-refresh" type="button" style="margin-top:10px;">Refresh</button>
           <p class="small muted-label">Refresh reloads the published strategy file only. It does not rebuild data or sync accounts.</p>
         </div>
@@ -756,24 +756,24 @@
       <div class="int-provider-tiles" id="int-provider-picker" role="group" aria-label="Integration providers">
         <button class="int-provider-tile" type="button" data-int-provider="myfxbook">
           <img src="assets/logos/myfxbook.png" width="24" height="24" alt="">
-          <span class="int-id"><strong>Myfxbook</strong><span class="small muted-label">EA Publisher · read-only</span></span>
-          <span aria-hidden="true">›</span>
+          <span class="int-id"><strong>Myfxbook</strong><span class="small muted-label">EA Publisher Â· read-only</span></span>
+          <span aria-hidden="true">â€º</span>
         </button>
         <button class="int-provider-tile" type="button" data-int-provider="direct-mt5">
           <img src="assets/logos/metatrader5.png" width="24" height="24" alt="">
           <span class="int-id"><strong>Direct MT5</strong><span class="small muted-label">Unavailable</span></span>
-          <span aria-hidden="true">›</span>
+          <span aria-hidden="true">â€º</span>
         </button>
       </div>
       <button class="btn ghost int-provider-back" id="int-provider-back" type="button" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg><span>All providers</span></button>
       <div class="card" id="int-myfxbook-view" hidden>
         <div class="card-head">
           <div><h2>Myfxbook logins</h2><p class="small muted-label">Owner credentials are encrypted on the server and never shown again.</p></div>
-          <span class="pill neu" id="int-session-state">Checking session…</span>
+          <span class="pill neu" id="int-session-state">Checking sessionâ€¦</span>
         </div>
         <div id="int-list" class="int-list" aria-label="Provider integrations">
           <div class="int-row" id="int-myfxbook-row" data-provider="myfxbook" tabindex="-1" role="group" aria-label="Myfxbook integration">
-            <div class="int-id"><strong>Myfxbook</strong><span class="small muted-label">EA Publisher · read-only account observations</span></div>
+            <div class="int-id"><strong>Myfxbook</strong><span class="small muted-label">EA Publisher Â· read-only account observations</span></div>
             <div class="int-meta"><span class="pill neu" id="int-myfxbook-status">Available</span><span class="small int-email" id="int-myfxbook-email-mask" hidden></span></div>
             <div class="int-actions" id="int-myfxbook-actions">
               <button class="btn primary btn-sm" type="button" id="int-myfxbook-connect" data-int-action="connect">Connect</button>
@@ -835,7 +835,7 @@
 
         <section class="card strategy-identity" id="strategy-profile" aria-label="Strategy profile">
           <div class="card-head"><h3>Strategy profile</h3></div>
-          <p id="profile-summary" class="profile-summary">Loading strategy profile…</p>
+          <p id="profile-summary" class="profile-summary">Loading strategy profileâ€¦</p>
           <p id="profile-version-note" class="chart-caption profile-provenance" hidden></p>
           <div class="profile-facts">
             <div class="profile-subcard"><span class="profile-label">Base asset</span><strong id="profile-asset"></strong></div>
@@ -1056,10 +1056,10 @@
             </section>
           </div>
           <div id="detail-chart" role="tabpanel" aria-labelledby="detail-chart-tab" hidden>
-            <p class="showcase-rolls" id="detail-chart-rolls">Contract rolls: unavailable — the export records no contract-roll events or roll gap, so rolled contracts and roll dates cannot be plotted.</p>
+            <p class="showcase-rolls" id="detail-chart-rolls">Contract rolls: unavailable â€” the export records no contract-roll events or roll gap, so rolled contracts and roll dates cannot be plotted.</p>
             <div class="chart-shell" id="detail-chart-shell">
               <div class="chart-toolbar" id="detail-chart-toolbar">
-                <p class="chart-readout" id="detail-chart-readout">Loading 5-minute market bars…</p>
+                <p class="chart-readout" id="detail-chart-readout">Loading 5-minute market barsâ€¦</p>
                 <div class="chart-tools" role="group" aria-label="Chart toolbar">
                   <button type="button" class="btn ghost chart-tool" id="detail-chart-fit" title="Fit entire recorded trade set in view">Fit</button>
                   <button type="button" class="btn ghost chart-tool" id="detail-chart-fullscreen" aria-pressed="false" title="Maximize chart to full screen">Full screen</button>
@@ -1069,12 +1069,12 @@
                 <div class="chart-wrap chart-trade-wrap" id="detail-chart-wrap">
                   <canvas id="detail-chart-canvas" role="img" aria-label="Recorded closed-trade net P&amp;L per trade"></canvas>
                 </div>
-                <p class="showcase-unavailable" id="detail-chart-status">Loading completed trades…</p>
+                <p class="showcase-unavailable" id="detail-chart-status">Loading completed tradesâ€¦</p>
               </div>
               <div class="chart-foot">
                 <div class="chart-pager" role="group" aria-label="Trade pager">
                   <button type="button" class="btn ghost chart-step" id="detail-chart-prev" aria-label="Previous recorded trade">&#8249;</button>
-                  <span class="chart-page" id="detail-chart-page" aria-live="polite">– / –</span>
+                  <span class="chart-page" id="detail-chart-page" aria-live="polite">â€“ / â€“</span>
                   <button type="button" class="btn ghost chart-step" id="detail-chart-next" aria-label="Next recorded trade">&#8250;</button>
                 </div>
                 <div class="chart-zoom" role="group" aria-label="Chart window controls">
@@ -1134,7 +1134,7 @@
               </div>
               <p class="chart-caption showcase-mc-status" id="detail-rk-status" role="status">Press Run to compute both SOP v2.4 methods for this scope.</p>
               <section class="rk5-config" id="detail-rk-config" aria-label="Stage 5 configuration">
-                <p class="showcase-rk-head">Configuration <span class="rk5-config-note">SOP v2.4 §12.4 · parameters fixed, no manual seed or override</span></p>
+                <p class="showcase-rk-head">Configuration <span class="rk5-config-note">SOP v2.4 Â§12.4 Â· parameters fixed, no manual seed or override</span></p>
                 <dl class="rk5-config-list" id="detail-rk-config-list"></dl>
               </section>
               <div id="detail-rk-out" hidden>
@@ -1366,6 +1366,6 @@
 <div class="pull-refresh" id="pull-refresh" hidden role="status" aria-live="polite"><span class="pull-refresh-icon" aria-hidden="true"></span><span id="pull-refresh-text">Pull to refresh</span></div>
 <script src="js/attribution.js?v=0dac0e0224bb"></script>
 <script src="js/accounts-view.js?v=4532374d57c0"></script>
-<script src="js/app.js?v=169ffb9a48bd"></script>
+<script src="js/app.js?v=3bdf6365c492"></script>
 </body>
 </html>

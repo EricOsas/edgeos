@@ -6614,7 +6614,11 @@ if (connectElement) connectElement.addEventListener("click", () => {
     const key = strategy.platform + "::" + strategy.name;
     const entry = strategyTradesData && strategyTradesData[key];
     if (!entry || !entry.available || !Array.isArray(entry.rows)) return [];
-    const rows = entry.rows.filter(row => Number.isFinite(row.net_pnl) && typeof row.exit_timestamp === "string");
+    let rows = entry.rows.filter(row => Number.isFinite(row.net_pnl) && typeof row.exit_timestamp === "string");
+    if (STATE.timeRange !== "all") {
+      const dates = new Set(equityCurve([strategy]).map(point => point.d));
+      rows = rows.filter(row => dates.has(row.exit_timestamp.slice(0, 10)));
+    }
     if (!rows.length) return [];
     const sorted = rows.slice().sort((a, b) => a.exit_timestamp.localeCompare(b.exit_timestamp));
     let total = 0;
@@ -7133,12 +7137,6 @@ if (connectElement) connectElement.addEventListener("click", () => {
         sync(STATE.detailBasis);
         if (STATE.detail) renderStrategyCurve(STATE.detail);
       });
-      /* A time-range choice is a daily-curve regime; per-trade always shows every recorded trade. */
-      $("#detail-time-range")?.addEventListener("click", () => {
-        if (STATE.detailBasis !== "trade") return;
-        STATE.detailBasis = "daily";
-        sync("daily");
-      }, true);
       sync(STATE.detailBasis);
     }
     $("#detail-recovery-prev")?.addEventListener("click", () => {
@@ -7166,7 +7164,7 @@ if (connectElement) connectElement.addEventListener("click", () => {
     const note = $("#detail-equity-note");
     if (note) note.textContent = !base.length ? "No dated observations"
       : STATE.detailBasis === "trade"
-        ? base.length.toLocaleString() + " closed trades · cumulative net P&L · x-axis follows trade order; time range applies to the daily curve"
+        ? base.length.toLocaleString() + " closed trades · cumulative net P&L · x-axis follows trade order" + (STATE.timeRange === "all" ? "" : " (active range)")
         : base[0].d + " to " + base.at(-1).d + " · daily net P&L, drawdown below";
     const dataSource = STATE.timeRange === "all" ? s : strategyTradesData?.[s.platform + "::" + s.name]?.daily_activity || s;
     const canvas = $("#detail-canvas"), ddCanvas = $("#detail-dd-canvas");
@@ -7400,16 +7398,22 @@ if (connectElement) connectElement.addEventListener("click", () => {
     if (summary) {
       summary.hidden = false;
       const items = [
-        ["Path", funded ? "Funded" : "Challenge"],
-        ["Net on account", propMoney(run.net)],
-        ["Ending balance", propMoney(run.end)],
-        ["Worst day", run.worstDay ? "-" + propMoney(run.worstDay) + " on " + run.worstDayDate : "No losing close"],
-        ["Max drawdown", "-" + propMoney(run.maxDrop) + " peak to trough"]
+        ["Path", funded ? "Funded" : "Challenge", null],
+        ["Net on account", propMoney(run.net), null],
+        ["Ending balance", propMoney(run.end), null],
+        ["Worst day", run.worstDay ? "-" + propMoney(run.worstDay) : "No losing close", run.worstDay && run.worstDayDate ? "on " + run.worstDayDate : null],
+        ["Max drawdown", "-" + propMoney(run.maxDrop), "peak to trough"]
       ];
-      summary.replaceChildren(...items.map(([term, value]) => {
+      summary.replaceChildren(...items.map(([term, value, sub]) => {
         const wrap = document.createElement("div");
         const dt = document.createElement("dt"); dt.textContent = term;
         const dd = document.createElement("dd"); dd.textContent = value;
+        if (sub) {
+          const note = document.createElement("span");
+          note.className = "prop-sub";
+          note.textContent = sub;
+          dd.append(note);
+        }
         wrap.append(dt, dd);
         return wrap;
       }));

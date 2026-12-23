@@ -3473,3 +3473,166 @@ dialog.settings-sheet .title-actions { width: auto; margin: 0; justify-content: 
 #detail-showcase { --showcase-pad: 20px; }
 :where(.canvas.narrow) #detail-showcase { --showcase-pad: 16px; }
 .showcase-sticky { position: sticky; top: 0; z-index: 6; margin: calc(var(--showcase-pad) * -1) calc(var(--showcase-pad) * -1) 0; padding: 16px var(--showcase-pad) 0; background: var(--surface); border-radius: 14px 14px 0 0; }
+
+/* ============================================================================
+   Accepted UI polish pass — 2026-12-23 (excludes rejected flat Overview KPI bar)
+   Fixes: sticky detail header shield, toolbar height parity, Library list badge
+   overlap, card/tile density, recent trades centering, monthly heatmap fit,
+   right-aligned actions, Accounts provider flattening, .prop-sub, select styling.
+   ============================================================================ */
+/* 1. Sticky Strategy Detail header: opaque shield covers .canvas padding gap */
+.showcase-sticky {
+  top: -28px;
+  padding-top: 28px;
+  padding-bottom: 0;
+  background: var(--surface);
+  border-bottom: 1px solid var(--rule);
+  box-shadow: 0 -24px 0 var(--ground);
+}
+/* 2. Toolbar control parity: All/MT5/NT8, view-switch, options, search = 36px */
+.lib-choice,
+.view-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  height: 36px;
+  padding: 3px;
+  border: 1px solid var(--panel-line);
+  border-radius: 9px;
+  background: var(--recessed);
+}
+.lib-choice button,
+.view-switch button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 28px;
+  min-height: 28px;
+  min-width: 30px;
+  padding: 0 10px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--ink-soft);
+  font-size: 12px;
+  font-weight: 500;
+  transition: background .15s ease, color .15s ease, border-color .15s ease;
+}
+.lib-choice button.active,
+.view-switch button.active,
+.lib-choice button[aria-pressed="true"],
+.view-switch button[aria-pressed="true"] {
+  background: var(--surface);
+  color: var(--ink);
+  border-color: var(--panel-line);
+}
+.view-switch svg { width: 16px; height: 16px; }
+.lib-icon { height: 36px; width: 36px; border-radius: 9px; }
+
+/* 3. Library List view: prevent MT5 badge overlapping TRADES column */
+.list-head { margin-bottom: 6px; gap: 12px; }
+.lib-cards.list .lib-row .lib-card-side {
+  position: static;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+  margin-inline-start: auto;
+}
+.lib-cards.list .lib-row {
+  gap: 12px;
+  padding: 10px 14px;
+  border-color: var(--rule);
+}
+
+/* 4. Card & Tile density tracks */
+.lib-cards.cards {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
+  gap: 16px;
+}
+.lib-cards.tiles {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr));
+  gap: 12px;
+}
+
+/* 5. Recent trades centering */
+.recent-trades li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 10px;
+}
+.recent-side { text-align: center; }
+
+/* 6. Monthly returns heatmap: fit without unnecessary horizontal scroll */
+.monthly-table {
+  width: 100%;
+  min-width: 0;
+  table-layout: fixed;
+}
+.monthly-table th,
+.monthly-table td {
+  font-size: clamp(9px, 0.85vw, 11.5px);
+  padding: clamp(3px, 0.45vw, 6px) clamp(2px, 0.35vw, 5px);
+}
+
+/* 7. Right-aligned mobile/detail actions */
+.lib-selectors,
+.dd-pager-actions,
+.research-actions {
+  justify-content: flex-end;
+  margin-inline-start: auto;
+}
+
+/* 8. Accounts provider card flattening */
+#acc-provider-view .acc-provider-head {
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  padding-inline: 0;
+}
+#acc-provider-view .login-grid > * {
+  border: 1px solid var(--panel-line);
+  border-radius: 10px;
+  background: var(--surface);
+  padding: 14px;
+}
+
+/* 9. Prop summary subtitle (.prop-sub) */
+#prop-summary .prop-sub {
+  display: block;
+  margin-top: 2px;
+  font-size: 11px;
+  font-weight: 400;
+  color: var(--muted);
+}
+
+/* 10. Clean single-chevron native select styling for monitor sort & X9 tier */
+#monitor-sort,
+select[aria-label="Frequency tier for Gold X9"] {
+  appearance: none;
+  -webkit-appearance: none;
+  min-height: 32px;
+  padding: 0 28px 0 10px;
+  border: 1px solid var(--panel-line);
+  border-radius: 8px;
+  background-color: var(--recessed);
+  background-image: linear-gradient(45deg, transparent 50%, var(--ink-soft) 50%), linear-gradient(135deg, var(--ink-soft) 50%, transparent 50%);
+  background-position: calc(100% - 14px) calc(50% - 2px), calc(100% - 9px) calc(50% - 2px);
+  background-size: 5px 5px, 5px 5px;
+  background-repeat: no-repeat;
+  color: var(--ink);
+  font-size: 12px;
+  cursor: pointer;
+}
+#monitor-sort:hover,
+select[aria-label="Frequency tier for Gold X9"]:hover {
+  border-color: var(--muted);
+}
+
+/* 11. Strategy Library expanded search row reflow */
+#strategy-library #lib-filter:not([hidden]) {
+  flex: 1 1 100%;
+  width: 100%;
+  max-width: none;
+}
