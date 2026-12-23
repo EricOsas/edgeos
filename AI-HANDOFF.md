@@ -1,3 +1,11 @@
+## 2026-12-22 — Reverted candle exclusion (`e1f747a`), closed OpenCode worktrees, spawned `edgeos-k3`
+
+- **Candle exclusion reverted:** On owner direction, reverted `78cb354f6e519348d0a4ffdd07a9e6b438109805` (`CANDLE-PUBLICATION-FIX-01`) as `e1f747a`, restoring all 82 `data/candles/**` allowlist entries in `.assetsignore` and updating `tests/publish-privacy-guard.test.mjs`. Note: `data/candles/manifest.json` contains **5m** aggregated `.bin` bars built from canonical M1 CSVs (not raw 1m `.bin` bars).
+- **Worktrees cleaned:** Archived tracked diffs and key untracked source/doc files from all dirty OpenCode worktrees to `C:\Users\Administrator\Documents\Websites\_archive\edgeos-opencode-worktrees-2026-12-22\` before removing 7 stale worktrees (`accent-release`, `analytics-b`, `apex-segment0`, `candles-chart`, `ctx-02-repository-tasks-1-9`, `fix-priv-01-remediation`, `port-v2`). All unique local branches (`audit/account-publication-2026-11-17`, `feat/analytics-handout`, `fix/apex-segment0-dates`, `ctx/ctx-02-tasks-1-9`) preserved. `Documents/Websites/edgeos` now sits cleanly on `main`.
+- **New Kimi K3 baseline repo:** Created private `https://github.com/EricOsas/edgeos-k3` at `C:\Users\Administrator\Documents\Websites\edgeos-k3` (exact 1:1 63-file import at `b0ec313`, 0 SHA-256 mismatches, `PARITY-GAP-MAP.md` + `AI-HANDOFF.md` at `ba09a5c`). `here.now` retired from workflow.
+- **Verification:** `node --test tests/publish-privacy-guard.test.mjs` PASS (1/1, Wrangler manifest proof skipped — `wrangler` not in `PATH`). No Worker deploy executed in this session.
+- **Next gate:** Redeploy `edgeos-ai` Worker if live candle serving is wanted immediately; continue rebuild work in `EricOsas/edgeos-k3` after owner selects hosting + DB runtime.
+
 ## 2026-12-21 — CANDLE-PUBLICATION-FIX-01 completed, awaiting owner review
 
 - Owner approved disabling public candle delivery after CANDLE-PUBLICATION-REVIEW-01 audit. Implemented in `78cb354f6e519348d0a4ffdd07a9e6b438109805`: removed 82 candle negations from `.assetsignore`, updated `tests/publish-privacy-guard.test.mjs` to assert candle exclusion (Wrangler collected 12 assets, excluded 73 candle assets). Full suite 299/299. CI 50762421112 success.
