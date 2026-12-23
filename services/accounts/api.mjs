@@ -1,6 +1,6 @@
 import { authMode, ownerGate, startSession, clearSessionCookie } from './auth.mjs';
 import { readAccount, readSnapshot } from './store.mjs';
-import { credentialKey, maskEmail, sealCredential, validateConnectionInput, validateConnectionLabel } from './credentials.mjs';
+import { credentialKey, maskEmail, openCredential, sealCredential, validateConnectionInput, validateConnectionLabel } from './credentials.mjs';
 import { buildAnalyticsReport } from './report.mjs';
 import { normalizeCode, syncCredential } from './link.mjs';
 
@@ -26,6 +26,8 @@ function owns(pathname) {
 }
 
 const CONNECTION_COLUMNS = 'id, label, email_masked, status, last_attempt_at, last_error_code';
+// Only the authenticated owner listing re-derives legacy one-letter masks, with a bounded decryption budget.
+const MAX_LEGACY_MASKS = 8;
 
 export async function handleAccountsRequest(request, env, deps = {}) {
   const url = new URL(request.url);
@@ -82,16 +84,25 @@ export async function handleAccountsRequest(request, env, deps = {}) {
     try {
       if (url.pathname === '/api/connections' && request.method === 'GET') {
         const rows = await db
-          .prepare('SELECT ' + CONNECTION_COLUMNS + ' FROM myfxbook_credentials WHERE owner_id = ? ORDER BY created_at ASC, id ASC')
+          .prepare('SELECT ' + CONNECTION_COLUMNS + ', credential_ciphertext FROM myfxbook_credentials WHERE owner_id = ? ORDER BY created_at ASC, id ASC')
           .bind(ownerId)
           .all();
-        const connections = (rows?.results ?? []).map((row) => ({
-          id: row.id,
-          label: row.label,
-          email_masked: row.email_masked,
-          status: row.status,
-          last_attempt_at: row.last_attempt_at ?? null,
-          last_error_code: row.last_error_code ?? null
+        let budget = MAX_LEGACY_MASKS;
+        const connections = await Promise.all((rows?.results ?? []).map(async (row) => {
+          let email_masked = row.email_masked;
+          if (budget > 0 && /^.\*{3}@/u.test(email_masked)) {
+            budget--;
+            const opened = await openCredential(row.credential_ciphertext, { ownerId, connectionId: row.id }, key);
+            if (opened) email_masked = maskEmail(opened.email);
+          }
+          return {
+            id: row.id,
+            label: row.label,
+            email_masked,
+            status: row.status,
+            last_attempt_at: row.last_attempt_at ?? null,
+            last_error_code: row.last_error_code ?? null
+          };
         }));
         return json(200, { connections });
       }

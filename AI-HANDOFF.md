@@ -1,3 +1,12 @@
+## 2026-12-23 — Ported archived OpenCode fixes, deleted `_archive/`
+
+- **Archived work reconciled & cleared:** Audited `C:\Users\Administrator\Documents\Websites\_archive\edgeos-opencode-worktrees-2026-12-22\`. Ported the 3 valuable unmerged fixes from `fix-priv-01-remediation`:
+  - `services/accounts/scheduled.mjs` + `services/accounts/sync.mjs`: per-connection `credential_id` lookup/recheck on every sync attempt (replaces global `env.MYFXBOOK_EMAIL/PASSWORD` fallback) + `ON CONFLICT(id) DO NOTHING` on `sync_runs`.
+  - `services/accounts/credentials.mjs` + `services/accounts/api.mjs`: stronger `maskEmail()` (handles non-string/empty-domain, head/tail masking) + bounded legacy one-letter mask re-derivation (`MAX_LEGACY_MASKS = 8`). Updated `tests/accounts-credentials.test.mjs` assertions accordingly.
+  - `services/ai/allowance.mjs` + `/api/ai/allowance` owner-gated route in `services/ai/worker.mjs` (read-only Coarena daily free allowance).
+- **Superseded/discarded:** `port-v2` vanilla CSS patch, `root-audit` default-model flip (superseded by AI-02 Numes+Coarena router in `edgeos-k3`), and dated journal fragments (`accent-release`, `apex-segment0`, `analytics-b`). Deleted `_archive/edgeos-opencode-worktrees-2026-12-22/` after commit verification.
+- **Verification:** Re-ran `tests/accounts-credentials.test.mjs`, `tests/accounts-scheduled.test.mjs`, `tests/accounts-sync.test.mjs`, `tests/ai-worker.test.mjs`, `tests/ai-coarena.test.mjs`, `tests/publish-privacy-guard.test.mjs` (results recorded in session).
+
 ## 2026-12-22 — Reverted candle exclusion (`e1f747a`), closed OpenCode worktrees, spawned `edgeos-k3`
 
 - **Candle exclusion reverted:** On owner direction, reverted `78cb354f6e519348d0a4ffdd07a9e6b438109805` (`CANDLE-PUBLICATION-FIX-01`) as `e1f747a`, restoring all 82 `data/candles/**` allowlist entries in `.assetsignore` and updating `tests/publish-privacy-guard.test.mjs`. Note: `data/candles/manifest.json` contains **5m** aggregated `.bin` bars built from canonical M1 CSVs (not raw 1m `.bin` bars).

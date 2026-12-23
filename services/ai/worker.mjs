@@ -2,6 +2,8 @@
 // but the Coarena key lives in the Worker secret store, not on this machine.
 // Deploy: Workers dashboard -> paste this file -> secret COARENA_API_KEY -> deploy.
 import { handleAccountsRequest } from '../accounts/api.mjs';
+import { ownerGate } from '../accounts/auth.mjs';
+import { readDailyAllowance } from './allowance.mjs';
 import { runScheduledExport, logScheduledFailure } from '../accounts/scheduled.mjs';
 
 const BASE = 'https://coarena.ai/api/v1';
@@ -110,6 +112,11 @@ export default {
       if (accounts) return withCors(accounts, origin);
       if (request.method === 'GET' && url.pathname === '/api/ai/health') {
         return send({ configured: Boolean(getApiKey(env)), models: ALLOWED_MODELS }, 200, origin);
+      }
+      if (request.method === 'GET' && url.pathname === '/api/ai/allowance') {
+        const decision = await ownerGate(request, env);
+        if (!decision.ok) return send({ error: decision.code, message: decision.message }, decision.status, origin);
+        return send(await readDailyAllowance(env), 200, origin);
       }
       if (request.method === 'GET' && url.pathname === '/api/ai/models') {
         const body = await call(env, '/models');

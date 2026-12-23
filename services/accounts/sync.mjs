@@ -25,9 +25,9 @@ function num(value) {
   return typeof value === 'number' && Number.isFinite(value) ? value : null;
 }
 
-export async function runSyncOnce({ db, provider, ownerId, accountId, connectionId, providerRef, sourceMethod, now = Date.now(), budget = DEFAULT_BUDGET, sleep = ms => new Promise(r => setTimeout(r, ms)) }) {
+export async function runSyncOnce({ db, provider, ownerId, accountId, connectionId, credentialId, providerRef, sourceMethod, now = Date.now(), budget = DEFAULT_BUDGET, sleep = ms => new Promise(r => setTimeout(r, ms)) }) {
   const startedAt = iso(now);
-  const key = { ownerId, accountId, connectionId, providerRef };
+  const key = { ownerId, accountId, connectionId, credentialId, providerRef };
   let attempts = 0;
   let lastError = null;
 
@@ -57,7 +57,7 @@ export async function runSyncOnce({ db, provider, ownerId, accountId, connection
 /* One scheduled pass: the oldest-attempted live connections first, retired ones never. */
 export async function runScheduledSync({ db, provider, ownerId, now = Date.now(), budget = DEFAULT_BUDGET, limit = 10, sleep } = {}) {
   const listed = await db
-    .prepare("SELECT id, account_id, source_method, provider_ref FROM connections WHERE status != 'retired' ORDER BY last_attempt_at IS NOT NULL, last_attempt_at ASC, created_at ASC LIMIT ?")
+    .prepare("SELECT id, account_id, source_method, provider_ref, credential_id FROM connections WHERE status != 'retired' ORDER BY last_attempt_at IS NOT NULL, last_attempt_at ASC, created_at ASC LIMIT ?")
     .bind(limit).all();
   const rows = (listed && listed.results) || [];
   const results = [];
@@ -68,6 +68,7 @@ export async function runScheduledSync({ db, provider, ownerId, now = Date.now()
       ownerId,
       accountId: row.account_id,
       connectionId: row.id,
+      credentialId: row.credential_id,
       providerRef: row.provider_ref,
       sourceMethod: row.source_method,
       now,
@@ -124,7 +125,7 @@ async function commit({ db, key, result, startedAt, attempts, budget, now }) {
     await db.batch(prepared.slice(offset, offset + BATCH_LIMIT));
   }
   const written = statements.length;
-  await db.prepare('INSERT INTO sync_runs (id, connection_id, started_at, finished_at, outcome, error_code, request_budget, requests_used, rows_written, watermark) VALUES (?,?,?,?,?,?,?,?,?,?)')
+  await db.prepare('INSERT INTO sync_runs (id, connection_id, started_at, finished_at, outcome, error_code, request_budget, requests_used, rows_written, watermark) VALUES (?,?,?,?,?,?,?,?,?,?) ON CONFLICT(id) DO NOTHING')
     .bind(id('run', key.connectionId, startedAt, 'ok', attempts), key.connectionId, startedAt, iso(now), 'ok', null, budget, attempts, written, observation.observed_at)
     .run();
   return { outcome: 'ok', attempts, rows_written: written, watermark: observation.observed_at };
@@ -136,7 +137,7 @@ async function settle({ db, key, outcome, code, startedAt, attempts, budget, now
   const status = outcome === 'deferred' ? 'deferred' : (hasData ? 'stale' : 'failed');
   await db.prepare('UPDATE connections SET status = ?, last_attempt_at = ?, updated_at = ? WHERE id = ?').bind(status, iso(now), iso(now), key.connectionId).run();
   const errorCode = retryAfterMinutes ? code + ':' + retryAfterMinutes : code;
-  await db.prepare('INSERT INTO sync_runs (id, connection_id, started_at, finished_at, outcome, error_code, request_budget, requests_used, rows_written, watermark) VALUES (?,?,?,?,?,?,?,?,?,?)')
+  await db.prepare('INSERT INTO sync_runs (id, connection_id, started_at, finished_at, outcome, error_code, request_budget, requests_used, rows_written, watermark) VALUES (?,?,?,?,?,?,?,?,?,?) ON CONFLICT(id) DO NOTHING')
     .bind(id('run', key.connectionId, startedAt, outcome, attempts), key.connectionId, startedAt, iso(now), outcome, errorCode, budget, attempts, rows, null)
     .run();
   return { outcome, attempts, rows_written: rows, code: errorCode };

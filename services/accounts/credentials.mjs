@@ -60,12 +60,13 @@ export function validateConnectionInput(body) {
 }
 
 export function maskEmail(email) {
+  if (typeof email !== 'string') return '***';
   const at = email.lastIndexOf('@');
-  if (at <= 0) return '***';
-  const local = email.slice(0, at);
-  const domain = email.slice(at + 1);
-  const head = local.slice(0, 1);
-  return head + '***@' + domain;
+  if (at <= 0 || at === email.length - 1) return '***';
+  const local = [...email.slice(0, at)];
+  const tail = local.length >= 6 ? 2 : local.length >= 3 ? 1 : 0;
+  const head = Math.min(local.length - tail - 1, local.length >= 6 ? 3 : local.length >= 4 ? 2 : 1);
+  return local.slice(0, head).join('') + '***' + (tail ? local.slice(-tail).join('') : '') + email.slice(at);
 }
 
 export async function sealCredential({ ownerId, connectionId, email, password }, key) {

@@ -90,7 +90,7 @@ test('POST stores ciphertext only and never echoes the password', async () => {
   assert.equal(response.status, 201);
   const body = await response.json();
   const raw = JSON.stringify(body);
-  assert.equal(body.email_masked, 't***@example.com');
+  assert.equal(body.email_masked, 'tra***er@example.com');
   assert.equal(raw.includes('secret-pass'), false);
   assert.equal(raw.includes('trader@example.com'), false);
   assert.equal(db.rows.length, 1);
@@ -111,7 +111,7 @@ test('GET lists masked connections without ciphertext or plaintext email', async
   assert.equal(raw.includes('v1.'), false);
   const body = JSON.parse(raw);
   assert.equal(body.connections.length, 2);
-  assert.deepEqual(body.connections.map((c) => c.email_masked), ['o***@example.com', 't***@other.org']);
+  assert.deepEqual(body.connections.map((c) => c.email_masked), ['o***e@example.com', 't***o@other.org']);
 });
 
 test('deleting one connection leaves the other decryptable', async () => {
@@ -143,8 +143,11 @@ test('invalid input is rejected and unauthenticated writes never touch storage',
 });
 
 test('maskEmail hides the local part and keeps the domain', () => {
-  assert.equal(maskEmail('trader@example.com'), 't***@example.com');
+  assert.equal(maskEmail('trader@example.com'), 'tra***er@example.com');
+  assert.equal(maskEmail('one@example.com'), 'o***e@example.com');
   assert.equal(maskEmail('nope'), '***');
+  assert.equal(maskEmail('user@'), '***');
+  assert.equal(maskEmail(null), '***');
 });
 
 test('PATCH renames one connection without touching its sealed credential', async () => {

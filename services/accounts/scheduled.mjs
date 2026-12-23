@@ -3,6 +3,7 @@
    Credentials are passed to the provider only and never logged. Logs carry counts and
    sanitized error codes, never messages, addresses or connection data. */
 
+import { credentialKey, openCredential } from './credentials.mjs';
 import { createMyfxbookProvider } from './providers/myfxbook.mjs';
 import { runScheduledSync } from './sync.mjs';
 
@@ -48,7 +49,30 @@ async function staleCount(db, results) {
   return Number.isInteger(n) ? n : 0;
 }
 
-export async function runScheduledExport({ env, now = Date.now(), provider, logger = console, sleep, budget, limit } = {}) {
+function scopedReader(db, env, providerFactory, now) {
+  let key;
+  return {
+    async read(scope, options) {
+      if (!scope.credentialId) return { ok: false, code: 'credentials-missing' };
+      // Recheck the exact connection binding on every attempt, including retries.
+      const row = await db.prepare(`SELECT k.id, k.owner_id, k.credential_ciphertext
+        FROM connections c JOIN myfxbook_credentials k ON k.id = c.credential_id
+        WHERE c.id = ? AND c.credential_id = ? AND c.status != 'retired'
+          AND k.owner_id = ? AND k.status != 'retired'`)
+        .bind(scope.connectionId, scope.credentialId, 'owner').first();
+      if (!row) return { ok: false, code: 'credentials-missing' };
+      key ??= credentialKey(env);
+      const secretKey = await key;
+      if (!secretKey) return { ok: false, code: 'credentials-unconfigured' };
+      const credentials = await openCredential(row.credential_ciphertext, { ownerId: row.owner_id, connectionId: row.id }, secretKey);
+      if (!credentials) return { ok: false, code: 'credentials-unreadable' };
+      const reader = await providerFactory({ credentials, now: () => now });
+      return reader.read(scope, options);
+    }
+  };
+}
+
+export async function runScheduledExport({ env, now = Date.now(), provider, providerFactory = createMyfxbookProvider, logger = console, sleep, budget, limit } = {}) {
   if (!scheduledSyncEnabled(env)) return undefined;
 
   const db = env?.ACCOUNTS_DB;
@@ -57,9 +81,7 @@ export async function runScheduledExport({ env, now = Date.now(), provider, logg
     return emptySummary(true, { error: 'storage-unavailable' });
   }
 
-  const reader = provider ?? createMyfxbookProvider({
-    credentials: () => ({ email: env.MYFXBOOK_EMAIL, password: env.MYFXBOOK_PASSWORD })
-  });
+  const reader = provider ?? scopedReader(db, env, providerFactory, now);
 
   try {
     const pass = await runScheduledSync({ db, provider: reader, now, budget, limit, sleep });
